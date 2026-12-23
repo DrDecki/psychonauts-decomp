@@ -1,8 +1,8 @@
 # Psychonauts
 
 ![Lua scripts](https://img.shields.io/badge/Lua%20scripts-100%25-brightgreen)
-![Engine](https://img.shields.io/badge/Engine-36.18%25%20(3955%2F10930)-orange)
-![Engine code](https://img.shields.io/badge/Engine%20code-13.72%25-red)
+![Engine](https://img.shields.io/badge/Engine-36.73%25%20(4015%2F10930)-orange)
+![Engine code](https://img.shields.io/badge/Engine%20code-13.78%25-red)
 
 A work-in-progress decompilation of Psychonauts (2005, PC).
 
@@ -18,7 +18,7 @@ This repository does **not** contain any game assets or game code. You need your
 | Part | Matching | Notes |
 | --- | --- | --- |
 | Lua scripts | 106607 / 106607 functions (100 %) | 9955 bytecode chunks from `.lub`, `.lpf`, `.ppf` and `.pkg` files |
-| Engine | 3955 / 10930 functions (36.18 %), 13.72 % of the code | Lua 4.0 runtime in `src/lua` complete, script functions in `src/game` in progress |
+| Engine | 4015 / 10930 functions (36.73 %), 13.78 % of the code | Lua 4.0 runtime in `src/lua` complete, script functions in `src/game` in progress |
 
 ![Progress map](engine/progress.svg)
 
@@ -128,6 +128,8 @@ python3 tools/objmatch.py /path/to/Psychonauts.exe engine/functions.csv build/*/
 
 `build.sh` compiles everything in `src/` (C and C++) into `build/`. On WSL it runs `cl.exe` directly, anywhere else through Wine. `objmatch.py` looks for every compiled function in the executable and prints how many match, as functions and as bytes of code. With `--write` it also puts the names into `engine/functions.csv`, `-v` lists every function.
 
+60 of the matching functions were never decompiled, because they are not Double Fine's code. 15 belong to the C runtime and come straight from the compiler's `msvcrt.lib` (startup code, `_ftol2`, 64 bit math). The other 45 are import stubs, single jumps into a DLL that the linker writes. In `functions.csv` they have `msvcrt.lib/...` or `import` as their object.
+
 ## About the script format
 
 Stock Lua tools can't read Psychonauts bytecode. What's different from Lua 4.0:
@@ -228,7 +230,7 @@ The rest of the engine will follow the usual setup for MSVC games: a Ghidra proj
 
 | Path | Contents |
 | --- | --- |
-| `tools/` | Script decompiler, repacker, installer, diff tool, and the tools for the executable: `peinfo.py`, `funclist.py`, `build.sh`, `objmatch.py`, `progressmap.py` |
+| `tools/` | Script decompiler, repacker, installer, diff tool, and the tools for the executable: `peinfo.py`, `funclist.py`, `build.sh`, `libextract.py`, `objmatch.py`, `progressmap.py` |
 | `src/lua/` | Lua 4.0 runtime as used by the engine |
 | `src/game/` | Engine code in C++: the script functions, the classes they use, and the first file, resource and mesh code |
 | `engine/` | Function list of `Psychonauts.exe`, with names for the functions that match |
