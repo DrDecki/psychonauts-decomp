@@ -10,7 +10,7 @@ import sys
 
 import pefile
 
-from coff import ObjFile
+from coff import Function, ObjFile
 
 
 class Exe:
@@ -22,8 +22,10 @@ class Exe:
         # pointer in the import table, _name for the jump stub in .text
         self.imports = {}
         self.iat = {}
+        self.import_slots = set()
         for entry in getattr(pe, "DIRECTORY_ENTRY_IMPORT", []):
             for imp in entry.imports:
+                self.import_slots.add(imp.address)
                 if imp.name:
                     n = imp.name.decode("latin-1")
                     self.iat[imp.address] = n
@@ -302,6 +304,66 @@ def run(exe, objs, known_in=None):
     return results, candidates, known
 
 
+def is_library(obj):
+    return "msvcrt.lib" in obj.path.replace("\\", "/").split("/")
+
+
+def run_library(exe, objs, known):
+    """Objects from a .lib are already compiled, so a whole code section has to be
+    in the executable as one piece. Sections with hardly any fixed bytes also need
+    all their call targets to be known already."""
+    results = {}
+    candidates = {}
+    for obj in objs:
+        for fn in obj.functions:
+            candidates[(obj.path, fn.name)] = (fn, [])
+    changed = True
+    while changed:
+        changed = False
+        for obj in objs:
+            for sec in {fn.section.index: fn.section for fn in obj.functions}.values():
+                fns = [fn for fn in obj.functions if fn.section is sec]
+                if all((obj.path, fn.name) in results for fn in fns):
+                    continue
+                whole = Function(sec.name, sec, 0, len(sec.data), False)
+                mask = masked(whole)
+                a, b = longest_plain(sec.data, mask)
+                needle = bytes(sec.data[a:b])
+                hits = []
+                pos = exe.text.find(needle)
+                while pos >= 0:
+                    cand = exe.text[pos - a:pos - a + len(sec.data)] if pos >= a else b""
+                    if len(cand) == len(sec.data) and all(m or x == y for x, y, m in zip(sec.data, cand, mask)):
+                        va = exe.text_va + pos - a
+                        t = targets(exe, whole, va)
+                        own = {fn.key: va + fn.offset for fn in fns}
+                        if all(known.get(n, v) == v for d in (t, own) for n, v in d.items()) \
+                                and (b - a >= 5 or all(n in known for n in t)):
+                            hits.append((va, t))
+                    pos = exe.text.find(needle, pos + 1)
+                if len(hits) != 1:
+                    continue
+                va, t = hits[0]
+                for fn in fns:
+                    results[(obj.path, fn.name)] = va + fn.offset
+                    known.setdefault(fn.key, va + fn.offset)
+                for n, v in t.items():
+                    known.setdefault(n, v)
+                changed = True
+    return results, candidates
+
+
+def import_stubs(exe, rows):
+    """jmp [import], the linker writes one for every DLL function that is called without dllimport"""
+    out = []
+    for r in rows:
+        va = int(r["address"], 16)
+        code = exe.at(va, 6)
+        if int(r["size"]) == 6 and code[:2] == b"\xff\x25" and struct.unpack_from("<I", code, 2)[0] in exe.import_slots:
+            out.append(va)
+    return out
+
+
 def load_starts(csv_path):
     import csv
     return sorted(int(r["address"], 16) for r in csv.DictReader(open(csv_path)))
@@ -363,7 +425,11 @@ def main():
     args = ap.parse_args()
     exe = Exe(args.exe)
     objs = [ObjFile(p) for p in args.objs]
-    results, candidates, known = run(exe, objs)
+    results, candidates, known = run(exe, [o for o in objs if not is_library(o)])
+    lib_results, lib_candidates = run_library(exe, [o for o in objs if is_library(o)], known)
+    library = {path for path, _ in lib_candidates}
+    results.update(lib_results)
+    candidates.update(lib_candidates)
     cpp_objs = {o.path for o in objs if any(f.name.startswith("?") for f in o.functions)}
     per_obj = {}
     for (path, name), (fn, hits) in candidates.items():
@@ -377,10 +443,11 @@ def main():
     for path in sorted(per_obj):
         print("%-14s %4d / %4d" % (path.split("/")[-1], per_obj[path][0], per_obj[path][1]))
     rows = list(csv.DictReader(open(args.functions)))
+    stubs = import_stubs(exe, rows)
     if args.write:
         by_va = {int(r["address"], 16): r for r in rows}
         for r in rows:
-            if r.get("status") == "matching":
+            if r.get("status") == "matching" and r.get("object") != "import":
                 r["name"] = ""
             r["status"] = ""
             r["object"] = ""
@@ -391,17 +458,21 @@ def main():
             r["name"] = demangle(name)
             r["status"] = "matching"
             parts = path.replace("\\", "/").split("/")
-            r["object"] = "/".join(parts[-2:])[:-4] + (".cpp" if path in cpp_objs else ".c")
+            r["object"] = "/".join(parts[-2:])[:-4] + ("" if path in library else ".cpp" if path in cpp_objs else ".c")
+        for va in stubs:
+            by_va[va]["status"] = "matching"
+            by_va[va]["object"] = "import"
         with open(args.functions, "w", newline="") as f:
             w = csv.DictWriter(f, ["address", "size", "origin", "name", "status", "object"], lineterminator="\n")
             w.writeheader()
             w.writerows(rows)
     total = len(rows)
-    matched = set(results.values())
+    matched = set(results.values()) | set(stubs)
     done = sum(1 for r in rows if int(r["address"], 16) in matched)
     size = sum(int(r["size"]) for r in rows)
     done_size = sum(int(r["size"]) for r in rows if int(r["address"], 16) in matched)
     print("matching: %d of %d object functions" % (len(results), len(candidates)))
+    print("runtime:  %d functions from msvcrt.lib, %d import stubs" % (sum(1 for r in rows if int(r["address"], 16) in set(lib_results.values())), len(stubs)))
     print("code:     %d of %d bytes (%.2f %%)" % (done_size, size, 100.0 * done_size / size))
     print("engine:   %d of %d functions (%.2f %%)" % (done, total, 100.0 * done / total))
 

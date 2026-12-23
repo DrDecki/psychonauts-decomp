@@ -29,3 +29,12 @@ for dir in "$ROOT"/src/*/; do
     cd "$ROOT/build/$name"
     $RUN "$VC/bin/cl.exe" $CFLAGS /I"$INCLUDE" $(ls ../../src/"$name"/*.c ../../src/"$name"/*.cpp 2>/dev/null) | grep -vE '^(Compiling|Generating Code)|\.(c|cpp)\s*$|C4005|definition of .errno.' || true
 done
+
+# the parts of the C runtime that the linker puts into every program, straight from msvcrt.lib
+if [ -f "$VC/lib/msvcrt.lib" ]; then
+    rm -rf "$ROOT/build/msvcrt.lib"
+    python3 "$ROOT/tools/libextract.py" "$VC/lib/msvcrt.lib" "$ROOT/build/msvcrt.lib" \
+        atonexit.obj chandler4gs.obj chkstk.obj cpu_disp.obj crtexew.obj ehvecdtr.obj fp8.obj \
+        ftol2.obj gs_report.obj gs_support.obj lldiv.obj llmul.obj llshr.obj pesect.obj \
+        secchk.obj sehprolg4.obj ti_inst.obj unhandld.obj
+fi
