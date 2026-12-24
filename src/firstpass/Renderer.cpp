@@ -516,7 +516,6 @@ struct Unk {
     int Func_0067adb0(int, int, int);
     bool Func_0067bc80();
     bool Func_0067bc90(int, int);
-    int Func_0067bed0(int);
     int Func_0067c1a0(int);
     int Func_0067cbc0();
     int Func_0067d170();
@@ -527,10 +526,8 @@ struct Unk {
     bool Func_0067e5e0();
     void Func_0067e630();
     int Func_0067e6b0();
-    int Func_0067e840(int);
     void Func_0067ec20(int);
     void Func_0067ecb0();
-    int Func_0067ed00(int);
     void Func_0067edb0(int);
     void Func_0067edf0(int);
     void Func_0067fa20(int, int, int, int, int);
@@ -541,17 +538,11 @@ struct Unk {
     int Func_0067fb70();
     int Func_0067fb80();
     int Func_0067fe10();
-    int Func_00680560(int);
-    int Func_006805d0(int);
-    int Func_00680640(int);
-    int Func_00680740(int);
-    int Func_00680830(int);
     void Func_00680930(float, float, float, float, float);
     int Func_00680a80(int);
     void Func_00680a80(unsigned char);
     void Func_00680ad0(int);
     int Func_00680b20(float);
-    int Func_00680b70(int);
     int Func_00680c10(int);
     void Func_00680c10(unsigned char);
     void Func_00680c50(int);
@@ -569,7 +560,6 @@ struct Unk {
     void Func_00680f00(unsigned char);
     int Func_00680f40(int);
     void Func_00680f40(unsigned char);
-    int Func_00680fd0(int);
     int Func_00681060(const char *, int, int, int);
     int Func_00681060(int, int, int, int);
     void Func_00681130();
@@ -623,7 +613,6 @@ struct Unk {
 int Func_0041c510(int);
 int Func_00465660(int);
 int Func_004657e0(int);
-int Func_0067f330(int, int);
 int Func_00682970(int, float, float, float);
 int Func_00688e70(int);
 int Func_00688e80(int);
@@ -1049,7 +1038,8 @@ public:
 class EDisplayOptions : public Unk {
 public:
     int Construct();
-    void LoadPreset(int a0);
+    void LoadPreset(DISPLAYPRESET a0);
+    int LoadPreset(int);
 
     S20 m_0;
 };
@@ -1061,7 +1051,7 @@ public:
 
 class ERenderProfileZone : public Unk {
 public:
-    int Construct(int a0, int a1);
+    int Construct(const char *str, const EVec4 &vec4);
     void Destruct();
 };
 
@@ -1094,50 +1084,60 @@ public:
 
 class ERenderer : public Unk {
 public:
-    bool Init(int a0, int a1);
-    void Reset(int a0);
+    bool Init(void *a0, unsigned int a1);
+    void Reset(unsigned int a0);
     bool RestoreSize();
     void Shutdown();
-    void Present(unsigned char a0);
+    void Present(bool a0);
     void BeginSwap();
-    void EndSwap(unsigned char a0);
-    void SetRenderState(int a0);
+    void EndSwap(bool a0);
+    void SetRenderState(ERenderState *renderState);
     void GetViewportDimensions(int a0, int a1);
     void GetRenderTargetDimensions(int a0, int a1);
-    void SetVertexShader(int a0);
-    void ClearRenderTarget(int a0, unsigned char a1, unsigned char a2, unsigned char a3, float a4);
+    void SetVertexShader(unsigned int a0);
+    static int CreateCubemapViewMatrix(int a0, int a1);
+    void ClearRenderTarget(const EVec4 &vec4, bool a1, bool a2, bool a3, float a4);
     bool SetScissorsRegion();
     void PersistDisplay();
     int GetVBlankCount();
     int invalidateRenderStates();
-    void setBlendMode(int a0, unsigned char a1);
-    void setStencilMode(int a0, unsigned char a1);
-    void setShadeMode(int a0);
-    void setFillMode(int a0);
-    void setCullMode(int a0);
-    void setZBufferEnable(unsigned char a0);
-    void setZBufferWriteEnable(unsigned char a0);
-    void setZBufferCompareFunc(int a0);
+    void setBlendMode(ERenderState *renderState, bool a1);
+    void setStencilMode(ERenderState *renderState, bool a1);
+    void setShadeMode(SHADEMODE a0);
+    void setFillMode(FILLMODE a0);
+    void setCullMode(CULLMODE a0);
+    void setZBufferEnable(bool a0);
+    void setZBufferWriteEnable(bool a0);
+    void setZBufferCompareFunc(COMPAREFUNC a0);
     void setZBias(unsigned char a0);
-    void setAlphaTestEnable(unsigned char a0);
-    void setAlphaTestCompareFunc(int a0);
+    void setAlphaTestEnable(bool a0);
+    void setAlphaTestCompareFunc(COMPAREFUNC a0);
     void setAlphaTestRefValue(unsigned char a0);
-    void setSpecularEnable(unsigned char a0);
-    void setFogEnable(unsigned char a0);
+    void setSpecularEnable(bool a0);
+    void setFogEnable(bool a0);
     void setWireframeOffset(float a0);
-    void setFastColorFillEnable(unsigned char a0);
-    void setColorWriteMode(int a0);
+    void setFastColorFillEnable(bool a0);
+    void setColorWriteMode(COLORWRITEMODE a0);
     int CreateVertexPool(int, int, int);
+    int EndPush(unsigned int *);
     int EndSwap(int);
-    int SetTextureStages(int, int);
+    int SetRenderState(int);
+    int SetTextureStages(ETextureStageState *, unsigned int);
+    int SetVertexShader(int);
+    int setAlphaTestCompareFunc(int);
     int setAlphaTestEnable(int);
     int setAlphaTestRefValue(int);
     int setBlendMode(int, int);
+    int setColorWriteMode(int);
+    int setCullMode(int);
     int setFastColorFillEnable(int);
+    int setFillMode(int);
     int setFogEnable(int);
+    int setShadeMode(int);
     int setSpecularEnable(int);
     int setStencilMode(int, int);
     int setZBias(int);
+    int setZBufferCompareFunc(int);
     int setZBufferEnable(int);
     int setZBufferWriteEnable(int);
 
@@ -1233,7 +1233,7 @@ public:
 };
 
 // ERenderer::Init(void*, unsigned int)
-bool ERenderer::Init(int a0, int a1)
+bool ERenderer::Init(void *a0, unsigned int a1)
 {
     S20 v92;
     int v91;
@@ -1261,7 +1261,7 @@ bool ERenderer::Init(int a0, int a1)
     }
     Func_006ed06e((int)this + 40, 0, 0x13c);  // msvcr90.dll!memset
     InitializeCriticalSection((int)&g_791490_c);
-    if (!Func_0067bc90(a0, a1)) {
+    if (!Func_0067bc90((int)a0, a1)) {
         return false;
     }
     v21 = (int)_aligned_malloc(20, 16);
@@ -1318,9 +1318,9 @@ bool ERenderer::Init(int a0, int a1)
 }
 
 // ERenderer::Reset(unsigned int)
-void ERenderer::Reset(int a0)
+void ERenderer::Reset(unsigned int a0)
 {
-    Func_0067bed0(a0);
+    EndPush((unsigned int *)a0);
     m_59c = a0;
 }
 
@@ -1360,7 +1360,7 @@ void ERenderer::Shutdown()
     }
     DeleteCriticalSection((int)&g_791490_c);
     Func_0067ecb0();
-    Func_0067ed00(0);  // ERenderer::SetVertexShader(unsigned int)
+    SetVertexShader(0);
     delete (DV0 *)m_5a4;
     m_5a4 = 0;
     delete (DV0 *)m_15b8;
@@ -1417,7 +1417,7 @@ void Class_0067e630::Func_0067e630()
 }
 
 // ERenderer::Present(bool)
-void ERenderer::Present(unsigned char a0)
+void ERenderer::Present(bool a0)
 {
     Func_0067e6b0();  // ERenderer::BeginSwap()
     EndSwap(a0);
@@ -1429,16 +1429,16 @@ void ERenderer::BeginSwap()
 }
 
 // ERenderer::EndSwap(bool)
-void ERenderer::EndSwap(unsigned char a0)
+void ERenderer::EndSwap(bool a0)
 {
     int v11;
     S128 v5;
 
     ((Unk *)&v5)->Func_004021c0();
-    Func_0067e840((int)&v5);  // ERenderer::SetRenderState(ERenderState*)
+    SetRenderState((int)&v5);
     SetTextureStages(0, 0);
     Func_0067ecb0();
-    Func_0067ed00(0);  // ERenderer::SetVertexShader(unsigned int)
+    SetVertexShader(0);
     if (m_1648) {
         Func_0067cbc0();
     } else {
@@ -1463,65 +1463,65 @@ void ERenderer::EndSwap(unsigned char a0)
 }
 
 // ERenderer::SetRenderState(ERenderState*)
-void ERenderer::SetRenderState(int a0)
+void ERenderer::SetRenderState(ERenderState *renderState)
 {
     unsigned char v5;
 
     v5 = m_330;
-    if (!v5 || *(int *)(a0 + 4) != m_334) {
-        setBlendMode(a0, v5);
+    if (!v5 || *(int *)((int)renderState + 4) != m_334) {
+        setBlendMode((int)renderState, v5);
     }
-    if (!v5 || *(int *)(a0 + 8) != m_338 || *(unsigned char *)(a0 + 12) != m_33c) {
-        setStencilMode(a0, v5);
+    if (!v5 || *(int *)((int)renderState + 8) != m_338 || *(unsigned char *)((int)renderState + 12) != m_33c) {
+        setStencilMode((int)renderState, v5);
     }
-    if (!v5 || *(int *)(a0 + 16) != m_340) {
-        Func_00680560(*(int *)(a0 + 16));  // ERenderer::setShadeMode(SHADEMODE)
+    if (!v5 || *(int *)((int)renderState + 16) != m_340) {
+        setShadeMode(*(int *)((int)renderState + 16));
     }
-    if (!v5 || *(int *)(a0 + 20) != m_344) {
-        Func_006805d0(*(int *)(a0 + 20));  // ERenderer::setFillMode(FILLMODE)
+    if (!v5 || *(int *)((int)renderState + 20) != m_344) {
+        setFillMode(*(int *)((int)renderState + 20));
     }
-    if (!v5 || *(int *)(a0 + 24) != m_348) {
-        Func_00680640(*(int *)(a0 + 24));  // ERenderer::setCullMode(CULLMODE)
+    if (!v5 || *(int *)((int)renderState + 24) != m_348) {
+        setCullMode(*(int *)((int)renderState + 24));
     }
-    if (!v5 || *(unsigned char *)(a0 + 28) != m_34c) {
-        setZBufferEnable(*(unsigned char *)(a0 + 28));
+    if (!v5 || *(unsigned char *)((int)renderState + 28) != m_34c) {
+        setZBufferEnable(*(unsigned char *)((int)renderState + 28));
     }
-    if (!v5 || *(unsigned char *)(a0 + 29) != m_34d) {
-        setZBufferWriteEnable(*(unsigned char *)(a0 + 29));
+    if (!v5 || *(unsigned char *)((int)renderState + 29) != m_34d) {
+        setZBufferWriteEnable(*(unsigned char *)((int)renderState + 29));
     }
-    if (!v5 || *(int *)(a0 + 32) != m_350) {
-        Func_00680740(*(int *)(a0 + 32));  // ERenderer::setZBufferCompareFunc(COMPAREFUNC)
+    if (!v5 || *(int *)((int)renderState + 32) != m_350) {
+        setZBufferCompareFunc(*(int *)((int)renderState + 32));
     }
-    if (!v5 || *(unsigned char *)(a0 + 36) != m_354) {
-        setZBias(*(unsigned char *)(a0 + 36));
+    if (!v5 || *(unsigned char *)((int)renderState + 36) != m_354) {
+        setZBias(*(unsigned char *)((int)renderState + 36));
     }
-    if (!v5 || *(unsigned char *)(a0 + 37) != m_355) {
-        setAlphaTestEnable(*(unsigned char *)(a0 + 37));
+    if (!v5 || *(unsigned char *)((int)renderState + 37) != m_355) {
+        setAlphaTestEnable(*(unsigned char *)((int)renderState + 37));
     }
-    if (!v5 || *(int *)(a0 + 40) != m_358) {
-        Func_00680830(*(int *)(a0 + 40));  // ERenderer::setAlphaTestCompareFunc(COMPAREFUNC)
+    if (!v5 || *(int *)((int)renderState + 40) != m_358) {
+        setAlphaTestCompareFunc(*(int *)((int)renderState + 40));
     }
-    if (!v5 || *(unsigned char *)(a0 + 44) != m_35c) {
-        setAlphaTestRefValue(*(unsigned char *)(a0 + 44));
+    if (!v5 || *(unsigned char *)((int)renderState + 44) != m_35c) {
+        setAlphaTestRefValue(*(unsigned char *)((int)renderState + 44));
     }
-    if (!v5 || *(unsigned char *)(a0 + 45) != m_35d) {
-        setSpecularEnable(*(unsigned char *)(a0 + 45));
-        Func_00680930(*(float *)(a0 + 48), *(float *)(a0 + 52), *(float *)(a0 + 56), *(float *)(a0 + 60), *(float *)(a0 + 64));
+    if (!v5 || *(unsigned char *)((int)renderState + 45) != m_35d) {
+        setSpecularEnable(*(unsigned char *)((int)renderState + 45));
+        Func_00680930(*(float *)((int)renderState + 48), *(float *)((int)renderState + 52), *(float *)((int)renderState + 56), *(float *)((int)renderState + 60), *(float *)((int)renderState + 64));
     }
-    if (!v5 || *(unsigned char *)(a0 + 68) != m_374) {
-        setFogEnable(*(unsigned char *)(a0 + 68));
+    if (!v5 || *(unsigned char *)((int)renderState + 68) != m_374) {
+        setFogEnable(*(unsigned char *)((int)renderState + 68));
     }
-    if (!v5 || *(unsigned char *)(a0 + 69) != m_375) {
-        Func_00680a80(*(unsigned char *)(a0 + 69));
+    if (!v5 || *(unsigned char *)((int)renderState + 69) != m_375) {
+        Func_00680a80(*(unsigned char *)((int)renderState + 69));
     }
-    if (!v5 || *(int *)(a0 + 72) != m_378) {
-        Func_00680ad0(*(int *)(a0 + 72));
+    if (!v5 || *(int *)((int)renderState + 72) != m_378) {
+        Func_00680ad0(*(int *)((int)renderState + 72));
     }
-    if (!v5 || *(float *)(a0 + 76) != m_37c) {
-        Func_00680b20(*(float *)(a0 + 76));  // ERenderer::setWireframeOffset(float)
+    if (!v5 || *(float *)((int)renderState + 76) != m_37c) {
+        Func_00680b20(*(float *)((int)renderState + 76));  // ERenderer::setWireframeOffset(float)
     }
-    if (!v5 || *(unsigned char *)(a0 + 80) != m_380) {
-        setFastColorFillEnable(*(unsigned char *)(a0 + 80));
+    if (!v5 || *(unsigned char *)((int)renderState + 80) != m_380) {
+        setFastColorFillEnable(*(unsigned char *)((int)renderState + 80));
     }
     m_330 = 1;
 }
@@ -1566,7 +1566,7 @@ void Class_0067a9e0::Func_0067ecb0()
 }
 
 // ERenderer::SetVertexShader(unsigned int)
-void ERenderer::SetVertexShader(int a0)
+void ERenderer::SetVertexShader(unsigned int a0)
 {
     int v11;
     int v5;
@@ -1602,7 +1602,8 @@ void Class_0067edf0::Func_0067edf0(int a0)
     m_94 = -1;
 }
 
-int Func_0067f330(int a0, int a1)
+// ERenderer::CreateCubemapViewMatrix(CUBEMAPFACE)
+int ERenderer::CreateCubemapViewMatrix(int a0, int a1)
 {
     float v70;
     float v59;
@@ -1677,7 +1678,7 @@ int Func_0067f330(int a0, int a1)
 }
 
 // ERenderer::ClearRenderTarget(EVec4 const&, bool, bool, bool, float)
-void ERenderer::ClearRenderTarget(int a0, unsigned char a1, unsigned char a2, unsigned char a3, float a4)
+void ERenderer::ClearRenderTarget(const EVec4 &vec4, bool a1, bool a2, bool a3, float a4)
 {
     int v28;
     S60 v26;
@@ -1695,7 +1696,7 @@ void ERenderer::ClearRenderTarget(int a0, unsigned char a1, unsigned char a2, un
     if (a3) {
         v11 = v11 | 4;
     }
-    v5 = Func_0041c510(a0);
+    v5 = Func_0041c510((int)&vec4);
     v21 = ((W43_iiiiifi *)*(int *)(m_24 + 4))->Call(0, 0, v11, v5, a4, 0);
     if (v21 < 0) {
         Func_00688e70(v21);
@@ -1960,65 +1961,65 @@ int ERenderer::invalidateRenderStates()
 }
 
 // ERenderer::setBlendMode(ERenderState*, bool)
-void ERenderer::setBlendMode(int a0, unsigned char a1)
+void ERenderer::setBlendMode(ERenderState *renderState, bool a1)
 {
-    ((Unk *)a0)->Func_0067fb80();  // ERenderState::convertBlendModeToSubStates()
-    if (!a1 || *(int *)(a0 + 84) != m_384) {
-        Func_00680b70(*(int *)(a0 + 84));  // ERenderer::setColorWriteMode(COLORWRITEMODE)
+    ((Unk *)renderState)->Func_0067fb80();  // ERenderState::convertBlendModeToSubStates()
+    if (!a1 || *(int *)((int)renderState + 84) != m_384) {
+        setColorWriteMode(*(int *)((int)renderState + 84));
     }
-    if (!a1 || *(unsigned char *)(a0 + 88) != m_388) {
-        Func_00680c10(*(unsigned char *)(a0 + 88));
+    if (!a1 || *(unsigned char *)((int)renderState + 88) != m_388) {
+        Func_00680c10(*(unsigned char *)((int)renderState + 88));
     }
-    if (!a1 || *(int *)(a0 + 92) != m_38c) {
-        Func_00680c50(*(int *)(a0 + 92));
+    if (!a1 || *(int *)((int)renderState + 92) != m_38c) {
+        Func_00680c50(*(int *)((int)renderState + 92));
     }
-    if (!a1 || *(int *)(a0 + 96) != m_390) {
-        Func_00680ca0(*(int *)(a0 + 96));
+    if (!a1 || *(int *)((int)renderState + 96) != m_390) {
+        Func_00680ca0(*(int *)((int)renderState + 96));
     }
-    if (!a1 || *(int *)(a0 + 100) != m_394) {
-        Func_00680cf0(*(int *)(a0 + 100));
+    if (!a1 || *(int *)((int)renderState + 100) != m_394) {
+        Func_00680cf0(*(int *)((int)renderState + 100));
     }
-    m_334 = *(int *)(a0 + 4);
+    m_334 = *(int *)((int)renderState + 4);
 }
 
 // ERenderer::setStencilMode(ERenderState*, bool)
-void ERenderer::setStencilMode(int a0, unsigned char a1)
+void ERenderer::setStencilMode(ERenderState *renderState, bool a1)
 {
-    ((Unk *)a0)->Func_0067fe10();  // ERenderState::convertStencilModeToSubStates()
-    if (!a1 || *(unsigned char *)(a0 + 104) != m_398) {
-        Func_00680d40(*(unsigned char *)(a0 + 104));
+    ((Unk *)renderState)->Func_0067fe10();  // ERenderState::convertStencilModeToSubStates()
+    if (!a1 || *(unsigned char *)((int)renderState + 104) != m_398) {
+        Func_00680d40(*(unsigned char *)((int)renderState + 104));
     }
-    if (!a1 || *(int *)(a0 + 108) != m_39c) {
-        Func_00680d80(*(int *)(a0 + 108));
+    if (!a1 || *(int *)((int)renderState + 108) != m_39c) {
+        Func_00680d80(*(int *)((int)renderState + 108));
     }
-    if (!a1 || *(int *)(a0 + 112) != m_3a0) {
-        Func_00680dd0(*(int *)(a0 + 112));
+    if (!a1 || *(int *)((int)renderState + 112) != m_3a0) {
+        Func_00680dd0(*(int *)((int)renderState + 112));
     }
-    if (!a1 || *(int *)(a0 + 116) != m_3a4) {
-        Func_00680e20(*(int *)(a0 + 116));
+    if (!a1 || *(int *)((int)renderState + 116) != m_3a4) {
+        Func_00680e20(*(int *)((int)renderState + 116));
     }
-    if (!a1 || *(int *)(a0 + 120) != m_3a8) {
-        Func_00680e70(*(int *)(a0 + 120));
+    if (!a1 || *(int *)((int)renderState + 120) != m_3a8) {
+        Func_00680e70(*(int *)((int)renderState + 120));
     }
-    if (!a1 || *(unsigned char *)(a0 + 124) != m_3ac) {
-        Func_00680ec0(*(unsigned char *)(a0 + 124));
+    if (!a1 || *(unsigned char *)((int)renderState + 124) != m_3ac) {
+        Func_00680ec0(*(unsigned char *)((int)renderState + 124));
     }
-    if (!a1 || *(unsigned char *)(a0 + 125) != m_3ad) {
-        Func_00680f00(*(unsigned char *)(a0 + 125));
+    if (!a1 || *(unsigned char *)((int)renderState + 125) != m_3ad) {
+        Func_00680f00(*(unsigned char *)((int)renderState + 125));
     }
-    if (!a1 || *(unsigned char *)(a0 + 126) != m_3ae) {
-        Func_00680f40(*(unsigned char *)(a0 + 126));
+    if (!a1 || *(unsigned char *)((int)renderState + 126) != m_3ae) {
+        Func_00680f40(*(unsigned char *)((int)renderState + 126));
     }
-    m_338 = *(int *)(a0 + 8);
-    m_33c = *(unsigned char *)(a0 + 12);
+    m_338 = *(int *)((int)renderState + 8);
+    m_33c = *(unsigned char *)((int)renderState + 12);
 }
 
 // ERenderer::setShadeMode(SHADEMODE)
-void ERenderer::setShadeMode(int a0)
+void ERenderer::setShadeMode(SHADEMODE a0)
 {
     int v5;
 
-    switch (a0) {
+    switch ((int)a0) {
     case 1:
         v5 = 1;
         break;
@@ -2026,15 +2027,15 @@ void ERenderer::setShadeMode(int a0)
         v5 = 2;
     }
     ((W57_iii *)*(int *)(m_24 + 4))->Call(9, v5);
-    m_340 = a0;
+    m_340 = (int)a0;
 }
 
 // ERenderer::setFillMode(FILLMODE)
-void ERenderer::setFillMode(int a0)
+void ERenderer::setFillMode(FILLMODE a0)
 {
     int v5;
 
-    switch (a0) {
+    switch ((int)a0) {
     case 1:
         v5 = 3;
         break;
@@ -2042,15 +2043,15 @@ void ERenderer::setFillMode(int a0)
         v5 = 2;
     }
     ((W57_iii *)*(int *)(m_24 + 4))->Call(8, v5);
-    m_344 = a0;
+    m_344 = (int)a0;
 }
 
 // ERenderer::setCullMode(CULLMODE)
-void ERenderer::setCullMode(int a0)
+void ERenderer::setCullMode(CULLMODE a0)
 {
     int v5;
 
-    switch (a0) {
+    switch ((int)a0) {
     case 1:
         v5 = 1;
         break;
@@ -2061,28 +2062,28 @@ void ERenderer::setCullMode(int a0)
         v5 = 3;
     }
     ((W57_iii *)*(int *)(m_24 + 4))->Call(22, v5);
-    m_348 = a0;
+    m_348 = (int)a0;
 }
 
 // ERenderer::setZBufferEnable(bool)
-void ERenderer::setZBufferEnable(unsigned char a0)
+void ERenderer::setZBufferEnable(bool a0)
 {
     ((W57_iii *)*(int *)(m_24 + 4))->Call(7, a0);
     m_34c = a0;
 }
 
 // ERenderer::setZBufferWriteEnable(bool)
-void ERenderer::setZBufferWriteEnable(unsigned char a0)
+void ERenderer::setZBufferWriteEnable(bool a0)
 {
     ((W57_iii *)*(int *)(m_24 + 4))->Call(14, a0);
     m_34d = a0;
 }
 
 // ERenderer::setZBufferCompareFunc(COMPAREFUNC)
-void ERenderer::setZBufferCompareFunc(int a0)
+void ERenderer::setZBufferCompareFunc(COMPAREFUNC a0)
 {
-    ((W57_iii *)*(int *)(m_24 + 4))->Call(23, Func_00688f40(a0));
-    m_350 = a0;
+    ((W57_iii *)*(int *)(m_24 + 4))->Call(23, Func_00688f40((int)a0));
+    m_350 = (int)a0;
 }
 
 // ERenderer::setZBias(unsigned char)
@@ -2096,17 +2097,17 @@ void ERenderer::setZBias(unsigned char a0)
 }
 
 // ERenderer::setAlphaTestEnable(bool)
-void ERenderer::setAlphaTestEnable(unsigned char a0)
+void ERenderer::setAlphaTestEnable(bool a0)
 {
     ((W57_iii *)*(int *)(m_24 + 4))->Call(15, a0);
     m_355 = a0;
 }
 
 // ERenderer::setAlphaTestCompareFunc(COMPAREFUNC)
-void ERenderer::setAlphaTestCompareFunc(int a0)
+void ERenderer::setAlphaTestCompareFunc(COMPAREFUNC a0)
 {
-    ((W57_iii *)*(int *)(m_24 + 4))->Call(25, Func_00688f40(a0));
-    m_358 = a0;
+    ((W57_iii *)*(int *)(m_24 + 4))->Call(25, Func_00688f40((int)a0));
+    m_358 = (int)a0;
 }
 
 // ERenderer::setAlphaTestRefValue(unsigned char)
@@ -2117,7 +2118,7 @@ void ERenderer::setAlphaTestRefValue(unsigned char a0)
 }
 
 // ERenderer::setSpecularEnable(bool)
-void ERenderer::setSpecularEnable(unsigned char a0)
+void ERenderer::setSpecularEnable(bool a0)
 {
     ((W57_iii *)*(int *)(m_24 + 4))->Call(156, a0);
     ((W57_iii *)*(int *)(m_24 + 4))->Call(157, a0);
@@ -2139,7 +2140,7 @@ void Class_0067a9e0::Func_00680930(float a0, float a1, float a2, float a3, float
 }
 
 // ERenderer::setFogEnable(bool)
-void ERenderer::setFogEnable(unsigned char a0)
+void ERenderer::setFogEnable(bool a0)
 {
     ((W57_iii *)*(int *)(m_24 + 4))->Call(29, a0);
     m_374 = a0;
@@ -2168,18 +2169,18 @@ void ERenderer::setWireframeOffset(float a0)
 }
 
 // ERenderer::setFastColorFillEnable(bool)
-void ERenderer::setFastColorFillEnable(unsigned char a0)
+void ERenderer::setFastColorFillEnable(bool a0)
 {
     m_380 = a0;
     m_598 = 0;
 }
 
 // ERenderer::setColorWriteMode(COLORWRITEMODE)
-void ERenderer::setColorWriteMode(int a0)
+void ERenderer::setColorWriteMode(COLORWRITEMODE a0)
 {
     int v5;
 
-    switch (a0) {
+    switch ((int)a0) {
     case 1:
         v5 = 0;
         break;
@@ -2193,7 +2194,7 @@ void ERenderer::setColorWriteMode(int a0)
         v5 = 15;
     }
     ((W57_iii *)*(int *)(m_24 + 4))->Call(168, v5);
-    m_384 = a0;
+    m_384 = (int)a0;
 }
 
 void Class_0067a9e0::Func_00680c10(unsigned char a0)
@@ -2269,7 +2270,7 @@ void Class_0067a9e0::Func_00680f40(unsigned char a0)
 }
 
 // ERenderProfileZone::ERenderProfileZone(char const*, EVec4 const&)
-int ERenderProfileZone::Construct(int a0, int a1)
+int ERenderProfileZone::Construct(const char *str, const EVec4 &vec4)
 {
     return (int)this;
 }
@@ -2283,14 +2284,14 @@ void ERenderProfileZone::Destruct()
 int EDisplayOptions::Construct()
 {
     memset(&m_0, 0, 20);
-    Func_00680fd0(1);  // EDisplayOptions::LoadPreset(DISPLAYPRESET)
+    LoadPreset(1);
     return (int)this;
 }
 
 // EDisplayOptions::LoadPreset(DISPLAYPRESET)
-void EDisplayOptions::LoadPreset(int a0)
+void EDisplayOptions::LoadPreset(DISPLAYPRESET a0)
 {
-    switch (a0) {
+    switch ((int)a0) {
     case 0:
         (*(int *)&m_0) = 0x280;
         F(int, 0x4) = 0x1e0;

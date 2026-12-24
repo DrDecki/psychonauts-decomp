@@ -117,7 +117,7 @@ LUA_API int lua_copytagmethods (lua_State *L, int tagto, int tagfrom) {
 }
 
 
-int luaT_tagvalue (int t, const Value *v) {
+int luaT_tag2 (int t, const Value *v) {
   switch (t) {
     case LUA_TUSERDATA: return v->ts->u.d.tag;
     case LUA_TTABLE:    return v->a->htag;
@@ -127,7 +127,7 @@ int luaT_tagvalue (int t, const Value *v) {
 
 
 int luaT_tag (const TObject *o) {
-  return luaT_tagvalue(ttype(o), &o->value);
+  return luaT_tag2(ttype(o), &o->value);
 }
 
 

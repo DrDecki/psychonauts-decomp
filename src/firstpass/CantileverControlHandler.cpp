@@ -51,7 +51,7 @@ public:
 
 class ECantileverControlHandler : public Unk {
 public:
-    int Construct(int a0);
+    int Construct(GameApp *gameApp);
     int Func_004d5ed0();
     int Func_004d5ee0();
     int Func_004d5ef0();
@@ -60,11 +60,11 @@ public:
     void CleanupReferences();
     void AddEnergy(float a0);
     void BoundEnergy(float a0);
-    void PostHandleControls_Internal(int a0);
+    void PostHandleControls_Internal(Input &input);
     int DismountToTightrope();
     void Detach(int a0);
-    int DrawDebug(int a0);
-    bool UpdateCantileverInfo(int);
+    int DrawDebug(DisplayTextHelper &displayTextHelper);
+    bool UpdateCantileverInfo(const EHitResult *);
     int setAnimState(float, int, float);
 
     int m_0;
@@ -86,11 +86,11 @@ public:
 
 class EControlHandler : public Unk {
 public:
-    int Construct(int);
+    int Construct(GameApp *);
     int ControlsNeedBothHands(int);
     bool Deactivate();
     int Detach_DisableAttach(float);
-    int Detach_IgnoreEntity(int, float);
+    int Detach_IgnoreEntity(EEntity *, float);
 };
 
 class EEntity : public Unk {
@@ -106,22 +106,22 @@ public:
 
 class ESkeleton : public Unk {
 public:
-    int RemoveSkelAnim(int);
+    int RemoveSkelAnim(ESkelAnim *);
 };
 
 class ETightropeEntity : public Unk {
 public:
-    int AddVelocity(int);
+    int AddVelocity(const EVec3 &);
     int SetRazPosition(float);
 };
 
 class GameApp : public Unk {
 public:
-    unsigned char SetControlHandler(int, int);
+    unsigned char SetControlHandler(CONTROL_HANDLER_TYPE, void *);
 };
 
 // ECantileverControlHandler::ECantileverControlHandler(GameApp*)
-int ECantileverControlHandler::Construct(int a0)
+int ECantileverControlHandler::Construct(GameApp *gameApp)
 {
     int v39;
     int v28;
@@ -130,7 +130,7 @@ int ECantileverControlHandler::Construct(int a0)
     int v11;
     int v5;
 
-    ((EControlHandler *)this)->Construct(a0);
+    ((EControlHandler *)this)->Construct(gameApp);
     m_0 = (int)&g_708504_c;
     m_280 = 0;
     v5 = (int)this + 0x290;
@@ -221,7 +221,7 @@ bool ECantileverControlHandler::Deactivate()
             *(float *)v21 = 1.0f;
         } else {
             v28 = *(int *)(v21 + 48);
-            ((ESkeleton *)v28)->RemoveSkelAnim(v21);
+            ((ESkeleton *)v28)->RemoveSkelAnim((ESkelAnim *)v21);
         }
     }
     if (!m_358) {
@@ -342,7 +342,7 @@ void ECantileverControlHandler::BoundEnergy(float a0)
 }
 
 // ECantileverControlHandler::PostHandleControls_Internal(Input&)
-void ECantileverControlHandler::PostHandleControls_Internal(int a0)
+void ECantileverControlHandler::PostHandleControls_Internal(Input &input)
 {
     if (m_2d0) {
         UpdateCantileverInfo(0);
@@ -386,7 +386,7 @@ int ECantileverControlHandler::DismountToTightrope()
     v26 = 0.0f;
     v21 = -4e+02f;
     v11 = 0.0f;
-    ((ETightropeEntity *)Func_004d78a0())->AddVelocity((int)&v26);
+    ((ETightropeEntity *)Func_004d78a0())->AddVelocity(*(const EVec3 *)&v26);
     return Func_004da990(2);  // ECantileverControlHandler::Detach(ECantileverControlHandler::EDetach)
 }
 
@@ -409,7 +409,7 @@ void ECantileverControlHandler::Detach(int a0)
     v5 = Func_004e5d90();
     v11 = *(int *)(v5 + 16);
     ((EControlHandler *)this)->Detach_DisableAttach(0.2f);
-    ((EControlHandler *)this)->Detach_IgnoreEntity(m_280, 0.1f);
+    ((EControlHandler *)this)->Detach_IgnoreEntity((EEntity *)(m_280), 0.1f);
     if (m_280 != 0) {
         v28 = *(int *)(m_280 + 12);
         if (v28 != 0) {
@@ -428,15 +428,15 @@ void ECantileverControlHandler::Detach(int a0)
     m_368 = 0.0f;
     switch (a0) {
     case 2:
-        ((GameApp *)g_78bc20)->SetControlHandler(7, m_280);
+        ((GameApp *)g_78bc20)->SetControlHandler((CONTROL_HANDLER_TYPE)7, (void *)(m_280));
         return;
     case 1:
-        ((GameApp *)g_78bc20)->SetControlHandler(0, 0);
+        ((GameApp *)g_78bc20)->SetControlHandler((CONTROL_HANDLER_TYPE)0, 0);
     }
 }
 
 // ECantileverControlHandler::DrawDebug(DisplayTextHelper&)
-int ECantileverControlHandler::DrawDebug(int a0)
+int ECantileverControlHandler::DrawDebug(DisplayTextHelper &displayTextHelper)
 {
     float v45;
     float v39;
@@ -446,8 +446,8 @@ int ECantileverControlHandler::DrawDebug(int a0)
     float v11;
     float v5;
 
-    ((X0_isd *)a0)->Call("t: %.0f", m_364);
-    ((X0_isd *)a0)->Call("w: %.0f", m_368);
+    ((X0_isd *)&displayTextHelper)->Call("t: %.0f", m_364);
+    ((X0_isd *)&displayTextHelper)->Call("w: %.0f", m_368);
     v11 = -*(float *)g_77ecfc * g_703698_d * g_7084dc_f;
     v28 = m_364;
     v39 = cos(v28 * g_78ba98_d);
@@ -455,7 +455,7 @@ int ECantileverControlHandler::DrawDebug(int a0)
     v26 = g_7084dc_f * g_7084dc_f;
     v45 = m_368 * g_78baa0_f;
     v5 = v26 * 0.5f * RetF(v45 * v45);
-    ((X0_isd *)a0)->Call("K: %.2f", v5 / v11);
-    ((X0_isd *)a0)->Call("U: %.2f", v21 / v11);
-    return ((X0_isd *)a0)->Call("E: %.2f", (v5 + v21) / v11);
+    ((X0_isd *)&displayTextHelper)->Call("K: %.2f", v5 / v11);
+    ((X0_isd *)&displayTextHelper)->Call("U: %.2f", v21 / v11);
+    return ((X0_isd *)&displayTextHelper)->Call("E: %.2f", (v5 + v21) / v11);
 }

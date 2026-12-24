@@ -4,14 +4,14 @@
 
 // texture coordinates of a sprite
 struct ETexFrame {
-    ETexFrame(const Vector2 &min, const Vector2 &max) : m_min(min), m_max(max) {}
+    ETexFrame(const EVec2 &min, const EVec2 &max) : m_min(min), m_max(max) {}
     ~ETexFrame() {}
 
-    Vector2 m_min;
-    Vector2 m_max;
+    EVec2 m_min;
+    EVec2 m_max;
 };
 
-ETexFrame cg_TexFrameDefault(Vector2(0.0f, 0.0f), Vector2(1.0f, 1.0f));
-ETexFrame cg_TexFrameFlipY(Vector2(0.0f, 1.0f), Vector2(1.0f, 0.0f));
-ETexFrame cg_TexFrameFlipX(Vector2(1.0f, 0.0f), Vector2(0.0f, 1.0f));
-ETexFrame cg_TexFrameFlipXY(Vector2(1.0f, 1.0f), Vector2(0.0f, 0.0f));
+ETexFrame cg_TexFrameDefault(EVec2(0.0f, 0.0f), EVec2(1.0f, 1.0f));
+ETexFrame cg_TexFrameFlipY(EVec2(0.0f, 1.0f), EVec2(1.0f, 0.0f));
+ETexFrame cg_TexFrameFlipX(EVec2(1.0f, 0.0f), EVec2(0.0f, 1.0f));
+ETexFrame cg_TexFrameFlipXY(EVec2(1.0f, 1.0f), EVec2(0.0f, 0.0f));

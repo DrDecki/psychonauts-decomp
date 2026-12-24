@@ -75,7 +75,6 @@ struct V50_isfii {
 // member functions of any class
 struct Unk {
     float Func_00413310();
-    int Func_00418a10(int, int);
     int Func_004e5d70();
     int Func_00507660(int);
     int Func_00560d00();
@@ -90,7 +89,7 @@ bool Func_00564390(int);
 class EControlHandler : public Unk {
 public:
     int CleanupReferences();
-    int Construct(int);
+    int Construct(GameApp *);
 };
 
 class EEntity : public Unk {
@@ -112,7 +111,7 @@ public:
 
 class ETKControlHandler : public Unk {
 public:
-    int Construct(int a0);
+    int Construct(GameApp *gameApp);
     int Func_00560d00();
     int Func_00560d10();
     int Func_00560d20(int a0);
@@ -121,10 +120,10 @@ public:
     void CreateClaws();
     void DestroyClaws();
     void LevelCleanup();
-    bool IsActivationPressed(int a0, int a1);
-    int GetTKValue(int a0);
-    void LoadMeshes(int a0);
-    void UnloadMeshes(int a0);
+    bool IsActivationPressed(const Input &input, int a1);
+    int GetTKValue(EMeshEntity *meshEntity);
+    void LoadMeshes(const char *str);
+    void UnloadMeshes(const char *str);
     bool ActivateClaw();
     void SetAmbientPitch(float a0);
 
@@ -151,21 +150,26 @@ public:
 
 class ETelekinesisEntity : public Unk {
 public:
-    int LoadMeshes(int);
-    int UnloadMeshes(int);
+    int LoadMeshes(const char *);
+    int UnloadMeshes(const char *);
+};
+
+class EVec3 : public Unk {
+public:
+    int Cross(int, int);
 };
 
 class GameApp : public Unk {
 public:
-    int DelayedDelete_004fa190(int);
+    int DelayedDelete_004fa190(EEntity *);
 };
 
 // ETKControlHandler::ETKControlHandler(GameApp*)
-int ETKControlHandler::Construct(int a0)
+int ETKControlHandler::Construct(GameApp *gameApp)
 {
     int v5;
 
-    ((EControlHandler *)this)->Construct(a0);
+    ((EControlHandler *)this)->Construct(gameApp);
     m_0 = (int)&g_70f334_c;
     m_23c = 0;
     m_244 = 0;
@@ -289,7 +293,7 @@ void ETKControlHandler::DestroyClaws()
     v5 = 0;
     for (; (unsigned int)v5 < 3; v5 = v5 + 1) {
         if (((int *)((int)this + 0x230))[v5] != 0) {
-            ((GameApp *)g_78bc20)->DelayedDelete_004fa190(((int *)((int)this + 0x230))[v5]);
+            ((GameApp *)g_78bc20)->DelayedDelete_004fa190((EEntity *)(((int *)((int)this + 0x230))[v5]));
             ((int *)((int)this + 0x230))[v5] = 0;
         }
     }
@@ -311,12 +315,12 @@ void ETKControlHandler::LevelCleanup()
 }
 
 // ETKControlHandler::IsActivationPressed(Input const&, EPsiPower)
-bool ETKControlHandler::IsActivationPressed(int a0, int a1)
+bool ETKControlHandler::IsActivationPressed(const Input &input, int a1)
 {
     int v5;
 
     v5 = *(int *)(g_78bc20 + 0x823c);
-    if ((*(unsigned char *)(a0 + 33) && Slot(*(int *)(v5 + K(1) * 116 + 0x2e4)) == a1) || (*(unsigned char *)(a0 + 30) && Slot(*(int *)(v5 + K(0) * 116 + 0x2e4)) == a1) || (*(unsigned char *)(a0 + 35) && Slot(*(int *)(v5 + K(2) * 116 + 0x2e4)) == a1)) {
+    if ((*(unsigned char *)((int)&input + 33) && Slot(*(int *)(v5 + K(1) * 116 + 0x2e4)) == a1) || (*(unsigned char *)((int)&input + 30) && Slot(*(int *)(v5 + K(0) * 116 + 0x2e4)) == a1) || (*(unsigned char *)((int)&input + 35) && Slot(*(int *)(v5 + K(2) * 116 + 0x2e4)) == a1)) {
         return true;
     }
     return false;
@@ -333,24 +337,24 @@ unsigned char Func_005642a0(int a0, int a1, int a2)
 
     v21 = *(int *)(a0 + 16);
     *(S12 *)(v21 + 236) = *(S12 *)a1;
-    ((Unk *)a2)->Func_00418a10((int)&v11, a1);
-    ((Unk *)&v11)->Func_00413310();  // Vector3::Normalize
-    ((Unk *)a1)->Func_00418a10((int)&v5, (int)&v11);
-    ((Unk *)&v5)->Func_00413310();  // Vector3::Normalize
+    ((EVec3 *)a2)->Cross((int)&v11, a1);
+    ((Unk *)&v11)->Func_00413310();  // EVec3::Normalize
+    ((EVec3 *)a1)->Cross((int)&v5, (int)&v11);
+    ((Unk *)&v5)->Func_00413310();  // EVec3::Normalize
     v39 = *(int *)(a0 + 16);
     return ((EPhysics *)v39)->SetAbsRotation_0046f2d0((int)&v11, (int)&v5, a1, 0);
 }
 
 // ETKControlHandler::GetTKValue(EMeshEntity*)
-int ETKControlHandler::GetTKValue(int a0)
+int ETKControlHandler::GetTKValue(EMeshEntity *meshEntity)
 {
     int v11;
     int v5;
 
-    if (a0 == 0) {
+    if (meshEntity == 0) {
         return 0;
     }
-    v11 = *(int *)(a0 + 12);
+    v11 = *(int *)((int)meshEntity + 12);
     if (v11 == 0) {
         return 0;
     }
@@ -379,24 +383,24 @@ bool Func_00564390(int a0)
 }
 
 // ETKControlHandler::LoadMeshes(char const*)
-void ETKControlHandler::LoadMeshes(int a0)
+void ETKControlHandler::LoadMeshes(const char *str)
 {
     int v5;
 
     v5 = 0;
     for (; v5 < 3; v5 = v5 + 1) {
-        ((ETelekinesisEntity *)((int *)((int)this + 0x230))[v5])->LoadMeshes(a0);
+        ((ETelekinesisEntity *)((int *)((int)this + 0x230))[v5])->LoadMeshes(str);
     }
 }
 
 // ETKControlHandler::UnloadMeshes(char const*)
-void ETKControlHandler::UnloadMeshes(int a0)
+void ETKControlHandler::UnloadMeshes(const char *str)
 {
     int v5;
 
     v5 = 0;
     for (; v5 < 3; v5 = v5 + 1) {
-        ((ETelekinesisEntity *)((int *)((int)this + 0x230))[v5])->UnloadMeshes(a0);
+        ((ETelekinesisEntity *)((int *)((int)this + 0x230))[v5])->UnloadMeshes(str);
     }
 }
 

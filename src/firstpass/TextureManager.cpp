@@ -5,12 +5,9 @@
 struct S12 { int m[3]; };
 struct S24 { int m[6]; };
 struct S28 { int m[7]; };
-struct S40 { int m[10]; };
 struct S52 { int m[13]; };
 struct S56 { int m[14]; };
-struct S60 { int m[15]; };
 struct S264 { int m[66]; };
-struct S3072 { int m[768]; };
 
 // globals, named after their address
 extern char g_703630_c;
@@ -66,14 +63,12 @@ struct V4_iii {
 
 // member functions of any class
 struct Unk {
-    float Func_00401900(int);
     int Func_00408960(int, int);
     int Func_0040ac00(int, int, int);
     int Func_0040aeb0(int, int);
     int Func_0040af40(int, int);
     int Func_0040afb0();
     int Func_0040bb00();
-    float Func_00413310();
     int Func_00480460(int, int);
     void Func_00480ce0(int);
     void Func_00482a00(int, int);
@@ -81,7 +76,6 @@ struct Unk {
     void Func_00483e40(int, int);
     void Func_00483e60(int, int);
     int Func_00483ec0(int);
-    int Func_00484220(int, int);
     void Func_004844d0();
     int Func_004844e0(int, int);
     int Func_004844e0(int, unsigned char);
@@ -263,13 +257,13 @@ public:
 
 class EFileManager : public Unk {
 public:
-    bool Exists(int, int);
+    bool Exists(const char *, EFileLoc);
     int GetFullPath(int, int, int, int);
 };
 
 class EFileStream : public Unk {
 public:
-    int Construct(int a0, int a1, int a2);
+    int Construct(EFile *file, EStreamType a1, EAutoCloseTag a2);
     int Destruct();
 
     int m_0;
@@ -298,43 +292,46 @@ public:
     int Destruct();
     int GetTextureFormatString();
     int GetTextureSize();
-    int ReadFromPackFile(int);
+    int ReadFromPackFile(EFileReader &);
 };
 
 class EGameTextureManager : public Unk {
 public:
     int Construct();
-    int AddTexture(int a0, int a1, int a2);
-    void SetTextureHandle(int a0, int a1);
-    int AddProceduralTexture(int a0, unsigned char a1, int a2);
-    bool LoadGameTexture(int a0, int a1);
-    int GetTexture(int a0);
-    int GetTextureHandle(int a0, int a1);
-    int GetPaletteHandle(int a0);
+    int AddTexture(const char *str, int a1, int a2);
+    void SetTextureHandle(unsigned int a0, unsigned int a1);
+    int AddProceduralTexture(unsigned int a0, bool a1, const char *str);
+    bool LoadGameTexture(const char *str, EGameTexture *gameTexture);
+    int GetTexture(unsigned int a0);
+    int GetTextureHandle(unsigned int a0, ETexAnimInfo *texAnimInfo);
+    int GetPaletteHandle(unsigned int a0);
     void AnimateTextures();
-    int AnimateTextureUnaffectedTime(int a0);
-    int FindTextureByName(int a0);
-    int FindTextureByHandle(int a0);
+    int AnimateTextureUnaffectedTime(unsigned int a0);
+    int FindTextureByName(const char *str);
+    int FindTextureByHandle(unsigned int a0);
     int CreateBumpmapPalette();
-    int PalettizeBumpmap(int a0, int a1, int a2);
-    void SetTrapTextureString(int a0);
-    bool ReadPackFile_00483320(int a0, int a1);
-    void ReadPackFileTextures(int a0, unsigned short a1, unsigned short a2);
+    void SetTrapTextureString(const char *str);
+    bool ReadPackFile_00483320(const char *str, int a1);
+    int ReadPackFile_004833f0(EFileReader &fileReader, int a1);
+    void ReadPackFileTextures(EFileReader &fileReader, unsigned short a1, unsigned short a2);
     void ValidateTextures();
     int GetTotalReducedCount();
     int GetTotalReducedMemory();
-    int getNearestNormalTableEntry(int a0, int a1, int a2);
-    int registerBitmap(int a0, int a1, unsigned char a2, unsigned char a3);
-    void fixTextureFilename(int a0, int a1);
+    int getNearestNormalTableEntry(const EVec3 &vec3, const EVec3 *vec3_2, int a2);
+    int registerBitmap(EBitmap *bitmap, unsigned int a1, bool a2, bool a3);
+    void fixTextureFilename(char *a0, const char *str);
     int AnimateTexture(int, int);
-    int AutoReduceTextures(int);
-    static int CreateEmptyTexture(int, int);
+    int AutoReduceTextures(unsigned int);
+    static int CreateEmptyTexture(const char *, unsigned int);
     int DeleteTexture(int, int);
-    bool LoadATXTexture(int, int, int);
-    bool LoadRendererTexture(int, int, int, int);
+    bool LoadATXTexture(const char *, const char *, EGameTexture *);
+    bool LoadRendererTexture(const char *, unsigned int, unsigned int &, unsigned int &);
+    int PalettizeBumpmap(int, int, int);
+    int ReadPackFileTextures(int, int, int);
     int ReadPackFile_004833f0(int, int);
+    int fixTextureFilename(int, int);
     int registerBitmap(int, int, int, int);
-    bool resizeBitmap(int, int, int, int, int, int);
+    bool resizeBitmap(int, int, unsigned char *, int, int, unsigned char *);
 
     char pad0[0x20];
     int m_20;
@@ -343,10 +340,10 @@ public:
 
 class EHashBase : public Unk {
 public:
-    int Construct(int);
-    int Find(int, int);
-    int Remove(int, int);
-    int Set(int, int);
+    int Construct(EMemType);
+    int Find(const char *, void *);
+    int Remove(const char *, void *);
+    int Set(const char *, void *);
 };
 
 class EProfileZone : public Unk {
@@ -356,15 +353,12 @@ public:
 
 class ERenderer : public Unk {
 public:
-    static int CreateIndexBuffer(int, int);
+    static int CreateIndexBuffer(unsigned int, unsigned int);
     int CreateSurfaceAliasTexture(int, int, bool, int);
-    int CreateSurfaceAliasTexture(int, int, int, int);
     int DeleteTexture(int, int);
     int FilterTexture(int, int);
-    int GetTextureDimensions(int, int, int);
-    int GetTextureFormat(int);
-    int GetTextureLevelCount(int);
-    bool SaveTextureAsDDS(int, int, int);
+    int GetTextureFormat(unsigned int);
+    bool SaveTextureAsDDS(unsigned int, unsigned int, const char *);
 };
 
 class ETexturePack : public Unk {
@@ -375,12 +369,17 @@ public:
     unsigned char m_4;
 };
 
+class EVec3 : public Unk {
+public:
+    float Dot(const EVec3 &);
+};
+
 // EGameTextureManager::EGameTextureManager()
 int EGameTextureManager::Construct()
 {
     int v5;
 
-    ((EHashBase *)this)->Construct(23);
+    ((EHashBase *)this)->Construct((EMemType)23);
     m_24 = 0;
     ((Unk *)((int)this + 40))->Func_004844e0(0, 0);
     ((Unk *)((int)this + 52))->Func_00484550(0, 0);
@@ -391,7 +390,7 @@ int EGameTextureManager::Construct()
 }
 
 // EGameTextureManager::AddTexture(char const*, unsigned int, EBitmap*)
-int EGameTextureManager::AddTexture(int a0, int a1, int a2)
+int EGameTextureManager::AddTexture(const char *str, int a1, int a2)
 {
     int v157;
     S12 v153;
@@ -412,19 +411,19 @@ int EGameTextureManager::AddTexture(int a0, int a1, int a2)
     int v11;
     int v5;
 
-    Func_00484220((int)&v28, a0);  // EGameTextureManager::fixTextureFilename(char*, char const*)
-    v21 = ((EHashBase *)this)->Find((int)&v28, 0);
+    fixTextureFilename((int)&v28, (int)str);
+    v21 = ((EHashBase *)this)->Find((const char *)&v28, 0);
     if (v21 != 0) {
         if ((a1 & 1)) {
             v39 = ((Unk *)m_20)->Func_00484fe0(v21);
             if (!(*(int *)(v39 + 36) & 1) && ((Bits8<5, 1> *)&*(unsigned char *)(g_78bc20 + 0x9035))->v) {
-                ((Unk *)(g_78bc20 + 0x9a34))->Func_005d40b0(Slot(*(int *)(K(Func_0040a7c0((int)&v113, 0, "Texture '%s' being changed to Locked after startup is complete. Operation not allowed", a0)) + 8)), 0);
+                ((Unk *)(g_78bc20 + 0x9a34))->Func_005d40b0(Slot(*(int *)(K(Func_0040a7c0((int)&v113, 0, "Texture '%s' being changed to Locked after startup is complete. Operation not allowed", (int)str)) + 8)), 0);
                 ((Unk *)&v113)->Func_0040afb0();
                 ((Unk *)&v113)->Func_00408960(0, 0);
             } else {
                 *(int *)(v39 + 36) = *(int *)(v39 + 36) | 1;
             }
-            EGameTextureManager::CreateEmptyTexture((int)&v28, v39);
+            EGameTextureManager::CreateEmptyTexture((const char *)&v28, v39);
         }
         if (a2 != 0) {
             DeleteTexture(v21, 1);
@@ -433,7 +432,7 @@ int EGameTextureManager::AddTexture(int a0, int a1, int a2)
         }
     }
     if ((a1 & 1) && ((Bits8<5, 1> *)&*(unsigned char *)(g_78bc20 + 0x9035))->v) {
-        ((Unk *)(g_78bc20 + 0x9a34))->Func_005d40b0(Slot(*(int *)(K(Func_0040a7c0((int)&v117, 0, "Texture '%s' added as common after startup is complete. Operation not allowed", a0)) + 8)), 0);
+        ((Unk *)(g_78bc20 + 0x9a34))->Func_005d40b0(Slot(*(int *)(K(Func_0040a7c0((int)&v117, 0, "Texture '%s' added as common after startup is complete. Operation not allowed", (int)str)) + 8)), 0);
         ((Unk *)&v117)->Func_0040afb0();
         ((Unk *)&v117)->Func_00408960(0, 0);
         a1 = a1 & -2;
@@ -445,7 +444,7 @@ int EGameTextureManager::AddTexture(int a0, int a1, int a2)
     }
     AutoReduceTextures(0x100000);
     v5 = ((Unk *)m_20)->Func_00484d20();
-    v26 = ((EHashBase *)this)->Set((int)&v28, v5);
+    v26 = ((EHashBase *)this)->Set((const char *)&v28, (void *)v5);
     v11 = ((Unk *)m_20)->Func_00484fe0(v5);
     *(int *)(v11 + 36) = a1;
     if (a2 != 0) {
@@ -458,14 +457,14 @@ int EGameTextureManager::AddTexture(int a0, int a1, int a2)
         a2 = 0;
         if (*(int *)*(int *)(v11 + 4) == 0) {
             ((Unk *)m_20)->Func_00484ef0(v11);
-            ((EHashBase *)this)->Remove((int)&v28, 0);
+            ((EHashBase *)this)->Remove((const char *)&v28, 0);
             return *(int *)(g_78bc20 + 0x8144);
         }
         *(int *)(v11 + 12) = Func_006a6e50((int)&v28, 23);  // StrDup
     } else {
-        if (!LoadGameTexture((int)&v28, v11)) {
+        if (!LoadGameTexture((const char *)&v28, (EGameTexture *)v11)) {
             ((Unk *)m_20)->Func_00484ef0(v11);
-            ((EHashBase *)this)->Remove((int)&v28, 0);
+            ((EHashBase *)this)->Remove((const char *)&v28, 0);
             return *(int *)(g_78bc20 + 0x8144);
         }
     }
@@ -482,7 +481,7 @@ int EGameTextureManager::AddTexture(int a0, int a1, int a2)
                     v94 = (int)strrchr((const char *)(int)&v93, 46);
                     if (v94 != 0) {
                         (int)strncpy((char *)(v94 + 1), "dds", 4);
-                        ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SaveTextureAsDDS(v83, *(int *)(g_78bc20 + 0x8164), ((EFileManager *)g_781d90)->GetFullPath((int)&v93, 4, 0, 0));
+                        ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SaveTextureAsDDS(v83, *(int *)(g_78bc20 + 0x8164), (const char *)(((EFileManager *)g_781d90)->GetFullPath((int)&v93, 4, 0, 0)));
                     }
                 }
             }
@@ -492,7 +491,7 @@ int EGameTextureManager::AddTexture(int a0, int a1, int a2)
             }
         }
     }
-    EGameTextureManager::CreateEmptyTexture((int)&v28, v11);
+    EGameTextureManager::CreateEmptyTexture((const char *)&v28, v11);
     Space<4>();
     return *(int *)v11;
 }
@@ -506,13 +505,13 @@ int Class_0047fcc0::Func_00480460(int a0, int a1)
     int v11;
     int v5;
 
-    Func_00484220((int)&v28, a0);  // EGameTextureManager::fixTextureFilename(char*, char const*)
-    v21 = ((EHashBase *)this)->Find((int)&v28, 0);
+    ((EGameTextureManager *)this)->fixTextureFilename((int)&v28, a0);
+    v21 = ((EHashBase *)this)->Find((const char *)&v28, 0);
     if (v21 != 0) {
         return v21;
     }
     v5 = ((Unk *)m_20)->Func_00484d20();
-    v26 = ((EHashBase *)this)->Set((int)&v28, v5);
+    v26 = ((EHashBase *)this)->Set((const char *)&v28, (void *)v5);
     v11 = ((Unk *)m_20)->Func_00484fe0(v5);
     *(int *)(v11 + 12) = Func_006a6e50((int)&v28, 23);  // StrDup
     v39 = (int)_aligned_malloc(4, 16);
@@ -524,7 +523,7 @@ int Class_0047fcc0::Func_00480460(int a0, int a1)
 }
 
 // EGameTextureManager::SetTextureHandle(unsigned int, unsigned int)
-void EGameTextureManager::SetTextureHandle(int a0, int a1)
+void EGameTextureManager::SetTextureHandle(unsigned int a0, unsigned int a1)
 {
     int v5;
 
@@ -533,7 +532,7 @@ void EGameTextureManager::SetTextureHandle(int a0, int a1)
 }
 
 // EGameTextureManager::AddProceduralTexture(unsigned int, bool, char const*)
-int EGameTextureManager::AddProceduralTexture(int a0, unsigned char a1, int a2)
+int EGameTextureManager::AddProceduralTexture(unsigned int a0, bool a1, const char *str)
 {
     int v21;
     int v11;
@@ -543,8 +542,8 @@ int EGameTextureManager::AddProceduralTexture(int a0, unsigned char a1, int a2)
     v11 = ((Unk *)m_20)->Func_00484fe0(v5);
     v21 = (int)_aligned_malloc(4, 16);
     *(int *)(v11 + 4) = v21;
-    if (a2 != 0) {
-        *(int *)(v11 + 12) = Func_006a6e50(a2, 23);  // StrDup
+    if (str != 0) {
+        *(int *)(v11 + 12) = Func_006a6e50((int)str, 23);  // StrDup
     } else {
         *(int *)(v11 + 12) = Func_006a6e50("Procedural", 23);  // StrDup
     }
@@ -554,7 +553,7 @@ int EGameTextureManager::AddProceduralTexture(int a0, unsigned char a1, int a2)
 }
 
 // EGameTextureManager::LoadGameTexture(char const*, EGameTexture*)
-bool EGameTextureManager::LoadGameTexture(int a0, int a1)
+bool EGameTextureManager::LoadGameTexture(const char *str, EGameTexture *gameTexture)
 {
     int v45;
     int v39;
@@ -564,28 +563,28 @@ bool EGameTextureManager::LoadGameTexture(int a0, int a1)
     int v11;
     S264 v5;
 
-    (int)strncpy((char *)(int)&v5, (const char *)a0, 0x104);
+    (int)strncpy((char *)(int)&v5, (const char *)str, 0x104);
     v26 = (int)strrchr((const char *)(int)&v5, 46);
     if (v26 == 0) {
         return false;
     }
     (int)strncpy((char *)(v26 + 1), "atx", 4);
     v45 = g_78bc20 + 0x9574;
-    if (((EFileManager *)g_781d90)->Exists((int)&v5, *(unsigned char *)(v45 + 15) ? 3 : 1)) {
-        return LoadATXTexture(a0, (int)&v5, a1);
+    if (((EFileManager *)g_781d90)->Exists((const char *)&v5, (EFileLoc)(*(unsigned char *)(v45 + 15) ? 3 : 1))) {
+        return LoadATXTexture(str, (const char *)&v5, gameTexture);
     }
-    if (!LoadRendererTexture(a0, *(int *)(a1 + 36), (int)&v11, (int)&v21)) {
+    if (!LoadRendererTexture(str, *(int *)((int)gameTexture + 36), *(unsigned int *)&v11, *(unsigned int *)&v21)) {
         return false;
     }
-    Func_00480ce0(a0);
-    *(int *)(a1 + 12) = Func_006a6e50(a0, 23);  // StrDup
+    Func_00480ce0((int)str);
+    *(int *)((int)gameTexture + 12) = Func_006a6e50((int)str, 23);  // StrDup
     v28 = (int)_aligned_malloc(4, 16);
-    *(int *)(a1 + 4) = v28;
-    *(int *)*(int *)(a1 + 4) = v11;
+    *(int *)((int)gameTexture + 4) = v28;
+    *(int *)*(int *)((int)gameTexture + 4) = v11;
     if (v21 != 0) {
         v39 = (int)_aligned_malloc(4, 16);
-        *(int *)(a1 + 8) = v39;
-        *(int *)*(int *)(a1 + 8) = v21;
+        *(int *)((int)gameTexture + 8) = v39;
+        *(int *)*(int *)((int)gameTexture + 8) = v21;
     }
     return true;
 }
@@ -595,13 +594,13 @@ void Class_0047fcc0::Func_00480ce0(int a0)
 }
 
 // EGameTextureManager::GetTexture(unsigned int)
-int EGameTextureManager::GetTexture(int a0)
+int EGameTextureManager::GetTexture(unsigned int a0)
 {
     return ((Unk *)m_20)->Func_00484fe0(a0);
 }
 
 // EGameTextureManager::GetTextureHandle(unsigned int, ETexAnimInfo*)
-int EGameTextureManager::GetTextureHandle(int a0, int a1)
+int EGameTextureManager::GetTextureHandle(unsigned int a0, ETexAnimInfo *texAnimInfo)
 {
     int v21;
     int v11;
@@ -616,8 +615,8 @@ int EGameTextureManager::GetTextureHandle(int a0, int a1)
     }
     v11 = 0;
     if (*(int *)(v5 + 16) != 0) {
-        if (a1 != 0) {
-            v11 = (int)*(float *)(a1 + 4);
+        if (texAnimInfo != 0) {
+            v11 = (int)*(float *)((int)texAnimInfo + 4);
         } else {
             v11 = (int)*(float *)(*(int *)(v5 + 16) + 4);
         }
@@ -637,7 +636,7 @@ int EGameTextureManager::GetTextureHandle(int a0, int a1)
 }
 
 // EGameTextureManager::GetPaletteHandle(unsigned int)
-int EGameTextureManager::GetPaletteHandle(int a0)
+int EGameTextureManager::GetPaletteHandle(unsigned int a0)
 {
     int v5;
 
@@ -673,7 +672,7 @@ void EGameTextureManager::AnimateTextures()
 }
 
 // EGameTextureManager::AnimateTextureUnaffectedTime(unsigned int)
-int EGameTextureManager::AnimateTextureUnaffectedTime(int a0)
+int EGameTextureManager::AnimateTextureUnaffectedTime(unsigned int a0)
 {
     S28 v11;
     int v5;
@@ -685,25 +684,25 @@ int EGameTextureManager::AnimateTextureUnaffectedTime(int a0)
     if (*(int *)(v5 + 16) != 0) {
         *(S28 *)&v11 = *(S28 *)*(int *)(v5 + 16);
         AnimateTexture((int)&v11, 1);
-        return GetTextureHandle(a0, (int)&v11);
+        return GetTextureHandle(a0, (ETexAnimInfo *)&v11);
     }
     return *(int *)*(int *)(v5 + 4);
 }
 
 // EGameTextureManager::FindTextureByName(char const*)
-int EGameTextureManager::FindTextureByName(int a0)
+int EGameTextureManager::FindTextureByName(const char *str)
 {
     S264 v21;
     int v11;
     int v5;
 
-    Func_00484220((int)&v21, a0);  // EGameTextureManager::fixTextureFilename(char*, char const*)
-    v5 = ((EHashBase *)this)->Find((int)&v21, 0);
+    fixTextureFilename((int)&v21, (int)str);
+    v5 = ((EHashBase *)this)->Find((const char *)&v21, 0);
     return v5 != 0 ? ((Unk *)m_20)->Func_00484fe0(v5) : 0;
 }
 
 // EGameTextureManager::FindTextureByHandle(unsigned int)
-int EGameTextureManager::FindTextureByHandle(int a0)
+int EGameTextureManager::FindTextureByHandle(unsigned int a0)
 {
     int v11;
     int v5;
@@ -744,106 +743,15 @@ int EGameTextureManager::CreateBumpmapPalette()
     return v11;
 }
 
-// EGameTextureManager::PalettizeBumpmap(unsigned int, float*, float*)
-int EGameTextureManager::PalettizeBumpmap(int a0, int a1, int a2)
-{
-    S40 v102;
-    S60 v96;
-    int v85;
-    int v80;
-    S12 v43;
-    int v38;
-    S12 v34;
-    int v24;
-    int v19;
-    int v8;
-    float v157;
-    int v153;
-    int v117;
-    int v113;
-    int v94;
-    int v93;
-    S12 v92;
-    int v91;
-    int v83;
-    S3072 v70;
-    int v59;
-    float v45;
-    int v39;
-    int v28;
-    float v26;
-    int v21;
-    int v11;
-    int v5;
-
-    v5 = ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetTextureFormat(a0);
-    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetTextureDimensions(a0, (int)&v39, (int)&v28);
-    v83 = ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetTextureLevelCount(a0);
-    v21 = ((Unk *)*(int *)(g_78bc20 + 0x194))->Func_006846c0(14, v39, v28, v83, 0, 0);
-    if (v21 == 0) {
-        return 0;
-    }
-    v85 = 0x100;
-    v80 = (int)&v70;
-    while ((v85 = v85 - 1) >= 0) {
-        *(float *)(v80 + 8) = 0.0f;
-        *(float *)(v80 + 4) = 0.0f;
-        *(float *)v80 = 0.0f;
-        v80 = v80 + 12;
-    }
-    v91 = 0;
-    for (; v91 < 0x100; v91 = v91 + 1) {
-        ERenderer::CreateIndexBuffer((int)&v92, v91);
-        v93 = Func_00485150((int)&v92);
-        *(S12 *)&v92 = *(S12 *)Func_004851f0((int)&v43, v93);
-        ((Unk *)&v92)->Func_00413310();  // Vector3::Normalize
-        *(S12 *)((int)&v70 + v91 * 12) = *(S12 *)&v92;
-    }
-    v26 = 0.0f;
-    v45 = 0.0f;
-    v11 = 0;
-    v94 = 0;
-    for (; v94 < v83; v94 = v94 + 1) {
-        v113 = ((Unk *)*(int *)(g_78bc20 + 0x194))->Func_00684e50(a0, v94, (int)&v8, 1, 0);
-        v153 = ((Unk *)*(int *)(g_78bc20 + 0x194))->Func_00684e50(v21, v94, (int)&v117, 0, 0);
-        v8 = (unsigned int)v8 >> 2;
-        v19 = 0;
-        for (; v19 < v28; v19 = v19 + 1) {
-            v24 = 0;
-            for (; v24 < v39; v24 = v24 + 1) {
-                Func_004851f0((int)&v34, ((int *)v113)[v19 * v8 + v24]);
-                ((Unk *)&v34)->Func_00413310();  // Vector3::Normalize
-                v38 = getNearestNormalTableEntry((int)&v34, (int)&v70, (int)&v157);
-                *(unsigned char *)(v153 + (v19 * v117 + v24)) = (unsigned char)v38;
-                v26 = v26 + v157;
-                v45 = v45 > v157 ? v45 : v157;
-                v11 = v11 + 1;
-            }
-        }
-        ((ERenderer *)*(int *)(g_78bc20 + 0x194))->CreateSurfaceAliasTexture(a0, v94, 1, 0);
-        ((ERenderer *)*(int *)(g_78bc20 + 0x194))->CreateSurfaceAliasTexture(v21, v94, 1, 0);
-        v39 = (unsigned int)v39 >> 1;
-        v28 = (unsigned int)v28 >> 1;
-    }
-    v26 = v26 / (float)v11;
-    if (a1 != 0) {
-        *(float *)a1 = v26;
-    }
-    if (a2 != 0) {
-        *(float *)a2 = v45;
-    }
-    return v21;
-}
-
 // EGameTextureManager::SetTrapTextureString(char const*)
-void EGameTextureManager::SetTrapTextureString(int a0)
+void EGameTextureManager::SetTrapTextureString(const char *str)
 {
     int v5;
 
     v5 = m_24;
     _aligned_free((void *)v5);
     m_24 = 0;
-    m_24 = Func_006a6e50(a0, 26);  // StrDup
+    m_24 = Func_006a6e50((int)str, 26);  // StrDup
 }
 
 void Class_00482a00::Func_00482a00(int a0, int a1)
@@ -877,7 +785,7 @@ int Func_004832d0(int a0, int a1)
 }
 
 // EGameTextureManager::ReadPackFile(char const*, bool)
-bool EGameTextureManager::ReadPackFile_00483320(int a0, int a1)
+bool EGameTextureManager::ReadPackFile_00483320(const char *str, int a1)
 {
     int v113;
     int v94;
@@ -895,7 +803,7 @@ bool EGameTextureManager::ReadPackFile_00483320(int a0, int a1)
     int v11;
     int v5;
 
-    sprintf_safe((int)&v21, 0x104, "textures/pcpackfiles/%s.tpf", a0);
+    sprintf_safe((int)&v21, 0x104, "textures/pcpackfiles/%s.tpf", (int)str);
     v5 = ((V0_iiii *)g_781d90)->Call((int)&v21, 0x400, 0);
     if (v5 == 0) {
         return false;
@@ -913,20 +821,53 @@ bool EGameTextureManager::ReadPackFile_00483320(int a0, int a1)
     }
 }
 
+// EGameTextureManager::ReadPackFile(EFileReader&, bool)
+int EGameTextureManager::ReadPackFile_004833f0(EFileReader &fileReader, int a1)
+{
+    int v45;
+    unsigned short v39;
+    unsigned short v28;
+    int v26;
+    int v21;
+    unsigned short v11;
+    unsigned short v5;
+
+    ((Unk *)&fileReader)->Func_0040aeb0((int)&v11, 2);  // EFileReader::ReadBytes
+    v5 = 0;
+    if (v11 == 0xfdfd) {
+        ((Unk *)&fileReader)->Func_0040aeb0((int)&v5, 2);  // EFileReader::ReadBytes
+        ((Unk *)&fileReader)->Func_0040aeb0((int)&v11, 2);  // EFileReader::ReadBytes
+    }
+    while (v11 == 0xffff) {
+        ((Unk *)&fileReader)->Func_0040aeb0((int)&v28, 2);  // EFileReader::ReadBytes
+        v26 = v28;
+        ((Unk *)&fileReader)->Func_0040aeb0((int)&v21, 4);  // EFileReader::ReadBytes
+        v45 = *(int *)(g_78bc20 + 0x9570);
+        if (v26 == v45) {
+            ((Unk *)&fileReader)->Func_0040aeb0((int)&v39, 2);  // EFileReader::ReadBytes
+            ReadPackFileTextures((int)&fileReader, v39, v5);
+        } else {
+            ((V4_iii *)(int)Enum(*(int *)((int)&fileReader + 16)))->Call(v21, 1);
+        }
+        ((Unk *)&fileReader)->Func_0040aeb0((int)&v11, 2);  // EFileReader::ReadBytes
+    }
+    return ReadPackFileTextures((int)&fileReader, v11, v5);
+}
+
 // EFileStream::EFileStream(EFile*, EStreamType, EAutoCloseTag)
-int EFileStream::Construct(int a0, int a1, int a2)
+int EFileStream::Construct(EFile *file, EStreamType a1, EAutoCloseTag a2)
 {
     m_0 = (int)&g_703650_c;
-    m_4 = a1;
+    m_4 = (int)a1;
     m_c = 0;
     m_0 = (int)&g_703640_c;
-    m_10 = a0;
-    m_14 = (int)(a2 == 1);
+    m_10 = (int)file;
+    m_14 = (int)((int)a2 == 1);
     return (int)this;
 }
 
 // EGameTextureManager::ReadPackFileTextures(EFileReader&, unsigned short, unsigned short)
-void EGameTextureManager::ReadPackFileTextures(int a0, unsigned short a1, unsigned short a2)
+void EGameTextureManager::ReadPackFileTextures(EFileReader &fileReader, unsigned short a1, unsigned short a2)
 {
     int v45;
     int v39;
@@ -943,18 +884,18 @@ void EGameTextureManager::ReadPackFileTextures(int a0, unsigned short a1, unsign
         if (a2 >= 1) {
             v45 = 0;
             v26 = 0;
-            ((Unk *)a0)->Func_0040aeb0((int)&v45, 4);  // EFileReader::ReadBytes
-            ((Unk *)a0)->Func_0040aeb0((int)&v26, 4);  // EFileReader::ReadBytes
-            v39 = ((V4_iii *)(int)Enum(*(int *)(a0 + 16)))->Call(0, 1);
-            ((EGameTexture *)v21)->ReadFromPackFile(a0);
-            v28 = ((V4_iii *)(int)Enum(*(int *)(a0 + 16)))->Call(0, 1);
+            ((Unk *)&fileReader)->Func_0040aeb0((int)&v45, 4);  // EFileReader::ReadBytes
+            ((Unk *)&fileReader)->Func_0040aeb0((int)&v26, 4);  // EFileReader::ReadBytes
+            v39 = ((V4_iii *)(int)Enum(*(int *)((int)&fileReader + 16)))->Call(0, 1);
+            ((EGameTexture *)v21)->ReadFromPackFile(fileReader);
+            v28 = ((V4_iii *)(int)Enum(*(int *)((int)&fileReader + 16)))->Call(0, 1);
         } else {
-            ((EGameTexture *)v21)->ReadFromPackFile(a0);
+            ((EGameTexture *)v21)->ReadFromPackFile(fileReader);
         }
-        if (((EHashBase *)this)->Find(Slot(*(int *)(v21 + 12)), 0)) {
+        if (((EHashBase *)this)->Find((const char *)(Slot(*(int *)(v21 + 12))), 0)) {
             DeleteTexture(v11, 0);
         } else {
-            ((EHashBase *)this)->Set(Slot(*(int *)(v21 + 12)), v11);
+            ((EHashBase *)this)->Set((const char *)(Slot(*(int *)(v21 + 12))), (void *)v11);
         }
     }
 }
@@ -1005,7 +946,7 @@ int EGameTextureManager::GetTotalReducedMemory()
 }
 
 // EGameTextureManager::getNearestNormalTableEntry(EVec3 const&, EVec3 const*, float*)
-int EGameTextureManager::getNearestNormalTableEntry(int a0, int a1, int a2)
+int EGameTextureManager::getNearestNormalTableEntry(const EVec3 &vec3, const EVec3 *vec3_2, int a2)
 {
     float v45;
     S12 v39;
@@ -1019,8 +960,8 @@ int EGameTextureManager::getNearestNormalTableEntry(int a0, int a1, int a2)
     v11 = -1.0f;
     v21 = 0;
     for (; v21 < 0x100; v21 = v21 + 1) {
-        v28 = v21 * 12 + a1;
-        v26 = ((Unk *)a0)->Func_00401900(v28);
+        v28 = v21 * 12 + (int)vec3_2;
+        v26 = ((EVec3 *)&vec3)->Dot(*(const EVec3 *)v28);
         if (v26 > v11) {
             v5 = v21;
             v11 = v26;
@@ -1038,7 +979,7 @@ int EGameTextureManager::getNearestNormalTableEntry(int a0, int a1, int a2)
 }
 
 // EGameTextureManager::registerBitmap(EBitmap*, unsigned int, bool, bool)
-int EGameTextureManager::registerBitmap(int a0, int a1, unsigned char a2, unsigned char a3)
+int EGameTextureManager::registerBitmap(EBitmap *bitmap, unsigned int a1, bool a2, bool a3)
 {
     int v96;
     int v85;
@@ -1069,7 +1010,7 @@ int EGameTextureManager::registerBitmap(int a0, int a1, unsigned char a2, unsign
     float v5;
 
     v93 = 1;
-    v59 = *(int *)(a0 + 4);
+    v59 = *(int *)((int)bitmap + 4);
     v45 = v59;
     while (v45 > 1) {
         v45 = v45 >> 1;
@@ -1083,7 +1024,7 @@ int EGameTextureManager::registerBitmap(int a0, int a1, unsigned char a2, unsign
     }
     v5 = (float)v59 / (float)v93;
     v26 = 1;
-    v83 = *(int *)(a0 + 8);
+    v83 = *(int *)((int)bitmap + 8);
     v45 = v83;
     while (v45 > 1) {
         v45 = v45 >> 1;
@@ -1094,7 +1035,7 @@ int EGameTextureManager::registerBitmap(int a0, int a1, unsigned char a2, unsign
     }
     v153 = (float)v83 / (float)v26;
     v113 = 1;
-    v96 = *(int *)(a0 + 12);
+    v96 = *(int *)((int)bitmap + 12);
     v21 = v96;
     v11 = (int)((a1 & 2) != 0);
     v11 = (a1 & 16 ? 2 : 0) | v11;
@@ -1107,8 +1048,8 @@ int EGameTextureManager::registerBitmap(int a0, int a1, unsigned char a2, unsign
     if (v70 == 0) {
         return 0;
     }
-    v39 = *(int *)a0;
-    v92 = ((EBitmap *)a0)->Depth() / 8;
+    v39 = *(int *)bitmap;
+    v92 = ((EBitmap *)bitmap)->Depth() / 8;
     v94 = 0;
     v91 = 0;
     if (v21 == 1) {
@@ -1141,7 +1082,7 @@ int EGameTextureManager::registerBitmap(int a0, int a1, unsigned char a2, unsign
         if (v34 == 0) {
             return 0;
         }
-        resizeBitmap(v59, v83, v94, v93, v26, v34);
+        resizeBitmap(v59, v83, (unsigned char *)v94, v93, v26, (unsigned char *)v34);
         v80 = v94;
         _aligned_free((void *)v80);
         v94 = v34;
@@ -1185,13 +1126,13 @@ int EFileWriter::Func_00483ec0(int a0)
 }
 
 // EGameTextureManager::fixTextureFilename(char*, char const*)
-void EGameTextureManager::fixTextureFilename(int a0, int a1)
+void EGameTextureManager::fixTextureFilename(char *a0, const char *str)
 {
     int v21;
     int v11;
     S264 v5;
 
-    Func_006a6ed0((int)&v5, a1);
+    Func_006a6ed0((int)&v5, (int)str);
     v11 = (int)strstr((const char *)(int)&v5, "workresource");
     if (v11 != 0) {
         v11 = K(1) * 13 + v11;
@@ -1207,14 +1148,14 @@ void EGameTextureManager::fixTextureFilename(int a0, int a1)
         v11 = v11 + 1;
     }
     (int)strncpy((char *)a0, (const char *)v11, 0x104);
-    Func_006a6d20(a0, 47, 92);
+    Func_006a6d20((int)a0, 47, 92);
     v21 = strlen((const char *)a0);
-    if (v21 > 4 && *(char *)(a0 + v21 - 4) == 46) {
-        (int)strncpy((char *)(a0 + v21 + -4), ".dds", 4);
+    if (v21 > 4 && *(char *)((int)a0 + v21 - 4) == 46) {
+        (int)strncpy((char *)((int)a0 + v21 + -4), ".dds", 4);
     }
     if (v21 > 7 && v21 < 0x102) {
-        if (strcmp((const char *)(a0 + v21 + -7), (const char *)("_hf.dds")) == 0) {
-            (int)strncpy((char *)(a0 + v21 + -7), "_norm.dds", 9);
+        if (strcmp((const char *)((int)a0 + v21 + -7), (const char *)("_hf.dds")) == 0) {
+            (int)strncpy((char *)((int)a0 + v21 + -7), "_norm.dds", 9);
         }
     }
 }

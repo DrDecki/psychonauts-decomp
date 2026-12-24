@@ -22,7 +22,6 @@ struct Unk {
     int Func_00413970();
     int Func_0042e890();
     void Func_0042efd0();
-    int Func_0042fa50(int);
     int Func_0042fae0(int);
     int Func_0042fb20(const char *, int, int, int);
     int Func_0042fb20(int, int, int, int);
@@ -140,8 +139,9 @@ public:
     int Construct();
     void Destruct();
     int DrawAll();
-    void DrawTrail(int a0);
+    void DrawTrail(ELightTrail *lightTrail);
     int GetMemUsage();
+    int DrawTrail(int);
 
     int m_0;
     int m_4;
@@ -149,7 +149,7 @@ public:
 
 class ERenderProfileZone : public Unk {
 public:
-    int Construct(const char *, int);
+    int Construct(const char *, const EVec4 &);
     int Destruct();
 };
 
@@ -238,20 +238,20 @@ int ELightTrailManager::DrawAll()
     int v11;
     int v5;
 
-    ((ERenderProfileZone *)&v21)->Construct("Draw Trails", (int)&g_783290_c);
+    ((ERenderProfileZone *)&v21)->Construct("Draw Trails", *(const EVec4 *)&g_783290_c);
     v11 = 0;
     v5 = Elem<24, 84>(m_0, v11);
     for (; v11 <= *(int *)(m_0 + 20); v11 = v11 + 1, v5 = v5 + 84) {
         if (!Bool((int)(*(int *)v5 != 0))) {
             continue;
         }
-        Func_0042fa50(v5);  // ELightTrailManager::DrawTrail(ELightTrail*)
+        DrawTrail(v5);
     }
     return ((ERenderProfileZone *)&v21)->Destruct();
 }
 
 // ELightTrailManager::DrawTrail(ELightTrail*)
-void ELightTrailManager::DrawTrail(int a0)
+void ELightTrailManager::DrawTrail(ELightTrail *lightTrail)
 {
 }
 

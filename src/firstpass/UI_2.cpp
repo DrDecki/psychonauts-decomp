@@ -25,22 +25,22 @@ public:
 
 class ERenderer {
 public:
-    int GetTextureDimensions(int, int, int);
+    int GetTextureDimensions(unsigned int, unsigned int &, unsigned int &);
 };
 
 class EScriptObject {
 public:
-    unsigned char GetTableValue_005cb440(const char *, int);
+    unsigned char GetTableValue_005cb440(const char *, int &);
 };
 
 class ESpriteManager {
 public:
-    int AddSprite(int, float, float, int, int, int, int, int, float, int, int, int, int);
+    int AddSprite(unsigned int, float, float, unsigned int, const EBox2 *, const EVec4 *, const EVec2 *, const EVec2 *, float, EVec2 *, unsigned int, unsigned int, EBox2 *);
 };
 
 class EUserInterfaceManager {
 public:
-    int GetNumberTexture(int, int, int, int, int);
+    int GetNumberTexture(int, unsigned int &, unsigned int &, unsigned int &, unsigned int &);
 };
 
 class EUserItems {
@@ -95,22 +95,22 @@ void EHUDCounter::Render()
     v102 = *(int *)(g_78bc20 + 0x818c);
     v91 = *(int *)(v102 + 12);
     v92 = 0;
-    ((EScriptObject *)v91)->GetTableValue_005cb440("stats.rank", (int)&v92);
+    ((EScriptObject *)v91)->GetTableValue_005cb440("stats.rank", *(int *)&v92);
     if (v92 != m_1f4) {
         m_1f4 = v92;
         m_1a = 0;
     }
-    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetTextureDimensions(*(int *)(g_78bc20 + 0x89d4), (int)&v83, (int)&v70);
+    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetTextureDimensions(*(int *)(g_78bc20 + 0x89d4), *(unsigned int *)&v83, *(unsigned int *)&v70);
     v106 = m_1c;
     v8 = 1.0f;
     v157 = 1.0f;
     v153 = 1.0f;
     v117 = v106;
-    ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(*(int *)(g_78bc20 + 0x89d4), m_1fc, m_200, 0, (int)&g_7915fc_c, (int)&v8, 0, 0, 0.0f, 0, 0, 0, 0);
+    ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(*(int *)(g_78bc20 + 0x89d4), m_1fc, m_200, 0, (const EBox2 *)&g_7915fc_c, (const EVec4 *)&v8, 0, 0, 0.0f, 0, 0, 0, 0);
     *(S8 *)&v59 = *(S8 *)(g_78bc20 + 0x8c08);
     v94 = 0.5f;
     v93 = 0.5f;
-    ((EUserInterfaceManager *)(g_78bc20 + 0x8930))->GetNumberTexture(v92, (int)&v39, (int)&v28, (int)&v26, (int)&v21);
+    ((EUserInterfaceManager *)(g_78bc20 + 0x8930))->GetNumberTexture(v92, *(unsigned int *)&v39, *(unsigned int *)&v28, *(unsigned int *)&v26, *(unsigned int *)&v21);
     v11 = (float)(unsigned int)v83 + m_1fc + 1e+01f;
     v5 = 0.0f;
     v11 = v11 - (v59 + 1e+01f) * v94;
@@ -130,7 +130,7 @@ void EHUDCounter::Render()
             v85 = 1.0f;
             v80 = 1.0f;
             v43 = v194;
-            ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(((int *)&v39)[v113], v11, m_200, 0, (int)&g_7915fc_c, (int)&v96, (int)&v38, (int)&v24, 0.0f, 0, 0, 0, 0);
+            ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(((int *)&v39)[v113], v11, m_200, 0, (const EBox2 *)&g_7915fc_c, (const EVec4 *)&v96, (const EVec2 *)&v38, (const EVec2 *)&v24, 0.0f, 0, 0, 0, 0);
             v11 = (v59 / 2.0f + 12.0f) * (v94 + v5) + v11;
         }
     }

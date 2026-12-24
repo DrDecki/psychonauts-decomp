@@ -35,10 +35,8 @@ struct Unk {
     int Func_00413150(float);
     int Func_00413970();
     int Func_0041ebc0();
-    int Func_0041ee10(int);
-    unsigned char Func_0041f070(int, int);
-    int Func_0041f240(int, int);
-    int Func_0041f5a0(int);
+    void Func_0041ec80();
+    bool Func_0041ed00(int, int);
     int Func_0041fea0(int, int);
     int Func_0041fea0(int, unsigned char);
     int Func_0041ff10(int, unsigned char);
@@ -49,7 +47,6 @@ struct Unk {
     int Func_004202b0(int, int);
     int Func_004202b0(int, unsigned char);
     void Func_00420320();
-    int Func_00438ca0(int);
 };
 
 void Func_0041f450(int, int);
@@ -81,32 +78,22 @@ public:
     int m_40;
 };
 
-class Class_0041ee10 : public Unk {
+class Class_0041ec80 : public Unk {
 public:
-    int Func_0041ee10(int a0);
+    void Func_0041ec80();
+
+    int m_0;
+    int m_4;
+    int m_8;
 };
 
-class Class_0041f070 : public Unk {
+class Class_0041ed00 : public Unk {
 public:
-    unsigned char Func_0041f070(int a0, int a1);
-};
+    bool Func_0041ed00(int a0, int a1);
 
-class Class_0041f240 : public Unk {
-public:
-    int Func_0041f240(int a0, int a1);
-
-    char pad0[0x64];
-    int m_64;
-};
-
-class Class_0041f5a0 : public Unk {
-public:
-    int Func_0041f5a0(int a0);
-
-    char pad0[0x14];
-    int m_14;
-    char pad18[0x2c];
-    int m_44;
+    int m_0;
+    int m_4;
+    int m_8;
 };
 
 class Class_0041fea0 : public Unk {
@@ -161,28 +148,28 @@ public:
 
 class ECollisionManager : public Unk {
 public:
-    unsigned char CheckCollision(int);
-    unsigned char LineCheck(int, int, int, int, float);
+    unsigned char CheckCollision(ECollide &);
+    unsigned char LineCheck(const EVec3 &, const EVec3 &, ECollide &, EEntity *, float);
 };
 
 class EDomain : public Unk {
 public:
-    int Construct(int a0, int a1);
-    bool IsChildOf(int a0);
-    int FindMesh(int a0);
-    void LoadDomain();
-    bool LoadSingleMesh_0041ed00(int a0, int a1);
-    int CreateChildDomain(int a0, int a1);
-    unsigned char CheckForCollision(int a0);
-    unsigned char LineCheck(int a0, int a1, int a2, int a3, float a4);
+    int Construct(EScene *scene, ECollisionManager *collisionManager);
+    bool IsChildOf(EDomain *domain);
+    int FindMesh(const char *str);
+    int AddMesh(EMesh *mesh);
+    unsigned char LoadDomain_0041f070(const char *str, DATATYPE a1);
+    int LoadSingleMesh_0041f240(EFileReader &fileReader, DATATYPE a1);
+    int FindDomain(const char *str);
+    int CreateChildDomain(const char *str, int a1);
+    unsigned char CheckForCollision(ECollide &collide);
+    unsigned char LineCheck(const EVec3 &vec3, const EVec3 &vec3_2, ECollide &collide, EEntity *entity, float a4);
     int Destruct();
-    unsigned char LoadSingleMesh_0041ee40(int, int);
-    int SetName(int);
+    unsigned char LoadDomain_0041ee40(EFileReader &, DATATYPE);
+    int SetName(const char *);
 
     int m_0;
-    int m_4;
-    int m_8;
-    char padc[0x8];
+    char pad4[0x10];
     int m_14;
     char pad18[0x14];
     int m_2c;
@@ -203,14 +190,15 @@ public:
 
 class EListBase : public Unk {
 public:
-    int AddTail_006a5300(int);
+    int AddTail_006a5300(void *);
     int Construct(int);
     int RemoveTail();
 };
 
 class EMesh : public Unk {
 public:
-    int onDomainChange(int, int);
+    int FindMesh(const char *);
+    int onDomainChange(EDomain *, EDomain *);
 };
 
 class EScene : public Unk {
@@ -220,16 +208,16 @@ public:
 
 class EScriptVM : public Unk {
 public:
-    static int MakeClassNameCanonical_005cd9f0(int);
+    static int MakeClassNameCanonical_005cd9f0(char *);
 };
 
 class EStream : public Unk {
 public:
-    int StreamStringPooled_4b(int);
+    int StreamStringPooled_4b(EMemType);
 };
 
 // EDomain::EDomain(EScene*, ECollisionManager*)
-int EDomain::Construct(int a0, int a1)
+int EDomain::Construct(EScene *scene, ECollisionManager *collisionManager)
 {
     int v39;
     S20 v28;
@@ -238,7 +226,7 @@ int EDomain::Construct(int a0, int a1)
     int v11;
     S12 v5;
 
-    m_0 = a1 != 0 ? a1 : (int)&g_782fb4_c;
+    m_0 = collisionManager != 0 ? (int)collisionManager : (int)&g_782fb4_c;
     v11 = (int)this + 4;
     ((EListBase *)v11)->Construct(1);
     v26 = (int)this + 28;
@@ -248,7 +236,7 @@ int EDomain::Construct(int a0, int a1)
     m_44 = 0;
     m_48 = 0;
     ((Unk *)((int)this + 76))->Func_00413970();
-    m_64 = a0;
+    m_64 = (int)scene;
     m_68 = 0;
     v39 = (int)this + 108;
     ((EListBase *)v39)->Construct(1);
@@ -256,13 +244,13 @@ int EDomain::Construct(int a0, int a1)
 }
 
 // EDomain::IsChildOf(EDomain*) const
-bool EDomain::IsChildOf(int a0)
+bool EDomain::IsChildOf(EDomain *domain)
 {
     int v5;
 
     v5 = (int)this;
     for (; v5 != 0; v5 = *(int *)(v5 + 104)) {
-        if (v5 == a0) {
+        if (v5 == (int)domain) {
             return true;
         }
     }
@@ -270,7 +258,7 @@ bool EDomain::IsChildOf(int a0)
 }
 
 // EDomain::FindMesh(char const*)
-int EDomain::FindMesh(int a0)
+int EDomain::FindMesh(const char *str)
 {
     int v70;
     int v59;
@@ -288,7 +276,7 @@ int EDomain::FindMesh(int a0)
         v45 = v21;
         v21 = *(int *)v21;
         v26 = *(int *)(v45 + 8);
-        v5 = ((Unk *)v26)->Func_00438ca0(a0);
+        v5 = ((EMesh *)v26)->FindMesh(str);
         if (v5 != 0) {
             return v5;
         }
@@ -299,7 +287,7 @@ int EDomain::FindMesh(int a0)
         v70 = v11;
         v11 = *(int *)v11;
         v28 = *(int *)(v70 + 8);
-        v5 = ((EDomain *)v28)->FindMesh(a0);
+        v5 = ((EDomain *)v28)->FindMesh(str);
         if (v5 != 0) {
             return v5;
         }
@@ -335,8 +323,7 @@ int Class_0041ebc0::Func_0041ebc0()
     return (int)this;
 }
 
-// EDomain::LoadDomain(char const*, DATATYPE)
-void EDomain::LoadDomain()
+void Class_0041ec80::Func_0041ec80()
 {
     if (m_0 != 0) {
         Func_006a6e30(m_0, 26, 1);  // FreeFileName
@@ -352,17 +339,16 @@ void EDomain::LoadDomain()
     }
 }
 
-// EDomain::LoadSingleMesh(char const*, DATATYPE)
-bool EDomain::LoadSingleMesh_0041ed00(int a0, int a1)
+bool Class_0041ed00::Func_0041ed00(int a0, int a1)
 {
     int v5;
 
-    m_0 = ((EStream *)a0)->StreamStringPooled_4b(26);
-    m_4 = ((EStream *)a0)->StreamStringPooled_4b(26);
-    EScriptVM::MakeClassNameCanonical_005cd9f0(m_4);
+    m_0 = ((EStream *)a0)->StreamStringPooled_4b((EMemType)26);
+    m_4 = ((EStream *)a0)->StreamStringPooled_4b((EMemType)26);
+    EScriptVM::MakeClassNameCanonical_005cd9f0((char *)(m_4));
     ((V2_iii *)a0)->Call((int)&v5, 4);
     if (v5 != 0) {
-        m_8 = ((EStream *)a0)->StreamStringPooled_4b(26);
+        m_8 = ((EStream *)a0)->StreamStringPooled_4b((EMemType)26);
     }
     ((V2_iii *)a0)->Call((int)this + 12, 12);
     ((V2_iii *)a0)->Call((int)this + 24, 12);
@@ -377,13 +363,15 @@ bool EDomain::LoadSingleMesh_0041ed00(int a0, int a1)
     return true;
 }
 
-int Class_0041ee10::Func_0041ee10(int a0)
+// EDomain::AddMesh(EMesh*)
+int EDomain::AddMesh(EMesh *mesh)
 {
-    ((EListBase *)((int)this + 28))->AddTail_006a5300(a0);
-    return ((EMesh *)a0)->onDomainChange(0, (int)this);
+    ((EListBase *)((int)this + 28))->AddTail_006a5300((void *)mesh);
+    return ((EMesh *)mesh)->onDomainChange(0, (EDomain *)this);
 }
 
-unsigned char Class_0041f070::Func_0041f070(int a0, int a1)
+// EDomain::LoadDomain(char const*, DATATYPE)
+unsigned char EDomain::LoadDomain_0041f070(const char *str, DATATYPE a1)
 {
     unsigned char v94;
     int v93;
@@ -400,7 +388,7 @@ unsigned char Class_0041f070::Func_0041f070(int a0, int a1)
     unsigned char v11;
     int v5;
 
-    v5 = ((V0_iiii *)g_781d90)->Call(a0, 0x400, 0);
+    v5 = ((V0_iiii *)g_781d90)->Call((int)str, 0x400, 0);
     if (v5 == 0) {
         return 0;
     }
@@ -411,12 +399,13 @@ unsigned char Class_0041f070::Func_0041f070(int a0, int a1)
     v39 = v5;
     v28 = (K(1) - 1 ? 0 : 1);
     v93 = (int)&g_703630_c;
-    v94 = ((EDomain *)this)->LoadSingleMesh_0041ee40((int)&v93, a1);
+    v94 = LoadDomain_0041ee40(*(EFileReader *)&v93, a1);
     ((EFileStream *)&v93)->Destruct();
     return v94;
 }
 
-int Class_0041f240::Func_0041f240(int a0, int a1)
+// EDomain::LoadSingleMesh(EFileReader&, DATATYPE)
+int EDomain::LoadSingleMesh_0041f240(EFileReader &fileReader, DATATYPE a1)
 {
     S16 v93;
     int v92;
@@ -432,9 +421,9 @@ int Class_0041f240::Func_0041f240(int a0, int a1)
     int v11;
     int v5;
 
-    ((EDomain *)&v21)->Construct(m_64, 0);
+    ((EDomain *)&v21)->Construct((EScene *)(m_64), 0);
     v11 = (int)&v21;
-    if (!((EScene *)m_64)->LoadSceneInto_0047b980(v11, a0, 1, a1)) {
+    if (!((EScene *)m_64)->LoadSceneInto_0047b980(v11, (int)&fileReader, 1, (int)a1)) {
         v39 = 0;
         ((EDomain *)&v21)->Destruct();
         return v39;
@@ -463,7 +452,7 @@ int Class_0041f240::Func_0041f240(int a0, int a1)
         Func_0041f450(v26 + 4, v28 + 4);
         *(int *)(*(int *)(v5 + 24) + 164) = v26;
     }
-    *(int *)(*(int *)(v5 + 24) + 4) = a1;
+    *(int *)(*(int *)(v5 + 24) + 4) = (int)a1;
     v83 = v5;
     ((EDomain *)&v21)->Destruct();
     return v83;
@@ -493,7 +482,8 @@ void Func_0041f450(int a0, int a1)
     ((Bits32<1, 31> *)&*(int *)(a1 + 4))->v = v11;
 }
 
-int Class_0041f5a0::Func_0041f5a0(int a0)
+// EDomain::FindDomain(char const*)
+int EDomain::FindDomain(const char *str)
 {
     int v26;
     int v21;
@@ -501,7 +491,7 @@ int Class_0041f5a0::Func_0041f5a0(int a0)
     int v5;
 
     if (m_44 != 0) {
-        if (strcmp((const char *)(m_44), (const char *)(a0)) == 0) {
+        if (strcmp((const char *)(m_44), (const char *)((int)str)) == 0) {
             return (int)this;
         }
     }
@@ -510,7 +500,7 @@ int Class_0041f5a0::Func_0041f5a0(int a0)
     while (v11 != 0) {
         v26 = v11;
         v11 = *(int *)v11;
-        v5 = ((Unk *)*(int *)(v26 + 8))->Func_0041f5a0(a0);
+        v5 = ((EDomain *)*(int *)(v26 + 8))->FindDomain(str);
         if (v5 != 0) {
             return v5;
         }
@@ -519,7 +509,7 @@ int Class_0041f5a0::Func_0041f5a0(int a0)
 }
 
 // EDomain::CreateChildDomain(char const*, ECollisionManager*)
-int EDomain::CreateChildDomain(int a0, int a1)
+int EDomain::CreateChildDomain(const char *str, int a1)
 {
     int v11;
     int v5;
@@ -528,23 +518,23 @@ int EDomain::CreateChildDomain(int a0, int a1)
         a1 = m_0;
     }
     v11 = (int)_aligned_malloc(132, 16);
-    v5 = v11 != 0 ? ((EDomain *)v11)->Construct(m_64, a1) : 0;
-    ((EDomain *)v5)->SetName(a0);
+    v5 = v11 != 0 ? ((EDomain *)v11)->Construct((EScene *)(m_64), (ECollisionManager *)a1) : 0;
+    ((EDomain *)v5)->SetName(str);
     *(int *)(v5 + 104) = (int)this;
-    ((EListBase *)((int)this + 4))->AddTail_006a5300(v5);
+    ((EListBase *)((int)this + 4))->AddTail_006a5300((void *)v5);
     return v5;
 }
 
 // EDomain::CheckForCollision(ECollide&)
-unsigned char EDomain::CheckForCollision(int a0)
+unsigned char EDomain::CheckForCollision(ECollide &collide)
 {
-    return ((ECollisionManager *)m_0)->CheckCollision(a0);
+    return ((ECollisionManager *)m_0)->CheckCollision(collide);
 }
 
 // EDomain::LineCheck(EVec3 const&, EVec3 const&, ECollide&, EEntity*, float)
-unsigned char EDomain::LineCheck(int a0, int a1, int a2, int a3, float a4)
+unsigned char EDomain::LineCheck(const EVec3 &vec3, const EVec3 &vec3_2, ECollide &collide, EEntity *entity, float a4)
 {
-    return ((ECollisionManager *)m_0)->LineCheck(a0, a1, a2, a3, a4);
+    return ((ECollisionManager *)m_0)->LineCheck(vec3, vec3_2, collide, entity, a4);
 }
 
 int Class_0041fea0::Func_0041fea0(int a0, unsigned char a1)

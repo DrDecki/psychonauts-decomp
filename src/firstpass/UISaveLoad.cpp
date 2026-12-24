@@ -140,13 +140,13 @@ public:
 
 class EGameTextureManager : public Unk {
 public:
-    int AddTexture(const char *, int, int);
-    int GetTextureHandle(int, int);
+    int AddTexture(const char *, unsigned int, EBitmap *);
+    int GetTextureHandle(unsigned int, ETexAnimInfo *);
 };
 
 class EListBase : public Unk {
 public:
-    int FindIndex(int);
+    int FindIndex(unsigned int);
 };
 
 class ELoadGamePage : public Unk {
@@ -158,7 +158,7 @@ public:
     int RenderMenu();
     bool deleteSelectedSavedGame();
     void ConfirmDelSavedGame();
-    int StartUp(int a0);
+    int StartUp(EMenuPage *menuPage);
     void initSaveGameDir();
     void RefreshDirectory();
     void ReInit();
@@ -196,8 +196,8 @@ public:
 class ELoadSaveGame : public Unk {
 public:
     bool CanSaveGameInSlot(int, int, int);
-    bool DeleteSavedGame(int);
-    unsigned char Load(int);
+    bool DeleteSavedGame(ESavedGameInfo *);
+    unsigned char Load(ESavedGameInfo *);
     int initProfileInfo(int);
 };
 
@@ -207,7 +207,7 @@ public:
     int SetPageName(const char *);
     int SetParentName(const char *);
     int ShowSaveWarning(int);
-    int StartUp(int);
+    int StartUp(EMenuPage *);
 };
 
 class EMessageBoxManager : public Unk {
@@ -224,7 +224,7 @@ public:
     void InitCheeringNoPower(int a0, int a1, int a2);
     void InitCheeringNewPower(int a0, int a1, int a2, int a3);
     float getCollectibleAlpha();
-    void SetCollectibleAlpha(float a0, unsigned char a1, float a2);
+    void SetCollectibleAlpha(float a0, bool a1, float a2);
     void RemoveCheering();
     int displayRankupNewPower(float);
     int displayRankupNoPower(float);
@@ -261,10 +261,10 @@ public:
     void Shutdown();
     void IncrementMenuSelectionRow();
     void DecrementMenuSelectionRow();
-    void SetSaveGameDesc(int a0);
+    void SetSaveGameDesc(const char *str);
     int RenderMenu();
     void saveGame();
-    int StartUp(int a0);
+    int StartUp(EMenuPage *menuPage);
     void ReInit();
     void ItemSelected();
     int GoBack();
@@ -321,7 +321,6 @@ public:
 class GameApp : public Unk {
 public:
     int LookupLocalizedString(const char *);
-    int LookupLocalizedString(int);
 };
 
 // ERankupCheering::ERankupCheering()
@@ -407,7 +406,7 @@ void ERankupCheering::InitCheeringNoPower(int a0, int a1, int a2)
     m_0 = 1;
     m_138 = 0;
     if (a2 != 0) {
-        (int)strncpy((char *)((int)this + 20), (const char *)((GameApp *)g_78bc20)->LookupLocalizedString(a2), 255);
+        (int)strncpy((char *)((int)this + 20), (const char *)((GameApp *)g_78bc20)->LookupLocalizedString((const char *)a2), 255);
         m_112 = 0;
     }
     Func_00671c50(a0, a1);  // ERankupCheering::initGlobal(EVec2)
@@ -450,7 +449,7 @@ float ERankupCheering::getCollectibleAlpha()
 }
 
 // ERankupCheering::SetCollectibleAlpha(float, bool, float)
-void ERankupCheering::SetCollectibleAlpha(float a0, unsigned char a1, float a2)
+void ERankupCheering::SetCollectibleAlpha(float a0, bool a1, float a2)
 {
     if (m_0 == 0) {
         return;
@@ -553,7 +552,7 @@ bool ELoadGamePage::deleteSelectedSavedGame()
 
     v11 = *(int *)(g_78bc20 + 0x8c80);
     v5 = AtN<756>((int)&((S5924 *)(v11 + 20))[*(int *)(v11 + 12)] + 0x231, m_f0);
-    return ((ELoadSaveGame *)*(int *)(g_78bc20 + 0x8c80))->DeleteSavedGame(v5);
+    return ((ELoadSaveGame *)*(int *)(g_78bc20 + 0x8c80))->DeleteSavedGame((ESavedGameInfo *)v5);
 }
 
 // ELoadGamePage::ConfirmDelSavedGame()
@@ -571,7 +570,7 @@ void ELoadGamePage::ConfirmDelSavedGame()
 }
 
 // ELoadGamePage::StartUp(EMenuPage*)
-int ELoadGamePage::StartUp(int a0)
+int ELoadGamePage::StartUp(EMenuPage *menuPage)
 {
     int v26;
     int v21;
@@ -591,7 +590,7 @@ int ELoadGamePage::StartUp(int a0)
     m_134 = 7;
     v26 = m_134;
     m_e4 = v26 - 1;
-    return ((EMenuPage *)this)->StartUp(a0);
+    return ((EMenuPage *)this)->StartUp(menuPage);
 }
 
 // ELoadGamePage::initSaveGameDir()
@@ -649,7 +648,7 @@ void ELoadGamePage::ItemSelected()
         if (*(int *)(g_78bc20 + 0x8238) == *(int *)(g_78bc20 + 0x88c4)) {
             v28 = *(int *)(g_78bc20 + 0x8c80);
             v21 = AtN<756>((int)&((S5924 *)(v28 + 20))[*(int *)(v28 + 12)] + 0x231, m_f0);
-            if (((ELoadSaveGame *)*(int *)(g_78bc20 + 0x8c80))->Load(v21)) {
+            if (((ELoadSaveGame *)*(int *)(g_78bc20 + 0x8c80))->Load((ESavedGameInfo *)v21)) {
                 ((EUIMenu *)*(int *)(g_78bc20 + 0x8c64))->ReturnToGame();
                 ((V22_i *)*(int *)(g_78bc20 + 0x198))->Call();
             }
@@ -717,7 +716,7 @@ bool ESaveGamePage::deleteSelectedSavedGame()
 
     v11 = *(int *)(g_78bc20 + 0x8c80);
     v5 = AtN<756>((int)&((S5924 *)(v11 + 20))[*(int *)(v11 + 12)] + 0x231, m_f0 + 1);
-    return ((ELoadSaveGame *)*(int *)(g_78bc20 + 0x8c80))->DeleteSavedGame(v5);
+    return ((ELoadSaveGame *)*(int *)(g_78bc20 + 0x8c80))->DeleteSavedGame((ESavedGameInfo *)v5);
 }
 
 // ESaveGamePage::Shutdown()
@@ -751,9 +750,9 @@ void ESaveGamePage::DecrementMenuSelectionRow()
 }
 
 // ESaveGamePage::SetSaveGameDesc(char const*)
-void ESaveGamePage::SetSaveGameDesc(int a0)
+void ESaveGamePage::SetSaveGameDesc(const char *str)
 {
-    (int)strncpy((char *)((int)this + 0x135), (const char *)a0, 255);
+    (int)strncpy((char *)((int)this + 0x135), (const char *)str, 255);
     m_233 = 0;
 }
 
@@ -771,7 +770,7 @@ void ESaveGamePage::saveGame()
 }
 
 // ESaveGamePage::StartUp(EMenuPage*)
-int ESaveGamePage::StartUp(int a0)
+int ESaveGamePage::StartUp(EMenuPage *menuPage)
 {
     int v26;
     int v21;
@@ -791,7 +790,7 @@ int ESaveGamePage::StartUp(int a0)
     ((EMenuPage *)this)->SetPageName("SaveGameMenu");
     v11 = ((EListBase *)(g_78bc20 + 0x20c))->FindIndex(*(int *)(g_78bc20 + 0x83ac) - 1);
     m_234 = *(int *)(v11 + 8);
-    return ((EMenuPage *)this)->StartUp(a0);
+    return ((EMenuPage *)this)->StartUp(menuPage);
 }
 
 // ESaveGamePage::ReInit()

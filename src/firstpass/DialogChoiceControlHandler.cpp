@@ -258,7 +258,6 @@ struct Unk {
     int Func_0045a4f0();
     int Func_00484550(int, int);
     int Func_00485280();
-    int Func_004a8440(float, float);
     int Func_004e5d70();
     int Func_005061a0(float);
     int Func_00507a50(int);
@@ -356,15 +355,15 @@ public:
 
 class EControlHandler : public Unk {
 public:
-    bool Activate(int);
-    int Construct(int);
+    bool Activate(void *);
+    int Construct(GameApp *);
     bool Deactivate();
     static bool DontRunControls(int);
 };
 
 class EDialogChoiceControlHandler : public Unk {
 public:
-    int Construct(int a0);
+    int Construct(GameApp *gameApp);
     int Func_005d5210();
     int Func_005d5220();
     int Func_005d5230(int a0);
@@ -372,15 +371,15 @@ public:
     void InitEntities();
     void ShutdownEntities();
     void CleanupReferences();
-    bool Activate(int a0);
+    bool Activate(void *a0);
     void ResetDialogBubble();
     void PreloadLevelTexture();
     void Render();
     void RecalculateSelection();
     bool Deactivate();
-    void AddDisplayTexture(int a0);
-    int AddDialogLine(int a0);
-    int InitDialogBubble(unsigned char a0, unsigned char a1, unsigned char a2);
+    void AddDisplayTexture(const char *str);
+    int AddDialogLine(const char *str);
+    int InitDialogBubble(bool a0, bool a1, bool a2);
     void DialogSelected(int a0);
     int RenderDialogBubble();
     int RenderText();
@@ -442,24 +441,24 @@ public:
 
 class EFont : public Unk {
 public:
-    float WordWrap(int, float, int, float);
+    float WordWrap(const char *, float, EArray<EString> &, float);
 };
 
 class EGameTextureManager : public Unk {
 public:
-    int AddTexture(const char *, int, int);
-    int AddTexture(int, int, int);
-    int GetTextureHandle(int, int);
+    int AddTexture(const char *, unsigned int, EBitmap *);
+    int GetTextureHandle(unsigned int, ETexAnimInfo *);
 };
 
 class EListBase : public Unk {
 public:
-    int FindIndex(int);
+    int FindIndex(unsigned int);
 };
 
 class EParticleEmitterEntity : public Unk {
 public:
     int SetActive(int);
+    int SetConeAngle(float, float);
     int SetMaxStartOffset(float);
     int SetParticleStartSize(float, float);
     int SetStartColor(float, float, float, float);
@@ -468,13 +467,13 @@ public:
 
 class EScriptControlHandler : public Unk {
 public:
-    int SetControllingScript(int);
+    int SetControllingScript(EScriptObject *);
 };
 
 class EScriptObject : public Unk {
 public:
-    unsigned char GetTableValue_005cb470(const char *, int);
-    int SendMessage(const char *, int, int, int);
+    unsigned char GetTableValue_005cb470(const char *, const char **);
+    int SendMessage(const char *, EScriptObject *, const char *, EMessagePriority);
 };
 
 class EScriptVM : public Unk {
@@ -484,15 +483,15 @@ public:
 
 class GameApp : public Unk {
 public:
-    int DelayedDelete_004fa190(int);
-    int GetControlHandlerByType(int);
+    int DelayedDelete_004fa190(EEntity *);
+    int GetControlHandlerByType(CONTROL_HANDLER_TYPE);
     int GetControlHandlerType();
-    int LookupLocalizedString(int);
-    unsigned char SetControlHandler(int, int);
+    int LookupLocalizedString(const char *);
+    unsigned char SetControlHandler(CONTROL_HANDLER_TYPE, void *);
 };
 
 // EDialogChoiceControlHandler::EDialogChoiceControlHandler(GameApp*)
-int EDialogChoiceControlHandler::Construct(int a0)
+int EDialogChoiceControlHandler::Construct(GameApp *gameApp)
 {
     S8 v113;
     int v94;
@@ -510,7 +509,7 @@ int EDialogChoiceControlHandler::Construct(int a0)
     float v11;
     int v5;
 
-    ((EControlHandler *)this)->Construct(a0);
+    ((EControlHandler *)this)->Construct(gameApp);
     m_0 = (int)&g_7124cc_c;
     ((Unk *)((int)this + 0x230))->Func_005d9390(0, 0);
     v83 = (int)this + 0x24c;
@@ -652,7 +651,7 @@ void EDialogChoiceControlHandler::InitEntities()
     *(float *)(v45 + 0x1a4) = 1.0f;
     ((V26_ii *)m_23c)->Call(0xbb8);
     ((V27_i *)m_23c)->Call();
-    ((Unk *)m_23c)->Func_004a8440((float)(g_712458_f / 4.0f), (float)(g_712458_f * 3.0f / 4.0f));
+    ((EParticleEmitterEntity *)m_23c)->SetConeAngle((float)(g_712458_f / 4.0f), (float)(g_712458_f * 3.0f / 4.0f));
     v59 = m_23c;
     *(float *)(v59 + 208) = 1.0f;
     *(float *)(v59 + 212) = 1e+01f;
@@ -694,7 +693,7 @@ void EDialogChoiceControlHandler::InitEntities()
         *(float *)(v8 + 0x1a4) = 1.0f;
         ((V26_ii *)((int *)((int)this + 0x240))[v5])->Call(0x1f4);
         ((V27_i *)((int *)((int)this + 0x240))[v5])->Call();
-        ((Unk *)((int *)((int)this + 0x240))[v5])->Func_004a8440((float)(g_712458_f / 4.0f), (float)(g_712458_f * 3.0f / 4.0f));
+        ((EParticleEmitterEntity *)((int *)((int)this + 0x240))[v5])->SetConeAngle((float)(g_712458_f / 4.0f), (float)(g_712458_f * 3.0f / 4.0f));
         v19 = ((int *)((int)this + 0x240))[v5];
         *(float *)(v19 + 208) = 1.0f;
         *(float *)(v19 + 212) = 1e+01f;
@@ -729,11 +728,11 @@ void EDialogChoiceControlHandler::ShutdownEntities()
 {
     int v5;
 
-    ((GameApp *)g_78bc20)->DelayedDelete_004fa190(m_23c);
+    ((GameApp *)g_78bc20)->DelayedDelete_004fa190((EEntity *)(m_23c));
     m_23c = 0;
     v5 = 0;
     for (; (unsigned int)v5 < 3; v5 = v5 + 1) {
-        ((GameApp *)g_78bc20)->DelayedDelete_004fa190(((int *)((int)this + 0x240))[v5]);
+        ((GameApp *)g_78bc20)->DelayedDelete_004fa190((EEntity *)(((int *)((int)this + 0x240))[v5]));
         ((int *)((int)this + 0x240))[v5] = 0;
     }
 }
@@ -758,7 +757,7 @@ void EDialogChoiceControlHandler::CleanupReferences()
 }
 
 // EDialogChoiceControlHandler::Activate(void*)
-bool EDialogChoiceControlHandler::Activate(int a0)
+bool EDialogChoiceControlHandler::Activate(void *a0)
 {
     ((EControlHandler *)this)->Activate(a0);
     m_279 = 1;
@@ -794,10 +793,10 @@ void EDialogChoiceControlHandler::ResetDialogBubble()
         return;
     }
     if (m_274 == 11 && m_264 != 0) {
-        v5 = ((GameApp *)g_78bc20)->GetControlHandlerByType(11);
-        ((EScriptControlHandler *)v5)->SetControllingScript(m_264);
+        v5 = ((GameApp *)g_78bc20)->GetControlHandlerByType((CONTROL_HANDLER_TYPE)11);
+        ((EScriptControlHandler *)v5)->SetControllingScript((EScriptObject *)(m_264));
     }
-    ((GameApp *)g_78bc20)->SetControlHandler(m_274, 0);
+    ((GameApp *)g_78bc20)->SetControlHandler((CONTROL_HANDLER_TYPE)(m_274), 0);
     EControlHandler::DontRunControls(m_27a);
     m_264 = 0;
     m_274 = 0;
@@ -824,7 +823,7 @@ void EDialogChoiceControlHandler::PreloadLevelTexture()
     v26 = g_78bc20 + 0x9a34;
     v11 = ((EScriptVM *)v26)->FindScriptByName("Global");
     v5 = 0;
-    ((EScriptObject *)v11)->GetTableValue_005cb470("levelScript.levelType", (int)&v5);
+    ((EScriptObject *)v11)->GetTableValue_005cb470("levelScript.levelType", (const char **)&v5);
     if (v5 != 0 && !_stricmp((const char *)v5, "mental")) {
         v21 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture("Workresource\\Textures\\UI\\Oatmeal_BG.dds", 8, 0);
         m_2b0 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(v21, 0);
@@ -876,7 +875,7 @@ bool EDialogChoiceControlHandler::Deactivate()
 }
 
 // EDialogChoiceControlHandler::AddDisplayTexture(char const*)
-void EDialogChoiceControlHandler::AddDisplayTexture(int a0)
+void EDialogChoiceControlHandler::AddDisplayTexture(const char *str)
 {
     int v39;
     S32 v28;
@@ -885,7 +884,7 @@ void EDialogChoiceControlHandler::AddDisplayTexture(int a0)
     int v11;
     int v5;
 
-    v5 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture(a0, 8, 0);
+    v5 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture(str, 8, 0);
     v11 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(v5, 0);
     v39 = (int)this + 0x2b4;
     v21 = ((Unk *)v39)->Func_00408bc0(4, 1, 0);
@@ -897,7 +896,7 @@ void EDialogChoiceControlHandler::AddDisplayTexture(int a0)
 }
 
 // EDialogChoiceControlHandler::AddDialogLine(char const*)
-int EDialogChoiceControlHandler::AddDialogLine(int a0)
+int EDialogChoiceControlHandler::AddDialogLine(const char *str)
 {
     S16 v91;
     S60 v83;
@@ -912,8 +911,8 @@ int EDialogChoiceControlHandler::AddDialogLine(int a0)
     float v5;
 
     ((Unk *)&v39)->Func_005d8fe0();
-    v45 = strlen((const char *)a0);
-    (int)strncpy((char *)(int)&v21, (const char *)((GameApp *)g_78bc20)->LookupLocalizedString(a0), 0x1f4);
+    v45 = strlen((const char *)str);
+    (int)strncpy((char *)(int)&v21, (const char *)((GameApp *)g_78bc20)->LookupLocalizedString(str), 0x1f4);
     *(char *)((char *)&v21 + 499) = 0;
     v28 = (int)&v21;
     v59 = 0.0f;
@@ -923,7 +922,7 @@ int EDialogChoiceControlHandler::AddDialogLine(int a0)
     if (m_2c0) {
         v5 = ((Unk *)*(int *)(g_78bc20 + 0x1e0))->Func_0052ac50();
     }
-    v59 = ((EFont *)v26)->WordWrap((int)&v21, v5, (int)&v39, m_2d8);
+    v59 = ((EFont *)v26)->WordWrap((const char *)&v21, v5, *(EArray<EString> *)&v39, m_2d8);
     if (v59 > m_29c) {
         m_29c = v59;
     }
@@ -964,7 +963,7 @@ void Class_005d5f10::Func_005d9030()
 }
 
 // EDialogChoiceControlHandler::InitDialogBubble(bool, bool, bool)
-int EDialogChoiceControlHandler::InitDialogBubble(unsigned char a0, unsigned char a1, unsigned char a2)
+int EDialogChoiceControlHandler::InitDialogBubble(bool a0, bool a1, bool a2)
 {
     int v28;
     S32 v26;
@@ -992,13 +991,13 @@ int EDialogChoiceControlHandler::InitDialogBubble(unsigned char a0, unsigned cha
     m_294 = 0.0f;
     m_274 = ((GameApp *)g_78bc20)->GetControlHandlerType();
     if (m_274 == 11) {
-        v11 = ((GameApp *)g_78bc20)->GetControlHandlerByType(11);
+        v11 = ((GameApp *)g_78bc20)->GetControlHandlerByType((CONTROL_HANDLER_TYPE)11);
         v28 = *(int *)(v11 + 0x230);
         m_264 = v28;
     }
     m_294 = 0.0f;
     m_27a = (int)(g_78bb10 > 0);
-    ((GameApp *)g_78bc20)->SetControlHandler(14, 0);
+    ((GameApp *)g_78bc20)->SetControlHandler((CONTROL_HANDLER_TYPE)14, 0);
     m_304 = ((V8_is *)*(int *)(g_78bc20 + 0x198))->Call("Menu");
     ((V11_iiii *)*(int *)(g_78bc20 + 0x198))->Call(m_304, 0, 0);
     return 0;
@@ -1027,7 +1026,7 @@ void EDialogChoiceControlHandler::DialogSelected(int a0)
         _snprintf((char *)(int)&v5, 5, "%d", m_268);
         v21 = *(int *)(g_78bc20 + 0x818c);
         v11 = *(int *)(v21 + 12);
-        ((EScriptObject *)v11)->SendMessage("DialogBubbleChosen", 0, (int)&v5, 0);
+        ((EScriptObject *)v11)->SendMessage("DialogBubbleChosen", 0, (const char *)&v5, (EMessagePriority)0);
     }
     v26 = *(double *)(g_78bc20 + 0x158);
     m_280 = v26;

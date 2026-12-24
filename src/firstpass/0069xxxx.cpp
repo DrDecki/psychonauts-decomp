@@ -53,13 +53,11 @@ struct D_0068fd30 {
 
 // member functions of any class
 struct Unk {
-    float Func_00401900(int);
     int Func_00413410(int);
     float Func_004134e0();
     float Func_00413570();
     int Func_004136d0(int, int);
     int Func_004137f0(int, int);
-    int Func_00418a10(int, int);
     int Func_0042e6f0();
     int Func_00433b50(int, int);
     int Func_00433c40(int, float);
@@ -433,6 +431,12 @@ public:
 class ESoundSource : public Unk {
 public:
     int Destruct();
+};
+
+class EVec3 : public Unk {
+public:
+    int Cross(int, int);
+    float Dot(const EVec3 &);
 };
 
 class EWaveBank : public Unk {
@@ -1217,8 +1221,8 @@ void Class_00692c50::Func_00692c50(int a0, int a1)
     v28 = v34;
     *(S12 *)((int)this + 32) = *(S12 *)&v45;
     m_2c = 0.0f;
-    ((Unk *)a1)->Func_00418a10((int)&v11, (int)this + 32);
-    v5 = ((Unk *)&v11)->Func_004134e0();  // Vector3::Length
+    ((EVec3 *)a1)->Cross((int)&v11, (int)this + 32);
+    v5 = ((Unk *)&v11)->Func_004134e0();  // EVec3::Length
     if (v5 < g_71d628_f) {
         ((Unk *)a1)->Func_00413410((int)&v21);
         v96 = m_20;
@@ -1234,14 +1238,14 @@ void Class_00692c50::Func_00692c50(int a0, int a1)
             v91 = 0.0f;
             *(S12 *)&v21 = *(S12 *)&v93;
         }
-        ((Unk *)&v21)->Func_00418a10((int)&v94, (int)this + 32);
+        ((EVec3 *)&v21)->Cross((int)&v94, (int)this + 32);
         *(S12 *)&v11 = *(S12 *)((Unk *)&v94)->Func_00433b50((int)&v113, 0);
     } else {
         ((Unk *)&v11)->Func_00465000(v5);
     }
     m_0 = *(S12 *)&v11;
     m_c = 0.0f;
-    ((Unk *)((int)this + 32))->Func_00418a10((int)&v117, (int)this);
+    ((EVec3 *)((int)this + 32))->Cross((int)&v117, (int)this);
     *(S12 *)((int)this + 16) = *(S12 *)&v117;
     m_1c = 0.0f;
     v19 = 0.0f;
@@ -1269,7 +1273,7 @@ int Class_004137f0::Func_00692e80(int a0, int a1)
     *(S12 *)&v28 = *(S12 *)Func_004137f0((int)&v39, a1);
     v5 = ((Unk *)&v28)->Func_00413570();
     ((Unk *)&v28)->Func_00465000(v5);
-    v59 = ((Unk *)&v28)->Func_00401900((int)this + 48);
+    v59 = ((EVec3 *)&v28)->Dot(*(const EVec3 *)((int)this + 48));
     v11 = *(float *)(a1 + 12) * v5 - v59;
     *(S16 *)a0 = *(S16 *)&v28;
     return a0;
@@ -1321,7 +1325,7 @@ int Class_004137f0::Func_00692fe0(int a0, int a1)
     }
     v70 = 0;
     for (; v70 < 8; v70 = v70 + 1) {
-        *(S12 *)((int)&v21 + v70 * 12) = *(S12 *)Func_004136d0((int)&v91, (int)&((S12 *)(a1 + 100))[v70]);  // EMatrix::TransformPoint
+        *(S12 *)((int)&v21 + v70 * 12) = *(S12 *)Func_004136d0((int)&v91, (int)&((S12 *)(a1 + 100))[v70]);  // EMat4::TransformPoint
     }
     (*(unsigned char *)&v45) = *(unsigned char *)a1;
     memcpy((void *)a0, (void *)&v45, 220);

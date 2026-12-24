@@ -12,7 +12,7 @@ public:
 
     char m_data[0x78];
 
-    static EClassInfo s_class;
+    static EClassInfo sm_ClassInfo;
 };
 
-EClassInfo EInvisibilityEntity::s_class("EntityType_Invisibility", 10, &EInvisibilityEntity::Create, &g_entityClass);
+EClassInfo EInvisibilityEntity::sm_ClassInfo("EntityType_Invisibility", 10, &EInvisibilityEntity::Create, &g_entityClass);

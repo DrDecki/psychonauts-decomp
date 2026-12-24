@@ -75,7 +75,6 @@ struct V15_i {
 
 // member functions of any class
 struct Unk {
-    float Func_00401900(int);
     int Func_00401dc0(int, int);
     int Func_00401e20(int, int);
     int Func_00401e80(int, float);
@@ -95,7 +94,7 @@ struct Unk {
     int Func_005eecb0();
     int Func_005ef1b0();
     int Func_005ef2e0();
-    void Func_005f1c00();
+    int Func_005f1c00();
     void Func_005f25c0(int, float);
 };
 
@@ -103,15 +102,6 @@ int Func_004135c0(int, float, int);
 int Func_0041f450(int, int);
 int Func_005cfee0(int, const char *, int, int, const char *, int, int);
 int Func_005f1e00(int);
-
-class Class_00444a00 : public Unk {
-public:
-    void Func_005f1c00();
-
-    char pad0[0x144];
-    unsigned char m_144;
-    unsigned char m_145;
-};
 
 class Class_005f25c0 : public Unk {
 public:
@@ -129,33 +119,33 @@ public:
 
 class EDomain : public Unk {
 public:
-    bool LineCheck(int, int, int, int, float);
+    bool LineCheck(const EVec3 &, const EVec3 &, ECollide &, EEntity *, float);
 };
 
 class EEntity : public Unk {
 public:
     bool AttachScript(const char *, const char *, int, int, int, int);
-    int AttachToParent(int, int, int);
+    int AttachToParent(EEntity *, const EMat4 *, const char *);
     int InternalDelayedDelete();
-    int SetEntityFlag(int, bool);
+    int SetEntityFlag(ENTITYFLAG, bool);
     int SetEntityFlag(int, int);
-    int SetOwnerDomain(int);
-    bool SetPhysics(int);
+    int SetOwnerDomain(EDomain *);
+    bool SetPhysics(EPhysics *);
 };
 
 class EMesh : public Unk {
 public:
-    int unloadBlendAnimRef(int);
+    int unloadBlendAnimRef(EDynamicCacheFile *);
 };
 
 class EMeshEntity : public Unk {
 public:
     int CleanupReferences();
-    int Construct(int, int);
+    int Construct(EDomain *, const char *);
     int Destruct();
     int FadeInAura(float);
     int FadeOutAura(float);
-    int InitEntity(int);
+    int InitEntity(EDomain *);
     int SetAlpha(float, float);
     int SetLookTarget(int, int, int);
     bool SetNewActionEx_00440b30(int, int, int, int);
@@ -176,15 +166,15 @@ public:
 
 class EPhysicsFactory : public Unk {
 public:
-    static int CreatePlayerPhysics(int);
+    static int CreatePlayerPhysics(EEntity *);
 };
 
 class EPlayerEntity : public Unk {
 public:
-    int Construct(int a0, int a1);
+    int Construct(EDomain *domain, const char *str);
     int Func_005eec80(int a0);
     int Func_005eecb0();
-    void InitEntity(int a0);
+    void InitEntity(EDomain *domain);
     int InternalDelayedDelete();
     int ResetPhysics();
     int CleanupReferences();
@@ -194,13 +184,14 @@ public:
     void SetTiltParams(float a0, float a1);
     void ProcessFrame_DefaultBlendAnim();
     bool MaybeFallOffBall(int a0);
-    void SetLookTarget(int a0, unsigned char a1, unsigned char a2);
-    bool CanHoldLookTarget(int a0);
+    void SetLookTarget(EEntity *entity, bool a1, bool a2);
+    bool CanHoldLookTarget(EEntity *entity);
     bool HasHeldItem();
     void OnUnloadLevel();
-    void AddCustomIdle(int a0, unsigned char a1, unsigned char a2);
-    void onSoundCallback(int a0);
-    unsigned char GetAlternateAnim(int a0, int a1, int a2);
+    void AddCustomIdle(const char *str, bool a1, bool a2);
+    void ClearCustomIdles();
+    void onSoundCallback(unsigned int a0);
+    unsigned char GetAlternateAnim(const char *str, EString &a1, float &a2);
     void onActionChanged();
     unsigned char SetZLock(int);
 
@@ -258,8 +249,8 @@ class EScriptObject : public Unk {
 public:
     static unsigned char CallMethodf(int, const char *, const char *, int, int);
     int GetName();
-    unsigned char GetTableValue_005cb440(const char *, int);
-    unsigned char GetTableValue_005cb470(const char *, int);
+    unsigned char GetTableValue_005cb440(const char *, int &);
+    unsigned char GetTableValue_005cb470(const char *, const char **);
 };
 
 class EScriptVM : public Unk {
@@ -272,20 +263,25 @@ public:
     bool ResetThoughtBubble();
 };
 
+class EVec3 : public Unk {
+public:
+    float Dot(const EVec3 &);
+};
+
 class GameApp : public Unk {
 public:
-    int DelayedDelete_004fa190(int);
-    unsigned char SetControlHandler(int, int);
+    int DelayedDelete_004fa190(EEntity *);
+    unsigned char SetControlHandler(CONTROL_HANDLER_TYPE, void *);
 };
 
 // EPlayerEntity::EPlayerEntity(EDomain*, char const*)
-int EPlayerEntity::Construct(int a0, int a1)
+int EPlayerEntity::Construct(EDomain *domain, const char *str)
 {
     int v21;
     int v11;
     int v5;
 
-    ((EMeshEntity *)this)->Construct(a0, a1);
+    ((EMeshEntity *)this)->Construct(domain, str);
     m_0 = (int)&g_71345c_c;
     m_110 = 0;
     m_114 = 0;
@@ -353,7 +349,7 @@ int EPlayerEntity::Func_005eecb0()
 }
 
 // EPlayerEntity::InitEntity(EDomain*)
-void EPlayerEntity::InitEntity(int a0)
+void EPlayerEntity::InitEntity(EDomain *domain)
 {
     int v91;
     int v83;
@@ -367,7 +363,7 @@ void EPlayerEntity::InitEntity(int a0)
     float v11;
     float v5;
 
-    ((EMeshEntity *)this)->InitEntity(a0);
+    ((EMeshEntity *)this)->InitEntity(domain);
     ((EEntity *)this)->SetEntityFlag(32, 1);
     ((EEntity *)this)->SetEntityFlag(0x10000, 1);
     ((EEntity *)this)->SetEntityFlag(0x200000, 1);
@@ -400,10 +396,10 @@ void EPlayerEntity::InitEntity(int a0)
 int EPlayerEntity::InternalDelayedDelete()
 {
     ((EEntity *)this)->InternalDelayedDelete();
-    ((GameApp *)g_78bc20)->DelayedDelete_004fa190(m_110);
-    ((GameApp *)g_78bc20)->DelayedDelete_004fa190(m_114);
-    ((GameApp *)g_78bc20)->DelayedDelete_004fa190(m_118);
-    return ((GameApp *)g_78bc20)->DelayedDelete_004fa190(m_128);
+    ((GameApp *)g_78bc20)->DelayedDelete_004fa190((EEntity *)(m_110));
+    ((GameApp *)g_78bc20)->DelayedDelete_004fa190((EEntity *)(m_114));
+    ((GameApp *)g_78bc20)->DelayedDelete_004fa190((EEntity *)(m_118));
+    return ((GameApp *)g_78bc20)->DelayedDelete_004fa190((EEntity *)(m_128));
 }
 
 // EPlayerEntity::ResetPhysics()
@@ -411,7 +407,7 @@ int EPlayerEntity::ResetPhysics()
 {
     int v5;
 
-    ((EEntity *)this)->SetPhysics(EPhysicsFactory::CreatePlayerPhysics((int)this));
+    ((EEntity *)this)->SetPhysics((EPhysics *)(EPhysicsFactory::CreatePlayerPhysics((EEntity *)this)));
     v5 = m_10;
     return ((EPhysics *)v5)->GetTriCache(1);
 }
@@ -460,7 +456,7 @@ void EPlayerEntity::Reset()
     m_134 = 0.0f;
     ((V15_i *)this)->Call();
     ((EMeshEntity *)this)->SetNewActionEx_00440b30(g_77e9ec, 0, 1, 0);
-    ((GameApp *)g_78bc20)->SetControlHandler(0, 0);
+    ((GameApp *)g_78bc20)->SetControlHandler((CONTROL_HANDLER_TYPE)0, 0);
     Func_005ef2e0();  // EPlayerEntity::SetupEmitters()
     v21 = 0.0f;
     v11 = 2.0f;
@@ -483,7 +479,7 @@ void EPlayerEntity::Reset()
     ((EThoughtBubbleEntity *)m_118)->ResetThoughtBubble();
     m_185 = 0;
     m_186 = 1;
-    Func_005f1c00();
+    Func_005f1c00();  // EPlayerEntity::ClearCustomIdles()
 }
 
 // EPlayerEntity::CreateEmitters()
@@ -523,7 +519,7 @@ void EPlayerEntity::CreateEmitters()
         if (v45) {
             m_110 = v11;
             v59 = m_34;
-            ((EEntity *)m_110)->SetOwnerDomain(v59);
+            ((EEntity *)m_110)->SetOwnerDomain((EDomain *)v59);
         }
     }
     if (v5 != 0) {
@@ -542,7 +538,7 @@ void EPlayerEntity::CreateEmitters()
         if (v92) {
             m_114 = v5;
             v93 = m_34;
-            ((EEntity *)m_114)->SetOwnerDomain(v93);
+            ((EEntity *)m_114)->SetOwnerDomain((EDomain *)v93);
         }
     }
 }
@@ -556,11 +552,11 @@ void EPlayerEntity::SetupEmitters()
     EScriptObject::CallMethodf(v5, "initEmitters", "II", m_110, m_114);
     if (m_110 != 0) {
         ((EParticleEmitterEntity *)m_110)->SetActive(0);
-        ((EEntity *)m_110)->AttachToParent((int)this, (int)&g_7933e0_c, 0);
+        ((EEntity *)m_110)->AttachToParent((EEntity *)this, (const EMat4 *)&g_7933e0_c, 0);
     }
     if (m_114 != 0) {
         ((EParticleEmitterEntity *)m_114)->SetActive(0);
-        ((EEntity *)m_114)->AttachToParent((int)this, (int)&g_7933e0_c, 0);
+        ((EEntity *)m_114)->AttachToParent((EEntity *)this, (const EMat4 *)&g_7933e0_c, 0);
     }
 }
 
@@ -653,14 +649,14 @@ bool EPlayerEntity::MaybeFallOffBall(int a0)
     *(S12 *)&v93 = *(S12 *)(v45 + 104);
     *(S12 *)&v28 = *(S12 *)((Unk *)(a0 + 196))->Func_00401e20((int)&v94, (int)&v93);
     v24 = m_10;
-    v59 = ((Unk *)&v28)->Func_00401900(v24 + 224);
+    v59 = ((EVec3 *)&v28)->Dot(*(const EVec3 *)(v24 + 224));
     if (v59 > 0.0f) {
         v34 = m_10;
         ((Unk *)&v28)->Func_00413100(Func_004135c0((int)&v113, v59, v34 + 224));
     }
     *(S12 *)&v39 = *(S12 *)(v45 + 104);
-    v11 = ((Unk *)&v39)->Func_00413310();  // Vector3::Normalize
-    v5 = ((Unk *)&v28)->Func_00401900((int)&v39);
+    v11 = ((Unk *)&v39)->Func_00413310();  // EVec3::Normalize
+    v5 = ((EVec3 *)&v28)->Dot(*(const EVec3 *)&v39);
     if (v5 > 0.0f) {
         return false;
     }
@@ -678,7 +674,7 @@ bool EPlayerEntity::MaybeFallOffBall(int a0)
             ((Unk *)&v117)->Func_00401dc0((int)&v92, ((Unk *)(v45 + 224))->Func_00401e80((int)&v153, 1e+01f));
             ((Unk *)&v91)->Func_004156d0(0);
             v148 = m_34;
-            v70 = ((EDomain *)v148)->LineCheck((int)&v92, ((Unk *)&v92)->Func_00401dc0((int)&v8, ((Unk *)&v39)->Func_00401e80((int)&v157, 1.5e+02f)), (int)&v91, (int)this, 0.0f);
+            v70 = ((EDomain *)v148)->LineCheck(*(const EVec3 *)&v92, *(const EVec3 *)(((Unk *)&v92)->Func_00401dc0((int)&v8, ((Unk *)&v39)->Func_00401e80((int)&v157, 1.5e+02f))), *(ECollide *)&v91, (EEntity *)this, 0.0f);
             if (v70) {
                 return false;
             }
@@ -700,7 +696,7 @@ bool EPlayerEntity::MaybeFallOffBall(int a0)
 }
 
 // EPlayerEntity::SetLookTarget(EEntity*, bool, bool)
-void EPlayerEntity::SetLookTarget(int a0, unsigned char a1, unsigned char a2)
+void EPlayerEntity::SetLookTarget(EEntity *entity, bool a1, bool a2)
 {
     int v83;
     int v70;
@@ -716,9 +712,9 @@ void EPlayerEntity::SetLookTarget(int a0, unsigned char a1, unsigned char a2)
     v11 = m_80;
     v59 = m_184;
     if (v59) {
-        ((EEntity *)this)->SetEntityFlag(64, a0 != 0);
+        ((EEntity *)this)->SetEntityFlag((ENTITYFLAG)64, entity != 0);
     }
-    ((EMeshEntity *)this)->SetLookTarget(a0, a1, a2);
+    ((EMeshEntity *)this)->SetLookTarget((int)entity, a1, a2);
     v5 = (int)"";
     v21 = (int)"";
     if (v11 != 0 && ((V4_b *)v11)->Call()) {
@@ -749,7 +745,7 @@ void EPlayerEntity::SetLookTarget(int a0, unsigned char a1, unsigned char a2)
 }
 
 // EPlayerEntity::CanHoldLookTarget(EEntity*)
-bool EPlayerEntity::CanHoldLookTarget(int a0)
+bool EPlayerEntity::CanHoldLookTarget(EEntity *entity)
 {
     unsigned char v83;
     float v70;
@@ -764,18 +760,18 @@ bool EPlayerEntity::CanHoldLookTarget(int a0)
 
     v28 = m_10;
     *(S12 *)&v26 = *(S12 *)(v28 + 64);
-    v39 = *(int *)(a0 + 16);
+    v39 = *(int *)((int)entity + 16);
     *(S12 *)&v21 = *(S12 *)(v39 + 64);
     ((Unk *)&v21)->Func_00401e20((int)&v5, (int)&v26);
     v59 = m_10;
-    v11 = ((Unk *)&v5)->Func_00401900(v59 + 224);
+    v11 = ((EVec3 *)&v5)->Dot(*(const EVec3 *)(v59 + 224));
     v70 = v11;
     *(int *)&v70 = *(int *)&v70 & 0x7fffffff;
     if (v70 > 2e+03f) {
         return false;
     }
     v83 = m_184;
-    if (v83 && !Bool((int)((*(int *)(a0 + 4) & 0x400000) != 0)) && !Bool((int)((*(int *)(a0 + 4) & 0x800) != 0))) {
+    if (v83 && !Bool((int)((*(int *)((int)entity + 4) & 0x400000) != 0)) && !Bool((int)((*(int *)((int)entity + 4) & 0x800) != 0))) {
         return false;
     }
     return true;
@@ -789,7 +785,7 @@ bool EPlayerEntity::HasHeldItem()
 
     v5 = 0;
     v11 = m_c;
-    ((EScriptObject *)v11)->GetTableValue_005cb470("HeldItem", (int)&v5);
+    ((EScriptObject *)v11)->GetTableValue_005cb470("HeldItem", (const char **)&v5);
     if (v5 == 0 || !*(char *)v5) {
         return false;
     }
@@ -799,11 +795,11 @@ bool EPlayerEntity::HasHeldItem()
 // EPlayerEntity::OnUnloadLevel()
 void EPlayerEntity::OnUnloadLevel()
 {
-    Func_005f1c00();
+    Func_005f1c00();  // EPlayerEntity::ClearCustomIdles()
     if (((unsigned int)m_64 >> 3 & 1)) {
         m_64 = m_64 & -9;
         if (m_a8 != 0 && m_30 != 0) {
-            ((EMesh *)m_a8)->unloadBlendAnimRef(m_30);
+            ((EMesh *)m_a8)->unloadBlendAnimRef((EDynamicCacheFile *)(m_30));
             m_30 = 0;
         }
     }
@@ -811,17 +807,18 @@ void EPlayerEntity::OnUnloadLevel()
 }
 
 // EPlayerEntity::AddCustomIdle(char const*, bool, bool)
-void EPlayerEntity::AddCustomIdle(int a0, unsigned char a1, unsigned char a2)
+void EPlayerEntity::AddCustomIdle(const char *str, bool a1, bool a2)
 {
     S8 v11;
     S60 v5;
 
-    ((Unk *)((int)this + 0x138))->Func_00426da0(a0);
+    ((Unk *)((int)this + 0x138))->Func_00426da0((int)str);
     m_144 = a1;
     m_145 = a2;
 }
 
-void Class_00444a00::Func_005f1c00()
+// EPlayerEntity::ClearCustomIdles()
+void EPlayerEntity::ClearCustomIdles()
 {
     S36 v5;
 
@@ -838,13 +835,13 @@ int Func_005f1e00(int a0)
 }
 
 // EPlayerEntity::onSoundCallback(unsigned int)
-void EPlayerEntity::onSoundCallback(int a0)
+void EPlayerEntity::onSoundCallback(unsigned int a0)
 {
     ((Bits8<2, 1> *)&m_187)->v = 1;
 }
 
 // EPlayerEntity::GetAlternateAnim(char const*, EString&, float&)
-unsigned char EPlayerEntity::GetAlternateAnim(int a0, int a1, int a2)
+unsigned char EPlayerEntity::GetAlternateAnim(const char *str, EString &a1, float &a2)
 {
     S12 v94;
     S60 v93;
@@ -867,19 +864,19 @@ unsigned char EPlayerEntity::GetAlternateAnim(int a0, int a1, int a2)
     v26 = ((EScriptVM *)v91)->GetLevelScriptObject();
     if (v26 != 0) {
         v70 = 0;
-        ((EScriptObject *)v26)->GetTableValue_005cb440("bUseLOAnims", (int)&v70);
+        ((EScriptObject *)v26)->GetTableValue_005cb440("bUseLOAnims", *(int *)&v70);
         if (v70 != 1) {
             return 0;
         }
         v59 = 0;
-        ((EScriptObject *)v26)->GetTableValue_005cb470("sLOAnimsCustomDir", (int)&v59);
+        ((EScriptObject *)v26)->GetTableValue_005cb470("sLOAnimsCustomDir", (const char **)&v59);
         if (v59 != 0) {
             (int)strncpy((char *)(int)&v28, (const char *)v59, 2);
         }
     } else {
         return 0;
     }
-    v39 = a0;
+    v39 = (int)str;
     v45 = 0;
     while (*(char *)v39) {
         if (*(char *)v39 == 47 || *(char *)v39 == 92) {
@@ -892,15 +889,15 @@ unsigned char EPlayerEntity::GetAlternateAnim(int a0, int a1, int a2)
     }
     ((Unk *)&v21)->Func_0042b7d0(26, 0);
     v5 = 0;
-    v92 = strlen((const char *)a0) + strlen((const char *)(int)&v28) + 1;
+    v92 = strlen((const char *)str) + strlen((const char *)(int)&v28) + 1;
     if (((unsigned int)v11 >> 1 & 0x7fffffff) < v92) {
         ((Unk *)&v21)->Func_00408960(1, v92);
     }
-    ((Unk *)&v21)->Func_004ea8a0(a0, v45 - a0);
+    ((Unk *)&v21)->Func_004ea8a0((int)str, v45 - (int)str);
     ((Unk *)&v21)->Func_004ea8a0("\\", -1);
     ((Unk *)&v21)->Func_004ea8a0((int)&v28, -1);
     ((Unk *)&v21)->Func_004ea8a0(v45, -1);
-    Func_0041f450(a1, (int)&v21);
+    Func_0041f450((int)&a1, (int)&v21);
     v83 = 1;
     ((Unk *)&v21)->Func_0040afb0();
     ((Unk *)&v21)->Func_00408960(0, 0);

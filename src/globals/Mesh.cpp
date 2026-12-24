@@ -1,4 +1,4 @@
-// Globals of Mesh.cpp.
+// RTEngine/Mesh.cpp, Joint.cpp, MeshManager.cpp and a bit of MeshEntity.cpp
 
 #include "globals.h"
 

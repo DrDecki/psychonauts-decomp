@@ -13,8 +13,8 @@ static const float SEVEN_EIGHTHS = 1.0f - ONE_EIGHTH;
 static const float TWO_OVER_17 = CONST_2 / 17.0;
 static const float CONST_125 = CONST_150 - CONST_50 * 0.5f;
 
-Color cg_vDefaultBackgroundColor(0.0f, 0.1f, 0.5f, 0.0f);
-Color g_renderDebugColor(0.3f, 0.3f, 0.7f, 1.0f);
+EVec4 cg_vDefaultBackgroundColor(0.0f, 0.1f, 0.5f, 0.0f);
+EVec4 g_renderDebugColor(0.3f, 0.3f, 0.7f, 1.0f);
 
 EProfileZone g_zRenderSceneGeometry("RenderSceneGeometry", ZONE_UPDATE, false);
 EProfileZone g_zRenderSceneOverlays("RenderSceneOverlays", ZONE_UPDATE, false);

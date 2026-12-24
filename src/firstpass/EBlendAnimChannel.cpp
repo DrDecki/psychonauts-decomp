@@ -37,12 +37,12 @@ public:
 class EBlendAnimChannel : public Unk {
 public:
     bool IsDone(float a0);
-    float valueInterpolated(float a0, unsigned char a1);
-    void createSamples(int a0);
-    void setSample(int a0, float a1);
-    void loadFromMemory(int a0);
-    int load(int a0);
-    int writeToFile(int a0);
+    float valueInterpolated(float a0, bool a1);
+    void createSamples(unsigned int a0);
+    void setSample(unsigned int a0, float a1);
+    void loadFromMemory(EMemFile &memFile);
+    int load(EStream &stream);
+    int writeToFile(EStream &stream);
     float valueInterpolated(float, int);
 
     int m_0;
@@ -52,12 +52,12 @@ public:
 
 class EMemFile : public Unk {
 public:
-    int Read(int, int, int);
+    int Read(void *, int, int);
 };
 
 class EStream : public Unk {
 public:
-    int StreamString_1b(int, int);
+    int StreamString_1b(char *, int);
 };
 
 // EBlendAnimChannel::IsDone(float) const
@@ -82,7 +82,7 @@ float Class_0048d420::Func_0048d420(float a0, unsigned char a1)
 }
 
 // EBlendAnimChannel::valueInterpolated(float, bool) const
-float EBlendAnimChannel::valueInterpolated(float a0, unsigned char a1)
+float EBlendAnimChannel::valueInterpolated(float a0, bool a1)
 {
     int v70;
     int v59;
@@ -136,7 +136,7 @@ float EBlendAnimChannel::valueInterpolated(float a0, unsigned char a1)
 }
 
 // EBlendAnimChannel::createSamples(unsigned int)
-void EBlendAnimChannel::createSamples(int a0)
+void EBlendAnimChannel::createSamples(unsigned int a0)
 {
     int v26;
     int v21;
@@ -157,13 +157,13 @@ void EBlendAnimChannel::createSamples(int a0)
 }
 
 // EBlendAnimChannel::setSample(unsigned int, float)
-void EBlendAnimChannel::setSample(int a0, float a1)
+void EBlendAnimChannel::setSample(unsigned int a0, float a1)
 {
     *(unsigned char *)(m_8 + a0) = (int)(a1 * 255.0f);
 }
 
 // EBlendAnimChannel::loadFromMemory(EMemFile&)
-void EBlendAnimChannel::loadFromMemory(int a0)
+void EBlendAnimChannel::loadFromMemory(EMemFile &memFile)
 {
     int v45;
     int v39;
@@ -173,60 +173,60 @@ void EBlendAnimChannel::loadFromMemory(int a0)
     int v11;
     unsigned char v5;
 
-    ((EMemFile *)a0)->Read((int)&v5, 1, 1);
+    ((EMemFile *)&memFile)->Read((void *)&v5, 1, 1);
     v39 = v5;
     v26 = (int)_aligned_malloc(v39, 16);
     m_0 = v26;
-    ((EMemFile *)a0)->Read(m_0, 1, v5);
-    ((EMemFile *)a0)->Read((int)this + 4, 4, 1);
+    ((EMemFile *)&memFile)->Read((void *)(m_0), 1, v5);
+    ((EMemFile *)&memFile)->Read((void *)((int)this + 4), 4, 1);
     v45 = m_4;
     v28 = (int)_aligned_malloc(v45, 16);
     m_8 = v28;
     v11 = 0;
     for (; (unsigned int)v11 < m_4; v11 = v11 + 1) {
-        ((EMemFile *)a0)->Read((int)&v21, 1, 1);
+        ((EMemFile *)&memFile)->Read((void *)&v21, 1, 1);
         *(unsigned char *)(m_8 + v11) = v21;
     }
 }
 
 // EBlendAnimChannel::load(EStream&)
-int EBlendAnimChannel::load(int a0)
+int EBlendAnimChannel::load(EStream &stream)
 {
     int v26;
     int v21;
     int v11;
     int v5;
 
-    ((EStream *)a0)->StreamString_1b(m_0, 4);
-    ((V2_iii *)a0)->Call((int)this + 4, 4);
-    if (Bool((int)(*(int *)(a0 + 4) == 0))) {
+    ((EStream *)&stream)->StreamString_1b((char *)(m_0), 4);
+    ((V2_iii *)&stream)->Call((int)this + 4, 4);
+    if (Bool((int)(*(int *)((int)&stream + 4) == 0))) {
         v11 = m_4;
         v5 = (int)_aligned_malloc(v11, 16);
         m_8 = v5;
     }
     v26 = m_4;
     v21 = m_8;
-    return ((V2_iii *)a0)->Call(v21, v26);
+    return ((V2_iii *)&stream)->Call(v21, v26);
 }
 
 // EBlendAnimChannel::writeToFile(EStream&)
-int EBlendAnimChannel::writeToFile(int a0)
+int EBlendAnimChannel::writeToFile(EStream &stream)
 {
     int v26;
     int v21;
     int v11;
     int v5;
 
-    ((EStream *)a0)->StreamString_1b(m_0, 4);
-    ((V2_iii *)a0)->Call((int)this + 4, 4);
-    if (Bool((int)(*(int *)(a0 + 4) == 0))) {
+    ((EStream *)&stream)->StreamString_1b((char *)(m_0), 4);
+    ((V2_iii *)&stream)->Call((int)this + 4, 4);
+    if (Bool((int)(*(int *)((int)&stream + 4) == 0))) {
         v11 = m_4;
         v5 = (int)_aligned_malloc(v11, 16);
         m_8 = v5;
     }
     v26 = m_4;
     v21 = m_8;
-    return ((V2_iii *)a0)->Call(v21, v26);
+    return ((V2_iii *)&stream)->Call(v21, v26);
 }
 
 int Class_0048d940::Func_0048d940()

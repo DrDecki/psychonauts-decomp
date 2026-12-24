@@ -10,7 +10,7 @@ public:
 
     char m_data[0x380];
 
-    static EClassInfo s_class;
+    static EClassInfo sm_ClassInfo;
 };
 
 // constants from shared headers, every file has its own copy
@@ -21,4 +21,4 @@ static const double RAD_TO_DEG = 180.0 / PI;
 static const float RAD_TO_DEG_F = (float)RAD_TO_DEG;
 static const float CONST_125 = CONST_150 - CONST_50 * 0.5f;
 
-EClassInfo ETelekinesisEntity::s_class("EntityType_Telekinesis", 8, &ETelekinesisEntity::Create, &g_meshEntityClass);
+EClassInfo ETelekinesisEntity::sm_ClassInfo("EntityType_Telekinesis", 8, &ETelekinesisEntity::Create, &g_meshEntityClass);

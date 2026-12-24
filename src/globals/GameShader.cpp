@@ -20,5 +20,5 @@ int g_vsFooterLen = strlen(VERTEX_SHADER_FOOTER);
 int g_psHeaderLen = strlen(PIXEL_SHADER_HEADER);
 int g_psFooterLen = strlen(PIXEL_SHADER_FOOTER);
 
-Color g_shaderConst1(1.0f, -1.0f, -1.0f, 0.5f);
-Color g_shaderConst2(-0.3f, -0.56f, 0.77f, 0.3f);
+EVec4 g_shaderConst1(1.0f, -1.0f, -1.0f, 0.5f);
+EVec4 g_shaderConst2(-0.3f, -0.56f, 0.77f, 0.3f);

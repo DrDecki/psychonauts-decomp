@@ -1,4 +1,4 @@
-// Globals of EFileManager.cpp.
+// DFUtil/EFileManager.cpp
 
 #include "globals.h"
 
@@ -7,9 +7,7 @@ public:
     EFileManager();
     ~EFileManager();
 
-    char m_data[0xe4];
+    char m_data[0x100];
 };
 
 EFileManager g_fileManager;
-
-TArray<char *> g_filePackages(26, false);

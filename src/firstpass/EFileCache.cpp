@@ -47,7 +47,7 @@ struct Unk {
 
 int Func_006a6e10(int, int);
 int Func_006a6e30(int, int, int);
-double StringDuplicateDebug(int);
+double StringDuplicateDebug(const char *);
 
 class Class_00490000 : public Unk {
 public:
@@ -110,7 +110,7 @@ public:
 
 class EDynamicFileCache : public Unk {
 public:
-    bool purgeEmptyFiles(int a0);
+    bool cacheFile(const char *str);
 
     int m_0;
     int m_4;
@@ -118,13 +118,13 @@ public:
 
 class EHashBase : public Unk {
 public:
-    int Set(int, int);
+    int Set(const char *, void *);
 };
 
 class EStaticFileCache : public Unk {
 public:
-    int cacheFile(int a0);
-    bool cacheAliasedFile(int a0, int a1);
+    int cacheFile(const char *str);
+    bool cacheAliasedFile(const char *str, const char *str2);
 
     int m_0;
     int m_4;
@@ -148,8 +148,8 @@ int Class_00490000::Func_006ade00(int a0)
     return (int)this;
 }
 
-// EDynamicFileCache::purgeEmptyFiles(float)
-bool EDynamicFileCache::purgeEmptyFiles(int a0)
+// EDynamicFileCache::cacheFile(char const*)
+bool EDynamicFileCache::cacheFile(const char *str)
 {
     S20 v59;
     int v45;
@@ -166,18 +166,18 @@ bool EDynamicFileCache::purgeEmptyFiles(int a0)
         Func_006a6e30(*(int *)v5, 26, 1);  // FreeFileName
         *(int *)v5 = 0;
     }
-    if (a0 != 0) {
-        *(int *)v5 = Func_006a6e10(a0, 26);  // CopyFileName
+    if (str != 0) {
+        *(int *)v5 = Func_006a6e10((int)str, 26);  // CopyFileName
     }
     m_0 = m_0 + 1;
     v39 = m_0;
-    ((EHashBase *)((int)this + 40))->Set(a0, v39);
+    ((EHashBase *)((int)this + 40))->Set(str, (void *)v39);
     v45 = m_0;
     *(int *)(v5 + 4) = v45;
-    v11 = ((V0_iiii *)g_781d90)->Call(a0, 0x400, 0);
+    v11 = ((V0_iiii *)g_781d90)->Call((int)str, 0x400, 0);
     if (v11 != 0) {
         v26 = ((V5_i *)v11)->Call();
-        v21 = ((EStaticFileCache *)((int)this + 72))->cacheFile(v26);
+        v21 = ((EStaticFileCache *)((int)this + 72))->cacheFile((const char *)v26);
         if (v21 != 0) {
             ((V2_iii *)v11)->Call(v21, K(1) * v26);
             *(int *)(v5 + 8) = v26;
@@ -191,13 +191,13 @@ bool EDynamicFileCache::purgeEmptyFiles(int a0)
 }
 
 // EStaticFileCache::cacheFile(char const*)
-int EStaticFileCache::cacheFile(int a0)
+int EStaticFileCache::cacheFile(const char *str)
 {
     S12 v21;
     int v11;
     int v5;
 
-    if (a0 == 0) {
+    if (str == 0) {
         return 0;
     }
     if ((unsigned int)m_8 >= m_10) {
@@ -205,20 +205,20 @@ int EStaticFileCache::cacheFile(int a0)
     }
     v5 = 0;
     for (; (unsigned int)v5 < m_c; v5 = v5 + 1) {
-        if (*(int *)(m_20 + v5 * 8 + 4) >= a0) {
+        if (*(int *)(m_20 + v5 * 8 + 4) >= (int)str) {
             v11 = *(int *)(m_20 + v5 * 8);
-            if (*(int *)(m_20 + v5 * 8 + 4) == a0) {
+            if (*(int *)(m_20 + v5 * 8 + 4) == (int)str) {
                 *(int *)(m_20 + v5 * 8) = 0;
                 *(int *)(m_20 + v5 * 8 + 4) = 0;
                 m_c = m_c - 1;
                 Func_006ae190();
             } else {
-                *(int *)(m_20 + v5 * 8) = *(int *)(m_20 + v5 * 8) + a0;
-                *(int *)(m_20 + v5 * 8 + 4) = *(int *)(m_20 + v5 * 8 + 4) - a0;
+                *(int *)(m_20 + v5 * 8) = *(int *)(m_20 + v5 * 8) + (int)str;
+                *(int *)(m_20 + v5 * 8 + 4) = *(int *)(m_20 + v5 * 8 + 4) - (int)str;
             }
-            if (Func_006ae100(v11, a0)) {
-                m_0 = m_0 + a0;
-                m_4 = m_4 - a0;
+            if (Func_006ae100(v11, (int)str)) {
+                m_0 = m_0 + (int)str;
+                m_4 = m_4 - (int)str;
                 return v11 + m_18;
             } else {
                 return 0;
@@ -248,7 +248,7 @@ bool Class_006adfb0::Func_006ae100(int a0, int a1)
 }
 
 // EStaticFileCache::cacheAliasedFile(char const*, char const*)
-bool EStaticFileCache::cacheAliasedFile(int a0, int a1)
+bool EStaticFileCache::cacheAliasedFile(const char *str, const char *str2)
 {
     S20 v59;
     int v45;
@@ -265,18 +265,18 @@ bool EStaticFileCache::cacheAliasedFile(int a0, int a1)
         Func_006a6e30(*(int *)v5, 26, 1);  // FreeFileName
         *(int *)v5 = 0;
     }
-    if (a1 != 0) {
-        *(int *)v5 = Func_006a6e10(a1, 26);  // CopyFileName
+    if (str2 != 0) {
+        *(int *)v5 = Func_006a6e10((int)str2, 26);  // CopyFileName
     }
     m_0 = m_0 + 1;
     v39 = m_0;
-    ((EHashBase *)((int)this + 40))->Set(a1, v39);
+    ((EHashBase *)((int)this + 40))->Set(str2, (void *)v39);
     v45 = m_0;
     *(int *)(v5 + 4) = v45;
-    v11 = ((V0_iiii *)g_781d90)->Call(a0, 0x400, 0);
+    v11 = ((V0_iiii *)g_781d90)->Call((int)str, 0x400, 0);
     if (v11 != 0) {
         v26 = ((V5_i *)v11)->Call();
-        v21 = ((EStaticFileCache *)((int)this + 72))->cacheFile(v26);
+        v21 = ((EStaticFileCache *)((int)this + 72))->cacheFile((const char *)v26);
         if (v21 != 0) {
             ((V2_iii *)v11)->Call(v21, K(1) * v26);
             *(int *)(v5 + 8) = v26;
@@ -366,7 +366,7 @@ int Class_006ae540::Func_006ae540(int a0)
 }
 
 // StringDuplicateDebug(char const*)
-double StringDuplicateDebug(int a0)
+double StringDuplicateDebug(const char *str)
 {
-    return g_781e98_d_a[a0];
+    return g_781e98_d_a[(int)str];
 }

@@ -107,7 +107,6 @@ struct V22_ii {
 
 // member functions of any class
 struct Unk {
-    float Func_00401900(int);
     int Func_00401dc0(int, int);
     int Func_00401e80(int, float);
     int Func_004130b0(int);
@@ -148,11 +147,11 @@ public:
 
 class EControlHandler : public Unk {
 public:
-    bool Activate(int);
-    int AdjustAnims_004e6c70(int);
+    bool Activate(void *);
+    int AdjustAnims_004e6c70(const EVec3 &);
     int CleanupReferences();
     static int ClearButtonBuffer();
-    int Construct(int);
+    int Construct(GameApp *);
     int ControlsNeedBothHands(int);
     bool Deactivate();
     bool InAction(int);
@@ -170,14 +169,14 @@ public:
 
 class EEntity : public Unk {
 public:
-    unsigned char GetValue_004218e0(const char *, int);
+    unsigned char GetValue_004218e0(const char *, int &);
     int PlaySoundCue(int, int, int);
 };
 
 class EMeshEntity : public Unk {
 public:
     int GetActionName(int);
-    int GetActionNumber(int);
+    int GetActionNumber(const char *);
     int ResetIdleAnimationTimer();
     bool SetNewActionEx_00440b30(int, int, int, int);
 };
@@ -189,30 +188,30 @@ public:
 
 class EPlayerControlHandler : public Unk {
 public:
-    int Construct(int a0);
+    int Construct(GameApp *gameApp);
     int Func_005370e0();
     int Func_005370f0();
     int Func_00537100(int a0);
     void LevelInit();
     bool InAllowableState();
-    bool Activate(int a0);
+    bool Activate(void *a0);
     bool Deactivate();
     int onActionChanged(int a0, int a1);
     void SetMusicState(int a0);
     bool RecentlyHitWall();
-    bool HC_Move(int a0, float a1, int a2, float a3);
-    void HC_PsiBlastCharge(int a0);
-    void HC_MeleePress(int a0);
-    int HC_MeleeCharge(int a0);
-    int HC_MeleeRelease(int a0);
+    bool HC_Move(EHandleControlsHelper &handleControlsHelper, float a1, const EVec3 &vec3, float a3);
+    void HC_PsiBlastCharge(Input &input);
+    void HC_MeleePress(EHandleControlsHelper &handleControlsHelper);
+    int HC_MeleeCharge(EHandleControlsHelper &handleControlsHelper);
+    int HC_MeleeRelease(EHandleControlsHelper &handleControlsHelper);
     bool BeginPsiFloat();
     void EndPsiFloat();
     int CleanupReferences();
-    bool HC_LedgeMaybeDismount(int a0, float a1, int a2);
-    void detachFromLedge(unsigned char a0);
+    bool HC_LedgeMaybeDismount(EHandleControlsHelper &handleControlsHelper, float a1, const EVec3 &vec3);
+    void detachFromLedge(bool a0);
     int HC_MoveAnim(int, float, int, int, int);
-    int HC_TurnAnim(int, float, int, float, int, int, int);
-    int WalkAccelerateTo(int, int, float, float);
+    int HC_TurnAnim(EHandleControlsHelper &, float, const EVec3 &, float, int, bool &, bool &);
+    int WalkAccelerateTo(EHandleControlsHelper &, const EVec3 &, float, float);
     int detachFromLedge(int);
 
     int m_0;
@@ -265,8 +264,8 @@ public:
 
 class EPsiBlastManager : public Unk {
 public:
-    int AimAtPosition(int);
-    int Charge(int, int);
+    int AimAtPosition(EVec3 *);
+    int Charge(int, const EVec3 *);
     float GetCurrentCharge(int);
     int StandDown();
 };
@@ -279,12 +278,17 @@ public:
 
 class EScriptVM : public Unk {
 public:
-    int FindScriptByName(int);
-    unsigned char GetScriptTableValue_005d25e0(int, const char *, int);
+    int FindScriptByName(const char *);
+    unsigned char GetScriptTableValue_005d25e0(const EScriptObject *, const char *, const char **);
+};
+
+class EVec3 : public Unk {
+public:
+    float Dot(const EVec3 &);
 };
 
 // EPlayerControlHandler::EPlayerControlHandler(GameApp*)
-int EPlayerControlHandler::Construct(int a0)
+int EPlayerControlHandler::Construct(GameApp *gameApp)
 {
     int v28;
     int v26;
@@ -292,7 +296,7 @@ int EPlayerControlHandler::Construct(int a0)
     int v11;
     int v5;
 
-    ((EControlHandler *)this)->Construct(a0);
+    ((EControlHandler *)this)->Construct(gameApp);
     m_0 = (int)&g_70de8c_c;
     m_230 = 0.0f;
     v5 = (int)this + 0x23c;
@@ -401,7 +405,7 @@ bool EPlayerControlHandler::InAllowableState()
 }
 
 // EPlayerControlHandler::Activate(void*)
-bool EPlayerControlHandler::Activate(int a0)
+bool EPlayerControlHandler::Activate(void *a0)
 {
     float v45;
     float v39;
@@ -546,7 +550,7 @@ bool Func_0053b750(int a0, int a1)
 }
 
 // EPlayerControlHandler::HC_Move(EHandleControlsHelper&, float, EVec3 const&, float)
-bool EPlayerControlHandler::HC_Move(int a0, float a1, int a2, float a3)
+bool EPlayerControlHandler::HC_Move(EHandleControlsHelper &handleControlsHelper, float a1, const EVec3 &vec3, float a3)
 {
     int v117;
     int v113;
@@ -565,7 +569,7 @@ bool EPlayerControlHandler::HC_Move(int a0, float a1, int a2, float a3)
     S12 v11;
     unsigned char v5;
 
-    if (*(unsigned char *)(a0 + 17)) {
+    if (*(unsigned char *)((int)&handleControlsHelper + 17)) {
         return false;
     }
     if (Func_004e6070(31)) {
@@ -575,45 +579,45 @@ bool EPlayerControlHandler::HC_Move(int a0, float a1, int a2, float a3)
         m_278 = 0.0f;
         m_280 = 0;
     }
-    v45 = ((EMeshEntity *)*(int *)(a0 + 32))->GetActionNumber(0);
+    v45 = ((EMeshEntity *)*(int *)((int)&handleControlsHelper + 32))->GetActionNumber(0);
     if (EControlHandler::InActions((int)this, g_77e9d4, g_77e9d8, g_77e9a0, g_77e9a4, g_77e9a8, 0)) {
         return false;
     }
     v39 = Func_004e6010();
     if (a1 == 0.0f && !v39) {
         if (((EControlHandler *)this)->InAction(g_77e99c)) {
-            ((EMeshEntity *)*(int *)(a0 + 32))->SetNewActionEx_00440b30(g_77e9ec, 0, 1, 0);
+            ((EMeshEntity *)*(int *)((int)&handleControlsHelper + 32))->SetNewActionEx_00440b30(g_77e9ec, 0, 1, 0);
             return true;
         } else {
             return false;
         }
     }
-    if (!((EControlHandler *)this)->InAction(g_77e99c) && !((EMeshEntity *)*(int *)(a0 + 32))->SetNewActionEx_00440b30(g_77e99c, 0, 1, 0)) {
+    if (!((EControlHandler *)this)->InAction(g_77e99c) && !((EMeshEntity *)*(int *)((int)&handleControlsHelper + 32))->SetNewActionEx_00440b30(g_77e99c, 0, 1, 0)) {
         return false;
     }
-    ((EMeshEntity *)*(int *)(a0 + 32))->ResetIdleAnimationTimer();
+    ((EMeshEntity *)*(int *)((int)&handleControlsHelper + 32))->ResetIdleAnimationTimer();
     v5 = 0;
     v21 = 0;
     if (!v39) {
-        HC_TurnAnim(a0, a1, a2, a3, v45, (int)&v5, (int)&v21);
+        HC_TurnAnim(handleControlsHelper, a1, vec3, a3, v45, *(bool *)&v5, *(bool *)&v21);
     }
-    HC_MoveAnim(a0, a1, a2, v5, (int)&v26);
+    HC_MoveAnim((int)&handleControlsHelper, a1, (int)&vec3, v5, (int)&v26);
     if (v21) {
         v26 = 0.0f;
     }
-    Func_004135c0((int)&v11, v26, a2);
+    Func_004135c0((int)&v11, v26, (int)&vec3);
     if (v39) {
-        v83 = *(int *)(a0 + 36) + 200;
+        v83 = *(int *)((int)&handleControlsHelper + 36) + 200;
         *(S12 *)&v11 = *(S12 *)Func_004135c0((int)&v59, v26, v83);
     }
-    v117 = *(int *)(a0 + 32);
+    v117 = *(int *)((int)&handleControlsHelper + 32);
     v113 = *(int *)(v117 + 16);
     v93 = K(24) >> 5;
     v92 = 1 << (K(24) & 31);
     v94 = (int)((((int *)(v113 + 148))[v93] & v92) != 0);
     v28 = v94 ? *(float *)g_77ed24 : *(float *)g_77ed28;
     v28 = v28 * *(float *)(Func_004e5d90() + 0x120);
-    WalkAccelerateTo(a0, (int)&v11, v28, 0.0f);
+    WalkAccelerateTo(handleControlsHelper, *(const EVec3 *)&v11, v28, 0.0f);
     return true;
 }
 
@@ -627,7 +631,7 @@ void Func_0053d9f0(int a0, int a1)
 }
 
 // EPlayerControlHandler::HC_PsiBlastCharge(Input&)
-void EPlayerControlHandler::HC_PsiBlastCharge(int a0)
+void EPlayerControlHandler::HC_PsiBlastCharge(Input &input)
 {
     int v24;
     int v19;
@@ -655,7 +659,7 @@ void EPlayerControlHandler::HC_PsiBlastCharge(int a0)
     v11 = *(int *)(v5 + 128);
     if (v11 != 0) {
         v21 = 0;
-        ((EEntity *)v11)->GetValue_004218e0("ImmuneToPsiBlast", (int)&v21);
+        ((EEntity *)v11)->GetValue_004218e0("ImmuneToPsiBlast", *(int *)&v21);
         if (v21 == 4) {
             return;
         }
@@ -663,7 +667,7 @@ void EPlayerControlHandler::HC_PsiBlastCharge(int a0)
         *(S12 *)&v70 = *(S12 *)(v92 + 64);
         ((Unk *)&v70)->Func_00401dc0((int)&v26, ((V22_ii *)v11)->Call((int)&v83));
         v94 = *(int *)(g_78bc20 + 0x81a4);
-        ((EPsiBlastManager *)v94)->AimAtPosition((int)&v26);
+        ((EPsiBlastManager *)v94)->AimAtPosition((EVec3 *)&v26);
         g_78bb00 = v11;
     } else {
         v113 = *(int *)(g_78bc20 + 0x81a4);
@@ -674,22 +678,22 @@ void EPlayerControlHandler::HC_PsiBlastCharge(int a0)
         ((EMeshEntity *)v5)->SetNewActionEx_00440b30(g_77e9d4, 0, 1, 0);
     }
     v117 = *(int *)(v5 + 168);
-    ((EPsiBlastManager *)*(int *)(g_78bc20 + 0x81a4))->Charge(-1, ((Unk *)v117)->Func_00438e00((int)&v91, "headJEnd_1"));
+    ((EPsiBlastManager *)*(int *)(g_78bc20 + 0x81a4))->Charge(-1, (const EVec3 *)(((Unk *)v117)->Func_00438e00((int)&v91, "headJEnd_1")));
     if (((EPsiBlastManager *)*(int *)(g_78bc20 + 0x81a4))->GetCurrentCharge(-1) >= 0.999) {
         v45 = 0;
         v153 = *(int *)(g_78bc20 + 0x818c);
         v157 = *(int *)(v153 + 12);
-        ((EScriptVM *)(g_78bc20 + 0x9a34))->GetScriptTableValue_005d25e0(v157, "HeldItem", (int)&v45);
+        ((EScriptVM *)(g_78bc20 + 0x9a34))->GetScriptTableValue_005d25e0((const EScriptObject *)v157, "HeldItem", (const char **)&v45);
         v59 = 0;
         if (v45 != 0) {
             v8 = g_78bc20 + 0x9a34;
-            v59 = ((EScriptVM *)v8)->FindScriptByName(v45);
+            v59 = ((EScriptVM *)v8)->FindScriptByName((const char *)v45);
         }
         v39 = 0;
         v28 = 0;
         if (v59 != 0) {
-            ((EScriptVM *)(g_78bc20 + 0x9a34))->GetScriptTableValue_005d25e0(v59, "Type", (int)&v39);
-            ((EScriptVM *)(g_78bc20 + 0x9a34))->GetScriptTableValue_005d25e0(v59, "loadedPower", (int)&v28);
+            ((EScriptVM *)(g_78bc20 + 0x9a34))->GetScriptTableValue_005d25e0((const EScriptObject *)v59, "Type", (const char **)&v39);
+            ((EScriptVM *)(g_78bc20 + 0x9a34))->GetScriptTableValue_005d25e0((const EScriptObject *)v59, "loadedPower", (const char **)&v28);
         }
         if (v45 != 0 && v39 != 0 && !_stricmp((const char *)v39, "Global.Props.PsiPopper") && (v28 == 0 || !*(char *)v28)) {
             v19 = *(int *)(g_78bc20 + 0x818c);
@@ -703,7 +707,7 @@ void EPlayerControlHandler::HC_PsiBlastCharge(int a0)
 }
 
 // EPlayerControlHandler::HC_MeleePress(EHandleControlsHelper&)
-void EPlayerControlHandler::HC_MeleePress(int a0)
+void EPlayerControlHandler::HC_MeleePress(EHandleControlsHelper &handleControlsHelper)
 {
     int v11;
     int v5;
@@ -714,34 +718,34 @@ void EPlayerControlHandler::HC_MeleePress(int a0)
     if (!EControlHandler::InActions((int)this, g_77e9ec, g_77e958, g_77e99c, g_77e8f4, g_77e9e8, g_77e9f4, g_77e8cc, g_77e930, g_77e8dc, g_77e8e0, g_77e968, g_77e96c, g_77e90c, g_77e904, g_77e988, g_77e994, g_77e9a0, g_77e9a4, 0)) {
         return;
     }
-    v5 = *(int *)(*(int *)(a0 + 32) + 12);
-    v11 = *(int *)(*(int *)(a0 + 32) + 12);
+    v5 = *(int *)(*(int *)((int)&handleControlsHelper + 32) + 12);
+    v11 = *(int *)(*(int *)((int)&handleControlsHelper + 32) + 12);
     Func_005cfee0(v11, "MeleePress", v5, 0, 0);
-    ((EMeshEntity *)*(int *)(a0 + 32))->ResetIdleAnimationTimer();
+    ((EMeshEntity *)*(int *)((int)&handleControlsHelper + 32))->ResetIdleAnimationTimer();
 }
 
 // EPlayerControlHandler::HC_MeleeCharge(EHandleControlsHelper&)
-int EPlayerControlHandler::HC_MeleeCharge(int a0)
+int EPlayerControlHandler::HC_MeleeCharge(EHandleControlsHelper &handleControlsHelper)
 {
     int v11;
     int v5;
 
-    v5 = *(int *)(*(int *)(a0 + 32) + 12);
-    v11 = *(int *)(*(int *)(a0 + 32) + 12);
+    v5 = *(int *)(*(int *)((int)&handleControlsHelper + 32) + 12);
+    v11 = *(int *)(*(int *)((int)&handleControlsHelper + 32) + 12);
     Func_005cfee0(v11, "MeleeCharge", v5, 0, 0);
-    return ((EMeshEntity *)*(int *)(a0 + 32))->ResetIdleAnimationTimer();
+    return ((EMeshEntity *)*(int *)((int)&handleControlsHelper + 32))->ResetIdleAnimationTimer();
 }
 
 // EPlayerControlHandler::HC_MeleeRelease(EHandleControlsHelper&)
-int EPlayerControlHandler::HC_MeleeRelease(int a0)
+int EPlayerControlHandler::HC_MeleeRelease(EHandleControlsHelper &handleControlsHelper)
 {
     int v11;
     int v5;
 
-    v5 = *(int *)(*(int *)(a0 + 32) + 12);
-    v11 = *(int *)(*(int *)(a0 + 32) + 12);
+    v5 = *(int *)(*(int *)((int)&handleControlsHelper + 32) + 12);
+    v11 = *(int *)(*(int *)((int)&handleControlsHelper + 32) + 12);
     Func_005cfee0(v11, "MeleeRelease", v5, 0, 0);
-    return ((EMeshEntity *)*(int *)(a0 + 32))->ResetIdleAnimationTimer();
+    return ((EMeshEntity *)*(int *)((int)&handleControlsHelper + 32))->ResetIdleAnimationTimer();
 }
 
 // EPlayerControlHandler::BeginPsiFloat()
@@ -823,7 +827,7 @@ float Func_00541220(float a0, float a1, float a2, float a3, float a4)
 }
 
 // EPlayerControlHandler::HC_LedgeMaybeDismount(EHandleControlsHelper&, float, EVec3 const&)
-bool EPlayerControlHandler::HC_LedgeMaybeDismount(int a0, float a1, int a2)
+bool EPlayerControlHandler::HC_LedgeMaybeDismount(EHandleControlsHelper &handleControlsHelper, float a1, const EVec3 &vec3)
 {
     int v59;
     S12 v45;
@@ -836,9 +840,9 @@ bool EPlayerControlHandler::HC_LedgeMaybeDismount(int a0, float a1, int a2)
 
     v59 = Func_004e5d90();
     v28 = *(int *)(v59 + 16);
-    v21 = ((Unk *)a2)->Func_00401900(v28 + 200);
-    v11 = *(unsigned char *)(*(int *)(a0 + 28) + 16) > 64 && (a1 == 0.0f || v21 >= 0.0f) ? true : false;
-    v5 = !*(unsigned char *)(*(int *)(a0 + 28) + 29) && (*(unsigned char *)(*(int *)(a0 + 28) + 16) <= 64 || !(v21 < 0.0f)) ? false : true;
+    v21 = ((EVec3 *)&vec3)->Dot(*(const EVec3 *)(v28 + 200));
+    v11 = *(unsigned char *)(*(int *)((int)&handleControlsHelper + 28) + 16) > 64 && (a1 == 0.0f || v21 >= 0.0f) ? true : false;
+    v5 = !*(unsigned char *)(*(int *)((int)&handleControlsHelper + 28) + 29) && (*(unsigned char *)(*(int *)((int)&handleControlsHelper + 28) + 16) <= 64 || !(v21 < 0.0f)) ? false : true;
     v26 = EControlHandler::InActions((int)this, g_77e94c, g_77e914, 0);
     if (v26) {
         return true;
@@ -846,7 +850,7 @@ bool EPlayerControlHandler::HC_LedgeMaybeDismount(int a0, float a1, int a2)
         if (v11) {
             *(S12 *)&v39 = *(S12 *)(v28 + 64);
             ((EPhysics *)v28)->SafeSetAbsPosition(Func_00541bd0((int)&v45, 1, 0), 3, 0);
-            ((EControlHandler *)this)->AdjustAnims_004e6c70((int)&v39);
+            ((EControlHandler *)this)->AdjustAnims_004e6c70(*(const EVec3 *)&v39);
             ((EMeshEntity *)Func_004e5d90())->SetNewActionEx_00440b30(g_77e914, 0, 1, 0);
             ((EEntity *)Func_004e5d90())->PlaySoundCue(*(int *)(g_78bc20 + 0x8414), 0, 0);
             return true;
@@ -861,7 +865,7 @@ bool EPlayerControlHandler::HC_LedgeMaybeDismount(int a0, float a1, int a2)
 }
 
 // EPlayerControlHandler::detachFromLedge(bool)
-void EPlayerControlHandler::detachFromLedge(unsigned char a0)
+void EPlayerControlHandler::detachFromLedge(bool a0)
 {
     int v94;
     int v93;

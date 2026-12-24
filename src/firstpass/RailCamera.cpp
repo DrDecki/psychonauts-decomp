@@ -30,7 +30,7 @@ public:
 class ECamera : public Unk {
 public:
     int InitRailCamera();
-    void SetRailCameraPaths(int a0, int a1);
+    void SetRailCameraPaths(unsigned int a0, unsigned int a1);
     float GetIdealT();
     int MoveToIdeal();
     int SetPrimaryTarget(int, int);
@@ -75,7 +75,7 @@ int ECamera::InitRailCamera()
 }
 
 // ECamera::SetRailCameraPaths(unsigned int, unsigned int)
-void ECamera::SetRailCameraPaths(int a0, int a1)
+void ECamera::SetRailCameraPaths(unsigned int a0, unsigned int a1)
 {
     m_a3c = a0;
     m_a40 = a1;

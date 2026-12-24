@@ -1,4 +1,4 @@
-// File string allocation helpers; names other than StrDup are provisional.
+// Copies of strings. Only the name StrDup is real.
 #include "engine.h"
 
 char *StrDup(const char *s, int category)

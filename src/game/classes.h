@@ -31,14 +31,14 @@ public:
     virtual void Vf4c();
     virtual void Vf50();
     virtual void Vf54();
-    virtual void GetLookOffsetPos(Vector3 *pos);     // 0x58
-    virtual void GetLookOffsetPosLocal(Vector3 *pos);     // 0x5c
+    virtual void GetLookOffsetPos(EVec3 *pos);     // 0x58
+    virtual void GetLookOffsetPosLocal(EVec3 *pos);     // 0x5c
     virtual void Vf60();
     virtual void Vf64();
     virtual void Vf68();
     virtual void Vf6c();
     virtual void Vf70();
-    virtual EAABB GetLookBox();     // 0x74
+    virtual EBox3 GetLookBox();     // 0x74
     virtual void Vf78();
     virtual void Vf7c();
     virtual void LookAt(EEntity *target, int a, int b);     // 0x80
@@ -50,36 +50,36 @@ struct EPowerButton {
 };
 
 // The player: powers, inventory, thought bubble.
-class EPlayer {
+class EBubbleControlHandler {
 public:
-    void ItemRemoved(const char *name);
-    void AddItem(const char *name, bool flag);
+    void NotifyRemovedFromInventory(const char *name);
+    void AddToInventory(const char *name, bool flag);
     void FirestartingIgnited();
     void FirestartingDetonated();
-    void ActivateLevitation(int frames);
+    void Power_Levitation(int frames);
     void SetConfused(bool on);
-    void SetInvisibilityShader(float a, float b, float c, float d);
-    bool IsPowerCoolingDown(int power);
-    void DisablePower(int power);
-    void EnablePower(int power, bool quiet);
-    bool CanMapPower(int power);
-    void StartClairvoyance();
-    void CancelPsiBlast();
+    void SetSpindleScale(float a, float b, float c, float d);
+    bool TrainerInRealWorld(int power);
+    void DenyPower(int power);
+    void AllowPower(int power, bool quiet);
+    bool IsPowerDisabled(int power);
+    void ZoomCamera();
+    void FirePsiBlast();
     void MapButton(int button, int power) { m_buttons[button].m_power = power; }
     EEntity *GetBubbleItem() { return m_bubbleItem; }
     int GetNumPowers() { return m_numPowers; }
-    void SetPowerEnabled(int power, bool on) { s_powerEnabled[power] = on; }
-    void SetPowerCoolDown(int power, bool on) { s_powerCoolDown[power] = on; }
+    void SetPowerEnabled(int power, bool on) { m_pPowerAllowed[power] = on; }
+    void SetPowerCoolDown(int power, bool on) { m_pCoolingDown[power] = on; }
     bool IsPowerEnabled(int power)
     {
         if (power < 8)
-            return s_powerEnabled[power] && !IsPowerCoolingDown(power);
+            return m_pPowerAllowed[power] && !TrainerInRealWorld(power);
         else
             return false;
     }
 
-    static bool s_powerEnabled[32];
-    static bool s_powerCoolDown[8];
+    static bool m_pPowerAllowed[32];
+    static bool m_pCoolingDown[8];
 
     char pad0[0x23c];
     EEntity *m_bubbleItem;          // 0x23c
@@ -93,35 +93,35 @@ public:
     char pad298[0x2e4 - 0x298];
     EPowerButton m_buttons[6];      // 0x2e4
     char pad59c[0x5a0 - 0x59c];
-    ETriggerBase *m_bubbleSource;   // 0x5a0
+    EMeshEntity *m_bubbleSource;    // 0x5a0
 };
 
-class EFirestarting {
+class EFirestartingEntity {
 public:
     void PunchBalloon();
     void SlamGround();
-    void StartFireBlast(const Vector3 &pos, int flags);
+    void StartAFire(const EVec3 &pos, int flags);
 };
 
-class EInvisibility {
+class EInvisibilityEntity {
 public:
     void HopThroughLasso();
-    void SetTime(void *ent, float secs);
+    void AddEntity(void *ent, float secs);
 };
 
 class EPsiBlastManager {
 public:
-    float GetCharge(int index);
+    float GetCurrentCharge(int index);
     void SetAmmo(int ammo);
     void AdjustAmmo(int amount);
-    void SetColor(int index, const Color &color);
-    void SetTexture(int index, void *texture);
-    void Detonate(const Vector3 &pos, int owner);
-    int Launch(const Vector3 &pos, const Vector3 &dir, int owner, float speed, bool homing, float delay);
-    void Fire(EEntity *target, float range, EEntity **ignore, int numIgnore, int chain);
+    void SetPsiBlastColor(int index, const EVec4 &color);
+    void SetPsiBlastTexture(int index, void *texture);
+    void Explode(const EVec3 &pos, int owner);
+    int Launch(const EVec3 &pos, const EVec3 &dir, int owner, float speed, bool homing, float delay);
+    void Chain(EEntity *target, float range, EEntity **ignore, int numIgnore, int chain);
 
     char pad0[0x1c];
-    ETriggerBase *m_source;         // 0x1c
+    EMeshEntity *m_source;          // 0x1c
     char pad20[0x28 - 0x20];
     bool m_new;                     // 0x28
     char pad29[0x2c - 0x29];
@@ -136,9 +136,9 @@ struct EPowerSlot {
 };
 
 // the three powers shown in the corner of the screen
-class EPowerHUD {
+class EPersistentHUD {
 public:
-    void SetButton(int button);
+    void SetQuickPowerButton(int button);
     void ClearButton(int button)
     {
         if (button == 0) {
@@ -157,29 +157,31 @@ public:
     EPowerSlot m_slots[3];          // 0x20
 };
 
-class EPsiBlast {
+class EPsiBlastEntity {
 public:
-    float GetCharge();
+    static EClassInfo sm_ClassInfo;
+
+    float GetCurrentCharge();
 };
 
 // the telekinesis hand
-class ETKClaw {
+class ETelekinesisEntity {
 public:
-    static EClassInfo s_class;
+    static EClassInfo sm_ClassInfo;
 
     void PunchBalloon();
     void OpenClaw();
     void HideBubble();
-    void SetSnapType(const char *type);
-    void RemoveTarget(EEntity *ent, bool now);
+    void SetSnapEntityType(const char *type);
+    void TargetRemoved(EEntity *ent, bool now);
     void SetState(int state);
-    void SetTarget(EEntity *ent);
-    void SetMoving(bool on);
-    bool MoveToward(const Vector3 &pos, float turn);
+    void SetTargetEntity(EEntity *ent);
+    void ReleaseTarget(bool on);
+    bool MoveToward(const EVec3 &pos, float turn);
     float GetAngle() { return m_angle; }
-    Vector3 GetVelocity() { return m_velocity; }
+    EVec3 GetVelocity() { return m_velocity; }
     void UseDefaultSource() { m_defaultSource = true; }
-    void SetSource(const Vector3 &pos)
+    void SetSource(const EVec3 &pos)
     {
         m_defaultSource = false;
         m_source = pos;
@@ -191,23 +193,23 @@ public:
     EEntity *m_target;              // 0x11c
     char pad120[0x148 - 0x120];
     float m_angle;                  // 0x148
-    Vector3 m_velocity;             // 0x14c
+    EVec3 m_velocity;               // 0x14c
     char pad158[0x15e - 0x158];
     bool m_render;                  // 0x15e
     char pad15f[0x25c - 0x15f];
-    Vector3 m_apparentDestination;  // 0x25c
+    EVec3 m_apparentDestination;    // 0x25c
     char pad268[0x2a0 - 0x268];
     bool m_defaultSource;           // 0x2a0
     char pad2a1[0x2a4 - 0x2a1];
-    Vector3 m_source;               // 0x2a4
+    EVec3 m_source;                 // 0x2a4
 };
 
 class ETelekinesis {
 public:
-    ETKClaw *GetClaw() { return m_claws[m_current]; }
+    ETelekinesisEntity *GetClaw() { return m_claws[m_current]; }
 
     char pad0[0x230];
-    ETKClaw *m_claws[4];            // 0x230
+    ETelekinesisEntity *m_claws[4]; // 0x230
     int m_current;                  // 0x240
 };
 
@@ -224,14 +226,14 @@ public:
 };
 
 // control handler 3
-class ELevitationControlHandler : public EControlHandler {
+class EBallControlHandler : public EControlHandler {
 public:
     void InhibitJump(float secs);
 };
 
 struct EModelBounds {
     char pad0[0x20];
-    EAABB m_box;                    // 0x20
+    EBox3 m_box;                    // 0x20
 };
 
 struct EModel {
@@ -242,71 +244,66 @@ struct EModel {
     EModelBounds *m_bounds;         // 0x80
 };
 
-struct EBoneInfo {
+struct EModelJoint {
     const char *GetName() { return m_name; }
 
     char pad0[0x40];
-    Vector3 m_restPos;              // 0x40
+    EVec3 m_restPos;                // 0x40
     char pad4c[0x5c - 0x4c];
     const char *m_name;             // 0x5c
 };
 
-struct ESkeleton {
-    char pad0[4];
-    EBoneInfo *m_bones;             // 0x04
-};
-
-struct ESkelBone {
-    EBoneInfo *GetInfo() { return &m_skeleton->m_bones[m_index]; }
+struct EJoint {
+    unsigned short GetId();
+    EModelJoint *GetModelJoint();
+    const char *GetName() { return GetModelJoint()->GetName(); }
 
     char pad0[0x9c];
-    Vector3 m_pos;                  // 0x9c
-    ESkeleton *m_skeleton;          // 0xa8
+    EVec3 m_pos;                    // 0x9c
+    struct ESkeleton *m_skeleton;   // 0xa8
     unsigned char m_index;          // 0xac
+    char padad[0xaf - 0xad];
+    unsigned char m_boneBits : 4;   // 0xaf
+    unsigned char m_noDraw : 1;
+    unsigned char m_noDrawSkip : 1;
+    unsigned char m_noDrawChildren : 1;
+    unsigned char m_flare : 1;
 };
 
-struct EJoint {
-    void Update();
+struct ESkeleton {
+    void Transform();
 
-    char pad0[8];
-    ESkelBone *m_bone;              // 0x08
+    char pad0[4];
+    EModelJoint *m_modelJoints;     // 0x04
+    EJoint *m_root;                 // 0x08
     char padc[0x14 - 0xc];
-    Vector3 m_scale;                // 0x14
+    EVec3 m_scale;                  // 0x14
 };
 
-inline const char *GetBoneName(ESkelBone *bone) { return bone->GetInfo()->GetName(); }
+inline EModelJoint *EJoint::GetModelJoint() { return &m_skeleton->m_modelJoints[m_index]; }
 
 struct EBlendStopFlags {
     bool m_now;
     char pad1[3];
 };
 
-// the entity at GameApp 0x8190, only its script object is used here
-struct EScriptHolder {
-    EScriptObject *GetScriptObject() { return m_scriptObject; }
-    EPhysics *GetPhysics() { return m_physics; }
-
-    char pad0[0xc];
-    EScriptObject *m_scriptObject;  // 0x0c
-    EPhysics *m_physics;            // 0x10
-};
-
 class EMeshManager {
 public:
+    static void Initialize();
     bool PreloadMesh(const char *name, int mode);
+    void DumpDebugInfo();
 };
 extern EMeshManager *g_meshManager;
-void CreateMeshManager();
 inline EMeshManager *GetMeshManager()
 {
     if (!g_meshManager)
-        CreateMeshManager();
+        EMeshManager::Initialize();
     return g_meshManager;
 }
 
-// a Vector3 whose default constructor clears it (back to front)
-struct EZeroVector3 : public Vector3 {
-    EZeroVector3() { z = 0; y = 0; x = 0; }
+// a EVec3 whose default constructor clears it (back to front)
+struct EVec3ZeroBack : public EVec3 {
+    EVec3ZeroBack() { z = 0; y = 0; x = 0; }
 };
 
 // One of the cameras of the game (Game/Camera.cpp). Type 1 follows a
@@ -314,18 +311,18 @@ struct EZeroVector3 : public Vector3 {
 float NormalizeAngle(float degrees);
 
 struct ECamera {
-    Vector3 WorldToScreen(const Vector3 &pos, int flags);
-    EMatrix &GetViewMatrix() { return m_view; }
+    EVec3 WorldToScreen(const EVec3 &pos, int flags);
+    EMat4 &GetViewMatrix() { return m_view; }
     int GetType() { return m_type; }
-    Vector3 GetPosition() { return m_position; }
+    EVec3 GetPosition() { return m_position; }
     EQuat GetOrientation() { return m_orientation; }
-    Vector3 GetRight() { return Vector3(m_matrix.m[0][0], m_matrix.m[1][0], m_matrix.m[2][0]); }
-    Vector3 GetView() { return Vector3(-m_matrix.m[0][2], -m_matrix.m[1][2], -m_matrix.m[2][2]); }
+    EVec3 GetRight() { return EVec3(m_matrix.m[0][0], m_matrix.m[1][0], m_matrix.m[2][0]); }
+    EVec3 GetView() { return EVec3(-m_matrix.m[0][2], -m_matrix.m[1][2], -m_matrix.m[2][2]); }
     // the stack layout of the callers shows a local that is not used
-    Vector3 GetTargetPoint(bool smoothed);
-    Vector3 ToSpherical(const Vector3 &offset);
+    EVec3 GetTargetPoint(bool smoothed);
+    EVec3 ToSpherical(const EVec3 &offset);
     // not inlined by MSVC (it returns a temporary), the callers keep its stack space
-    Vector3 GetChaseAngles() { return ToSpherical(m_position - GetTargetPoint(true)); }
+    EVec3 GetChaseAngles() { return ToSpherical(m_position - GetTargetPoint(true)); }
     float GetChaseAzimuth() { return GetChaseAngles().y; }
     void SetHintAzimuth(float azimuth)
     {
@@ -337,7 +334,7 @@ struct ECamera {
         float old;
         m_ladderAzimuth = azimuth;
     }
-    void SetPosition(const Vector3 &pos) { m_position = pos; }
+    void SetPosition(const EVec3 &pos) { m_position = pos; }
     void SetOrientation(const EQuat &rot) { m_orientation = rot; }
     void SetMoved() { m_moved = true; }
     void SetRailRadius(float radius) { m_railRadius = radius; }
@@ -348,44 +345,46 @@ struct ECamera {
     float GetTargetHeight();
     void SetTargetHeight(float height);
     void ClearPath();
-    bool IsPathRunning();
+    bool ClearScriptCameraPath();
     void StopShake();
     void StartShakeDriven(float amount);
-    void StartShake(const Vector3 &amount, float secs, float period, float phase);
-    Vector3 GetIdealPosition();
+    void StartShakeRandom(const EVec3 &amount, float secs, float period, float phase);
+    EVec3 GetIdealPosition();
     EQuat GetIdealOrientation();
-    void SetAltitude(float altitude);
-    void SetRadius(float radius);
-    void SetRailPaths(void *a, void *b);
+    void SetIdealAltitude(float altitude);
+    void SetIdealRadius(float radius);
+    void SetRailCameraPaths(void *a, void *b);
     void SetFreePosition(bool on);
-    void SetFloatingTarget(const Vector3 &pos);
-    void SetFixedTarget(const Vector3 &pos, bool snap);
-    void SetFixedSpherical(const Vector3 &spherical, bool snap);
-    void StartShakePeriodic(const Vector3 &amount, float period, float secs, float a, float b);
+    void SetFloatingTarget(const EVec3 &pos);
+    void SetFixedTarget(const EVec3 &pos, bool snap);
+    void SetFixedSpherical(const EVec3 &spherical, bool snap);
+    void StartShakePeriodic(const EVec3 &amount, float period, float secs, float a, float b);
     void SetFieldOfView(float fov, float secs, float a, float b);
     void SetTertiaryTarget(class EMeshEntity *ent);
+    EEntity *GetPrimaryTarget() { return m_primaryTarget; }
     void SetPrimaryTarget(void *ent, bool snap);
+    static void SetLockedVisCamera(ECamera *cam);
     void SetSecondaryTarget(void *ent, unsigned int mode, bool snap);
-    void SetFixedPosition(const Vector3 &pos, bool snap, bool keepTarget, int flags);
+    void SetFixedPosition(const EVec3 &pos, bool snap, bool keepTarget, int flags);
     ECamera();
-    Vector3 GetTargetPosition();
-    void AttachTo(ETriggerBase *ent, const Vector3 &offset, const EQuat &rot, bool snap);
-    static void Pause(int type);
+    EVec3 GetTargetPosition();
+    void AttachToEntity(EMeshEntity *ent, const EVec3 &offset, const EQuat &rot, bool snap);
+    static void GetTypeName(int type);
     void *operator new(size_t size) { return _aligned_malloc(size, 16); }
-    void SetFreeOrientation(bool on);
-    bool TestSphere(const Vector3 &center, float radius);
+    void SetFreeSpherical(bool on);
+    bool TestSphereInScene(const EVec3 &center, float radius);
     static void SetPhysicsAltitude(unsigned int index, float altitude);
     static void SetPhysicsRadius(unsigned int index, float radius);
 
     int m_type;                     // 0x00
     char pad4[0x8 - 0x4];
-    Vector3 m_position;             // 0x08
+    EVec3 m_position;               // 0x08
     char pad14[0x20 - 0x14];
     EQuat m_orientation;            // 0x20
     char pad30[0x50 - 0x30];
-    EMatrix m_matrix;               // 0x50
+    EMat4 m_matrix;                 // 0x50
     char pad90[0x190 - 0x90];
-    EMatrix m_view;                 // 0x190
+    EMat4 m_view;                   // 0x190
     char pad1d0[0x458 - 0x1d0];
     float m_idealBlend;             // 0x458
     char pad45c[0x47c - 0x45c];
@@ -401,10 +400,13 @@ struct ECamera {
     bool m_moved : 1;               // 0x530
     bool m_530_1 : 4;
     bool m_ir : 1;
-    char pad531[0x914 - 0x531];
+    unsigned char : 0;
+    unsigned char m_531_0 : 2;      // 0x531
+    unsigned char m_flyCam : 1;
+    char pad532[0x914 - 0x532];
     float m_hintAzimuth;            // 0x914
     float m_ladderAzimuth;          // 0x918
-    Vector2 m_autoRotateRange;      // 0x91c
+    EVec2 m_autoRotateRange;        // 0x91c
     float m_distanceAdjustRange;    // 0x924
     float m_distanceAdjustParam;    // 0x928
     float m_fallingAltitude;        // 0x92c
@@ -435,8 +437,8 @@ struct ERenderChannel {
     unsigned int m_filter;          // 0x28
     void *m_deeLiteTexture;         // 0x2c
     void *m_fixedTexture;           // 0x30
-    ETriggerBase *m_deeLiteEntity;  // 0x34
-    ETriggerBase *m_queryEntity;    // 0x38
+    EMeshEntity *m_deeLiteEntity;   // 0x34
+    EMeshEntity *m_queryEntity;     // 0x38
     float m_visibility;             // 0x3c
 };
 
@@ -456,23 +458,23 @@ struct ELightShadow {
     float m_attenStart;             // 0x0c
     float m_attenEnd;               // 0x10
     char pad14[0x20 - 0x14];
-    ETriggerBase *m_entity;         // 0x20
+    EMeshEntity *m_entity;          // 0x20
 };
 
 // RTEngine/Light.cpp
 class ELight {
 public:
-    Vector3 GetPosition(int a, int b);
-    void Update();
+    EVec3 GetPosition(int a, int b);
+    void InvalidateCachedData();
 
     char pad0[0x8];
     int m_type;                     // 0x08
     unsigned int m_flags;           // 0x0c
     char pad10[0x14 - 0x10];
-    Vector3 m_color;                // 0x14
+    EVec3 m_color;                  // 0x14
     float m_brightness;             // 0x20
     char pad24[0x30 - 0x24];
-    Vector3 m_position;             // 0x30
+    EVec3 m_position;               // 0x30
     char pad3c[0x54 - 0x3c];
     float m_radius;                 // 0x54
     char pad58[0x6c - 0x58];
@@ -483,8 +485,8 @@ public:
 };
 
 struct ERenderer {
-    void GetViewport(unsigned int *width, unsigned int *height);
-    void GetTextureSize(void *texture, int *width, int *height);
+    void GetRenderTargetDimensions(unsigned int *width, unsigned int *height);
+    void GetTextureDimensions(void *texture, int *width, int *height);
     bool FogSupported() { return m_fogSupported; }
     void *CreateTexture(int a, unsigned int width, unsigned int height, int levels, int format, int flags);
 
@@ -494,17 +496,29 @@ struct ERenderer {
 
 class EDecalManager {
 public:
+    void ExpireDecal(void *id);
     void RemoveDecal(void *id);
-    void RemoveDecalNow(void *id);
-    void RemoveAll(class ETriggerA8 *mesh, void *texture);
+    void RemoveReferences(class EMesh *mesh, void *texture);
 };
 
-class ETriggerA8 {
+class EBlendAnimController {
 public:
-    float GetAnimSpeedScale() { return m_animSpeedScale; }
-    Vector3 &GetScale() { return m_scale; }
+    float GetBlendAnimCompletion(const char *name);
+};
 
-    struct EBone *FindBone(const char *name);
+class EMesh {
+public:
+    float GetBlendAnimCompletion(const char *name)
+    {
+        if (m_blends)
+            return m_blends->GetBlendAnimCompletion(name);
+        else
+            return 1.0f;
+    }
+    float GetAnimSpeedScale() { return m_animSpeedScale; }
+    EVec3 &GetScale() { return m_scale; }
+
+    struct EJoint *FindJoint(const char *name);
     void SetBaseTexture(void *texture, void *alt, int flags);
     float GetTextureFrame(void *texture);
     float GetTextureFramerate(void *texture);
@@ -512,35 +526,144 @@ public:
     void SetTextureFrame(void *texture, float frame);
     void SetTextureFramerate(void *texture, float rate);
     void SetTexturePlayMode(void *texture, int mode, float timeMs, int loops);
-    bool HasCollideGeometry();
-    bool Contains(Vector3 *point, int flags);
-    void StartMeshAnim(int anim, bool loop);
-    void StopMeshAnim(bool now);
-    void LockLODLevel(unsigned char level);
-    void SetScale(const Vector3 &scale);
-    void StopBlendAnim(const char *name, float blend);
-    void StopBlendAnimNow(const char *name);
-    void CopyStaticPose(ETriggerA8 *from, bool flag);
-    EAABB GetBounds();
+    bool HasCollision();
+    bool CheckForContainment(EVec3 *point, int flags);
+    void StartAnimation(int anim, bool loop);
+    void StopAnimation(bool now);
+    void ForceLODValue(unsigned char level);
+    void SetScale(const EVec3 &scale);
+    void stopBlendAnim(const char *name, float blend);
+    void unloadBlendAnim(const char *name);
+    void CopyStaticPose(EMesh *from, bool flag);
+    EBox3 GetBounds();
     struct EModel *GetModel() { return m_model; }
-    void SetProperty(unsigned int prop, bool on, void *texture);
-    void SetMaterialProperty(unsigned int prop, bool on, void *texture);
+    void SetMeshFragFlagRecursive(unsigned int prop, bool on, void *texture);
+    void SetMaterialFlagRecursive(unsigned int prop, bool on, void *texture);
     void SetMonitorChannel(int channel, int flags);
+    class ETriggerOBB *FindTrigger(const char *name);
 
     char pad0[0x18 - 0x0];
-    struct EModel *m_model;             // 0x18
-    EAABB m_box;                        // 0x1c
+    struct EModel *m_model;         // 0x18
+    EBox3 m_box;                    // 0x1c
     char pad34[0x54 - 0x34];
-    TArray<struct EJoint *> m_joints;   // 0x54
+    EArray<struct ESkeleton *> m_skeletons; // 0x54
     char pad60[0x94 - 0x60];
     bool m_94_0 : 1;                // 0x94
     bool m_meshAnimPlaying : 1;
     char pad95[0xb0 - 0x95];
-    EMatrix m_animMatrix;               // 0xb0
+    EMat4 m_animMatrix;             // 0xb0
     char padf0[0x1b0 - 0xf0];
-    Vector3 m_scale;                // 0x1b0
-    char pad1bc[0x1d8 - 0x1bc];
+    EVec3 m_scale;                  // 0x1b0
+    char pad1bc[0x1d4 - 0x1bc];
+    EBlendAnimController *m_blends; // 0x1d4
     float m_animSpeedScale;         // 0x1d8
+};
+
+struct ELookAtInfo {
+    EScriptObject *GetTarget() { return m_target; }
+
+    char pad0[0xc];
+    EScriptObject *m_target;        // 0x0c
+};
+
+// the entities that have a mesh, nearly all in the game
+class EMeshEntity : public EEntity {
+public:
+    EMesh *GetMesh() { return m_mesh; }
+    EMat4 *GetLookMatrix() { return m_lookMatrix; }
+    float GetCurInvisibility();
+    void SetIdealInvisibility(float amount);
+    void DisableAllDeltaTransAnims();
+    void removeAllSkelAnimsWithPriority(int anim, float blend);
+    void InvalidateCachedLights();
+    void FadeOutAura(float secs);
+
+    bool SetHeadJoint(const char *joint);
+    bool IsLastSkelAnimDone();
+    void SetLastSkelAnimTransMode(int mode);
+    float GetLastSkelAnimLenSecs();
+    void ResetAction();
+    const char *GetActionName(int index);
+    void ResetIdleAnimationTimer();
+    bool SetActionTable(const char *name, bool flag, int a);
+    void TransformApplyVelocity(EVec3 *v);
+    void SetNewActionEx(const char *name, int a, bool b, int c);
+    bool SetNewAction(const char *action, int flags);
+    bool SetNewActionEx(const char *action, int a, int b, const char *state);
+
+    float GetAlpha();
+    void SetAlpha(float alpha, float ms);
+    void SetAmbientLightColor(const EVec3 &color);
+    void SetAuraColor(const EVec4 &color);
+    void SetCameraAlphaRadius(float radius);
+    void SetDistortionColor(const EVec3 &color);
+    void SetDistortionScale(float scale);
+    void SetGlare(float scale, float ms);
+    void SetLightRigScale(const EVec3 &scale);
+    void SetSolidColor(const EVec4 &color);
+    void SetSolidColorIntensity(float intensity, float secs);
+    EVec2 GetTexCoordVel();
+    void SetTexCoordTransVel(const EVec2 &vel);
+
+    EMat4 *m_lookMatrix;            // 0x6c
+    EQuat m_lookRot;                // 0x70
+    ELookAtInfo *m_lookAt;          // 0x80
+    char m_headConstraint[3];       // 0x84
+    char pad87[0x98 - 0x87];
+    float m_viewCone;               // 0x98
+    char pad9c[0xa8 - 0x9c];
+    EMesh *m_mesh;                  // 0xa8
+    char padac[0xd8 - 0xac];
+    float m_animMovementScale;      // 0xd8
+    char paddc[0x10c - 0xdc];
+    bool m_meshBackwards : 1;       // 0x10c
+    char pad10d[0x118 - 0x10d];
+};
+
+class EBackpack {
+public:
+    char pad0[0x6d];
+    bool m_bounceDisabled;          // 0x6d
+};
+
+class EBubble {
+public:
+    char pad0[0x158];
+    float m_squish;                 // 0x158
+};
+
+// the entity of the player
+class EPlayerEntity : public EMeshEntity {
+public:
+    EPlayerEntity(class EDomain *domain, const char *name);
+    void *operator new(size_t size) { return _aligned_malloc(size, 16); }
+    static EEntity *Create(class EDomain *domain, const char *name) { return (EEntity *)new EPlayerEntity(domain, name); }
+
+    EBubble *GetBubble() { return m_bubble; }
+    EBackpack *GetBackpack() { return m_backpack; }
+    bool IsZLocked() { return m_zLocked; }
+    void SetZLock(bool on);
+    void ClearCustomIdles();
+    void SetupMesh(const char *name, int flags, bool keep);
+    void AddCustomIdle(const char *anim, bool a, bool b);
+    EEntity *GetLockTarget() { return (EEntity *)m_lookAt; }
+
+    EBubble *m_bubble;              // 0x118
+    float m_lookBoxDepth;           // 0x11c
+    float m_movementScale;          // 0x120
+    bool m_noFallOffBall;           // 0x124
+    unsigned char m_wallMaterial;   // 0x125
+    char pad126[0x128 - 0x126];
+    EBackpack *m_backpack;          // 0x128
+    char pad12c[0x184 - 0x12c];
+    bool m_zLocked;                 // 0x184
+    bool m_confused;                // 0x185
+    bool m_jumpingEnabled;          // 0x186
+    char pad187;
+    float m_lookBoxWidth;           // 0x188
+    float m_lookBoxHeight;          // 0x18c
+
+    static EClassInfo sm_ClassInfo;
 };
 
 struct EListNode {
@@ -556,14 +679,18 @@ inline void *ListNext(EListNode *&node)
     return cur->m_data;
 }
 
-struct EDomain {
-    void SetSleeping(bool on);
+class EDomain {
+public:
+    EEntity *FindEntity(const char *name);
+    EMesh *FindMesh(const char *name);
+    class ETriggerOBB *FindTrigger(const char *name);
+    void SetSleepFlag(bool on);
     EListNode *GetChildren() { return m_children; }
     const char *GetName() { return m_name; }
     bool IsSleeping() { return m_sleeping; }
     EDomain *FindDomain(const char *name);
-    void SendMessage(EScriptObject *from, const char *msg, const char *data, int delay, bool recurse);
-    void CreateChild(const char *name, int flags);
+    void SendMessageToAllEntities(EScriptObject *from, const char *msg, const char *data, int delay, bool recurse);
+    void CreateChildDomain(const char *name, int flags);
 
     char pad0[0x14];
     EListNode *m_children;          // 0x14
@@ -572,79 +699,25 @@ struct EDomain {
     bool m_sleeping;                // 0x48
 };
 
-class EScriptEntity {
-public:
-    EEntity *GetParent() { return m_parent; }
-    EDomain *GetDomain() { return m_domain; }
-    bool IsSimulationCulled();
-    void SetSimulationCullDistance(float dist);
-
-    void Detach();
-    void SetFlag(int flag, bool on);
-    void GetLookOffsetPos(Vector3 *pos);
-    void SetDomain(EDomain *domain);
-
-    char pad0[0x14];
-    float m_cullDistSq;             // 0x14
-    EEntity *m_parent;              // 0x18
-    char pad1c[0x34 - 0x1c];
-    EDomain *m_domain;              // 0x34
-    char pad38[0x40 - 0x38];
-    Vector3 m_lookOffset;           // 0x40
-    char pad4c[0x58 - 0x4c];
-    int m_interestLevel;            // 0x58
-    char pad5c[0x60 - 0x5c];
-    float m_maxViewDistance;        // 0x60
-};
-
-struct ELookAtInfo {
-    EScriptObject *GetTarget() { return m_target; }
-
-    char pad0[0xc];
-    EScriptObject *m_target;        // 0x0c
-};
-
 // a file on disk, only used here to see if one exists
-class EFile {
+class ELogFile {
 public:
-    EFile();
-    ~EFile();
-    bool Open(const char *path, int mode);
+    ELogFile();
+    ~ELogFile();
+    bool OpenLog(const char *path, int mode);
     void Close();
 
     char pad0[8];
 };
 
 #pragma pack(push, 4)
-struct ETimer {
+struct EScriptTimer {
+    static double GetCurrentTimerTime();
+
     char pad0[0xc];
     double m_endTime;               // 0x0c
 };
 #pragma pack(pop)
-
-double GetScriptTime();
-
-class ELookTrigger {
-public:
-    EMatrix *GetLookMatrix() { return m_lookMatrix; }
-
-    bool SetHeadJoint(const char *joint);
-    bool IsSkelAnimDone();
-    void SetLastSkelAnimTranslateMode(int mode);
-    float GetLastSkelAnimLenSecs();
-    void ResetAction();
-    const char *GetActionState(int index);
-    void ResetIdleAnimationTimer();
-    bool SetActionTable(const char *name, bool flag, int a);
-    void ApplyRelativeVelocity(Vector3 *v);
-    bool SetNewAction(const char *action, int flags);
-    bool SetNewActionState(const char *action, int a, int b, const char *state);
-
-    char pad0[0x6c];
-    EMatrix *m_lookMatrix;          // 0x6c
-    EQuat m_lookRot;                // 0x70
-    struct ELookAtInfo *m_lookAt;   // 0x80
-};
 
 class EPlayerControlVirtuals {
 public:
@@ -672,7 +745,7 @@ void MakeSharedTableWritableImpl(lua_State *L);
 static const float kMinPeriod = 0.00001f;
 
 struct EVelocity {
-    void operator+=(const Vector3 &v);
+    void operator+=(const EVec3 &v);
 };
 
 struct EPhysicsVel {
@@ -680,45 +753,27 @@ struct EPhysicsVel {
     EVelocity m_velocity;           // 0x68
 };
 
-class EMeshAnimManager {
+// carries the inventory (Raz' psack)
+class EPsackControlHandler : public EControlHandler {
 public:
-    ETriggerA8 *Find(const char *name);
+    void AddToInventory(const char *name);
 };
 
-class EScriptControlHandler : public EControlHandler {
+class EBlinkControlHandler : public EControlHandler {
 public:
-    void SetScript(EScriptObject *so);
-};
-
-class EActionItems {
-public:
-    void LockInputTransform(bool on);
-    float GetCameraRelativeVector(const float *input, Vector3 *out, int a, int b);
-    void PassItem(const char *name);
-    void SetLadderEntity(EEntity *ent);
-    bool OpenThoughtBubble(EEntity *item, int flags);
-    virtual void Vf00();
-    virtual void Vf04();
-    virtual void Vf08();
-    virtual void Vf0c();
-    virtual void Vf10();
-    virtual void Vf14();
-    virtual void Vf18();
-    virtual int GetMode();          // 0x1c
-    virtual void Vf20();
-    virtual void Vf24();
-    virtual void Vf28();
-    virtual void Vf2c();
-    virtual EEntity *GetItem();             // 0x30
-
     char pad4[0x1d4 - 4];
     float m_blink1;                 // 0x1d4
     float m_blink2;                 // 0x1d8
     float m_blink3;                 // 0x1dc
 };
 
+class EScriptControlHandler : public EControlHandler {
+public:
+    void SetControllingScript(EScriptObject *so);
+};
+
 struct EFadeInfo {
-    Color color;                    // 0x00
+    EVec4 color;                    // 0x00
     char name[300];                 // 0x10
     float completion;               // 0x13c
 };
@@ -728,75 +783,19 @@ public:
     void GetFadeInfo(EFadeInfo *info);
 };
 
-class EEventFileManager {
+class EEventAnimManager {
 public:
-    void MakeEventFile(const char *name, const char *src);
+    void CreateBinaryEventFile(const char *name, const char *src);
 };
 
-class EBlendAnims {
+class EErrorManager {
 public:
-    float GetCompletion(const char *name);
+    void TraceMessage(const char *msg);
+    void __cdecl TraceMessagef(int level, const char *fmt, ...);
 };
 
-class EAnimState {
-public:
-    float GetBlendAnimCompletion(const char *name)
-    {
-        if (m_blends)
-            return m_blends->GetCompletion(name);
-        else
-            return 1.0f;
-    }
-
-    char pad0[0x1d4];
-    EBlendAnims *m_blends;          // 0x1d4
-};
-
-class EAnimEntity {
-public:
-    EAnimState *GetAnimState() { return m_anim; }
-
-    char pad0[0xa8];
-    EAnimState *m_anim;             // 0xa8
-};
-
-class EConsole {
-public:
-    void Print(const char *msg);
-    void __cdecl Printf(int level, const char *fmt, ...);
-};
-
-extern EConsole g_console;
+extern EErrorManager g_ErrorManager;
 int __cdecl FormatString(char *buf, const char *fmt, ...);
-
-class EMenuManager2 {
-public:
-    void RefreshLevels();
-};
-
-// the entities that have a mesh (field 0xa8)
-class EMeshEntity {
-public:
-    ETriggerA8 *GetMesh() { return m_mesh; }
-    EPhysics *GetPhysics() { return m_physics; }
-    void DisableDeltaTransAnims();
-    void UnloadPriorityAnim(int anim, float blend);
-    void UpdateCollisionMesh();
-    void FadeIn(float secs);
-
-    char pad0[0x10];
-    EPhysics *m_physics;            // 0x10
-    char pad14[0x84 - 0x14];
-    char m_headConstraint[3];           // 0x84
-    char pad87[0x98 - 0x87];
-    float m_viewCone;               // 0x98
-    char pad9c[0xa8 - 0x9c];
-    ETriggerA8 *m_mesh;             // 0xa8
-    char padac[0xd8 - 0xac];
-    float m_animMovementScale;      // 0xd8
-    char paddc[0x10c - 0xdc];
-    bool m_meshBackwards : 1;       // 0x10c
-};
 
 struct EPhysicsAnims {
     void DisableAllDeltaTransAnims();
@@ -808,25 +807,17 @@ void LinkScriptFunctions3();
 void LinkScriptFunctions4();
 void LinkScriptFunctions5();
 
-extern float g_hackAnimYaw;
+extern float g_fHACKAnimYaw;
 
-void PhysicsChanged(EPhysics *phys, const char *reason);
-bool SetPlayerControlsPaused(bool pause, bool flag);
 
 // the action the player control switches to for a forced jump
 extern const char *g_jumpActionName;
 extern const char *g_dontRunActionName;
 void ResetPlayerInput(int flags);
-bool SetPlayerDontRun(bool on);
 
-class EPlayerControlActions {
+class EPlayerControlHandler : public EControlHandler {
 public:
-    void SetAction(const char *name, int a, bool b, int c);
-};
-
-class ENormalControlHandler : public EControlHandler {
-public:
-    void ForceJump(bool on, const char *target);
+    void TransitionToJump(bool on, const char *target);
 };
 void SetPhysicsConstant(int id, float value);
 void SetKnapsackConstant(int id, float value);
@@ -834,23 +825,10 @@ float GetKnapsackConstant(int id);
 
 class EAnimManager {
 public:
-    void PreloadAnim(const char *name, float priority, int flags);
+    void Preload(const char *name, float priority, int flags);
+    void SetCacheSize(unsigned int bytes);
 };
 extern EAnimManager *g_animManager;
-
-struct EBone {
-    unsigned short GetId();
-
-    char pad0[0xaf];
-    unsigned char m_boneBits : 4;   // 0xaf
-    unsigned char m_noDraw : 1;
-    unsigned char m_noDrawSkip : 1;
-    unsigned char m_noDrawChildren : 1;
-    unsigned char m_flare : 1;
-};
-
-void ScriptWarning(const char *fmt, ...);
-void ScriptError(const char *fmt, ...);
 
 // compiled out in the release build, the argument is still evaluated
 inline void DebugName(const char *name) {}
@@ -883,11 +861,11 @@ public:
 // A spline an entity can move along. Paths are shared and counted by EPathManager.
 class ESplinePath {
 public:
-    void createGravityPath(int count, const Vector3 &start, const Vector3 &end, float time, float gravity, const Vector3 &up);
+    void createGravityPath(int count, const EVec3 &start, const EVec3 &end, float time, float gravity, const EVec3 &up);
     int getLastWaypoint() const { return m_lastWaypoint; }
 
     float getWayPointParametricValue(unsigned int index);
-    float getNearestPoint(const Vector3 &point);
+    float getNearestPoint(const EVec3 &point);
     void SetExplicitParametricValues(float *values, unsigned int count);
 
     int m_lastWaypoint;             // 0x00
@@ -981,18 +959,18 @@ public:
     static int m_nPathCount;
     static int m_nUseCount;
 
-    EDataArray<EPathEntry> *m_paths;    // 0x00
+    EDataArray<EPathEntry> *m_paths; // 0x00
 };
 
 // Collision along a spline, used for rails and tightropes (EEntity +0x68)
-class ESplineCollision {
+class ELineCollision {
 public:
     void *operator new(size_t size) { return _aligned_malloc(size, 16); }
-    ESplineCollision(EEntity *owner);
-    void setRadius(float radius);
+    ELineCollision(EEntity *owner);
+    void SetRadius(float radius);
     void clearSkips();
-    Vector3 parametricToPoint(float t, int flags);
-    void createFromPoints(TArray<Vector3> *points, TArray<Vector3> *normals, int a, int b, int c);
+    EVec3 parametricToPoint(float t, int flags);
+    void Init(EArray<EVec3> *points, EArray<EVec3> *normals, int a, int b, int c);
 
     char pad0[0x4];
     float m_radius;                 // 0x04
@@ -1074,7 +1052,7 @@ public:
     void setSplineRollFactor(float factor) { m_rollFactor = factor; }
     void setSplineChaseDistance(float dist) { m_chaseDistance = dist; }
     void setSplineChaseVelocity(float min, float max) { m_chaseMinVelocity = min; m_chaseMaxVelocity = max; }
-    void setSplineOrigin(const Vector3 &origin) { m_origin = origin; }
+    void setSplineOrigin(const EVec3 &origin) { m_origin = origin; }
     void setSplineEntity(EEntity *ent) { m_splineEntity = ent; }
     void SplineUniformSubdivision(int count) { createUniformPath(count); }
     void setSplineAbsSpeed(float speed)
@@ -1093,7 +1071,7 @@ public:
             setSplineTraversalPosition(t);
         }
     }
-    void setWorldOffset(Vector3 &offset)
+    void setWorldOffset(EVec3 &offset)
     {
         m_worldOffset = offset;
         if (m_worldOffset.LengthSq() > 0)
@@ -1134,17 +1112,17 @@ public:
     float m_chaseDistance;          // 0x38
     float m_chaseMinVelocity;       // 0x3c
     float m_chaseMaxVelocity;       // 0x40
-    Vector3 m_origin;               // 0x44
-    Vector3 m_formationPosition;    // 0x50
+    EVec3 m_origin;                 // 0x44
+    EVec3 m_formationPosition;      // 0x50
     EEntity *m_splineEntity;        // 0x5c
-    Vector3 m_worldOffset;          // 0x60
+    EVec3 m_worldOffset;            // 0x60
     EScriptObject *m_listener;      // 0x6c
     char pad70[0x98 - 0x70];
     ESplinePath *m_path;            // 0x98
     EPathManager *m_pathManager;    // 0x9c
 };
 
-Color UnpackColor(unsigned int packed);
+EVec4 UnpackColor(unsigned int packed);
 
 // the script object that runs the current Lua thread
 inline EScriptObject *GetThreadScript(lua_State *L) { return *(EScriptObject **)((char *)L + 0x20); }
@@ -1152,18 +1130,17 @@ inline EScriptObject *GetThreadScript(lua_State *L) { return *(EScriptObject **)
 template <class T> inline T *CreateEntity(class EDomain *domain, const char *name)
 {
     T *result;
-    EEntity *e = T::s_class.m_create(domain, name);
-    e->m_class = &T::s_class;
+    EEntity *e = T::sm_ClassInfo.m_create(domain, name);
+    e->m_class = &T::sm_ClassInfo;
     ((EEntityVirtuals *)e)->Init(domain);
     result = (T *)e;
     return result;
 }
 
 // where the particles of an emitter come from, type 6 is text
-class EParticleSource {
+class EDistribution {
 public:
     int GetType() { return m_type; }
-    void SetText(const char *text);
     void AddFlags(unsigned int flags) { m_flags |= flags; }
     void RemoveFlags(unsigned int flags) { m_flags &= ~flags; }
 
@@ -1172,10 +1149,15 @@ public:
     unsigned int m_flags;           // 0x0c
 };
 
-// RTEngine/ParticleEmitterEntity.cpp
-class EParticleEmitter {
+class ETextDistribution : public EDistribution {
 public:
-    static EClassInfo s_class;
+    void SetText(const char *text);
+};
+
+// RTEngine/ParticleEmitterEntity.cpp
+class EParticleEmitterEntity {
+public:
+    static EClassInfo sm_ClassInfo;
 
     virtual void Vf00();
     virtual void Vf04();
@@ -1211,13 +1193,13 @@ public:
     virtual void Vf7c();
     virtual void Tick(float secs);              // 0x80
 
-    void DetachChild();
-    void AttachChild(EParticleEmitter *parent);
+    void DetachFromParentEmitter();
+    void AttachChildEmitter(EParticleEmitterEntity *parent);
     void AgeParticles(float secs);
     void SetMaxStartOffset(float offset);
-    void SetStageSize(float size);
+    void SetParticleStageSize(float size);
     void SetStageDuration(float secs);
-    bool IsActive();
+    bool GetActive();
     void SetActive(bool on);
     void SetNumStages(int count);
     void SetStartAlpha(float alpha);
@@ -1226,24 +1208,23 @@ public:
     void SetEndColor(float r, float g, float b, float a);
     void GetScale(float *x, float *y);
     void SetScale(float x, float y);
-    void InjectParticles(int count);
-    void SetParticleSize(float start, float end);
+    void SetParticleStartSize(float start, float end);
     void SetParticleStartEndSize(float start, float end);
-    void SetPrimaryAffector(class EParticleAffector *aff);
-    void SetSecondaryAffector(class EParticleAffector *aff);
-    int AddAffector(class EParticleAffector *aff);
-    void SetAffector(int index, class EParticleAffector *aff);
+    void SetPrimaryAffector(class EParticleAffectorEntity *aff);
+    void SetSecondaryAffector(class EParticleAffectorEntity *aff);
+    int AddAffector(class EParticleAffectorEntity *aff);
+    void SetAffector(int index, class EParticleAffectorEntity *aff);
     void SetConeAngle(float a, float b);
-    void UpdateLifetime();
+    void killAllParticles();
     void SetParticleForce(float x, float y, float z);
     void SetPaused(bool on);
     void GetTexAnimInfo(int *a, int *b, int *c, float *d);
-    void SetRotation(const Vector3 &min, const Vector3 &max, bool random);
+    void SetRotation(const EVec3 &min, const EVec3 &max, bool random);
     void SetTexAnimInfo(int a, int b, int c, float rate, bool flag);
-    void RestartTexAnim(int frame);
-    void Prespawn(int count);
+    void CropFrames(int frame);
+    void SetInitialParticles(int count);
     int GetMaxParticles() { return m_maxParticles; }
-    class EParticleSource *GetSource() { return m_source; }
+    class EDistribution *GetSource() { return m_source; }
     void SetTexAnimInfo2D(int a, int b, int c, int d, float rate, bool flag);
     void SetActiveStage(unsigned int stage)
     {
@@ -1303,16 +1284,16 @@ public:
     char pad12c[0x130 - 0x12c];
     float m_bounceFactor;           // 0x130
     char pad134[0x150 - 0x134];
-    class EParticleSource *m_source;    // 0x150
-    Vector3 m_force;                // 0x154
+    class EDistribution *m_source;  // 0x150
+    EVec3 m_force;                  // 0x154
     char pad160[0x168 - 0x160];
-    Color m_materialColor;          // 0x168
+    EVec4 m_materialColor;          // 0x168
     char pad178[0x194 - 0x178];
-    ETriggerBase *m_sortBuddy;      // 0x194
+    EMeshEntity *m_sortBuddy;       // 0x194
 };
 
 // an emitter that runs for a while and then stops
-class ETimedEmitter : public EParticleEmitter {
+class ETimedEmitter : public EParticleEmitterEntity {
 public:
     bool IsDone() { return m_timeLeft <= 0.0; }
 
@@ -1320,9 +1301,9 @@ public:
     float m_timeLeft;               // 0x1b0
 };
 
-class EMeshEmitter : public EParticleEmitter {
+class EMeshEmitterEntity : public EParticleEmitterEntity {
 public:
-    static EClassInfo s_class;
+    static EClassInfo sm_ClassInfo;
 
     EEntity *GetMeshEntity() { return m_meshEntity; }
 
@@ -1333,9 +1314,9 @@ public:
 };
 
 // the soft line particle emitters (lightning and the like)
-class ELineParticleEmitter {
+class ELineParticleEntity {
 public:
-    static EClassInfo s_class;
+    static EClassInfo sm_ClassInfo;
 
     virtual void Vf00();
     virtual void Vf04();
@@ -1373,10 +1354,10 @@ public:
     virtual void Vf84();
     virtual void Vf88();
     virtual void Vf8c();
-    virtual void DrawLine(EMatrix *mat, const Vector3 &start, const Vector3 &end, int segments, float width, const Color &color);  // 0x90
+    virtual void DrawLine(EMat4 *mat, const EVec3 &start, const EVec3 &end, int segments, float width, const EVec4 &color);  // 0x90
     virtual void Vf94();
-    virtual void DrawCircle(EMatrix *mat, float radius, const Color &color);  // 0x98
-    virtual void DrawEllipse(EMatrix *mat, float a, float b, const Color &color);  // 0x9c
+    virtual void DrawCircle(EMat4 *mat, float radius, const EVec4 &color);  // 0x98
+    virtual void DrawEllipse(EMat4 *mat, float a, float b, const EVec4 &color);  // 0x9c
     virtual void Vfa0();
     virtual void Deactivate();                  // 0xa4
 
@@ -1391,14 +1372,14 @@ public:
 };
 
 // the soft line emitter, a variant of the line emitter
-class ESoftLineParticleEmitter {
+class ESoftLineParticleEntity {
 public:
-    static EClassInfo s_class;
+    static EClassInfo sm_ClassInfo;
 };
 
-class EParticleAffector : public EEntity {
+class EParticleAffectorEntity : public EEntity {
 public:
-    static EClassInfo s_class;
+    static EClassInfo sm_ClassInfo;
 
     void Setup(int type, float radius, float falloff, float x, float y, float z);
     void SetFlag(unsigned int flag, bool on)
@@ -1420,7 +1401,7 @@ public:
     float m_heightSq;               // 0xa0
     float m_invWidthSq;             // 0xa4
     float m_invHeightSq;            // 0xa8
-    Vector3 m_turbulence;           // 0xac
+    EVec3 m_turbulence;             // 0xac
     bool m_active;                  // 0xb8
 };
 
@@ -1432,14 +1413,14 @@ public:
 };
 
 struct EEmitterEntry {
-    EParticleEmitter *m_emitter;
-    EParticleAffector *m_affectors[2];
+    EParticleEmitterEntity *m_emitter;
+    EParticleAffectorEntity *m_affectors[2];
 };
 
 // holds particle emitters and affectors for scripts, the TE* functions
-class EEmitterGroup {
+class ETableEmitterEntity {
 public:
-    static EClassInfo s_class;
+    static EClassInfo sm_ClassInfo;
 
     EEmitterEntry &GetValidEntry(unsigned int i)
     {
@@ -1459,7 +1440,7 @@ public:
     }
 
     char pad0[0x6c];
-    EGrowArray<EEmitterEntry> m_entries;    // 0x6c
+    EGrowArray<EEmitterEntry> m_entries; // 0x6c
 };
 
 #endif

@@ -2,23 +2,24 @@
 
 #include "globals.h"
 
-class EEntityArray : public TArray<EEntity *> {
-public:
-    EEntityArray();
+// keep the linker from dropping the files these are in
+void ForceLink_Mover();
+void ForceLink_MMGravityEntity();
 
-    static void InitMoverClass();
-    static void InitTelekinesisClass();
+class EEntityManager : public EArray<EEntity *> {
+public:
+    EEntityManager();
 
     unsigned short m_nextId;        // 0x0c
 };
 
-EEntityArray gEntities;
+EEntityManager gEntities;
 
 EClassInfo g_entityClass("EntityType_Base", 0, 0, 0);
 
-EEntityArray::EEntityArray() : TArray<EEntity *>(6, false)
+EEntityManager::EEntityManager() : EArray<EEntity *>(6, false)
 {
     m_nextId = 0xffff;
-    InitMoverClass();
-    InitTelekinesisClass();
+    ForceLink_Mover();
+    ForceLink_MMGravityEntity();
 }

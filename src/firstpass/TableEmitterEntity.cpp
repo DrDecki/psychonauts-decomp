@@ -37,23 +37,23 @@ public:
 class EEntity : public Unk {
 public:
     int CleanupReferences();
-    int Construct(int, int);
+    int Construct(EDomain *, const char *);
     int Destruct();
-    int InitEntity(int);
+    int InitEntity(EDomain *);
     int ProcessFrame(float);
 };
 
 class EScriptVM : public Unk {
 public:
-    int DelayedRemoveScript(int);
+    int DelayedRemoveScript(EScriptObject *);
 };
 
 class ETableEmitterEntity : public Unk {
 public:
-    int Construct(int a0, int a1);
+    int Construct(EDomain *domain, const char *str);
     void RunAffectors();
     int Func_004b5b40(int a0);
-    int InitEntity(int a0);
+    int InitEntity(EDomain *domain);
     void RequestRender();
     int ProcessFrame(float a0);
     void CleanupReferences();
@@ -84,9 +84,9 @@ int EmitterData::Construct()
 }
 
 // ETableEmitterEntity::ETableEmitterEntity(EDomain*, char const*)
-int ETableEmitterEntity::Construct(int a0, int a1)
+int ETableEmitterEntity::Construct(EDomain *domain, const char *str)
 {
-    ((EEntity *)this)->Construct(a0, a1);
+    ((EEntity *)this)->Construct(domain, str);
     m_0 = (int)&g_7073ec_c;
     ((Unk *)((int)this + 108))->Func_004b5d50(12, 0);
     return (int)this;
@@ -110,9 +110,9 @@ int ETableEmitterEntity::Func_004b5b40(int a0)
 }
 
 // ETableEmitterEntity::InitEntity(EDomain*)
-int ETableEmitterEntity::InitEntity(int a0)
+int ETableEmitterEntity::InitEntity(EDomain *domain)
 {
-    return ((EEntity *)this)->InitEntity(a0);
+    return ((EEntity *)this)->InitEntity(domain);
 }
 
 // ETableEmitterEntity::RequestRender()
@@ -142,12 +142,12 @@ void ETableEmitterEntity::CleanupReferences()
             *(int *)v11 = 0;
             if (*(int *)(v11 + 4) != 0 && !Bool((int)((*(int *)(*(int *)(v11 + 4) + 100) & 3) != 0))) {
                 v21 = *(int *)(*(int *)(v11 + 4) + 12);
-                ((EScriptVM *)(g_78bc20 + 0x9a34))->DelayedRemoveScript(v21);
+                ((EScriptVM *)(g_78bc20 + 0x9a34))->DelayedRemoveScript((EScriptObject *)v21);
                 *(int *)(v11 + 4) = 0;
             }
             if (*(int *)(v11 + 8) != 0 && !Bool((int)((*(int *)(*(int *)(v11 + 8) + 100) & 3) != 0))) {
                 v26 = *(int *)(*(int *)(v11 + 8) + 12);
-                ((EScriptVM *)(g_78bc20 + 0x9a34))->DelayedRemoveScript(v26);
+                ((EScriptVM *)(g_78bc20 + 0x9a34))->DelayedRemoveScript((EScriptObject *)v26);
                 *(int *)(v11 + 8) = 0;
             }
         }

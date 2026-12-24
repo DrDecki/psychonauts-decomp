@@ -72,7 +72,7 @@ public:
 
 class EListBase : public Unk {
 public:
-    int AddTail_006a5300(int);
+    int AddTail_006a5300(void *);
     int Construct(int);
     int Find(int, int);
     int InsertBefore(int, int);
@@ -100,11 +100,11 @@ public:
 class ESkeleton : public Unk {
 public:
     int Construct_00499bf0();
-    int Construct_00499e70(int a0);
-    void AddSkelAnim(int a0);
-    bool Constrain(int a0);
-    void deactivatePreceedingAnims(int a0);
-    void RemoveSkelAnim(int a0);
+    int Construct_00499e70(ESkeleton &skeleton);
+    void AddSkelAnim(ESkelAnim *skelAnim);
+    bool Constrain(EJoint *joint);
+    void deactivatePreceedingAnims(ESkelAnim *skelAnim);
+    void RemoveSkelAnim(ESkelAnim *skelAnim);
 
     int m_0;
     int m_4;
@@ -216,7 +216,7 @@ int Class_00491cb0::Func_00499dd0(int a0)
 }
 
 // ESkeleton::ESkeleton(ESkeleton&)
-int ESkeleton::Construct_00499e70(int a0)
+int ESkeleton::Construct_00499e70(ESkeleton &skeleton)
 {
     int v21;
     S12 v11;
@@ -228,12 +228,12 @@ int ESkeleton::Construct_00499e70(int a0)
     *(float *)v5 = 0.0f;
     v21 = (int)this + 36;
     ((EListBase *)v21)->Construct(1);
-    Func_00499ed0(a0);  // ESkeleton::operator=(ESkeleton&)
+    Func_00499ed0((int)&skeleton);  // ESkeleton::operator=(ESkeleton&)
     return (int)this;
 }
 
 // ESkeleton::AddSkelAnim(ESkelAnim*)
-void ESkeleton::AddSkelAnim(int a0)
+void ESkeleton::AddSkelAnim(ESkelAnim *skelAnim)
 {
     int v45;
     int v39;
@@ -251,7 +251,7 @@ void ESkeleton::AddSkelAnim(int a0)
         v28 = v5;
         v5 = *(int *)v5;
         v21 = *(int *)(v28 + 8);
-        if (*(int *)(v21 + 68) > *(int *)(a0 + 68)) {
+        if (*(int *)(v21 + 68) > *(int *)((int)skelAnim + 68)) {
             if (v5 != 0) {
                 v39 = v5;
                 v5 = *(int *)(v5 + 4);
@@ -261,37 +261,37 @@ void ESkeleton::AddSkelAnim(int a0)
         }
     }
     if (v5 != 0) {
-        ((EListBase *)((int)this + 36))->InsertBefore(v5, a0);
+        ((EListBase *)((int)this + 36))->InsertBefore(v5, (int)skelAnim);
     } else {
         if (v11) {
             v45 = m_38;
             v5 = v45;
-            ((EListBase *)((int)this + 36))->InsertBefore(v5, a0);
+            ((EListBase *)((int)this + 36))->InsertBefore(v5, (int)skelAnim);
         } else {
-            ((EListBase *)((int)this + 36))->AddTail_006a5300(a0);
+            ((EListBase *)((int)this + 36))->AddTail_006a5300((void *)skelAnim);
         }
     }
     ((Bits8<0, 1> *)&m_3c)->v = 1;
 }
 
 // ESkeleton::Constrain(EJoint*)
-bool ESkeleton::Constrain(int a0)
+bool ESkeleton::Constrain(EJoint *joint)
 {
     int v5;
 
     if (m_20 != 0) {
         return false;
     }
-    v5 = *(int *)(a0 + 168);
+    v5 = *(int *)((int)joint + 168);
     if (v5 == 0) {
         return false;
     }
-    m_20 = a0;
+    m_20 = (int)joint;
     return true;
 }
 
 // ESkeleton::deactivatePreceedingAnims(ESkelAnim*)
-void ESkeleton::deactivatePreceedingAnims(int a0)
+void ESkeleton::deactivatePreceedingAnims(ESkelAnim *skelAnim)
 {
     int v26;
     int v21;
@@ -304,13 +304,13 @@ void ESkeleton::deactivatePreceedingAnims(int a0)
         v26 = v5;
         v5 = *(int *)v5;
         v11 = *(int *)(v26 + 8);
-        if (v11 == a0) {
+        if (v11 == (int)skelAnim) {
             return;
         }
-        if (*(int *)(v11 + 52) != *(int *)(a0 + 52)) {
+        if (*(int *)(v11 + 52) != *(int *)((int)skelAnim + 52)) {
             continue;
         }
-        if (*(int *)(v11 + 68) > *(int *)(a0 + 68)) {
+        if (*(int *)(v11 + 68) > *(int *)((int)skelAnim + 68)) {
             continue;
         }
         if (!((Bits8<1, 1> *)&*(unsigned char *)(v11 + 72))->v) {
@@ -320,14 +320,14 @@ void ESkeleton::deactivatePreceedingAnims(int a0)
 }
 
 // ESkeleton::RemoveSkelAnim(ESkelAnim*)
-void ESkeleton::RemoveSkelAnim(int a0)
+void ESkeleton::RemoveSkelAnim(ESkelAnim *skelAnim)
 {
     int v5;
 
-    v5 = ((EListBase *)((int)this + 36))->Find(a0, 0);
+    v5 = ((EListBase *)((int)this + 36))->Find((int)skelAnim, 0);
     if (v5 != 0) {
         ((EListBase *)((int)this + 36))->RemoveAt(v5);
-        delete (D_00494b50 *)a0;
+        delete (D_00494b50 *)skelAnim;
     }
 }
 

@@ -1,7 +1,7 @@
 // Script functions, file name made up.
 
 #include "engine.h"
-#include "luafunc.h"
+#include "ScriptAPI.h"
 
 extern bool g_rumbleEnabled;
 
@@ -9,16 +9,16 @@ extern bool g_rumbleEnabled;
 LUA_FUNCTION(SetDeadZone)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
+    if (!_lh_checkArgs(L, 1, 1))
         return 0;
-    float zone = GetNumberArg(L, 1, false);
+    float zone = Lua_ToNumberStrict(L, 1, false);
     return 0;
 }
 
 LUA_FUNCTION(GetDeadZone)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 0, 0))
+    if (!_lh_checkArgs(L, 0, 0))
         return 0;
     float zone = 0.0f;
     lua_pushnumber(L, zone);
@@ -28,9 +28,9 @@ LUA_FUNCTION(GetDeadZone)
 LUA_FUNCTION(EnableRumble)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
+    if (!_lh_checkArgs(L, 1, 1))
         return 0;
-    bool enable = GetNumberArg(L, 1, false) != 0;
+    bool enable = Lua_ToNumberStrict(L, 1, false) != 0;
     if (enable)
         g_rumbleEnabled = true;
     else
@@ -41,10 +41,10 @@ LUA_FUNCTION(EnableRumble)
 LUA_FUNCTION(RumbleSpeed)
 {
     int iN = lua_gettop(L);
-    if (!CheckArgs(L, 2, 2))
+    if (!_lh_checkArgs(L, 2, 2))
         return 0;
-    float myLeftObj = GetNumberArg(L, 1, false);
-    float theRight = GetNumberArg(L, 2, false);
+    float myLeftObj = Lua_ToNumberStrict(L, 1, false);
+    float theRight = Lua_ToNumberStrict(L, 2, false);
     if (!g_rumbleEnabled) {
         myLeftObj = 0.0f;
         theRight = 0.0f;
@@ -77,11 +77,11 @@ LUA_FUNCTION(RumbleSpeed)
 LUA_FUNCTION(RumbleLeft)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 3, 3))
+    if (!_lh_checkArgs(L, 3, 3))
         return 0;
-    float curTimeObj = GetNumberArg(L, 1, false);
-    float myFromArg = GetNumberArg(L, 2, false);
-    float curToArg = GetNumberArg(L, 3, false);
+    float curTimeObj = Lua_ToNumberStrict(L, 1, false);
+    float myFromArg = Lua_ToNumberStrict(L, 2, false);
+    float curToArg = Lua_ToNumberStrict(L, 3, false);
     if (!g_rumbleEnabled) {
         curTimeObj = 1.0f;
         myFromArg = 0.0f;
@@ -115,11 +115,11 @@ LUA_FUNCTION(RumbleLeft)
 LUA_FUNCTION(RumbleRight)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 3, 3))
+    if (!_lh_checkArgs(L, 3, 3))
         return 0;
-    float curTimeObj = GetNumberArg(L, 1, false);
-    float myFromArg = GetNumberArg(L, 2, false);
-    float curToArg = GetNumberArg(L, 3, false);
+    float curTimeObj = Lua_ToNumberStrict(L, 1, false);
+    float myFromArg = Lua_ToNumberStrict(L, 2, false);
+    float curToArg = Lua_ToNumberStrict(L, 3, false);
     if (!g_rumbleEnabled) {
         curTimeObj = 1.0f;
         myFromArg = 0.0f;
@@ -153,16 +153,16 @@ LUA_FUNCTION(RumbleRight)
 LUA_FUNCTION(RumbleLeftBezier)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 8, 8))
+    if (!_lh_checkArgs(L, 8, 8))
         return 0;
-    float curT = GetNumberArg(L, 1, false);
-    float v0 = GetNumberArg(L, 2, false);
-    float myTEnt = GetNumberArg(L, 3, false);
-    float v1 = GetNumberArg(L, 4, false);
-    float tVal = GetNumberArg(L, 5, false);
-    float v2 = GetNumberArg(L, 6, false);
-    float newT = GetNumberArg(L, 7, false);
-    float curV = GetNumberArg(L, 8, false);
+    float curT = Lua_ToNumberStrict(L, 1, false);
+    float v0 = Lua_ToNumberStrict(L, 2, false);
+    float myTEnt = Lua_ToNumberStrict(L, 3, false);
+    float v1 = Lua_ToNumberStrict(L, 4, false);
+    float tVal = Lua_ToNumberStrict(L, 5, false);
+    float v2 = Lua_ToNumberStrict(L, 6, false);
+    float newT = Lua_ToNumberStrict(L, 7, false);
+    float curV = Lua_ToNumberStrict(L, 8, false);
     if (!g_rumbleEnabled) {
         curT = 0.0f;
         v0 = 0.0f;
@@ -193,16 +193,16 @@ LUA_FUNCTION(RumbleLeftBezier)
 LUA_FUNCTION(RumbleRightBezier)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 8, 8))
+    if (!_lh_checkArgs(L, 8, 8))
         return 0;
-    float curT = GetNumberArg(L, 1, false);
-    float v0 = GetNumberArg(L, 2, false);
-    float myTEnt = GetNumberArg(L, 3, false);
-    float v1 = GetNumberArg(L, 4, false);
-    float tVal = GetNumberArg(L, 5, false);
-    float v2 = GetNumberArg(L, 6, false);
-    float newT = GetNumberArg(L, 7, false);
-    float curV = GetNumberArg(L, 8, false);
+    float curT = Lua_ToNumberStrict(L, 1, false);
+    float v0 = Lua_ToNumberStrict(L, 2, false);
+    float myTEnt = Lua_ToNumberStrict(L, 3, false);
+    float v1 = Lua_ToNumberStrict(L, 4, false);
+    float tVal = Lua_ToNumberStrict(L, 5, false);
+    float v2 = Lua_ToNumberStrict(L, 6, false);
+    float newT = Lua_ToNumberStrict(L, 7, false);
+    float curV = Lua_ToNumberStrict(L, 8, false);
     if (!g_rumbleEnabled) {
         curT = 0.0f;
         v0 = 0.0f;

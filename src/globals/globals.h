@@ -22,9 +22,9 @@ public:
     EProfileZone(EUncharted);
 };
 
-// a Vector3 that starts at zero
-struct ZeroVector3 : public Vector3 {
-    ZeroVector3() { x = y = z = 0.0f; }
+// a EVec3 that starts at zero
+struct EVec3Zero : public EVec3 {
+    EVec3Zero() { x = y = z = 0.0f; }
 };
 
 #endif

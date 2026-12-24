@@ -65,12 +65,10 @@ struct Unk {
     int Func_004990f0(int, int);
     int Func_004990f0(int, unsigned char);
     void Func_00499360(int, int);
-    int Func_00499380(int, int);
     int Func_00499400();
     int Func_00499450(int);
     int Func_00499920(int, int);
     void Func_00499920(int, unsigned char);
-    int Func_0069f7d0(int, int, float, int);
     int Func_006a00a0(int);
     int Func_006a6070(int, int);
 };
@@ -234,7 +232,8 @@ public:
 
 class EKeyframeChannelQuatComp : public Unk {
 public:
-    void GetValue(int a0, int a1);
+    void GetValue(int a0, unsigned short *a1);
+    int GetValue(int, int);
 
     char pad0[0x10];
     int m_10;
@@ -250,8 +249,13 @@ public:
 
 class EMemReader : public Unk {
 public:
-    int Construct_006a5fc0(int);
+    int Construct_006a5fc0(const EArray<unsigned char> &);
     int Destruct();
+};
+
+class EQuat : public Unk {
+public:
+    int Slerp(int, int, float, int);
 };
 
 class ESkelAnimShared : public Unk {
@@ -261,11 +265,11 @@ public:
     int GetRefCount();
     unsigned char GetNumJoints();
     int GetNumLoadedJoints();
-    int ReloadData(int a0, int a1);
+    int ReloadData(unsigned char *a0, unsigned int a1);
     unsigned short GetLoadedDeltaTransLength();
-    int ReadData(int a0);
-    int ReadData_Joint(int a0);
-    bool InitFromFile(int, int);
+    int ReadData(EMemReader &memReader);
+    int ReadData_Joint(EMemReader &memReader);
+    bool InitFromFile(EFileReader &, unsigned int);
 
     char pad0[0x4];
     unsigned char m_4;
@@ -349,7 +353,7 @@ int ESkelAnimShared::GetNumLoadedJoints()
 }
 
 // ESkelAnimShared::ReloadData(unsigned char*, unsigned int)
-int ESkelAnimShared::ReloadData(int a0, int a1)
+int ESkelAnimShared::ReloadData(unsigned char *a0, unsigned int a1)
 {
     int v117;
     S24 v113;
@@ -377,7 +381,7 @@ int ESkelAnimShared::ReloadData(int a0, int a1)
         }
     }
     ((Unk *)v117)->Func_00408960(16, 0);
-    v93 = Func_006ab430(a0, a1, 0);
+    v93 = Func_006ab430((int)a0, a1, 0);
     v92 = (int)&g_703650_c;
     v91 = 0;
     v70 = 0;
@@ -385,7 +389,7 @@ int ESkelAnimShared::ReloadData(int a0, int a1)
     v28 = v93;
     v26 = (K(0) - 1 ? 0 : 1);
     v92 = (int)&g_703630_c;
-    InitFromFile((int)&v92, a1);
+    InitFromFile(*(EFileReader *)&v92, a1);
     ((V1_i *)v93)->Call();
     return ((EFileStream *)&v92)->Destruct();
 }
@@ -422,7 +426,7 @@ int Class_00496880::Func_00496880(int a0)
     int v5;
 
     ((Unk *)&v83)->Func_004202b0(9, 0);
-    ((EMemReader *)&v91)->Construct_006a5fc0(a0);
+    ((EMemReader *)&v91)->Construct_006a5fc0(*(const EArray<unsigned char> *)a0);
     v70 = (int)&g_703650_c;
     v59 = 1;
     v39 = 0;
@@ -547,7 +551,7 @@ void Class_00496c30::Func_00496c30(int a0)
         return;
     }
     ((Unk *)&v83)->Func_004202b0(9, 0);
-    ((EMemReader *)&v91)->Construct_006a5fc0(a0);
+    ((EMemReader *)&v91)->Construct_006a5fc0(*(const EArray<unsigned char> *)a0);
     v70 = (int)&g_703650_c;
     v59 = 1;
     v39 = 0;
@@ -618,7 +622,7 @@ void Class_00497090::Func_00497090(int a0)
         return;
     }
     ((Unk *)&v83)->Func_004202b0(9, 0);
-    ((EMemReader *)&v91)->Construct_006a5fc0(a0);
+    ((EMemReader *)&v91)->Construct_006a5fc0(*(const EArray<unsigned char> *)a0);
     v70 = (int)&g_703650_c;
     v59 = 1;
     v39 = 0;
@@ -670,7 +674,7 @@ void Func_00497150(int a0, int a1, int a2, unsigned char a3)
 }
 
 // ESkelAnimShared::ReadData(EMemReader&)
-int ESkelAnimShared::ReadData(int a0)
+int ESkelAnimShared::ReadData(EMemReader &memReader)
 {
     int v83;
     S24 v70;
@@ -703,11 +707,11 @@ int ESkelAnimShared::ReadData(int a0)
         ((Unk *)v83)->Func_00408960(8, v11);
     }
     v5 = (K(0) << 4) + m_3c;
-    return ReadData_Joint(a0);
+    return ReadData_Joint(memReader);
 }
 
 // ESkelAnimShared::ReadData_Joint(EMemReader&)
-int ESkelAnimShared::ReadData_Joint(int a0)
+int ESkelAnimShared::ReadData_Joint(EMemReader &memReader)
 {
     int v8;
     int v157;
@@ -729,24 +733,24 @@ int ESkelAnimShared::ReadData_Joint(int a0)
     unsigned short v11;
     int v5;
 
-    ((Unk *)a0)->Func_006a6070((int)&v21, 4);
+    ((Unk *)&memReader)->Func_006a6070((int)&v21, 4);
     v117 = v21;
-    ((V2_iii *)a0)->Call(0, v117);
+    ((V2_iii *)&memReader)->Call(0, v117);
     v92 = Func_00499480(16, (int)this + 52, 0);
     v5 = v92;
-    ((Unk *)a0)->Func_006a6070((int)&v26, 2);
+    ((Unk *)&memReader)->Func_006a6070((int)&v26, 2);
     v28 = 0;
     for (; v28 < v26; v28++) {
-        ((Unk *)a0)->Func_006a6070((int)&v39, 2);
-        ((Unk *)a0)->Func_006a6070((int)&v45, 2);
+        ((Unk *)&memReader)->Func_006a6070((int)&v39, 2);
+        ((Unk *)&memReader)->Func_006a6070((int)&v45, 2);
         switch (v39) {
         case 0:
         case 2:
             v93 = Func_004994c0(8, (int)this + 64, 0);
             v59 = v93;
-            *(int *)(v59 + 4) = *(int *)(a0 + 16) + *(int *)(a0 + 24);
+            *(int *)(v59 + 4) = *(int *)((int)&memReader + 16) + *(int *)((int)&memReader + 24);
             v153 = v45 * 14;
-            ((V2_iii *)a0)->Call(0, v153);
+            ((V2_iii *)&memReader)->Call(0, v153);
             if (v39 == 2) {
                 *(int *)(v5 + 4) = v59;
             } else {
@@ -758,9 +762,9 @@ int ESkelAnimShared::ReadData_Joint(int a0)
         case 1:
             v94 = Func_004994c0(8, (int)this + 64, 0);
             v70 = v94;
-            *(int *)(v70 + 4) = *(int *)(a0 + 16) + *(int *)(a0 + 24);
+            *(int *)(v70 + 4) = *(int *)((int)&memReader + 16) + *(int *)((int)&memReader + 24);
             v157 = v45 * 18;
-            ((V2_iii *)a0)->Call(0, v157);
+            ((V2_iii *)&memReader)->Call(0, v157);
             *(int *)(v5 + 8) = v70;
             *(unsigned short *)v70 = v45;
             *(unsigned short *)(v70 + 2) = v45;
@@ -768,18 +772,18 @@ int ESkelAnimShared::ReadData_Joint(int a0)
         case 3:
             v113 = Func_004994c0(8, (int)this + 64, 0);
             v83 = v113;
-            *(int *)(v83 + 4) = *(int *)(a0 + 16) + *(int *)(a0 + 24);
+            *(int *)(v83 + 4) = *(int *)((int)&memReader + 16) + *(int *)((int)&memReader + 24);
             v8 = v45 << 3;
-            ((V2_iii *)a0)->Call(0, v8);
+            ((V2_iii *)&memReader)->Call(0, v8);
             *(int *)(v5 + 12) = v83;
             *(unsigned short *)v83 = v45;
             *(unsigned short *)(v83 + 2) = v45;
         }
     }
-    ((Unk *)a0)->Func_006a6070((int)&v11, 2);
+    ((Unk *)&memReader)->Func_006a6070((int)&v11, 2);
     v91 = 0;
     for (; v91 < v11; v91++) {
-        ReadData_Joint(a0);
+        ReadData_Joint(memReader);
     }
     return v5;
 }
@@ -832,7 +836,7 @@ int Class_00497980::Func_00497980(int a0, float a1, int a2)
         v21 = (a1 - (float)*(unsigned short *)v11) / (float)(*(unsigned short *)v5 - *(unsigned short *)v11);
         v28 = v5 + 2;
         v26 = v11 + 2;
-        ((Unk *)v26)->Func_0069f7d0(a0, v28, v21, 1);
+        ((EQuat *)v26)->Slerp(a0, v28, v21, 1);
         return a0;
     } else {
         v39 = v11 + 2;
@@ -858,7 +862,7 @@ int Class_00497a60::Func_00497a60(int a0, float a1, int a2)
         v21 = (a1 - (float)*(unsigned short *)v11) / (float)(*(unsigned short *)v5 - *(unsigned short *)v11);
         v45 = ((Unk *)(v5 + 2))->Func_006a00a0((int)&v26);
         v39 = ((Unk *)(v11 + 2))->Func_006a00a0((int)&v28);
-        ((Unk *)v39)->Func_0069f7d0(a0, v45, v21, 1);
+        ((EQuat *)v39)->Slerp(a0, v45, v21, 1);
         return a0;
     } else {
         ((Unk *)(v11 + 2))->Func_006a00a0(a0);
@@ -886,7 +890,7 @@ void Class_00497b20::Func_00497b20(int a0)
         return;
     }
     ((Unk *)&v83)->Func_004202b0(9, 0);
-    ((EMemReader *)&v91)->Construct_006a5fc0(a0);
+    ((EMemReader *)&v91)->Construct_006a5fc0(*(const EArray<unsigned char> *)a0);
     v70 = (int)&g_703650_c;
     v59 = 1;
     v39 = 0;
@@ -1053,23 +1057,23 @@ void EArrayWriter::Func_00499360(int a0, int a1)
 {
     S44 v5;
 
-    Func_00499380(a0, a1);  // EKeyframeChannelQuatComp::GetValue(float, unsigned short*) const
+    ((EKeyframeChannelQuatComp *)this)->GetValue(a0, a1);
 }
 
 // EKeyframeChannelQuatComp::GetValue(float, unsigned short*) const
-void EKeyframeChannelQuatComp::GetValue(int a0, int a1)
+void EKeyframeChannelQuatComp::GetValue(int a0, unsigned short *a1)
 {
     S36 v21;
     int v11;
     int v5;
 
-    v5 = a1 + m_10;
+    v5 = (int)a1 + m_10;
     v11 = m_14;
     if ((unsigned int)v5 > ((unsigned int)*(int *)v11 >> 5 & 0x7ffffff)) {
         ((Unk *)m_14)->Func_00499920(v5, 0);
     }
-    Func_006ed156(*(int *)(m_14 + 8) + m_10, a0, a1);  // msvcr90.dll!memcpy
-    m_10 = m_10 + a1;
+    Func_006ed156(*(int *)(m_14 + 8) + m_10, a0, (int)a1);  // msvcr90.dll!memcpy
+    m_10 = m_10 + (int)a1;
 }
 
 int Class_00407c90::Func_00499400()

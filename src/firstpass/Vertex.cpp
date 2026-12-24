@@ -722,9 +722,6 @@ struct Unk {
     int Func_0067d930(int);
     int Func_006818d0(int);
     int Func_00682d70(int, int);
-    int Func_00683290(int, int, int, int, int);
-    int Func_00683330(int, int, int, int, int, int);
-    int Func_00683680(int, int, int, int, int, int, int, int);
     int Func_006839f0(int, int, int);
     int Func_00683aa0();
     int Func_00683c30();
@@ -855,7 +852,7 @@ public:
 
 class EIndexBuffer : public Unk {
 public:
-    int Lock(int a0, int a1, int a2);
+    int Lock(unsigned int a0, unsigned int a1, unsigned int a2);
     int Unlock();
 
     char pad0[0x4];
@@ -870,27 +867,31 @@ public:
 
 class ERenderer : public Unk {
 public:
-    int LockIndexBuffer(int a0, int a1, int a2, int a3);
-    int UnlockIndexBuffer(int a0);
-    int GetIndexBufferCount(int a0);
-    int DeleteIndexBuffer(int a0);
-    void PrecompilePushBuffer(int a0, int a1);
-    int CreateVertexBuffer(int a0, int a1, int a2, int a3);
-    int LockVertexBuffer(int a0, int a1, int a2, int a3);
-    int UnlockVertexBuffer(int a0);
-    int GetVertexBufferCount(int a0);
-    int GetVertexBufferFlags(int a0);
-    int DrawUnindexedVertexBuffer(int a0, int a1, int a2, int a3);
-    int DrawIndexedVertexBuffer(int a0, int a1, int a2, int a3, int a4);
-    void DrawUnindexedVertexBuffers(int a0, int a1, int a2, int a3, int a4);
-    void DrawIndexedVertexBuffers(int a0, int a1, int a2, int a3, int a4, int a5);
-    int DeleteVertexBuffer(int a0);
-    int CreateVertexPool(int a0, int a1, int a2);
-    void DrawVertexPools(int a0, int a1, int a2, int a3, int a4, int a5, int a6, int a7);
+    int LockIndexBuffer(unsigned int a0, unsigned int a1, unsigned int a2, unsigned int a3);
+    int UnlockIndexBuffer(unsigned int a0);
+    int GetIndexBufferCount(unsigned int a0);
+    int DeleteIndexBuffer(unsigned int a0);
+    void PrecompilePushBuffer(unsigned int a0, VBDRAWMODE a1);
+    int CreateVertexBuffer(int a0, unsigned int a1, int a2, const char *str);
+    int LockVertexBuffer(unsigned int a0, unsigned int a1, unsigned int a2, unsigned int a3);
+    int UnlockVertexBuffer(unsigned int a0);
+    int GetVertexBufferCount(unsigned int a0);
+    int GetVertexBufferFlags(unsigned int a0);
+    int DrawUnindexedVertexBuffer(unsigned int a0, VBDRAWMODE a1, unsigned int a2, unsigned int a3);
+    int DrawIndexedVertexBuffer(unsigned int a0, unsigned int a1, VBDRAWMODE a2, unsigned int a3, unsigned int a4);
+    void DrawUnindexedVertexBuffers(VBDRAWMODE a0, int a1, unsigned int *a2, unsigned int a3, unsigned int a4);
+    void DrawIndexedVertexBuffers(VBDRAWMODE a0, int a1, unsigned int *a2, unsigned int a3, unsigned int a4, unsigned int a5);
+    int DeleteVertexBuffer(unsigned int a0);
+    int CreateVertexPool(int a0, unsigned int a1, unsigned int a2);
+    void DrawVertexPools(VBDRAWMODE a0, int a1, EVertexPool **vertexPool, unsigned int a3, unsigned int *a4, EIndexBuffer *indexBuffer, unsigned int a6, unsigned int a7);
     void ReleaseUnusedVertexPools();
-    int GetPrimitiveCount(int a0, int a1);
-    int CreateSurfaceAliasTexture(int a0, int a1, unsigned char a2, int a3);
-    int GetTextureSize(int, int);
+    int GetPrimitiveCount(VBDRAWMODE a0, unsigned int a1);
+    int CreateSurfaceAliasTexture(unsigned int a0, TEXTURETYPE a1, unsigned char a2, unsigned int a3);
+    int CreateVertexPool(int, int, int);
+    int DrawIndexedVertexBuffers(int, int, int, int, int, int);
+    int DrawUnindexedVertexBuffers(int, int, int, int, int);
+    int DrawVertexPools(int, int, int, int, int, int, int, int);
+    int GetTextureSize(unsigned int, int);
     int setDefaultShaderConstants();
 
     int m_0;
@@ -920,14 +921,15 @@ public:
 
 class ETexture : public Unk {
 public:
-    int CreateSurfaceAlias(int, int, int);
+    int CreateSurfaceAlias(TEXTURETYPE, unsigned int, unsigned int);
 };
 
 class EVertexBuffer : public Unk {
 public:
-    int Lock(int a0, int a1, int a2);
+    int Lock(int a0, unsigned int a1, unsigned int a2);
     int Unlock();
     int GetVertexCount();
+    int Lock(unsigned int, unsigned int, unsigned int);
 
     char pad0[0xc];
     int m_c;
@@ -971,7 +973,7 @@ int Class_00682d70::Func_00682d70(int a0, int a1)
 }
 
 // ERenderer::LockIndexBuffer(unsigned int, unsigned int, unsigned int, unsigned int)
-int ERenderer::LockIndexBuffer(int a0, int a1, int a2, int a3)
+int ERenderer::LockIndexBuffer(unsigned int a0, unsigned int a1, unsigned int a2, unsigned int a3)
 {
     int v5;
 
@@ -980,7 +982,7 @@ int ERenderer::LockIndexBuffer(int a0, int a1, int a2, int a3)
 }
 
 // ERenderer::UnlockIndexBuffer(unsigned int)
-int ERenderer::UnlockIndexBuffer(int a0)
+int ERenderer::UnlockIndexBuffer(unsigned int a0)
 {
     int v5;
 
@@ -989,7 +991,7 @@ int ERenderer::UnlockIndexBuffer(int a0)
 }
 
 // ERenderer::GetIndexBufferCount(unsigned int)
-int ERenderer::GetIndexBufferCount(int a0)
+int ERenderer::GetIndexBufferCount(unsigned int a0)
 {
     int v5;
 
@@ -998,7 +1000,7 @@ int ERenderer::GetIndexBufferCount(int a0)
 }
 
 // ERenderer::DeleteIndexBuffer(unsigned int)
-int ERenderer::DeleteIndexBuffer(int a0)
+int ERenderer::DeleteIndexBuffer(unsigned int a0)
 {
     int v21;
     int v11;
@@ -1018,12 +1020,12 @@ int ERenderer::DeleteIndexBuffer(int a0)
 }
 
 // ERenderer::PrecompilePushBuffer(unsigned int, VBDRAWMODE)
-void ERenderer::PrecompilePushBuffer(int a0, int a1)
+void ERenderer::PrecompilePushBuffer(unsigned int a0, VBDRAWMODE a1)
 {
 }
 
 // ERenderer::CreateVertexBuffer(VBFORMAT, unsigned int, unsigned int, char const*)
-int ERenderer::CreateVertexBuffer(int a0, int a1, int a2, int a3)
+int ERenderer::CreateVertexBuffer(int a0, unsigned int a1, int a2, const char *str)
 {
     int v83;
     int v70;
@@ -1080,7 +1082,7 @@ int ERenderer::CreateVertexBuffer(int a0, int a1, int a2, int a3)
 }
 
 // ERenderer::LockVertexBuffer(unsigned int, unsigned int, unsigned int, unsigned int)
-int ERenderer::LockVertexBuffer(int a0, int a1, int a2, int a3)
+int ERenderer::LockVertexBuffer(unsigned int a0, unsigned int a1, unsigned int a2, unsigned int a3)
 {
     int v5;
 
@@ -1089,7 +1091,7 @@ int ERenderer::LockVertexBuffer(int a0, int a1, int a2, int a3)
 }
 
 // ERenderer::UnlockVertexBuffer(unsigned int)
-int ERenderer::UnlockVertexBuffer(int a0)
+int ERenderer::UnlockVertexBuffer(unsigned int a0)
 {
     int v5;
 
@@ -1098,7 +1100,7 @@ int ERenderer::UnlockVertexBuffer(int a0)
 }
 
 // ERenderer::GetVertexBufferCount(unsigned int)
-int ERenderer::GetVertexBufferCount(int a0)
+int ERenderer::GetVertexBufferCount(unsigned int a0)
 {
     int v5;
 
@@ -1107,7 +1109,7 @@ int ERenderer::GetVertexBufferCount(int a0)
 }
 
 // ERenderer::GetVertexBufferFlags(unsigned int)
-int ERenderer::GetVertexBufferFlags(int a0)
+int ERenderer::GetVertexBufferFlags(unsigned int a0)
 {
     int v5;
 
@@ -1116,19 +1118,19 @@ int ERenderer::GetVertexBufferFlags(int a0)
 }
 
 // ERenderer::DrawUnindexedVertexBuffer(unsigned int, VBDRAWMODE, unsigned int, unsigned int)
-int ERenderer::DrawUnindexedVertexBuffer(int a0, int a1, int a2, int a3)
+int ERenderer::DrawUnindexedVertexBuffer(unsigned int a0, VBDRAWMODE a1, unsigned int a2, unsigned int a3)
 {
-    return Func_00683290(a1, 1, (int)&a0, a2, a3);  // ERenderer::DrawUnindexedVertexBuffers(VBDRAWMODE, int, unsigned int*, unsigned int, unsigned int)
+    return DrawUnindexedVertexBuffers((int)a1, 1, (int)&a0, a2, a3);
 }
 
 // ERenderer::DrawIndexedVertexBuffer(unsigned int, unsigned int, VBDRAWMODE, unsigned int, unsigned int)
-int ERenderer::DrawIndexedVertexBuffer(int a0, int a1, int a2, int a3, int a4)
+int ERenderer::DrawIndexedVertexBuffer(unsigned int a0, unsigned int a1, VBDRAWMODE a2, unsigned int a3, unsigned int a4)
 {
-    return Func_00683330(a2, 1, (int)&a0, a1, a3, a4);  // ERenderer::DrawIndexedVertexBuffers(VBDRAWMODE, int, unsigned int*, unsigned int, unsigned int, unsigned int)
+    return DrawIndexedVertexBuffers((int)a2, 1, (int)&a0, a1, a3, a4);
 }
 
 // ERenderer::DrawUnindexedVertexBuffers(VBDRAWMODE, int, unsigned int*, unsigned int, unsigned int)
-void ERenderer::DrawUnindexedVertexBuffers(int a0, int a1, int a2, int a3, int a4)
+void ERenderer::DrawUnindexedVertexBuffers(VBDRAWMODE a0, int a1, unsigned int *a2, unsigned int a3, unsigned int a4)
 {
     int v11;
     int v5;
@@ -1139,11 +1141,11 @@ void ERenderer::DrawUnindexedVertexBuffers(int a0, int a1, int a2, int a3, int a
         g_79158c_a[v5] = ((Unk *)m_10)->Func_006818d0(*(int *)(v11 + 16));
         g_79156c_a[v5] = *(int *)(v11 + 20) + a4;
     }
-    Func_00683680(a0, a1, (int)&g_79158c_a, a3, (int)&g_79156c_a, 0, 0, 0);  // ERenderer::DrawVertexPools(VBDRAWMODE, int, EVertexPool**, unsigned int, unsigned int*, EIndexBuffer*, unsigned int, unsigned int)
+    DrawVertexPools((int)a0, a1, (int)&g_79158c_a, a3, (int)&g_79156c_a, 0, 0, 0);
 }
 
 // ERenderer::DrawIndexedVertexBuffers(VBDRAWMODE, int, unsigned int*, unsigned int, unsigned int, unsigned int)
-void ERenderer::DrawIndexedVertexBuffers(int a0, int a1, int a2, int a3, int a4, int a5)
+void ERenderer::DrawIndexedVertexBuffers(VBDRAWMODE a0, int a1, unsigned int *a2, unsigned int a3, unsigned int a4, unsigned int a5)
 {
     int v21;
     int v11;
@@ -1156,11 +1158,11 @@ void ERenderer::DrawIndexedVertexBuffers(int a0, int a1, int a2, int a3, int a4,
         g_7915ac_a[v11] = *(int *)(v21 + 20);
     }
     v5 = ((Unk *)m_c)->Func_006840e0(a3);
-    Func_00683680(a0, a1, (int)&g_7915cc_a, 0, (int)&g_7915ac_a, v5, a4, a5);  // ERenderer::DrawVertexPools(VBDRAWMODE, int, EVertexPool**, unsigned int, unsigned int*, EIndexBuffer*, unsigned int, unsigned int)
+    DrawVertexPools((int)a0, a1, (int)&g_7915cc_a, 0, (int)&g_7915ac_a, v5, a4, a5);
 }
 
 // ERenderer::DeleteVertexBuffer(unsigned int)
-int ERenderer::DeleteVertexBuffer(int a0)
+int ERenderer::DeleteVertexBuffer(unsigned int a0)
 {
     int v21;
     int v11;
@@ -1189,7 +1191,7 @@ int ERenderer::DeleteVertexBuffer(int a0)
 }
 
 // ERenderer::CreateVertexPool(VBFORMAT, unsigned int, unsigned int)
-int ERenderer::CreateVertexPool(int a0, int a1, int a2)
+int ERenderer::CreateVertexPool(int a0, unsigned int a1, unsigned int a2)
 {
     int v94;
     int v93;
@@ -1247,7 +1249,7 @@ int ERenderer::CreateVertexPool(int a0, int a1, int a2)
 }
 
 // ERenderer::DrawVertexPools(VBDRAWMODE, int, EVertexPool**, unsigned int, unsigned int*, EIndexBuffer*, unsigned int, unsigned int)
-void ERenderer::DrawVertexPools(int a0, int a1, int a2, int a3, int a4, int a5, int a6, int a7)
+void ERenderer::DrawVertexPools(VBDRAWMODE a0, int a1, EVertexPool **vertexPool, unsigned int a3, unsigned int *a4, EIndexBuffer *indexBuffer, unsigned int a6, unsigned int a7)
 {
     int v26;
     int v21;
@@ -1255,9 +1257,9 @@ void ERenderer::DrawVertexPools(int a0, int a1, int a2, int a3, int a4, int a5, 
     int v5;
 
     setDefaultShaderConstants();
-    v11 = Func_00689420(a0);
-    v26 = GetPrimitiveCount(a0, a5 != 0 ? a6 : a3);
-    Func_0067adb0(a2, a4, a1);
+    v11 = Func_00689420((int)a0);
+    v26 = GetPrimitiveCount(a0, indexBuffer != 0 ? a6 : a3);
+    Func_0067adb0((int)vertexPool, (int)a4, a1);
     if (m_1c == 0) {
         return;
     }
@@ -1266,12 +1268,12 @@ void ERenderer::DrawVertexPools(int a0, int a1, int a2, int a3, int a4, int a5, 
     if (v21 < 0) {
         Func_00688e70(v21);
     }
-    if (a5 != 0) {
-        v21 = ((W104_ii *)*(int *)(m_24 + 4))->Call(*(int *)(a5 + 16));
+    if (indexBuffer != 0) {
+        v21 = ((W104_ii *)*(int *)(m_24 + 4))->Call(*(int *)((int)indexBuffer + 16));
         if (v21 < 0) {
             Func_00688e70(v21);
         }
-        v21 = ((W82_iiiiiii *)*(int *)(m_24 + 4))->Call(v11, *(int *)a4, 0, *(int *)(*(int *)a2 + 12) - *(int *)a4, 0, v26);
+        v21 = ((W82_iiiiiii *)*(int *)(m_24 + 4))->Call(v11, *(int *)a4, 0, *(int *)(*(int *)vertexPool + 12) - *(int *)a4, 0, v26);
         if (v21 < 0) {
             Func_00688e70(v21);
         }
@@ -1307,9 +1309,9 @@ void ERenderer::ReleaseUnusedVertexPools()
 }
 
 // ERenderer::GetPrimitiveCount(VBDRAWMODE, unsigned int)
-int ERenderer::GetPrimitiveCount(int a0, int a1)
+int ERenderer::GetPrimitiveCount(VBDRAWMODE a0, unsigned int a1)
 {
-    switch (a0) {
+    switch ((int)a0) {
     case 0:
         return a1;
     case 1:
@@ -1331,7 +1333,7 @@ int ERenderer::GetPrimitiveCount(int a0, int a1)
 }
 
 // EVertexBuffer::Lock(unsigned int, unsigned int, unsigned int)
-int EVertexBuffer::Lock(int a0, int a1, int a2)
+int EVertexBuffer::Lock(int a0, unsigned int a1, unsigned int a2)
 {
     int v5;
 
@@ -1406,7 +1408,7 @@ int Class_00683aa0::Func_00683aa0()
 }
 
 // EIndexBuffer::Lock(unsigned int, unsigned int, unsigned int)
-int EIndexBuffer::Lock(int a0, int a1, int a2)
+int EIndexBuffer::Lock(unsigned int a0, unsigned int a1, unsigned int a2)
 {
     int v91;
     int v83;
@@ -1769,7 +1771,7 @@ int Class_0067a9e0::Func_00684d10(int a0, int a1, int a2, int a3)
     *(int *)(v11 + 16) = a2;
     *(int *)(v11 + 20) = a3;
     *(int *)(v11 + 24) = *(int *)(v21 + 24);
-    *(int *)(v11 + 28) = ((ETexture *)v21)->CreateSurfaceAlias(a1, a2, a3);
+    *(int *)(v11 + 28) = ((ETexture *)v21)->CreateSurfaceAlias((TEXTURETYPE)a1, a2, a3);
     *(int *)(v11 + 32) = 0;
     if ((*(int *)(v11 + 12) & 4)) {
         m_88 = ((ERenderer *)this)->GetTextureSize(v5, -1) + m_88;
@@ -1864,7 +1866,7 @@ int Class_0067a9e0::Func_00684e50(int a0, int a1, int a2, unsigned char a3, int 
 }
 
 // ERenderer::CreateSurfaceAliasTexture(unsigned int, TEXTURETYPE, unsigned int, unsigned int)
-int ERenderer::CreateSurfaceAliasTexture(int a0, int a1, unsigned char a2, int a3)
+int ERenderer::CreateSurfaceAliasTexture(unsigned int a0, TEXTURETYPE a1, unsigned char a2, unsigned int a3)
 {
     int v45;
     int v39;
@@ -1884,20 +1886,20 @@ int ERenderer::CreateSurfaceAliasTexture(int a0, int a1, unsigned char a2, int a
         } else {
             v26 = ((Unk *)m_0)->Func_0067d730(a0);
             if (a2 && !(*(int *)(v26 + 12) & 4) && !Func_00686e90(*(int *)(v26 + 4))) {
-                Func_0067a9e0(a0, a1, a3);
+                Func_0067a9e0(a0, (int)a1, a3);
             }
             switch (*(int *)(v26 + 8)) {
             case 0:
                 v28 = *(int *)(v26 + 28);
-                v11 = ((W20_ii *)v28)->Call(a1);
+                v11 = ((W20_ii *)v28)->Call((int)a1);
                 break;
             case 1:
                 v39 = *(int *)(v26 + 28);
-                v11 = ((W20_iii *)v39)->Call(a3, a1);
+                v11 = ((W20_iii *)v39)->Call(a3, (int)a1);
                 break;
             case 2:
                 v45 = *(int *)(v26 + 28);
-                v11 = ((W20_ii *)v45)->Call(a1);
+                v11 = ((W20_ii *)v45)->Call((int)a1);
             }
             if (v11 >= 0) {
                 *(int *)(v26 + 40) = *(int *)(v26 + 40) - 1;

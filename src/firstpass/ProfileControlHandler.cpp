@@ -78,10 +78,9 @@ struct Unk {
     int Func_00543e40();
     int Func_00543e50();
     int Func_00543e60(int);
-    int Func_005466e0(int);
+    int Func_00546df0(const char *, int);
     int Func_00546ef0();
     void Func_005470c0(int);
-    int Func_0069f530(int);
 };
 
 int Func_00546b10();
@@ -95,32 +94,32 @@ public:
 
 class ECamera : public Unk {
 public:
-    int SetScriptCameraPath(int, int);
+    int SetScriptCameraPath(unsigned int, const EMat4 *);
 };
 
 class ECameraPath : public Unk {
 public:
-    int InitAndSubdivide(int, int, float, float, float);
+    int InitAndSubdivide(ECameraWaypoint *, int, float, float, float);
 };
 
 class EControlHandler : public Unk {
 public:
-    bool Activate(int);
-    int Construct(int);
+    bool Activate(void *);
+    int Construct(GameApp *);
     bool Deactivate();
 };
 
 class EFont : public Unk {
 public:
     float DisplayText2(float, float, int, int, int, int, int, int, float, int, int, float, int);
-    float GetStringHeight(int, int, int);
-    int TextLength(int);
+    float GetStringHeight(const char *, int &, int &);
+    int TextLength(const char *);
 };
 
 class EGameTextureManager : public Unk {
 public:
-    int AddTexture(const char *, int, int);
-    int GetTextureHandle(int, int);
+    int AddTexture(const char *, unsigned int, EBitmap *);
+    int GetTextureHandle(unsigned int, ETexAnimInfo *);
 };
 
 class EInGamePage : public Unk {
@@ -135,13 +134,13 @@ public:
     int Construct();
     int Destruct();
     int DisplayKeyboard();
-    int Handle_Controls(int);
+    int Handle_Controls(Input &);
     int InitDisplayText(const char *);
 };
 
 class EListBase : public Unk {
 public:
-    int FindIndex(int);
+    int FindIndex(unsigned int);
 };
 
 class ELoadSaveGame : public Unk {
@@ -160,37 +159,37 @@ public:
 class EMessageBoxManager : public Unk {
 public:
     int AddMessageBox(int, int, int, int);
-    int GetMsgBoxResult(int, int);
+    int GetMsgBoxResult(unsigned int, char *);
 };
 
 class EProfileControlHandler : public Unk {
 public:
-    int Construct(int a0);
+    int Construct(GameApp *gameApp);
     int Func_00543e40();
     int Func_00543e50();
     int Func_00543e60(int a0);
     void Startup();
     int Destruct();
-    bool Activate(int a0);
+    bool Activate(void *a0);
     bool InitCamWaypoint(int a0, float a1);
     unsigned char IsCamWaypointDone();
-    void keyboardHandler(int a0);
-    void updateTitleText(int a0);
-    void SetReadyForInput(unsigned char a0);
+    void keyboardHandler(Input &input);
+    void updateTitleText(const char *str);
+    void SetReadyForInput(bool a0);
     int ItemSelected();
-    void DeleteProfile(int a0);
+    void DeleteProfile(const char *str);
     void CheckForDeleteProfileconfirmation();
     void CheckForOverwriteProfileconfirmation();
     void CheckForCorruptMessage();
-    void cabinSelectControlHandler(int a0);
+    void cabinSelectControlHandler(Input &input);
     int InitProfileCreation();
     static bool ProfileErrorCallback();
-    void cabinCreateControlHandler(int a0);
+    void cabinCreateControlHandler(Input &input);
     bool Deactivate();
     void detach(int a0);
-    void sendBunkhouseMessage_00546df0(int a0, int a1);
-    void sendBunkhouseMessage_00546e40(int a0, int a1);
-    int sendBunkhouseMessage_00546df0(const char *, int);
+    void sendBunkhouseMessage_00546df0(const char *str, int a1);
+    void sendBunkhouseMessage_00546e40(const char *str, const char *str2);
+    int DeleteProfile(int);
 
     int m_0;
     char pad4[0x22c];
@@ -245,9 +244,14 @@ public:
     unsigned char m_661;
 };
 
+class EQuat : public Unk {
+public:
+    int ToEuler(int);
+};
+
 class EScriptObject : public Unk {
 public:
-    int SendMessage(int, int, int, int);
+    int SendMessage(const char *, EScriptObject *, const char *, EMessagePriority);
 };
 
 class EScriptVM : public Unk {
@@ -263,25 +267,25 @@ public:
 
 class EUserInterfaceManager : public Unk {
 public:
-    int SaveProfile(int, int);
+    int SaveProfile(int, const char *);
 };
 
 class GameApp : public Unk {
 public:
     int GetCurrentCamera();
     int LookupLocalizedString(const char *);
-    int SetCameraType_004fa400(int, int);
+    int SetCameraType_004fa400(ECamera *, CAMERATYPE);
 };
 
 // EProfileControlHandler::EProfileControlHandler(GameApp*)
-int EProfileControlHandler::Construct(int a0)
+int EProfileControlHandler::Construct(GameApp *gameApp)
 {
     int v26;
     int v21;
     int v11;
     int v5;
 
-    ((EControlHandler *)this)->Construct(a0);
+    ((EControlHandler *)this)->Construct(gameApp);
     m_0 = (int)&g_70e274_c;
     ((EKeyboardUI *)((int)this + 0x244))->Construct();
     v21 = 2;
@@ -370,7 +374,7 @@ int EProfileControlHandler::Destruct()
 }
 
 // EProfileControlHandler::Activate(void*)
-bool EProfileControlHandler::Activate(int a0)
+bool EProfileControlHandler::Activate(void *a0)
 {
     int v153;
     unsigned char v117;
@@ -407,7 +411,7 @@ bool EProfileControlHandler::Activate(int a0)
     m_643 = 0;
     m_642 = 0;
     v5 = 1;
-    ((GameApp *)g_78bc20)->SetCameraType_004fa400(((GameApp *)g_78bc20)->GetCurrentCamera(), v5);
+    ((GameApp *)g_78bc20)->SetCameraType_004fa400((ECamera *)(((GameApp *)g_78bc20)->GetCurrentCamera()), (CAMERATYPE)v5);
     v28 = ((GameApp *)g_78bc20)->GetCurrentCamera();
     v59 = -7527.0f;
     v45 = 4991.0f;
@@ -525,9 +529,9 @@ bool EProfileControlHandler::InitCamWaypoint(int a0, float a1)
     *(float *)((char *)&v117 + 4) = *(float *)(v227 + 4);
     *(float *)((char *)&v117 + 8) = *(float *)(v227 + 8);
     *(float *)((char *)&v117 + 12) = *(float *)(v227 + 12);
-    ((Unk *)&v117)->Func_0069f530((int)&v26);
+    ((EQuat *)&v117)->ToEuler((int)&v26);
     v5 = 1;
-    ((GameApp *)g_78bc20)->SetCameraType_004fa400(((GameApp *)g_78bc20)->GetCurrentCamera(), v5);
+    ((GameApp *)g_78bc20)->SetCameraType_004fa400((ECamera *)(((GameApp *)g_78bc20)->GetCurrentCamera()), (CAMERATYPE)v5);
     Func_006ed06e((int)this + 0x4b0, 0, v93 * 36);  // msvcr90.dll!memset
     m_4c8 = 9e+01f;
     *(S12 *)((int)this + 0x4b0) = *(S12 *)&v21;
@@ -566,8 +570,8 @@ bool EProfileControlHandler::InitCamWaypoint(int a0, float a1)
     }
     ((Unk *)((int)this + 0x4d4))->Func_00401e20((int)&v91, (int)this + 0x628);
     ((Unk *)((int)this + 0x4d4))->Func_00401e20((int)&v45, (int)&v21);
-    v92 = (double)((Unk *)&v91)->Func_004134e0() - ((Unk *)&v45)->Func_004134e0();  // Vector3::Length
-    v70 = ((Unk *)&v91)->Func_004134e0();  // Vector3::Length
+    v92 = (double)((Unk *)&v91)->Func_004134e0() - ((Unk *)&v45)->Func_004134e0();  // EVec3::Length
+    v70 = ((Unk *)&v91)->Func_004134e0();  // EVec3::Length
     v39 = 1.0f - v92 / v70;
     *(S12 *)((int)this + 0x628) = *(S12 *)((int)this + 0x4d4);
     if (m_4a8 != 0) {
@@ -582,7 +586,7 @@ bool EProfileControlHandler::InitCamWaypoint(int a0, float a1)
     m_4a8 = ((Unk *)*(int *)(g_78bc20 + 0x8f9c))->Func_004d4ab0(m_4ac);
     *(unsigned char *)(m_4a8 + 36) = 0;
     m_634 = v59 * v39;
-    ((ECameraPath *)m_4a8)->InitAndSubdivide((int)this + 0x4b0, v93, m_634, (float)(v28 * v39), (float)(v83 * v39));
+    ((ECameraPath *)m_4a8)->InitAndSubdivide((ECameraWaypoint *)((int)this + 0x4b0), v93, m_634, (float)(v28 * v39), (float)(v83 * v39));
     ((ECamera *)v11)->SetScriptCameraPath(m_4ac, 0);
     m_230 = 0;
     m_231 = 0;
@@ -606,12 +610,12 @@ unsigned char EProfileControlHandler::IsCamWaypointDone()
 }
 
 // EProfileControlHandler::keyboardHandler(Input&)
-void EProfileControlHandler::keyboardHandler(int a0)
+void EProfileControlHandler::keyboardHandler(Input &input)
 {
     int v5;
 
     ((EKeyboardUI *)((int)this + 0x244))->DisplayKeyboard();
-    v5 = ((EKeyboardUI *)((int)this + 0x244))->Handle_Controls(a0);
+    v5 = ((EKeyboardUI *)((int)this + 0x244))->Handle_Controls(input);
     if (m_638 != -1.0f) {
         m_638 = m_638 - RetF(*(float *)(g_78bc20 + 0x148) * 1e+03f);
         if (m_638 <= 0.0f) {
@@ -620,17 +624,17 @@ void EProfileControlHandler::keyboardHandler(int a0)
     }
     switch (v5) {
     case 1:
-        sendBunkhouseMessage_00546df0("KeyboardPress", 0);
+        Func_00546df0("KeyboardPress", 0);  // EProfileControlHandler::sendBunkhouseMessage(char const*, int)
         m_638 = 5e+02f;
         return;
     case 0:
         if (m_638 == 0.0f) {
-            sendBunkhouseMessage_00546df0("KeyboardRelease", 0);
+            Func_00546df0("KeyboardRelease", 0);  // EProfileControlHandler::sendBunkhouseMessage(char const*, int)
             m_638 = -1.0f;
         }
         return;
     case 2:
-        ((EUserInterfaceManager *)(g_78bc20 + 0x8930))->SaveProfile(m_61c, (int)this + 0x244);
+        ((EUserInterfaceManager *)(g_78bc20 + 0x8930))->SaveProfile(m_61c, (const char *)((int)this + 0x244));
         m_23c = 3;
         m_231 = 0;
         return;
@@ -639,12 +643,12 @@ void EProfileControlHandler::keyboardHandler(int a0)
         m_600 = 0.3f;
         m_65c = 0.0f;
         m_660 = 1;
-        sendBunkhouseMessage_00546df0("KeyboardCancel", 0);
+        Func_00546df0("KeyboardCancel", 0);  // EProfileControlHandler::sendBunkhouseMessage(char const*, int)
     }
 }
 
 // EProfileControlHandler::updateTitleText(char const*)
-void EProfileControlHandler::updateTitleText(int a0)
+void EProfileControlHandler::updateTitleText(const char *str)
 {
     int v232;
     int v227;
@@ -768,29 +772,29 @@ void EProfileControlHandler::updateTitleText(int a0)
     v8 = v70;
     v157 = v70;
     v94 = 8e+01f;
-    v93 = (float)(unsigned int)((EFont *)v39)->TextLength(a0);
+    v93 = (float)(unsigned int)((EFont *)v39)->TextLength(str);
     v21 = 0;
     v83 = 0;
-    v59 = ((EFont *)v39)->GetStringHeight(a0, (int)&v21, (int)&v83);
+    v59 = ((EFont *)v39)->GetStringHeight(str, *(int *)&v21, *(int *)&v83);
     v96 = 0.49411765f;
     v85 = 0.6862745f;
     v80 = 0.0f;
     v43 = v26;
-    ((EFont *)v39)->DisplayText2((float)(3.2e+02f - v93 * v70 / 2.0f), (float)(v59 * v70 / 2.0f + v94), a0, 0, (int)&v96, 0, (int)&v8, 2, 0.0f, 0, 0, 0.0f, 0);
+    ((EFont *)v39)->DisplayText2((float)(3.2e+02f - v93 * v70 / 2.0f), (float)(v59 * v70 / 2.0f + v94), (int)str, 0, (int)&v96, 0, (int)&v8, 2, 0.0f, 0, 0, 0.0f, 0);
     v144 = 0.21568628f;
     v140 = 0.32156864f;
     v106 = 0.0f;
     v102 = v26;
-    ((EFont *)v39)->DisplayText2((float)(323.0f - v93 * v70 / 2.0f), (float)(v94 + 3.0f + v59 * v70 / 2.0f), a0, 0, (int)&v144, 0, (int)&v8, 1, 0.0f, 0, 0, 0.0f, 0);
+    ((EFont *)v39)->DisplayText2((float)(323.0f - v93 * v70 / 2.0f), (float)(v94 + 3.0f + v59 * v70 / 2.0f), (int)str, 0, (int)&v144, 0, (int)&v8, 1, 0.0f, 0, 0, 0.0f, 0);
     v198 = 0.003921569f;
     v194 = 0.2627451f;
     v190 = 0.015686275f;
     v148 = v26;
-    ((EFont *)v39)->DisplayText2((float)(326.0f - v93 * v70 / 2.0f), (float)(v94 + 6.0f + v59 * v70 / 2.0f), a0, 0, (int)&v198, 0, (int)&v8, 0, 0.0f, 0, 0, 0.0f, 0);
+    ((EFont *)v39)->DisplayText2((float)(326.0f - v93 * v70 / 2.0f), (float)(v94 + 6.0f + v59 * v70 / 2.0f), (int)str, 0, (int)&v198, 0, (int)&v8, 0, 0.0f, 0, 0, 0.0f, 0);
 }
 
 // EProfileControlHandler::SetReadyForInput(bool)
-void EProfileControlHandler::SetReadyForInput(unsigned char a0)
+void EProfileControlHandler::SetReadyForInput(bool a0)
 {
     if (a0 && m_658 >= 1.0f) {
         m_63c = 0.0f;
@@ -832,11 +836,11 @@ int EProfileControlHandler::ItemSelected()
 }
 
 // EProfileControlHandler::DeleteProfile(char const*)
-void EProfileControlHandler::DeleteProfile(int a0)
+void EProfileControlHandler::DeleteProfile(const char *str)
 {
     S256 v5;
 
-    (int)strncpy((char *)(int)&v5, (const char *)a0, 255);
+    (int)strncpy((char *)(int)&v5, (const char *)str, 255);
     *(char *)((char *)&v5 + 254) = 0;
     if (!m_642) {
         m_642 = 1;
@@ -856,7 +860,7 @@ void EProfileControlHandler::CheckForDeleteProfileconfirmation()
             m_64c = 0;
             if (v5 == 0) {
                 ((ELoadSaveGame *)*(int *)(g_78bc20 + 0x8c80))->DeleteProfile(m_61c);
-                sendBunkhouseMessage_00546df0("DeleteProfile", m_61c + 1);
+                Func_00546df0("DeleteProfile", m_61c + 1);  // EProfileControlHandler::sendBunkhouseMessage(char const*, int)
             }
         }
     }
@@ -894,7 +898,7 @@ void EProfileControlHandler::CheckForCorruptMessage()
 }
 
 // EProfileControlHandler::cabinSelectControlHandler(Input&)
-void EProfileControlHandler::cabinSelectControlHandler(int a0)
+void EProfileControlHandler::cabinSelectControlHandler(Input &input)
 {
     S504 v91;
     int v83;
@@ -912,8 +916,8 @@ void EProfileControlHandler::cabinSelectControlHandler(int a0)
         return;
     }
     v28 = AtN<5924>(*(int *)(g_78bc20 + 0x8c80) + 20, m_61c);
-    if (*(unsigned char *)(a0 + 31) == 1 && SlotB(*(unsigned char *)(v28 + 0x16f8))) {
-        Func_005466e0(((GameApp *)g_78bc20)->LookupLocalizedString("/GLZD349TO/"));  // EProfileControlHandler::DeleteProfile(char const*)
+    if (*(unsigned char *)((int)&input + 31) == 1 && SlotB(*(unsigned char *)(v28 + 0x16f8))) {
+        DeleteProfile(((GameApp *)g_78bc20)->LookupLocalizedString("/GLZD349TO/"));
     }
     if (!SlotB(*(unsigned char *)(v28 + 0x16f8))) {
         return;
@@ -927,7 +931,7 @@ void EProfileControlHandler::cabinSelectControlHandler(int a0)
     v11 = 0.0f;
     v5 = 1.0f;
     v83 = 0;
-    if (*(unsigned char *)(a0 + 28) == 1 || *(unsigned char *)(a0 + 39) == 1) {
+    if (*(unsigned char *)((int)&input + 28) == 1 || *(unsigned char *)((int)&input + 39) == 1) {
         if (*(unsigned char *)(v28 + 8)) {
             _snprintf((char *)(int)&v91, 0x1f4, "%s", ((GameApp *)g_78bc20)->LookupLocalizedString("/GLZE020TO/"));
             m_64c = ((EMessageBoxManager *)*(int *)(g_78bc20 + 0x88d8))->AddMessageBox((int)&v91, 8, 0, 0);
@@ -953,7 +957,7 @@ int EProfileControlHandler::InitProfileCreation()
     ((EKeyboardUI *)((int)this + 0x244))->Activate();
     ((EKeyboardUI *)((int)this + 0x244))->InitDisplayText("Raz");
     v5 = *(int *)(g_78bc20 + 0x8c80) + m_61c * 0x1724 + 20;
-    return sendBunkhouseMessage_00546df0("SetProfileName", m_61c + 1);
+    return Func_00546df0("SetProfileName", m_61c + 1);  // EProfileControlHandler::sendBunkhouseMessage(char const*, int)
 }
 
 // EProfileControlHandler::ProfileErrorCallback()
@@ -977,7 +981,7 @@ bool EProfileControlHandler::ProfileErrorCallback()
 }
 
 // EProfileControlHandler::cabinCreateControlHandler(Input&)
-void EProfileControlHandler::cabinCreateControlHandler(int a0)
+void EProfileControlHandler::cabinCreateControlHandler(Input &input)
 {
     float v70;
     float v59;
@@ -1001,7 +1005,7 @@ void EProfileControlHandler::cabinCreateControlHandler(int a0)
     v11 = 0.0f;
     v5 = 1.0f;
     v28 = AtN<5924>(*(int *)(g_78bc20 + 0x8c80) + 20, m_61c);
-    if (*(unsigned char *)(a0 + 28) == 1 || *(unsigned char *)(a0 + 39) == 1) {
+    if (*(unsigned char *)((int)&input + 28) == 1 || *(unsigned char *)((int)&input + 39) == 1) {
         if (!(unsigned char)((ELoadSaveGame *)*(int *)(g_78bc20 + 0x8c80))->HasSpaceToCreateProfile() && (!SlotB(*(unsigned char *)(v28 + 0x16f8)) || *(unsigned char *)(v28 + 8))) {
             ((ELoadSaveGame *)*(int *)(g_78bc20 + 0x8c80))->ShowHardDriveErrorProfile((int)&Func_00546b10);  // EProfileControlHandler::ProfileErrorCallback()
             return;
@@ -1013,13 +1017,13 @@ void EProfileControlHandler::cabinCreateControlHandler(int a0)
         } else {
             m_238 = 0;
             InitProfileCreation();
-            *(unsigned char *)(a0 + 28) = 0;
-            *(unsigned char *)(a0 + 39) = 0;
+            *(unsigned char *)((int)&input + 28) = 0;
+            *(unsigned char *)((int)&input + 39) = 0;
         }
         return;
     }
-    if (*(unsigned char *)(a0 + 31) == 1 && SlotB(*(unsigned char *)(v28 + 0x16f8))) {
-        Func_005466e0(((GameApp *)g_78bc20)->LookupLocalizedString("/GLZD349TO/"));  // EProfileControlHandler::DeleteProfile(char const*)
+    if (*(unsigned char *)((int)&input + 31) == 1 && SlotB(*(unsigned char *)(v28 + 0x16f8))) {
+        DeleteProfile(((GameApp *)g_78bc20)->LookupLocalizedString("/GLZD349TO/"));
     }
 }
 
@@ -1039,7 +1043,7 @@ bool EProfileControlHandler::Deactivate()
 
     ((EControlHandler *)this)->Deactivate();
     v5 = 2;
-    ((GameApp *)g_78bc20)->SetCameraType_004fa400(((GameApp *)g_78bc20)->GetCurrentCamera(), v5);
+    ((GameApp *)g_78bc20)->SetCameraType_004fa400((ECamera *)(((GameApp *)g_78bc20)->GetCurrentCamera()), (CAMERATYPE)v5);
     v11 = *(int *)(g_78bc20 + 0x818c);
     v83 = 0.0f;
     v70 = 0;
@@ -1058,7 +1062,7 @@ void EProfileControlHandler::detach(int a0)
 }
 
 // EProfileControlHandler::sendBunkhouseMessage(char const*, int)
-void EProfileControlHandler::sendBunkhouseMessage_00546df0(int a0, int a1)
+void EProfileControlHandler::sendBunkhouseMessage_00546df0(const char *str, int a1)
 {
     int v11;
     int v5;
@@ -1066,12 +1070,12 @@ void EProfileControlHandler::sendBunkhouseMessage_00546df0(int a0, int a1)
     v11 = g_78bc20 + 0x9a34;
     v5 = ((EScriptVM *)v11)->FindScriptByName("LevelScript");
     if (v5 != 0) {
-        Func_005cfee0(v5, a0, 0, 1, "i", a1);
+        Func_005cfee0(v5, (int)str, 0, 1, "i", a1);
     }
 }
 
 // EProfileControlHandler::sendBunkhouseMessage(char const*, char const*)
-void EProfileControlHandler::sendBunkhouseMessage_00546e40(int a0, int a1)
+void EProfileControlHandler::sendBunkhouseMessage_00546e40(const char *str, const char *str2)
 {
     int v11;
     int v5;
@@ -1079,7 +1083,7 @@ void EProfileControlHandler::sendBunkhouseMessage_00546e40(int a0, int a1)
     v11 = g_78bc20 + 0x9a34;
     v5 = ((EScriptVM *)v11)->FindScriptByName("LevelScript");
     if (v5 != 0) {
-        ((EScriptObject *)v5)->SendMessage(a0, 0, a1, 0);
+        ((EScriptObject *)v5)->SendMessage(str, 0, str2, (EMessagePriority)0);
     }
 }
 

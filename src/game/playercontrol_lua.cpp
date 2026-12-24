@@ -1,7 +1,7 @@
 // Script functions, file name made up.
 
-#include "engine.h"
-#include "luafunc.h"
+#include "classes.h"
+#include "ScriptAPI.h"
 
 // Constants the original gets from shared headers. Every file that includes them
 // has its own copy, set up by a dynamic initializer at startup.
@@ -9,7 +9,7 @@ static const float CONST_150 = 150.0f;
 static const float CONST_50 = 50.0f;
 static const float CONST_125 = CONST_150 - CONST_50 * 0.5f;
 static const EQuat IDENTITY_QUAT(0.0f, 0.0f, 0.0f, 1.0f);
-static const Vector3 CONST_VEC3(0.0f, -182.6f, -40.0f);
+static const EVec3 CONST_VEC3(0.0f, -182.6f, -40.0f);
 
 extern float *g_slideTime;
 
@@ -25,11 +25,11 @@ public:
 LUA_FUNCTION(PlayerControl_onSlide)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
+    if (!_lh_checkArgs(L, 1, 1))
         return 0;
-    bool sliding = GetNumberArg(L, 1, false) != 0;
-    EPhysics *plyr = g_game->GetPlayerControl()->m_player;
-    ESlideHandler *pState = (ESlideHandler *)g_game->GetControlHandler(0);
+    bool sliding = Lua_ToNumberStrict(L, 1, false) != 0;
+    EPhysics *plyr = g_game->GetPlayerControl()->m_physics;
+    ESlideHandler *pState = (ESlideHandler *)g_game->GetControlHandlerByType(0);
     if (sliding) {
         pState->m_slideEndTime = *g_slideTime + g_game->GetTime();
         pState->m_slideStartTime = g_game->GetTime();
@@ -44,9 +44,9 @@ LUA_FUNCTION(PlayerControl_onSlide)
 LUA_FUNCTION(SetPlayerMovementScale)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
+    if (!_lh_checkArgs(L, 1, 1))
         return 0;
-    float speed = GetNumberArg(L, 1, false);
+    float speed = Lua_ToNumberStrict(L, 1, false);
     g_game->GetPlayerControl()->m_movementScale = speed;
     return 0;
 }
@@ -54,9 +54,9 @@ LUA_FUNCTION(SetPlayerMovementScale)
 LUA_FUNCTION(EnablePlayerJumping)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
+    if (!_lh_checkArgs(L, 1, 1))
         return 0;
-    bool enable = GetNumberArg(L, 1, false) != 0;
+    bool enable = Lua_ToNumberStrict(L, 1, false) != 0;
     g_game->GetPlayerControl()->m_jumpingEnabled = enable;
     return 0;
 }

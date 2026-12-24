@@ -71,9 +71,9 @@ public:
 
 class EDomain : public Unk {
 public:
-    int Construct(int, int);
+    int Construct(EScene *, ECollisionManager *);
     int Destruct();
-    int FindMesh(int);
+    int FindMesh(const char *);
     int RequestRender(int);
 };
 
@@ -89,7 +89,7 @@ public:
 
 class EListBase : public Unk {
 public:
-    int AddTail_006a5300(int);
+    int AddTail_006a5300(void *);
     int Construct(int);
     int Destruct();
     int RemoveTail();
@@ -104,12 +104,12 @@ class EScene : public Unk {
 public:
     int Construct();
     int Destruct();
-    void SetMotionBlurState(int a0, float a1);
-    int AddRuntimeReferenceToList(int a0, int a1);
-    unsigned char LoadSceneInto_0047b8e0(int a0, int a1, unsigned char a2, int a3);
-    int RequestRender(int a0, int a1);
+    void SetMotionBlurState(MOTIONBLURSTATE a0, float a1);
+    int AddRuntimeReferenceToList(EDomain *domain, char *a1);
+    unsigned char LoadSceneInto_0047b8e0(EDomain *domain, const char *str, bool a2, DATATYPE a3);
+    int RequestRender(RENDERMODE a0, int a1);
     void Update(float a0, float a1);
-    int FindMesh(int a0);
+    int FindMesh(const char *str);
     int GetNavMesh();
     bool LoadSceneInto_0047b980(int, int, int, int);
     int Reset();
@@ -155,7 +155,7 @@ public:
     int Construct();
     int Destruct();
     int GetDefaultSceneRootDomain();
-    int FindMesh(int a0);
+    int FindMesh(const char *str);
 
     int m_0;
     int m_4;
@@ -164,12 +164,12 @@ public:
 class GameApp : public Unk {
 public:
     int GetRenderCamera();
-    int SetRenderChannel(int);
+    int SetRenderChannel(ECameraChannel *);
 };
 
 class SceneRuntimeReference : public Unk {
 public:
-    int Construct(int a0, int a1);
+    int Construct(EDomain *domain, const char *str);
     int Destruct();
 
     int m_0;
@@ -177,10 +177,10 @@ public:
 };
 
 // SceneRuntimeReference::SceneRuntimeReference(EDomain*, char const*)
-int SceneRuntimeReference::Construct(int a0, int a1)
+int SceneRuntimeReference::Construct(EDomain *domain, const char *str)
 {
-    m_0 = a0;
-    m_4 = Func_006a6e10(a1, 26);  // CopyFileName
+    m_0 = (int)domain;
+    m_4 = Func_006a6e10((int)str, 26);  // CopyFileName
     return (int)this;
 }
 
@@ -239,7 +239,7 @@ int EScene::Construct()
     m_184 = 0;
     m_188 = 0;
     v5 = (int)_aligned_malloc(132, 16);
-    m_164 = v5 != 0 ? ((EDomain *)v5)->Construct((int)this, 0) : 0;
+    m_164 = v5 != 0 ? ((EDomain *)v5)->Construct((EScene *)this, 0) : 0;
     m_168 = m_164;
     Reset();
     return (int)this;
@@ -257,9 +257,9 @@ int EScene::Destruct()
 }
 
 // EScene::SetMotionBlurState(MOTIONBLURSTATE, float)
-void EScene::SetMotionBlurState(int a0, float a1)
+void EScene::SetMotionBlurState(MOTIONBLURSTATE a0, float a1)
 {
-    switch (a0) {
+    switch ((int)a0) {
     case 0:
         if (a1 == 0.0f) {
             m_ec = 0;
@@ -332,22 +332,22 @@ void EScene::SetMotionBlurState(int a0, float a1)
 }
 
 // EScene::AddRuntimeReferenceToList(EDomain*, char*)
-int EScene::AddRuntimeReferenceToList(int a0, int a1)
+int EScene::AddRuntimeReferenceToList(EDomain *domain, char *a1)
 {
     int v11;
     int v5;
 
     v5 = (int)_aligned_malloc(8, 16);
     if (v5 != 0) {
-        v11 = ((SceneRuntimeReference *)v5)->Construct(a0, a1);
+        v11 = ((SceneRuntimeReference *)v5)->Construct(domain, (const char *)a1);
     } else {
         v11 = 0;
     }
-    return ((EListBase *)((int)this + 0x16c))->AddTail_006a5300(v11);
+    return ((EListBase *)((int)this + 0x16c))->AddTail_006a5300((void *)v11);
 }
 
 // EScene::LoadSceneInto(EDomain*, char const*, bool, DATATYPE)
-unsigned char EScene::LoadSceneInto_0047b8e0(int a0, int a1, unsigned char a2, int a3)
+unsigned char EScene::LoadSceneInto_0047b8e0(EDomain *domain, const char *str, bool a2, DATATYPE a3)
 {
     unsigned char v94;
     int v93;
@@ -364,7 +364,7 @@ unsigned char EScene::LoadSceneInto_0047b8e0(int a0, int a1, unsigned char a2, i
     unsigned char v11;
     int v5;
 
-    v5 = ((V0_iiii *)g_781d90)->Call(a1, 0x400, 0);
+    v5 = ((V0_iiii *)g_781d90)->Call((int)str, 0x400, 0);
     if (v5 == 0) {
         return 0;
     }
@@ -375,21 +375,21 @@ unsigned char EScene::LoadSceneInto_0047b8e0(int a0, int a1, unsigned char a2, i
     v39 = v5;
     v28 = (K(1) - 1 ? 0 : 1);
     v93 = (int)&g_703630_c;
-    v94 = LoadSceneInto_0047b980(a0, (int)&v93, a2, a3);
+    v94 = LoadSceneInto_0047b980((int)domain, (int)&v93, a2, (int)a3);
     ((EFileStream *)&v93)->Destruct();
     return v94;
 }
 
 // EScene::RequestRender(RENDERMODE, int)
-int EScene::RequestRender(int a0, int a1)
+int EScene::RequestRender(RENDERMODE a0, int a1)
 {
     int v11;
     int v5;
 
     v5 = ((GameApp *)g_78bc20)->GetRenderCamera();
     v11 = a1 != 0 ? ((Unk *)g_78bc20)->Func_004fa580(a1) : 0;
-    ((GameApp *)g_78bc20)->SetRenderChannel(v11);
-    *(int *)(g_78bc20 + 0x228) = a0;
+    ((GameApp *)g_78bc20)->SetRenderChannel((ECameraChannel *)v11);
+    *(int *)(g_78bc20 + 0x228) = (int)a0;
     if (v11 != 0 && *(int *)(v11 + 52) != 0) {
         ((V18_i *)*(int *)(v11 + 52))->Call();
         return ((GameApp *)g_78bc20)->SetRenderChannel(0);
@@ -444,9 +444,9 @@ void EScene::Update(float a0, float a1)
 }
 
 // EScene::FindMesh(char const*)
-int EScene::FindMesh(int a0)
+int EScene::FindMesh(const char *str)
 {
-    return ((EDomain *)m_164)->FindMesh(a0);
+    return ((EDomain *)m_164)->FindMesh(str);
 }
 
 // EScene::GetNavMesh()
@@ -496,7 +496,7 @@ int ESceneManager::Construct()
     v11 = (int)_aligned_malloc(0x18c, 16);
     v5 = v11 != 0 ? ((EScene *)v11)->Construct() : 0;
     *(int *)v5 = (int)this;
-    ((EListBase *)((int)this + 4))->AddTail_006a5300(v5);
+    ((EListBase *)((int)this + 4))->AddTail_006a5300((void *)v5);
     m_0 = v5;
     return (int)this;
 }
@@ -533,10 +533,10 @@ bool Class_0047c5f0::Func_0047c5f0(int a0)
 }
 
 // ESceneManager::FindMesh(char const*)
-int ESceneManager::FindMesh(int a0)
+int ESceneManager::FindMesh(const char *str)
 {
     if (m_0 != 0) {
-        return ((EScene *)m_0)->FindMesh(a0);
+        return ((EScene *)m_0)->FindMesh(str);
     }
     return 0;
 }

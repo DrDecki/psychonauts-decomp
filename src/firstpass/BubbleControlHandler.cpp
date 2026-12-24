@@ -272,7 +272,7 @@ public:
 
 class EBubbleControlHandler : public Unk {
 public:
-    int Construct(int a0);
+    int Construct(GameApp *gameApp);
     int Func_004bc790();
     int Func_004bc7a0();
     int Func_004bc7b0(int a0);
@@ -281,14 +281,14 @@ public:
     void Destruct();
     int Shutdown();
     int DeleteTextures();
-    void DrawArrows(int a0);
+    void DrawArrows(EBubbleLayout *bubbleLayout);
     bool Charge_Power();
     bool EndCharge();
     bool IsTelekinesisReady(int a0);
     bool Power_Telekinesis();
     bool Power_Pyrokinesis();
     bool EndCharge_Pyrokinesis();
-    bool IsPowerReady_Int(int a0, int a1, int a2, int a3, int a4);
+    bool IsPowerReady_Int(int a0, const char *str, const char *str2, const char *str3, int a4);
     bool Power_Shield();
     bool Charge_Shield();
     bool EndCharge_Shield();
@@ -296,13 +296,13 @@ public:
     bool Power_Clairvoyance();
     bool Power_BasicBraining();
     bool Power_Levitation(int a0);
-    bool AimPsiBlast(unsigned char a0);
+    bool AimPsiBlast(bool a0);
     bool Power_PsiBlast();
     bool FirePsiBlast();
     bool ActivatePsiPower(int a0);
     bool IsPowerReady(int a0, int a1);
     bool QuickPickNeedsBubble(int a0);
-    void NotifyRemovedFromInventory(int a0);
+    void NotifyRemovedFromInventory(const char *str);
     int GetTextureForPresetPower(int a0);
     int GetSelectedPower(int a0);
     int GetSpindlePosition(int a0);
@@ -310,13 +310,13 @@ public:
     void ResetCamera();
     int SlowGameSpeed();
     int ResetGameSpeed();
-    void LoadPowersIntoLayout(unsigned char a0, int a1);
-    void AllowPower(int a0, unsigned char a1);
+    void LoadPowersIntoLayout(bool a0, int a1);
+    void AllowPower(int a0, bool a1);
     unsigned char HasInventoryItems();
     bool IsHoldingEmptyPsiPopper();
     void SetSpindleScale(float a0, float a1, float a2, float a3);
     void UpdateButtonStatus(int a0, int a1);
-    void SetConfused(unsigned char a0);
+    void SetConfused(bool a0);
     int PickRandomPower();
     unsigned char IsPowerDisabled(int a0);
     void FirestartingIgnited();
@@ -325,8 +325,8 @@ public:
     bool AimPsiBlast(int);
     bool Charge_Pyrokinesis();
     int InitBackgroundCloud();
-    bool IsPowerReady_Int(int, const char *, const char *, const char *, int);
     bool IsPowerReady_Int(int, int, const char *, const char *, int);
+    bool IsTelekinesisReady(float *);
     int LoadPowersIntoLayout(int, int);
     bool NoBrain(int);
     bool TrainerInRealWorld(int);
@@ -495,44 +495,43 @@ public:
 
 class EControlHandler : public Unk {
 public:
-    void PostHandleControls_Internal(int a0);
+    void PostHandleControls_Internal(Input &input);
     int CleanupReferences();
-    int Construct(int);
+    int Construct(GameApp *);
     static bool InActions(int, int, int, int);
 };
 
 class EEntity : public Unk {
 public:
-    unsigned char GetValue_004217f0(const char *, int);
-    unsigned char GetValue_004217f0(int, int);
-    unsigned char GetValue_004218e0(const char *, int);
+    unsigned char GetValue_004217f0(const char *, float &);
+    unsigned char GetValue_004218e0(const char *, int &);
     int SetEntityFlag(int, int);
 };
 
 class EFirestartingEntity : public Unk {
 public:
-    int PunchBalloon();
+    int SlamGround();
     bool StartAFire(int, int);
 };
 
 class EFont : public Unk {
 public:
-    int TextLength(int);
+    int TextLength(const char *);
 };
 
 class EGameTextureManager : public Unk {
 public:
-    int AddTexture(const char *, int, int);
+    int AddTexture(const char *, unsigned int, EBitmap *);
     int DeleteTexture(int, int);
-    int GetTexture(int);
-    int GetTextureHandle(int, int);
+    int GetTexture(unsigned int);
+    int GetTextureHandle(unsigned int, ETexAnimInfo *);
 };
 
 class EListBase : public Unk {
 public:
     int Construct(int);
     int Destruct();
-    int FindIndex(int);
+    int FindIndex(unsigned int);
     int RemoveAll();
 };
 
@@ -563,10 +562,10 @@ public:
 class EPsiBlastManager : public Unk {
 public:
     int Activate(int, int);
-    int AimAtPosition(int);
-    int AimAtTarget(int);
-    int Launch_005f3520(int, int);
-    bool ReadyToFire(int);
+    int AimAtPosition(EVec3 *);
+    int AimAtTarget(EEntity *);
+    int Launch_005f3520(EVec3 *, int);
+    bool ReadyToFire(float *);
 };
 
 class ERand : public Unk {
@@ -577,7 +576,7 @@ public:
 class ERenderer : public Unk {
 public:
     int DeleteTexture(int, int);
-    int GetTextureDimensions(int, int, int);
+    int GetTextureDimensions(unsigned int, unsigned int &, unsigned int &);
 };
 
 class EScriptObject : public Unk {
@@ -585,21 +584,21 @@ public:
     static unsigned char CallMethodf(int, const char *, int);
     bool CanHandleMessage(const char *);
     int GetMeshEntity();
-    unsigned char GetTableValue_005cb470(const char *, int);
+    unsigned char GetTableValue_005cb470(const char *, const char **);
     bool HasFunction(const char *);
-    int SendMessage(const char *, int, int, int);
+    int SendMessage(const char *, EScriptObject *, const char *, EMessagePriority);
 };
 
 class EScriptVM : public Unk {
 public:
-    int FindScriptByName(int);
-    unsigned char GetScriptTableValue_005d25e0(int, const char *, int);
-    int QueueScriptMessage_005cff50(const char *, const char *, int, int, int);
+    int FindScriptByName(const char *);
+    unsigned char GetScriptTableValue_005d25e0(const EScriptObject *, const char *, const char **);
+    int QueueScriptMessage_005cff50(const char *, const char *, EScriptObject *, EScriptObject *, EMessagePriority);
 };
 
 class ESpriteManager : public Unk {
 public:
-    int AddSprite(int, float, float, int, int, int, int, int, float, int, int, int, int);
+    int AddSprite(unsigned int, float, float, unsigned int, const EBox2 *, const EVec4 *, const EVec2 *, const EVec2 *, float, EVec2 *, unsigned int, unsigned int, EBox2 *);
 };
 
 class ETKControlHandler : public Unk {
@@ -610,7 +609,7 @@ public:
 class ETelekinesisEntity : public Unk {
 public:
     int PunchBalloon();
-    bool SetState(int);
+    bool SetState(TKState);
 };
 
 class EThoughtBubbleEntity : public Unk {
@@ -623,17 +622,17 @@ class GameApp : public Unk {
 public:
     int GetControlHandlerType();
     int GetCurrentCamera();
-    int SetCameraType_004fa400(int, int);
+    int SetCameraType_004fa400(ECamera *, CAMERATYPE);
     int SetClairvoyanceTarget(int, int);
-    unsigned char SetControlHandler(int, int);
+    unsigned char SetControlHandler(CONTROL_HANDLER_TYPE, void *);
 };
 
 // EBubbleControlHandler::EBubbleControlHandler(GameApp*)
-int EBubbleControlHandler::Construct(int a0)
+int EBubbleControlHandler::Construct(GameApp *gameApp)
 {
     int v5;
 
-    ((EControlHandler *)this)->Construct(a0);
+    ((EControlHandler *)this)->Construct(gameApp);
     m_0 = (int)&g_707adc_c;
     m_230 = 0;
     m_23c = 0;
@@ -691,7 +690,7 @@ int EBubbleControlHandler::Construct(int a0)
 }
 
 // EControlHandler::PostHandleControls_Internal(Input&)
-void EControlHandler::PostHandleControls_Internal(int a0)
+void EControlHandler::PostHandleControls_Internal(Input &input)
 {
 }
 
@@ -888,7 +887,7 @@ int Class_004bed10::Func_004bed10()
 }
 
 // EBubbleControlHandler::DrawArrows(EBubbleLayout*)
-void EBubbleControlHandler::DrawArrows(int a0)
+void EBubbleControlHandler::DrawArrows(EBubbleLayout *bubbleLayout)
 {
     float v236;
     float v232;
@@ -930,17 +929,17 @@ void EBubbleControlHandler::DrawArrows(int a0)
     int v11;
     int v5;
 
-    if (((V6_i *)a0)->Call() == 2 || *(int *)(a0 + 32) < 0) {
+    if (((V6_i *)bubbleLayout)->Call() == 2 || *(int *)((int)bubbleLayout + 32) < 0) {
         return;
     }
-    if (a0 == m_264) {
-        v5 = a0;
-        v26 = ((V9_f *)a0)->Call();
+    if ((int)bubbleLayout == m_264) {
+        v5 = (int)bubbleLayout;
+        v26 = ((V9_f *)bubbleLayout)->Call();
         v28 = ((EListBase *)(g_78bc20 + 0x20c))->FindIndex(*(int *)(g_78bc20 + 0x83ac) - 1);
         v11 = *(int *)(v28 + 8);
         v21 = ((Unk *)v5)->Func_004bf100();
         if (v21 != 0) {
-            v45 = ((EFont *)v11)->TextLength(v21);
+            v45 = ((EFont *)v11)->TextLength((const char *)v21);
             v26 = v26;
             v91 = v26;
             v83 = v26;
@@ -949,17 +948,17 @@ void EBubbleControlHandler::DrawArrows(int a0)
             v39 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(m_2a0, 0);
             v190 = 0.0f;
             v148 = 0.0f;
-            ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(v39, 4e+01f, 35.0f, 1, (int)&g_7915fc_c, 0, (int)&v190, (int)&v70, 0.0f, 0, 0, 0, 0);
+            ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(v39, 4e+01f, 35.0f, 1, (const EBox2 *)&g_7915fc_c, 0, (const EVec2 *)&v190, (const EVec2 *)&v70, 0.0f, 0, 0, 0, 0);
         }
         v21 = ((Unk *)v5)->Func_004bf170();
         if (v21 != 0) {
             v113 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(m_2a4, 0);
-            ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetTextureDimensions(v113, (int)&v153, (int)&v92);
+            ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetTextureDimensions(v113, *(unsigned int *)&v153, *(unsigned int *)&v92);
             v236 = (float)(unsigned int)v153 / 2.0f;
             v232 = (float)(unsigned int)v92 / 2.0f;
             v94 = v236;
             v93 = v232;
-            v117 = ((EFont *)v11)->TextLength(v21);
+            v117 = ((EFont *)v11)->TextLength((const char *)v21);
             v26 = v26;
             v24 = v26;
             v19 = v26;
@@ -967,16 +966,16 @@ void EBubbleControlHandler::DrawArrows(int a0)
             v157 = 1.5f;
             v198 = 0.0f;
             v194 = 0.0f;
-            ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(v113, 5e+02f, 35.0f, 1, (int)&g_7915fc_c, 0, (int)&v198, (int)&v8, 0.0f, 0, 0, 0, 0);
+            ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(v113, 5e+02f, 35.0f, 1, (const EBox2 *)&g_7915fc_c, 0, (const EVec2 *)&v198, (const EVec2 *)&v8, 0.0f, 0, 0, 0, 0);
         }
         return;
     }
-    v43 = ((V9_f *)a0)->Call();
+    v43 = ((V9_f *)bubbleLayout)->Call();
     v80 = ((EListBase *)(g_78bc20 + 0x20c))->FindIndex(*(int *)(g_78bc20 + 0x83ac) - 1);
     v34 = *(int *)(v80 + 8);
     v38 = (int)"Items";
     if (v38 != 0) {
-        v96 = ((EFont *)v34)->TextLength(v38);
+        v96 = ((EFont *)v34)->TextLength((const char *)v38);
         v43 = v43;
         v144 = v43;
         v140 = v43;
@@ -985,7 +984,7 @@ void EBubbleControlHandler::DrawArrows(int a0)
         v85 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(m_2a0, 0);
         v227 = 0.0f;
         v223 = 0.0f;
-        ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(v85, 4e+01f, 35.0f, 1, (int)&g_7915fc_c, 0, (int)&v227, (int)&v106, 0.0f, 0, 0, 0, 0);
+        ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(v85, 4e+01f, 35.0f, 1, (const EBox2 *)&g_7915fc_c, 0, (const EVec2 *)&v227, (const EVec2 *)&v106, 0.0f, 0, 0, 0, 0);
     }
 }
 
@@ -1117,7 +1116,7 @@ bool EBubbleControlHandler::Power_Telekinesis()
         ((ETelekinesisEntity *)v83)->PunchBalloon();
         v91 = *(int *)(g_78bc20 + 0x8240);
         v92 = ((int *)(v91 + 0x230))[*(int *)(v91 + 0x240)];
-        ((ETelekinesisEntity *)v92)->SetState(0);
+        ((ETelekinesisEntity *)v92)->SetState((TKState)0);
     } else {
         if (!((EMeshEntity *)v5)->SetNewActionEx_00440b30(g_77e9f8, 0, 1, 0)) {
             return false;
@@ -1127,7 +1126,7 @@ bool EBubbleControlHandler::Power_Telekinesis()
         *(unsigned char *)(v94 + 0x2a0) = 1;
         m_268 = (int)"Telekinesis";
     }
-    ((GameApp *)g_78bc20)->SetControlHandler(8, 0);
+    ((GameApp *)g_78bc20)->SetControlHandler((CONTROL_HANDLER_TYPE)8, 0);
     ((EThoughtBubbleEntity *)v11)->SetThinking(0);
     ((EMeshEntity *)v11)->SetNewActionEx_00440b30(g_77ea68, 0, 1, 0);
     v113 = *(int *)(g_78bc20 + 0x818c);
@@ -1177,7 +1176,7 @@ bool EBubbleControlHandler::Power_Pyrokinesis()
                 v45 = *(int *)(v5 + 12);
                 v59 = *(int *)(v5 + 128);
                 v70 = *(int *)(v59 + 12);
-                ((EScriptObject *)v70)->SendMessage("FireStart", v45, 0, 0);
+                ((EScriptObject *)v70)->SendMessage("FireStart", (EScriptObject *)v45, 0, (EMessagePriority)0);
                 v83 = *(int *)(v5 + 128);
                 m_5a4 = v83;
             }
@@ -1186,7 +1185,7 @@ bool EBubbleControlHandler::Power_Pyrokinesis()
             v91 = *(int *)(v92 + 16);
             *(S12 *)&v21 = *(S12 *)(v91 + 64);
             ((EFirestartingEntity *)*(int *)(g_78bc20 + 0x8194))->StartAFire((int)&v21, 0);
-            ((EFirestartingEntity *)*(int *)(g_78bc20 + 0x8194))->PunchBalloon();
+            ((EFirestartingEntity *)*(int *)(g_78bc20 + 0x8194))->SlamGround();
             ((EThoughtBubbleEntity *)v11)->SetThinking(0);
             ((EMeshEntity *)v11)->SetNewActionEx_00440b30(g_77ea64, 0, 1, 0);
             m_240 = 3;
@@ -1197,7 +1196,7 @@ bool EBubbleControlHandler::Power_Pyrokinesis()
         } else {
             ((EThoughtBubbleEntity *)v11)->SetThinking(0);
             m_278 = -1;
-            ((GameApp *)g_78bc20)->SetControlHandler(m_238, 0);
+            ((GameApp *)g_78bc20)->SetControlHandler((CONTROL_HANDLER_TYPE)(m_238), 0);
         }
     }
     v93 = *(int *)(g_78bc20 + 0x818c);
@@ -1222,7 +1221,7 @@ bool EBubbleControlHandler::EndCharge_Pyrokinesis()
         if (v11 != 0 && ((EMeshEntity *)v5)->InAction(g_77e934)) {
             v21 = *(int *)(v5 + 12);
             v26 = *(int *)(m_5a4 + 12);
-            ((EScriptObject *)v26)->SendMessage("FireAbort", v21, 0, 0);
+            ((EScriptObject *)v26)->SendMessage("FireAbort", (EScriptObject *)v21, 0, (EMessagePriority)0);
         }
     }
     if (((EMeshEntity *)v5)->InAction(g_77e938)) {
@@ -1235,7 +1234,7 @@ bool EBubbleControlHandler::EndCharge_Pyrokinesis()
 }
 
 // EBubbleControlHandler::IsPowerReady_Int(EPsiPower, char const*, char const*, char const*, float*)
-bool EBubbleControlHandler::IsPowerReady_Int(int a0, int a1, int a2, int a3, int a4)
+bool EBubbleControlHandler::IsPowerReady_Int(int a0, const char *str, const char *str2, const char *str3, int a4)
 {
     float v70;
     float v59;
@@ -1251,16 +1250,16 @@ bool EBubbleControlHandler::IsPowerReady_Int(int a0, int a1, int a2, int a3, int
     v45 = 0.5f;
     v11 = 0.0f;
     v28 = 0.0f;
-    if (a2 != 0) {
-        ((EEntity *)v26)->GetValue_004217f0(a2, (int)&v45);
+    if (str2 != 0) {
+        ((EEntity *)v26)->GetValue_004217f0(str2, *(float *)&v45);
     }
-    if (a1 != 0) {
-        ((EEntity *)v26)->GetValue_004217f0(a1, (int)&v11);
+    if (str != 0) {
+        ((EEntity *)v26)->GetValue_004217f0(str, *(float *)&v11);
     } else {
         v11 = 0.0f;
     }
-    if (a3 != 0) {
-        ((EEntity *)v26)->GetValue_004217f0(a3, (int)&v28);
+    if (str3 != 0) {
+        ((EEntity *)v26)->GetValue_004217f0(str3, *(float *)&v28);
     }
     v21 = KD(KD(*(double *)(g_78bc20 + 0x150))) - v28;
     v39 = (m_240 != 4 || m_27c != a0) && (a0 != 2 || !(((EMeshEntity *)Slot(*(int *)(g_78bc20 + 0x818c)))->GetIdealInvisibility() > g_707888_f)) ? 0 : 1;
@@ -1326,9 +1325,9 @@ bool EBubbleControlHandler::Power_Shield()
     Func_004c5a00();  // EBubbleControlHandler::ResetCamera()
     ResetGameSpeed();
     v26 = 4.0f;
-    ((EEntity *)v5)->GetValue_004217f0("PsiShieldCoolDown", (int)&v26);
+    ((EEntity *)v5)->GetValue_004217f0("PsiShieldCoolDown", *(float *)&v26);
     v11 = 0.0f;
-    ((EEntity *)v5)->GetValue_004217f0("lastShieldActivation", (int)&v11);
+    ((EEntity *)v5)->GetValue_004217f0("lastShieldActivation", *(float *)&v11);
     if (!((EMeshEntity *)v5)->SetNewActionEx_00440b30(g_77e9e4, 0, 1, 0)) {
         return false;
     }
@@ -1348,7 +1347,7 @@ bool EBubbleControlHandler::Power_Shield()
     m_27c = 6;
     m_240 = 4;
     v93 = *(int *)(v5 + 12);
-    ((EScriptObject *)v93)->SendMessage("ShieldActivate", 0, 0, 0);
+    ((EScriptObject *)v93)->SendMessage("ShieldActivate", 0, 0, (EMessagePriority)0);
     v94 = *(int *)(g_78bc20 + 0x818c);
     if (((EMeshEntity *)v94)->GetIdealInvisibility() > g_707888_f) {
         v113 = *(int *)(v5 + 12);
@@ -1366,9 +1365,9 @@ bool EBubbleControlHandler::Charge_Shield()
 
     v11 = *(int *)(g_78bc20 + 0x818c);
     v5 = 2.0f;
-    ((EEntity *)v11)->GetValue_004217f0("PsiShieldDuration", (int)&v5);
+    ((EEntity *)v11)->GetValue_004217f0("PsiShieldDuration", *(float *)&v5);
     v21 = 0.0f;
-    ((EEntity *)v11)->GetValue_004217f0("lastShieldActivation", (int)&v21);
+    ((EEntity *)v11)->GetValue_004217f0("lastShieldActivation", *(float *)&v21);
     if (KD(KD(*(double *)(g_78bc20 + 0x150))) - v21 > v5) {
         return false;
     }
@@ -1383,7 +1382,7 @@ bool EBubbleControlHandler::EndCharge_Shield()
 
     v5 = *(int *)(g_78bc20 + 0x818c);
     v11 = *(int *)(v5 + 12);
-    ((EScriptObject *)v11)->SendMessage("ShieldDeactivate", 0, 0, 0);
+    ((EScriptObject *)v11)->SendMessage("ShieldDeactivate", 0, 0, (EMessagePriority)0);
     m_268 = (int)"Stand";
     m_238 = 0;
     return true;
@@ -1409,11 +1408,11 @@ bool EBubbleControlHandler::WillClairvoyanceWork()
     v21 = 0;
     v39 = *(int *)(m_18 + 0x818c);
     v45 = *(int *)(v39 + 12);
-    ((EScriptVM *)(g_78bc20 + 0x9a34))->GetScriptTableValue_005d25e0(v45, "HeldItem", (int)&v21);
+    ((EScriptVM *)(g_78bc20 + 0x9a34))->GetScriptTableValue_005d25e0((const EScriptObject *)v45, "HeldItem", (const char **)&v21);
     v26 = 0;
     if (v21 != 0) {
         v59 = g_78bc20 + 0x9a34;
-        v26 = ((EScriptVM *)v59)->FindScriptByName(v21);
+        v26 = ((EScriptVM *)v59)->FindScriptByName((const char *)v21);
     }
     v5 = 0;
     v11 = 0;
@@ -1430,10 +1429,10 @@ bool EBubbleControlHandler::WillClairvoyanceWork()
         if (((EScriptObject *)v26)->CanHandleMessage("Clairvoyance")) {
             return true;
         } else {
-            ((EScriptVM *)(g_78bc20 + 0x9a34))->GetScriptTableValue_005d25e0(v26, "ClairvoyanceTarget", (int)&v11);
+            ((EScriptVM *)(g_78bc20 + 0x9a34))->GetScriptTableValue_005d25e0((const EScriptObject *)v26, "ClairvoyanceTarget", (const char **)&v11);
             if (v11 != 0) {
                 v93 = g_78bc20 + 0x9a34;
-                v28 = ((EScriptVM *)v93)->FindScriptByName(v11);
+                v28 = ((EScriptVM *)v93)->FindScriptByName((const char *)v11);
                 if (v28 != 0) {
                     return true;
                 }
@@ -1475,7 +1474,7 @@ bool EBubbleControlHandler::Power_Clairvoyance()
         m_240 = 3;
         v45 = 0;
         v70 = *(int *)(m_18 + 0x818c);
-        ((EEntity *)v70)->GetValue_004218e0("bUninterruptible", (int)&v45);
+        ((EEntity *)v70)->GetValue_004218e0("bUninterruptible", *(int *)&v45);
         if (v45 == 0) {
             v83 = *(int *)(m_18 + 0x818c);
             v91 = *(int *)(v83 + 12);
@@ -1487,11 +1486,11 @@ bool EBubbleControlHandler::Power_Clairvoyance()
     v26 = 0;
     v92 = *(int *)(m_18 + 0x818c);
     v93 = *(int *)(v92 + 12);
-    ((EScriptVM *)(g_78bc20 + 0x9a34))->GetScriptTableValue_005d25e0(v93, "HeldItem", (int)&v26);
+    ((EScriptVM *)(g_78bc20 + 0x9a34))->GetScriptTableValue_005d25e0((const EScriptObject *)v93, "HeldItem", (const char **)&v26);
     v39 = 0;
     if (v26 != 0) {
         v94 = g_78bc20 + 0x9a34;
-        v39 = ((EScriptVM *)v94)->FindScriptByName(v26);
+        v39 = ((EScriptVM *)v94)->FindScriptByName((const char *)v26);
     }
     v5 = 0;
     v21 = 0;
@@ -1507,12 +1506,12 @@ bool EBubbleControlHandler::Power_Clairvoyance()
     if (v39 != 0) {
         if (((EScriptObject *)v39)->CanHandleMessage("Clairvoyance")) {
             *(unsigned char *)(m_18 + 0x8463) = 0;
-            ((EScriptVM *)(g_78bc20 + 0x9a34))->QueueScriptMessage_005cff50("Clairvoyance", "", v39, 0, 1);
+            ((EScriptVM *)(g_78bc20 + 0x9a34))->QueueScriptMessage_005cff50("Clairvoyance", "", (EScriptObject *)v39, 0, (EMessagePriority)1);
         } else {
-            ((EScriptVM *)(g_78bc20 + 0x9a34))->GetScriptTableValue_005d25e0(v39, "ClairvoyanceTarget", (int)&v21);
+            ((EScriptVM *)(g_78bc20 + 0x9a34))->GetScriptTableValue_005d25e0((const EScriptObject *)v39, "ClairvoyanceTarget", (const char **)&v21);
             if (v21 != 0) {
                 v8 = g_78bc20 + 0x9a34;
-                v59 = ((EScriptVM *)v8)->FindScriptByName(v21);
+                v59 = ((EScriptVM *)v8)->FindScriptByName((const char *)v21);
                 if (v59 != 0) {
                     *(unsigned char *)(m_18 + 0x8463) = 1;
                     ((GameApp *)g_78bc20)->SetClairvoyanceTarget(((EScriptObject *)v59)->GetMeshEntity(), 1);
@@ -1560,7 +1559,7 @@ bool EBubbleControlHandler::Power_BasicBraining()
         v70 = *(int *)(g_78bc20 + 0x818c);
         v21 = *(int *)(v70 + 12);
         if (((EScriptObject *)v26)->CanHandleMessage("BasicBraining")) {
-            ((EScriptVM *)(g_78bc20 + 0x9a34))->QueueScriptMessage_005cff50("BasicBraining", "", v26, v21, 0);
+            ((EScriptVM *)(g_78bc20 + 0x9a34))->QueueScriptMessage_005cff50("BasicBraining", "", (EScriptObject *)v26, (EScriptObject *)v21, (EMessagePriority)0);
             ((EEntity *)v5)->SetEntityFlag(0x100, 1);
             ((EEntity *)v5)->SetEntityFlag(64, 1);
         } else {
@@ -1583,7 +1582,7 @@ bool EBubbleControlHandler::Power_BasicBraining()
         } else {
             ((EThoughtBubbleEntity *)v11)->SetThinking(0);
             m_278 = -1;
-            ((GameApp *)g_78bc20)->SetControlHandler(m_238, 0);
+            ((GameApp *)g_78bc20)->SetControlHandler((CONTROL_HANDLER_TYPE)(m_238), 0);
         }
     }
     return true;
@@ -1643,13 +1642,13 @@ bool EBubbleControlHandler::Power_Levitation(int a0)
     ((EThoughtBubbleEntity *)v21)->EnableLight();
     ((V11_iiii *)*(int *)(g_78bc20 + 0x198))->Call(*(int *)(g_78bc20 + 0x83d8), 0, 0);
     ((V11_iiii *)*(int *)(g_78bc20 + 0x198))->Call(*(int *)(g_78bc20 + 0x83dc), 0, 0);
-    ((GameApp *)g_78bc20)->SetControlHandler(3, 0);
+    ((GameApp *)g_78bc20)->SetControlHandler((CONTROL_HANDLER_TYPE)3, 0);
     m_240 = 0;
     return true;
 }
 
 // EBubbleControlHandler::AimPsiBlast(bool)
-bool EBubbleControlHandler::AimPsiBlast(unsigned char a0)
+bool EBubbleControlHandler::AimPsiBlast(bool a0)
 {
     int v92;
     S12 v91;
@@ -1669,13 +1668,13 @@ bool EBubbleControlHandler::AimPsiBlast(unsigned char a0)
     if (v11 != 0) {
         if (a0) {
             v26 = 0;
-            ((EEntity *)v11)->GetValue_004218e0("ImmuneToPsiBlast", (int)&v26);
+            ((EEntity *)v11)->GetValue_004218e0("ImmuneToPsiBlast", *(int *)&v26);
             if (v26 == 4) {
                 v45 = *(int *)(v11 + 12);
                 if (v45 != 0) {
                     v59 = *(int *)(v5 + 12);
                     v70 = *(int *)(v11 + 12);
-                    ((EScriptObject *)v70)->SendMessage("AttemptedPsiBlast", v59, 0, 0);
+                    ((EScriptObject *)v70)->SendMessage("AttemptedPsiBlast", (EScriptObject *)v59, 0, (EMessagePriority)0);
                 }
                 return false;
             }
@@ -1683,7 +1682,7 @@ bool EBubbleControlHandler::AimPsiBlast(unsigned char a0)
         v83 = *(int *)(v11 + 16);
         *(S12 *)&v28 = *(S12 *)(v83 + 64);
         ((Unk *)&v28)->Func_00401dc0((int)&v21, ((V22_ii *)v11)->Call((int)&v39));
-        ((EPsiBlastManager *)*(int *)(g_78bc20 + 0x81a4))->AimAtTarget(v11);
+        ((EPsiBlastManager *)*(int *)(g_78bc20 + 0x81a4))->AimAtTarget((EEntity *)v11);
         g_78bb00 = v11;
     } else {
         v92 = *(int *)(g_78bc20 + 0x81a4);
@@ -1741,7 +1740,7 @@ bool EBubbleControlHandler::FirePsiBlast()
     }
     v26 = *(int *)(v5 + 168);
     ((Unk *)v26)->Func_00438e00((int)&v21, "HeadJA_1");
-    ((EPsiBlastManager *)*(int *)(g_78bc20 + 0x81a4))->Launch_005f3520((int)&v21, -1);
+    ((EPsiBlastManager *)*(int *)(g_78bc20 + 0x81a4))->Launch_005f3520((EVec3 *)&v21, -1);
     return true;
 }
 
@@ -2102,7 +2101,7 @@ bool EBubbleControlHandler::IsPowerReady(int a0, int a1)
         return *(float *)v21 > 0.0f;
         break;
     case 7:
-        return ((EPsiBlastManager *)*(int *)(g_78bc20 + 0x81a4))->ReadyToFire(a1);
+        return ((EPsiBlastManager *)*(int *)(g_78bc20 + 0x81a4))->ReadyToFire((float *)a1);
         break;
     case 5:
         return IsPowerReady_Int(5, 0, "ConfusionCoolDown", "lastConfusionActivation", a1);
@@ -2120,7 +2119,7 @@ bool EBubbleControlHandler::IsPowerReady(int a0, int a1)
         return *(float *)v28 > 0.0f;
         break;
     case 1:
-        return IsTelekinesisReady(a1);
+        return IsTelekinesisReady((float *)a1);
         break;
     default:
         if (a1 != 0) {
@@ -2141,14 +2140,14 @@ bool EBubbleControlHandler::QuickPickNeedsBubble(int a0)
 }
 
 // EBubbleControlHandler::NotifyRemovedFromInventory(char const*)
-void EBubbleControlHandler::NotifyRemovedFromInventory(int a0)
+void EBubbleControlHandler::NotifyRemovedFromInventory(const char *str)
 {
     int v5;
 
     v5 = 0;
     for (; (unsigned int)v5 < 3; v5 = v5 + 1) {
         if (*(int *)((int)this + v5 * 116 + 0x2e4) != -1 && *(unsigned char *)((int)this + v5 * 116 + 0x2e0) == 1) {
-            if (strcmp((const char *)(a0), (const char *)((int)&((S116 *)((int)this + 0x2e8))[v5])) == 0) {
+            if (strcmp((const char *)((int)str), (const char *)((int)&((S116 *)((int)this + 0x2e8))[v5])) == 0) {
                 *(int *)((int)this + v5 * 116 + 0x2e4) = -1;
                 *(unsigned char *)((int)this + v5 * 116 + 0x2e0) = 0;
                 ((Unk *)(g_78bc20 + 0x8930))->Func_0061f360(v5);
@@ -2210,7 +2209,7 @@ int Class_004c57a0::Func_004c57a0(int a0)
     (*(float *)&v26) = 0.0f;
     *(float *)((int)&v26 + 4) = *(float *)((int)&v26 + 12);
     *(float *)((int)&v26 + 8) = 0.0f;
-    ((Unk *)&v21)->Func_004136d0((int)&v28, (int)&v26);  // EMatrix::TransformPoint
+    ((Unk *)&v21)->Func_004136d0((int)&v28, (int)&v26);  // EMat4::TransformPoint
     *(S12 *)a0 = *(S12 *)&v28;
     return a0;
 }
@@ -2260,7 +2259,7 @@ void EBubbleControlHandler::ZoomCamera()
     m_59c = v21;
     v26 = *(int *)v5;
     if (v26 != 2) {
-        ((GameApp *)g_78bc20)->SetCameraType_004fa400(((GameApp *)g_78bc20)->GetCurrentCamera(), 2);
+        ((GameApp *)g_78bc20)->SetCameraType_004fa400((ECamera *)(((GameApp *)g_78bc20)->GetCurrentCamera()), (CAMERATYPE)2);
         SetAt<Bits8<2, 1>, 0xa08>(v5, 0);
     }
     SetAt<Bits8<0, 1>, 0xa08>(v5, 1);
@@ -2296,7 +2295,7 @@ void EBubbleControlHandler::ResetCamera()
     v11 = ((GameApp *)g_78bc20)->GetCurrentCamera();
     v21 = *(int *)v11;
     if (v21 != m_59c) {
-        ((GameApp *)g_78bc20)->SetCameraType_004fa400(((GameApp *)g_78bc20)->GetCurrentCamera(), m_59c);
+        ((GameApp *)g_78bc20)->SetCameraType_004fa400((ECamera *)(((GameApp *)g_78bc20)->GetCurrentCamera()), (CAMERATYPE)(m_59c));
     }
     SetAt<Bits8<0, 1>, 0xa08>(v5, 0);
     *(float *)(v5 + 0x458) = 0.0f;
@@ -2345,7 +2344,7 @@ int EBubbleControlHandler::ResetGameSpeed()
 }
 
 // EBubbleControlHandler::LoadPowersIntoLayout(bool, int)
-void EBubbleControlHandler::LoadPowersIntoLayout(unsigned char a0, int a1)
+void EBubbleControlHandler::LoadPowersIntoLayout(bool a0, int a1)
 {
     int v26;
     int v21;
@@ -2380,7 +2379,7 @@ void EBubbleControlHandler::LoadPowersIntoLayout(unsigned char a0, int a1)
 }
 
 // EBubbleControlHandler::AllowPower(int, bool)
-void EBubbleControlHandler::AllowPower(int a0, unsigned char a1)
+void EBubbleControlHandler::AllowPower(int a0, bool a1)
 {
     unsigned char v5;
 
@@ -2427,19 +2426,19 @@ bool EBubbleControlHandler::IsHoldingEmptyPsiPopper()
     v39 = Func_004e5d90();
     v26 = *(int *)(v39 + 12);
     v21 = 0;
-    ((EScriptObject *)v26)->GetTableValue_005cb470("HeldItem", (int)&v21);
+    ((EScriptObject *)v26)->GetTableValue_005cb470("HeldItem", (const char **)&v21);
     v28 = 0;
     if (v21 != 0) {
         v45 = g_78bc20 + 0x9a34;
-        v28 = ((EScriptVM *)v45)->FindScriptByName(v21);
+        v28 = ((EScriptVM *)v45)->FindScriptByName((const char *)v21);
     } else {
         return false;
     }
     v5 = 0;
     v11 = 0;
     if (v28 != 0) {
-        ((EScriptVM *)(g_78bc20 + 0x9a34))->GetScriptTableValue_005d25e0(v28, "loadedPower", (int)&v5);
-        ((EScriptVM *)(g_78bc20 + 0x9a34))->GetScriptTableValue_005d25e0(v28, "Type", (int)&v11);
+        ((EScriptVM *)(g_78bc20 + 0x9a34))->GetScriptTableValue_005d25e0((const EScriptObject *)v28, "loadedPower", (const char **)&v5);
+        ((EScriptVM *)(g_78bc20 + 0x9a34))->GetScriptTableValue_005d25e0((const EScriptObject *)v28, "Type", (const char **)&v11);
     } else {
         return false;
     }
@@ -2496,7 +2495,7 @@ void EBubbleControlHandler::UpdateButtonStatus(int a0, int a1)
 }
 
 // EBubbleControlHandler::SetConfused(bool)
-void EBubbleControlHandler::SetConfused(unsigned char a0)
+void EBubbleControlHandler::SetConfused(bool a0)
 {
     m_290 = a0;
     ((EPersistentHUD *)*(int *)(g_78bc20 + 0x8930))->InitLevel();
@@ -2573,7 +2572,7 @@ bool Class_004c9810::Func_004c9810(int a0)
         v21 = *(int *)(a0 + 12);
         if (((EScriptObject *)v21)->HasFunction("onClairvoyance")) {
             v26 = *(int *)(a0 + 12);
-            if (((EScriptObject *)v26)->GetTableValue_005cb470("ownerName", (int)&v5)) {
+            if (((EScriptObject *)v26)->GetTableValue_005cb470("ownerName", (const char **)&v5)) {
                 return true;
             }
         }

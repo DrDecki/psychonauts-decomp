@@ -43,14 +43,12 @@ struct Unk {
     int Func_004ea8a0(int, int);
     int Func_006a3ff0();
     void Func_006a41a0(int);
-    int Func_006a46d0(int, int);
     int Func_006a4ac0(int);
     int Func_006a4c70();
     int Func_006a4cb0();
     void Func_006a4e80();
 };
 
-float Func_0042e090(float);
 float Func_0042e260(float, float);
 float Func_006a4000(float, float, float);
 float Func_006a40b0(float, float, float);
@@ -58,6 +56,7 @@ void Func_006a49d0(unsigned char);
 int Func_006a4a90(const char *);
 int Func_006a4a90(int);
 int psychonauts_c_errormessage(int);
+float NormalizeAngle(float);
 
 class Class_006a3ff0 : public Unk {
 public:
@@ -114,18 +113,19 @@ public:
     int Destruct();
     static void TraceMessagef_006a4340(int a0, int a1, int a2, int a3);
     static void TraceMessagef_006a4370(int a0, int a1, int a2);
-    int TraceMessage(int a0);
-    void ErrorReportFileLine(int a0, int a1, unsigned char a2);
+    int TraceMessage(const char *str);
+    void ErrorReportFileLine(const char *str, int a1, bool a2);
     static void ErrorMessagef(int a0, int a1, int a2);
-    void ErrorMessagev(int a0, int a1);
+    void ErrorMessagev(const char *str, char *a1);
     void SetConsoleCallback(int a0);
     int AddShutdownCallback(int a0);
     int AddContextCallback(int a0);
     void SetNonfatalProblemCallback(int a0);
-    bool SafeOutputDebugString(int a0);
+    bool SafeOutputDebugString(const char *str);
     int ErrorMessage(const char *, int, int, int);
     int ErrorMessage(int, int, int, int);
-    int TraceMessagev(int, int, int);
+    int ErrorMessagev(int, int);
+    int TraceMessagev(TRACETYPE, const char *, char *);
 
     int m_0;
     int m_4;
@@ -177,14 +177,14 @@ public:
 
 class EListBase : public Unk {
 public:
-    int AddHead_006a52a0(int);
+    int AddHead_006a52a0(void *);
     int Construct(int);
     int Destruct();
 };
 
 class ERand : public Unk {
 public:
-    void Seed(int a0);
+    void Seed(unsigned int a0);
 
     int m_0;
     int m_4;
@@ -203,7 +203,7 @@ void EErrorManager::DumpContext()
 }
 
 // ERand::Seed(unsigned int)
-void ERand::Seed(int a0)
+void ERand::Seed(unsigned int a0)
 {
     m_4 = a0;
     m_9c4 = 1;
@@ -228,8 +228,8 @@ float Func_006a4000(float a0, float a1, float a2)
     float v11;
     float v5;
 
-    v5 = Func_0042e090((float)(a0 - a1));
-    v11 = Func_0042e090((float)(a0 - a2));
+    v5 = NormalizeAngle((float)(a0 - a1));
+    v11 = NormalizeAngle((float)(a0 - a2));
     if (v5 >= 0.0f && v11 <= 0.0f) {
         return a0;
     } else {
@@ -339,7 +339,7 @@ void EErrorManager::TraceMessagef_006a4340(int a0, int a1, int a2, int a3)
     int v5;
 
     v5 = (int)&a3;
-    ((EErrorManager *)a0)->TraceMessagev(a1, a2, v5);
+    ((EErrorManager *)a0)->TraceMessagev((TRACETYPE)a1, (const char *)a2, (char *)v5);
     v5 = 0;
 }
 
@@ -349,27 +349,27 @@ void EErrorManager::TraceMessagef_006a4370(int a0, int a1, int a2)
     int v5;
 
     v5 = (int)&a2;
-    ((EErrorManager *)a0)->TraceMessagev(0, a1, v5);
+    ((EErrorManager *)a0)->TraceMessagev((TRACETYPE)0, (const char *)a1, (char *)v5);
     v5 = 0;
 }
 
 // EErrorManager::TraceMessage(char const*)
-int EErrorManager::TraceMessage(int a0)
+int EErrorManager::TraceMessage(const char *str)
 {
     if (m_0 != 0) {
-        return ((int (*)(int))m_0)(a0);
+        return ((int (*)(int))m_0)((int)str);
     }
-    Func_006a4a90(a0);
+    Func_006a4a90((int)str);
     return Func_006a4a90("\n");
 }
 
 // EErrorManager::ErrorReportFileLine(char const*, int, bool)
-void EErrorManager::ErrorReportFileLine(int a0, int a1, unsigned char a2)
+void EErrorManager::ErrorReportFileLine(const char *str, int a1, bool a2)
 {
     if (m_38) {
         return;
     }
-    g_795764 = a0;
+    g_795764 = (int)str;
     g_781d40 = a1;
     g_795774_b = a2;
 }
@@ -380,16 +380,16 @@ void EErrorManager::ErrorMessagef(int a0, int a1, int a2)
     int v5;
 
     v5 = (int)&a2;
-    ((Unk *)a0)->Func_006a46d0(a1, v5);  // EErrorManager::ErrorMessagev(char const*, char*)
+    ((EErrorManager *)a0)->ErrorMessagev(a1, v5);
     v5 = 0;
 }
 
 // EErrorManager::ErrorMessagev(char const*, char*)
-void EErrorManager::ErrorMessagev(int a0, int a1)
+void EErrorManager::ErrorMessagev(const char *str, char *a1)
 {
     S1024 v5;
 
-    _vsnprintf((int)&v5, 0x3ff, a0, a1);
+    _vsnprintf((int)&v5, 0x3ff, (int)str, (int)a1);
     *(char *)((char *)&v5 + 1023) = 0;
     ErrorMessage(g_795764, g_781d40, (int)&v5, g_795774_b);
 }
@@ -409,13 +409,13 @@ void EErrorManager::SetConsoleCallback(int a0)
 // EErrorManager::AddShutdownCallback(void (*)())
 int EErrorManager::AddShutdownCallback(int a0)
 {
-    return ((EListBase *)((int)this + 8))->AddHead_006a52a0(a0);
+    return ((EListBase *)((int)this + 8))->AddHead_006a52a0((void *)a0);
 }
 
 // EErrorManager::AddContextCallback(void (*)())
 int EErrorManager::AddContextCallback(int a0)
 {
-    return ((EListBase *)((int)this + 32))->AddHead_006a52a0(a0);
+    return ((EListBase *)((int)this + 32))->AddHead_006a52a0((void *)a0);
 }
 
 // EErrorManager::SetNonfatalProblemCallback(void (*)(char const*))
@@ -482,13 +482,13 @@ int Class_006a4ac0::Func_006a4ac0(int a0)
 }
 
 // EErrorManager::SafeOutputDebugString(char const*)
-bool EErrorManager::SafeOutputDebugString(int a0)
+bool EErrorManager::SafeOutputDebugString(const char *str)
 {
     int v21;
     int v11;
     int v5;
 
-    v5 = a0 + 0xfff & -0x1000;
+    v5 = (int)str + 0xfff & -0x1000;
     if ((unsigned int)v5 <= m_4) {
         if ((unsigned int)(v5 + 0x1000) < m_4) {
             v11 = VirtualFree(m_10 + v5, m_4 - v5, 0x4000);

@@ -103,19 +103,15 @@ struct Unk {
     int Func_0046df00(int, int);
     int Func_0046dfe0();
     int Func_00485630(int);
-    int Func_00485700(int);
-    int Func_004859f0(int);
     void Func_00485c50(int);
     int Func_00485c70();
     int Func_004865b0();
-    int Func_004865d0(int);
     int Func_00486620(int);
     int Func_00486750();
     int Func_00486780(int);
     int Func_00486e20(int);
     int Func_00487c90(int);
     int Func_00488180(int);
-    int Func_00488230(int, int);
     int Func_004888e0();
     void Func_00488940(int);
     bool Func_004889a0(int);
@@ -198,46 +194,47 @@ public:
 
 class ECollisionManager : public Unk {
 public:
-    int Register_0040c0c0(int);
-    int Unregister_0040c180(int, int);
-    int Update_0040c530(int);
+    int Register_0040c0c0(ETriggerBase *);
+    int Unregister_0040c180(ETriggerBase *, int);
+    int Update_0040c530(ETriggerBase *);
 };
 
 class ECollisionTree : public Unk {
 public:
-    bool RequestRender(int, int, int, int);
+    bool RequestRender(const EMat4 &, COLLISIONPOLYSTYLE, const EVec4 &, const EMesh *);
 };
 
 class EFont : public Unk {
 public:
-    int Display3dText(int, int, float, float, int, int, int);
+    int Display3dText(const EVec3 &, const char *, float, float, const EVec4 &, const EVec2 &, unsigned int);
 };
 
 class EListBase : public Unk {
 public:
-    int FindIndex(int);
+    int FindIndex(unsigned int);
 };
 
 class EMesh : public Unk {
 public:
     unsigned char CheckForContainment(int, int);
     int GetInclusiveTrans();
-    int SetPosition(int);
-    int SetRotation_00439c10(int);
+    int SetPosition(const EVec3 &);
+    int SetRotation_00439c10(const EMat4 &);
 };
 
 class EMeshManager : public Unk {
 public:
     static bool Initialize();
-    int LoadMesh(int, int);
-    int UnloadMesh(int);
+    int LoadMesh(const char *, DATATYPE);
+    int UnloadMesh(EMesh *);
 };
 
 class EModelTriggerOBB : public Unk {
 public:
     int Construct();
     void Destruct();
-    void SetName(int a0);
+    void SetName(const char *str);
+    int SetName(int);
 
     int m_0;
     char pad4[0x28];
@@ -251,17 +248,19 @@ public:
 
 class ETriggerBase : public Unk {
 public:
-    static int Get(int a0);
+    static int Get(unsigned int a0);
     int Construct();
     void Reset();
-    void NotifyMoved(int a0);
+    void NotifyMoved(const EBox3 &box3);
     int Func_00485630(int a0);
     int Destruct();
-    void Init(int a0);
-    int Describe(int a0, int a1);
-    void SetCollisionManager(int a0);
-    void SetSleeping(unsigned char a0);
-    int RequestRenderListenerNames(const char *, int);
+    void Init(const ETriggerBase &triggerBase);
+    int Describe(char *a0, int a1);
+    void SetCollisionManager(ECollisionManager *collisionManager);
+    void SetSleeping(bool a0);
+    int Init(int);
+    int RequestRenderListenerNames(const char *, const EVec3 &);
+    int SetCollisionManager(int);
     int SetSleeping(int);
 
     int m_0;
@@ -277,18 +276,19 @@ public:
 
 class ETriggerMesh : public Unk {
 public:
-    int Construct_00488140(int a0, int a1);
+    int Construct_00488140(const char *str, const EMat4 &mat4);
     int Func_00488180(int a0);
-    int Construct_004881b0(int a0, int a1);
-    void Init(int a0, int a1);
+    int Construct_004881b0(const char *str, EEntity *entity);
+    void Init(const char *str, const EMat4 &mat4);
     int Destruct();
-    int SetPosition(int a0);
-    int SetRotation(int a0);
-    int ParentMoved(int a0);
+    int SetPosition(const EVec3 &vec3);
+    int SetRotation(const EMat4 &mat4);
+    int ParentMoved(EPhysics *physics);
     int GetCollisionBoundingBox(int a0);
-    unsigned char Contains(int a0);
-    int Describe(int a0, int a1);
+    unsigned char Contains(EEntity *entity);
+    int Describe(char *a0, int a1);
     int RequestRender();
+    int Init(int, int);
 
     int m_0;
     int m_4;
@@ -304,15 +304,15 @@ public:
 class ETriggerOBB : public Unk {
 public:
     int Construct();
-    void ParentMoved(int a0);
+    void ParentMoved(EPhysics *physics);
     int Func_00486750();
     int Destruct();
-    int Init_00486830(int a0, int a1);
-    void SetName(int a0);
+    int Init_00486830(EMesh *mesh, const ETriggerOBB &triggerOBB);
+    void SetName(const char *str);
     int GetOwnerName();
     int GetCollisionBoundingBox(int a0);
     int Func_00486e20(int a0);
-    int SetBox(int a0);
+    int SetBox(const EBox3 &box3);
 
     int m_0;
     char pad4[0x18];
@@ -328,16 +328,16 @@ public:
 
 class ETriggerSphere : public Unk {
 public:
-    int Construct(int a0, int a1);
+    int Construct(const ESphere &sphere, EEntity *entity);
     int Func_00487c90(int a0);
-    int SetSphere(int a0);
-    int ParentMoved(int a0);
+    int SetSphere(const ESphere &sphere);
+    int ParentMoved(EPhysics *physics);
     int RequestRender();
-    int Describe(int a0, int a1);
-    bool Contains(int a0);
-    void ProcessIntersection(int a0, int a1);
+    int Describe(char *a0, int a1);
+    bool Contains(EEntity *entity);
+    void ProcessIntersection(const ESweepHitQuery &sweepHitQuery, int a1);
     int GetCollisionBoundingBox(int a0);
-    static int Create(int a0, int a1);
+    static int Create(const ESphere &sphere, EEntity *entity);
 
     int m_0;
     int m_4;
@@ -358,11 +358,11 @@ public:
     int Construct();
     void Func_00485c50(int a0);
     int Func_00485c70();
-    int RegisterListener(int a0);
+    int RegisterListener(EScriptObject *scriptObject);
     void Reset();
-    int SendOneEnterExit(int a0, int a1, int a2);
-    int AddEntity(int, int);
-    int RemoveEntity(int, int);
+    int SendOneEnterExit(EScriptObject *scriptObject, const char *str, EEntity *entity);
+    int AddEntity(EEntity *, EVec3 *);
+    int RemoveEntity(EEntity *, EVec3 *);
 
     int m_0;
     char pad4[0x1c];
@@ -374,7 +374,7 @@ public:
 };
 
 // ETriggerBase::Get(unsigned int)
-int ETriggerBase::Get(int a0)
+int ETriggerBase::Get(unsigned int a0)
 {
     S12 v5;
 
@@ -414,7 +414,7 @@ void ETriggerBase::Reset()
 }
 
 // ETriggerBase::NotifyMoved(EBox3 const&)
-void ETriggerBase::NotifyMoved(int a0)
+void ETriggerBase::NotifyMoved(const EBox3 &box3)
 {
 }
 
@@ -447,38 +447,38 @@ int ETriggerBase::Destruct()
         m_8 = 0;
     }
     ((Unk *)&g_786bc8_c)->Func_00488940(m_20);
-    Func_004859f0(0);  // ETriggerBase::SetCollisionManager(ECollisionManager*)
+    SetCollisionManager(0);
     return ((Unk *)((int)this + 16))->Func_004888e0();
 }
 
 // ETriggerBase::Init(ETriggerBase const&)
-void ETriggerBase::Init(int a0)
+void ETriggerBase::Init(const ETriggerBase &triggerBase)
 {
-    Func_004859f0(*(int *)(a0 + 36));  // ETriggerBase::SetCollisionManager(ECollisionManager*)
+    SetCollisionManager(*(int *)((int)&triggerBase + 36));
 }
 
 // ETriggerBase::Describe(char*, int) const
-int ETriggerBase::Describe(int a0, int a1)
+int ETriggerBase::Describe(char *a0, int a1)
 {
     return _snprintf((char *)a0, a1, "generic trigger");
 }
 
 // ETriggerBase::SetCollisionManager(ECollisionManager*)
-void ETriggerBase::SetCollisionManager(int a0)
+void ETriggerBase::SetCollisionManager(ECollisionManager *collisionManager)
 {
     unsigned char v5;
 
-    if (m_24 == a0) {
+    if (m_24 == (int)collisionManager) {
         return;
     }
     v5 = (int)(m_e != 0);
     SetSleeping(1);
-    m_24 = a0;
+    m_24 = (int)collisionManager;
     SetSleeping(v5);
 }
 
 // ETriggerBase::SetSleeping(bool)
-void ETriggerBase::SetSleeping(unsigned char a0)
+void ETriggerBase::SetSleeping(bool a0)
 {
     if (a0 == (int)(m_e != 0)) {
         return;
@@ -488,10 +488,10 @@ void ETriggerBase::SetSleeping(unsigned char a0)
             return;
         }
         if (m_e) {
-            ((ECollisionManager *)m_24)->Unregister_0040c180((int)this, -1);
+            ((ECollisionManager *)m_24)->Unregister_0040c180((ETriggerBase *)this, -1);
             return;
         }
-        ((ECollisionManager *)m_24)->Register_0040c0c0((int)this);
+        ((ECollisionManager *)m_24)->Register_0040c0c0((ETriggerBase *)this);
     }
 }
 
@@ -506,7 +506,7 @@ int ETriggerWithContents::Construct()
 
 void ETriggerWithContents::Func_00485c50(int a0)
 {
-    RemoveEntity(a0, 0);
+    RemoveEntity((EEntity *)a0, 0);
 }
 
 int ETriggerWithContents::Func_00485c70()
@@ -515,13 +515,13 @@ int ETriggerWithContents::Func_00485c70()
 }
 
 // ETriggerWithContents::RegisterListener(EScriptObject*)
-int ETriggerWithContents::RegisterListener(int a0)
+int ETriggerWithContents::RegisterListener(EScriptObject *scriptObject)
 {
     S28 v5;
 
     ((Unk *)((int)this + 40))->Func_0046dfe0();
     ((ETriggerBase *)this)->Destruct();
-    if ((a0 & 1)) {
+    if (((int)scriptObject & 1)) {
         _aligned_free((void *)(int)this);
     }
     return (int)this;
@@ -531,12 +531,12 @@ int ETriggerWithContents::RegisterListener(int a0)
 void ETriggerWithContents::Reset()
 {
     while (((unsigned int)m_28 >> 5 & 0x7ffffff)) {
-        RemoveEntity(*(int *)(m_30 + (K(0) << 2)), 0);
+        RemoveEntity((EEntity *)(*(int *)(m_30 + (K(0) << 2))), 0);
     }
 }
 
 // ETriggerWithContents::SendOneEnterExit(EScriptObject*, char const*, EEntity*) const
-int ETriggerWithContents::SendOneEnterExit(int a0, int a1, int a2)
+int ETriggerWithContents::SendOneEnterExit(EScriptObject *scriptObject, const char *str, EEntity *entity)
 {
     int v21;
     int v11;
@@ -548,8 +548,8 @@ int ETriggerWithContents::SendOneEnterExit(int a0, int a1, int a2)
         v5 = m_20;
         v11 = (int)"HH";
     }
-    v21 = a2 != 0 ? (int)Enum(*(int *)(a2 + 12)) : 0;
-    return Func_005cfee0(a0, a1, v21, 0, v11, v5, Slot(m_20));
+    v21 = entity != 0 ? (int)Enum(*(int *)((int)entity + 12)) : 0;
+    return Func_005cfee0((int)scriptObject, (int)str, v21, 0, v11, v5, Slot(m_20));
 }
 
 // EModelTriggerOBB::EModelTriggerOBB()
@@ -571,18 +571,18 @@ int EModelTriggerOBB::Construct()
 // EModelTriggerOBB::~EModelTriggerOBB()
 void EModelTriggerOBB::Destruct()
 {
-    Func_004865d0(0);  // EModelTriggerOBB::SetName(char const*)
+    SetName(0);
 }
 
 // EModelTriggerOBB::SetName(char const*)
-void EModelTriggerOBB::SetName(int a0)
+void EModelTriggerOBB::SetName(const char *str)
 {
     if (m_0 != 0) {
         Func_006a6e30(m_0, 21, 1);  // FreeFileName
         m_0 = 0;
     }
-    if (a0 != 0) {
-        m_0 = Func_006a6e10(a0, 21);  // CopyFileName
+    if (str != 0) {
+        m_0 = Func_006a6e10((int)str, 21);  // CopyFileName
     }
 }
 
@@ -592,7 +592,7 @@ int Class_00436ee0::Func_00486620(int a0)
     int v5;
 
     v5 = *(int *)a0;
-    Func_004865d0(v5);  // EModelTriggerOBB::SetName(char const*)
+    ((EModelTriggerOBB *)this)->SetName(v5);
     *(S16 *)((int)this + 28) = *(S16 *)(a0 + 28);
     ((Bits32<0, 1> *)&m_2c)->v = ((SBits<0, 1> *)&*(int *)(a0 + 44))->v;
     *(S24 *)((int)this + 4) = *(S24 *)(a0 + 4);
@@ -616,7 +616,7 @@ int ETriggerOBB::Construct()
 }
 
 // ETriggerOBB::ParentMoved(EPhysics*)
-void ETriggerOBB::ParentMoved(int a0)
+void ETriggerOBB::ParentMoved(EPhysics *physics)
 {
 }
 
@@ -652,30 +652,30 @@ int ETriggerOBB::Destruct()
 }
 
 // ETriggerOBB::Init(EMesh*, ETriggerOBB const&)
-int ETriggerOBB::Init_00486830(int a0, int a1)
+int ETriggerOBB::Init_00486830(EMesh *mesh, const ETriggerOBB &triggerOBB)
 {
     int v11;
     int v5;
 
-    m_34 = a0;
+    m_34 = (int)mesh;
     v11 = (int)this + 64;
-    *(S64 *)v11 = *(S64 *)(a1 + 64);
-    if (((SBits<1, 1> *)&*(int *)(a1 + 128))->v) {
+    *(S64 *)v11 = *(S64 *)((int)&triggerOBB + 64);
+    if (((SBits<1, 1> *)&*(int *)((int)&triggerOBB + 128))->v) {
         m_80 = m_80 | 2;
         v5 = (int)_aligned_malloc(48, 16);
         m_38 = v5 != 0 ? ((EModelTriggerOBB *)v5)->Construct() : 0;
-        ((Unk *)m_38)->Func_00486620(*(int *)(a1 + 56));  // EModelTriggerOBB::operator=(EModelTriggerOBB&)
+        ((Unk *)m_38)->Func_00486620(*(int *)((int)&triggerOBB + 56));  // EModelTriggerOBB::operator=(EModelTriggerOBB&)
     } else {
-        m_38 = *(int *)(a1 + 56);
+        m_38 = *(int *)((int)&triggerOBB + 56);
     }
-    ((Bits32<0, 1> *)&m_80)->v = ((SBits<0, 1> *)&*(int *)(a1 + 128))->v;
-    return Func_00485700(a1);  // ETriggerBase::Init(ETriggerBase const&)
+    ((Bits32<0, 1> *)&m_80)->v = ((SBits<0, 1> *)&*(int *)((int)&triggerOBB + 128))->v;
+    return ((ETriggerBase *)this)->Init((int)&triggerOBB);
 }
 
 // ETriggerOBB::SetName(char const*)
-void ETriggerOBB::SetName(int a0)
+void ETriggerOBB::SetName(const char *str)
 {
-    ((Unk *)m_38)->Func_004865d0(a0);  // EModelTriggerOBB::SetName(char const*)
+    ((EModelTriggerOBB *)m_38)->SetName((int)str);
 }
 
 // ETriggerOBB::GetOwnerName() const
@@ -733,7 +733,7 @@ int ETriggerOBB::Func_00486e20(int a0)
 }
 
 // ETriggerOBB::SetBox(EBox3 const&)
-int ETriggerOBB::SetBox(int a0)
+int ETriggerOBB::SetBox(const EBox3 &box3)
 {
     int v21;
     int v11;
@@ -746,13 +746,13 @@ int ETriggerOBB::SetBox(int a0)
         ((Unk *)m_38)->Func_00486620(v5);  // EModelTriggerOBB::operator=(EModelTriggerOBB&)
         m_80 = m_80 | 2;
     }
-    *(S24 *)(m_38 + 4) = *(S24 *)a0;
+    *(S24 *)(m_38 + 4) = *(S24 *)&box3;
     v21 = m_24;
-    return ((ECollisionManager *)v21)->Update_0040c530((int)this);
+    return ((ECollisionManager *)v21)->Update_0040c530((ETriggerBase *)this);
 }
 
 // ETriggerSphere::ETriggerSphere(ESphere const&, EEntity*)
-int ETriggerSphere::Construct(int a0, int a1)
+int ETriggerSphere::Construct(const ESphere &sphere, EEntity *entity)
 {
     S28 v28;
     int v26;
@@ -770,20 +770,20 @@ int ETriggerSphere::Construct(int a0, int a1)
     *(float *)(v26 + 8) = 0.0f;
     *(float *)(v26 + 4) = 0.0f;
     *(float *)v26 = 0.0f;
-    m_4 = a1;
-    *(S12 *)((int)this + 52) = *(S12 *)a0;
+    m_4 = (int)entity;
+    *(S12 *)((int)this + 52) = *(S12 *)&sphere;
     if (m_4 != 0) {
         v5 = *(int *)(m_4 + 16);
-        ((Unk *)(v5 + 16))->Func_004136d0((int)&v11, (int)this + 52);  // EMatrix::TransformPoint
+        ((Unk *)(v5 + 16))->Func_004136d0((int)&v11, (int)this + 52);  // EMat4::TransformPoint
         *(S12 *)((int)this + 64) = *(S12 *)&v11;
         m_8 = *(int *)(v5 + 196);
         *(int *)(v5 + 196) = (int)this;
     } else {
         *(S12 *)((int)this + 64) = *(S12 *)((int)this + 52);
     }
-    m_4c = *(float *)(a0 + 12);
+    m_4c = *(float *)((int)&sphere + 12);
     m_1c = 2;
-    Func_004859f0((int)&g_782f80_c);  // ETriggerBase::SetCollisionManager(ECollisionManager*)
+    ((ETriggerBase *)this)->SetCollisionManager((int)&g_782f80_c);
     ((ETriggerBase *)this)->SetSleeping(0);
     return (int)this;
 }
@@ -801,37 +801,37 @@ int ETriggerSphere::Func_00487c90(int a0)
 }
 
 // ETriggerSphere::SetSphere(ESphere const&)
-int ETriggerSphere::SetSphere(int a0)
+int ETriggerSphere::SetSphere(const ESphere &sphere)
 {
     int v26;
     S28 v21;
     int v11;
     S12 v5;
 
-    *(S12 *)((int)this + 52) = *(S12 *)a0;
+    *(S12 *)((int)this + 52) = *(S12 *)&sphere;
     if (m_4 != 0) {
         v11 = *(int *)(m_4 + 16);
-        ((Unk *)(v11 + 16))->Func_004136d0((int)&v5, (int)this + 52);  // EMatrix::TransformPoint
+        ((Unk *)(v11 + 16))->Func_004136d0((int)&v5, (int)this + 52);  // EMat4::TransformPoint
         *(S12 *)((int)this + 64) = *(S12 *)&v5;
     } else {
         *(S12 *)((int)this + 64) = *(S12 *)((int)this + 52);
     }
-    m_4c = *(float *)(a0 + 12);
+    m_4c = *(float *)((int)&sphere + 12);
     v26 = m_24;
-    return ((ECollisionManager *)v26)->Update_0040c530((int)this);
+    return ((ECollisionManager *)v26)->Update_0040c530((ETriggerBase *)this);
 }
 
 // ETriggerSphere::ParentMoved(EPhysics*)
-int ETriggerSphere::ParentMoved(int a0)
+int ETriggerSphere::ParentMoved(EPhysics *physics)
 {
     int v21;
     S28 v11;
     S12 v5;
 
-    ((Unk *)(a0 + 16))->Func_004136d0((int)&v5, (int)this + 52);  // EMatrix::TransformPoint
+    ((Unk *)((int)physics + 16))->Func_004136d0((int)&v5, (int)this + 52);  // EMat4::TransformPoint
     *(S12 *)((int)this + 64) = *(S12 *)&v5;
     v21 = m_24;
-    return ((ECollisionManager *)v21)->Update_0040c530((int)this);
+    return ((ECollisionManager *)v21)->Update_0040c530((ETriggerBase *)this);
 }
 
 // ETriggerSphere::RequestRender() const
@@ -858,11 +858,11 @@ int ETriggerSphere::RequestRender()
     v59 = ((EListBase *)(g_78bc20 + 0x20c))->FindIndex(2);
     v5 = *(int *)(v59 + 8);
     ((V10_iii *)this)->Call((int)&v11, 40);
-    return ((EFont *)v5)->Display3dText((int)this + 64, (int)&v11, 0.3f, 2e+03f, (int)&g_786b90_c, (int)&g_7952b0_c, 1);
+    return ((EFont *)v5)->Display3dText(*(const EVec3 *)((int)this + 64), (const char *)&v11, 0.3f, 2e+03f, *(const EVec4 *)&g_786b90_c, *(const EVec2 *)&g_7952b0_c, 1);
 }
 
 // ETriggerSphere::Describe(char*, int) const
-int ETriggerSphere::Describe(int a0, int a1)
+int ETriggerSphere::Describe(char *a0, int a1)
 {
     int v5;
 
@@ -870,7 +870,7 @@ int ETriggerSphere::Describe(int a0, int a1)
 }
 
 // ETriggerSphere::Contains(EEntity*) const
-bool ETriggerSphere::Contains(int a0)
+bool ETriggerSphere::Contains(EEntity *entity)
 {
     float v28;
     S12 v26;
@@ -878,13 +878,13 @@ bool ETriggerSphere::Contains(int a0)
     S12 v11;
     float v5;
 
-    Func_004857d0((int)&v11, a0);
+    Func_004857d0((int)&v11, (int)entity);
     v28 = m_4c + v5;
     return ((Unk *)((Unk *)&v11)->Func_00401e20((int)&v21, (int)this + 64))->Func_00422a10() < (float)(v28 * v28);
 }
 
 // ETriggerSphere::ProcessIntersection(ESweepHitQuery const&, bool)
-void ETriggerSphere::ProcessIntersection(int a0, int a1)
+void ETriggerSphere::ProcessIntersection(const ESweepHitQuery &sweepHitQuery, int a1)
 {
     float v91;
     S12 v83;
@@ -901,17 +901,17 @@ void ETriggerSphere::ProcessIntersection(int a0, int a1)
     if (!((unsigned int)m_10 >> 5 & 0x7ffffff)) {
         return;
     }
-    v70 = *(float *)(a0 + 40);
-    v59 = ((Unk *)(a0 + 12))->Func_00401dc0((int)&v28, ((Unk *)(a0 + 24))->Func_00401e80((int)&v26, *(float *)(a0 + 36)));
+    v70 = *(float *)((int)&sweepHitQuery + 40);
+    v59 = ((Unk *)((int)&sweepHitQuery + 12))->Func_00401dc0((int)&v28, ((Unk *)((int)&sweepHitQuery + 24))->Func_00401e80((int)&v26, *(float *)((int)&sweepHitQuery + 36)));
     *(S12 *)&v21 = *(S12 *)v59;
     v11 = v70;
     v91 = m_4c + v11;
     v5 = ((Unk *)((Unk *)&v21)->Func_00401e20((int)&v39, (int)this + 64))->Func_00422a10() < (float)(v91 * v91) ? true : false;
     if (v5) {
-        ((ETriggerWithContents *)this)->AddEntity(*(int *)a0, 0);
+        ((ETriggerWithContents *)this)->AddEntity((EEntity *)(*(int *)&sweepHitQuery), 0);
         return;
     }
-    ((ETriggerWithContents *)this)->RemoveEntity(*(int *)a0, 0);
+    ((ETriggerWithContents *)this)->RemoveEntity((EEntity *)(*(int *)&sweepHitQuery), 0);
 }
 
 // ETriggerSphere::GetCollisionBoundingBox() const
@@ -925,7 +925,7 @@ int ETriggerSphere::GetCollisionBoundingBox(int a0)
 }
 
 // ETriggerSphere::Create(ESphere const&, EEntity*)
-int ETriggerSphere::Create(int a0, int a1)
+int ETriggerSphere::Create(const ESphere &sphere, EEntity *entity)
 {
     int v26;
     int v21;
@@ -934,7 +934,7 @@ int ETriggerSphere::Create(int a0, int a1)
 
     v11 = (int)_aligned_malloc(80, 16);
     if (v11 != 0) {
-        v26 = ((ETriggerSphere *)v11)->Construct(a0, a1);
+        v26 = ((ETriggerSphere *)v11)->Construct(sphere, entity);
     } else {
         v26 = 0;
     }
@@ -959,11 +959,11 @@ void Func_00488100(int a0)
 }
 
 // ETriggerMesh::ETriggerMesh(char const*, EMat4 const&)
-int ETriggerMesh::Construct_00488140(int a0, int a1)
+int ETriggerMesh::Construct_00488140(const char *str, const EMat4 &mat4)
 {
     ((ETriggerWithContents *)this)->Construct();
     m_0 = (int)&g_7054d4_c;
-    Func_00488230(a0, a1);  // ETriggerMesh::Init(char const*, EMat4 const&)
+    Init((int)str, (int)&mat4);
     return (int)this;
 }
 
@@ -977,24 +977,24 @@ int ETriggerMesh::Func_00488180(int a0)
 }
 
 // ETriggerMesh::ETriggerMesh(char const*, EEntity*)
-int ETriggerMesh::Construct_004881b0(int a0, int a1)
+int ETriggerMesh::Construct_004881b0(const char *str, EEntity *entity)
 {
     int v11;
     int v5;
 
     ((ETriggerWithContents *)this)->Construct();
     m_0 = (int)&g_7054d4_c;
-    m_4 = a1;
+    m_4 = (int)entity;
     v5 = *(int *)(m_4 + 16);
     m_8 = *(int *)(v5 + 196);
     *(int *)(v5 + 196) = (int)this;
     v11 = *(int *)(m_4 + 16);
-    Func_00488230(a0, v11 + 16);  // ETriggerMesh::Init(char const*, EMat4 const&)
+    Init((int)str, v11 + 16);
     return (int)this;
 }
 
 // ETriggerMesh::Init(char const*, EMat4 const&)
-void ETriggerMesh::Init(int a0, int a1)
+void ETriggerMesh::Init(const char *str, const EMat4 &mat4)
 {
     int v5;
 
@@ -1002,7 +1002,7 @@ void ETriggerMesh::Init(int a0, int a1)
         EMeshManager::Initialize();
     }
     v5 = g_783a30;
-    m_34 = ((EMeshManager *)v5)->LoadMesh(a0, 4);
+    m_34 = ((EMeshManager *)v5)->LoadMesh(str, (DATATYPE)4);
     if (m_34 == 0) {
         return;
     }
@@ -1010,14 +1010,14 @@ void ETriggerMesh::Init(int a0, int a1)
         if (g_783a30 == 0) {
             EMeshManager::Initialize();
         }
-        ((EMeshManager *)g_783a30)->UnloadMesh(m_34);
+        ((EMeshManager *)g_783a30)->UnloadMesh((EMesh *)(m_34));
         m_34 = 0;
         return;
     }
-    ((EMesh *)m_34)->SetRotation_00439c10(a1);
-    ((EMesh *)m_34)->SetPosition(a1 + 48);
+    ((EMesh *)m_34)->SetRotation_00439c10(mat4);
+    ((EMesh *)m_34)->SetPosition(*(const EVec3 *)((int)&mat4 + 48));
     m_1c = 4;
-    Func_004859f0((int)&g_782f80_c);  // ETriggerBase::SetCollisionManager(ECollisionManager*)
+    ((ETriggerBase *)this)->SetCollisionManager((int)&g_782f80_c);
     ((ETriggerBase *)this)->SetSleeping(0);
 }
 
@@ -1031,7 +1031,7 @@ int ETriggerMesh::Destruct()
         if (g_783a30 == 0) {
             EMeshManager::Initialize();
         }
-        ((EMeshManager *)g_783a30)->UnloadMesh(m_34);
+        ((EMeshManager *)g_783a30)->UnloadMesh((EMesh *)(m_34));
     }
     m_34 = -0x21524111;
     ((Unk *)((int)this + 40))->Func_0046dfe0();
@@ -1039,36 +1039,36 @@ int ETriggerMesh::Destruct()
 }
 
 // ETriggerMesh::SetPosition(EVec3 const&)
-int ETriggerMesh::SetPosition(int a0)
+int ETriggerMesh::SetPosition(const EVec3 &vec3)
 {
     int v5;
 
-    ((EMesh *)m_34)->SetPosition(a0);
+    ((EMesh *)m_34)->SetPosition(vec3);
     v5 = m_24;
-    return ((ECollisionManager *)v5)->Update_0040c530((int)this);
+    return ((ECollisionManager *)v5)->Update_0040c530((ETriggerBase *)this);
 }
 
 // ETriggerMesh::SetRotation(EMat4 const&)
-int ETriggerMesh::SetRotation(int a0)
+int ETriggerMesh::SetRotation(const EMat4 &mat4)
 {
     int v5;
 
-    ((EMesh *)m_34)->SetRotation_00439c10(a0);
+    ((EMesh *)m_34)->SetRotation_00439c10(mat4);
     v5 = m_24;
-    return ((ECollisionManager *)v5)->Update_0040c530((int)this);
+    return ((ECollisionManager *)v5)->Update_0040c530((ETriggerBase *)this);
 }
 
 // ETriggerMesh::ParentMoved(EPhysics*)
-int ETriggerMesh::ParentMoved(int a0)
+int ETriggerMesh::ParentMoved(EPhysics *physics)
 {
     int v11;
     int v5;
 
-    v5 = a0 + 16;
-    ((EMesh *)m_34)->SetPosition(v5 + 48);
-    ((EMesh *)m_34)->SetRotation_00439c10(v5);
+    v5 = (int)physics + 16;
+    ((EMesh *)m_34)->SetPosition(*(const EVec3 *)(v5 + 48));
+    ((EMesh *)m_34)->SetRotation_00439c10(*(const EMat4 *)v5);
     v11 = m_24;
-    return ((ECollisionManager *)v11)->Update_0040c530((int)this);
+    return ((ECollisionManager *)v11)->Update_0040c530((ETriggerBase *)this);
 }
 
 // ETriggerMesh::GetCollisionBoundingBox() const
@@ -1079,7 +1079,7 @@ int ETriggerMesh::GetCollisionBoundingBox(int a0)
 }
 
 // ETriggerMesh::Contains(EEntity*) const
-unsigned char ETriggerMesh::Contains(int a0)
+unsigned char ETriggerMesh::Contains(EEntity *entity)
 {
     S24 v39;
     int v28;
@@ -1088,14 +1088,14 @@ unsigned char ETriggerMesh::Contains(int a0)
     float v11;
     S12 v5;
 
-    Func_004857d0((int)&v21, a0);
-    v28 = *(int *)(a0 + 16);
+    Func_004857d0((int)&v21, (int)entity);
+    v28 = *(int *)((int)entity + 16);
     ((Unk *)&v21)->Func_00401dc0((int)&v5, ((Unk *)(v28 + 224))->Func_00401e80((int)&v26, -v11));
     return ((EMesh *)m_34)->CheckForContainment((int)&v5, 1);
 }
 
 // ETriggerMesh::Describe(char*, int) const
-int ETriggerMesh::Describe(int a0, int a1)
+int ETriggerMesh::Describe(char *a0, int a1)
 {
     int v11;
     int v5;
@@ -1129,9 +1129,9 @@ int ETriggerMesh::RequestRender()
     v5 = 1;
     v11 = ((EMesh *)m_34)->GetInclusiveTrans();
     v21 = *(int *)(*(int *)(m_34 + 24) + 128);
-    ((ECollisionTree *)v21)->RequestRender(v11, 0, (int)&g_786bb4_f, 0);
-    ((ECollisionTree *)v21)->RequestRender(v11, 3, (int)&g_786ba4_f, 0);
-    return ((ETriggerBase *)this)->RequestRenderListenerNames("Mesh Trig", v11 + 48);
+    ((ECollisionTree *)v21)->RequestRender(*(const EMat4 *)v11, (COLLISIONPOLYSTYLE)0, *(const EVec4 *)&g_786bb4_f, 0);
+    ((ECollisionTree *)v21)->RequestRender(*(const EMat4 *)v11, (COLLISIONPOLYSTYLE)3, *(const EVec4 *)&g_786ba4_f, 0);
+    return ((ETriggerBase *)this)->RequestRenderListenerNames("Mesh Trig", *(const EVec3 *)(v11 + 48));
 }
 
 int Class_00407c90::Func_004888e0()

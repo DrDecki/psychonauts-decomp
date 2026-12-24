@@ -15,20 +15,20 @@ struct Unk {
 
 class EEntity : public Unk {
 public:
-    int Construct(int, int);
+    int Construct(EDomain *, const char *);
     int Destruct();
-    int InitEntity(int);
+    int InitEntity(EDomain *);
     int ProcessFrame(float);
 };
 
 class EParticleAffectorEntity : public Unk {
 public:
-    int Construct(int a0, int a1);
+    int Construct(EDomain *domain, const char *str);
     void Func_004a4a50(int a0);
     void RunAffectors();
     int Func_004a4a70(int a0);
     int Destruct();
-    int InitEntity(int a0);
+    int InitEntity(EDomain *domain);
     void ProcessFrame(float a0);
 
     int m_0;
@@ -45,7 +45,7 @@ public:
 };
 
 // EParticleAffectorEntity::EParticleAffectorEntity(EDomain*, char const*)
-int EParticleAffectorEntity::Construct(int a0, int a1)
+int EParticleAffectorEntity::Construct(EDomain *domain, const char *str)
 {
     int v39;
     int v28;
@@ -54,7 +54,7 @@ int EParticleAffectorEntity::Construct(int a0, int a1)
     int v11;
     int v5;
 
-    ((EEntity *)this)->Construct(a0, a1);
+    ((EEntity *)this)->Construct(domain, str);
     m_0 = (int)&g_707074_c;
     v5 = (int)this + 112;
     *(float *)(v5 + 8) = 0.0f;
@@ -110,9 +110,9 @@ int EParticleAffectorEntity::Destruct()
 }
 
 // EParticleAffectorEntity::InitEntity(EDomain*)
-int EParticleAffectorEntity::InitEntity(int a0)
+int EParticleAffectorEntity::InitEntity(EDomain *domain)
 {
-    ((EEntity *)this)->InitEntity(a0);
+    ((EEntity *)this)->InitEntity(domain);
     return ((EPhysics *)m_10)->SetFlag(4, 1);
 }
 

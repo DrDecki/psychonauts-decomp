@@ -32,7 +32,7 @@ public:
 
 class EPositionCurveSegment : public Unk {
 public:
-    int InitCatmullRom(int);
+    int InitCatmullRom(const EVec3 *);
 };
 
 class ESplineDistribution : public Unk {
@@ -120,9 +120,9 @@ int ESplineDistribution::GetTangent(int a0)
     v21 = m_3c - 3;
     v26 = (int)((float)v21 * m_34);
     v11 = (float)v21 * m_34 - (float)v26;
-    ((EPositionCurveSegment *)&v28)->InitCatmullRom(v26 * 12 + m_40);
+    ((EPositionCurveSegment *)&v28)->InitCatmullRom((const EVec3 *)(v26 * 12 + m_40));
     ((Unk *)&v28)->Func_006a0cf0((int)&v5, v11);
-    ((Unk *)&v5)->Func_00413310();  // Vector3::Normalize
+    ((Unk *)&v5)->Func_00413310();  // EVec3::Normalize
     *(S12 *)a0 = *(S12 *)&v5;
     return a0;
 }
@@ -172,14 +172,14 @@ void ESplineDistribution::GetParticles(int a0, int a1)
         v28 = 0.0f;
         v83 = 1.0f / (float)(a1 - 1);
         v39 = (float)(m_3c - 3) * v83;
-        ((EPositionCurveSegment *)&v91)->InitCatmullRom(m_40);
+        ((EPositionCurveSegment *)&v91)->InitCatmullRom((const EVec3 *)(m_40));
         while (v28 <= 1.0f) {
             v113 = (int)((float)v21 * v28);
             if (v113 >= v21) {
                 v113 = v21 - 1;
             }
             if (v113 != v45) {
-                ((EPositionCurveSegment *)&v91)->InitCatmullRom(v113 * 12 + m_40);
+                ((EPositionCurveSegment *)&v91)->InitCatmullRom((const EVec3 *)(v113 * 12 + m_40));
                 v45 = v113;
             }
             v94 = (float)v21 * v28 - (float)v113;

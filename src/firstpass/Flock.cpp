@@ -12,7 +12,6 @@ extern char g_7933e0_c;
 
 // member functions of any class
 struct Unk {
-    float Func_00401900(int);
     int Func_00401dc0(int, int);
     int Func_00401e20(int, int);
     int Func_00401e80(int, float);
@@ -20,16 +19,10 @@ struct Unk {
     int Func_00413100(int);
     float Func_00413310();
     float Func_004134e0();
-    int Func_00418a10(int, int);
     float Func_00422a10();
     int Func_0045aaa0(int, float);
     int Func_00465000(float);
     int Func_005e6930();
-    int Func_005e6a70(int);
-    int Func_005e6bb0(int);
-    int Func_005e6d40(int);
-    int Func_005e6ff0(int);
-    int Func_005e75e0(int);
     int Func_005e7750();
 };
 
@@ -48,13 +41,18 @@ class EFlock : public Unk {
 public:
     int Construct();
     void Destruct();
-    void doIt(int a0);
-    void LureBoid(int a0);
-    void ConvergeBoid(int a0);
-    void AvoidBoid(int a0);
-    void AvoidObstacles(int a0);
-    void MatchFlockDir(int a0);
+    void doIt(const EVec3 &vec3);
+    void LureBoid(unsigned int a0);
+    void ConvergeBoid(unsigned int a0);
+    void AvoidBoid(unsigned int a0);
+    void AvoidObstacles(unsigned int a0);
+    void MatchFlockDir(unsigned int a0);
     void LimitBoids();
+    int AvoidBoid(int);
+    int AvoidObstacles(int);
+    int ConvergeBoid(int);
+    int LureBoid(int);
+    int MatchFlockDir(int);
 
     float m_0;
     float m_4;
@@ -63,6 +61,12 @@ public:
     float m_10;
     float m_14;
     float m_18;
+};
+
+class EVec3 : public Unk {
+public:
+    int Cross(int, int);
+    float Dot(const EVec3 &);
 };
 
 // EFlock::EFlock()
@@ -128,25 +132,25 @@ void EFlock::Destruct()
 }
 
 // EFlock::doIt(EVec3 const&)
-void EFlock::doIt(int a0)
+void EFlock::doIt(const EVec3 &vec3)
 {
     int v5;
 
-    *(S12 *)((int)this + 28) = *(S12 *)a0;
+    *(S12 *)((int)this + 28) = *(S12 *)&vec3;
     v5 = 0;
     for (; (unsigned int)v5 < (*(int *)&m_0); v5 = v5 + 1) {
         *(S12 *)(int)&((S160 *)((int)this + 72))[v5] = *(S12 *)(int)&((S160 *)((int)this + 184))[v5];
-        Func_005e6a70(v5);  // EFlock::LureBoid(unsigned int)
-        Func_005e6bb0(v5);  // EFlock::ConvergeBoid(unsigned int)
-        Func_005e6d40(v5);  // EFlock::AvoidBoid(unsigned int)
-        Func_005e75e0(v5);  // EFlock::MatchFlockDir(unsigned int)
-        Func_005e6ff0(v5);  // EFlock::AvoidObstacles(unsigned int)
+        LureBoid(v5);
+        ConvergeBoid(v5);
+        AvoidBoid(v5);
+        MatchFlockDir(v5);
+        AvoidObstacles(v5);
     }
     Func_005e7750();  // EFlock::LimitBoids()
 }
 
 // EFlock::LureBoid(unsigned int)
-void EFlock::LureBoid(int a0)
+void EFlock::LureBoid(unsigned int a0)
 {
     int v93;
     S60 v92;
@@ -171,18 +175,18 @@ void EFlock::LureBoid(int a0)
     *(S12 *)&v28 = *(S12 *)((Unk *)((int)this + 28))->Func_00401e20((int)&v83, (int)&((S160 *)((int)this + 48))[a0]);
     if (((Unk *)&v28)->Func_00422a10() < v5) {
         *(S12 *)&v70 = *(S12 *)&v28;
-        ((Unk *)&v70)->Func_00413310();  // Vector3::Normalize
-        v45 = ((Unk *)&v70)->Func_00401900((int)&((S160 *)((int)this + 184))[a0]);
+        ((Unk *)&v70)->Func_00413310();  // EVec3::Normalize
+        v45 = ((EVec3 *)&v70)->Dot(*(const EVec3 *)((int)&((S160 *)((int)this + 184))[a0]));
         v59 = v45 < 0.0f ? -1.0f : 1.0f;
         if (K(1)) {
-            ((Unk *)&v28)->Func_00413310();  // Vector3::Normalize
+            ((Unk *)&v28)->Func_00413310();  // EVec3::Normalize
             ((Unk *)(int)&((S160 *)((int)this + 72))[a0])->Func_004130b0(Func_004135c0((int)&v91, v39, (int)&v28));
         }
     }
 }
 
 // EFlock::ConvergeBoid(unsigned int)
-void EFlock::ConvergeBoid(int a0)
+void EFlock::ConvergeBoid(unsigned int a0)
 {
     S60 v93;
     S12 v92;
@@ -218,14 +222,14 @@ void EFlock::ConvergeBoid(int a0)
     if (v26 != 0.0f) {
         ((Unk *)&v21)->Func_00465000(v26);
         *(S12 *)&v45 = *(S12 *)((Unk *)&v21)->Func_00401e20((int)&v91, (int)&((S160 *)((int)this + 48))[a0]);
-        ((Unk *)&v45)->Func_00413310();  // Vector3::Normalize
+        ((Unk *)&v45)->Func_00413310();  // EVec3::Normalize
         v70 = 0.5f;
         ((Unk *)(int)&((S160 *)((int)this + 72))[a0])->Func_004130b0(Func_004135c0((int)&v92, v70, (int)&v45));
     }
 }
 
 // EFlock::AvoidBoid(unsigned int)
-void EFlock::AvoidBoid(int a0)
+void EFlock::AvoidBoid(unsigned int a0)
 {
     S52 v43;
     S60 v38;
@@ -267,17 +271,17 @@ void EFlock::AvoidBoid(int a0)
             v26 = 0.0f;
             v83 = ((Unk *)&v28)->Func_00422a10();
             if (v83 != 0.0f && v83 < v59) {
-                v92 = ((Unk *)&v28)->Func_004134e0();  // Vector3::Length
-                v91 = ((Unk *)&v28)->Func_00401900((int)&((S160 *)((int)this + 184))[a0]) / v92;
+                v92 = ((Unk *)&v28)->Func_004134e0();  // EVec3::Length
+                v91 = ((EVec3 *)&v28)->Dot(*(const EVec3 *)((int)&((S160 *)((int)this + 184))[a0])) / v92;
                 v93 = v91 < 0.0f ? -1.0f : 1.0f;
                 if (v91 > v5) {
-                    v113 = -(((Unk *)&v28)->Func_00401900((int)&((S160 *)((int)this + 160))[a0]) < 0.0f ? -1.0f : 1.0f);
+                    v113 = -(((EVec3 *)&v28)->Dot(*(const EVec3 *)((int)&((S160 *)((int)this + 160))[a0])) < 0.0f ? -1.0f : 1.0f);
                     Func_004135c0((int)&v94, 1.0f, ((Unk *)&v28)->Func_00401dc0((int)&v24, ((Unk *)((Unk *)Func_004135c0((int)&v157, v113, (int)&((S160 *)((int)this + 160))[a0]))->Func_00401e80((int)&v8, v45))->Func_00401e80((int)&v19, 3.0f)));
                     ((Unk *)(int)&((S160 *)((int)this + 72))[a0])->Func_004130b0((int)&v94);
                 }
                 if (v83 < v39) {
                     v117 = 1.0f * (v39 - v83) / v39;
-                    ((Unk *)&v28)->Func_00413310();  // Vector3::Normalize
+                    ((Unk *)&v28)->Func_00413310();  // EVec3::Normalize
                     ((Unk *)(int)&((S160 *)((int)this + 72))[a0])->Func_00413100(Func_004135c0((int)&v34, v117, (int)&v28));
                 }
             }
@@ -286,7 +290,7 @@ void EFlock::AvoidBoid(int a0)
 }
 
 // EFlock::AvoidObstacles(unsigned int)
-void EFlock::AvoidObstacles(int a0)
+void EFlock::AvoidObstacles(unsigned int a0)
 {
     S52 v43;
     S60 v38;
@@ -328,17 +332,17 @@ void EFlock::AvoidObstacles(int a0)
             v26 = 0.0f;
             v83 = ((Unk *)&v28)->Func_00422a10();
             if (v83 != 0.0f && v83 < v59) {
-                v92 = ((Unk *)&v28)->Func_004134e0();  // Vector3::Length
-                v91 = ((Unk *)&v28)->Func_00401900((int)&((S160 *)((int)this + 184))[a0]) / v92;
+                v92 = ((Unk *)&v28)->Func_004134e0();  // EVec3::Length
+                v91 = ((EVec3 *)&v28)->Dot(*(const EVec3 *)((int)&((S160 *)((int)this + 184))[a0])) / v92;
                 v93 = v91 < 0.0f ? -1.0f : 1.0f;
                 if (v91 > v5) {
-                    v113 = -(((Unk *)&v28)->Func_00401900((int)&((S160 *)((int)this + 160))[a0]) < 0.0f ? -1.0f : 1.0f);
+                    v113 = -(((EVec3 *)&v28)->Dot(*(const EVec3 *)((int)&((S160 *)((int)this + 160))[a0])) < 0.0f ? -1.0f : 1.0f);
                     Func_004135c0((int)&v94, 3.0f, ((Unk *)&v28)->Func_00401dc0((int)&v24, ((Unk *)((Unk *)Func_004135c0((int)&v157, v113, (int)&((S160 *)((int)this + 160))[a0]))->Func_00401e80((int)&v8, v45))->Func_00401e80((int)&v19, 3.0f)));
                     ((Unk *)(int)&((S160 *)((int)this + 72))[a0])->Func_004130b0((int)&v94);
                 }
                 if (v83 < v39) {
                     v117 = 1.0f * (v39 - v83) / v39;
-                    ((Unk *)&v28)->Func_00413310();  // Vector3::Normalize
+                    ((Unk *)&v28)->Func_00413310();  // EVec3::Normalize
                     ((Unk *)(int)&((S160 *)((int)this + 72))[a0])->Func_00413100(Func_004135c0((int)&v34, v117, (int)&v28));
                 }
             }
@@ -347,7 +351,7 @@ void EFlock::AvoidObstacles(int a0)
 }
 
 // EFlock::MatchFlockDir(unsigned int)
-void EFlock::MatchFlockDir(int a0)
+void EFlock::MatchFlockDir(unsigned int a0)
 {
     S60 v93;
     S12 v92;
@@ -382,7 +386,7 @@ void EFlock::MatchFlockDir(int a0)
     }
     if (v26 != 0.0f) {
         *(S12 *)&v45 = *(S12 *)((Unk *)&v21)->Func_0045aaa0((int)&v91, v26);
-        ((Unk *)&v45)->Func_00413310();  // Vector3::Normalize
+        ((Unk *)&v45)->Func_00413310();  // EVec3::Normalize
         v70 = 0.5f;
         ((Unk *)(int)&((S160 *)((int)this + 72))[a0])->Func_004130b0(Func_004135c0((int)&v92, v70, (int)&v45));
     }
@@ -413,8 +417,8 @@ void EFlock::LimitBoids()
             *(float *)((int)this + v5 * 160 + 68) = *(float *)((int)this + v5 * 160 + 80);
             *(S12 *)&v39 = *(S12 *)(int)&((S160 *)((int)this + 60))[v5];
             v28 = 0.0f;
-            v21 = ((Unk *)&v39)->Func_004134e0();  // Vector3::Length
-            ((Unk *)&v39)->Func_00413310();  // Vector3::Normalize
+            v21 = ((Unk *)&v39)->Func_004134e0();  // EVec3::Length
+            ((Unk *)&v39)->Func_00413310();  // EVec3::Normalize
             if (v21 != 0.0f && v21 < m_14) {
                 v45 = m_14 / v21;
                 *(float *)((int)this + v5 * 160 + 60) = *(float *)((int)this + v5 * 160 + 60) * v45;
@@ -436,7 +440,7 @@ void EFlock::LimitBoids()
             v91 = 1.0f;
             v83 = 0.0f;
             *(S12 *)(int)&((S160 *)((int)this + 172))[v5] = *(S12 *)&v92;
-            *(S12 *)(int)&((S160 *)((int)this + 160))[v5] = *(S12 *)((Unk *)(int)&((S160 *)((int)this + 172))[v5])->Func_00418a10((int)&v93, (int)&((S160 *)((int)this + 184))[v5]);
+            *(S12 *)(int)&((S160 *)((int)this + 160))[v5] = *(S12 *)((EVec3 *)(int)&((S160 *)((int)this + 172))[v5])->Cross((int)&v93, (int)&((S160 *)((int)this + 184))[v5]);
         }
     }
 }

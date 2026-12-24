@@ -1,12 +1,11 @@
-// Native file-manager dispatch; EFileManager name is verified by RTTI.
-// Method/helper/record names and unresolved handle meanings are provisional.
-#include "diagnostic.h"
+// DFUtil/EFileManager.cpp
+#include "EFile.h"
 
 struct PackedFileSlot {
     char opaque0[8];             // original vtable/other state, preserved
-    void *m_first;               // +0x08
-    void *m_second;              // +0x0c
-    unsigned int m_position;     // +0x10; reset on acquisition
+    void *m_first;                  // 0x08
+    void *m_second;                 // 0x0c
+    unsigned int m_position;        // 0x10; reset on acquisition
 
     bool IsUsed() { return m_first != 0 || m_second != 0; }
 
@@ -20,7 +19,7 @@ struct PackedFileSlot {
 
 struct PackageReadSource {
     char opaque0[0x20];
-    DiagnosticFile *m_file;
+    EFile *m_file;
 };
 
 struct PackageReadEntry {
@@ -29,11 +28,11 @@ struct PackageReadEntry {
     unsigned int m_size;
 };
 
-// 0x006aabb0. Unsigned wrap and past-end subtraction are native behavior.
+// 0x006aabb0.
 unsigned int ReadPackedData(PackageReadSource *package, PackageReadEntry *entry,
                            unsigned int position, void *data, unsigned int size)
 {
-    DiagnosticFile *file = package->m_file;
+    EFile *file = package->m_file;
     if (position + size > entry->m_size)
         size = entry->m_size - position;
     file->Seek(entry->m_offset + position, 0);
@@ -71,10 +70,13 @@ unsigned int PackedFileSlot::Size()
     return ((PackageReadEntry *)m_second)->m_size;
 }
 
-extern PackedFileSlot g_packedFileSlots[4]; // 0x00795c80; initialization unresolved
-DiagnosticFile *OpenNativeFile(const char *name, unsigned int options); // 0x006a8180
+extern PackedFileSlot g_packedFileSlots[4]; // 0x00795c80
+class EWin32File {
+public:
+    static EFile *Open(const char *name, unsigned int options);
+};
 
-DiagnosticFile *AcquirePackedFile(void *first, void *second)
+EFile *AcquirePackedFile(void *first, void *second)
 {
     for (unsigned int i = 0; i < 4; i++) {
         PackedFileSlot *file = &g_packedFileSlots[i];
@@ -83,13 +85,13 @@ DiagnosticFile *AcquirePackedFile(void *first, void *second)
             result->m_first = first;
             result->m_second = second;
             result->m_position = 0;
-            return (DiagnosticFile *)result;
+            return (EFile *)result;
         }
     }
     return 0;
 }
 
-DiagnosticFile *EFileManager::Open(const char *name, unsigned int options, int mode)
+EFile *EFileManager::Open(const char *name, unsigned int options, int mode)
 {
     if (!name)
         return 0;
@@ -105,12 +107,12 @@ DiagnosticFile *EFileManager::Open(const char *name, unsigned int options, int m
     // resolvedPath/second are opaque resolver outputs; first is its path result.
     void *resolvedPath = 0;
     void *second = 0;
-    const char *first = ResolvePath(name, mode, &resolvedPath, &second);
+    const char *first = GetFullPath(name, mode, &resolvedPath, &second);
     if (resolvedPath && second) {
         return AcquirePackedFile(resolvedPath, second);
     } else {
         if (!first)
             return 0;
-        return OpenNativeFile(first, options);
+        return EWin32File::Open(first, options);
     }
 }

@@ -224,7 +224,7 @@ static const char *travglobals (lua_State *L, const TObject *o) {
   Hash *g = L->gt;
   int i;
   for (i=0; i<g->size; i++) {
-    if (luaO_equalValue(o, node(g, i)->valtt, &node(g, i)->val) &&
+    if (luaO_equalTypedValue(o, node(g, i)->valtt, &node(g, i)->val) &&
         node(g, i)->keytt == LUA_TSTRING) 
       return node(g, i)->key.ts->str;
   }

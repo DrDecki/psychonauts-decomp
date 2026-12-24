@@ -74,7 +74,6 @@ struct V13_bi {
 
 // member functions of any class
 struct Unk {
-    float Func_00401900(int);
     int Func_00401dc0(int, int);
     int Func_00401e80(int, float);
     int Func_0040da60(int, int);
@@ -86,7 +85,6 @@ struct Unk {
     int Func_004b7740();
     int Func_004b7750(int);
     int Func_004b7780();
-    int Func_004bc230(int);
     int Func_004e5d70();
     int Func_004e5d90();
 };
@@ -94,26 +92,9 @@ struct Unk {
 int Func_004135c0(int, float, int);
 float Func_004b9330(float, float, float);
 
-class Class_004bc230 : public Unk {
-public:
-    int Func_004bc230(int a0);
-
-    float m_0;
-    float m_4;
-    float m_8;
-    char padc[0x4];
-    float m_10;
-    float m_14;
-    float m_18;
-    char pad1c[0x4];
-    float m_20;
-    float m_24;
-    float m_28;
-};
-
 class EBallControlHandler : public Unk {
 public:
-    int Construct(int a0);
+    int Construct(GameApp *gameApp);
     void Func_004b7700(int a0);
     int Func_004b7720();
     int Func_004b7730();
@@ -123,14 +104,14 @@ public:
     void LevelInit();
     void InhibitJump(float a0);
     bool Deactivate();
-    bool IsPlayingAnimBefore(int a0, int a1);
+    bool IsPlayingAnimBefore(const char *str, int a1);
     void AdjustVelocityForJump();
-    bool HC_ActivatePowers(int a0);
-    void PostHandleControls_Internal(int a0);
-    bool IsLevitationActivated(int a0);
+    bool HC_ActivatePowers(Input &input);
+    void PostHandleControls_Internal(Input &input);
+    bool IsLevitationActivated(const Input &input);
     void moreHandleControls();
     float getBallGroundDeltaHeight();
-    void PopBall(unsigned char a0);
+    void PopBall(bool a0);
     int PopBall(int);
 
     int m_0;
@@ -161,9 +142,9 @@ class EControlHandler : public Unk {
 public:
     void LevelCleanup();
     void Shutdown();
-    void DrawDebug(int a0);
+    void DrawDebug(DisplayTextHelper &displayTextHelper);
     void onActionChanged(int a0, int a1);
-    int Construct(int);
+    int Construct(GameApp *);
     bool Deactivate();
     bool InAction(int);
     static bool InActions(int, int, int, int);
@@ -173,7 +154,7 @@ public:
 
 class EDomain : public Unk {
 public:
-    unsigned char CheckForCollision(int);
+    unsigned char CheckForCollision(ECollide &);
 };
 
 class EEntity : public Unk {
@@ -181,13 +162,29 @@ public:
     int SetEntityFlag(int, int);
 };
 
+class EMat4 : public Unk {
+public:
+    int GetRotation(int a0);
+
+    float m_0;
+    float m_4;
+    float m_8;
+    char padc[0x4];
+    float m_10;
+    float m_14;
+    float m_18;
+    char pad1c[0x4];
+    float m_20;
+    float m_24;
+    float m_28;
+};
+
 class EMeshEntity : public Unk {
 public:
     int GetActionName(int);
-    int GetActionNumber(int);
+    int GetActionNumber(const char *);
     bool InAction(int);
     int IsPlayingAnim_0043d0c0(const char *);
-    int IsPlayingAnim_0043d0c0(int);
     int ResetIdleAnimationTimer();
     bool SetNewActionEx_00440b30(int, int, int, int);
 };
@@ -197,18 +194,23 @@ public:
     unsigned char SetAbsPosition(int, int);
 };
 
+class EVec3 : public Unk {
+public:
+    float Dot(const EVec3 &);
+};
+
 class GameApp : public Unk {
 public:
-    int GetControlHandlerByType(int);
+    int GetControlHandlerByType(CONTROL_HANDLER_TYPE);
 };
 
 // EBallControlHandler::EBallControlHandler(GameApp*)
-int EBallControlHandler::Construct(int a0)
+int EBallControlHandler::Construct(GameApp *gameApp)
 {
     int v11;
     int v5;
 
-    ((EControlHandler *)this)->Construct(a0);
+    ((EControlHandler *)this)->Construct(gameApp);
     m_0 = (int)&g_707564_c;
     v5 = (int)this + 0x230;
     *(float *)v5 = 0.0f;
@@ -241,7 +243,7 @@ void EControlHandler::Shutdown()
 }
 
 // EControlHandler::DrawDebug(DisplayTextHelper&)
-void EControlHandler::DrawDebug(int a0)
+void EControlHandler::DrawDebug(DisplayTextHelper &displayTextHelper)
 {
 }
 
@@ -373,7 +375,7 @@ bool EBallControlHandler::Deactivate()
     PopBall(0);
     v11 = 3e+02f;
     *(S12 *)&v28 = *(S12 *)(v26 + 104);
-    v21 = ((Unk *)&v28)->Func_00401900(v26 + 224);
+    v21 = ((EVec3 *)&v28)->Dot(*(const EVec3 *)(v26 + 224));
     if (v21 > v11) {
         v19 = *(int *)(v5 + 16);
         *(S12 *)&v39 = *(S12 *)(v19 + 104);
@@ -395,11 +397,11 @@ bool EBallControlHandler::Deactivate()
 }
 
 // EBallControlHandler::IsPlayingAnimBefore(char const*, float)
-bool EBallControlHandler::IsPlayingAnimBefore(int a0, int a1)
+bool EBallControlHandler::IsPlayingAnimBefore(const char *str, int a1)
 {
     int v5;
 
-    v5 = ((EMeshEntity *)Func_004e5d90())->IsPlayingAnim_0043d0c0(a0);
+    v5 = ((EMeshEntity *)Func_004e5d90())->IsPlayingAnim_0043d0c0(str);
     if (v5 == 0) {
         return false;
     }
@@ -452,7 +454,7 @@ void EBallControlHandler::AdjustVelocityForJump()
     v59 = *(int *)(v92 + 16);
     *(S12 *)&v5 = *(S12 *)(v59 + 236);
     *(S12 *)&v70 = *(S12 *)(v59 + 104);
-    v11 = ((Unk *)&v70)->Func_00401900((int)&v5);
+    v11 = ((EVec3 *)&v70)->Dot(*(const EVec3 *)&v5);
     if (v11 < 5e+01f) {
         return;
     }
@@ -490,7 +492,7 @@ float Func_004b9330(float a0, float a1, float a2)
 }
 
 // EBallControlHandler::HC_ActivatePowers(Input&)
-bool EBallControlHandler::HC_ActivatePowers(int a0)
+bool EBallControlHandler::HC_ActivatePowers(Input &input)
 {
     unsigned char v113;
     int v94;
@@ -514,10 +516,10 @@ bool EBallControlHandler::HC_ActivatePowers(int a0)
         v83 = K(21) >> 5;
         v70 = 1 << (K(21) & 31);
         v91 = (int)((((int *)(v11 + 148))[v83] & v70) != 0);
-        if (v91 && *(int *)(a0 + 92) == -1 && ((*(int *)(a0 + 76) != -1 && *(int *)(a0 + 76) != 0x2328 && *(int *)(a0 + 76) != 0x6978) || *(unsigned char *)(a0 + 38))) {
+        if (v91 && *(int *)((int)&input + 92) == -1 && ((*(int *)((int)&input + 76) != -1 && *(int *)((int)&input + 76) != 0x2328 && *(int *)((int)&input + 76) != 0x6978) || *(unsigned char *)((int)&input + 38))) {
             ((EMeshEntity *)v5)->ResetIdleAnimationTimer();
-            v21 = *(int *)(a0 + 76);
-            if (*(unsigned char *)(a0 + 38)) {
+            v21 = *(int *)((int)&input + 76);
+            if (*(unsigned char *)((int)&input + 38)) {
                 v26 = *(int *)(*(int *)(g_78bc20 + 0x823c) + 0x23c);
             } else {
                 if (v21 == 0 || v21 == 0x7b0c || v21 == 0x1194) {
@@ -539,16 +541,16 @@ bool EBallControlHandler::HC_ActivatePowers(int a0)
         v94 = K(21) >> 5;
         v93 = 1 << (K(21) & 31);
         v113 = (int)((((int *)(v11 + 148))[v94] & v93) != 0);
-        if (v113 && (*(unsigned char *)(a0 + 33) || *(unsigned char *)(a0 + 30) || *(unsigned char *)(a0 + 35))) {
+        if (v113 && (*(unsigned char *)((int)&input + 33) || *(unsigned char *)((int)&input + 30) || *(unsigned char *)((int)&input + 35))) {
             ((EMeshEntity *)v5)->ResetIdleAnimationTimer();
             v28 = *(int *)(g_78bc20 + 0x823c);
-            if (*(unsigned char *)(a0 + 33) && Slot(*(int *)(v28 + K(1) * 116 + 0x2e4)) != 0) {
+            if (*(unsigned char *)((int)&input + 33) && Slot(*(int *)(v28 + K(1) * 116 + 0x2e4)) != 0) {
                 ((EBubbleControlHandler *)v28)->ActivateQuickPick(1, 5);
             } else {
-                if (*(unsigned char *)(a0 + 30) && Slot(*(int *)(v28 + K(0) * 116 + 0x2e4)) != 0) {
+                if (*(unsigned char *)((int)&input + 30) && Slot(*(int *)(v28 + K(0) * 116 + 0x2e4)) != 0) {
                     ((EBubbleControlHandler *)v28)->ActivateQuickPick(0, 2);
                 } else {
-                    if (*(unsigned char *)(a0 + 35) && Slot(*(int *)(v28 + K(2) * 116 + 0x2e4)) != 0) {
+                    if (*(unsigned char *)((int)&input + 35) && Slot(*(int *)(v28 + K(2) * 116 + 0x2e4)) != 0) {
                         ((EBubbleControlHandler *)v28)->ActivateQuickPick(2, 7);
                     } else {
                         return false;
@@ -563,7 +565,7 @@ bool EBallControlHandler::HC_ActivatePowers(int a0)
 }
 
 // EBallControlHandler::PostHandleControls_Internal(Input&)
-void EBallControlHandler::PostHandleControls_Internal(int a0)
+void EBallControlHandler::PostHandleControls_Internal(Input &input)
 {
     int v117;
     int v113;
@@ -594,7 +596,7 @@ void EBallControlHandler::PostHandleControls_Internal(int a0)
             ((Unk *)&v45)->Func_0040da60((int)&v11, ((Unk *)&v11)->Func_00401dc0((int)&v91, ((Unk *)(v70 + 224))->Func_00401e80((int)&v83, -4e+01f)));
             v113 = Func_004e5d90();
             v117 = *(int *)(v113 + 52);
-            ((EDomain *)v117)->CheckForCollision((int)&v45);
+            ((EDomain *)v117)->CheckForCollision(*(ECollide *)&v45);
             *(int *)(v70 + 0x170) = v59;
             ((EPhysics *)v70)->SetAbsPosition((int)&v39, 1);
         }
@@ -602,12 +604,12 @@ void EBallControlHandler::PostHandleControls_Internal(int a0)
 }
 
 // EBallControlHandler::IsLevitationActivated(Input const&)
-bool EBallControlHandler::IsLevitationActivated(int a0)
+bool EBallControlHandler::IsLevitationActivated(const Input &input)
 {
     int v5;
 
-    v5 = ((GameApp *)g_78bc20)->GetControlHandlerByType(1);
-    if ((*(unsigned char *)(a0 + 30) && Slot(*(int *)(v5 + K(0) * 116 + 0x2e4)) == 0) || (*(unsigned char *)(a0 + 33) && Slot(*(int *)(v5 + K(1) * 116 + 0x2e4)) == 0) || (*(unsigned char *)(a0 + 35) && Slot(*(int *)(v5 + K(2) * 116 + 0x2e4)) == 0)) {
+    v5 = ((GameApp *)g_78bc20)->GetControlHandlerByType((CONTROL_HANDLER_TYPE)1);
+    if ((*(unsigned char *)((int)&input + 30) && Slot(*(int *)(v5 + K(0) * 116 + 0x2e4)) == 0) || (*(unsigned char *)((int)&input + 33) && Slot(*(int *)(v5 + K(1) * 116 + 0x2e4)) == 0) || (*(unsigned char *)((int)&input + 35) && Slot(*(int *)(v5 + K(2) * 116 + 0x2e4)) == 0)) {
         return true;
     } else {
         return false;
@@ -660,13 +662,13 @@ float EBallControlHandler::getBallGroundDeltaHeight()
 
     v21 = *(int *)(m_18 + 0x818c);
     v11 = *(int *)(v21 + 16);
-    v26 = ((Unk *)(v11 + 0x118))->Func_00401900(v11 + 224);
+    v26 = ((EVec3 *)(v11 + 0x118))->Dot(*(const EVec3 *)(v11 + 224));
     v5 = (1.0f / v26 - 1.0f) * g_707548_f;
     return v5;
 }
 
 // EBallControlHandler::PopBall(bool)
-void EBallControlHandler::PopBall(unsigned char a0)
+void EBallControlHandler::PopBall(bool a0)
 {
     int v39;
     int v28;
@@ -686,7 +688,8 @@ void EBallControlHandler::PopBall(unsigned char a0)
     ((int *)v39)[v28] = ~v26 & ((int *)v39)[v28];
 }
 
-int Class_004bc230::Func_004bc230(int a0)
+// EMat4::GetRotation() const
+int EMat4::GetRotation(int a0)
 {
     float v70;
     float v59;

@@ -766,7 +766,6 @@ struct Unk {
     int Func_00433c40(int, float);
     int Func_00433d10(int, int);
     int Func_0067a0a0(float, float);
-    int Func_0067a310(int, float);
     float Func_0067a480(int);
     int Func_0067a4c0(int, int);
     int Func_0067a530(int, int);
@@ -783,7 +782,6 @@ struct Unk {
     void Func_0067bc70(int);
     bool Func_0067bc80();
     bool Func_0067bc90(int, int);
-    void Func_0067bed0(int);
     int Func_0067c1a0(int);
     void Func_0067c1f0(int);
     int Func_0067c570(int, int);
@@ -876,7 +874,6 @@ public:
     void Func_0067adb0(int a0, int a1, int a2);
     bool Func_0067bc80();
     bool Func_0067bc90(int a0, int a1);
-    void Func_0067bed0(int a0);
     void Func_0067c1f0(int a0);
     int Func_0067c720();
     bool Func_0067c8d0();
@@ -884,10 +881,7 @@ public:
     void Func_0067cc00(unsigned char a0);
     int Func_0067d110();
 
-    int m_0;
-    char pad4[0xc];
-    int m_10;
-    char pad14[0x10];
+    char pad0[0x24];
     int m_24;
     char pad28[0x29c];
     int m_2c4;
@@ -1146,30 +1140,43 @@ public:
 class EHistoryVec2 : public Unk {
 public:
     int Construct();
-    int Set(int, float);
+    int Set(const EVec2 &, float);
 };
 
 class EHistoryVec3 : public Unk {
 public:
     int Construct();
-    void Set(int a0, float a1);
+    void Set(const EVec3 &vec3, float a1);
+    int Set(int, float);
 
     S12 m_0;
 };
 
 class EMat2 : public Unk {
 public:
-    int CovarianceTranslateToLocal(int);
+    int CovarianceTranslateToLocal(const EVec2 &);
 };
 
 class EMat3 : public Unk {
 public:
-    int CovarianceTranslateToLocal(int);
+    int CovarianceTranslateToLocal(const EVec3 &);
 };
 
 class ERenderer : public Unk {
 public:
-    int Reset(int);
+    void EndPush(unsigned int *a0);
+    int Reset(unsigned int);
+
+    int m_0;
+    char pad4[0xc];
+    int m_10;
+    char pad14[0x10];
+    int m_24;
+    char pad28[0x1614];
+    int m_163c;
+    int m_1640;
+    char pad1644[0x4];
+    unsigned char m_1648;
 };
 
 class ETexture : public Unk {
@@ -1209,7 +1216,7 @@ int EHistoryVec2::Construct()
     Func_006ed06e((int)this, 0, 72);  // msvcr90.dll!memset
     v11 = 0.0f;
     v5 = 0.0f;
-    Set((int)&v11, 0.0f);
+    Set(*(const EVec2 *)&v11, 0.0f);
     return (int)this;
 }
 
@@ -1241,7 +1248,7 @@ int EHistoryVec3::Construct()
     v21 = 0.0f;
     v11 = 0.0f;
     v5 = 0.0f;
-    Func_0067a310((int)&v21, 0.0f);  // EHistoryVec3::Set(EVec3 const&, float)
+    Set((int)&v21, 0.0f);
     return (int)this;
 }
 
@@ -1266,7 +1273,7 @@ void EHistoryVec1::Set(float a0, float a1)
 }
 
 // EHistoryVec3::Set(EVec3 const&, float)
-void EHistoryVec3::Set(int a0, float a1)
+void EHistoryVec3::Set(const EVec3 &vec3, float a1)
 {
     S24 v94;
     S60 v93;
@@ -1284,8 +1291,8 @@ void EHistoryVec3::Set(int a0, float a1)
     int v5;
 
     v5 = ((EHistoryManager *)&g_78d350_c)->GetDecayConstants(a1);
-    m_0 = *(S12 *)a0;
-    memcpy((void *)((int)this + 36), (void *)Func_0069c750((int)&v28, a0, a0), 36);
+    m_0 = *(S12 *)&vec3;
+    memcpy((void *)((int)this + 36), (void *)Func_0069c750((int)&v28, (int)&vec3, (int)&vec3), 36);
     v11 = 1;
     for (; (unsigned int)v11 < 3; v11 = v11 + 1) {
         v26 = ((double *)v5)[v11];
@@ -1310,7 +1317,7 @@ int Class_0067a4c0::Func_0067a4c0(int a0, int a1)
     S16 v5;
 
     *(S16 *)&v5 = *(S16 *)((int)this + (a1 << 4) + 24);
-    ((EMat2 *)&v5)->CovarianceTranslateToLocal((int)this + a1 * 8);
+    ((EMat2 *)&v5)->CovarianceTranslateToLocal(*(const EVec2 *)((int)this + a1 * 8));
     *(S16 *)a0 = *(S16 *)&v5;
     return a0;
 }
@@ -1320,7 +1327,7 @@ int Class_0067a530::Func_0067a530(int a0, int a1)
     S36 v5;
 
     *(S36 *)&v5 = *(S36 *)(int)&((S36 *)((int)this + 36))[a1];
-    ((EMat3 *)&v5)->CovarianceTranslateToLocal(a1 * 12 + (int)this);
+    ((EMat3 *)&v5)->CovarianceTranslateToLocal(*(const EVec3 *)(a1 * 12 + (int)this));
     memcpy((void *)a0, (void *)&v5, 36);
     return a0;
 }
@@ -1678,7 +1685,8 @@ bool Class_0067a9e0::Func_0067bc90(int a0, int a1)
     return true;
 }
 
-void Class_0067a9e0::Func_0067bed0(int a0)
+// ERenderer::EndPush(unsigned int*)
+void ERenderer::EndPush(unsigned int *a0)
 {
     float v93;
     float v92;
@@ -1695,7 +1703,7 @@ void Class_0067a9e0::Func_0067bed0(int a0)
     int v5;
 
     v21 = 0;
-    Func_0067c1f0(a0);
+    Func_0067c1f0((int)a0);
     v5 = 0;
     for (; v5 <= *(int *)(m_0 + 20); v5 = v5 + 1) {
         v11 = Elem<24, 44>(m_0, v5);

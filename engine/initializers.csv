@@ -112,10 +112,10 @@ globals/Random.cpp,0x006fb570
 globals/Vector.cpp,0x006fb630
 globals/Quat.cpp,0x006fb760
 globals/Curve.cpp,0x006fb7f0
-globals/EFileManager.cpp,0x006fb870
+globals/ErrorManager.cpp,0x006fb870
 globals/EMemStack.cpp,0x006fb8b0
 globals/Profiler.cpp,0x006fb8e0
-globals/ErrorManager.cpp,0x006fb930
+globals/EFileManager.cpp,0x006fb930
 globals/EPackageFile.cpp,0x006fb950
 globals/constants41.cpp,0x006fb9c0
 globals/constants42.cpp,0x006fba60

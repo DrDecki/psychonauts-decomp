@@ -40,6 +40,7 @@ struct Unk {
     int Func_00401e80(int, float);
     int Func_004021c0();
     int Func_004130b0(int);
+    int Func_00446390(float);
     int Func_00446b30(int, int);
     int Func_00446d60(int);
     int Func_0044d800(int);
@@ -49,7 +50,6 @@ struct Unk {
     int Func_004fa560(int);
     int Func_004fa580(int);
     int Func_0050c8b0();
-    int Func_0050e550(int);
     int Func_005107a0();
     int Func_005117b0(int, float);
     int Func_005155b0(int);
@@ -121,14 +121,14 @@ public:
 
 class DFMath : public Unk {
 public:
-    static float Distance_00694520(int, int);
+    static float Distance_00694520(const EVec3 &, const EBox3 &);
 };
 
 class ECamera : public Unk {
 public:
     int AttachToEntity(int, int, int, int);
     bool BoxVisible(S24, int, int);
-    float CalculateScreenDiagonal(int);
+    float CalculateScreenDiagonal(const EBox3 &);
     int SetPrimaryTarget(int, int);
 };
 
@@ -144,12 +144,7 @@ public:
 
 class EGameTextureManager : public Unk {
 public:
-    int GetTextureHandle(int, int);
-};
-
-class EMeshEntity : public Unk {
-public:
-    int SetDistortionColor(float);
+    int GetTextureHandle(unsigned int, ETexAnimInfo *);
 };
 
 class EMeshFrag : public Unk {
@@ -175,7 +170,7 @@ public:
 
 class ERenderProfileZone : public Unk {
 public:
-    int Construct(const char *, int);
+    int Construct(const char *, const EVec4 &);
     int Destruct();
 };
 
@@ -187,27 +182,27 @@ public:
 class ERenderer : public Unk {
 public:
     int ClearRenderTarget(int, int, int, int, float);
-    int CreateSurfaceAliasTexture(int, int, int, int);
+    int CreateSurfaceAliasTexture(unsigned int, TEXTURETYPE, unsigned int, unsigned int);
     int CreateVertexBuffer(int, int, int, const char *);
-    int DrawUnindexedVertexBuffer(int, int, int, int);
-    int GetTextureDimensions(int, int, int);
-    int GetViewportDimensions(int, int);
-    int LockVertexBuffer(int, int, int, int);
+    int DrawUnindexedVertexBuffer(unsigned int, VBDRAWMODE, unsigned int, unsigned int);
+    int GetTextureDimensions(unsigned int, unsigned int &, unsigned int &);
+    int GetViewportDimensions(unsigned int &, unsigned int &);
+    int LockVertexBuffer(unsigned int, unsigned int, unsigned int, unsigned int);
     int PersistDisplay();
     int RestoreRenderTarget();
-    int SetRenderState(int);
-    int SetRenderTarget(int, int, int);
-    int UnlockVertexBuffer(int);
+    int SetRenderState(ERenderState *);
+    int SetRenderTarget(unsigned int, unsigned int, CUBEMAPFACE);
+    int UnlockVertexBuffer(unsigned int);
 };
 
 class EScene : public Unk {
 public:
-    int RequestRender(int, int);
+    int RequestRender(RENDERMODE, int);
 };
 
 class ESpriteManager : public Unk {
 public:
-    int DrawAll(int, int);
+    int DrawAll(const EVec2 *, const EVec2 *);
     int PreprocessAll();
     int ResetFrame();
 };
@@ -215,7 +210,7 @@ public:
 class ETiming : public Unk {
 public:
     float GetMSTime(const char *);
-    bool StartSubTimer(const char *, int);
+    bool StartSubTimer(const char *, unsigned int);
     bool StopSubTimer(const char *);
 };
 
@@ -229,27 +224,27 @@ public:
     int createZeroAlphaTexture();
     int createErrorTexture();
     int createNullBumpmapTexture();
-    int createNormalizationCubemap(int a0);
+    int createNormalizationCubemap(unsigned int a0);
     int createUnitScreenTriVB();
     int createUnitWorldQuadVB();
     int createUnitWorldBoxVB();
     int RenderUnitScreenTri();
     int RenderUnitWorldQuad();
     int RenderUnitWorldBox();
-    unsigned char RenderVisibilityTestBox(int a0, int a1, unsigned char a2);
-    void RenderColorClear(int a0, int a1);
-    void RenderStencilClear(int a0);
-    bool BoxVisible(int a0, int a1, unsigned char a2);
-    float NearestViewDistance(int a0);
-    float LargestPixelDiagonal(int a0);
-    void SetRenderCamera(int a0);
+    unsigned char RenderVisibilityTestBox(const EMat4 &mat4, int a1, bool a2);
+    void RenderColorClear(const EVec4 &vec4, ERect *rect);
+    void RenderStencilClear(ERect *rect);
+    bool BoxVisible(const EBox3 &box3, EVisibilityCache *visibilityCache, bool a2);
+    float NearestViewDistance(const EBox3 &box3);
+    float LargestPixelDiagonal(const EBox3 &box3);
+    void SetRenderCamera(ECamera *camera);
     int GetRenderCamera();
-    void SetRenderChannel(int a0);
-    int SetClairvoyanceTarget(int a0, unsigned char a1);
+    void SetRenderChannel(ECameraChannel *cameraChannel);
+    int SetClairvoyanceTarget(EMeshEntity *meshEntity, bool a1);
     int PushStencilStack();
     void PopStencilStack();
-    int ConvertNameToMonitorChannel(int a0);
-    int SetMonitorChannelDimensions(int a0, int a1);
+    int ConvertNameToMonitorChannel(const char *str);
+    int SetMonitorChannelDimensions(int a0, unsigned int a1);
     int GetMonitorChannelTexture(int a0);
     int renderAurasToScreen();
     void renderPsychedelicToScreen();
@@ -259,39 +254,40 @@ public:
     void renderVolumeFogToTexture();
     void renderVolumeFogToScreen();
     int renderGlareToTexture();
-    int renderGlareToScreen(int a0, int a1);
+    int renderGlareToScreen(const EVec2 *vec2, const EVec2 *vec2_2);
     void renderMotionBlurToTexture();
     int renderMotionBlurToScreen();
     int GetIdealRendererFlags();
     void CaptureScreenShot();
-    int BlitTextureAveraged(int a0, int a1, int a2, int a3);
-    int BlitTextureAlphaMasked(int a0, int a1, int a2, int a3, int a4);
-    int BlitTextureDistorted(int a0, int a1, int a2, int a3, int a4, float a5, int a6);
-    int BlitTextureCubemap(int a0, int a1, int a2);
+    int BlitTextureAveraged(unsigned int *a0, unsigned int a1, BLENDMODE a2, const EVec4 *vec4);
+    int BlitTextureAlphaMasked(unsigned int a0, unsigned int a1, unsigned int a2, BLENDMODE a3, const EVec4 *vec4);
+    int BlitTextureDistorted(unsigned int a0, unsigned int a1, BLENDMODE a2, unsigned int a3, const EVec2 &vec2, float a5, ERect *rect);
+    int BlitTextureCubemap(unsigned int a0, unsigned int a1, CUBEMAPFACE a2);
     int CreateDownsampledZBuffer();
     void CopyFrameBuffer();
     int BlitTexture(int, int, int, int, int, int, float, int, int);
-    int BlitTextureFiltered(int, int, int, int, int, int, int, int);
+    int BlitTextureFiltered(unsigned int, unsigned int, BLENDMODE, FILTERTYPE, const EVec2 *, const EVec2 *, const EVec4 *, ERect *);
     bool CaptureHighResTiles();
-    bool ConvertTilesToScreenShot(int);
+    bool ConvertTilesToScreenShot(const char *);
     int GetCurrentCamera();
     bool InitPixelShaders();
     bool InitVertexShaders();
     int RenderSceneGeometry();
     int RenderSceneOverlays();
-    int SetCameraType_004fa3d0(int, int);
+    int SetCameraType_004fa3d0(unsigned int, CAMERATYPE);
+    int SetRenderCamera(int);
     int SetShaderAlphaCombineBlit(int, int, int, int, int, int, int, int, int);
-    int SetShaderAveragedBlit(int, int, int, int, int);
-    int SetShaderColorBlit(int, int, int, int);
+    int SetShaderAveragedBlit(unsigned int *, const EVec2 &, const EVec2 &, const EVec2 &, const EVec4 &);
+    int SetShaderColorBlit(const EVec2 &, const EVec2 &, const EVec2 &, const EVec4 &);
     int SetShaderConstantColor(int, int, int);
-    int SetShaderDistortionBlit(int, int, int, int, int, int, int, int, float);
+    int SetShaderDistortionBlit(unsigned int, unsigned int, const EVec2 &, const EVec2 &, const EVec2 &, const EVec2 &, const EVec2 &, const EVec2 &, float);
     int SetShaderTextureBlit(int, int, int, int, int, int, float, int, int);
-    int renderAuraToScreen(int);
+    int renderAuraToScreen(EMeshEntity *);
     int renderMonitorsToTexture();
     int renderNightvisionFilter(int, int);
     int renderProjectedLightsToTexture();
     int renderProjectedShadowsToTexture();
-    int renderReflection(int, int, int);
+    int renderReflection(EMeshEntity *, int, int);
     int requestRenderReflectors();
 
     char pad0[0x63];
@@ -429,7 +425,7 @@ int GameApp::createZeroAlphaTexture()
     }
     v5 = ((Unk *)m_194)->Func_00684e50(v11, 0, 0, 0, 0);
     *(unsigned char *)v5 = 0;
-    ((ERenderer *)m_194)->CreateSurfaceAliasTexture(v11, 0, 1, 0);
+    ((ERenderer *)m_194)->CreateSurfaceAliasTexture(v11, (TEXTURETYPE)0, 1, 0);
     return v11;
 }
 
@@ -447,7 +443,7 @@ int GameApp::createErrorTexture()
     }
     v5 = ((Unk *)m_194)->Func_00684e50(v11, 0, 0, 0, 0);
     *(int *)v5 = Func_0041c510((int)&g_79154c_c);
-    ((ERenderer *)m_194)->CreateSurfaceAliasTexture(v11, 0, 1, 0);
+    ((ERenderer *)m_194)->CreateSurfaceAliasTexture(v11, (TEXTURETYPE)0, 1, 0);
     return v11;
 }
 
@@ -464,12 +460,12 @@ int GameApp::createNullBumpmapTexture()
     }
     v5 = ((Unk *)m_194)->Func_00684e50(v11, 0, 0, 0, 0);
     *(int *)v5 = -0x808001;
-    ((ERenderer *)m_194)->CreateSurfaceAliasTexture(v11, 0, 1, 0);
+    ((ERenderer *)m_194)->CreateSurfaceAliasTexture(v11, (TEXTURETYPE)0, 1, 0);
     return v11;
 }
 
 // GameApp::createNormalizationCubemap(unsigned int)
-int GameApp::createNormalizationCubemap(int a0)
+int GameApp::createNormalizationCubemap(unsigned int a0)
 {
     S52 v70;
     float v59;
@@ -499,7 +495,7 @@ int GameApp::createNormalizationCubemap(int a0)
                 v21 = v21 + 4;
             }
         }
-        ((ERenderer *)m_194)->CreateSurfaceAliasTexture(v5, 0, 1, v11);
+        ((ERenderer *)m_194)->CreateSurfaceAliasTexture(v5, (TEXTURETYPE)0, 1, v11);
     }
     return v5;
 }
@@ -679,23 +675,23 @@ int GameApp::createUnitWorldBoxVB()
 // GameApp::RenderUnitScreenTri()
 int GameApp::RenderUnitScreenTri()
 {
-    return ((ERenderer *)m_194)->DrawUnindexedVertexBuffer(m_8158, 4, 3, 0);
+    return ((ERenderer *)m_194)->DrawUnindexedVertexBuffer(m_8158, (VBDRAWMODE)4, 3, 0);
 }
 
 // GameApp::RenderUnitWorldQuad()
 int GameApp::RenderUnitWorldQuad()
 {
-    return ((ERenderer *)m_194)->DrawUnindexedVertexBuffer(m_815c, 3, 6, 0);
+    return ((ERenderer *)m_194)->DrawUnindexedVertexBuffer(m_815c, (VBDRAWMODE)3, 6, 0);
 }
 
 // GameApp::RenderUnitWorldBox()
 int GameApp::RenderUnitWorldBox()
 {
-    return ((ERenderer *)m_194)->DrawUnindexedVertexBuffer(m_8160, 3, 36, 0);
+    return ((ERenderer *)m_194)->DrawUnindexedVertexBuffer(m_8160, (VBDRAWMODE)3, 36, 0);
 }
 
 // GameApp::RenderVisibilityTestBox(EMat4 const&, int, bool)
-unsigned char GameApp::RenderVisibilityTestBox(int a0, int a1, unsigned char a2)
+unsigned char GameApp::RenderVisibilityTestBox(const EMat4 &mat4, int a1, bool a2)
 {
     unsigned char v70;
     int v59;
@@ -714,10 +710,10 @@ unsigned char GameApp::RenderVisibilityTestBox(int a0, int a1, unsigned char a2)
     *(int *)((char *)&v11 + 32) = a2 ? 4 : 8;
     *(char *)((char *)&v11 + 29) = 0;
     *(int *)((char *)&v11 + 4) = 1;
-    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetRenderState((int)&v11);
+    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetRenderState((ERenderState *)&v11);
     v21 = (int)this + 0x240;
-    memcpy((void *)v21, (void *)a0, 64);
-    v28 = ((Unk *)a0)->Func_00692760((int)&v26);
+    memcpy((void *)v21, (void *)&mat4, 64);
+    v28 = ((Unk *)&mat4)->Func_00692760((int)&v26);
     v39 = (int)this + 0x280;
     memcpy((void *)v39, (void *)v28, 64);
     v45 = g_78bc20;
@@ -732,7 +728,7 @@ unsigned char GameApp::RenderVisibilityTestBox(int a0, int a1, unsigned char a2)
 }
 
 // GameApp::RenderColorClear(EVec4 const&, ERect*)
-void GameApp::RenderColorClear(int a0, int a1)
+void GameApp::RenderColorClear(const EVec4 &vec4, ERect *rect)
 {
     float v96;
     float v85;
@@ -762,14 +758,14 @@ void GameApp::RenderColorClear(int a0, int a1)
     float v11;
     int v5;
 
-    ((ERenderer *)m_194)->GetViewportDimensions((int)&v26, (int)&v5);
+    ((ERenderer *)m_194)->GetViewportDimensions(*(unsigned int *)&v26, *(unsigned int *)&v5);
     ((Unk *)&v24)->Func_004021c0();
     v19 = 2;
     v93 = 0;
     v157 = 0;
     v153 = 0;
     v70 = 1;
-    ((ERenderer *)m_194)->SetRenderState((int)&v24);
+    ((ERenderer *)m_194)->SetRenderState((ERenderState *)&v24);
     v80 = (float)(unsigned int)v26;
     v43 = (float)(unsigned int)v5 * 2.0f;
     v38 = v80;
@@ -778,18 +774,18 @@ void GameApp::RenderColorClear(int a0, int a1)
     v85 = (float)(unsigned int)v5;
     v21 = v96;
     v11 = v85;
-    SetShaderColorBlit((int)&v38, (int)&g_7952b0_c, (int)&v21, a0);
-    if (a1 != 0 && m_a8) {
-        ((Unk *)*(int *)(g_78bc20 + 0x194))->Func_0067fa20(*(S16 *)a1, 0);
+    SetShaderColorBlit(*(const EVec2 *)&v38, *(const EVec2 *)&g_7952b0_c, *(const EVec2 *)&v21, vec4);
+    if (rect != 0 && m_a8) {
+        ((Unk *)*(int *)(g_78bc20 + 0x194))->Func_0067fa20(*(S16 *)rect, 0);
     }
     RenderUnitScreenTri();
-    if (a1 != 0 && m_a8) {
+    if (rect != 0 && m_a8) {
         ((ERenderer *)m_194)->PersistDisplay();
     }
 }
 
 // GameApp::RenderStencilClear(ERect*)
-void GameApp::RenderStencilClear(int a0)
+void GameApp::RenderStencilClear(ERect *rect)
 {
     float v102;
     float v96;
@@ -820,7 +816,7 @@ void GameApp::RenderStencilClear(int a0)
     float v11;
     int v5;
 
-    ((ERenderer *)m_194)->GetViewportDimensions((int)&v26, (int)&v5);
+    ((ERenderer *)m_194)->GetViewportDimensions(*(unsigned int *)&v26, *(unsigned int *)&v5);
     ((Unk *)&v34)->Func_004021c0();
     v24 = 1;
     v94 = 0;
@@ -828,7 +824,7 @@ void GameApp::RenderStencilClear(int a0)
     v19 = 2;
     v8 = 0;
     v70 = 1;
-    ((ERenderer *)m_194)->SetRenderState((int)&v34);
+    ((ERenderer *)m_194)->SetRenderState((ERenderState *)&v34);
     v85 = (float)(unsigned int)v26;
     v80 = (float)(unsigned int)v5 * 2.0f;
     v43 = v85;
@@ -837,18 +833,18 @@ void GameApp::RenderStencilClear(int a0)
     v96 = (float)(unsigned int)v5;
     v21 = v102;
     v11 = v96;
-    SetShaderColorBlit((int)&v43, (int)&g_7952b0_c, (int)&v21, (int)&g_791508_c);
-    if (a0 != 0 && m_a8) {
-        ((Unk *)*(int *)(g_78bc20 + 0x194))->Func_0067fa20(*(S16 *)a0, 0);
+    SetShaderColorBlit(*(const EVec2 *)&v43, *(const EVec2 *)&g_7952b0_c, *(const EVec2 *)&v21, *(const EVec4 *)&g_791508_c);
+    if (rect != 0 && m_a8) {
+        ((Unk *)*(int *)(g_78bc20 + 0x194))->Func_0067fa20(*(S16 *)rect, 0);
     }
     RenderUnitScreenTri();
-    if (a0 != 0 && m_a8) {
+    if (rect != 0 && m_a8) {
         ((ERenderer *)m_194)->PersistDisplay();
     }
 }
 
 // GameApp::BoxVisible(EBox3 const&, EVisibilityCache*, bool)
-bool GameApp::BoxVisible(int a0, int a1, unsigned char a2)
+bool GameApp::BoxVisible(const EBox3 &box3, EVisibilityCache *visibilityCache, bool a2)
 {
     int v21;
     int v11;
@@ -862,7 +858,7 @@ bool GameApp::BoxVisible(int a0, int a1, unsigned char a2)
             continue;
         }
         if (v5 == 0 || (*(int *)(v21 + 4) & 1)) {
-            if (((ECamera *)v11)->BoxVisible(*(S24 *)a0, a1, a2)) {
+            if (((ECamera *)v11)->BoxVisible(*(S24 *)&box3, (int)visibilityCache, a2)) {
                 return true;
             }
         }
@@ -871,7 +867,7 @@ bool GameApp::BoxVisible(int a0, int a1, unsigned char a2)
 }
 
 // GameApp::NearestViewDistance(EBox3 const&)
-float GameApp::NearestViewDistance(int a0)
+float GameApp::NearestViewDistance(const EBox3 &box3)
 {
     S12 v39;
     float v28;
@@ -889,9 +885,9 @@ float GameApp::NearestViewDistance(int a0)
             continue;
         }
         if (v11 == 0 || (*(int *)(v26 + 4) & 1)) {
-            if (((Unk *)v21)->Func_004cdb70(*(S24 *)a0, 0)) {
+            if (((Unk *)v21)->Func_004cdb70(*(S24 *)&box3, 0)) {
                 *(S12 *)&v39 = *(S12 *)(v21 + 8);
-                v28 = DFMath::Distance_00694520((int)&v39, a0);
+                v28 = DFMath::Distance_00694520(*(const EVec3 *)&v39, box3);
                 v5 = v28 < v5 ? v28 : v5;
             }
         }
@@ -900,7 +896,7 @@ float GameApp::NearestViewDistance(int a0)
 }
 
 // GameApp::LargestPixelDiagonal(EBox3 const&)
-float GameApp::LargestPixelDiagonal(int a0)
+float GameApp::LargestPixelDiagonal(const EBox3 &box3)
 {
     float v28;
     int v26;
@@ -917,8 +913,8 @@ float GameApp::LargestPixelDiagonal(int a0)
             continue;
         }
         if (v11 == 0 || (*(int *)(v26 + 4) & 1)) {
-            if (((Unk *)v21)->Func_004cdb70(*(S24 *)a0, 0)) {
-                v28 = ((ECamera *)v21)->CalculateScreenDiagonal(a0);
+            if (((Unk *)v21)->Func_004cdb70(*(S24 *)&box3, 0)) {
+                v28 = ((ECamera *)v21)->CalculateScreenDiagonal(box3);
                 v5 = v28 > v5 ? v28 : v5;
             }
         }
@@ -927,9 +923,9 @@ float GameApp::LargestPixelDiagonal(int a0)
 }
 
 // GameApp::SetRenderCamera(ECamera*)
-void GameApp::SetRenderCamera(int a0)
+void GameApp::SetRenderCamera(ECamera *camera)
 {
-    m_8c90 = a0;
+    m_8c90 = (int)camera;
 }
 
 // GameApp::GetRenderCamera()
@@ -939,13 +935,13 @@ int GameApp::GetRenderCamera()
 }
 
 // GameApp::SetRenderChannel(ECameraChannel*)
-void GameApp::SetRenderChannel(int a0)
+void GameApp::SetRenderChannel(ECameraChannel *cameraChannel)
 {
-    m_8c94 = a0;
+    m_8c94 = (int)cameraChannel;
 }
 
 // GameApp::SetClairvoyanceTarget(EMeshEntity*, bool)
-int GameApp::SetClairvoyanceTarget(int a0, unsigned char a1)
+int GameApp::SetClairvoyanceTarget(EMeshEntity *meshEntity, bool a1)
 {
     int v39;
     float v28;
@@ -954,17 +950,17 @@ int GameApp::SetClairvoyanceTarget(int a0, unsigned char a1)
     int v11;
     int v5;
 
-    m_8470 = a0;
+    m_8470 = (int)meshEntity;
     if (a1) {
-        if (a0 != 0) {
-            SetCameraType_004fa3d0(8, 1);
+        if (meshEntity != 0) {
+            SetCameraType_004fa3d0(8, (CAMERATYPE)1);
             v5 = Func_004fa560(8);
             v28 = 0.0f;
             v26 = 0.0f;
             v21 = 0.0f;
             return ((ECamera *)v5)->AttachToEntity(m_8470, (int)&v28, (int)&g_795318_c, 1);
         }
-        SetCameraType_004fa3d0(8, 2);
+        SetCameraType_004fa3d0(8, (CAMERATYPE)2);
         v11 = Func_004fa560(8);
         v39 = *(int *)(g_78bc20 + 0x818c);
         ((ECamera *)v11)->SetPrimaryTarget(v39, 0);
@@ -987,31 +983,31 @@ void GameApp::PopStencilStack()
 }
 
 // GameApp::ConvertNameToMonitorChannel(char const*)
-int GameApp::ConvertNameToMonitorChannel(int a0)
+int GameApp::ConvertNameToMonitorChannel(const char *str)
 {
-    if ((int)strstr((const char *)a0, "_ch1.")) {
+    if ((int)strstr((const char *)str, "_ch1.")) {
         return 1;
     }
-    if ((int)strstr((const char *)a0, "_ch2.")) {
+    if ((int)strstr((const char *)str, "_ch2.")) {
         return 2;
     }
-    if ((int)strstr((const char *)a0, "_ch3.")) {
+    if ((int)strstr((const char *)str, "_ch3.")) {
         return 3;
     }
-    if ((int)strstr((const char *)a0, "_ch4.")) {
+    if ((int)strstr((const char *)str, "_ch4.")) {
         return 4;
     }
     return -1;
 }
 
 // GameApp::SetMonitorChannelDimensions(int, unsigned int)
-int GameApp::SetMonitorChannelDimensions(int a0, int a1)
+int GameApp::SetMonitorChannelDimensions(int a0, unsigned int a1)
 {
     int v5;
 
     v5 = ((Unk *)g_78bc20)->Func_004fa580(a0);
     if (a1 != 0) {
-        return ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetTextureDimensions(a1, v5 + 8, v5 + 12);
+        return ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetTextureDimensions(a1, *(unsigned int *)(v5 + 8), *(unsigned int *)(v5 + 12));
     }
     *(int *)(v5 + 8) = 128;
     *(int *)(v5 + 12) = 128;
@@ -1052,7 +1048,7 @@ int GameApp::renderAurasToScreen()
     float v11;
     float v5;
 
-    ((ERenderProfileZone *)&v39)->Construct("Render Auras To Screen", (int)&g_78be70_c);
+    ((ERenderProfileZone *)&v39)->Construct("Render Auras To Screen", *(const EVec4 *)&g_78be70_c);
     v70 = m_228;
     v92 = (float)(unsigned int)((Unk *)m_194)->Func_0067fb50();
     v91 = (float)(unsigned int)((Unk *)m_194)->Func_0067fb60();
@@ -1071,7 +1067,7 @@ int GameApp::renderAurasToScreen()
         v28 = *(int *)v28;
         v83 = *(int *)(v117 + 8);
         if (!Bool((int)((*(int *)(v83 + 4) & -0x80000000) != 0))) {
-            renderAuraToScreen(v83);
+            renderAuraToScreen((EMeshEntity *)v83);
         }
     }
     return ((ERenderProfileZone *)&v39)->Destruct();
@@ -1099,14 +1095,14 @@ int GameApp::renderReflections(int a0, int a1)
     unsigned char v11;
     int v5;
 
-    ((ERenderProfileZone *)&v11)->Construct("Reflections", (int)&g_78be70_c);
+    ((ERenderProfileZone *)&v11)->Construct("Reflections", *(const EVec4 *)&g_78be70_c);
     v26 = *(int *)(g_78bc20 + 0x8fcc);
     v5 = v26;
     while (v5 != 0) {
         v28 = v5;
         v5 = *(int *)v5;
         v21 = *(int *)(v28 + 8);
-        renderReflection(v21, a0, a1);
+        renderReflection((EMeshEntity *)v21, a0, a1);
     }
     return ((ERenderProfileZone *)&v11)->Destruct();
 }
@@ -1129,10 +1125,10 @@ void GameApp::requestRenderMonitors()
             continue;
         }
         v21 = *(int *)v26;
-        Func_0050e550(v21);  // GameApp::SetRenderCamera(ECamera*)
-        ((EScene *)v5)->RequestRender(2, v11);
+        SetRenderCamera(v21);
+        ((EScene *)v5)->RequestRender((RENDERMODE)2, v11);
     }
-    Func_0050e550(GetCurrentCamera());  // GameApp::SetRenderCamera(ECamera*)
+    SetRenderCamera(GetCurrentCamera());
 }
 
 // GameApp::renderClairvoyanceTint()
@@ -1168,7 +1164,7 @@ int GameApp::renderClairvoyanceTint()
     float v11;
     int v5;
 
-    ((ERenderProfileZone *)&v94)->Construct("Clairvoyance Tint", (int)&g_78be70_c);
+    ((ERenderProfileZone *)&v94)->Construct("Clairvoyance Tint", *(const EVec4 *)&g_78be70_c);
     switch (m_846c) {
     case 1:
         v8 = 0.1f;
@@ -1189,14 +1185,14 @@ int GameApp::renderClairvoyanceTint()
         v85 = 1.0f;
         v80 = 1.0f;
         v43 = 1.0f;
-        BlitTextureFiltered(-1, GetScreenImageTexture(), 2, 8, 0, 0, (int)&v96, 0);
-        BlitTextureFiltered(GetScreenImageTexture(), -1, 2, 0, 0, 0, 0, 0);
+        BlitTextureFiltered(-1, GetScreenImageTexture(), (BLENDMODE)2, (FILTERTYPE)8, 0, 0, (const EVec4 *)&v96, 0);
+        BlitTextureFiltered(GetScreenImageTexture(), -1, (BLENDMODE)2, (FILTERTYPE)0, 0, 0, 0, 0);
     }
     ((Unk *)&v93)->Func_004021c0();
     v91 = 0;
     v83 = 0;
     v92 = 1;
-    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetRenderState((int)&v93);
+    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetRenderState((ERenderState *)&v93);
     v106 = (float)(unsigned int)((Unk *)m_194)->Func_0067fb50();
     v102 = (float)(unsigned int)((Unk *)m_194)->Func_0067fb60();
     v28 = v106;
@@ -1283,9 +1279,9 @@ int GameApp::renderGlareToTexture()
     S16 v11;
     unsigned char v5;
 
-    ((ERenderProfileZone *)&v5)->Construct("Glare To Texture", (int)&g_78be70_c);
-    Func_0050e550(GetCurrentCamera());  // GameApp::SetRenderCamera(ECamera*)
-    ((ERenderer *)m_194)->SetRenderTarget(GetScreenImageTexture(), GetScreenDepthTexture(), 0);
+    ((ERenderProfileZone *)&v5)->Construct("Glare To Texture", *(const EVec4 *)&g_78be70_c);
+    SetRenderCamera(GetCurrentCamera());
+    ((ERenderer *)m_194)->SetRenderTarget(GetScreenImageTexture(), GetScreenDepthTexture(), (CUBEMAPFACE)0);
     ((ERenderer *)m_194)->ClearRenderTarget((int)&g_79155c_c, 1, 0, 0, 1.0f);
     ((EMeshFragManager *)m_1b0)->ClearInlineEntityFlags();
     if (m_8494 != 0) {
@@ -1305,7 +1301,7 @@ int GameApp::renderGlareToTexture()
         v102 = v26 * 0.5f;
         v45 = v106;
         v39 = v102;
-        ((ERenderer *)m_194)->SetRenderTarget(m_80d0, 0, 0);
+        ((ERenderer *)m_194)->SetRenderTarget(m_80d0, 0, (CUBEMAPFACE)0);
         ((ERenderer *)m_194)->ClearRenderTarget((int)&g_79155c_c, 1, 0, 0, 1.0f);
         *(int *)((char *)&v11 + 12) = 30;
         v83 = ((EMeshFrag *)m_8494)->GetGlareIntensity();
@@ -1326,7 +1322,7 @@ int GameApp::renderGlareToTexture()
             BlitTexture(GetScreenImageTexture(), m_80d0, 5, (int)&v93, (int)&v113, 0, (float)(v83 * v92 / 3e+01f), 0, 0);
         }
         BlitTexture(m_80d0, GetScreenImageTexture(), 2, 0, 0, 0, 0.0f, 0, 0);
-        ((ERenderer *)m_194)->SetRenderTarget(GetScreenImageTexture(), GetScreenDepthTexture(), 0);
+        ((ERenderer *)m_194)->SetRenderTarget(GetScreenImageTexture(), GetScreenDepthTexture(), (CUBEMAPFACE)0);
     }
     if (m_8490) {
         ((Unk *)m_1b0)->Func_00446b30(1, 0);
@@ -1348,27 +1344,27 @@ int GameApp::renderGlareToTexture()
     if (m_8492) {
         ((EDecalManager *)m_1c0)->DrawAll(1);
     }
-    BlitTextureFiltered(GetScreenImageTexture(), m_80d0, 2, 1, 0, 0, 0, 0);
+    BlitTextureFiltered(GetScreenImageTexture(), m_80d0, (BLENDMODE)2, (FILTERTYPE)1, 0, 0, 0, 0);
     v8 = 0;
     for (; v232 = m_1cc, v236 = *(int *)v232, (unsigned int)v8 < *(int *)(v236 + 208) - 1; v8 = v8 + 1) {
-        BlitTextureFiltered(m_80d0, m_80d4, 2, 2, 0, 0, 0, 0);
-        BlitTextureFiltered(m_80d4, m_80d0, 2, 1, 0, 0, 0, 0);
+        BlitTextureFiltered(m_80d0, m_80d4, (BLENDMODE)2, (FILTERTYPE)2, 0, 0, 0, 0);
+        BlitTextureFiltered(m_80d4, m_80d0, (BLENDMODE)2, (FILTERTYPE)1, 0, 0, 0, 0);
     }
-    BlitTextureFiltered(m_80d0, m_8128, 2, 2, 0, 0, 0, 0);
+    BlitTextureFiltered(m_80d0, m_8128, (BLENDMODE)2, (FILTERTYPE)2, 0, 0, 0, 0);
     ((ERenderer *)m_194)->RestoreRenderTarget();
     return ((ERenderProfileZone *)&v5)->Destruct();
 }
 
 // GameApp::renderGlareToScreen(EVec2 const*, EVec2 const*)
-int GameApp::renderGlareToScreen(int a0, int a1)
+int GameApp::renderGlareToScreen(const EVec2 *vec2, const EVec2 *vec2_2)
 {
     unsigned char v5;
 
-    ((ERenderProfileZone *)&v5)->Construct("Glare To Screen", (int)&g_78be70_c);
+    ((ERenderProfileZone *)&v5)->Construct("Glare To Screen", *(const EVec4 *)&g_78be70_c);
     if (m_7a) {
         ((ERenderer *)m_194)->ClearRenderTarget((int)&g_79155c_c, 1, 0, 0, 1.0f);
     }
-    BlitTextureFiltered(m_8128, -1, 5, 1, a0, a1, 0, 0);
+    BlitTextureFiltered(m_8128, -1, (BLENDMODE)5, (FILTERTYPE)1, vec2, vec2_2, 0, 0);
     return ((ERenderProfileZone *)&v5)->Destruct();
 }
 
@@ -1447,7 +1443,7 @@ void GameApp::renderMotionBlurToTexture()
         v70 = v34;
         ((GameApp *)g_78bc20)->BlitTexture(m_812c, m_80d0, 2, 0, 0, 0, 0.0f, 0, 0);
         if (*(int *)(v11 + 0x10c) != 0) {
-            ((GameApp *)g_78bc20)->BlitTextureFiltered(m_80d0, m_812c, 2, *(int *)(v11 + 0x10c), (int)&v39, (int)&v83, 0, 0);
+            ((GameApp *)g_78bc20)->BlitTextureFiltered(m_80d0, m_812c, (BLENDMODE)2, (FILTERTYPE)(*(int *)(v11 + 0x10c)), (const EVec2 *)&v39, (const EVec2 *)&v83, 0, 0);
         } else {
             ((GameApp *)g_78bc20)->BlitTexture(m_80d0, m_812c, 2, (int)&v39, (int)&v83, 0, 0.0f, 0, 0);
         }
@@ -1501,7 +1497,7 @@ int GameApp::renderMotionBlurToScreen()
     v59 = 1.0f;
     v45 = 1.0f;
     v39 = v5;
-    ((GameApp *)g_78bc20)->BlitTextureAlphaMasked(m_812c, m_80d0, v28, 2, (int)&v70);
+    ((GameApp *)g_78bc20)->BlitTextureAlphaMasked(m_812c, m_80d0, v28, (BLENDMODE)2, (const EVec4 *)&v70);
     return ((GameApp *)g_78bc20)->BlitTexture(m_80d0, -1, 3, 0, 0, 0, 0.0f, 0, 0);
 }
 
@@ -1536,7 +1532,7 @@ void GameApp::CaptureScreenShot()
     if (!CaptureHighResTiles()) {
         return;
     }
-    ConvertTilesToScreenShot(v5);
+    ConvertTilesToScreenShot((const char *)v5);
 }
 
 int Class_005155b0::Func_005155b0(int a0)
@@ -1549,7 +1545,7 @@ int Class_005155b0::Func_005155b0(int a0)
 }
 
 // GameApp::BlitTextureAveraged(unsigned int*, unsigned int, BLENDMODE, EVec4 const*)
-int GameApp::BlitTextureAveraged(int a0, int a1, int a2, int a3)
+int GameApp::BlitTextureAveraged(unsigned int *a0, unsigned int a1, BLENDMODE a2, const EVec4 *vec4)
 {
     float v106;
     float v102;
@@ -1581,20 +1577,20 @@ int GameApp::BlitTextureAveraged(int a0, int a1, int a2, int a3)
     float v11;
     int v5;
 
-    ((ERenderProfileZone *)&v43)->Construct("Blit Texture Averaged", (int)&g_78be70_c);
+    ((ERenderProfileZone *)&v43)->Construct("Blit Texture Averaged", *(const EVec4 *)&g_78be70_c);
     ((Unk *)&v24)->Func_004021c0();
     v157 = 1;
-    v19 = a2;
+    v19 = (int)a2;
     v153 = 0;
     v117 = 0;
-    v92 = (int)(a2 != 2);
-    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetRenderState((int)&v24);
+    v92 = (int)((int)a2 != 2);
+    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetRenderState((ERenderState *)&v24);
     if (a1 == -1) {
         ((ERenderer *)m_194)->RestoreRenderTarget();
     } else {
-        ((ERenderer *)m_194)->SetRenderTarget(a1, 0, 0);
+        ((ERenderer *)m_194)->SetRenderTarget(a1, 0, (CUBEMAPFACE)0);
     }
-    ((ERenderer *)m_194)->GetTextureDimensions(a1, (int)&v5, (int)&v26);
+    ((ERenderer *)m_194)->GetTextureDimensions(a1, *(unsigned int *)&v5, *(unsigned int *)&v26);
     v96 = (float)(unsigned int)v5;
     v85 = (float)(unsigned int)v26;
     v38 = v96;
@@ -1605,15 +1601,15 @@ int GameApp::BlitTextureAveraged(int a0, int a1, int a2, int a3)
     v11 = v102;
     v39 = g_7952b0;
     v28 = g_7952b4;
-    v80 = a3 != 0 ? a3 : (int)&g_791508_c;
+    v80 = vec4 != 0 ? (int)vec4 : (int)&g_791508_c;
     *(S16 *)&v45 = *(S16 *)v80;
-    SetShaderAveragedBlit(a0, (int)&v38, (int)&v39, (int)&v21, (int)&v45);
+    SetShaderAveragedBlit(a0, *(const EVec2 *)&v38, *(const EVec2 *)&v39, *(const EVec2 *)&v21, *(const EVec4 *)&v45);
     RenderUnitScreenTri();
     return ((ERenderProfileZone *)&v43)->Destruct();
 }
 
 // GameApp::BlitTextureAlphaMasked(unsigned int, unsigned int, unsigned int, BLENDMODE, EVec4 const*)
-int GameApp::BlitTextureAlphaMasked(int a0, int a1, int a2, int a3, int a4)
+int GameApp::BlitTextureAlphaMasked(unsigned int a0, unsigned int a1, unsigned int a2, BLENDMODE a3, const EVec4 *vec4)
 {
     float v106;
     float v102;
@@ -1645,21 +1641,21 @@ int GameApp::BlitTextureAlphaMasked(int a0, int a1, int a2, int a3, int a4)
     float v11;
     float v5;
 
-    ((ERenderProfileZone *)&v43)->Construct("Blit Texture Alpha Masked", (int)&g_78be70_c);
+    ((ERenderProfileZone *)&v43)->Construct("Blit Texture Alpha Masked", *(const EVec4 *)&g_78be70_c);
     ((Unk *)&v34)->Func_004021c0();
     v8 = 1;
-    v24 = a3;
+    v24 = (int)a3;
     v157 = 0;
     v153 = 0;
-    v93 = (int)(a3 != 2);
-    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetRenderState((int)&v34);
+    v93 = (int)((int)a3 != 2);
+    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetRenderState((ERenderState *)&v34);
     if (a1 == -1) {
         ((ERenderer *)m_194)->RestoreRenderTarget();
     } else {
-        ((ERenderer *)m_194)->SetRenderTarget(a1, 0, 0);
+        ((ERenderer *)m_194)->SetRenderTarget(a1, 0, (CUBEMAPFACE)0);
     }
-    ((ERenderer *)m_194)->GetTextureDimensions(a0, (int)&v38, (int)&v45);
-    ((ERenderer *)m_194)->GetTextureDimensions(a1, (int)&v21, (int)&v39);
+    ((ERenderer *)m_194)->GetTextureDimensions(a0, *(unsigned int *)&v38, *(unsigned int *)&v45);
+    ((ERenderer *)m_194)->GetTextureDimensions(a1, *(unsigned int *)&v21, *(unsigned int *)&v39);
     v96 = (float)(unsigned int)v38;
     v85 = (float)(unsigned int)v45;
     v11 = v96;
@@ -1668,7 +1664,7 @@ int GameApp::BlitTextureAlphaMasked(int a0, int a1, int a2, int a3, int a4)
     v102 = (float)(unsigned int)v39;
     v28 = v106;
     v26 = v102;
-    v80 = a4 != 0 ? a4 : (int)&g_791508_c;
+    v80 = vec4 != 0 ? (int)vec4 : (int)&g_791508_c;
     *(S16 *)&v59 = *(S16 *)v80;
     SetShaderAlphaCombineBlit(a0, a2, (int)&v11, (int)&v28, (int)&g_7952b0_c, (int)&v28, (int)&v59, 0, 0);
     RenderUnitScreenTri();
@@ -1676,7 +1672,7 @@ int GameApp::BlitTextureAlphaMasked(int a0, int a1, int a2, int a3, int a4)
 }
 
 // GameApp::BlitTextureDistorted(unsigned int, unsigned int, BLENDMODE, unsigned int, EVec2 const&, float, ERect*)
-int GameApp::BlitTextureDistorted(int a0, int a1, int a2, int a3, int a4, float a5, int a6)
+int GameApp::BlitTextureDistorted(unsigned int a0, unsigned int a1, BLENDMODE a2, unsigned int a3, const EVec2 &vec2, float a5, ERect *rect)
 {
     float v190;
     float v148;
@@ -1712,22 +1708,22 @@ int GameApp::BlitTextureDistorted(int a0, int a1, int a2, int a3, int a4, float 
     float v11;
     float v5;
 
-    ((ERenderProfileZone *)&v80)->Construct("Blit Texture Distorted", (int)&g_78be70_c);
+    ((ERenderProfileZone *)&v80)->Construct("Blit Texture Distorted", *(const EVec4 *)&g_78be70_c);
     ((Unk *)&v34)->Func_004021c0();
     v8 = 1;
-    v24 = a2;
+    v24 = (int)a2;
     v157 = 0;
     v153 = 0;
-    v93 = (int)(a2 != 2);
-    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetRenderState((int)&v34);
+    v93 = (int)((int)a2 != 2);
+    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetRenderState((ERenderState *)&v34);
     if (a1 == -1) {
         ((ERenderer *)m_194)->RestoreRenderTarget();
     } else {
-        ((ERenderer *)m_194)->SetRenderTarget(a1, 0, 0);
+        ((ERenderer *)m_194)->SetRenderTarget(a1, 0, (CUBEMAPFACE)0);
     }
-    ((ERenderer *)m_194)->GetTextureDimensions(a0, (int)&v38, (int)&v45);
-    ((ERenderer *)m_194)->GetTextureDimensions(a1, (int)&v21, (int)&v39);
-    ((ERenderer *)m_194)->GetTextureDimensions(a3, (int)&v59, (int)&v43);
+    ((ERenderer *)m_194)->GetTextureDimensions(a0, *(unsigned int *)&v38, *(unsigned int *)&v45);
+    ((ERenderer *)m_194)->GetTextureDimensions(a1, *(unsigned int *)&v21, *(unsigned int *)&v39);
+    ((ERenderer *)m_194)->GetTextureDimensions(a3, *(unsigned int *)&v59, *(unsigned int *)&v43);
     v106 = (float)(unsigned int)v38;
     v102 = (float)(unsigned int)v45;
     v11 = v106;
@@ -1740,19 +1736,19 @@ int GameApp::BlitTextureDistorted(int a0, int a1, int a2, int a3, int a4, float 
     v148 = (float)(unsigned int)v43;
     v96 = v190;
     v85 = v148;
-    if (a6 != 0 && m_a8) {
-        ((Unk *)*(int *)(g_78bc20 + 0x194))->Func_0067fa20(*(S16 *)a6, 0);
+    if (rect != 0 && m_a8) {
+        ((Unk *)*(int *)(g_78bc20 + 0x194))->Func_0067fa20(*(S16 *)rect, 0);
     }
-    SetShaderDistortionBlit(a0, a3, (int)&v11, (int)&v28, (int)&v96, (int)&g_7952b0_c, (int)&v28, a4, a5);
+    SetShaderDistortionBlit(a0, a3, *(const EVec2 *)&v11, *(const EVec2 *)&v28, *(const EVec2 *)&v96, *(const EVec2 *)&g_7952b0_c, *(const EVec2 *)&v28, vec2, a5);
     RenderUnitScreenTri();
-    if (a6 != 0 && m_a8) {
+    if (rect != 0 && m_a8) {
         ((ERenderer *)m_194)->PersistDisplay();
     }
     return ((ERenderProfileZone *)&v80)->Destruct();
 }
 
 // GameApp::BlitTextureCubemap(unsigned int, unsigned int, CUBEMAPFACE)
-int GameApp::BlitTextureCubemap(int a0, int a1, int a2)
+int GameApp::BlitTextureCubemap(unsigned int a0, unsigned int a1, CUBEMAPFACE a2)
 {
     float v190;
     float v148;
@@ -1788,21 +1784,21 @@ int GameApp::BlitTextureCubemap(int a0, int a1, int a2)
     float v11;
     float v5;
 
-    ((ERenderProfileZone *)&v96)->Construct("Blit Texture Cubemap", (int)&g_78be70_c);
+    ((ERenderProfileZone *)&v96)->Construct("Blit Texture Cubemap", *(const EVec4 *)&g_78be70_c);
     ((Unk *)&v38)->Func_004021c0();
     v19 = 1;
     v34 = 2;
     v8 = 0;
     v157 = 0;
     v94 = 0;
-    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetRenderState((int)&v38);
+    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetRenderState((ERenderState *)&v38);
     if (a1 == -1) {
         ((ERenderer *)m_194)->RestoreRenderTarget();
     } else {
         ((ERenderer *)m_194)->SetRenderTarget(a1, 0, a2);
     }
-    ((ERenderer *)m_194)->GetTextureDimensions(a0, (int)&v43, (int)&v70);
-    ((ERenderer *)m_194)->GetTextureDimensions(a1, (int)&v21, (int)&v39);
+    ((ERenderer *)m_194)->GetTextureDimensions(a0, *(unsigned int *)&v43, *(unsigned int *)&v70);
+    ((ERenderer *)m_194)->GetTextureDimensions(a1, *(unsigned int *)&v21, *(unsigned int *)&v39);
     v106 = (float)(unsigned int)v43;
     v102 = (float)(unsigned int)v70;
     v11 = v106;
@@ -1827,8 +1823,8 @@ int GameApp::CreateDownsampledZBuffer()
 {
     unsigned char v5;
 
-    ((ERenderProfileZone *)&v5)->Construct("Create Downsampled Z-Buffer", (int)&g_78be70_c);
-    ((ERenderer *)m_194)->SetRenderTarget(GetScreenImageTexture(), GetScreenDepthTexture(), 0);
+    ((ERenderProfileZone *)&v5)->Construct("Create Downsampled Z-Buffer", *(const EVec4 *)&g_78be70_c);
+    ((ERenderer *)m_194)->SetRenderTarget(GetScreenImageTexture(), GetScreenDepthTexture(), (CUBEMAPFACE)0);
     ((ERenderer *)m_194)->ClearRenderTarget((int)&g_7952c4_c, 0, 1, 1, 1.0f);
     ((ERenderSplineManager *)m_1d0)->DrawAll();
     ((ERenderPatchManager *)m_1d4)->DrawAll();
@@ -1855,16 +1851,16 @@ void Class_00506e90::Func_00517bf0()
     int v11;
     int v5;
 
-    ((Unk *)g_78bc20)->Func_0050e550(((GameApp *)g_78bc20)->GetCurrentCamera());  // GameApp::SetRenderCamera(ECamera*)
+    ((GameApp *)g_78bc20)->SetRenderCamera(((GameApp *)g_78bc20)->GetCurrentCamera());
     v5 = *(int *)(g_78bc20 + 0x1cc);
     v11 = *(int *)v5;
-    ((EScene *)v11)->RequestRender(0, 0);
+    ((EScene *)v11)->RequestRender((RENDERMODE)0, 0);
     v21 = Func_004fa580(0);
     if (!((Unk *)v21)->Func_00517cf0()) {
         Func_005107a0();  // GameApp::requestRenderMonitors()
         ((GameApp *)this)->requestRenderReflectors();
     }
-    ((EMeshEntity *)*(int *)(g_78bc20 + 0x1b0))->SetDistortionColor(0.0f);
+    ((Unk *)*(int *)(g_78bc20 + 0x1b0))->Func_00446390(0.0f);
     ((Unk *)*(int *)(g_78bc20 + 0x194))->Func_0067e5e0();
     ((GameApp *)this)->renderMonitorsToTexture();
     if (m_5e) {

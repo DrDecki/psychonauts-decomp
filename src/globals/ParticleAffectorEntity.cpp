@@ -12,9 +12,9 @@ public:
 
     char m_data[0xbc];
 
-    static EClassInfo s_class;
+    static EClassInfo sm_ClassInfo;
 };
 
-Color g_affectorDebugColor(0.5f, 1.0f, 0.5f, 1.0f);
+EVec4 g_affectorDebugColor(0.5f, 1.0f, 0.5f, 1.0f);
 
-EClassInfo EParticleAffectorEntity::s_class("EntityType_ParticleAffector", 3, &EParticleAffectorEntity::Create, &g_entityClass);
+EClassInfo EParticleAffectorEntity::sm_ClassInfo("EntityType_ParticleAffector", 3, &EParticleAffectorEntity::Create, &g_entityClass);

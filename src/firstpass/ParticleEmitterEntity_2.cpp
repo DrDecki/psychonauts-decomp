@@ -167,7 +167,7 @@ void EParticleManager::PreprocessAll()
             *(S12 *)&v70 = *(S12 *)((Unk *)((Unk *)*(int *)(*(int *)((int)&v70 + 12) + 4))->Func_004a6950((int)&v93))->Func_0042e5c0((int)&v92, (int)&v91);
             v94 = ((GameApp *)g_78bc20)->GetRenderCamera();
             *(S12 *)&v113 = *(S12 *)(v94 + 8);
-            *(float *)(*(int *)((int)&v70 + 12) + 16) = ((Unk *)((Unk *)&v70)->Func_00401e20((int)&v117, (int)&v113))->Func_004134e0();  // Vector3::Length
+            *(float *)(*(int *)((int)&v70 + 12) + 16) = ((Unk *)((Unk *)&v70)->Func_00401e20((int)&v117, (int)&v113))->Func_004134e0();  // EVec3::Length
             v153 = *(int *)(*(int *)(*(int *)((int)&v70 + 12) + 4) + 0x194);
             if (v153 != 0) {
                 v157 = *(int *)(*(int *)(*(int *)((int)&v70 + 12) + 4) + 0x194);
@@ -177,7 +177,7 @@ void EParticleManager::PreprocessAll()
                 ((Unk *)&v8)->Func_0042e5c0((int)&v34, (int)&v24);
                 v38 = ((GameApp *)g_78bc20)->GetRenderCamera();
                 *(S12 *)&v43 = *(S12 *)(v38 + 8);
-                v85 = ((Unk *)((Unk *)&v34)->Func_00401e20((int)&v80, (int)&v43))->Func_004134e0();  // Vector3::Length
+                v85 = ((Unk *)((Unk *)&v34)->Func_00401e20((int)&v80, (int)&v43))->Func_004134e0();  // EVec3::Length
                 if (*(float *)(*(int *)((int)&v70 + 12) + 16) >= v85) {
                     *(float *)(*(int *)((int)&v70 + 12) + 16) = v85 - 1.0f;
                 }

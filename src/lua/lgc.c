@@ -30,8 +30,8 @@ static void markvalue (GCState *st, int tt, Value *v);
 
 
 /* hooks for the engine: other states to mark, and calls around each collection */
-lua_GCMarkHook luaC_markhook;
-lua_GCHook luaC_gchook;
+lua_GCThreadCallback g_pGCThreadCallback;
+lua_GCCallback g_pGCCallback;
 static GCState *gcstate;  /* state of the running collection, for luaC_markstack */
 
 
@@ -62,7 +62,7 @@ static void markstack (lua_State *L, GCState *st) {
 }
 
 
-/* given to luaC_markhook: marks the stack of another state */
+/* given to g_pGCThreadCallback: marks the stack of another state */
 void luaC_markstack (lua_State *L) {
   markstack(L, gcstate);
 }
@@ -133,9 +133,9 @@ static void markall (lua_State *L) {
   st.tmark = L->gt;  /* put table of globals in mark list */
   L->gt->mark = NULL;
   marktagmethods(L, &st);  /* mark tag methods */
-  if (luaC_markhook) {  /* let the engine mark its other states */
+  if (g_pGCThreadCallback) {  /* let the engine mark its other states */
     gcstate = &st;
-    luaC_markhook(luaC_markstack);
+    g_pGCThreadCallback(luaC_markstack);
   }
   markstack(L, &st); /* mark stack objects */
   marklock(L, &st); /* mark locked objects */
@@ -360,14 +360,14 @@ void luaC_collect (lua_State *L, int all) {
 
 
 static void luaC_collectgarbage (lua_State *L) {
-  if (luaC_gchook) luaC_gchook(0, L);
+  if (g_pGCCallback) g_pGCCallback(0, L);
   markall(L);
   invalidaterefs(L);  /* check unlocked references */
   luaC_collect(L, 0);
   checkMbuffer(L);
   L->GCthreshold = 2*L->nblocks;  /* set new threshold */
   callgcTM(L, &luaO_nilobject);
-  if (luaC_gchook) luaC_gchook(1, L);
+  if (g_pGCCallback) g_pGCCallback(1, L);
 }
 
 

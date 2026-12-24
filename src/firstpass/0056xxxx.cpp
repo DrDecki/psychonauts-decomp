@@ -23,11 +23,9 @@ struct Unk {
     int Func_00438900(int);
     int Func_004d1200(int, int);
     bool Func_00504220();
-    int Func_00692890(int);
     int Func_0069f400(int);
 };
 
-float Func_0042e090(float);
 void Func_00568a80();
 int Func_0056c0f0(int);
 int Func_0056d660(int);
@@ -38,12 +36,18 @@ int Func_006af6a0(int, int);
 int Lua_LSOToEntity(int, int, int, int);
 int Lua_LSOToMeshEntity(int, int, int);
 float Lua_ToNumberStrict(int, int, int);
-bool _lh_checkArgs(int, int, int);
+float NormalizeAngle(float);
+bool _lh_checkArgs(lua_State *, int, int);
 
 class ECamera : public Unk {
 public:
     bool BoxVisible(S24, int, int);
     int SetIdealAzimuth(float);
+};
+
+class EMat4 : public Unk {
+public:
+    int ToEuler(int);
 };
 
 class GameApp : public Unk {
@@ -68,7 +72,7 @@ int Func_0056c0f0(int a0)
     int v5;
 
     v11 = Func_006aef20(a0);  // lua_gettop
-    if (!_lh_checkArgs(a0, 1, 1)) {
+    if (!_lh_checkArgs((lua_State *)a0, 1, 1)) {
         return 0;
     }
     v26 = ((GameApp *)g_78bc20)->GetCurrentCamera();
@@ -114,7 +118,7 @@ int Func_0056d660(int a0)
     float v5;
 
     v11 = Func_006aef20(a0);  // lua_gettop
-    if (!_lh_checkArgs(a0, 1, 2)) {
+    if (!_lh_checkArgs((lua_State *)a0, 1, 2)) {
         return 0;
     }
     v5 = Lua_ToNumberStrict(a0, 1, 0);
@@ -129,13 +133,13 @@ int Func_0056d660(int a0)
     }
     if (v21 != 0) {
         v94 = *(int *)(v21 + 168);
-        v93 = ((Unk *)(v94 + 176))->Func_00692890((int)&v92);
+        v93 = ((EMat4 *)(v94 + 176))->ToEuler((int)&v92);
         v91 = *(float *)v93;
         v83 = *(float *)(v93 + 4);
         v70 = *(float *)(v93 + 8);
         ((Unk *)&v28)->Func_0069f400((int)&v91);
         ((Unk *)((GameApp *)g_78bc20)->GetCurrentCamera())->Func_004d1200((int)&v59, (int)&v28);
-        v5 = Func_0042e090((float)(v45 + v5));
+        v5 = NormalizeAngle((float)(v45 + v5));
     }
     v26 = ((GameApp *)g_78bc20)->GetCurrentCamera();
     ((ECamera *)v26)->SetIdealAzimuth(v5);

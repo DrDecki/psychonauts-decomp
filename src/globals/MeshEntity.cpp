@@ -27,8 +27,8 @@ struct EMeshEntityRenderOptionsSemiCommon {
     }
     ~EMeshEntityRenderOptionsSemiCommon() {}
 
-    Color m_unk0;
-    Vector3 m_unk10;
+    EVec4 m_unk0;
+    EVec3 m_unk10;
     float m_unk1c;
     float m_unk20;
     float m_unk24;
@@ -44,18 +44,18 @@ public:
     void operator delete(void *p) { _aligned_free(p); }
 };
 
-struct ColorInit : public Color {
+struct ColorInit : public EVec4 {
     void Set(float r_, float g_, float b_, float a_) { r = r_; g = g_; b = b_; a = a_; }
 };
 
-class ETextureRenderer {
+class ERenderer {
 public:
-    void ReleaseTexture(void *texture, int count);
+    void DeleteTexture(void *texture, int count);
 };
 
 struct EGameAppData {
     char pad0[0x194];
-    ETextureRenderer *m_renderer;   // 0x194
+    ERenderer *m_renderer;          // 0x194
 };
 
 extern EGameAppData *g_gameAppData;
@@ -76,7 +76,7 @@ struct __declspec(align(16)) EMatrixInit {
 struct __declspec(align(16)) EMeshEntityRenderOptionsRare {
     EMeshEntityRenderOptionsRare()
     {
-        m_unk0 = g_zeroVector;
+        m_unk0 = cg_vZero3;
         m_unkC = 0.0f;
         m_unk10 = 0.0f;
         m_unk14 = 1.0f;
@@ -102,10 +102,10 @@ struct __declspec(align(16)) EMeshEntityRenderOptionsRare {
     {
         delete m_lightTrail;
         if (m_texture)
-            g_gameAppData->m_renderer->ReleaseTexture(m_texture, 1);
+            g_gameAppData->m_renderer->DeleteTexture(m_texture, 1);
     }
 
-    Vector3 m_unk0;
+    EVec3 m_unk0;
     float m_unkC;
     float m_unk10;
     float m_unk14;
@@ -118,10 +118,10 @@ struct __declspec(align(16)) EMeshEntityRenderOptionsRare {
     float m_unk3c;
     float m_unk40;
     float m_unk44;
-    Vector2 m_unk48;
+    EVec2 m_unk48;
     float m_unk50;
-    Vector3 m_unk54;
-    Vector3 m_unk60;
+    EVec3 m_unk54;
+    EVec3 m_unk60;
     ELightTrail *m_lightTrail;      // 0x6c
     void *m_texture;                // 0x70
     EMatrixInit m_unk80;            // 0x80
@@ -137,7 +137,7 @@ static const double RAD_TO_DEG = 180.0 / PI;
 static const float RAD_TO_DEG_F = (float)RAD_TO_DEG;
 static const float CONST_125 = CONST_150 - CONST_50 * 0.5f;
 
-Color g_meshDebugColor(0.20392157f, 0.7058824f, 0.9137255f, 1.0f);
+EVec4 g_meshDebugColor(0.20392157f, 0.7058824f, 0.9137255f, 1.0f);
 
 EProfileZone g_zCollisionManagerSphereSphere("Col_sph/sph", ZONE_COLLISION, false);
 

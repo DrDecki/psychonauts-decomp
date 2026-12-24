@@ -108,7 +108,6 @@ struct V31_i {
 
 // member functions of any class
 struct Unk {
-    float Func_00401900(int);
     int Func_00401e20(int, int);
     int Func_00402100();
     int Func_004021c0();
@@ -126,7 +125,6 @@ struct Unk {
     int Func_004a6950(int);
     int Func_004a7c00();
     int Func_004a8410();
-    void Func_004a8440(float, float);
     int Func_004a97f0();
     int Func_004a9840();
     void Func_004aaa60(int, int);
@@ -135,7 +133,6 @@ struct Unk {
     void Func_004acdb0(int, int);
     int Func_004acf10(int);
     void Func_004adff0();
-    int Func_004b3f40(int);
     float Func_004b45a0();
     int Func_004b4700();
     int Func_004b4770(int, int);
@@ -167,8 +164,8 @@ bool Func_004adce0(int, int);
 int Func_004aedb0(int, int);
 int Func_004b5250(float, float, float, float);
 int Func_006ed06e(int, int, int);
-int RGBA_Lerp(int, int, float);
-int RGBA_Sub(int, int);
+int RGBA_Lerp(unsigned int, unsigned int, float);
+int RGBA_Sub(unsigned int, unsigned int);
 
 class Class_00407c90 : public Unk {
 public:
@@ -195,15 +192,6 @@ public:
     float m_0;
     float m_4;
     float m_8;
-};
-
-class Class_004a8440 : public Unk {
-public:
-    void Func_004a8440(float a0, float a1);
-
-    char pad0[0xc4];
-    float m_c4;
-    float m_c8;
 };
 
 class Class_004a97f0 : public Unk {
@@ -396,7 +384,7 @@ public:
 class EEntity : public Unk {
 public:
     int CleanupReferences();
-    int Construct(int, int);
+    int Construct(EDomain *, const char *);
     int Destruct();
 };
 
@@ -428,12 +416,12 @@ public:
     void sortParticleVertsByDepth();
     void sortFullParticleVertsByDepth();
     void sortAnimParticleVertsByDepth();
-    int Construct(int a0, int a1);
+    int Construct(EDomain *domain, const char *str);
     int Func_004a5f40(int a0);
     int Destruct();
     void ReleaseDistribution();
-    void SetNumStages(int a0);
-    void SetTexAnimInfo(int a0, int a1, int a2, float a3, unsigned char a4);
+    void SetNumStages(unsigned int a0);
+    void SetTexAnimInfo(int a0, int a1, int a2, float a3, bool a4);
     void GetTexAnimInfo(int a0, int a1, int a2, int a3);
     void SetInitialParticles(int a0);
     void SetMaxStartOffset(float a0);
@@ -446,21 +434,23 @@ public:
     void SetParticleStageSize(float a0);
     void SetStageDuration(float a0);
     void killAllParticles();
+    void SetConeAngle(float a0, float a1);
     void InitParticleEmitter();
     void AttractModeReset();
     void ResetParticleEmitter();
-    void SetActive(unsigned char a0);
+    void SetActive(bool a0);
     bool GetActive();
     void EstimateBoundingBox();
     int DebugDumpInfo();
-    void AttachChildEmitter(int a0);
-    void DetachChildEmitter(int a0);
+    void AttachChildEmitter(EParticleEmitterEntity *particleEmitterEntity);
+    void DetachChildEmitter(EParticleEmitterEntity *particleEmitterEntity);
     void DetachFromParentEmitter();
     void AgeParticles(float a0);
     void SetScale(float a0, float a1);
     void GetScale(int a0, int a1);
     void CropFrames(int a0);
     void CleanupReferences();
+    int DetachChildEmitter(int);
     int SetActive(int);
     int SetTexAnimInfo2D(int, int, int, int, float, int);
 
@@ -542,20 +532,20 @@ public:
     void ResetFrame();
     void StartRender();
     int DrawEmitter_004aee00(int a0);
-    int DrawEmitter_004aee50(int a0, unsigned char a1);
-    int DrawQuadSprites(int a0, int a1, int a2);
-    int DrawAnimatedOrientedQuadSprites(int, int, int, int, int);
-    int DrawAnimatedQuadSprites(int, int, int, int, int);
-    int DrawAnimatedRotatedOrientedQuadSprites(int, int, int, int, int);
-    int DrawAnimatedRotatedQuadSprites(int, int, int, int, int);
+    int DrawEmitter_004aee50(EParticleEmitterEntity *particleEmitterEntity, bool a1);
+    int DrawQuadSprites(EParticleEmitterEntity *particleEmitterEntity, int a1, int a2);
+    int DrawAnimatedOrientedQuadSprites(EParticleEmitterEntity *, int, int, int, unsigned int **);
+    int DrawAnimatedQuadSprites(EParticleEmitterEntity *, int, int, int, unsigned int **);
+    int DrawAnimatedRotatedOrientedQuadSprites(EParticleEmitterEntity *, int, int, int, unsigned int **);
+    int DrawAnimatedRotatedQuadSprites(EParticleEmitterEntity *, int, int, int, unsigned int **);
     int DrawEmitter_004aee50(int, int);
-    int DrawNormalQuadSprites(int, int, int, int, int);
-    int DrawOrientedQuadSprites(int, int, int, int, int);
-    int DrawPointSprites(int);
-    int DrawRotatedOrientedQuadSprites(int, int, int, int, int);
-    int DrawRotatedQuadSprites(int, int, int, int, int);
-    int InterleaveEmitters(int);
-    int SetRenderState(int);
+    int DrawNormalQuadSprites(EParticleEmitterEntity *, int, int, int, unsigned int **);
+    int DrawOrientedQuadSprites(EParticleEmitterEntity *, int, int, int, unsigned int **);
+    int DrawPointSprites(EParticleEmitterEntity *);
+    int DrawRotatedOrientedQuadSprites(EParticleEmitterEntity *, int, int, int, unsigned int **);
+    int DrawRotatedQuadSprites(EParticleEmitterEntity *, int, int, int, unsigned int **);
+    int InterleaveEmitters(EParticleEmitterEntity *);
+    int SetRenderState(EParticleEmitterEntity *);
 
     int m_0;
     int m_4;
@@ -571,19 +561,24 @@ public:
 
 class ERenderProfileZone : public Unk {
 public:
-    int Construct(const char *, int);
+    int Construct(const char *, const EVec4 &);
     int Destruct();
 };
 
 class ERenderer : public Unk {
 public:
     int ClearRenderTarget(int, int, int, int, float);
-    int SetRenderTarget(int, int, int);
+    int SetRenderTarget(unsigned int, unsigned int, CUBEMAPFACE);
+};
+
+class EVec3 : public Unk {
+public:
+    float Dot(const EVec3 &);
 };
 
 class GameApp : public Unk {
 public:
-    int ApplyDistortionToScreen(int, float, int, int);
+    int ApplyDistortionToScreen(unsigned int, float, const EVec3 &, ERect *);
     int GetRenderCamera();
     int GetScreenDepthTexture();
     int GetScreenImageTexture();
@@ -626,8 +621,8 @@ void EParticleEmitterEntity::sortParticleVertsByDepth()
         for (; v21 < m_a8 - 1; v21 = v21 + 1) {
             v45 = v21 * 20 + m_6c;
             v28 = (v21 + 1) * 20 + m_6c;
-            v39 = ((Unk *)&g_7878c4_c)->Func_00401900(((Unk *)v45)->Func_00401e20((int)&v59, (int)&g_7878b8_c));
-            v26 = ((Unk *)&g_7878c4_c)->Func_00401900(((Unk *)v28)->Func_00401e20((int)&v70, (int)&g_7878b8_c));
+            v39 = ((EVec3 *)&g_7878c4_c)->Dot(*(const EVec3 *)(((Unk *)v45)->Func_00401e20((int)&v59, (int)&g_7878b8_c)));
+            v26 = ((EVec3 *)&g_7878c4_c)->Dot(*(const EVec3 *)(((Unk *)v28)->Func_00401e20((int)&v70, (int)&g_7878b8_c)));
             if (v39 < v26) {
                 v93 = (v21 + 1) * 20 + m_6c;
                 v92 = v21 * 20 + m_6c;
@@ -683,8 +678,8 @@ void EParticleEmitterEntity::sortFullParticleVertsByDepth()
         for (; v21 < m_a8 - 1; v21 = v21 + 1) {
             v45 = (v21 << 5) + m_70;
             v28 = (v21 + 1 << 5) + m_70;
-            v39 = ((Unk *)&g_7878c4_c)->Func_00401900(((Unk *)v45)->Func_00401e20((int)&v59, (int)&g_7878b8_c));
-            v26 = ((Unk *)&g_7878c4_c)->Func_00401900(((Unk *)v28)->Func_00401e20((int)&v70, (int)&g_7878b8_c));
+            v39 = ((EVec3 *)&g_7878c4_c)->Dot(*(const EVec3 *)(((Unk *)v45)->Func_00401e20((int)&v59, (int)&g_7878b8_c)));
+            v26 = ((EVec3 *)&g_7878c4_c)->Dot(*(const EVec3 *)(((Unk *)v28)->Func_00401e20((int)&v70, (int)&g_7878b8_c)));
             if (v39 < v26) {
                 v92 = (v21 + 1 << 5) + m_70;
                 v91 = (v21 << 5) + m_70;
@@ -742,8 +737,8 @@ void EParticleEmitterEntity::sortAnimParticleVertsByDepth()
         for (; v21 < m_a8 - 1; v21 = v21 + 1) {
             v45 = (v21 << 6) + m_74;
             v28 = (v21 + 1 << 6) + m_74;
-            v39 = ((Unk *)&g_7878c4_c)->Func_00401900(((Unk *)v45)->Func_00401e20((int)&v59, (int)&g_7878b8_c));
-            v26 = ((Unk *)&g_7878c4_c)->Func_00401900(((Unk *)v28)->Func_00401e20((int)&v70, (int)&g_7878b8_c));
+            v39 = ((EVec3 *)&g_7878c4_c)->Dot(*(const EVec3 *)(((Unk *)v45)->Func_00401e20((int)&v59, (int)&g_7878b8_c)));
+            v26 = ((EVec3 *)&g_7878c4_c)->Dot(*(const EVec3 *)(((Unk *)v28)->Func_00401e20((int)&v70, (int)&g_7878b8_c)));
             if (v39 < v26) {
                 v94 = (v21 + 1 << 6) + m_74;
                 v93 = (v21 << 6) + m_74;
@@ -769,7 +764,7 @@ void EParticleEmitterEntity::sortAnimParticleVertsByDepth()
 }
 
 // EParticleEmitterEntity::EParticleEmitterEntity(EDomain*, char const*)
-int EParticleEmitterEntity::Construct(int a0, int a1)
+int EParticleEmitterEntity::Construct(EDomain *domain, const char *str)
 {
     int v39;
     int v28;
@@ -778,7 +773,7 @@ int EParticleEmitterEntity::Construct(int a0, int a1)
     int v11;
     int v5;
 
-    ((EEntity *)this)->Construct(a0, a1);
+    ((EEntity *)this)->Construct(domain, str);
     m_0 = (int)&g_707174_c;
     m_6c = 0;
     m_70 = 0;
@@ -931,7 +926,7 @@ void EParticleEmitterEntity::ReleaseDistribution()
 }
 
 // EParticleEmitterEntity::SetNumStages(unsigned int)
-void EParticleEmitterEntity::SetNumStages(int a0)
+void EParticleEmitterEntity::SetNumStages(unsigned int a0)
 {
     int v21;
     S12 v11;
@@ -949,7 +944,7 @@ void EParticleEmitterEntity::SetNumStages(int a0)
 }
 
 // EParticleEmitterEntity::SetTexAnimInfo(int, int, int, float, bool)
-void EParticleEmitterEntity::SetTexAnimInfo(int a0, int a1, int a2, float a3, unsigned char a4)
+void EParticleEmitterEntity::SetTexAnimInfo(int a0, int a1, int a2, float a3, bool a4)
 {
     SetTexAnimInfo2D(a0, 1, a1, a2, a3, a4);
 }
@@ -1250,7 +1245,8 @@ void EParticleEmitterEntity::killAllParticles()
     m_b4 = 0.0f;
 }
 
-void Class_004a8440::Func_004a8440(float a0, float a1)
+// EParticleEmitterEntity::SetConeAngle(float, float)
+void EParticleEmitterEntity::SetConeAngle(float a0, float a1)
 {
     m_c4 = (a0 < g_70714c_f ? a0 : 3.1415927f) > 0.0f ? a0 < g_70714c_f ? a0 : 3.1415927f : 0.0f;
     m_c8 = m_c4 < (a1 < g_70714c_f ? a1 : 3.1415927f) ? a1 < g_70714c_f ? a1 : 3.1415927f : m_c4;
@@ -1275,7 +1271,7 @@ void EParticleEmitterEntity::ResetParticleEmitter()
 }
 
 // EParticleEmitterEntity::SetActive(bool)
-void EParticleEmitterEntity::SetActive(unsigned char a0)
+void EParticleEmitterEntity::SetActive(bool a0)
 {
     int v21;
     int v11;
@@ -1738,7 +1734,7 @@ int EParticleManager::DrawEmitter_004aee00(int a0)
 }
 
 // EParticleManager::DrawEmitter(EParticleEmitterEntity*, bool)
-int EParticleManager::DrawEmitter_004aee50(int a0, unsigned char a1)
+int EParticleManager::DrawEmitter_004aee50(EParticleEmitterEntity *particleEmitterEntity, bool a1)
 {
     int v8;
     int v157;
@@ -1760,15 +1756,15 @@ int EParticleManager::DrawEmitter_004aee50(int a0, unsigned char a1)
     unsigned char v11;
     int v5;
 
-    ((ERenderProfileZone *)&v26)->Construct("Draw Particle Emitter", (int)&g_7878a8_c);
-    ((V31_i *)a0)->Call();
+    ((ERenderProfileZone *)&v26)->Construct("Draw Particle Emitter", *(const EVec4 *)&g_7878a8_c);
+    ((V31_i *)particleEmitterEntity)->Call();
     v5 = *(int *)(*(int *)(g_78bc20 + 0x194) + 0x4c0);
     v21 = *(int *)(*(int *)(g_78bc20 + 0x194) + 0x4c4);
-    if ((*(int *)(a0 + 0x120) & 0x4000000) && !*(unsigned char *)(g_78bc20 + 65)) {
+    if ((*(int *)((int)particleEmitterEntity + 0x120) & 0x4000000) && !*(unsigned char *)(g_78bc20 + 65)) {
         v113 = g_78bc20;
         v117 = ((Unk *)v113)->Func_004fa580(0);
         if (!((Unk *)v117)->Func_00517cf0()) {
-            ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetRenderTarget(((GameApp *)g_78bc20)->GetScreenImageTexture(), ((GameApp *)g_78bc20)->GetScreenDepthTexture(), 0);
+            ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetRenderTarget(((GameApp *)g_78bc20)->GetScreenImageTexture(), ((GameApp *)g_78bc20)->GetScreenDepthTexture(), (CUBEMAPFACE)0);
             v91 = 0.5f;
             v83 = 0.5f;
             v70 = 1.0f;
@@ -1778,36 +1774,36 @@ int EParticleManager::DrawEmitter_004aee50(int a0, unsigned char a1)
     }
     v11 = 0;
     if (v11) {
-        SetRenderState(a0);
-        DrawPointSprites(a0);
+        SetRenderState(particleEmitterEntity);
+        DrawPointSprites(particleEmitterEntity);
     } else {
-        if (a1 && ((unsigned int)*(int *)(a0 + 0x188) >> 5 & 0x7ffffff)) {
-            InterleaveEmitters(a0);
+        if (a1 && ((unsigned int)*(int *)((int)particleEmitterEntity + 0x188) >> 5 & 0x7ffffff)) {
+            InterleaveEmitters(particleEmitterEntity);
         } else {
-            SetRenderState(a0);
-            DrawQuadSprites(a0, *(int *)(a0 + 176), *(int *)(a0 + 168));
+            SetRenderState(particleEmitterEntity);
+            DrawQuadSprites(particleEmitterEntity, *(int *)((int)particleEmitterEntity + 176), *(int *)((int)particleEmitterEntity + 168));
         }
     }
-    if ((*(int *)(a0 + 0x120) & 0x4000000) && !*(unsigned char *)(g_78bc20 + 65)) {
+    if ((*(int *)((int)particleEmitterEntity + 0x120) & 0x4000000) && !*(unsigned char *)(g_78bc20 + 65)) {
         v153 = g_78bc20;
         v157 = ((Unk *)v153)->Func_004fa580(0);
         if (!((Unk *)v157)->Func_00517cf0()) {
-            ((Unk *)a0)->Func_004a6950((int)&v28);
+            ((Unk *)particleEmitterEntity)->Func_004a6950((int)&v28);
             ((ECamera *)((GameApp *)g_78bc20)->GetRenderCamera())->CalculateScreenRect((int)&v39, (int)&v28);
             v8 = *(int *)(g_78bc20 + 0x1cc);
             v45 = *(int *)v8;
             v94 = 1.0f;
             v93 = 1.0f;
             v92 = 1.0f;
-            ((GameApp *)g_78bc20)->ApplyDistortionToScreen(12, 1e+01f, (int)&v94, (int)&v39);
-            ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetRenderTarget(v5, v21, 0);
+            ((GameApp *)g_78bc20)->ApplyDistortionToScreen(12, 1e+01f, *(const EVec3 *)&v94, (ERect *)&v39);
+            ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetRenderTarget(v5, v21, (CUBEMAPFACE)0);
         }
     }
     return ((ERenderProfileZone *)&v26)->Destruct();
 }
 
 // EParticleManager::DrawQuadSprites(EParticleEmitterEntity*, int, int)
-int EParticleManager::DrawQuadSprites(int a0, int a1, int a2)
+int EParticleManager::DrawQuadSprites(EParticleEmitterEntity *particleEmitterEntity, int a1, int a2)
 {
     int v45;
     unsigned char v39;
@@ -1825,32 +1821,32 @@ int EParticleManager::DrawQuadSprites(int a0, int a1, int a2)
     }
     v28 = v45 * 7 + v5 + 4;
     v26 = ((Unk *)*(int *)(g_78bc20 + 0x194))->Func_0067b860(6, v28);
-    v11 = (int)((*(int *)(a0 + 0x120) & 32) != 0);
-    v39 = (int)((*(int *)(a0 + 0x120) & 0x800) != 0);
-    v21 = (int)((*(int *)(a0 + 0x120) & 0x8000) != 0);
+    v11 = (int)((*(int *)((int)particleEmitterEntity + 0x120) & 32) != 0);
+    v39 = (int)((*(int *)((int)particleEmitterEntity + 0x120) & 0x800) != 0);
+    v21 = (int)((*(int *)((int)particleEmitterEntity + 0x120) & 0x8000) != 0);
     if (!v11 && !v39 && !v21) {
-        DrawNormalQuadSprites(a0, v5, v45, a1, (int)&v26);
+        DrawNormalQuadSprites(particleEmitterEntity, v5, v45, a1, (unsigned int **)&v26);
     } else {
         if (v11 && !v39 && !v21) {
-            DrawAnimatedQuadSprites(a0, v5, v45, a1, (int)&v26);
+            DrawAnimatedQuadSprites(particleEmitterEntity, v5, v45, a1, (unsigned int **)&v26);
         } else {
             if (!v11 && v39 && !v21) {
-                DrawRotatedQuadSprites(a0, v5, v45, a1, (int)&v26);
+                DrawRotatedQuadSprites(particleEmitterEntity, v5, v45, a1, (unsigned int **)&v26);
             } else {
                 if (!v11 && !v39 && v21) {
-                    DrawOrientedQuadSprites(a0, v5, v45, a1, (int)&v26);
+                    DrawOrientedQuadSprites(particleEmitterEntity, v5, v45, a1, (unsigned int **)&v26);
                 } else {
                     if (v11 && v39 && !v21) {
-                        DrawAnimatedRotatedQuadSprites(a0, v5, v45, a1, (int)&v26);
+                        DrawAnimatedRotatedQuadSprites(particleEmitterEntity, v5, v45, a1, (unsigned int **)&v26);
                     } else {
                         if (v11 && !v39 && v21) {
-                            DrawAnimatedOrientedQuadSprites(a0, v5, v45, a1, (int)&v26);
+                            DrawAnimatedOrientedQuadSprites(particleEmitterEntity, v5, v45, a1, (unsigned int **)&v26);
                         } else {
                             if (!v11 && v39 && v21) {
-                                DrawRotatedOrientedQuadSprites(a0, v5, v45, a1, (int)&v26);
+                                DrawRotatedOrientedQuadSprites(particleEmitterEntity, v5, v45, a1, (unsigned int **)&v26);
                             } else {
                                 if (v11 && v39 && v21) {
-                                    DrawAnimatedRotatedOrientedQuadSprites(a0, v5, v45, a1, (int)&v26);
+                                    DrawAnimatedRotatedOrientedQuadSprites(particleEmitterEntity, v5, v45, a1, (unsigned int **)&v26);
                                 }
                             }
                         }
@@ -1863,7 +1859,7 @@ int EParticleManager::DrawQuadSprites(int a0, int a1, int a2)
 }
 
 // EParticleEmitterEntity::AttachChildEmitter(EParticleEmitterEntity*)
-void EParticleEmitterEntity::AttachChildEmitter(int a0)
+void EParticleEmitterEntity::AttachChildEmitter(EParticleEmitterEntity *particleEmitterEntity)
 {
     int v28;
     S32 v26;
@@ -1871,24 +1867,24 @@ void EParticleEmitterEntity::AttachChildEmitter(int a0)
     int v11;
     int v5;
 
-    if (a0 == (int)this) {
+    if ((int)particleEmitterEntity == (int)this) {
         return;
     }
     v5 = 0;
     for (; (unsigned int)v5 < ((unsigned int)m_188 >> 5 & 0x7ffffff); v5 = v5 + 1) {
-        if (((int *)m_190)[v5] == a0) {
+        if (((int *)m_190)[v5] == (int)particleEmitterEntity) {
             return;
         }
     }
     v28 = (int)this + 0x188;
     v11 = ((Unk *)v28)->Func_00408bc0(4, 1, 0);
     v21 = *(int *)(v28 + 8) + v11 * 4;
-    v21 != 0 ? (*(int *)v21 = a0, v21) : 0;
-    *(int *)(a0 + 0x184) = (int)this;
+    v21 != 0 ? (*(int *)v21 = (int)particleEmitterEntity, v21) : 0;
+    *(int *)((int)particleEmitterEntity + 0x184) = (int)this;
 }
 
 // EParticleEmitterEntity::DetachChildEmitter(EParticleEmitterEntity*)
-void EParticleEmitterEntity::DetachChildEmitter(int a0)
+void EParticleEmitterEntity::DetachChildEmitter(EParticleEmitterEntity *particleEmitterEntity)
 {
     S56 v21;
     int v11;
@@ -1896,14 +1892,14 @@ void EParticleEmitterEntity::DetachChildEmitter(int a0)
 
     v5 = 0;
     for (; (unsigned int)v5 < ((unsigned int)m_188 >> 5 & 0x7ffffff); v5 = v5 + 1) {
-        if (((int *)m_190)[v5] == a0) {
+        if (((int *)m_190)[v5] == (int)particleEmitterEntity) {
             if (K(1)) {
                 v11 = v5;
                 for (; v11 < v5 + 1; v11 = v11 + 1) {
                 }
             }
             ((Unk *)((int)this + 0x188))->Func_0040ac00(4, v5, 1);
-            *(int *)(a0 + 0x184) = 0;
+            *(int *)((int)particleEmitterEntity + 0x184) = 0;
         }
     }
 }
@@ -1912,7 +1908,7 @@ void EParticleEmitterEntity::DetachChildEmitter(int a0)
 void EParticleEmitterEntity::DetachFromParentEmitter()
 {
     if (m_184 != 0) {
-        ((Unk *)m_184)->Func_004b3f40((int)this);  // EParticleEmitterEntity::DetachChildEmitter(EParticleEmitterEntity*)
+        ((EParticleEmitterEntity *)m_184)->DetachChildEmitter((int)this);
         m_184 = 0;
     }
 }

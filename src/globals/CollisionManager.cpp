@@ -30,9 +30,9 @@ public:
 ECollisionManager ECollisionManager::sm_CM(false);
 ECollisionManager ECollisionManager::sm_CM_dummy(true);
 
-Vector3 g_gridOrigin(0.0f, -128.0f, 0.0f);
-Vector3 g_gridCellSize(1024.0f, 1024.0f, 1024.0f);
-Vector3 g_gridCellSizeInv(1.0f / g_gridCellSize.x, 1.0f / g_gridCellSize.y, 1.0f / g_gridCellSize.z);
+EVec3 g_gridOrigin(0.0f, -128.0f, 0.0f);
+EVec3 g_gridCellSize(1024.0f, 1024.0f, 1024.0f);
+EVec3 g_gridCellSizeInv(1.0f / g_gridCellSize.x, 1.0f / g_gridCellSize.y, 1.0f / g_gridCellSize.z);
 
 EProfileZone g_zCollisionManagerUpdate("cm_update", ZONE_COLLISION, false);
 EProfileZone g_zCollisionManagerCollide("cm_collide", ZONE_COLLISION, false);

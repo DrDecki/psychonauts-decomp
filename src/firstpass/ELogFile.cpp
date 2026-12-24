@@ -76,10 +76,10 @@ public:
 
 class EAltMemFile : public Unk {
 public:
-    static int Duplicate(int a0);
-    int Read(int a0, int a1);
-    int Seek(int a0, int a1);
-    int Write(int a0, int a1);
+    static int Duplicate(EFile *file);
+    int Read(void *a0, unsigned int a1);
+    int Seek(int a0, ESeekType a1);
+    int Write(const void *a0, unsigned int a1);
     int GetFilesize();
     __int64 GetFiletime();
     int Func_006ab690(int a0);
@@ -108,10 +108,10 @@ class EMemFile : public Unk {
 public:
     int Construct();
     void Destruct();
-    bool Open(int a0, int a1, unsigned char a2, unsigned char a3);
+    bool Open(char *a0, unsigned int a1, bool a2, bool a3);
     void Close();
-    int Read(int a0, int a1, int a2);
-    int ReadString(int a0, int a1);
+    int Read(void *a0, int a1, int a2);
+    int ReadString(char *a0, int a1);
 
     unsigned char m_0;
     char pad1[0x3];
@@ -243,14 +243,14 @@ void EMemFile::Destruct()
 }
 
 // EMemFile::Open(char*, unsigned int, bool, bool)
-bool EMemFile::Open(int a0, int a1, unsigned char a2, unsigned char a3)
+bool EMemFile::Open(char *a0, unsigned int a1, bool a2, bool a3)
 {
     if (m_4 != 0) {
         return false;
     }
-    m_4 = a0;
+    m_4 = (int)a0;
     m_8 = a1;
-    m_c = a0;
+    m_c = (int)a0;
     m_10 = 0;
     m_0 = a2;
     m_14 = a3;
@@ -275,7 +275,7 @@ void EMemFile::Close()
 }
 
 // EMemFile::Read(void*, int, int)
-int EMemFile::Read(int a0, int a1, int a2)
+int EMemFile::Read(void *a0, int a1, int a2)
 {
     int v5;
 
@@ -286,14 +286,14 @@ int EMemFile::Read(int a0, int a1, int a2)
     if ((unsigned int)(m_10 + v5) > m_8) {
         v5 = m_8 - m_10;
     }
-    Func_006ed156(a0, m_c, v5);  // msvcr90.dll!memcpy
+    Func_006ed156((int)a0, m_c, v5);  // msvcr90.dll!memcpy
     m_c = m_c + v5;
     m_10 = m_10 + v5;
     return v5;
 }
 
 // EMemFile::ReadString(char*, int)
-int EMemFile::ReadString(int a0, int a1)
+int EMemFile::ReadString(char *a0, int a1)
 {
     int v21;
     int v11;
@@ -307,13 +307,13 @@ int EMemFile::ReadString(int a0, int a1)
     v21 = 0;
     while (m_10 != m_8 && *(char *)v11 && *(char *)v11 != 10 && v21 < a1 - 1) {
         if (*(char *)v11 != 13) {
-            *(unsigned char *)(a0 + v21) = *(unsigned char *)v11;
+            *(unsigned char *)((int)a0 + v21) = *(unsigned char *)v11;
             v21 = v21 + 1;
         }
         m_10 = m_10 + 1;
         v11 = v11 + 1;
     }
-    *(unsigned char *)(a0 + v21) = 0;
+    *(unsigned char *)((int)a0 + v21) = 0;
     if (m_10 != m_8 && *(char *)v11 == 10) {
         v11 = v11 + 1;
         m_10 = m_10 + 1;
@@ -343,44 +343,44 @@ int Func_006ab430(int a0, int a1, int a2)
 }
 
 // EAltMemFile::Duplicate(EFile*)
-int EAltMemFile::Duplicate(int a0)
+int EAltMemFile::Duplicate(EFile *file)
 {
     int v26;
     int v21;
     int v11;
     int v5;
 
-    v5 = ((V4_iii *)a0)->Call(0, 1);
-    v11 = ((V5_i *)a0)->Call();
+    v5 = ((V4_iii *)file)->Call(0, 1);
+    v11 = ((V5_i *)file)->Call();
     v26 = (int)_aligned_malloc(v11, 16);
     v21 = v26;
-    ((V4_iii *)a0)->Call(0, 0);
-    ((V2_iii *)a0)->Call(v21, v11);
-    ((V4_iii *)a0)->Call(v5, 0);
+    ((V4_iii *)file)->Call(0, 0);
+    ((V2_iii *)file)->Call(v21, v11);
+    ((V4_iii *)file)->Call(v5, 0);
     return Func_006ab430(v21, v11, 1);
 }
 
 // EAltMemFile::Read(void*, unsigned int)
-int EAltMemFile::Read(int a0, int a1)
+int EAltMemFile::Read(void *a0, unsigned int a1)
 {
     int v11;
     int v5;
 
     v11 = m_c - m_10;
-    v5 = a1 < v11 ? a1 : v11;
-    Func_006ed156(a0, m_8 + m_10, a1);  // msvcr90.dll!memcpy
+    v5 = (int)a1 < v11 ? (int)a1 : v11;
+    Func_006ed156((int)a0, m_8 + m_10, (int)a1);  // msvcr90.dll!memcpy
     m_10 = m_10 + v5;
     return v5;
 }
 
 // EAltMemFile::Seek(int, ESeekType)
-int EAltMemFile::Seek(int a0, int a1)
+int EAltMemFile::Seek(int a0, ESeekType a1)
 {
     int v21;
     int v11;
     int v5;
 
-    switch (a1) {
+    switch ((int)a1) {
     case 0:
         v5 = a0;
         break;
@@ -412,7 +412,7 @@ int EAltMemFile::Seek(int a0, int a1)
 }
 
 // EAltMemFile::Write(void const*, unsigned int)
-int EAltMemFile::Write(int a0, int a1)
+int EAltMemFile::Write(const void *a0, unsigned int a1)
 {
     return 0;
 }

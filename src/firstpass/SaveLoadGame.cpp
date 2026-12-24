@@ -101,9 +101,6 @@ struct Unk {
     int Func_0054dde0();
     int Func_0054de30();
     int Func_00550830();
-    int Func_005516e0(int, int);
-    int Func_005538c0(int);
-    int Func_00553dc0(int, int, int);
     int Func_005546f0(int, unsigned char);
 };
 
@@ -173,12 +170,12 @@ public:
 
 class EFile : public Unk {
 public:
-    int ReadAndAlloc_006a9760(int);
+    int ReadAndAlloc_006a9760(EArray<unsigned char> &);
 };
 
 class EFileManager : public Unk {
 public:
-    bool Delete(int, int);
+    bool Delete(const char *, EFileLoc);
 };
 
 class EGameProfile : public Unk {
@@ -217,7 +214,7 @@ public:
 
 class EListBase : public Unk {
 public:
-    int AddTail_006a5300(int);
+    int AddTail_006a5300(void *);
     int Construct(int);
     int Destruct();
     int RemoveAll();
@@ -231,55 +228,59 @@ public:
     void InitDebugProfile();
     int InitDemoProfile();
     bool DeleteSavedGame(int a0);
-    void ReturnToDashboard(int a0, int a1);
-    int writeFileSig(int a0, int a1, int a2, int a3);
-    bool CreateSaveGameFile(int a0, int a1, int a2, int a3, int a4);
+    void ReturnToDashboard(unsigned int a0, unsigned int a1);
+    int writeFileSig(EArray<EString> *a0, unsigned char *a1, int a2, void **a3);
+    bool CreateSaveGameFile(const char *str, char *a1, int a2, int a3, int a4);
     void DeleteCurrentProfileAutosave();
     int GetCurrentProfileSlotFilesize(int a0);
-    void writeScrapbookItemsToFile(int a0, int a1);
-    void writeJournalGoalsToFile(int a0, int a1);
-    int LoadTableFromFile(int a0);
-    unsigned char AttractModeLoadTable(int a0);
-    unsigned char Load(int a0);
+    void writeScrapbookItemsToFile(EArray<EString> *a0, void **a1);
+    void writeJournalGoalsToFile(EArray<EString> *a0, void **a1);
+    int LoadTableFromFile(const char *str);
+    unsigned char AttractModeLoadTable(const char *str);
+    unsigned char Load(ESavedGameInfo *savedGameInfo);
     void Frame();
     int ensureStateReadyForSave();
     bool clearStatePriorToLoad();
     bool clearSavedTable();
     int readInitFile(int a0);
     int SetCurrentProfile(int a0);
-    unsigned char createPreallocationFile(int a0);
-    void PreallocateSaveGames(int a0, int a1);
-    bool CreateCurrentProfile(int a0, int a1);
+    unsigned char createPreallocationFile(const char *str);
+    void PreallocateSaveGames(int a0, const char *str);
+    bool CreateCurrentProfile(int a0, const char *str);
     int DeleteProfile(int a0);
     void ClearSaveGameSlot(int a0);
-    void RefreshSaveGameSlot(int a0, int a1);
+    void RefreshSaveGameSlot(int a0, const char *str);
     int GetTotalProfileBlocks();
     void ShowHardDriveErrorProfile(int a0);
-    void ShowHardDriveErrorSaveGame(int a0);
+    void ShowHardDriveErrorSaveGame(unsigned int a0);
     int HasSpaceToCreateProfile();
     bool HasSpaceForProfile();
     bool HasSpaceForSaveGame(int a0);
-    bool CanSaveGame(int a0, int a1, unsigned char a2);
-    bool CanSaveGameInSlot(int a0, int a1, unsigned char a2);
+    bool CanSaveGame(const char *str, int a1, bool a2);
+    bool CanSaveGameInSlot(int a0, const char *str, bool a2);
     int GetCurSaveSize();
-    int ConvertBytesToBlocks(int a0);
-    int ConvertBlocksToBytes(int a0);
+    int ConvertBytesToBlocks(unsigned int a0);
+    int ConvertBlocksToBytes(unsigned int a0);
     int GetAvailableBlocks();
-    bool CheckForDiskFreeSpace(int a0, int a1);
-    int CalculateSignatureBegin(int a0);
-    void CalculateSignatureUpdate(int a0, int a1, int a2);
-    void CalculateSignatureEnd(int a0, int a1);
-    int SaveLuaSaveableState(int a0, int a1);
-    int SaveLuaSaveableStateToString(int a0);
-    int LoadLuaSaveableStateFromString(int a0);
+    bool CheckForDiskFreeSpace(unsigned int a0, int a1);
+    int CalculateSignatureBegin(unsigned int a0);
+    void CalculateSignatureUpdate(void *a0, unsigned char *a1, int a2);
+    void CalculateSignatureEnd(void *a0, void *a1);
+    int SaveLuaSaveableState(EArray<EString> *a0, void *a1);
+    int SaveLuaSaveableStateToString(EString &a0);
+    int LoadLuaSaveableStateFromString(EString &a0);
+    int CalculateSignatureUpdate(int, int, int);
     bool CanSaveGame(int, int, int);
-    bool CreateCurrentProfile(int, const char *);
+    bool CheckForDiskFreeSpace(unsigned int, int *);
+    bool DeleteSavedGame(ESavedGameInfo *);
     int Destruct();
     int LoadLuaSaveableState(int, int, int);
     unsigned char LoadTableToGame(int);
+    int PreallocateSaveGames(int, int);
     int Save(const char *, int, int);
     int Save(int, int, int);
-    int WriteProfileOptionsToFile(int, int);
+    int ShowHardDriveErrorSaveGame(int);
+    int WriteProfileOptionsToFile(int, EGameOptions *);
     int initProfileInfo(int);
 
     unsigned char m_0;
@@ -313,14 +314,13 @@ public:
 class EMessageBoxManager : public Unk {
 public:
     int AddMessageBox(int, int, int, int);
-    int GetMsgBoxResult(int, int);
+    int GetMsgBoxResult(unsigned int, char *);
 };
 
 class EScriptVM : public Unk {
 public:
     int FindScriptByName(const char *);
-    bool RunLuaCommands(const char *, int, int, int);
-    bool RunLuaCommands(int, int, int, int);
+    bool RunLuaCommands(const char *, EScriptObject *, float *, unsigned int);
     int TableWriteToFile(int, int, const char *, int, int);
 };
 
@@ -337,14 +337,15 @@ public:
 
 class PCGameApp : public Unk {
 public:
-    int DeleteSavedGamesDirectory(int);
+    int DeleteSavedGamesDirectory(const char *);
 };
 
 class Path : public Unk {
 public:
-    static void ReplaceChar(int a0, char a1, unsigned char a2);
+    static void ReplaceChar(EString &a0, char a1, char a2);
     static int ColonToDash(int a0);
-    static int Join(int, int);
+    static int ColonToDash(EString &);
+    static int Join(EString &, const char *);
     static int ReplaceChar(int, int, int);
 };
 
@@ -545,9 +546,9 @@ bool ELoadSaveGame::DeleteSavedGame(int a0)
     if (a0 == 0) {
         return false;
     }
-    v11 = ((EFileManager *)g_781d90)->Delete(a0 + 1, 9);
+    v11 = ((EFileManager *)g_781d90)->Delete((const char *)(a0 + 1), (EFileLoc)9);
     if (v11) {
-        createPreallocationFile(a0 + 1);
+        createPreallocationFile((const char *)(a0 + 1));
     }
     v5 = (int)&((S5924 *)((int)this + 20))[m_c];
     if (v5 == 0) {
@@ -568,12 +569,12 @@ bool ELoadSaveGame::DeleteSavedGame(int a0)
 }
 
 // ELoadSaveGame::ReturnToDashboard(unsigned int, unsigned int)
-void ELoadSaveGame::ReturnToDashboard(int a0, int a1)
+void ELoadSaveGame::ReturnToDashboard(unsigned int a0, unsigned int a1)
 {
 }
 
 // ELoadSaveGame::writeFileSig(EArray<EString>*, unsigned char*, int, void*&)
-int ELoadSaveGame::writeFileSig(int a0, int a1, int a2, int a3)
+int ELoadSaveGame::writeFileSig(EArray<EString> *a0, unsigned char *a1, int a2, void **a3)
 {
     S8 v39;
     S60 v28;
@@ -583,13 +584,13 @@ int ELoadSaveGame::writeFileSig(int a0, int a1, int a2, int a3)
     int v5;
 
     ((Unk *)&v21)->Func_0040af40(26, 0);
-    ((Unk *)&v21)->Func_0040ba30(a1, -1);
+    ((Unk *)&v21)->Func_0040ba30((int)a1, -1);
     v26 = v11;
     ((Unk *)a0)->Func_00426da0(v26);
-    *(unsigned char *)(a1 + a2 - 1) = 0;
+    *(unsigned char *)((int)a1 + a2 - 1) = 0;
     v5 = strlen((const char *)a1);
     if (*(int *)a3 != -1) {
-        Func_00553dc0(*(int *)a3, a1, v5);  // ELoadSaveGame::CalculateSignatureUpdate(void*, unsigned char*, int)
+        CalculateSignatureUpdate(*(int *)a3, (int)a1, v5);
     }
     ((Unk *)&v21)->Func_0040afb0();
     return ((Unk *)&v21)->Func_00408960(0, 0);
@@ -623,7 +624,7 @@ int Func_0054e1c0(int a0)
 }
 
 // ELoadSaveGame::CreateSaveGameFile(char const*, char*, int, int, int&)
-bool ELoadSaveGame::CreateSaveGameFile(int a0, int a1, int a2, int a3, int a4)
+bool ELoadSaveGame::CreateSaveGameFile(const char *str, char *a1, int a2, int a3, int a4)
 {
     S56 v153;
     int v117;
@@ -651,33 +652,33 @@ bool ELoadSaveGame::CreateSaveGameFile(int a0, int a1, int a2, int a3, int a4)
     if (K(0)) {
         return false;
     } else {
-        if (!((V21_biiiiii *)g_78bc20)->Call(a0, 3, 0, a1, a2, 1)) {
+        if (!((V21_biiiiii *)g_78bc20)->Call((int)str, 3, 0, (int)a1, a2, 1)) {
             if (!CheckForDiskFreeSpace(a3, 0)) {
-                Func_005538c0(a3);  // ELoadSaveGame::ShowHardDriveErrorSaveGame(unsigned int)
+                ShowHardDriveErrorSaveGame(a3);
                 *(int *)a4 = a3;
                 return false;
             } else {
-                if (!((V21_biiiiii *)g_78bc20)->Call(a0, 1, v5, a1, a2, 1)) {
+                if (!((V21_biiiiii *)g_78bc20)->Call((int)str, 1, v5, (int)a1, a2, 1)) {
                     *(int *)a4 = 0;
                     return false;
                 }
             }
         } else {
-            (int)strncpy((char *)(int)&v94, (const char *)a0, 255);
+            (int)strncpy((char *)(int)&v94, (const char *)str, 255);
             v92 = 0;
             v45 = (int)strchr((const char *)(int)&v94, 58);
             if (v45 != 0) {
                 *(unsigned char *)v45 = 46;
             }
-            _snprintf((char *)(int)&v28, 0x1f4, "%s%s", a1, (int)&v94);
+            _snprintf((char *)(int)&v28, 0x1f4, "%s%s", (int)a1, (int)&v94);
             v26 = 0;
             ((Unk *)&v83)->Func_0040af40(26, 0);
-            ((Unk *)&v83)->Func_0040ba30(a0, -1);
+            ((Unk *)&v83)->Func_0040ba30((int)str, -1);
             Path::ReplaceChar((int)&v83, 58, 46);
             ((Unk *)&v59)->Func_0040af40(26, 0);
-            ((Unk *)&v59)->Func_0040ba30(a1, -1);
+            ((Unk *)&v59)->Func_0040ba30((int)a1, -1);
             v117 = v70;
-            Path::Join((int)&v59, v117);
+            Path::Join(*(EString *)&v59, (const char *)v117);
             ((Unk *)&v59)->Func_0040afb0();
             ((Unk *)&v59)->Func_00408960(0, 0);
             ((Unk *)&v83)->Func_0040afb0();
@@ -691,7 +692,7 @@ bool ELoadSaveGame::CreateSaveGameFile(int a0, int a1, int a2, int a3, int a4)
             v39 = v39 + 0x2000;
             ((V1_i *)v113)->Call();
             if (a3 > v39 && !CheckForDiskFreeSpace(a3 - v39, 0)) {
-                Func_005538c0(a3 - v39);  // ELoadSaveGame::ShowHardDriveErrorSaveGame(unsigned int)
+                ShowHardDriveErrorSaveGame(a3 - v39);
                 *(int *)a4 = a3;
                 return false;
             }
@@ -703,7 +704,7 @@ bool ELoadSaveGame::CreateSaveGameFile(int a0, int a1, int a2, int a3, int a4)
 // ELoadSaveGame::DeleteCurrentProfileAutosave()
 void ELoadSaveGame::DeleteCurrentProfileAutosave()
 {
-    DeleteSavedGame(AtN<756>((int)&((S5924 *)((int)this + 20))[m_c] + 0x231, K(0)));
+    DeleteSavedGame((ESavedGameInfo *)(AtN<756>((int)&((S5924 *)((int)this + 20))[m_c] + 0x231, K(0))));
 }
 
 // ELoadSaveGame::GetCurrentProfileSlotFilesize(int)
@@ -726,7 +727,7 @@ int ELoadSaveGame::GetCurrentProfileSlotFilesize(int a0)
 }
 
 // ELoadSaveGame::writeScrapbookItemsToFile(EArray<EString>*, void*&)
-void ELoadSaveGame::writeScrapbookItemsToFile(int a0, int a1)
+void ELoadSaveGame::writeScrapbookItemsToFile(EArray<EString> *a0, void **a1)
 {
     int v227;
     int v223;
@@ -779,7 +780,7 @@ void ELoadSaveGame::writeScrapbookItemsToFile(int a0, int a1)
     (int)strncpy((char *)(int)&v70, "scrap\n", 10);
     *(char *)((char *)&v70 + 9) = 0;
     v91 = strlen((const char *)(int)&v70);
-    writeFileSig(a0, (int)&v70, v91, a1);
+    writeFileSig(a0, (unsigned char *)&v70, v91, a1);
     v39 = 0;
     v94 = v5;
     v93 = 0;
@@ -795,7 +796,7 @@ void ELoadSaveGame::writeScrapbookItemsToFile(int a0, int a1)
     _snprintf((char *)(int)&v83, 5, "%d\n", v39);
     *(char *)((char *)&v83 + 4) = 0;
     v91 = strlen((const char *)(int)&v83);
-    writeFileSig(a0, (int)&v83, v91, a1);
+    writeFileSig(a0, (unsigned char *)&v83, v91, a1);
     if (v39 == 0) {
         return;
     }
@@ -807,7 +808,7 @@ void ELoadSaveGame::writeScrapbookItemsToFile(int a0, int a1)
         _snprintf((char *)(int)&v28, 0x258, "env%s%s%s%s%s%s\n", g_7808f4, *(int *)(v117 + 8) + v113 * 0x230 + 10, g_7808f4, v43 + 0x109, g_7808f4, v38);
         v21 = 0;
         v91 = strlen((const char *)(int)&v28);
-        writeFileSig(a0, (int)&v28, v91, a1);
+        writeFileSig(a0, (unsigned char *)&v28, v91, a1);
         v153 = 0;
         for (; v80 = v113 * 0x230 + *(int *)(v117 + 8), (unsigned int)v153 < ((unsigned int)*(int *)(v80 + 0x208) >> 5 & 0x7ffffff); v153 = v153 + 1) {
             v85 = v113 * 0x230 + *(int *)(v117 + 8);
@@ -817,7 +818,7 @@ void ELoadSaveGame::writeScrapbookItemsToFile(int a0, int a1)
             _snprintf((char *)(int)&v28, 0x258, "vault%s%s%s%s%s%s\n", g_7808f4, *(int *)(v106 + 0x210) + v153 * 0x208 + 4, g_7808f4, v102 + 0x103, g_7808f4, v85);
             v21 = 0;
             v91 = strlen((const char *)(int)&v28);
-            writeFileSig(a0, (int)&v28, v91, a1);
+            writeFileSig(a0, (unsigned char *)&v28, v91, a1);
         }
         v157 = 0;
         for (; v140 = v113 * 0x230 + *(int *)(v117 + 8), (unsigned int)v157 < ((unsigned int)*(int *)(v140 + 0x214) >> 5 & 0x7ffffff); v157 = v157 + 1) {
@@ -828,7 +829,7 @@ void ELoadSaveGame::writeScrapbookItemsToFile(int a0, int a1)
             _snprintf((char *)(int)&v28, 0x258, "concept%s%s%s%s%s%s\n", g_7808f4, *(int *)(v194 + 0x21c) + v157 * 0x208 + 4, g_7808f4, v190 + 0x103, g_7808f4, v144);
             v21 = 0;
             v91 = strlen((const char *)(int)&v28);
-            writeFileSig(a0, (int)&v28, v91, a1);
+            writeFileSig(a0, (unsigned char *)&v28, v91, a1);
         }
         v8 = 0;
         for (; v198 = v113 * 0x230 + *(int *)(v117 + 8), (unsigned int)v8 < ((unsigned int)*(int *)(v198 + 0x220) >> 5 & 0x7ffffff); v8 = v8 + 1) {
@@ -837,13 +838,13 @@ void ELoadSaveGame::writeScrapbookItemsToFile(int a0, int a1)
             _snprintf((char *)(int)&v28, 0x258, "movie%s%s%s%s\n", g_7808f4, *(int *)(v227 + 0x228) + v8 * 0x201 + 0x102, g_7808f4, v223);
             v21 = 0;
             v91 = strlen((const char *)(int)&v28);
-            writeFileSig(a0, (int)&v28, v91, a1);
+            writeFileSig(a0, (unsigned char *)&v28, v91, a1);
         }
     }
 }
 
 // ELoadSaveGame::writeJournalGoalsToFile(EArray<EString>*, void*&)
-void ELoadSaveGame::writeJournalGoalsToFile(int a0, int a1)
+void ELoadSaveGame::writeJournalGoalsToFile(EArray<EString> *a0, void **a1)
 {
     int v8;
     int v157;
@@ -874,7 +875,7 @@ void ELoadSaveGame::writeJournalGoalsToFile(int a0, int a1)
     _snprintf((char *)(int)&v45, 5, "%d\n", v11);
     *(char *)((char *)&v45 + 4) = 0;
     v39 = strlen((const char *)(int)&v45);
-    writeFileSig(a0, (int)&v45, v39, a1);
+    writeFileSig(a0, (unsigned char *)&v45, v39, a1);
     ((EListBase *)&v28)->Construct(1);
     v153 = *(int *)(v5 + 0x184);
     ((EGoalSheet *)v153)->GetAllGoals((int)&v28);
@@ -895,13 +896,13 @@ void ELoadSaveGame::writeJournalGoalsToFile(int a0, int a1)
         _snprintf((char *)(int)&v83, 0x1f4, "%s%s%s%s%d%s%s\n", v94 + 254, g_7808f4, v94 + 52, g_7808f4, v93, g_7808f4, (int)&v70);
         *(char *)((char *)&v83 + 499) = 0;
         v39 = strlen((const char *)(int)&v83);
-        writeFileSig(a0, (int)&v83, v39, a1);
+        writeFileSig(a0, (unsigned char *)&v83, v39, a1);
     }
     ((EListBase *)&v28)->Destruct();
 }
 
 // ELoadSaveGame::LoadTableFromFile(char const*)
-int ELoadSaveGame::LoadTableFromFile(int a0)
+int ELoadSaveGame::LoadTableFromFile(const char *str)
 {
     S60 v91;
     int v83;
@@ -916,7 +917,7 @@ int ELoadSaveGame::LoadTableFromFile(int a0)
     int v5;
 
     ((Unk *)&v39)->Func_004202b0(0, 0);
-    v26 = ((V0_iiii *)g_781d90)->Call(a0, 0x400, 9);
+    v26 = ((V0_iiii *)g_781d90)->Call((int)str, 0x400, 9);
     if (v26 == 0) {
         ((Unk *)&v39)->Func_00426fa0();
         return ((Unk *)&v39)->Func_00408960(0, 0);
@@ -927,7 +928,7 @@ int ELoadSaveGame::LoadTableFromFile(int a0)
         ((Unk *)&v39)->Func_00426fa0();
         return ((Unk *)&v39)->Func_00408960(0, 0);
     }
-    ((EFile *)v26)->ReadAndAlloc_006a9760((int)&v39);
+    ((EFile *)v26)->ReadAndAlloc_006a9760(*(EArray<unsigned char> *)&v39);
     ((V1_i *)v26)->Call();
     v45 = 0;
     v70 = ((Unk *)&v39)->Func_00408bc0(1, 1, 0);
@@ -940,12 +941,12 @@ int ELoadSaveGame::LoadTableFromFile(int a0)
 }
 
 // ELoadSaveGame::AttractModeLoadTable(char const*)
-unsigned char ELoadSaveGame::AttractModeLoadTable(int a0)
+unsigned char ELoadSaveGame::AttractModeLoadTable(const char *str)
 {
-    if (a0 == 0) {
+    if (str == 0) {
         return 0;
     }
-    (int)strncpy((char *)((int)this + 0x4580), (const char *)a0, 255);
+    (int)strncpy((char *)((int)this + 0x4580), (const char *)str, 255);
     m_4 = 9;
     if (!LoadTableToGame(0)) {
         m_0 = 0;
@@ -959,17 +960,17 @@ unsigned char ELoadSaveGame::AttractModeLoadTable(int a0)
 }
 
 // ELoadSaveGame::Load(ESavedGameInfo*)
-unsigned char ELoadSaveGame::Load(int a0)
+unsigned char ELoadSaveGame::Load(ESavedGameInfo *savedGameInfo)
 {
     double v11;
     S504 v5;
 
-    m_47c0 = a0;
-    if (!*(char *)(a0 + 0x1f5)) {
+    m_47c0 = (int)savedGameInfo;
+    if (!*(char *)((int)savedGameInfo + 0x1f5)) {
         return 0;
     }
     m_4 = 7;
-    (int)strncpy((char *)((int)this + 0x4580), (const char *)(a0 + 1), 255);
+    (int)strncpy((char *)((int)this + 0x4580), (const char *)((int)savedGameInfo + 1), 255);
     m_467e = 0;
     if (!LoadTableToGame(0)) {
         m_47b8 = 1;
@@ -1002,7 +1003,7 @@ void ELoadSaveGame::Frame()
                 break;
             case 0:
                 if (m_47c0 != 0) {
-                    DeleteSavedGame(m_47c0);
+                    DeleteSavedGame((ESavedGameInfo *)(m_47c0));
                     m_47c0 = 0;
                 }
                 m_47bc = 0;
@@ -1081,9 +1082,9 @@ bool ELoadSaveGame::clearSavedTable()
         v26 = *(int *)(v70 + 8);
         _snprintf((char *)(int)&v28, 255, "self.%s = { } ", v26);
         *(char *)((char *)&v28 + 254) = 0;
-        ((EScriptVM *)(g_78bc20 + 0x9a34))->RunLuaCommands((int)&v28, v5, 0, 0);
+        ((EScriptVM *)(g_78bc20 + 0x9a34))->RunLuaCommands((const char *)&v28, (EScriptObject *)v5, 0, 0);
     }
-    return ((EScriptVM *)(g_78bc20 + 0x9a34))->RunLuaCommands("self.player.saved = self.saved", v5, 0, 0);
+    return ((EScriptVM *)(g_78bc20 + 0x9a34))->RunLuaCommands("self.player.saved = self.saved", (EScriptObject *)v5, 0, 0);
 }
 
 // ELoadSaveGame::readInitFile(EList<char*>*)
@@ -1109,18 +1110,18 @@ int ELoadSaveGame::readInitFile(int a0)
     v11 = ((V0_iiii *)g_781d90)->Call(v21, 0x400, 0);
     if (v11 == 0) {
         v91 = (int)_strdup("player.stats");
-        ((EListBase *)a0)->AddTail_006a5300(v91);
+        ((EListBase *)a0)->AddTail_006a5300((void *)v91);
         v92 = (int)_strdup("saved");
-        return ((EListBase *)a0)->AddTail_006a5300(v92);
+        return ((EListBase *)a0)->AddTail_006a5300((void *)v92);
     }
     ((Unk *)&v39)->Func_004202b0(0, 0);
-    ((EFile *)v11)->ReadAndAlloc_006a9760((int)&v39);
+    ((EFile *)v11)->ReadAndAlloc_006a9760(*(EArray<unsigned char> *)&v39);
     ((V1_i *)v11)->Call();
     v70 = 0;
     v93 = ((Unk *)&v39)->Func_00408bc0(1, 1, 0);
     (v94 = v28 + v93) ? (*(unsigned char *)v94 = v70, v94) : 0;
     v5 = v28;
-    while (v26 = Path::ColonToDash((int)&v5), v26 != 0) {
+    while (v26 = Path::ColonToDash(*(EString *)&v5), v26 != 0) {
         if (!strncmp((const char *)v26, "--", 2)) {
             continue;
         }
@@ -1129,7 +1130,7 @@ int ELoadSaveGame::readInitFile(int a0)
         v59 = v83;
         (int)strncpy((char *)v59, (const char *)v26, v45 + 1);
         *(unsigned char *)(v59 + v45) = 0;
-        ((EListBase *)a0)->AddTail_006a5300(v59);
+        ((EListBase *)a0)->AddTail_006a5300((void *)v59);
     }
     ((Unk *)&v39)->Func_00426fa0();
     return ((Unk *)&v39)->Func_00408960(0, 0);
@@ -1149,7 +1150,7 @@ int ELoadSaveGame::SetCurrentProfile(int a0)
 }
 
 // ELoadSaveGame::createPreallocationFile(char const*)
-unsigned char ELoadSaveGame::createPreallocationFile(int a0)
+unsigned char ELoadSaveGame::createPreallocationFile(const char *str)
 {
     S28 v91;
     int v83;
@@ -1167,7 +1168,7 @@ unsigned char ELoadSaveGame::createPreallocationFile(int a0)
     ((Unk *)&v21)->Func_00499920(0xf000, 1);
     v45 = (unsigned int)(*(int *)&v21) >> 5 & 0x7ffffff;
     Func_006ed06e(v11, 0, v45);  // msvcr90.dll!memset
-    v5 = ((V0_iiii *)g_781d90)->Call(a0, 0xb00, 9);
+    v5 = ((V0_iiii *)g_781d90)->Call((int)str, 0xb00, 9);
     if (v5 == 0) {
         v26 = 0;
         ((Unk *)&v21)->Func_00426fa0();
@@ -1185,7 +1186,7 @@ unsigned char ELoadSaveGame::createPreallocationFile(int a0)
 }
 
 // ELoadSaveGame::PreallocateSaveGames(int, char const*)
-void ELoadSaveGame::PreallocateSaveGames(int a0, int a1)
+void ELoadSaveGame::PreallocateSaveGames(int a0, const char *str)
 {
     int v28;
     S504 v26;
@@ -1193,7 +1194,7 @@ void ELoadSaveGame::PreallocateSaveGames(int a0, int a1)
     int v11;
     int v5;
 
-    (int)strncpy((char *)(int)&v26, (const char *)a1, 0x1f4);
+    (int)strncpy((char *)(int)&v26, (const char *)str, 0x1f4);
     *(char *)((char *)&v26 + 499) = 0;
     v5 = (int)strrchr((const char *)(int)&v26, 92);
     if (v5 == 0) {
@@ -1204,12 +1205,12 @@ void ELoadSaveGame::PreallocateSaveGames(int a0, int a1)
     for (; v28 < 7; v28 = v28 + 1) {
         _snprintf((char *)(int)&v21, 0x1f4, "%s\\SavedGame%d", (int)&v26, v28);
         *(char *)((char *)&v21 + 499) = 0;
-        createPreallocationFile((int)&v21);
+        createPreallocationFile((const char *)&v21);
     }
 }
 
 // ELoadSaveGame::CreateCurrentProfile(int, char const*)
-bool ELoadSaveGame::CreateCurrentProfile(int a0, int a1)
+bool ELoadSaveGame::CreateCurrentProfile(int a0, const char *str)
 {
     int v45;
     int v39;
@@ -1232,7 +1233,7 @@ bool ELoadSaveGame::CreateCurrentProfile(int a0, int a1)
         return false;
     }
     v28 = v5 + 0x16ec;
-    ((Unk *)v28)->Func_0040ba30(a1, -1);
+    ((Unk *)v28)->Func_0040ba30((int)str, -1);
     v11 = 0;
     for (; v11 < 7; v11 = v11 + 1) {
         v21 = AtN<756>((int)&((S5924 *)((int)this + 20))[m_c] + 0x231, v11);
@@ -1242,7 +1243,7 @@ bool ELoadSaveGame::CreateCurrentProfile(int a0, int a1)
         WriteProfileOptionsToFile(m_c, 0);
         if (!*(unsigned char *)(g_78bc20 + 0x9579)) {
             v39 = *(int *)(v5 + 0x16e8);
-            Func_005516e0(m_c, v39);  // ELoadSaveGame::PreallocateSaveGames(int, char const*)
+            PreallocateSaveGames(m_c, v39);
         }
         initProfileInfo(0);
     }
@@ -1259,7 +1260,7 @@ int ELoadSaveGame::DeleteProfile(int a0)
 
     v5 = (int)&((S5924 *)((int)this + 20))[a0];
     if (v5 != 0) {
-        ((PCGameApp *)g_78bc20)->DeleteSavedGamesDirectory(v5 + 47);
+        ((PCGameApp *)g_78bc20)->DeleteSavedGamesDirectory((const char *)(v5 + 47));
         ((ELoadSaveGame *)v5)->Destruct();
     }
     return initProfileInfo(0);
@@ -1332,7 +1333,7 @@ void ELoadSaveGame::ClearSaveGameSlot(int a0)
 }
 
 // ELoadSaveGame::RefreshSaveGameSlot(int, char const*)
-void ELoadSaveGame::RefreshSaveGameSlot(int a0, int a1)
+void ELoadSaveGame::RefreshSaveGameSlot(int a0, const char *str)
 {
     int v21;
     int v11;
@@ -1345,7 +1346,7 @@ void ELoadSaveGame::RefreshSaveGameSlot(int a0, int a1)
     (int)strncpy((char *)(v11 + 1), (const char *)(int)&v5, 0x1f4);
     *(unsigned char *)(v11 + 0x1f4) = 0;
     *(unsigned char *)v11 = 1;
-    (int)strncpy((char *)(v11 + 0x1f5), (const char *)a1, 255);
+    (int)strncpy((char *)(v11 + 0x1f5), (const char *)str, 255);
     *(unsigned char *)(v11 + 0x2f3) = 0;
     *(int *)((int)this + m_c * 0x1724 + 24) = *(int *)((int)this + m_c * 0x1724 + 24) + 1;
     m_46ac = m_46ac + 1;
@@ -1408,7 +1409,7 @@ void ELoadSaveGame::ShowHardDriveErrorProfile(int a0)
 }
 
 // ELoadSaveGame::ShowHardDriveErrorSaveGame(unsigned int)
-void ELoadSaveGame::ShowHardDriveErrorSaveGame(int a0)
+void ELoadSaveGame::ShowHardDriveErrorSaveGame(unsigned int a0)
 {
     int v45;
     int v39;
@@ -1495,7 +1496,7 @@ bool ELoadSaveGame::HasSpaceForSaveGame(int a0)
 }
 
 // ELoadSaveGame::CanSaveGame(char const*, int, bool)
-bool ELoadSaveGame::CanSaveGame(int a0, int a1, unsigned char a2)
+bool ELoadSaveGame::CanSaveGame(const char *str, int a1, bool a2)
 {
     int v28;
     int v26;
@@ -1503,7 +1504,7 @@ bool ELoadSaveGame::CanSaveGame(int a0, int a1, unsigned char a2)
     int v11;
     int v5;
 
-    v26 = Save(a0, 0, 0);
+    v26 = Save((int)str, 0, 0);
     v21 = ConvertBytesToBlocks(v26);
     v11 = ConvertBytesToBlocks(a1);
     v21 = (unsigned int)v21 > 15 ? v21 : 15;
@@ -1514,7 +1515,7 @@ bool ELoadSaveGame::CanSaveGame(int a0, int a1, unsigned char a2)
     v5 = ((ELoadSaveGame *)*(int *)(g_78bc20 + 0x8c80))->GetAvailableBlocks();
     if ((unsigned int)v28 > v5) {
         if (a2) {
-            Func_005538c0(ConvertBlocksToBytes(v28));  // ELoadSaveGame::ShowHardDriveErrorSaveGame(unsigned int)
+            ShowHardDriveErrorSaveGame(ConvertBlocksToBytes(v28));
         }
         return false;
     }
@@ -1522,12 +1523,12 @@ bool ELoadSaveGame::CanSaveGame(int a0, int a1, unsigned char a2)
 }
 
 // ELoadSaveGame::CanSaveGameInSlot(int, char const*, bool)
-bool ELoadSaveGame::CanSaveGameInSlot(int a0, int a1, unsigned char a2)
+bool ELoadSaveGame::CanSaveGameInSlot(int a0, const char *str, bool a2)
 {
     int v5;
 
     v5 = GetCurrentProfileSlotFilesize(a0);
-    return CanSaveGame(a1, v5, a2);
+    return CanSaveGame((int)str, v5, a2);
 }
 
 // ELoadSaveGame::GetCurSaveSize()
@@ -1541,7 +1542,7 @@ int ELoadSaveGame::GetCurSaveSize()
 }
 
 // ELoadSaveGame::ConvertBytesToBlocks(unsigned int)
-int ELoadSaveGame::ConvertBytesToBlocks(int a0)
+int ELoadSaveGame::ConvertBytesToBlocks(unsigned int a0)
 {
     int v11;
     int v5;
@@ -1555,7 +1556,7 @@ int ELoadSaveGame::ConvertBytesToBlocks(int a0)
 }
 
 // ELoadSaveGame::ConvertBlocksToBytes(unsigned int)
-int ELoadSaveGame::ConvertBlocksToBytes(int a0)
+int ELoadSaveGame::ConvertBlocksToBytes(unsigned int a0)
 {
     int v5;
 
@@ -1579,7 +1580,7 @@ int ELoadSaveGame::GetAvailableBlocks()
 }
 
 // ELoadSaveGame::CheckForDiskFreeSpace(unsigned int, int*)
-bool ELoadSaveGame::CheckForDiskFreeSpace(int a0, int a1)
+bool ELoadSaveGame::CheckForDiskFreeSpace(unsigned int a0, int a1)
 {
     int v5;
 
@@ -1598,29 +1599,29 @@ bool ELoadSaveGame::CheckForDiskFreeSpace(int a0, int a1)
 }
 
 // ELoadSaveGame::CalculateSignatureBegin(unsigned int)
-int ELoadSaveGame::CalculateSignatureBegin(int a0)
+int ELoadSaveGame::CalculateSignatureBegin(unsigned int a0)
 {
     return 0;
 }
 
 // ELoadSaveGame::CalculateSignatureUpdate(void*, unsigned char*, int)
-void ELoadSaveGame::CalculateSignatureUpdate(int a0, int a1, int a2)
+void ELoadSaveGame::CalculateSignatureUpdate(void *a0, unsigned char *a1, int a2)
 {
 }
 
 // ELoadSaveGame::CalculateSignatureEnd(void*, void*)
-void ELoadSaveGame::CalculateSignatureEnd(int a0, int a1)
+void ELoadSaveGame::CalculateSignatureEnd(void *a0, void *a1)
 {
 }
 
 // ELoadSaveGame::SaveLuaSaveableState(EArray<EString>*, void*)
-int ELoadSaveGame::SaveLuaSaveableState(int a0, int a1)
+int ELoadSaveGame::SaveLuaSaveableState(EArray<EString> *a0, void *a1)
 {
-    return ((EScriptVM *)(g_78bc20 + 0x9a34))->TableWriteToFile(a0, (int)&a1, "Global", (int)this + 0x4680, g_7808f4);
+    return ((EScriptVM *)(g_78bc20 + 0x9a34))->TableWriteToFile((int)a0, (int)&a1, "Global", (int)this + 0x4680, g_7808f4);
 }
 
 // ELoadSaveGame::SaveLuaSaveableStateToString(EString&)
-int ELoadSaveGame::SaveLuaSaveableStateToString(int a0)
+int ELoadSaveGame::SaveLuaSaveableStateToString(EString &a0)
 {
     int v45;
     int v39;
@@ -1632,20 +1633,20 @@ int ELoadSaveGame::SaveLuaSaveableStateToString(int a0)
 
     ensureStateReadyForSave();
     ((Unk *)&v21)->Func_00484550(0, 0);
-    SaveLuaSaveableState((int)&v21, -1);
+    SaveLuaSaveableState((EArray<EString> *)&v21, (void *)(-1));
     v5 = 0;
     v26 = 0;
     for (; (unsigned int)v26 < ((unsigned int)(*(int *)&v21) >> 5 & 0x7ffffff); v26 = v26 + 1) {
         v28 = v26 * 12 + v11;
         v5 = v5 + (((unsigned int)*(int *)v28 >> 5 & 0x7ffffff) ? ((unsigned int)*(int *)v28 >> 5 & 0x7ffffff) - 1 : 0);
     }
-    if (((unsigned int)*(int *)(a0 + 4) >> 1 & 0x7fffffff) < v5) {
-        ((Unk *)a0)->Func_00408960(1, v5);
+    if (((unsigned int)*(int *)((int)&a0 + 4) >> 1 & 0x7fffffff) < v5) {
+        ((Unk *)&a0)->Func_00408960(1, v5);
     }
     v39 = 0;
     for (; (unsigned int)v39 < ((unsigned int)(*(int *)&v21) >> 5 & 0x7ffffff); v39 = v39 + 1) {
         v45 = v39 * 12 + v11;
-        ((Unk *)a0)->Func_004ea8a0(Slot(*(int *)(v45 + 8)), ((unsigned int)*(int *)v45 >> 5 & 0x7ffffff) ? ((unsigned int)*(int *)v45 >> 5 & 0x7ffffff) - 1 : 0);
+        ((Unk *)&a0)->Func_004ea8a0(Slot(*(int *)(v45 + 8)), ((unsigned int)*(int *)v45 >> 5 & 0x7ffffff) ? ((unsigned int)*(int *)v45 >> 5 & 0x7ffffff) - 1 : 0);
     }
     ((Unk *)&v21)->Func_00485280();
     Space<84>();
@@ -1653,10 +1654,10 @@ int ELoadSaveGame::SaveLuaSaveableStateToString(int a0)
 }
 
 // ELoadSaveGame::LoadLuaSaveableStateFromString(EString&)
-int ELoadSaveGame::LoadLuaSaveableStateFromString(int a0)
+int ELoadSaveGame::LoadLuaSaveableStateFromString(EString &a0)
 {
     Func_00550830();  // ELoadSaveGame::clearStatePriorToLoad()
-    return LoadLuaSaveableState(*(int *)(a0 + 8), -1, 1);
+    return LoadLuaSaveableState(*(int *)((int)&a0 + 8), -1, 1);
 }
 
 int Func_005545f0(int a0, int a1)
@@ -1677,20 +1678,20 @@ int Func_005545f0(int a0, int a1)
 }
 
 // Path::ReplaceChar(EString&, char, char)
-void Path::ReplaceChar(int a0, char a1, unsigned char a2)
+void Path::ReplaceChar(EString &a0, char a1, char a2)
 {
     int v11;
     int v5;
 
-    if (((unsigned int)*(int *)a0 >> 5 & 0x7ffffff)) {
-        v11 = ((unsigned int)*(int *)a0 >> 5 & 0x7ffffff) - 1;
+    if (((unsigned int)*(int *)&a0 >> 5 & 0x7ffffff)) {
+        v11 = ((unsigned int)*(int *)&a0 >> 5 & 0x7ffffff) - 1;
     } else {
         v11 = 0;
     }
     if (v11 == 0) {
         return;
     }
-    v5 = *(int *)(a0 + 8);
+    v5 = *(int *)((int)&a0 + 8);
     while (*(char *)v5) {
         if (*(char *)v5 == a1) {
             *(unsigned char *)v5 = a2;

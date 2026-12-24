@@ -36,7 +36,7 @@ public:
     int CleanupReferences();
     int ControlsNeedBothHands(int);
     bool Deactivate();
-    int Detach_IgnoreEntity(int, float);
+    int Detach_IgnoreEntity(EEntity *, float);
     int GetCurrentAnim(int);
     static bool InActions(int, int, int, int);
     int LevelInit();
@@ -44,7 +44,7 @@ public:
 
 class EMeshEntity : public Unk {
 public:
-    int TransformApplyVelocity(int);
+    int TransformApplyVelocity(const EVec3 &);
 };
 
 class EPhysics : public Unk {
@@ -76,7 +76,7 @@ public:
 
 class GameApp : public Unk {
 public:
-    unsigned char SetControlHandler(int, int);
+    unsigned char SetControlHandler(CONTROL_HANDLER_TYPE, void *);
 };
 
 // EPoleControlHandler::LevelInit()
@@ -119,8 +119,8 @@ int Func_005438a0(int a0, int a1, int a2, float a3)
     float v5;
 
     ((Unk *)a1)->Func_00401dc0((int)&v11, a2);
-    v5 = ((Unk *)&v11)->Func_00413310();  // Vector3::Normalize
-    v26 = ((Unk *)a1)->Func_004134e0();  // Vector3::Length
+    v5 = ((Unk *)&v11)->Func_00413310();  // EVec3::Normalize
+    v26 = ((Unk *)a1)->Func_004134e0();  // EVec3::Length
     if (v26 > a3) {
         v28 = v26;
     } else {
@@ -185,18 +185,18 @@ unsigned char EPoleControlHandler::detach(float a0)
     v5 = Func_004e5d90();
     v11 = *(int *)(v5 + 16);
     ((Unk *)v5)->Func_005f25c0(m_230, a0);
-    ((EControlHandler *)this)->Detach_IgnoreEntity(m_230, 0.0f);
+    ((EControlHandler *)this)->Detach_IgnoreEntity((EEntity *)(m_230), 0.0f);
     if (!EControlHandler::InActions((int)this, g_77e9b4, g_77e930, 0)) {
         v28 = 0.0f;
         v26 = 0.0f;
         v21 = -4e+02f;
-        ((EMeshEntity *)v5)->TransformApplyVelocity((int)&v28);
+        ((EMeshEntity *)v5)->TransformApplyVelocity(*(const EVec3 *)&v28);
     }
     ((Unk *)v5)->Func_00445e40(29);
     ((Unk *)v5)->Func_00445e40(30);
     *(int *)(v11 + 160) = 0;
     ((Bits8<0, 1> *)&m_244)->v = 1;
-    return ((GameApp *)g_78bc20)->SetControlHandler(0, 0);
+    return ((GameApp *)g_78bc20)->SetControlHandler((CONTROL_HANDLER_TYPE)0, 0);
 }
 
 // EPoleControlHandler::HandleTransition(int)

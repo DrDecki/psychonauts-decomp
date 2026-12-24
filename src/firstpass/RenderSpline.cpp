@@ -129,7 +129,7 @@ public:
 
 class ERenderer : public Unk {
 public:
-    int DeleteVertexBuffer(int);
+    int DeleteVertexBuffer(unsigned int);
 };
 
 // ERenderSpline::ERenderSpline()

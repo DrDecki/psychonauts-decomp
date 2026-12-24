@@ -99,11 +99,12 @@ int Func_006af990(int, int);
 int Func_006afb00(int, int);
 int Func_006afff0(int, int);
 int Func_006b00a0(int, int);
-int GetScriptName(int);
+int GetScriptName(lua_State *);
+int Lua_DoCallStackDump(lua_State *, int, int);
 int Lua_LSOToEntity(int, int, int, int);
 float Lua_ToNumberStrict(int, int, int);
 int Lua_ToStringStrict(int, int, int);
-bool _lh_checkArgs(int, int, int);
+bool _lh_checkArgs(lua_State *, int, int);
 
 class Class_00407c90 : public Unk {
 public:
@@ -140,20 +141,15 @@ public:
     bool SetRelPosition(int, int);
 };
 
-class EScriptTimer : public Unk {
-public:
-    static int Deactivate(int, int, int);
-};
-
 class EScriptVM : public Unk {
 public:
-    int FindScriptByName(int);
+    int FindScriptByName(const char *);
 };
 
 class GameApp : public Unk {
 public:
     int GetControlHandlerType();
-    unsigned char SetControlHandler(int, int);
+    unsigned char SetControlHandler(CONTROL_HANDLER_TYPE, void *);
 };
 
 // ShootEntityAtTarget_impl
@@ -197,7 +193,7 @@ int Func_005b50b0(int a0)
     S12 v5;
 
     v11 = Func_006aef20(a0);  // lua_gettop
-    if (!_lh_checkArgs(a0, 8, 8)) {
+    if (!_lh_checkArgs((lua_State *)a0, 8, 8)) {
         return 0;
     }
     v45 = Lua_LSOToEntity(a0, 1, 0, 0);
@@ -234,7 +230,7 @@ int Func_005b50b0(int a0)
                 }
             } else {
                 if (v113 != 11) {
-                    ((GameApp *)g_78bc20)->SetControlHandler(0, 0);
+                    ((GameApp *)g_78bc20)->SetControlHandler((CONTROL_HANDLER_TYPE)0, 0);
                     ((EMeshEntity *)v94)->SetNewActionEx_00440b30(g_77e930, 0, 1, 0);
                 }
             }
@@ -297,7 +293,7 @@ int Func_005b54b0(int a0)
     float v5;
 
     v11 = Func_006aef20(a0);  // lua_gettop
-    if (!_lh_checkArgs(a0, 8, 10)) {
+    if (!_lh_checkArgs((lua_State *)a0, 8, 10)) {
         return 0;
     }
     v59 = Lua_LSOToEntity(a0, 1, 0, 0);
@@ -367,7 +363,7 @@ int Func_005b8f20(int a0)
     int v5;
 
     v5 = Func_006aef20(a0);  // lua_gettop
-    if (!_lh_checkArgs(a0, 1, 2)) {
+    if (!_lh_checkArgs((lua_State *)a0, 1, 2)) {
         return 0;
     }
     v21 = Lua_ToStringStrict(a0, 1, 0);
@@ -391,19 +387,19 @@ int Func_005b8f20(int a0)
         Func_006af990(a0, -2);  // lua_rawget
         Func_006aef80(a0, -2);  // lua_remove
         if (!v11 && Func_006af080(a0, -1) == 1) {  // lua_type
-            GetScriptName(a0);
+            GetScriptName((lua_State *)a0);
             v28 = *(unsigned char *)((K(10) << 3) + 0x7957b8);
             if (v28) {
-                EScriptTimer::Deactivate(a0, 0, 0);
+                Lua_DoCallStackDump((lua_State *)a0, 0, 0);
             }
         }
         return 1;
     } else {
         v39 = g_78bc20 + 0x9a34;
-        v26 = ((EScriptVM *)v39)->FindScriptByName(v21);
+        v26 = ((EScriptVM *)v39)->FindScriptByName((const char *)v21);
         if (v26 == 0) {
             if (!v11) {
-                GetScriptName(a0);
+                GetScriptName((lua_State *)a0);
             }
             Func_006af5c0(a0);  // lua_pushnil
         } else {
@@ -483,7 +479,7 @@ int Func_005bc710(int a0)
     int v5;
 
     v5 = Func_006aef20(a0);  // lua_gettop
-    if (!_lh_checkArgs(a0, 1, 1)) {
+    if (!_lh_checkArgs((lua_State *)a0, 1, 1)) {
         return 0;
     }
     v11 = Lua_ToStringStrict(a0, 1, 0);
@@ -498,9 +494,9 @@ int Func_005bc710(int a0)
     _snprintf((char *)(int)&v21, 255, "WorkResource\\SayLine\\%s\\%s.wav", (int)&v28, v11);
     if (((V18_b *)*(int *)(g_78bc20 + 0x198))->Call()) {
         v39 = ((V8_ii *)*(int *)(g_78bc20 + 0x198))->Call((int)&v21);
-        Func_006af700(a0, v39);  // lua_pushrawnumber
+        Func_006af700(a0, v39);  // lua_pushid
     } else {
-        Func_006af700(a0, 0);  // lua_pushrawnumber
+        Func_006af700(a0, 0);  // lua_pushid
     }
     return 1;
 }
@@ -531,7 +527,7 @@ int Func_005bf680(int a0)
     int v5;
 
     v5 = Func_006aef20(a0);  // lua_gettop
-    if (!_lh_checkArgs(a0, 2, 2)) {
+    if (!_lh_checkArgs((lua_State *)a0, 2, 2)) {
         return 0;
     }
     v11 = Lua_ToStringStrict(a0, 1, 0);

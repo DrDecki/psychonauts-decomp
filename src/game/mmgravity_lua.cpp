@@ -1,7 +1,7 @@
 // Script functions, file name made up.
 
 #include "engine.h"
-#include "luafunc.h"
+#include "ScriptAPI.h"
 
 class EMMGravityEntity : public EEntity {
 public:
@@ -9,19 +9,19 @@ public:
     void Unregister(EEntity *ent);
     void DoWork();
 
-    static EClassInfo s_class;
+    static EClassInfo sm_ClassInfo;
 };
 
 
 LUA_FUNCTION(MMGravityEntity_Register)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 2, 2))
+    if (!_lh_checkArgs(L, 2, 2))
         return 0;
-    EMMGravityEntity *gravityEnt = (EMMGravityEntity *)GetEntityArg(L, 1, false, &EMMGravityEntity::s_class);
+    EMMGravityEntity *gravityEnt = (EMMGravityEntity *)Lua_LSOToEntity(L, 1, false, &EMMGravityEntity::sm_ClassInfo);
     if (!gravityEnt)
         return 0;
-    EEntity *other = GetEntityArg(L, 2, false, 0);
+    EEntity *other = Lua_LSOToEntity(L, 2, false, 0);
     if (!other)
         return 0;
     gravityEnt->Register(other);
@@ -31,12 +31,12 @@ LUA_FUNCTION(MMGravityEntity_Register)
 LUA_FUNCTION(MMGravityEntity_Unregister)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 2, 2))
+    if (!_lh_checkArgs(L, 2, 2))
         return 0;
-    EMMGravityEntity *gravityEnt = (EMMGravityEntity *)GetEntityArg(L, 1, false, &EMMGravityEntity::s_class);
+    EMMGravityEntity *gravityEnt = (EMMGravityEntity *)Lua_LSOToEntity(L, 1, false, &EMMGravityEntity::sm_ClassInfo);
     if (!gravityEnt)
         return 0;
-    EEntity *other = GetEntityArg(L, 2, false, 0);
+    EEntity *other = Lua_LSOToEntity(L, 2, false, 0);
     if (!other)
         return 0;
     gravityEnt->Unregister(other);
@@ -46,9 +46,9 @@ LUA_FUNCTION(MMGravityEntity_Unregister)
 LUA_FUNCTION(MMGravityEntity_DoWork)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
+    if (!_lh_checkArgs(L, 1, 1))
         return 0;
-    EMMGravityEntity *gravityEnt = (EMMGravityEntity *)GetEntityArg(L, 1, false, &EMMGravityEntity::s_class);
+    EMMGravityEntity *gravityEnt = (EMMGravityEntity *)Lua_LSOToEntity(L, 1, false, &EMMGravityEntity::sm_ClassInfo);
     if (!gravityEnt)
         return 0;
     gravityEnt->DoWork();

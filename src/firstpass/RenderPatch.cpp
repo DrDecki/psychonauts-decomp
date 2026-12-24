@@ -145,7 +145,7 @@ public:
 class ERenderer : public Unk {
 public:
     int CreateVertexBuffer(int, int, int, const char *);
-    int DeleteVertexBuffer(int);
+    int DeleteVertexBuffer(unsigned int);
 };
 
 // ERenderPatch::ERenderPatch()

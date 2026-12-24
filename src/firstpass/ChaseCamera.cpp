@@ -39,7 +39,6 @@ struct Unk {
     int Func_004d1a70(int, int, int, float, int);
     int Func_004d21f0(int, int, int);
     int Func_004d5130(int);
-    int Func_004e3a90(int);
     int Func_004e3b10(int);
     int Func_004e5150();
     float Func_004e5350();
@@ -55,11 +54,10 @@ struct Unk {
     int Func_006a12d0(float, float);
 };
 
-float Func_0042e090(float);
+float NormalizeAngle(float);
 
 class Class_004cada0 : public Unk {
 public:
-    int Func_004e3a90(int a0);
     int Func_004e3b10(int a0);
     float Func_004e5350();
     float Func_004e53b0();
@@ -90,23 +88,24 @@ public:
 class ECamera : public Unk {
 public:
     int InitChaseCamera();
-    void SetFreePosition(unsigned char a0);
-    void SetFixedSpherical(int a0, unsigned char a1);
-    void SetFreeSpherical(unsigned char a0);
+    void SetFreePosition(bool a0);
+    void SetFixedSpherical(const EVec3 &vec3, bool a1);
+    void SetFreeSpherical(bool a0);
     void SetCorrectionAzimuth(float a0);
     void SetIdealRadius(float a0);
     void SetIdealAzimuth(float a0);
     void SetIdealAltitude(float a0);
+    int GetIdealPosition(int a0);
     float getCompoundIdealRadius();
     float getCompoundIdealAltitude();
     float getMinRadius();
-    void updateBoundedTargetPosition(int a0);
+    void updateBoundedTargetPosition(const EVec3 &vec3);
     void clearLineOfSightState();
     bool testAutoRotateMode();
-    int CartesianToQuaternion(int);
+    int CartesianToQuaternion(const EVec3 &);
     int MoveToIdeal();
     int SetPrimaryTarget(int, int);
-    unsigned char TestSceneCollision(int, int, float, int, int, int, int);
+    unsigned char TestSceneCollision(const EVec3 &, const EVec3 &, float, unsigned int, EVec3 *, EVec3 *, ETri3 *);
 
     int m_0;
     int m_4;
@@ -212,7 +211,7 @@ int ECamera::InitChaseCamera()
 }
 
 // ECamera::SetFreePosition(bool)
-void ECamera::SetFreePosition(unsigned char a0)
+void ECamera::SetFreePosition(bool a0)
 {
     S44 v117;
     float v113;
@@ -253,7 +252,7 @@ void ECamera::SetFreePosition(unsigned char a0)
 }
 
 // ECamera::SetFixedSpherical(EVec3 const&, bool)
-void ECamera::SetFixedSpherical(int a0, unsigned char a1)
+void ECamera::SetFixedSpherical(const EVec3 &vec3, bool a1)
 {
     S56 v45;
     S12 v39;
@@ -263,7 +262,7 @@ void ECamera::SetFixedSpherical(int a0, unsigned char a1)
     S12 v11;
     S12 v5;
 
-    *(S12 *)((int)this + 0x958) = *(S12 *)a0;
+    *(S12 *)((int)this + 0x958) = *(S12 *)&vec3;
     ((Bits8<0, 1> *)&m_964)->v = 1;
     if (a1) {
         Func_004d1580((int)&v5, ((Unk *)((int)this + 8))->Func_00401e20((int)&v21, Func_004cf990((int)&v11, 1)));
@@ -274,7 +273,7 @@ void ECamera::SetFixedSpherical(int a0, unsigned char a1)
 }
 
 // ECamera::SetFreeSpherical(bool)
-void ECamera::SetFreeSpherical(unsigned char a0)
+void ECamera::SetFreeSpherical(bool a0)
 {
     S32 v113;
     float v94;
@@ -348,9 +347,9 @@ void ECamera::SetIdealAzimuth(float a0)
     int v5;
 
     Func_004d5130((int)&v21);  // ECamera::GetChaseAngles
-    v11 = Func_0042e090(a0);
+    v11 = NormalizeAngle(a0);
     *(S12 *)((int)this + 8) = *(S12 *)((Unk *)Func_004cf990((int)&v26, 1))->Func_00401dc0((int)&v39, Func_004d15e0((int)&v28, (int)&v21));
-    CartesianToQuaternion(Func_004cf990((int)&v45, 1));
+    CartesianToQuaternion(*(const EVec3 *)(Func_004cf990((int)&v45, 1)));
 }
 
 // ECamera::SetIdealAltitude(float)
@@ -367,7 +366,8 @@ void ECamera::SetIdealAltitude(float a0)
     m_97c = v5 - getCompoundIdealAltitude();
 }
 
-int Class_004cada0::Func_004e3a90(int a0)
+// ECamera::GetIdealPosition()
+int ECamera::GetIdealPosition(int a0)
 {
     S12 v93;
     float v92;
@@ -384,9 +384,9 @@ int Class_004cada0::Func_004e3a90(int a0)
     int v5;
 
     Func_004d5130((int)&v21);  // ECamera::GetChaseAngles
-    v92 = ((ECamera *)this)->getCompoundIdealRadius();
+    v92 = getCompoundIdealRadius();
     v91 = v11;
-    v83 = ((ECamera *)this)->getCompoundIdealAltitude();
+    v83 = getCompoundIdealAltitude();
     v39 = v92;
     v28 = v91;
     v26 = v83;
@@ -401,7 +401,7 @@ int Class_004cada0::Func_004e3b10(int a0)
     S12 v11;
     S12 v5;
 
-    Func_004d1710(a0, ((Unk *)Func_004cf990((int)&v5, 1))->Func_00401e20((int)&v21, Func_004e3a90((int)&v11)));
+    Func_004d1710(a0, ((Unk *)Func_004cf990((int)&v5, 1))->Func_00401e20((int)&v21, ((ECamera *)this)->GetIdealPosition((int)&v11)));
     return a0;
 }
 
@@ -463,7 +463,7 @@ float ECamera::getMinRadius()
 }
 
 // ECamera::updateBoundedTargetPosition(EVec3 const&)
-void ECamera::updateBoundedTargetPosition(int a0)
+void ECamera::updateBoundedTargetPosition(const EVec3 &vec3)
 {
     S24 v102;
     int v96;
@@ -494,26 +494,26 @@ void ECamera::updateBoundedTargetPosition(int a0)
     S12 v11;
     S12 v5;
 
-    if (((Unk *)((Unk *)a0)->Func_00401e20((int)&v59, (int)this + 0x8d4))->Func_00413530() > 1.0f) {
+    if (((Unk *)((Unk *)&vec3)->Func_00401e20((int)&v59, (int)this + 0x8d4))->Func_00413530() > 1.0f) {
         if (m_8c8 == g_7087b8_f) {
-            *(S12 *)((int)this + 0x8c8) = *(S12 *)a0;
+            *(S12 *)((int)this + 0x8c8) = *(S12 *)&vec3;
         } else {
-            Func_004d1a70((int)&v21, a0, (int)this + 0x8c8, 45.0f, 2);
+            Func_004d1a70((int)&v21, (int)&vec3, (int)this + 0x8c8, 45.0f, 2);
             if ((*(float *)&v21) != g_7087b8_f) {
                 *(S12 *)((int)this + 0x8c8) = *(S12 *)&v21;
             } else {
                 if (m_8c8 == g_7087b8_f) {
-                    *(S12 *)((int)this + 0x8c8) = *(S12 *)a0;
+                    *(S12 *)((int)this + 0x8c8) = *(S12 *)&vec3;
                 }
             }
-            if (TestSceneCollision(a0, (int)this + 0x8c8, 0.0f, 0, 0, 0, 0)) {
-                Func_004d19d0((int)&v26, a0, (int)this + 0x8c8, 45.0f, 0);
+            if (TestSceneCollision(vec3, *(const EVec3 *)((int)this + 0x8c8), 0.0f, 0, 0, 0, 0)) {
+                Func_004d19d0((int)&v26, (int)&vec3, (int)this + 0x8c8, 45.0f, 0);
                 if ((*(float *)&v26) != g_7087b8_f) {
                     *(S12 *)((int)this + 0x8c8) = *(S12 *)&v26;
                 }
             }
         }
-        *(S12 *)((int)this + 0x8d4) = *(S12 *)a0;
+        *(S12 *)((int)this + 0x8d4) = *(S12 *)&vec3;
     }
     if (((Unk *)((Unk *)((int)this + 0x8c8))->Func_00401e20((int)&v70, (int)this + 0x738))->Func_00413530() > (float)(g_70876c_f * g_70876c_f)) {
         v92 = 0.0f;
@@ -631,8 +631,8 @@ int Class_004e5410::Func_004e5410(int a0)
     S8 v5;
 
     v26 = m_0;
-    v21 = Func_0042e090(m_4);
-    v11 = Func_0042e090(m_8);
+    v21 = NormalizeAngle(m_4);
+    v11 = NormalizeAngle(m_8);
     *(float *)a0 = v26;
     *(float *)(a0 + 4) = v21;
     *(float *)(a0 + 8) = v11;

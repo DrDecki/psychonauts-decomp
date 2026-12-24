@@ -25,7 +25,6 @@ struct Unk {
     int Func_004906d0(int);
     int Func_004907a0(int);
     int Func_004908c0(int);
-    int Func_00490a50(int);
 };
 
 class Class_00490460 : public Unk {
@@ -59,15 +58,16 @@ class EBlendShape : public Unk {
 public:
     int Construct_00490530();
     int Func_004905a0(int a0);
-    int Construct_00490840(int a0);
-    int load_00490920(int a0);
-    void loadTarget_00490a50(int a0);
-    int targetIndex(int a0);
+    int Construct_00490840(EBlendShape &blendShape);
+    int load_00490920(const char *str);
+    void loadTarget_00490a50(const char *str);
+    int targetIndex(const char *str);
     int Instantiate();
     void DestroyInstance();
     int Destruct();
-    int loadFragment(int);
-    int loadTarget_00490b00(int);
+    int loadFragment(const char *);
+    int loadTarget_00490a50(int);
+    int loadTarget_00490b00(EStream &);
 
     int m_0;
     int m_4;
@@ -169,7 +169,7 @@ int Class_00490460::Func_004907a0(int a0)
 }
 
 // EBlendShape::EBlendShape(EBlendShape&)
-int EBlendShape::Construct_00490840(int a0)
+int EBlendShape::Construct_00490840(EBlendShape &blendShape)
 {
     m_0 = (int)&g_7035fc_c;
     m_4 = 0;
@@ -180,7 +180,7 @@ int EBlendShape::Construct_00490840(int a0)
     m_18 = 0;
     m_1c = 0;
     m_20 = 0;
-    Func_004908c0(a0);  // EBlendShape::operator=(EBlendShape&)
+    Func_004908c0((int)&blendShape);  // EBlendShape::operator=(EBlendShape&)
     return (int)this;
 }
 
@@ -197,23 +197,23 @@ int Class_00490840::Func_004908c0(int a0)
 }
 
 // EBlendShape::load(char const*)
-int EBlendShape::load_00490920(int a0)
+int EBlendShape::load_00490920(const char *str)
 {
     S256 v21;
     int v11;
     int v5;
 
-    _snprintf((char *)(int)&v21, 255, "%s", a0);
-    Func_00490a50((int)&v21);  // EBlendShape::loadTarget(char const*)
+    _snprintf((char *)(int)&v21, 255, "%s", (int)str);
+    loadTarget_00490a50((int)&v21);
     v5 = (int)strrchr((const char *)(int)&v21, 46);
     if (v5 != 0) {
         _snprintf((char *)v5, 4, ".pbx");
     }
-    return loadFragment((int)&v21);
+    return loadFragment((const char *)&v21);
 }
 
 // EBlendShape::loadTarget(char const*)
-void EBlendShape::loadTarget_00490a50(int a0)
+void EBlendShape::loadTarget_00490a50(const char *str)
 {
     int v94;
     int v93;
@@ -230,7 +230,7 @@ void EBlendShape::loadTarget_00490a50(int a0)
     int v11;
     int v5;
 
-    v5 = ((V0_iiii *)g_781d90)->Call(a0, 0x400, 0);
+    v5 = ((V0_iiii *)g_781d90)->Call((int)str, 0x400, 0);
     if (v5 != 0) {
         v94 = (int)&g_703650_c;
         v93 = 0;
@@ -242,13 +242,13 @@ void EBlendShape::loadTarget_00490a50(int a0)
         v39 = 1;
         ((Unk *)&v94)->Func_0040aeb0((int)&v11, 4);  // EFileReader::ReadBytes
         ((Unk *)&v94)->Func_0040aeb0((int)this + 12, 4);  // EFileReader::ReadBytes
-        loadTarget_00490b00((int)&v94);
+        loadTarget_00490b00(*(EStream *)&v94);
         ((EFileStream *)&v94)->Destruct();
     }
 }
 
 // EBlendShape::targetIndex(char const*) const
-int EBlendShape::targetIndex(int a0)
+int EBlendShape::targetIndex(const char *str)
 {
     int v11;
     int v5;
@@ -259,7 +259,7 @@ int EBlendShape::targetIndex(int a0)
     v5 = 0;
     for (; (unsigned int)v5 < m_10; v5 = v5 + 1) {
         v11 = v5 * 40 + m_1c;
-        if (!_stricmp((const char *)a0, (const char *)v11)) {
+        if (!_stricmp((const char *)str, (const char *)v11)) {
             return v5;
         }
     }
@@ -276,7 +276,7 @@ int EBlendShape::Instantiate()
         return (int)this;
     }
     v5 = (int)_aligned_malloc(36, 16);
-    return v5 != 0 ? ((EBlendShape *)v5)->Construct_00490840((int)this) : 0;
+    return v5 != 0 ? ((EBlendShape *)v5)->Construct_00490840(*(EBlendShape *)this) : 0;
 }
 
 // EBlendShape::DestroyInstance()

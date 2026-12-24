@@ -24,7 +24,6 @@ struct Unk {
     int Func_00413100(int);
     int Func_00413150(float);
     float Func_00413310();
-    int Func_00438be0(const char *);
     int Func_00494c10();
     int Func_005eaad0();
     void Func_005eab60();
@@ -34,8 +33,8 @@ struct Unk {
 };
 
 int Func_004135c0(int, float, int);
-float GetKnapsackConstant(int);
-void SetKnapsackConstant(int, float);
+float GetKnapsackConstant(KNAPSACK_CONSTANT);
+void SetKnapsackConstant(KNAPSACK_CONSTANT, float);
 
 class CSpringMassSystem : public Unk {
 public:
@@ -69,19 +68,19 @@ public:
 
 class EEntity : public Unk {
 public:
-    int Construct(int, int);
+    int Construct(EDomain *, const char *);
     int Destruct();
-    int InitEntity(int);
+    int InitEntity(EDomain *);
 };
 
 class EKnapsackEntity : public Unk {
 public:
-    int Construct(int a0, int a1);
+    int Construct(EDomain *domain, const char *str);
     void RunAffectors();
     bool Func_005eaf50(int a0);
     bool Func_005eaf60();
     int Func_005eaf70(int a0);
-    void InitEntity(int a0);
+    void InitEntity(EDomain *domain);
     int Destruct();
     void InitAnims();
     void deflect(float a0, float a1);
@@ -101,6 +100,11 @@ public:
     int m_94;
 };
 
+class EMesh : public Unk {
+public:
+    int FindSkeleton(const char *);
+};
+
 class EMeshEntity : public Unk {
 public:
     int LoadAnim(const char *, float, int, int);
@@ -112,15 +116,15 @@ public:
 };
 
 // GetKnapsackConstant(KNAPSACK_CONSTANT)
-float GetKnapsackConstant(int a0)
+float GetKnapsackConstant(KNAPSACK_CONSTANT a0)
 {
-    return g_780c08_f_a[a0];
+    return g_780c08_f_a[(int)a0];
 }
 
 // SetKnapsackConstant(KNAPSACK_CONSTANT, float)
-void SetKnapsackConstant(int a0, float a1)
+void SetKnapsackConstant(KNAPSACK_CONSTANT a0, float a1)
 {
-    g_780c08_f_a[a0] = a1;
+    g_780c08_f_a[(int)a0] = a1;
 }
 
 int Class_005eaad0::Func_005eaad0()
@@ -197,7 +201,7 @@ void CSpringMassSystem::Update(float a0)
         v21 = *(int *)v39;
         v28 = *(int *)(v39 + 4);
         ((Unk *)v28)->Func_00401e20((int)&v45, v21);
-        *(float *)(v39 + 8) = ((Unk *)&v45)->Func_00413310();  // Vector3::Normalize
+        *(float *)(v39 + 8) = ((Unk *)&v45)->Func_00413310();  // EVec3::Normalize
         v26 = *(float *)(v39 + 8) - *(float *)(v39 + 12);
         ((Unk *)(v21 + 40))->Func_004130b0(Func_004135c0((int)&v91, (float)(v26 * *(float *)(v39 + 16)), (int)&v45));
         ((Unk *)(v28 + 40))->Func_00413100(v21 + 40);
@@ -209,11 +213,11 @@ void CSpringMassSystem::Update(float a0)
             continue;
         }
         ((Unk *)(v83 + 12))->Func_004130b0(Func_004135c0((int)&v93, (float)(a0 / *(float *)(v83 + 24)), ((Unk *)(v83 + 40))->Func_00401dc0((int)&v92, v83 + 28)));
-        v59 = ((Unk *)(v83 + 12))->Func_00413310();  // Vector3::Normalize
+        v59 = ((Unk *)(v83 + 12))->Func_00413310();  // EVec3::Normalize
         v59 = v59 - v59 * *(float *)(v83 + 56) * a0 > 0.0f ? v59 - v59 * *(float *)(v83 + 56) * a0 : 0.0f;
         ((Unk *)(v83 + 12))->Func_00413150(v59);
         ((Unk *)v83)->Func_004130b0(Func_004135c0((int)&v94, a0, v83 + 12));
-        v70 = GetKnapsackConstant(5);
+        v70 = GetKnapsackConstant((KNAPSACK_CONSTANT)5);
         if (*(float *)v83 > v70) {
             *(float *)v83 = v70;
             *(float *)(v83 + 12) = 0.0f;
@@ -234,12 +238,12 @@ void CSpringMassSystem::Update(float a0)
 }
 
 // EKnapsackEntity::EKnapsackEntity(EDomain*, char const*)
-int EKnapsackEntity::Construct(int a0, int a1)
+int EKnapsackEntity::Construct(EDomain *domain, const char *str)
 {
     int v11;
     int v5;
 
-    ((EEntity *)this)->Construct(a0, a1);
+    ((EEntity *)this)->Construct(domain, str);
     m_0 = (int)&g_713184_c;
     m_6c = 0;
     m_6d = 0;
@@ -282,7 +286,7 @@ int EKnapsackEntity::Func_005eaf70(int a0)
 }
 
 // EKnapsackEntity::InitEntity(EDomain*)
-void EKnapsackEntity::InitEntity(int a0)
+void EKnapsackEntity::InitEntity(EDomain *domain)
 {
     int v85;
     int v80;
@@ -311,15 +315,15 @@ void EKnapsackEntity::InitEntity(int a0)
     float v11;
     float v5;
 
-    ((EEntity *)this)->InitEntity(a0);
+    ((EEntity *)this)->InitEntity(domain);
     ((EPhysics *)m_10)->SetFlag(2, 0);
     ((EPhysics *)m_10)->SetFlag(1, 0);
     v39 = 4;
     v26 = 5;
-    v5 = GetKnapsackConstant(5);
-    v21 = GetKnapsackConstant(0);
-    v28 = GetKnapsackConstant(1);
-    v11 = GetKnapsackConstant(2);
+    v5 = GetKnapsackConstant((KNAPSACK_CONSTANT)5);
+    v21 = GetKnapsackConstant((KNAPSACK_CONSTANT)0);
+    v28 = GetKnapsackConstant((KNAPSACK_CONSTANT)1);
+    v11 = GetKnapsackConstant((KNAPSACK_CONSTANT)2);
     v91 = (int)_aligned_malloc(16, 16);
     m_70 = v91 != 0 ? ((CSpringMassSystem *)v91)->Construct(v39, v26) : 0;
     v45 = 0;
@@ -420,7 +424,7 @@ void EKnapsackEntity::InitAnims()
     m_6c = 1;
     v5 = *(int *)(g_78bc20 + 0x818c);
     v21 = *(int *)(v5 + 168);
-    v11 = ((Unk *)v21)->Func_00438be0("PackRootJ_1");  // ETriggerA8::FindJoint
+    v11 = ((EMesh *)v21)->FindSkeleton("PackRootJ_1");
     if (v11 != 0) {
         v91 = 0.0f;
         v83 = 0;

@@ -181,8 +181,8 @@ public:
     int Construct();
     int Func_00665030(int a0);
     int Destruct();
-    void OnClicked(int a0);
-    void OnDragged(int a0);
+    void OnClicked(EWidget *widget);
+    void OnDragged(EWidget *widget);
     int Open();
     int CommitSettings();
     void RestoreSettings();
@@ -214,20 +214,20 @@ public:
 
 class ELoadSaveGame : public Unk {
 public:
-    int WriteProfileOptionsToFile(int, int);
+    int WriteProfileOptionsToFile(int, EGameOptions *);
 };
 
 class ETextButton : public Unk {
 public:
-    int Construct(int);
+    int Construct(const char *);
     int SetSizeFromString();
 };
 
 class EWidget : public Unk {
 public:
-    int AddChild(int);
-    int SetPos(int);
-    int SetSize(int);
+    int AddChild(EWidget *);
+    int SetPos(const EVec2 &);
+    int SetSize(const EVec2 &);
 };
 
 class EWidgetMenu : public Unk {
@@ -284,12 +284,12 @@ int ECameraOptionsWidget::Construct()
     v80 = g_71b4b4_f + 4e+01f;
     (*(float *)&v21) = v85;
     *(float *)((char *)&v21 + 4) = v80;
-    ((EWidget *)this)->SetSize((int)&v21);
+    ((EWidget *)this)->SetSize(*(const EVec2 *)&v21);
     v102 = (6.4e+02f - g_71b4b0_f) * 0.5f;
     v96 = (4.8e+02f - g_71b4b4_f) * 0.5f;
     (*(float *)&v26) = v102;
     *(float *)((char *)&v26 + 4) = v96;
-    ((EWidget *)this)->SetPos((int)&v26);
+    ((EWidget *)this)->SetPos(*(const EVec2 *)&v26);
     v28 = (int)_aligned_malloc(152, 16);
     v11 = v28 != 0 ? ((ETextButton *)v28)->Construct(0) : 0;
     ((V19_is *)v11)->Call("/GLPC041TO/");
@@ -299,14 +299,14 @@ int ECameraOptionsWidget::Construct()
     *(unsigned char *)(v11 + 148) = 0;
     *(S16 *)(v11 + 60) = g_78d318_v4;
     ((ETextButton *)v11)->SetSizeFromString();
-    ((EWidget *)this)->AddChild(v11);
+    ((EWidget *)this)->AddChild((EWidget *)v11);
     v45 = (int)_aligned_malloc(132, 16);
     v5 = v45 != 0 ? ((ELabelCheckBox *)v45)->Construct() : 0;
     ((V21_is *)v5)->Call("/GLPC042TO/");
     (*(float *)&v59) = 37.86f;
     *(float *)((char *)&v59 + 4) = 90.48f;
     ((V11_ii *)v5)->Call((int)&v59);
-    ((EWidget *)this)->AddChild(v5);
+    ((EWidget *)this)->AddChild((EWidget *)v5);
     m_9c = v5;
     v70 = (int)_aligned_malloc(132, 16);
     v5 = v70 != 0 ? ((ELabelCheckBox *)v70)->Construct() : 0;
@@ -314,7 +314,7 @@ int ECameraOptionsWidget::Construct()
     (*(float *)&v83) = 45.44f;
     *(float *)((char *)&v83 + 4) = 135.72f;
     ((V11_ii *)v5)->Call((int)&v83);
-    ((EWidget *)this)->AddChild(v5);
+    ((EWidget *)this)->AddChild((EWidget *)v5);
     m_a0 = v5;
     v91 = (int)_aligned_malloc(132, 16);
     v5 = v91 != 0 ? ((ELabelCheckBox *)v91)->Construct() : 0;
@@ -322,7 +322,7 @@ int ECameraOptionsWidget::Construct()
     (*(float *)&v92) = 55.53f;
     *(float *)((char *)&v92 + 4) = 180.95f;
     ((V11_ii *)v5)->Call((int)&v92);
-    ((EWidget *)this)->AddChild(v5);
+    ((EWidget *)this)->AddChild((EWidget *)v5);
     m_a4 = v5;
     v93 = (int)_aligned_malloc(132, 16);
     v5 = v93 != 0 ? ((ELabelCheckBox *)v93)->Construct() : 0;
@@ -330,7 +330,7 @@ int ECameraOptionsWidget::Construct()
     (*(float *)&v94) = 55.53f;
     *(float *)((char *)&v94 + 4) = 225.95f;
     ((V11_ii *)v5)->Call((int)&v94);
-    ((EWidget *)this)->AddChild(v5);
+    ((EWidget *)this)->AddChild((EWidget *)v5);
     m_a8 = v5;
     v113 = (int)_aligned_malloc(132, 16);
     v5 = v113 != 0 ? ((ELabelCheckBox *)v113)->Construct() : 0;
@@ -338,7 +338,7 @@ int ECameraOptionsWidget::Construct()
     (*(float *)&v117) = 81.53f;
     *(float *)((char *)&v117 + 4) = 270.95f;
     ((V11_ii *)v5)->Call((int)&v117);
-    ((EWidget *)this)->AddChild(v5);
+    ((EWidget *)this)->AddChild((EWidget *)v5);
     m_ac = v5;
     v153 = (int)_aligned_malloc(132, 16);
     v5 = v153 != 0 ? ((ELabelCheckBox *)v153)->Construct() : 0;
@@ -346,7 +346,7 @@ int ECameraOptionsWidget::Construct()
     (*(float *)&v157) = 47.53f;
     *(float *)((char *)&v157 + 4) = 310.95f;
     ((V11_ii *)v5)->Call((int)&v157);
-    ((EWidget *)this)->AddChild(v5);
+    ((EWidget *)this)->AddChild((EWidget *)v5);
     m_b0 = v5;
     v8 = (int)_aligned_malloc(152, 16);
     v11 = v8 != 0 ? ((ETextButton *)v8)->Construct(0) : 0;
@@ -356,7 +356,7 @@ int ECameraOptionsWidget::Construct()
     ((V11_ii *)v11)->Call((int)&v19);
     *(unsigned char *)(v11 + 148) = 0;
     ((ETextButton *)v11)->SetSizeFromString();
-    ((EWidget *)this)->AddChild(v11);
+    ((EWidget *)this)->AddChild((EWidget *)v11);
     m_98 = v11;
     v24 = (int)_aligned_malloc(152, 16);
     v11 = v24 != 0 ? ((ETextButton *)v24)->Construct(0) : 0;
@@ -366,7 +366,7 @@ int ECameraOptionsWidget::Construct()
     ((V11_ii *)v11)->Call((int)&v34);
     *(unsigned char *)(v11 + 148) = 0;
     ((ETextButton *)v11)->SetSizeFromString();
-    ((EWidget *)this)->AddChild(v11);
+    ((EWidget *)this)->AddChild((EWidget *)v11);
     m_90 = v11;
     v38 = (int)_aligned_malloc(152, 16);
     v11 = v38 != 0 ? ((ETextButton *)v38)->Construct(0) : 0;
@@ -376,7 +376,7 @@ int ECameraOptionsWidget::Construct()
     ((V11_ii *)v11)->Call((int)&v43);
     *(unsigned char *)(v11 + 148) = 0;
     ((ETextButton *)v11)->SetSizeFromString();
-    ((EWidget *)this)->AddChild(v11);
+    ((EWidget *)this)->AddChild((EWidget *)v11);
     m_94 = v11;
     return (int)this;
 }
@@ -398,49 +398,49 @@ int ECameraOptionsWidget::Destruct()
 }
 
 // ECameraOptionsWidget::OnClicked(EWidget*)
-void ECameraOptionsWidget::OnClicked(int a0)
+void ECameraOptionsWidget::OnClicked(EWidget *widget)
 {
-    if (a0 == m_90) {
+    if ((int)widget == m_90) {
         CommitSettings();
         ((V20_ii *)this)->Call(1);
         return;
     }
-    if (a0 == m_94) {
+    if ((int)widget == m_94) {
         Func_006654b0();  // ECameraOptionsWidget::RestoreSettings()
         ((V20_ii *)this)->Call(1);
         return;
     }
-    if (a0 == m_98) {
+    if ((int)widget == m_98) {
         LoadDefaults();
         return;
     }
-    if (a0 == m_9c) {
+    if ((int)widget == m_9c) {
         *(unsigned char *)(g_78bc20 + 173) = ((V19_i *)m_9c)->Call();
         return;
     }
-    if (a0 == m_a0) {
+    if ((int)widget == m_a0) {
         *(unsigned char *)(g_78bc20 + 174) = ((V19_i *)m_a0)->Call();
         return;
     }
-    if (a0 == m_a4) {
+    if ((int)widget == m_a4) {
         *(unsigned char *)(g_78bc20 + 175) = ((V19_i *)m_a4)->Call();
         return;
     }
-    if (a0 == m_a8) {
+    if ((int)widget == m_a8) {
         *(unsigned char *)(g_78bc20 + 235) = ((V19_i *)m_a8)->Call();
         return;
     }
-    if (a0 == m_ac) {
+    if ((int)widget == m_ac) {
         *(unsigned char *)(g_78bc20 + 238) = ((V19_i *)m_ac)->Call();
         return;
     }
-    if (a0 == m_b0) {
+    if ((int)widget == m_b0) {
         *(unsigned char *)(g_78bc20 + 239) = ((V19_i *)m_b0)->Call();
     }
 }
 
 // ECameraOptionsWidget::OnDragged(EWidget*)
-void ECameraOptionsWidget::OnDragged(int a0)
+void ECameraOptionsWidget::OnDragged(EWidget *widget)
 {
 }
 

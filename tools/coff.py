@@ -43,6 +43,7 @@ class Function:
         self.offset = offset
         self.size = size
         self.static = static
+        self._relocs = None
 
     @property
     def code(self):
@@ -50,11 +51,11 @@ class Function:
 
     def relocs(self):
         """(offset inside function, size, symbol name, type)"""
-        out = []
-        for va, sym, typ, name in self.section.relocs:
-            if self.offset <= va < self.offset + self.size:
-                out.append((va - self.offset, REL_SIZES.get(typ, 4), name, typ))
-        return out
+        if self._relocs is None:
+            self._relocs = [(va - self.offset, REL_SIZES.get(typ, 4), name, typ)
+                            for va, sym, typ, name in self.section.relocs
+                            if self.offset <= va < self.offset + self.size]
+        return self._relocs
 
 
 class ObjFile:

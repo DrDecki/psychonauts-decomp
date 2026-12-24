@@ -112,7 +112,7 @@ public:
 
 class EGameSetting : public Unk {
 public:
-    int SetFromASCII(int);
+    int SetFromASCII(const char *);
 };
 
 class EGameSettingsList : public Unk {
@@ -124,7 +124,7 @@ public:
 
 class EGlobalSettings : public Unk {
 public:
-    int Construct(int a0);
+    int Construct(const char *str);
     int Func_00518790(int a0);
 
     int m_0;
@@ -133,7 +133,7 @@ public:
 
 class EGraphicsSettings : public Unk {
 public:
-    int Construct(int a0);
+    int Construct(const char *str);
     int Func_005197f0(int a0);
 
     int m_0;
@@ -142,7 +142,7 @@ public:
 
 class ESoundSettings : public Unk {
 public:
-    int Construct(int a0);
+    int Construct(const char *str);
     int Func_00519970(int a0);
 
     int m_0;
@@ -188,21 +188,21 @@ void EGameSettingsList::ReadSettingsFromFile(int a0)
             (int)strncpy((char *)(int)&v59, (const char *)(v11 + 1), strlen((const char *)(v11 + 1)) + 1);
             v28 = FindSetting((int)&v91, v39);
             if (v28 != 0) {
-                ((EGameSetting *)v28)->SetFromASCII((int)&v59);
+                ((EGameSetting *)v28)->SetFromASCII((const char *)&v59);
             }
         }
     }
 }
 
 // EGlobalSettings::EGlobalSettings(char const*)
-int EGlobalSettings::Construct(int a0)
+int EGlobalSettings::Construct(const char *str)
 {
     S56 v21;
     S60 v11;
     int v5;
 
     m_0 = (int)&g_70bc50_c;
-    m_4 = a0;
+    m_4 = (int)str;
     v5 = (int)this + 8;
     ((Unk *)v5)->Func_0042b7d0(0, 0);
     *(int *)(v5 + 8) = 0;
@@ -242,14 +242,14 @@ int EBindingsSettings::Func_005196c0(int a0)
 }
 
 // EGraphicsSettings::EGraphicsSettings(char const*)
-int EGraphicsSettings::Construct(int a0)
+int EGraphicsSettings::Construct(const char *str)
 {
     S56 v21;
     S60 v11;
     int v5;
 
     m_0 = (int)&g_70bc50_c;
-    m_4 = a0;
+    m_4 = (int)str;
     v5 = (int)this + 8;
     ((Unk *)v5)->Func_0042b7d0(0, 0);
     *(int *)(v5 + 8) = 0;
@@ -278,7 +278,7 @@ int EGraphicsSettings::Func_005197f0(int a0)
 }
 
 // ESoundSettings::ESoundSettings(char const*)
-int ESoundSettings::Construct(int a0)
+int ESoundSettings::Construct(const char *str)
 {
     int v26;
     S60 v21;
@@ -286,7 +286,7 @@ int ESoundSettings::Construct(int a0)
     int v5;
 
     m_0 = (int)&g_70bc50_c;
-    m_4 = a0;
+    m_4 = (int)str;
     v5 = (int)this + 8;
     ((Unk *)v5)->Func_0042b7d0(0, 0);
     *(int *)(v5 + 8) = 0;

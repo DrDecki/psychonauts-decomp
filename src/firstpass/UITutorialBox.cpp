@@ -141,7 +141,6 @@ struct Unk {
     int Func_00485280();
     int Func_004ea720();
     int Func_0066dca0();
-    int Func_0066dd10(int);
     int Func_0066f5d0();
     int Func_006709e0();
     int Func_00671270(const char *, int, int, int);
@@ -223,20 +222,20 @@ public:
 
 class EFont : public Unk {
 public:
-    int GetIconDimensions(int, int);
-    float GetStringHeight(int, int, int);
-    float WordWrap(int, float, int, float);
+    int GetIconDimensions(float &, float &);
+    float GetStringHeight(const char *, int &, int &);
+    float WordWrap(const char *, float, EArray<EString> &, float);
 };
 
 class EGameTextureManager : public Unk {
 public:
-    int AddTexture(const char *, int, int);
-    int GetTextureHandle(int, int);
+    int AddTexture(const char *, unsigned int, EBitmap *);
+    int GetTextureHandle(unsigned int, ETexAnimInfo *);
 };
 
 class EListBase : public Unk {
 public:
-    int FindIndex(int);
+    int FindIndex(unsigned int);
 };
 
 class EMeshEntity : public Unk {
@@ -251,14 +250,14 @@ public:
     void StartUp();
     void Shutdown();
     void resetVars();
-    void ShowMessage(int a0, int a1);
+    void ShowMessage(char *a0, unsigned int a1);
     int GetResult();
     void IncrementMenuSelectionRow();
     void DecrementMenuSelectionRow();
     int Cancel();
     void ItemSelected();
-    int Handle_controls(int);
-    int Render(int);
+    int Handle_controls(Input *);
+    int Render(unsigned int);
 
     char pad0[0x4];
     int m_4;
@@ -290,12 +289,12 @@ public:
     int Construct();
     void Destruct();
     void ItemSelected();
-    void Handle_controls(int a0);
-    void DeleteMessageBoxId(int a0);
-    void CancelMessageBoxID(int a0);
-    int GetMsgBoxResult(int a0, int a1);
+    void Handle_controls(Input *input);
+    void DeleteMessageBoxId(unsigned int a0);
+    void CancelMessageBoxID(unsigned int a0);
+    int GetMsgBoxResult(unsigned int a0, char *a1);
     void RenderAll();
-    int DeleteMessageBox(int, int);
+    int DeleteMessageBox(EMessageBox *, EMessageBox *);
 
     char pad0[0x4];
     int m_4;
@@ -328,7 +327,7 @@ class ETutorialBox : public Unk {
 public:
     int Construct();
     int Render();
-    int Init(int, int, int, int, int, int);
+    int Init(unsigned int, const char *, unsigned int, const char *, const char *, EScriptObject *);
     float drawText(int, float, float, int);
 
     char pad0[0x4];
@@ -343,11 +342,12 @@ class ETutorialBoxManager : public Unk {
 public:
     int Construct();
     void Destruct();
-    int AddTutuorialBox(int a0, int a1, int a2, int a3, int a4);
+    int AddTutuorialBox(const char *str, unsigned int a1, const char *str2, const char *str3, EScriptObject *scriptObject);
     void ItemSelected();
     void ResetMouseoverSelection();
-    void Handle_Controls(int a0);
+    void Handle_Controls(Input *input);
     void RenderAll();
+    int Handle_Controls(int);
 
     int m_0;
     unsigned char m_4;
@@ -386,7 +386,7 @@ void ETutorialBoxManager::Destruct()
 }
 
 // ETutorialBoxManager::AddTutuorialBox(char const*, unsigned int, char const*, char const*, EScriptObject*)
-int ETutorialBoxManager::AddTutuorialBox(int a0, int a1, int a2, int a3, int a4)
+int ETutorialBoxManager::AddTutuorialBox(const char *str, unsigned int a1, const char *str2, const char *str3, EScriptObject *scriptObject)
 {
     float v157;
     int v153;
@@ -430,7 +430,7 @@ int ETutorialBoxManager::AddTutuorialBox(int a0, int a1, int a2, int a3, int a4)
         return -1;
     }
     v21 = ((Unk *)m_8)->Func_00671a70(v5);
-    ((ETutorialBox *)v21)->Init(m_c, a0, a1, a2, a3, a4);
+    ((ETutorialBox *)v21)->Init(m_c, str, a1, str2, str3, scriptObject);
     m_0 = v21;
     v153 = *(int *)(g_78bc20 + 0x8c64);
     if (!Bool(*(int *)v153 != 0)) {
@@ -482,7 +482,7 @@ void ETutorialBoxManager::ItemSelected()
             *(char *)((char *)&v59 + 1) = 1;
             (*(unsigned char *)&v59) = 0;
         }
-        Func_0066dd10((int)&v70);  // ETutorialBoxManager::Handle_Controls(Input*)
+        Handle_Controls((int)&v70);
         m_4 = 1;
         *(float *)(*(int *)(g_78bc20 + 0x8c64) + 8) = 2e+02f;
     }
@@ -507,7 +507,7 @@ void ETutorialBoxManager::ResetMouseoverSelection()
 }
 
 // ETutorialBoxManager::Handle_Controls(Input*)
-void ETutorialBoxManager::Handle_Controls(int a0)
+void ETutorialBoxManager::Handle_Controls(Input *input)
 {
     float v24;
     int v19;
@@ -531,7 +531,7 @@ void ETutorialBoxManager::Handle_Controls(int a0)
     S36 v11;
     S60 v5;
 
-    *(S128 *)&v45 = *(S128 *)a0;
+    *(S128 *)&v45 = *(S128 *)input;
     if (m_0 != 0 && *(int *)(m_0 + 0x108) != -1 && v39) {
         if (*(unsigned char *)(m_0 + 4)) {
             v39 = 0;
@@ -699,7 +699,7 @@ void EMessageBox::resetVars()
 }
 
 // EMessageBox::ShowMessage(char*, unsigned int)
-void EMessageBox::ShowMessage(int a0, int a1)
+void EMessageBox::ShowMessage(char *a0, unsigned int a1)
 {
     int v92;
     int v91;
@@ -744,8 +744,8 @@ void EMessageBox::ShowMessage(int a0, int a1)
     v59 = 35;
     m_138 = 0.0f;
     m_13c = 0.0f;
-    ((EFont *)m_12c)->GetIconDimensions((int)&v26, (int)&v28);
-    m_13c = ((EFont *)m_12c)->WordWrap((int)this + 20, 3.8e+02f, (int)this + 0x120, m_130);
+    ((EFont *)m_12c)->GetIconDimensions(*(float *)&v26, *(float *)&v28);
+    m_13c = ((EFont *)m_12c)->WordWrap((const char *)((int)this + 20), 3.8e+02f, *(EArray<EString> *)((int)this + 0x120), m_130);
     m_138 = (float)(unsigned int)((unsigned int)m_120 >> 5 & 0x7ffffff);
     if ((m_10 & 1)) {
         m_138 = m_138 + 3.0f;
@@ -762,7 +762,7 @@ void EMessageBox::ShowMessage(int a0, int a1)
     for (; Bool((int)((unsigned int)v70 < ((unsigned int)*(int *)v83 >> 5 & 0x7ffffff))); v70 = v70 + 1) {
         v91 = v70 * 12 + *(int *)(v83 + 8);
         v92 = *(int *)(v91 + 8);
-        ((EFont *)m_12c)->GetStringHeight(v92, (int)&v11, (int)&v39);
+        ((EFont *)m_12c)->GetStringHeight((const char *)v92, *(int *)&v11, *(int *)&v39);
         if (v21) {
             v45 = (float)v11 * m_134 + v45;
             v21 = 0;
@@ -873,7 +873,7 @@ void EMessageBoxManager::ItemSelected()
 }
 
 // EMessageBoxManager::Handle_controls(Input*)
-void EMessageBoxManager::Handle_controls(int a0)
+void EMessageBoxManager::Handle_controls(Input *input)
 {
     int v21;
     int v11;
@@ -891,10 +891,10 @@ void EMessageBoxManager::Handle_controls(int a0)
         if (*(int *)v21 == m_8) {
             if (*(int *)(v21 + 4) != 0) {
                 if (((bool (*)())*(int *)(v21 + 4))()) {
-                    DeleteMessageBox(v21, v11);
+                    DeleteMessageBox((EMessageBox *)v21, (EMessageBox *)v11);
                 }
             } else {
-                ((EMessageBox *)v21)->Handle_controls(a0);
+                ((EMessageBox *)v21)->Handle_controls(input);
             }
             return;
         }
@@ -903,7 +903,7 @@ void EMessageBoxManager::Handle_controls(int a0)
 }
 
 // EMessageBoxManager::DeleteMessageBoxId(unsigned int)
-void EMessageBoxManager::DeleteMessageBoxId(int a0)
+void EMessageBoxManager::DeleteMessageBoxId(unsigned int a0)
 {
     int v21;
     int v11;
@@ -919,14 +919,14 @@ void EMessageBoxManager::DeleteMessageBoxId(int a0)
             continue;
         }
         if (*(int *)v21 == a0 && *(int *)v21 == m_8) {
-            DeleteMessageBox(v21, v11);
+            DeleteMessageBox((EMessageBox *)v21, (EMessageBox *)v11);
         }
         v11 = v21;
     }
 }
 
 // EMessageBoxManager::CancelMessageBoxID(unsigned int)
-void EMessageBoxManager::CancelMessageBoxID(int a0)
+void EMessageBoxManager::CancelMessageBoxID(unsigned int a0)
 {
     int v21;
     int v11;
@@ -949,7 +949,7 @@ void EMessageBoxManager::CancelMessageBoxID(int a0)
 }
 
 // EMessageBoxManager::GetMsgBoxResult(unsigned int, char*)
-int EMessageBoxManager::GetMsgBoxResult(int a0, int a1)
+int EMessageBoxManager::GetMsgBoxResult(unsigned int a0, char *a1)
 {
     int v26;
     int v21;
@@ -968,11 +968,11 @@ int EMessageBoxManager::GetMsgBoxResult(int a0, int a1)
         if (*(int *)v21 == a0) {
             if (a1 != 0) {
                 (int)strncpy((char *)a1, (const char *)(v21 + 20), 255);
-                *(unsigned char *)(a1 + 254) = 0;
+                *(unsigned char *)((int)a1 + 254) = 0;
             }
             v26 = ((EMessageBox *)v21)->GetResult();
             if (*(int *)v21 == m_8 && v26 != 7) {
-                DeleteMessageBox(v21, v11);
+                DeleteMessageBox((EMessageBox *)v21, (EMessageBox *)v11);
             }
             return v26;
         }

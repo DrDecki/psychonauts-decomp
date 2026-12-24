@@ -44,7 +44,7 @@ lint32 luaO_power2 (lint32 n) {
 */
 #define rawnumber(n)	(*(const int *)&(n))
 
-int luaO_equalValue (const TObject *t1, int tt2, const Value *v2) {
+int luaO_equalTypedValue (const TObject *t1, int tt2, const Value *v2) {
   if (ttype(t1) != tt2) return 0;
   switch (ttype(t1)) {
     case LUA_TNUMBER:
@@ -85,7 +85,7 @@ int luaO_equalObj (const TObject *t1, const TObject *t2) {
 
 char *luaO_openspace (lua_State *L, size_t n) {
   if (n > L->Mbuffsize) {
-    L->Mbuffer = (char *)luaM_realloc(L, L->Mbuffer, n, L->Mbuffsize);
+    L->Mbuffer = (char *)luaM_realloc_sized(L, L->Mbuffer, n, L->Mbuffsize);
     L->nblocks += (n - L->Mbuffsize)*sizeof(char);
     L->Mbuffsize = n;
   }

@@ -537,8 +537,6 @@ struct Unk {
     int Func_00418e30();
     int Func_00418e80();
     int Func_00418e90();
-    unsigned char Func_0041f070(int, int);
-    int Func_0041f5a0(int);
     int Func_00422f80(int);
     int Func_004297f0();
     int Func_0042b7d0(int, int);
@@ -551,9 +549,7 @@ struct Unk {
     int Func_0048a2d0();
     int Func_004cad80();
     int Func_004ea720();
-    int Func_004fa120(int);
     int Func_004fa170(int);
-    int Func_004fa400(int, int);
     int Func_004fa560(int);
     int Func_004fa580(int);
     int Func_004facd0();
@@ -565,7 +561,6 @@ struct Unk {
     int Func_00503870();
     int Func_00504180(int);
     bool Func_00504220();
-    int Func_00504f60(int);
     int Func_005061a0(float);
     int Func_00506610();
     int Func_00506710();
@@ -639,9 +634,10 @@ int Func_005cfee0(int, const char *, int, int, const char *, int);
 int Func_006ed06e(int, int, int);
 int Func_006ed156(int, int, int);
 void InitDbgCollideStats();
-bool IsInputFromJoystick(int);
+bool IsInputFromJoystick(PHYSICAL_INPUT);
 float _KillDeadzone(float, float);
-int sprintf_safe(int, int, int, int);
+int sprintf_safe(char *, int, const char *, int);
+int Lua_DoCallStackDump(lua_State *, int, int);
 unsigned char PCGameApp_IsSteamEnabled();
 int sprintf_safe(int, int, const char *, int);
 
@@ -869,7 +865,7 @@ public:
 
 class DebugTextHelper : public Unk {
 public:
-    int Construct(int a0, int a1);
+    int Construct(GameApp *gameApp, unsigned int a1);
 
     int m_0;
     int m_4;
@@ -882,7 +878,7 @@ public:
 
 class DisplayTextHelper : public Unk {
 public:
-    int Construct(int a0, int a1, int a2, int a3, int a4);
+    int Construct(GameApp *gameApp, unsigned int a1, int a2, int a3, int a4);
 
     int m_0;
     int m_4;
@@ -895,7 +891,7 @@ public:
 
 class ECamera : public Unk {
 public:
-    int Init(int);
+    int Init(CAMERATYPE);
 };
 
 class EControlHandler : public Unk {
@@ -915,13 +911,15 @@ public:
 
 class EDomain : public Unk {
 public:
-    int CreateChildDomain(int, int);
+    int CreateChildDomain(const char *, ECollisionManager *);
+    int FindDomain(const char *);
     int InvalidateCachedData();
+    unsigned char LoadDomain_0041f070(const char *, DATATYPE);
 };
 
 class EEntity : public Unk {
 public:
-    unsigned char GetValue_004218e0(const char *, int);
+    unsigned char GetValue_004218e0(const char *, int &);
 };
 
 class EFigmentControlHandler : public Unk {
@@ -938,7 +936,7 @@ public:
 
 class EFileManager : public Unk {
 public:
-    int GetDirectory(int, const char *, const char *, int);
+    int GetDirectory(EArray<EString> &, const char *, const char *, EFileLoc);
 };
 
 class EFreezeManager : public Unk {
@@ -955,7 +953,7 @@ class EGameTextureManager : public Unk {
 public:
     int AddProceduralTexture(int, int, const char *);
     int DeleteTexture(int, int);
-    int FindTextureByHandle(int);
+    int FindTextureByHandle(unsigned int);
     bool ReadPackFile_00483320(int, int);
     int ValidateTextures();
 };
@@ -983,25 +981,25 @@ public:
 class EListBase : public Unk {
 public:
     int Construct(int);
-    int FindIndex(int);
+    int FindIndex(unsigned int);
 };
 
 class ELoadSaveGame : public Unk {
 public:
-    int LoadLuaSaveableStateFromString(int);
-    int SaveLuaSaveableStateToString(int);
+    int LoadLuaSaveableStateFromString(EString &);
+    int SaveLuaSaveableStateToString(EString &);
 };
 
 class EMeshManager : public Unk {
 public:
     static bool Initialize();
-    int ReadPackFile_00455320(int);
+    int ReadPackFile_00455320(const char *);
 };
 
 class EMessageBoxManager : public Unk {
 public:
     int AddMessageBox(int, int, int, int);
-    int GetMsgBoxResult(int, int);
+    int GetMsgBoxResult(unsigned int, char *);
 };
 
 class EParticleManager : public Unk {
@@ -1062,9 +1060,9 @@ public:
     int BeginSwap();
     int ClearRenderTarget(int, int, int, int, float);
     int EndSwap(int);
-    int LockVertexBuffer(int, int, int, int);
+    int LockVertexBuffer(unsigned int, unsigned int, unsigned int, unsigned int);
     int RestoreRenderTarget();
-    int UnlockVertexBuffer(int);
+    int UnlockVertexBuffer(unsigned int);
 };
 
 class ESayLineDisplayManager : public Unk {
@@ -1076,21 +1074,16 @@ class EScriptObject : public Unk {
 public:
     static unsigned char CallMethodf(int, const char *, int);
     int DelayedDelete();
-    unsigned char GetTableValue_005cb410(int, int);
-};
-
-class EScriptTimer : public Unk {
-public:
-    static int Deactivate(int, int, int);
+    unsigned char GetTableValue_005cb410(const char *, float &);
 };
 
 class EScriptVM : public Unk {
 public:
     static unsigned char CallFunctionf(int, const char *, const char *, int, int, int);
     int Construct();
-    unsigned char GetScriptTableValue_005d25e0(int, int, int);
+    unsigned char GetScriptTableValue_005d25e0(const EScriptObject *, const char *, const char **);
     bool ReadPackFile_005cd2c0(int, int);
-    bool RunLuaCommands(const char *, int, int, int);
+    bool RunLuaCommands(const char *, EScriptObject *, float *, unsigned int);
 };
 
 class ESlideshowControlHandler : public Unk {
@@ -1106,7 +1099,7 @@ public:
 
 class ESpriteManager : public Unk {
 public:
-    int DrawAll(int, int);
+    int DrawAll(const EVec2 *, const EVec2 *);
     int ResetFrame();
 };
 
@@ -1135,17 +1128,17 @@ public:
 class GameApp : public Unk {
 public:
     int Construct();
-    int SetLanguage(int a0);
-    void GetLanguageString(int a0);
-    void DelayedDelete_004fa190(int a0);
-    int DelayedDelete_004fa240(int a0);
+    int SetLanguage(EGameLanguage a0);
+    void GetLanguageString(EGameLanguage a0);
+    void DelayedDelete_004fa190(EEntity *entity);
+    int DelayedDelete_004fa240(EScriptObject *scriptObject);
     int initUIMenu();
     int ReturnToStartMenu();
-    void SetCameraType_004fa3d0(int a0, int a1);
-    void SetCameraType_004fa400(int a0, int a1);
-    void AssignCameraToChannel_004fa440(int a0, int a1);
+    void SetCameraType_004fa3d0(unsigned int a0, CAMERATYPE a1);
+    void SetCameraType_004fa400(ECamera *camera, CAMERATYPE a1);
+    void AssignCameraToChannel_004fa440(unsigned int a0, unsigned int a1);
     int GetCurrentCamera();
-    void ProcessDebugInput(int a0);
+    void ProcessDebugInput(Input &input);
     void RefreshAllSettings();
     void RefreshGlobalSettings();
     int RefreshInputSettings();
@@ -1160,43 +1153,43 @@ public:
     void CleanupReferences();
     int InvalidateCachedData();
     bool EndFrame();
-    unsigned char SetSkyBox(int a0, int a1);
-    void LoadIndividualPackFiles(int a0, unsigned char a1);
+    unsigned char SetSkyBox(const char *str, unsigned int a1);
+    void LoadIndividualPackFiles(const char *str, bool a1);
     int RebootLuaAndEntities();
-    bool InitInput(int a0);
+    bool InitInput(void *a0);
     int IsJoystickPresent(int a0);
-    void UpdateInput(int a0, int a1);
+    void UpdateInput(Input *input, Input *input2);
     int GetCurrentControllerPort();
-    unsigned char SetControlHandler(int a0, int a1);
-    int GetControlHandlerByType(int a0);
+    unsigned char SetControlHandler(CONTROL_HANDLER_TYPE a0, void *a1);
+    int GetControlHandlerByType(CONTROL_HANDLER_TYPE a0);
     int GetControlHandlerType();
-    void InitSoundFiles(int a0);
+    void InitSoundFiles(void *a0);
     void ShutdownSound();
     static void DisplayText(int a0, int a1, int a2, int a3, int a4, int a5);
     void SetControlsFromCurrentCamera();
-    int GetSavedGamesDirectory(int a0);
+    int GetSavedGamesDirectory(EArray<EString> &a0);
     static bool RendererInputCallback();
     int InitClairvoyanceCloud(int a0, int a1, int a2, int a3);
     void ExitClairvoyanceCloud();
     int KillRumble();
     bool UnloadLocalizedLevelTextBank();
-    int InternalLookupLinecode(int a0);
-    int LookupLocalizedString(int a0);
-    void ReplaceButtonTokens(int a0);
+    int InternalLookupLinecode(const char *str);
+    int LookupLocalizedString(const char *str);
+    void ReplaceButtonTokens(char *a0);
     void AddProceduralTextOnMeshEntity(int a0, int a1, int a2, int a3, int a4, int a5, int a6, int a7, float a8, float a9);
     int UnloadTextMeshTextures();
-    void SetUIControlHandler(int a0);
-    bool InControlHandler(int a0);
-    void OverrideIngameLoading(unsigned char a0);
+    void SetUIControlHandler(CONTROL_HANDLER_TYPE a0);
+    bool InControlHandler(CONTROL_HANDLER_TYPE a0);
+    void OverrideIngameLoading(bool a0);
     void UpdateMemoryTracking();
     void GetRetailMemState(int a0, int a1);
     void ui_assetSwap();
-    void UpdateCheatCodes(int a0);
+    void UpdateCheatCodes(Input *input);
     float GetPlayedTimeSecs();
     void UpdateRumble(int a0);
     void Func_005078c0(int a0, int a1);
     void Func_005078d0();
-    bool CreateSaveGame(int a0, int a1, int a2, int a3, int a4, int a5);
+    bool CreateSaveGame(const char *str, unsigned int a1, unsigned int a2, char *a3, int a4, int a5);
     bool Func_005078f0(int a0);
     void SetWindowActive(int a0);
     void Func_00507910();
@@ -1204,26 +1197,28 @@ public:
     void Func_00507930();
     bool Func_00507940();
     int AddCheatInput(int);
-    int AssignCameraToChannel_004fa490(int, int);
+    int AssignCameraToChannel_004fa490(ECamera *, unsigned int);
     int BlitTexture(int, int, int, int, int, int, float, int, int);
-    int CaptureEnvironmentMap(int, float);
+    int CaptureEnvironmentMap(unsigned int, float);
     int CaptureScreenShot();
     int CleanupDestroyedEntities(int);
     int CopyFrameBuffer();
     int Destruct();
-    int DisplayTextv(int, int, int, int, int);
+    int DisplayTextv(unsigned int, unsigned int, unsigned int, const char *, char *);
+    int GetLanguageString(int);
     int GetScreenImageTexture();
     int InitEntities();
     bool InitPixelShaders();
     bool InitVertexShaders();
     int LoadSoundData(const char *, int, int);
     int LoadSoundData(int, int, int);
-    int LookupLocalizedString(const char *);
     int RenderSceneGeometry();
     int RenderSceneOverlays();
     int RenderSpriteOverlays();
-    int SetActiveSkyBox(int);
-    int SetRenderCamera(int);
+    int ReplaceButtonTokens(int);
+    int SetActiveSkyBox(unsigned int);
+    int SetCameraType_004fa400(int, int);
+    int SetRenderCamera(ECamera *);
     int ShutdownEntities();
     bool ShutdownPixelShaders();
     bool ShutdownVertexShaders();
@@ -2039,26 +2034,26 @@ int GameApp::Construct()
     m_1dc = v21 != 0 ? ((EFreezeManager *)v21)->Construct() : 0;
     m_989a = 0;
     m_98cc = 0;
-    Func_004fa120(0);  // GameApp::GetLanguageString(EGameLanguage)
+    GetLanguageString(0);
     memset(&*(S8 *)((int)this + 0x9df4), 0, 8);
     return (int)this;
 }
 
 // GameApp::SetLanguage(EGameLanguage)
-int GameApp::SetLanguage(int a0)
+int GameApp::SetLanguage(EGameLanguage a0)
 {
     Destruct();
-    if ((a0 & 1)) {
+    if (((int)a0 & 1)) {
         _aligned_free((void *)(int)this);
     }
     return (int)this;
 }
 
 // GameApp::GetLanguageString(EGameLanguage)
-void GameApp::GetLanguageString(int a0)
+void GameApp::GetLanguageString(EGameLanguage a0)
 {
-    m_9570 = a0;
-    (int)strncpy((char *)((int)this + 0x9554), (const char *)g_77f560_a[a0], 26);
+    m_9570 = (int)a0;
+    (int)strncpy((char *)((int)this + 0x9554), (const char *)g_77f560_a[(int)a0], 26);
     m_956d = 0;
 }
 
@@ -2068,7 +2063,7 @@ int Class_004fa170::Func_004fa170(int a0)
 }
 
 // GameApp::DelayedDelete(EEntity*)
-void GameApp::DelayedDelete_004fa190(int a0)
+void GameApp::DelayedDelete_004fa190(EEntity *entity)
 {
     int v28;
     S8 v26;
@@ -2076,8 +2071,8 @@ void GameApp::DelayedDelete_004fa190(int a0)
     int v11;
     int v5;
 
-    if (a0 != 0) {
-        if (Bool((int)((*(int *)(a0 + 100) & 3) != 0))) {
+    if (entity != 0) {
+        if (Bool((int)((*(int *)((int)entity + 100) & 3) != 0))) {
             return;
         }
         v28 = (int)this + 0x9588;
@@ -2088,13 +2083,13 @@ void GameApp::DelayedDelete_004fa190(int a0)
                 v21 = *(int *)(v28 + 8) + v11 * 4;
             }
         }
-        ((int *)m_9590)[v5] = a0;
-        ((V14_i *)a0)->Call();
+        ((int *)m_9590)[v5] = (int)entity;
+        ((V14_i *)entity)->Call();
     }
 }
 
 // GameApp::DelayedDelete(EScriptObject*)
-int GameApp::DelayedDelete_004fa240(int a0)
+int GameApp::DelayedDelete_004fa240(EScriptObject *scriptObject)
 {
     int v39;
     S8 v28;
@@ -2103,8 +2098,8 @@ int GameApp::DelayedDelete_004fa240(int a0)
     int v11;
     int v5;
 
-    if (Bool((int)(*(unsigned char *)(a0 + 30) != 0))) {
-        v5 = a0;
+    if (Bool((int)(*(unsigned char *)((int)scriptObject + 30) != 0))) {
+        v5 = (int)scriptObject;
     }
     v39 = (int)this + 0x9594;
     v11 = ((Unk *)v39)->Func_00408bc0(4, 1, 0);
@@ -2114,8 +2109,8 @@ int GameApp::DelayedDelete_004fa240(int a0)
             v26 = *(int *)(v39 + 8) + v21 * 4;
         }
     }
-    ((int *)m_959c)[v11] = a0;
-    return ((EScriptObject *)a0)->DelayedDelete();
+    ((int *)m_959c)[v11] = (int)scriptObject;
+    return ((EScriptObject *)scriptObject)->DelayedDelete();
 }
 
 // GameApp::initUIMenu()
@@ -2145,25 +2140,25 @@ int GameApp::ReturnToStartMenu()
 }
 
 // GameApp::SetCameraType(unsigned int, CAMERATYPE)
-void GameApp::SetCameraType_004fa3d0(int a0, int a1)
+void GameApp::SetCameraType_004fa3d0(unsigned int a0, CAMERATYPE a1)
 {
-    Func_004fa400(((Unk *)g_78bc20)->Func_004fa560(a0), a1);  // GameApp::SetCameraType(ECamera*, CAMERATYPE)
+    SetCameraType_004fa400(((Unk *)g_78bc20)->Func_004fa560(a0), (int)a1);
 }
 
 // GameApp::SetCameraType(ECamera*, CAMERATYPE)
-void GameApp::SetCameraType_004fa400(int a0, int a1)
+void GameApp::SetCameraType_004fa400(ECamera *camera, CAMERATYPE a1)
 {
     int v5;
 
-    v5 = *(int *)a0;
-    ((ECamera *)a0)->Init(a1);
+    v5 = *(int *)camera;
+    ((ECamera *)camera)->Init(a1);
     if (v5 == 0 || a1 == 0) {
         Func_00503870();  // GameApp::SetControlsFromCurrentCamera()
     }
 }
 
 // GameApp::AssignCameraToChannel(unsigned int, unsigned int)
-void GameApp::AssignCameraToChannel_004fa440(int a0, int a1)
+void GameApp::AssignCameraToChannel_004fa440(unsigned int a0, unsigned int a1)
 {
     int v5;
 
@@ -2171,7 +2166,7 @@ void GameApp::AssignCameraToChannel_004fa440(int a0, int a1)
     if (v5 == *(int *)((int)this + (a1 << 6) + 0x8c98)) {
         return;
     }
-    AssignCameraToChannel_004fa490(v5, a1);
+    AssignCameraToChannel_004fa490((ECamera *)v5, a1);
 }
 
 int Class_004fa3d0::Func_004fa560(int a0)
@@ -2191,7 +2186,7 @@ int GameApp::GetCurrentCamera()
 }
 
 // GameApp::ProcessDebugInput(Input&)
-void GameApp::ProcessDebugInput(int a0)
+void GameApp::ProcessDebugInput(Input &input)
 {
     int v59;
     unsigned char v45;
@@ -2204,35 +2199,35 @@ void GameApp::ProcessDebugInput(int a0)
 
     v21 = 0;
     for (; v21 <= 7; v21 = v21 + 1) {
-        if ((*(unsigned char *)(a0 + v21 + 16) || *(unsigned char *)(a0 + v21 + 52)) && EScriptVM::CallFunctionf((int)this + 0x9a34, "DebugAnalogInput", "ii/b", v21, *(unsigned char *)(a0 + v21 + 16), (int)&v5) && v5) {
-            *(unsigned char *)(a0 + v21 + 28) = 0;
-            *(unsigned char *)(a0 + v21 + 16) = 0;
+        if ((*(unsigned char *)((int)&input + v21 + 16) || *(unsigned char *)((int)&input + v21 + 52)) && EScriptVM::CallFunctionf((int)this + 0x9a34, "DebugAnalogInput", "ii/b", v21, *(unsigned char *)((int)&input + v21 + 16), (int)&v5) && v5) {
+            *(unsigned char *)((int)&input + v21 + 28) = 0;
+            *(unsigned char *)((int)&input + v21 + 16) = 0;
         }
     }
     v11 = 224;
     v26 = 0;
     for (; v26 < 12; v26 = v26 + 1) {
-        if (*(unsigned char *)(a0 + v26 + 28)) {
+        if (*(unsigned char *)((int)&input + v26 + 28)) {
             *(unsigned char *)(v26 + 0x78bc6c) = 1;
         }
         if (!*(unsigned char *)(v26 + 0x78bc6c)) {
             continue;
         }
-        v39 = *(unsigned char *)(a0 + v26 + 16);
-        v28 = *(unsigned char *)(a0 + v26 + 52);
+        v39 = *(unsigned char *)((int)&input + v26 + 16);
+        v28 = *(unsigned char *)((int)&input + v26 + 52);
         if (v39 > 224 || v28 > v39) {
             v45 = (int)(v39 > 224);
             if (EScriptVM::CallFunctionf((int)this + 0x9a34, "DebugDigitalInput", "ib/b", v26, v45, (int)&v5) && v5) {
-                *(unsigned char *)(a0 + v26 + 28) = 0;
-                *(unsigned char *)(a0 + v26 + 16) = 0;
+                *(unsigned char *)((int)&input + v26 + 28) = 0;
+                *(unsigned char *)((int)&input + v26 + 16) = 0;
             }
             *(unsigned char *)(v26 + 0x78bc6c) = 0;
         }
     }
     v59 = 0;
     for (; v59 < 4; v59 = v59 + 1) {
-        if (*(int *)(a0 + 108) == v59 * 0x2328 && EScriptVM::CallFunctionf((int)this + 0x9a34, "DebugDigitalInput", "ib/b", v59 + 12, 0, (int)&v5) && v5) {
-            *(int *)(a0 + 108) = -1;
+        if (*(int *)((int)&input + 108) == v59 * 0x2328 && EScriptVM::CallFunctionf((int)this + 0x9a34, "DebugDigitalInput", "ib/b", v59 + 12, 0, (int)&v5) && v5) {
+            *(int *)((int)&input + 108) = -1;
             break;
         }
     }
@@ -2492,7 +2487,7 @@ bool GameApp::InGameMenuRenderFrame()
     int v5;
 
     v5 = GetCurrentCamera();
-    SetRenderCamera(v5);
+    SetRenderCamera((ECamera *)v5);
     ((ERenderer *)m_194)->RestoreRenderTarget();
     ((Unk *)m_194)->Func_0067e5e0();
     BlitTexture(GetScreenImageTexture(), -1, 2, 0, 0, 0, 0.0f, 0, 0);
@@ -2523,7 +2518,7 @@ unsigned char GameApp::RenderFrame()
     }
     v5 = GetCurrentCamera();
     v21 = *(int *)Slot(m_1cc);
-    SetRenderCamera(v5);
+    SetRenderCamera((ECamera *)v5);
     if (((Bits8<2, 1> *)&m_9035)->v && !((Unk *)K(Func_004fa580(0)))->Func_00517cf0()) {
         ((Unk *)m_194)->Func_0067e5e0();
         renderMonitorsToTexture();
@@ -2551,7 +2546,7 @@ unsigned char GameApp::RenderFrame()
         InitPixelShaders();
         m_cc = 0;
     }
-    SetRenderCamera(v5);
+    SetRenderCamera((ECamera *)v5);
     ((ERenderer *)m_194)->RestoreRenderTarget();
     ((Unk *)m_194)->Func_0067e5e0();
     if (!SlotB(*(unsigned char *)(*(int *)(g_78bc20 + 0x8c64) + 0x1d5))) {
@@ -2664,7 +2659,7 @@ void GameApp::CleanupReferences()
             if (!Bool((int)((*(int *)(v28 + 100) & 3) != 0))) {
                 v5 = 0;
                 v39 = m_818c;
-                ((EEntity *)v39)->GetValue_004218e0("bUninterruptible", (int)&v5);
+                ((EEntity *)v39)->GetValue_004218e0("bUninterruptible", *(int *)&v5);
                 if (v5 == 0) {
                     v45 = m_818c;
                     v59 = *(int *)(v45 + 12);
@@ -2724,18 +2719,18 @@ void Class_004ffa40::Func_004ffa40(int a0, unsigned char a1)
 }
 
 // GameApp::SetSkyBox(char const*, unsigned int)
-unsigned char GameApp::SetSkyBox(int a0, int a1)
+unsigned char GameApp::SetSkyBox(const char *str, unsigned int a1)
 {
     S52 v21;
     int v11;
     unsigned char v5;
 
     sprintf_safe((int)&v21, 50, "SkyBox%i", a1);
-    if (((Unk *)m_81b8)->Func_0041f5a0((int)&v21)) {
+    if (((EDomain *)m_81b8)->FindDomain((const char *)&v21)) {
         return 0;
     }
-    v11 = ((EDomain *)m_81b8)->CreateChildDomain((int)&v21, 0);
-    v5 = ((Unk *)v11)->Func_0041f070(a0, 2);
+    v11 = ((EDomain *)m_81b8)->CreateChildDomain((const char *)&v21, 0);
+    v5 = ((EDomain *)v11)->LoadDomain_0041f070(str, (DATATYPE)2);
     if (v5) {
         SetActiveSkyBox(a1);
         ((Bits8<4, 1> *)&m_9035)->v = 1;
@@ -2744,15 +2739,15 @@ unsigned char GameApp::SetSkyBox(int a0, int a1)
 }
 
 // GameApp::LoadIndividualPackFiles(char const*, bool)
-void GameApp::LoadIndividualPackFiles(int a0, unsigned char a1)
+void GameApp::LoadIndividualPackFiles(const char *str, bool a1)
 {
     if (!m_e5 && m_9583) {
-        ((EGameTextureManager *)m_19c)->ReadPackFile_00483320(a0, a1);
+        ((EGameTextureManager *)m_19c)->ReadPackFile_00483320((int)str, a1);
         if (g_783a30 == 0) {
             EMeshManager::Initialize();
         }
-        ((EMeshManager *)g_783a30)->ReadPackFile_00455320(a0);
-        ((EScriptVM *)((int)this + 0x9a34))->ReadPackFile_005cd2c0(a0, 0);
+        ((EMeshManager *)g_783a30)->ReadPackFile_00455320(str);
+        ((EScriptVM *)((int)this + 0x9a34))->ReadPackFile_005cd2c0((int)str, 0);
     }
 }
 
@@ -2766,12 +2761,12 @@ int GameApp::RebootLuaAndEntities()
     ((EProfileOneShot *)&v11)->Construct("Reboot lua");
     ((EProfileOneShot *)&v11)->Destruct();
     ((Unk *)&v5)->Func_0040af40(26, 0);
-    ((ELoadSaveGame *)m_8c80)->SaveLuaSaveableStateToString((int)&v5);
+    ((ELoadSaveGame *)m_8c80)->SaveLuaSaveableStateToString(*(EString *)&v5);
     ShutdownEntities();
     Func_00509d50();
     Func_00509cd0();
     InitEntities();
-    ((ELoadSaveGame *)m_8c80)->LoadLuaSaveableStateFromString((int)&v5);
+    ((ELoadSaveGame *)m_8c80)->LoadLuaSaveableStateFromString(*(EString *)&v5);
     Func_00509d20();
     ((Unk *)&v5)->Func_0040afb0();
     return ((Unk *)&v5)->Func_00408960(0, 0);
@@ -2824,7 +2819,7 @@ void Func_005016e0(int a0, int a1)
 }
 
 // GameApp::InitInput(void*)
-bool GameApp::InitInput(int a0)
+bool GameApp::InitInput(void *a0)
 {
     return false;
 }
@@ -2836,7 +2831,7 @@ int GameApp::IsJoystickPresent(int a0)
 }
 
 // GameApp::UpdateInput(Input*, Input*)
-void GameApp::UpdateInput(int a0, int a1)
+void GameApp::UpdateInput(Input *input, Input *input2)
 {
 }
 
@@ -2847,13 +2842,13 @@ int GameApp::GetCurrentControllerPort()
 }
 
 // GameApp::SetControlHandler(CONTROL_HANDLER_TYPE, void*)
-unsigned char GameApp::SetControlHandler(int a0, int a1)
+unsigned char GameApp::SetControlHandler(CONTROL_HANDLER_TYPE a0, void *a1)
 {
     int v21;
     int v11;
     unsigned char v5;
 
-    if (a0 == GetControlHandlerType()) {
+    if ((int)a0 == GetControlHandlerType()) {
         return 1;
     }
     if (m_8238 != 0) {
@@ -2861,13 +2856,13 @@ unsigned char GameApp::SetControlHandler(int a0, int a1)
     }
     m_8238 = GetControlHandlerByType(a0);
     if (m_8238 != 0) {
-        v5 = ((V4_bi *)m_8238)->Call(a1);
+        v5 = ((V4_bi *)m_8238)->Call((int)a1);
         if (!v5) {
-            SetControlHandler(0, 0);
+            SetControlHandler((CONTROL_HANDLER_TYPE)0, 0);
         } else {
             v11 = m_818c;
             v21 = *(int *)(v11 + 12);
-            Func_005cfee0(v21, "ControlHandlerChanged", 0, 0, "i", a0);
+            Func_005cfee0(v21, "ControlHandlerChanged", 0, 0, "i", (int)a0);
         }
         return v5;
     } else {
@@ -2876,16 +2871,16 @@ unsigned char GameApp::SetControlHandler(int a0, int a1)
 }
 
 // GameApp::GetControlHandlerByType(CONTROL_HANDLER_TYPE)
-int GameApp::GetControlHandlerByType(int a0)
+int GameApp::GetControlHandlerByType(CONTROL_HANDLER_TYPE a0)
 {
     int v5;
 
-    if (a0 == -1) {
+    if ((int)a0 == -1) {
         return 0;
     }
     v5 = 0;
     for (; (unsigned int)v5 < 20; v5 = v5 + 1) {
-        if (((V7_i *)((int *)((int)this + 0x8244))[v5])->Call() == a0) {
+        if (((V7_i *)((int *)((int)this + 0x8244))[v5])->Call() == (int)a0) {
             return ((int *)((int)this + 0x8244))[v5];
         }
     }
@@ -2903,10 +2898,10 @@ int GameApp::GetControlHandlerType()
 }
 
 // GameApp::InitSoundFiles(void*)
-void GameApp::InitSoundFiles(int a0)
+void GameApp::InitSoundFiles(void *a0)
 {
-    ((EFileManager *)g_781d90)->GetDirectory((int)this + 0x9dc8, ".\\WorkResource\\Sounds", "*.isb", 9);
-    ((EFileManager *)g_781d90)->GetDirectory((int)this + 0x9de0, ".\\WorkResource\\Sounds", "*.icb", 9);
+    ((EFileManager *)g_781d90)->GetDirectory(*(EArray<EString> *)((int)this + 0x9dc8), ".\\WorkResource\\Sounds", "*.isb", (EFileLoc)9);
+    ((EFileManager *)g_781d90)->GetDirectory(*(EArray<EString> *)((int)this + 0x9de0), ".\\WorkResource\\Sounds", "*.icb", (EFileLoc)9);
     if (m_9580) {
         LoadSoundData("common", 1, 0);
     } else {
@@ -2967,7 +2962,7 @@ void GameApp::DisplayText(int a0, int a1, int a2, int a3, int a4, int a5)
     int v5;
 
     v5 = (int)&a5;
-    ((GameApp *)a0)->DisplayTextv(a1, a2, a3, a4, v5);
+    ((GameApp *)a0)->DisplayTextv(a1, a2, a3, (const char *)a4, (char *)v5);
     v5 = 0;
 }
 
@@ -2982,7 +2977,7 @@ void GameApp::SetControlsFromCurrentCamera()
     v5 = GetCurrentCamera();
     if (Slot(*(int *)v5) == 2 || Slot(*(int *)v5) == 3 || Slot(*(int *)v5) == 5) {
         if (((GameApp *)g_78bc20)->GetControlHandlerType() == -1) {
-            ((GameApp *)g_78bc20)->SetControlHandler(0, 0);
+            ((GameApp *)g_78bc20)->SetControlHandler((CONTROL_HANDLER_TYPE)0, 0);
         }
         EControlHandler::PauseControls(0, 0);
         return;
@@ -2993,9 +2988,9 @@ void GameApp::SetControlsFromCurrentCamera()
 }
 
 // GameApp::GetSavedGamesDirectory(EArray<EString>&)
-int GameApp::GetSavedGamesDirectory(int a0)
+int GameApp::GetSavedGamesDirectory(EArray<EString> &a0)
 {
-    return ((EFileManager *)g_781d90)->GetDirectory(a0, "Workresource\\SavedGames", "*.csv", 1);
+    return ((EFileManager *)g_781d90)->GetDirectory(a0, "Workresource\\SavedGames", "*.csv", (EFileLoc)1);
 }
 
 // GameApp::RendererInputCallback()
@@ -3197,7 +3192,7 @@ bool GameApp::UnloadLocalizedLevelTextBank()
 }
 
 // GameApp::InternalLookupLinecode(char const*)
-int GameApp::InternalLookupLinecode(int a0)
+int GameApp::InternalLookupLinecode(const char *str)
 {
     int v28;
     int v26;
@@ -3206,13 +3201,13 @@ int GameApp::InternalLookupLinecode(int a0)
     int v5;
 
     v5 = 0;
-    _snprintf((char *)(int)&v21, 0x104, "StringTable.Level.%s", a0);
+    _snprintf((char *)(int)&v21, 0x104, "StringTable.Level.%s", (int)str);
     v26 = *(int *)(m_8188 + 12);
-    if (!((EScriptVM *)((int)this + 0x9a34))->GetScriptTableValue_005d25e0(v26, (int)&v21, (int)&v5)) {
-        _snprintf((char *)(int)&v21, 0x104, "StringTable.Global.%s", a0);
+    if (!((EScriptVM *)((int)this + 0x9a34))->GetScriptTableValue_005d25e0((const EScriptObject *)v26, (const char *)&v21, (const char **)&v5)) {
+        _snprintf((char *)(int)&v21, 0x104, "StringTable.Global.%s", (int)str);
         v28 = *(int *)(m_8188 + 12);
-        if (!((EScriptVM *)((int)this + 0x9a34))->GetScriptTableValue_005d25e0(v28, (int)&v21, (int)&v5)) {
-            _snprintf((char *)(int)&g_78bd18_c, 0x104, "Unknown Text String '/%s/'", a0);
+        if (!((EScriptVM *)((int)this + 0x9a34))->GetScriptTableValue_005d25e0((const EScriptObject *)v28, (const char *)&v21, (const char **)&v5)) {
+            _snprintf((char *)(int)&g_78bd18_c, 0x104, "Unknown Text String '/%s/'", (int)str);
             return (int)&g_78bd18_c;
         }
     }
@@ -3220,7 +3215,7 @@ int GameApp::InternalLookupLinecode(int a0)
 }
 
 // GameApp::LookupLocalizedString(char const*)
-int GameApp::LookupLocalizedString(int a0)
+int GameApp::LookupLocalizedString(const char *str)
 {
     int v117;
     int v113;
@@ -3239,14 +3234,14 @@ int GameApp::LookupLocalizedString(int a0)
     int v11;
     int v5;
 
-    if (a0 == 0) {
+    if (str == 0) {
         return 0;
     }
-    v59 = strlen((const char *)a0);
+    v59 = strlen((const char *)str);
     if (v59 == 0) {
-        return a0;
+        return (int)str;
     }
-    v5 = a0;
+    v5 = (int)str;
     v39 = (int)this + 0x9154;
     v28 = v5 + v59;
     v21 = (int)this + 0x9553;
@@ -3264,16 +3259,16 @@ int GameApp::LookupLocalizedString(int a0)
             v5 = v5 + 1;
             v83 = v70 - v5;
             if ((unsigned int)v83 > 0x100) {
-                return a0;
+                return (int)str;
             }
             if (v83 != 0) {
                 Func_006ed156((int)&v45, v5, v83);  // msvcr90.dll!memcpy
                 ((unsigned char *)&v45)[v83] = 0;
                 (int)_strupr((char *)(int)&v45);
-                v91 = InternalLookupLinecode((int)&v45);
+                v91 = InternalLookupLinecode((const char *)&v45);
                 v92 = strlen((const char *)v91);
                 if ((unsigned int)(v39 + v92) >= v21) {
-                    return a0;
+                    return (int)str;
                 }
                 Func_006ed156(v39, v91, v92);  // msvcr90.dll!memcpy
                 v39 = v39 + v92;
@@ -3289,27 +3284,27 @@ int GameApp::LookupLocalizedString(int a0)
     *(unsigned char *)v39 = 0;
     if (v26 == 0) {
         if (m_9582) {
-            _snprintf((char *)(int)&v94, 255, "Raw string passed instead of Line Code\nOriginal String '%s'", a0);
+            _snprintf((char *)(int)&v94, 255, "Raw string passed instead of Line Code\nOriginal String '%s'", (int)str);
             *(char *)((char *)&v94 + 254) = 0;
             ((Unk *)(g_78bc20 + 0x9a34))->Func_005d40b0((int)&v94, 0);
         } else {
             v113 = g_78bc20 + 0x9a34;
             v117 = *(int *)(v113 + 8);
-            EScriptTimer::Deactivate(v117, 0, 0);
+            Lua_DoCallStackDump((lua_State *)v117, 0, 0);
         }
     }
-    Func_00504f60((int)this + 0x9154);  // GameApp::ReplaceButtonTokens(char*)
+    ReplaceButtonTokens((int)this + 0x9154);
     return (int)this + 0x9154;
 }
 
 // IsInputFromJoystick(PHYSICAL_INPUT)
-bool IsInputFromJoystick(int a0)
+bool IsInputFromJoystick(PHYSICAL_INPUT a0)
 {
-    return a0 >= 0x110 && a0 <= 0x137 && Func_00402700();
+    return (int)a0 >= 0x110 && (int)a0 <= 0x137 && Func_00402700();
 }
 
 // GameApp::ReplaceButtonTokens(char*)
-void GameApp::ReplaceButtonTokens(int a0)
+void GameApp::ReplaceButtonTokens(char *a0)
 {
     int v140;
     int v106;
@@ -3342,7 +3337,7 @@ void GameApp::ReplaceButtonTokens(int a0)
     int v11;
     int v5;
 
-    if (a0 != (int)"") {
+    if ((int)a0 != (int)"") {
         v5 = 0;
         for (; (unsigned int)v5 < 18; v5 = v5 + 1) {
             v11 = *(int *)(v5 * 24 + 0x782270);
@@ -3385,7 +3380,7 @@ void GameApp::ReplaceButtonTokens(int a0)
                 } else {
                     if (m_e9) {
                         memcpy((void *)&v91, (void *)a0, 1024);
-                        v157 = LookupLocalizedString(*(int *)(v5 * 24 + 0x782278));
+                        v157 = LookupLocalizedString((const char *)(*(int *)(v5 * 24 + 0x782278)));
                         Func_006ed156((int)&v28, v157, strlen((const char *)v157) + 1);  // msvcr90.dll!memcpy
                         memcpy((void *)a0, (void *)&v91, 1024);
                     } else {
@@ -3408,10 +3403,10 @@ void GameApp::ReplaceButtonTokens(int a0)
                             v102 = Func_00405b30(*(int *)(v5 * 24 + 0x782280), 0);
                             v106 = Func_00405b30(*(int *)(v5 * 24 + 0x782280), 1);
                             v96 = 0;
-                            if (IsInputFromJoystick(v102)) {
+                            if (IsInputFromJoystick((PHYSICAL_INPUT)v102)) {
                                 v96 = v102;
                             } else {
-                                if (IsInputFromJoystick(v106)) {
+                                if (IsInputFromJoystick((PHYSICAL_INPUT)v106)) {
                                     v96 = v106;
                                 } else {
                                     if (v102 != 0) {
@@ -3441,7 +3436,7 @@ void GameApp::ReplaceButtonTokens(int a0)
                                     (int)strncpy((char *)(int)&v28, (const char *)(int)&v43, strlen((const char *)(int)&v43) + 1);
                                 } else {
                                     memcpy((void *)&v91, (void *)a0, 1024);
-                                    v140 = LookupLocalizedString(*(int *)(v5 * 24 + 0x782278));
+                                    v140 = LookupLocalizedString((const char *)(*(int *)(v5 * 24 + 0x782278)));
                                     Func_006ed156((int)&v28, v140, strlen((const char *)v140) + 1);  // msvcr90.dll!memcpy
                                     memcpy((void *)a0, (void *)&v91, 1024);
                                 }
@@ -3468,15 +3463,15 @@ void GameApp::ReplaceButtonTokens(int a0)
 }
 
 // sprintf_safe(char*, int, char const*, ...)
-int sprintf_safe(int a0, int a1, int a2, int a3)
+int sprintf_safe(char *a0, int a1, const char *str, int a3)
 {
     int v11;
     int v5;
 
     v5 = (int)&a3;
-    v11 = _vsnprintf(a0, a1, a2, v5);
+    v11 = _vsnprintf((int)a0, a1, (int)str, v5);
     if (v11 == a1) {
-        *(unsigned char *)(a0 + a1 - 1) = 0;
+        *(unsigned char *)((int)a0 + a1 - 1) = 0;
         v11 = -1;
     }
     v5 = 0;
@@ -3504,7 +3499,7 @@ void GameApp::AddProceduralTextOnMeshEntity(int a0, int a1, int a2, int a3, int 
     }
     ((Unk *)&v45)->Func_00507860();
     v45 = a0;
-    v91 = ((GameApp *)g_78bc20)->LookupLocalizedString(a1);
+    v91 = ((GameApp *)g_78bc20)->LookupLocalizedString((const char *)a1);
     ((Unk *)&v70)->Func_0042b7d0(26, 0);
     v59 = 0;
     ((Unk *)&v70)->Func_0040ba30(v91, -1);
@@ -3549,7 +3544,7 @@ int Class_005061a0::Func_005061a0(float a0)
 }
 
 // GameApp::SetUIControlHandler(CONTROL_HANDLER_TYPE)
-void GameApp::SetUIControlHandler(int a0)
+void GameApp::SetUIControlHandler(CONTROL_HANDLER_TYPE a0)
 {
     unsigned char v11;
     int v5;
@@ -3565,25 +3560,25 @@ void GameApp::SetUIControlHandler(int a0)
     if (m_8234 != 0) {
         v11 = ((V4_bi *)m_8234)->Call(0);
         if (!v11) {
-            SetControlHandler(-1, 0);
+            SetControlHandler((CONTROL_HANDLER_TYPE)(-1), 0);
         }
     }
 }
 
 // GameApp::InControlHandler(CONTROL_HANDLER_TYPE)
-bool GameApp::InControlHandler(int a0)
+bool GameApp::InControlHandler(CONTROL_HANDLER_TYPE a0)
 {
-    if (m_8238 != 0 && ((V7_i *)m_8238)->Call() == a0) {
+    if (m_8238 != 0 && ((V7_i *)m_8238)->Call() == (int)a0) {
         return true;
     }
-    if (m_8234 != 0 && ((V7_i *)m_8234)->Call() == a0) {
+    if (m_8234 != 0 && ((V7_i *)m_8234)->Call() == (int)a0) {
         return true;
     }
     return false;
 }
 
 // GameApp::OverrideIngameLoading(bool)
-void GameApp::OverrideIngameLoading(unsigned char a0)
+void GameApp::OverrideIngameLoading(bool a0)
 {
     if (a0 == g_78be20_b) {
         return;
@@ -3653,12 +3648,12 @@ void GameApp::ui_assetSwap()
     if (m_204) {
         ((Unk *)m_8c64)->Func_00651a60();
     }
-    if (InControlHandler(17)) {
+    if (InControlHandler((CONTROL_HANDLER_TYPE)17)) {
         if (*(unsigned char *)(m_88d4 + 0x230)) {
             ((ESlideshowControlHandler *)m_88d4)->SetupAssets();
         }
     } else {
-        if (InControlHandler(19) && *(unsigned char *)(m_88cc + 0x230)) {
+        if (InControlHandler((CONTROL_HANDLER_TYPE)19) && *(unsigned char *)(m_88cc + 0x230)) {
             ((EFigmentControlHandler *)m_88cc)->SetupAssets();
         }
     }
@@ -3673,7 +3668,7 @@ void GameApp::ui_assetSwap()
 }
 
 // GameApp::UpdateCheatCodes(Input*)
-void GameApp::UpdateCheatCodes(int a0)
+void GameApp::UpdateCheatCodes(Input *input)
 {
     unsigned char v5;
 
@@ -3684,13 +3679,13 @@ void GameApp::UpdateCheatCodes(int a0)
         memset(&*(S8 *)((int)this + 0x9df4), 0, 8);
         m_9dfc = 0;
     }
-    if (*(unsigned char *)(a0 + 22) && *(unsigned char *)(a0 + 23)) {
+    if (*(unsigned char *)((int)input + 22) && *(unsigned char *)((int)input + 23)) {
         v5 = 0;
         for (; v5 < 12; v5++) {
             if (v5 == 6 || v5 == 7) {
                 continue;
             }
-            if (*(unsigned char *)(a0 + v5 + 28)) {
+            if (*(unsigned char *)((int)input + v5 + 28)) {
                 AddCheatInput(v5);
                 g_78be24_f = m_158 * 1e+03f;
                 return;
@@ -3712,7 +3707,7 @@ float GameApp::GetPlayedTimeSecs()
     v5 = (int)"stats.fTimePlayed";
     v26 = *(int *)(g_78bc20 + 0x818c);
     v28 = *(int *)(v26 + 12);
-    ((EScriptObject *)v28)->GetTableValue_005cb410(v5, (int)&v21);
+    ((EScriptObject *)v28)->GetTableValue_005cb410((const char *)v5, *(float *)&v21);
     v11 = (float)(KD(m_150) - m_160) + v21;
     return v11;
 }
@@ -3724,7 +3719,7 @@ void Class_00506e90::Func_00506e90()
     int v5;
 
     v21 = *(int *)(g_78bc20 + 0x8c64);
-    if (Bool(*(int *)v21 != 0) || ((GameApp *)this)->InControlHandler(12) || SlotB(m_89f5) || SlotB(m_8c58)) {
+    if (Bool(*(int *)v21 != 0) || ((GameApp *)this)->InControlHandler((CONTROL_HANDLER_TYPE)12) || SlotB(m_89f5) || SlotB(m_8c58)) {
         return;
     }
     v5 = 4;
@@ -3967,7 +3962,7 @@ void GameApp::Func_005078d0()
 }
 
 // GameApp::CreateSaveGame(char const*, unsigned int, unsigned int, char*, int, bool)
-bool GameApp::CreateSaveGame(int a0, int a1, int a2, int a3, int a4, int a5)
+bool GameApp::CreateSaveGame(const char *str, unsigned int a1, unsigned int a2, char *a3, int a4, int a5)
 {
     return false;
 }
@@ -4000,34 +3995,34 @@ bool GameApp::Func_00507940()
 }
 
 // DisplayTextHelper::DisplayTextHelper(GameApp*, unsigned int, int, int, int)
-int DisplayTextHelper::Construct(int a0, int a1, int a2, int a3, int a4)
+int DisplayTextHelper::Construct(GameApp *gameApp, unsigned int a1, int a2, int a3, int a4)
 {
     int v5;
 
     m_0 = (int)&g_709828_c;
-    m_4 = a0;
+    m_4 = (int)gameApp;
     m_8 = a1;
     m_c = a2;
     m_10 = a3;
     m_14 = a4;
-    v5 = ((EListBase *)(a0 + 0x20c))->FindIndex(a1 - 1);
+    v5 = ((EListBase *)((int)gameApp + 0x20c))->FindIndex(a1 - 1);
     m_18 = *(int *)(v5 + 8);
     return (int)this;
 }
 
 // DebugTextHelper::DebugTextHelper(GameApp*, unsigned int)
-int DebugTextHelper::Construct(int a0, int a1)
+int DebugTextHelper::Construct(GameApp *gameApp, unsigned int a1)
 {
     int v11;
     int v5;
 
     m_0 = (int)&g_709828_c;
-    m_4 = a0;
+    m_4 = (int)gameApp;
     m_8 = a1;
     m_c = 50;
     m_10 = 45;
     m_14 = 15;
-    v5 = ((EListBase *)(a0 + 0x20c))->FindIndex(a1 - 1);
+    v5 = ((EListBase *)((int)gameApp + 0x20c))->FindIndex(a1 - 1);
     m_18 = *(int *)(v5 + 8);
     m_0 = (int)&g_70b068_c;
     v11 = (int)this + 28;

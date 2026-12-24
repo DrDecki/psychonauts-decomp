@@ -12,7 +12,7 @@ public:
 
     char m_data[0x78];
 
-    static EClassInfo s_class;
+    static EClassInfo sm_ClassInfo;
 };
 
-EClassInfo ETableEmitterEntity::s_class("EntityType_TableEmitter", 13, &ETableEmitterEntity::Create, &g_entityClass);
+EClassInfo ETableEmitterEntity::sm_ClassInfo("EntityType_TableEmitter", 13, &ETableEmitterEntity::Create, &g_entityClass);

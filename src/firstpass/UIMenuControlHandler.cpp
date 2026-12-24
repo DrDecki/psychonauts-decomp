@@ -118,21 +118,21 @@ public:
 class EFont : public Unk {
 public:
     float DisplayText2(float, float, int, int, int, int, int, int, float, int, int, float, int);
-    float GetStringHeight(int, int, int);
-    int TextLength(int);
-    float WordWrap(int, float, int, float);
+    float GetStringHeight(const char *, int &, int &);
+    int TextLength(const char *);
+    float WordWrap(const char *, float, EArray<EString> &, float);
 };
 
 class EGameTextureManager : public Unk {
 public:
     int AddProceduralTexture(int, int, const char *);
     int DeleteTexture(int, int);
-    int FindTextureByHandle(int);
+    int FindTextureByHandle(unsigned int);
 };
 
 class EListBase : public Unk {
 public:
-    int FindIndex(int);
+    int FindIndex(unsigned int);
 };
 
 class ELoadSaveGame : public Unk {
@@ -150,17 +150,17 @@ public:
     int Func_0064d970();
     int ResetStartButtonPress(int a0);
     int Destruct();
-    void updateTitleText(int a0);
-    void clearUneedeedControls(int a0, unsigned char a1);
-    void HandleControls_Internal(int a0);
-    bool Activate(int a0);
+    void updateTitleText(const char *str);
+    void clearUneedeedControls(int a0, bool a1);
+    void HandleControls_Internal(Input &input);
+    bool Activate(void *a0);
     int AddCreditTextToPoly(int a0, int a1, float a2, int a3, float a4, int a5, float a6, float a7, int a8, float a9, int a10);
     bool Deactivate();
     void CloseMenuItem(int a0);
     void InitMenuItem(int a0);
     int ProcessMenuSelection(int);
-    int SetDoorAndDisplayTextPos(int, int, int, int, int);
-    int SetRandomCreditTextColor(int);
+    int SetDoorAndDisplayTextPos(EScriptObject *, EScriptObject *, EVec3 &, EVec3 &, float &);
+    int SetRandomCreditTextColor(ECreditsText *);
     int clearUneedeedControls(int, int);
 
     int m_0;
@@ -195,9 +195,9 @@ public:
 
 class EPlayerControlHandler : public Unk {
 public:
-    bool Activate(int);
+    bool Activate(void *);
     bool Deactivate();
-    int HandleControls_Internal(int);
+    int HandleControls_Internal(Input &);
 };
 
 class EScrapBookSheet : public Unk {
@@ -207,14 +207,14 @@ public:
 
 class EScriptObject : public Unk {
 public:
-    int SendMessage(const char *, int, int, int);
+    int SendMessage(const char *, EScriptObject *, const char *, EMessagePriority);
 };
 
 class EScriptVM : public Unk {
 public:
     int FindScriptByName(const char *);
     int GetLevelScriptObject();
-    bool RunLuaCommands(const char *, int, int, int);
+    bool RunLuaCommands(const char *, EScriptObject *, float *, unsigned int);
 };
 
 class EUserInterfaceManager : public Unk {
@@ -225,8 +225,8 @@ public:
 class GameApp : public Unk {
 public:
     int GetCurrentCamera();
-    int LookupLocalizedString(int);
-    int SetCameraType_004fa400(int, int);
+    int LookupLocalizedString(const char *);
+    int SetCameraType_004fa400(ECamera *, CAMERATYPE);
 };
 
 int Class_0064d890::Func_0064d890()
@@ -314,7 +314,7 @@ int EMenuControlHandler::Destruct()
 }
 
 // EMenuControlHandler::updateTitleText(char const*)
-void EMenuControlHandler::updateTitleText(int a0)
+void EMenuControlHandler::updateTitleText(const char *str)
 {
     float v148;
     float v144;
@@ -401,10 +401,10 @@ void EMenuControlHandler::updateTitleText(int a0)
     v8 = v70;
     v157 = v70;
     v94 = 4e+02f;
-    v93 = (float)(unsigned int)((EFont *)v39)->TextLength(a0);
+    v93 = (float)(unsigned int)((EFont *)v39)->TextLength(str);
     v21 = 0;
     v83 = 0;
-    v59 = ((EFont *)v39)->GetStringHeight(a0, (int)&v21, (int)&v83);
+    v59 = ((EFont *)v39)->GetStringHeight(str, *(int *)&v21, *(int *)&v83);
     v26 = m_460 == 1 ? 1.0f - v45 : v45;
     if (v26 >= 1.0f) {
         v26 = 1.0f;
@@ -413,7 +413,7 @@ void EMenuControlHandler::updateTitleText(int a0)
     v38 = 0.6862745f;
     v34 = 0.0f;
     v24 = v26;
-    ((EFont *)v39)->DisplayText2((float)(3.2e+02f - v93 * v70 / 2.0f), (float)(v59 * v70 / 2.0f + v94), a0, 0, (int)&v43, 0, (int)&v8, 2, 0.0f, 0, 0, 0.0f, 0);
+    ((EFont *)v39)->DisplayText2((float)(3.2e+02f - v93 * v70 / 2.0f), (float)(v59 * v70 / 2.0f + v94), (int)str, 0, (int)&v43, 0, (int)&v8, 2, 0.0f, 0, 0, 0.0f, 0);
     v70 = (v113 - v28) * v5 + v28;
     v8 = v70;
     v157 = v70;
@@ -425,7 +425,7 @@ void EMenuControlHandler::updateTitleText(int a0)
     v96 = 0.32156864f;
     v85 = 0.0f;
     v80 = v26;
-    ((EFont *)v39)->DisplayText2((float)(323.0f - v93 * v70 / 2.0f), (float)(v94 + 3.0f + v59 * v70 / 2.0f), a0, 32, (int)&v102, 0, (int)&v8, 1, 0.0f, 0, 0, 0.0f, 0);
+    ((EFont *)v39)->DisplayText2((float)(323.0f - v93 * v70 / 2.0f), (float)(v94 + 3.0f + v59 * v70 / 2.0f), (int)str, 32, (int)&v102, 0, (int)&v8, 1, 0.0f, 0, 0, 0.0f, 0);
     v70 = (v113 - v28) * v117 + v28;
     v8 = v70;
     v157 = v70;
@@ -437,11 +437,11 @@ void EMenuControlHandler::updateTitleText(int a0)
     v144 = 0.2627451f;
     v140 = 0.015686275f;
     v106 = v26;
-    ((EFont *)v39)->DisplayText2((float)(326.0f - v93 * v70 / 2.0f), (float)(v94 + 6.0f + v59 * v70 / 2.0f), a0, 32, (int)&v148, 0, (int)&v8, 0, 0.0f, 0, 0, 0.0f, 0);
+    ((EFont *)v39)->DisplayText2((float)(326.0f - v93 * v70 / 2.0f), (float)(v94 + 6.0f + v59 * v70 / 2.0f), (int)str, 32, (int)&v148, 0, (int)&v8, 0, 0.0f, 0, 0, 0.0f, 0);
 }
 
 // EMenuControlHandler::clearUneedeedControls(Input&, bool)
-void EMenuControlHandler::clearUneedeedControls(int a0, unsigned char a1)
+void EMenuControlHandler::clearUneedeedControls(int a0, bool a1)
 {
     memset(&*(S12 *)(a0 + 28), 0, 12);
     memset(&*(S12 *)(a0 + 16), 0, 12);
@@ -458,7 +458,7 @@ void EMenuControlHandler::clearUneedeedControls(int a0, unsigned char a1)
 }
 
 // EMenuControlHandler::HandleControls_Internal(Input&)
-void EMenuControlHandler::HandleControls_Internal(int a0)
+void EMenuControlHandler::HandleControls_Internal(Input &input)
 {
     int v43;
     S20 v38;
@@ -498,10 +498,10 @@ void EMenuControlHandler::HandleControls_Internal(int a0)
             v93 = g_78bc20 + 0x9a34;
             v26 = ((EScriptVM *)v93)->GetLevelScriptObject();
             if (v26 != 0) {
-                ((EScriptObject *)v26)->SendMessage("CreditsDone", 0, 0, 1);
+                ((EScriptObject *)v26)->SendMessage("CreditsDone", 0, 0, (EMessagePriority)1);
             }
         }
-        clearUneedeedControls(a0, 1);
+        clearUneedeedControls((int)&input, 1);
         return;
     }
     v11 = *(int *)(g_78bc20 + 0x818c);
@@ -519,7 +519,7 @@ void EMenuControlHandler::HandleControls_Internal(int a0)
                 v117 = g_78bc20 + 0x9a34;
                 v39 = ((EScriptVM *)v117)->GetLevelScriptObject();
                 if (v39 != 0) {
-                    ((EScriptObject *)v39)->SendMessage("StartButton", 0, 0, 1);
+                    ((EScriptObject *)v39)->SendMessage("StartButton", 0, 0, (EMessagePriority)1);
                 }
                 v153 = *(unsigned char *)(*(int *)(g_78bc20 + 0x8c80) + 0x46b0);
                 if (!v153) {
@@ -537,16 +537,16 @@ void EMenuControlHandler::HandleControls_Internal(int a0)
     }
     v8 = *(int *)(*(int *)(g_78bc20 + 0x8c64) + 0x1cc);
     if (!*(unsigned char *)(v8 + 0x130)) {
-        clearUneedeedControls(a0, 1);
+        clearUneedeedControls((int)&input, 1);
     } else {
-        if (*(unsigned char *)(a0 + 28) && m_428 != -1) {
+        if (*(unsigned char *)((int)&input + 28) && m_428 != -1) {
             v19 = g_78bc20 + 0x9a34;
             v45 = ((EScriptVM *)v19)->GetLevelScriptObject();
             if (v45 != 0) {
                 Func_005cfee0(v45, "ItemSelected", 0, 1, "i", m_428);
             }
-            *(unsigned char *)(a0 + 28) = 0;
-            *(unsigned char *)(a0 + 16) = 0;
+            *(unsigned char *)((int)&input + 28) = 0;
+            *(unsigned char *)((int)&input + 16) = 0;
             g_78bad0_f = 0.0f;
             v21 = 1;
             v83 = 0.0f;
@@ -554,24 +554,24 @@ void EMenuControlHandler::HandleControls_Internal(int a0)
             v59 = 0.0f;
             v24 = *(int *)(v11 + 16);
             *(S12 *)(v24 + 104) = *(S12 *)&v83;
-            clearUneedeedControls(a0, 1);
+            clearUneedeedControls((int)&input, 1);
             *(unsigned char *)((int)this + m_428 * 80 + 0x2fd) = 1;
             *(float *)((int)this + m_428 * 80 + 0x300) = 0.0f;
             m_2e4 = 0.0f;
         } else {
-            clearUneedeedControls(a0, 0);
+            clearUneedeedControls((int)&input, 0);
         }
     }
     v34 = *(int *)(v11 + 16);
     *(S12 *)&v5 = *(S12 *)(v34 + 64);
-    ((Unk *)&v5)->Func_00413310();  // Vector3::Normalize
+    ((Unk *)&v5)->Func_00413310();  // EVec3::Normalize
     v43 = *(int *)(v11 + 16);
     *(S12 *)(v43 + 236) = *(S12 *)&v5;
-    ((EPlayerControlHandler *)this)->HandleControls_Internal(a0);
+    ((EPlayerControlHandler *)this)->HandleControls_Internal(input);
 }
 
 // EMenuControlHandler::Activate(void*)
-bool EMenuControlHandler::Activate(int a0)
+bool EMenuControlHandler::Activate(void *a0)
 {
     int v80;
     int v43;
@@ -610,7 +610,7 @@ bool EMenuControlHandler::Activate(int a0)
     if (v5 != 0) {
         v39 = *(int *)v5;
         if (v39 != 2) {
-            ((GameApp *)g_78bc20)->SetCameraType_004fa400(v5, 2);
+            ((GameApp *)g_78bc20)->SetCameraType_004fa400((ECamera *)v5, (CAMERATYPE)2);
             v5 = ((GameApp *)g_78bc20)->GetCurrentCamera();
         }
         v45 = *(int *)v5;
@@ -712,7 +712,7 @@ int EMenuControlHandler::AddCreditTextToPoly(int a0, int a1, float a2, int a3, f
     S8 v11;
     int v5;
 
-    (int)strncpy((char *)(int)&v153, (const char *)((GameApp *)g_78bc20)->LookupLocalizedString(a0), 255);
+    (int)strncpy((char *)(int)&v153, (const char *)((GameApp *)g_78bc20)->LookupLocalizedString((const char *)a0), 255);
     *(char *)((char *)&v153 + 254) = 0;
     ((Unk *)&v93)->Func_0064f4c0();
     v83 = a9;
@@ -730,7 +730,7 @@ int EMenuControlHandler::AddCreditTextToPoly(int a0, int a1, float a2, int a3, f
     v45 = a6;
     v39 = a7;
     *(S16 *)&v70 = *(S16 *)&*(int *)&a2;
-    SetRandomCreditTextColor((int)&v93);
+    SetRandomCreditTextColor((ECreditsText *)&v93);
     ((Unk *)((int)this + 0x438))->Func_00651790((int)&v93);
     if (a10 != -1) {
         v21 = a10;
@@ -744,8 +744,8 @@ int EMenuControlHandler::AddCreditTextToPoly(int a0, int a1, float a2, int a3, f
     v157 = 0;
     ((Unk *)&v113)->Func_0042b7d0(0, 0);
     v94 = 0;
-    ((EFont *)v5)->WordWrap((int)&v153, a9, (int)&v8, a4);
-    ((EFont *)v5)->WordWrap(a1, a9, (int)&v113, a2);
+    ((EFont *)v5)->WordWrap((const char *)&v153, a9, *(EArray<EString> *)&v8, a4);
+    ((EFont *)v5)->WordWrap((const char *)a1, a9, *(EArray<EString> *)&v113, a2);
     v80 = (unsigned int)(*(int *)&v8) >> 5 & 0x7ffffff;
     v38 = ((unsigned int)(*(int *)&v113) >> 5 & 0x7ffffff) + v80;
     ((Unk *)&v113)->Func_00485280();
@@ -865,7 +865,7 @@ void EMenuControlHandler::CloseMenuItem(int a0)
     v21 = 0.0f;
     v26 = 0.0f;
     v5 = 0.0f;
-    SetDoorAndDisplayTextPos(*(int *)((int)this + a0 * 80 + 0x2f4), *(int *)((int)this + a0 * 80 + 0x2f8), (int)&v59, (int)&v26, (int)&v5);
+    SetDoorAndDisplayTextPos((EScriptObject *)(*(int *)((int)this + a0 * 80 + 0x2f4)), (EScriptObject *)(*(int *)((int)this + a0 * 80 + 0x2f8)), *(EVec3 *)&v59, *(EVec3 *)&v26, *(float *)&v5);
     *(S12 *)(int)&((S80 *)((int)this + 0x304))[a0] = *(S12 *)&v26;
     *(S12 *)(int)&((S80 *)((int)this + 0x310))[a0] = *(S12 *)&v59;
     v28 = *(float *)((int)this + a0 * 80 + 0x300) / g_71a078_f;
@@ -894,8 +894,8 @@ void EMenuControlHandler::InitMenuItem(int a0)
     if (*(unsigned char *)((int)this + a0 * 80 + 0x2fc) && !*(unsigned char *)((int)this + a0 * 80 + 0x2fd)) {
         return;
     }
-    SetDoorAndDisplayTextPos(*(int *)((int)this + a0 * 80 + 0x2f4), *(int *)((int)this + a0 * 80 + 0x2f8), (int)&((S80 *)((int)this + 0x304))[a0], (int)&((S80 *)((int)this + 0x310))[a0], (int)&((S80 *)((int)this + 0x334))[a0]);
-    v26 = ((GameApp *)g_78bc20)->LookupLocalizedString(g_7811e4_a[a0]);
+    SetDoorAndDisplayTextPos((EScriptObject *)(*(int *)((int)this + a0 * 80 + 0x2f4)), (EScriptObject *)(*(int *)((int)this + a0 * 80 + 0x2f8)), *(EVec3 *)((int)&((S80 *)((int)this + 0x304))[a0]), *(EVec3 *)((int)&((S80 *)((int)this + 0x310))[a0]), *(float *)((int)&((S80 *)((int)this + 0x334))[a0]));
+    v26 = ((GameApp *)g_78bc20)->LookupLocalizedString((const char *)(g_7811e4_a[a0]));
     ((Unk *)&v11)->Func_0040af40(26, 0);
     ((Unk *)&v11)->Func_0040ba30(v26, -1);
     v39 = (int)&((S80 *)((int)this + 0x2e8))[a0];

@@ -2165,7 +2165,6 @@ struct Unk {
     void Func_0068ec60(int);
     int Func_0068ecc0(int);
     int Func_0068ecf0();
-    int Func_0068ee50(int, int);
     int Func_0068f780();
     void Func_0068f8c0(int);
     int Func_0068faf0();
@@ -2296,7 +2295,7 @@ public:
     int Construct();
     int Startup();
     void Shutdown();
-    bool Prepare(int a0);
+    bool Prepare(ESoundCue *soundCue);
     void SetSoundSource(unsigned char a0);
     bool Stop(int a0);
     int FlushPosition();
@@ -2304,14 +2303,14 @@ public:
     void Set3d();
     void Pause();
     void Resume();
-    int SetSoundSource(int);
+    int SetSoundSource(ESoundSource *);
 
     S28 m_0;
 };
 
 class EISACTSoundManager : public Unk {
 public:
-    int Construct(unsigned char a0, unsigned char a1);
+    int Construct(bool a0, bool a1);
     unsigned char Func_0068a9c0();
     int Func_0068a9e0();
     unsigned char Func_0068a9f0();
@@ -2327,78 +2326,77 @@ public:
     bool Func_0068ab10(int a0);
     int Func_0068ab20(int a0);
     int GetOpenALDeviceVoiceCount(unsigned char a0);
-    void OpenISACT(unsigned char a0);
+    void OpenISACT(bool a0);
     void CloseISACT();
-    void UnregisterWaveBank(int a0);
-    void DeleteSoundBank(int a0);
-    void PurgeBanks(int a0, int a1, unsigned char a2);
-    void DeleteSoundCue(int a0);
-    int GetCueName(int a0);
-    int PlaySoundCue(int a0, int a1, unsigned char a2);
-    void StopSoundCue(int a0, int a1, int a2);
-    bool SoundCueIsPlaying(int a0);
-    void StopSoundsOnSource(int a0);
-    int SoundCueNumRefs(int a0);
-    int SoundCueLength(int a0);
-    bool IsSoundCueInCategory(int a0, int a1);
+    void UnregisterWaveBank(unsigned int a0);
+    void DeleteSoundBank(unsigned int a0);
+    void PurgeBanks(const char *str, const char *str2, bool a2);
+    void DeleteSoundCue(unsigned int a0);
+    int GetCueName(unsigned int a0);
+    int PlaySoundCue(unsigned int a0, unsigned int a1, bool a2);
+    bool SoundCueIsPlaying(unsigned int a0);
+    void StopSoundsOnSource(unsigned int a0);
+    int SoundCueNumRefs(unsigned int a0);
+    int SoundCueLength(unsigned int a0);
+    bool IsSoundCueInCategory(unsigned int a0, SOUNDCATEGORY a1);
     void DoWork(float a0);
     void StopAll();
-    void StopCategory(int a0);
-    int SetSoundMuted(int a0);
-    void MuteCategory(int a0, float a1);
+    void StopCategory(SOUNDCATEGORY a0);
+    int SetSoundMuted(SOUNDMUTED a0);
+    void MuteCategory(SOUNDCATEGORY a0, float a1);
     int MuteNonCutscene();
-    void UnmuteCategory(int a0);
+    void UnmuteCategory(SOUNDCATEGORY a0);
     int UnmuteNonCutscene();
     void PauseAll();
-    void PauseCategory(int a0);
+    void PauseCategory(SOUNDCATEGORY a0);
     void ResumeAll();
-    void ResumeCategory(int a0);
+    void ResumeCategory(SOUNDCATEGORY a0);
     void PauseNonMenu();
     void ResumeNonMenu();
     void PauseNonBubble();
     void ResumeNonBubble();
-    void SetCategoryVolume(int a0, float a1);
+    void SetCategoryVolume(SOUNDCATEGORY a0, float a1);
     void SetMusicVolume(float a0, float a1);
     void SetFXVolume(float a0, float a1);
     void SetVoiceVolume(float a0, float a1);
     void SetMasterVolume(float a0, int a1);
-    void SetDucking(unsigned char a0);
-    void SetTriggerVariable(int a0, float a1, int a2);
-    float GetTriggerVariable(int a0);
-    void SetParameterControl(int a0, float a1, int a2, int a3);
-    int RequestSoundSource(int a0, int a1, int a2);
-    void FreeSoundSource(int a0, int a1);
-    bool ProcessSoundSource(int a0, int a1);
+    void SetDucking(bool a0);
+    void SetTriggerVariable(unsigned int a0, float a1, int a2);
+    float GetTriggerVariable(unsigned int a0);
+    void SetParameterControl(const char *str, float a1, unsigned int a2, unsigned int a3);
+    int RequestSoundSource(void *a0, const EVec3 &vec3, int a2);
+    void FreeSoundSource(unsigned int a0, void *a1);
+    bool ProcessSoundSource(unsigned int a0, const EVec3 &vec3);
     void SetDistanceFactor(float a0);
     int SetRolloffFactor(int a0);
-    int SetSoundSourceEcho(int a0, int a1);
-    bool IsEntityPlayingCategory(int a0, int a1);
-    void AssociateEntityWithInstance(int a0, int a1);
-    void SetSoundSourceSleeping(int a0, unsigned char a1);
-    void SetListenerPosition(int a0);
-    void SetListenerOrientation(int a0, int a1);
+    int SetSoundSourceEcho(unsigned int a0, int a1);
+    bool IsEntityPlayingCategory(void *a0, SOUNDCATEGORY a1);
+    void AssociateEntityWithInstance(void *a0, unsigned int a1);
+    void SetSoundSourceSleeping(void *a0, bool a1);
+    void SetListenerPosition(const EVec3 &vec3);
+    void SetListenerOrientation(const EVec3 &vec3, const EVec3 &vec3_2);
     void ReInitChannels();
     int getFurthestSoundSource();
-    int isactLoadSampleBank(int a0, unsigned char a1, int a2, unsigned char a3);
+    int isactLoadSampleBank(const char *str, bool a1, int a2, bool a3);
     void Func_0068ec60(int a0);
     int Func_0068ecc0(int a0);
     float isactVolume(float a0);
-    bool isactGetCategoryFromGroupHandle(int a0, int a1);
-    bool isactVoiceCheck(int a0);
-    void stopAllBySource_0068ee10(int a0, unsigned char a1);
-    void stopAllBySource_0068ee50(int a0, int a1);
-    void stopAllByCue(int a0, unsigned char a1);
-    int GetSoundBank(int a0);
+    bool isactGetCategoryFromGroupHandle(void *a0, int a1);
+    bool isactVoiceCheck(ESoundCue *soundCue);
+    void stopAllBySource_0068ee10(unsigned int a0, bool a1);
+    void stopAllBySource_0068ee50(ESoundSource *soundSource, int a1);
+    void stopAllByCue(unsigned int a0, bool a1);
+    int GetSoundBank(unsigned int a0);
     int GetNumOpenALDeviceStrings();
-    int GetOpenALDeviceString(int a0);
+    int GetOpenALDeviceString(unsigned int a0);
     int DebugDumpSounds(int a0);
     int Destruct();
-    int GetOpenALDeviceVoiceCount(int);
+    int GetOpenALDeviceVoiceCount(const char *);
     bool InitOpenAL();
     int OpenISACT(int);
-    int isactFindSampleBank(int);
-    int stopAllByCue(int, int);
+    int isactFindSampleBank(const char *);
     int stopAllBySource_0068ee10(int, int);
+    int stopAllBySource_0068ee50(int, int);
 
     int m_0;
     int m_4;
@@ -2449,7 +2447,7 @@ public:
     void Resume();
     void Update();
     static void UpdateLoops();
-    static int SoundStopped(int a0);
+    static int SoundStopped(unsigned int a0);
     static void PurgeList();
 
     char pad0[0x4];
@@ -2463,7 +2461,7 @@ class ESoundBank : public Unk {
 public:
     int Construct();
     void Destruct();
-    int ConvertNameToISACTContentHandle(int a0);
+    int ConvertNameToISACTContentHandle(char *a0);
 
     char pad0[0x4];
     int m_4;
@@ -2513,9 +2511,9 @@ class ESoundSource : public Unk {
 public:
     int Construct();
     void Destruct();
-    void SetPosition(int a0, int a1, unsigned char a2);
+    void SetPosition(const EVec3 &vec3, const EVec3 &vec3_2, bool a2);
     void SetEcho(int a0);
-    int SetOwner(int a0);
+    int SetOwner(void *a0);
     int SetPosition(int, int, int);
 
     S36 m_0;
@@ -2532,7 +2530,7 @@ public:
 };
 
 // EISACTSoundManager::EISACTSoundManager(bool, bool)
-int EISACTSoundManager::Construct(unsigned char a0, unsigned char a1)
+int EISACTSoundManager::Construct(bool a0, bool a1)
 {
     int v39;
     int v28;
@@ -2763,14 +2761,14 @@ int EISACTSoundManager::GetOpenALDeviceVoiceCount(unsigned char a0)
 }
 
 // EISACTSoundManager::OpenISACT(bool)
-void EISACTSoundManager::OpenISACT(unsigned char a0)
+void EISACTSoundManager::OpenISACT(bool a0)
 {
     int v26;
     int v21;
     int v11;
     int v5;
 
-    m_4b0 = GetOpenALDeviceVoiceCount(a0);
+    m_4b0 = GetOpenALDeviceVoiceCount((const char *)a0);
     if (m_4b0 != 0) {
         m_4b4 = ((int (*)(int, int))m_480)(m_4b0, 0);
         ((int (*)(int, int))m_48c)(m_4b0, 0x1005);
@@ -2851,7 +2849,7 @@ void EISACTSoundManager::CloseISACT()
 }
 
 // EISACTSoundManager::UnregisterWaveBank(unsigned int)
-void EISACTSoundManager::UnregisterWaveBank(int a0)
+void EISACTSoundManager::UnregisterWaveBank(unsigned int a0)
 {
     if (!((V18_b *)this)->Call() || a0 == 0) {
         return;
@@ -2860,7 +2858,7 @@ void EISACTSoundManager::UnregisterWaveBank(int a0)
 }
 
 // EISACTSoundManager::DeleteSoundBank(unsigned int)
-void EISACTSoundManager::DeleteSoundBank(int a0)
+void EISACTSoundManager::DeleteSoundBank(unsigned int a0)
 {
     int v11;
     int v5;
@@ -2883,7 +2881,7 @@ void EISACTSoundManager::DeleteSoundBank(int a0)
 }
 
 // EISACTSoundManager::PurgeBanks(char const*, char const*, bool)
-void EISACTSoundManager::PurgeBanks(int a0, int a1, unsigned char a2)
+void EISACTSoundManager::PurgeBanks(const char *str, const char *str2, bool a2)
 {
     int v117;
     int v113;
@@ -2906,12 +2904,12 @@ void EISACTSoundManager::PurgeBanks(int a0, int a1, unsigned char a2)
         return;
     }
     ((V22_i *)this)->Call();
-    v45 = a0 != 0 ? strlen((const char *)a0) : 0;
+    v45 = str != 0 ? strlen((const char *)str) : 0;
     v26 = 0;
     v28 = v26;
     v39 = v28;
-    if (a0 != 0) {
-        (int)strncpy((char *)(int)&v39, (const char *)a0, 2);
+    if (str != 0) {
+        (int)strncpy((char *)(int)&v39, (const char *)str, 2);
         Func_006a6f20((int)&v39);
     }
     v5 = 0;
@@ -2931,7 +2929,7 @@ void EISACTSoundManager::PurgeBanks(int a0, int a1, unsigned char a2)
         } else {
             v70 = *(int *)(v11 + 8);
         }
-        if (a2 || (!*(unsigned char *)(v11 + 12) && (v70 == 0 || a0 == 0 || strncmp((const char *)v70, (const char *)(int)&v39, 2)))) {
+        if (a2 || (!*(unsigned char *)(v11 + 12) && (v70 == 0 || str == 0 || strncmp((const char *)v70, (const char *)(int)&v39, 2)))) {
             v91 = 0;
             for (; v91 <= *(int *)(m_20 + 20); v91 = v91 + 1) {
                 v83 = Elem<24, 40>(m_20, v91);
@@ -2962,7 +2960,7 @@ void EISACTSoundManager::PurgeBanks(int a0, int a1, unsigned char a2)
         } else {
             v92 = *(int *)(v59 + 4);
         }
-        if (a2 || (!*(unsigned char *)(v59 + 13) && (v92 == 0 || a0 == 0 || !((V4_biii *)this)->Call(v92, a0, a1)))) {
+        if (a2 || (!*(unsigned char *)(v59 + 13) && (v92 == 0 || str == 0 || !((V4_biii *)this)->Call(v92, (int)str, (int)str2)))) {
             Func_0068ec60(*(int *)(v59 + 8));
             ((Unk *)m_18)->Func_00690810(v59);
         }
@@ -2971,7 +2969,7 @@ void EISACTSoundManager::PurgeBanks(int a0, int a1, unsigned char a2)
 }
 
 // EISACTSoundManager::DeleteSoundCue(unsigned int)
-void EISACTSoundManager::DeleteSoundCue(int a0)
+void EISACTSoundManager::DeleteSoundCue(unsigned int a0)
 {
     if (!((V18_b *)this)->Call() || a0 == 0) {
         return;
@@ -2980,13 +2978,13 @@ void EISACTSoundManager::DeleteSoundCue(int a0)
 }
 
 // EISACTSoundManager::GetCueName(unsigned int)
-int EISACTSoundManager::GetCueName(int a0)
+int EISACTSoundManager::GetCueName(unsigned int a0)
 {
     return (int)"Unknown";
 }
 
 // EISACTSoundManager::PlaySoundCue(unsigned int, unsigned int, bool)
-int EISACTSoundManager::PlaySoundCue(int a0, int a1, unsigned char a2)
+int EISACTSoundManager::PlaySoundCue(unsigned int a0, unsigned int a1, bool a2)
 {
     int v59;
     int v45;
@@ -3004,7 +3002,7 @@ int EISACTSoundManager::PlaySoundCue(int a0, int a1, unsigned char a2)
     if (v21 == 0) {
         return 0;
     }
-    if (!isactVoiceCheck(v21)) {
+    if (!isactVoiceCheck((ESoundCue *)v21)) {
         return 0;
     }
     v5 = 0;
@@ -3039,7 +3037,7 @@ int EISACTSoundManager::PlaySoundCue(int a0, int a1, unsigned char a2)
     if (Bool((int)((*(int *)(v5 + 4) & 4) != 0))) {
         ((Unk *)v26)->Func_0068fb90();  // EChannel::Set2d()
     }
-    if (!((EChannel *)v26)->Prepare(v21)) {
+    if (!((EChannel *)v26)->Prepare((ESoundCue *)v21)) {
         ((Unk *)m_60)->Func_006919e0(v26);
         return 0;
     }
@@ -3056,33 +3054,8 @@ int EISACTSoundManager::PlaySoundCue(int a0, int a1, unsigned char a2)
     return *(int *)v26;
 }
 
-// EISACTSoundManager::StopSoundCue(unsigned int, unsigned int, unsigned int)
-void EISACTSoundManager::StopSoundCue(int a0, int a1, int a2)
-{
-    int v5;
-
-    if (!((V18_b *)this)->Call() || a0 == 0) {
-        return;
-    }
-    v5 = 0;
-    if (a1 != 0) {
-        stopAllBySource_0068ee10(a1, 0);
-        return;
-    }
-    if (a2 != 0) {
-        v5 = ((Unk *)m_60)->Func_00691a90(a2);
-        if (v5 != 0) {
-            ((EChannel *)v5)->SetSoundSource(0);
-        }
-        return;
-    }
-    if (a0 != 0) {
-        stopAllByCue(a0, 0);
-    }
-}
-
 // EISACTSoundManager::SoundCueIsPlaying(unsigned int)
-bool EISACTSoundManager::SoundCueIsPlaying(int a0)
+bool EISACTSoundManager::SoundCueIsPlaying(unsigned int a0)
 {
     int v5;
 
@@ -3097,16 +3070,16 @@ bool EISACTSoundManager::SoundCueIsPlaying(int a0)
 }
 
 // EISACTSoundManager::StopSoundsOnSource(unsigned int)
-void EISACTSoundManager::StopSoundsOnSource(int a0)
+void EISACTSoundManager::StopSoundsOnSource(unsigned int a0)
 {
     if (!((V18_b *)this)->Call()) {
         return;
     }
-    stopAllBySource_0068ee10(a0, 0);
+    stopAllBySource_0068ee10((int)a0, 0);
 }
 
 // EISACTSoundManager::SoundCueNumRefs(unsigned int)
-int EISACTSoundManager::SoundCueNumRefs(int a0)
+int EISACTSoundManager::SoundCueNumRefs(unsigned int a0)
 {
     int v5;
 
@@ -3121,7 +3094,7 @@ int EISACTSoundManager::SoundCueNumRefs(int a0)
 }
 
 // EISACTSoundManager::SoundCueLength(unsigned int)
-int EISACTSoundManager::SoundCueLength(int a0)
+int EISACTSoundManager::SoundCueLength(unsigned int a0)
 {
     int v5;
 
@@ -3136,7 +3109,7 @@ int EISACTSoundManager::SoundCueLength(int a0)
 }
 
 // EISACTSoundManager::IsSoundCueInCategory(unsigned int, SOUNDCATEGORY)
-bool EISACTSoundManager::IsSoundCueInCategory(int a0, int a1)
+bool EISACTSoundManager::IsSoundCueInCategory(unsigned int a0, SOUNDCATEGORY a1)
 {
     int v5;
 
@@ -3145,7 +3118,7 @@ bool EISACTSoundManager::IsSoundCueInCategory(int a0, int a1)
     }
     v5 = ((Unk *)m_20)->Func_006911d0(a0);
     if (v5 != 0) {
-        return (int)(*(int *)(v5 + 24) == a1);
+        return (int)(*(int *)(v5 + 24) == (int)a1);
     }
     return false;
 }
@@ -3214,7 +3187,7 @@ void EISACTSoundManager::StopAll()
     for (; v5 < *(int *)(m_60 + 12); v5 = v5 + 1) {
         v11 = Elem<24, 28>(m_60, v5);
         if (Bool((int)(*(int *)v11 != 0))) {
-            ((EChannel *)v11)->SetSoundSource(1);
+            ((EChannel *)v11)->SetSoundSource((ESoundSource *)1);
             ((Unk *)m_60)->Func_006919e0(v11);
         }
     }
@@ -3222,40 +3195,40 @@ void EISACTSoundManager::StopAll()
 }
 
 // EISACTSoundManager::StopCategory(SOUNDCATEGORY)
-void EISACTSoundManager::StopCategory(int a0)
+void EISACTSoundManager::StopCategory(SOUNDCATEGORY a0)
 {
     int v5;
 
     if (!((V18_b *)this)->Call()) {
         return;
     }
-    v5 = Func_0068ecc0(a0);
+    v5 = Func_0068ecc0((int)a0);
     if (v5 != 0) {
         ((V43_ii *)g_7932f8)->Call(v5);
     }
 }
 
 // EISACTSoundManager::SetSoundMuted(SOUNDMUTED)
-int EISACTSoundManager::SetSoundMuted(int a0)
+int EISACTSoundManager::SetSoundMuted(SOUNDMUTED a0)
 {
     return ((V18_i *)this)->Call();
 }
 
 // EISACTSoundManager::MuteCategory(SOUNDCATEGORY, float)
-void EISACTSoundManager::MuteCategory(int a0, float a1)
+void EISACTSoundManager::MuteCategory(SOUNDCATEGORY a0, float a1)
 {
     int v5;
 
     if (!((V18_b *)this)->Call()) {
         return;
     }
-    if (a0 == 11) {
+    if ((int)a0 == 11) {
         v5 = 0;
         for (; v5 < 11; v5 = v5 + 1) {
             ((V37_iiff *)this)->Call(v5, 0.0f, a1);
         }
     } else {
-        ((V37_iiff *)this)->Call(a0, 0.0f, a1);
+        ((V37_iiff *)this)->Call((int)a0, 0.0f, a1);
     }
 }
 
@@ -3266,7 +3239,7 @@ int EISACTSoundManager::MuteNonCutscene()
 }
 
 // EISACTSoundManager::UnmuteCategory(SOUNDCATEGORY)
-void EISACTSoundManager::UnmuteCategory(int a0)
+void EISACTSoundManager::UnmuteCategory(SOUNDCATEGORY a0)
 {
     int v11;
     float v5;
@@ -3275,13 +3248,13 @@ void EISACTSoundManager::UnmuteCategory(int a0)
         return;
     }
     v5 = 0.15f;
-    if (a0 == 11) {
+    if ((int)a0 == 11) {
         v11 = 0;
         for (; v11 < 11; v11 = v11 + 1) {
             ((V37_iiff *)this)->Call(v11, g_781ca8_f_a[v11], v5);
         }
     } else {
-        ((V37_iiff *)this)->Call(a0, g_781ca8_f_a[a0], v5);
+        ((V37_iiff *)this)->Call((int)a0, g_781ca8_f_a[(int)a0], v5);
     }
 }
 
@@ -3301,14 +3274,14 @@ void EISACTSoundManager::PauseAll()
 }
 
 // EISACTSoundManager::PauseCategory(SOUNDCATEGORY)
-void EISACTSoundManager::PauseCategory(int a0)
+void EISACTSoundManager::PauseCategory(SOUNDCATEGORY a0)
 {
     int v5;
 
     if (!((V18_b *)this)->Call()) {
         return;
     }
-    v5 = Func_0068ecc0(a0);
+    v5 = Func_0068ecc0((int)a0);
     if (v5 != 0) {
         ((V44_ii *)g_7932f8)->Call(v5);
     }
@@ -3325,14 +3298,14 @@ void EISACTSoundManager::ResumeAll()
 }
 
 // EISACTSoundManager::ResumeCategory(SOUNDCATEGORY)
-void EISACTSoundManager::ResumeCategory(int a0)
+void EISACTSoundManager::ResumeCategory(SOUNDCATEGORY a0)
 {
     int v5;
 
     if (!((V18_b *)this)->Call()) {
         return;
     }
-    v5 = Func_0068ecc0(a0);
+    v5 = Func_0068ecc0((int)a0);
     if (v5 != 0) {
         ((V45_ii *)g_7932f8)->Call(v5);
         Func_006900c0();
@@ -3404,7 +3377,7 @@ void EISACTSoundManager::ResumeNonBubble()
 }
 
 // EISACTSoundManager::SetCategoryVolume(SOUNDCATEGORY, float)
-void EISACTSoundManager::SetCategoryVolume(int a0, float a1)
+void EISACTSoundManager::SetCategoryVolume(SOUNDCATEGORY a0, float a1)
 {
     int v11;
     int v5;
@@ -3424,7 +3397,7 @@ void EISACTSoundManager::SetCategoryVolume(int a0, float a1)
             v11 = -0x1388;
         }
     }
-    v5 = Func_0068ecc0(a0);
+    v5 = Func_0068ecc0((int)a0);
     if (v5 != 0) {
         ((V149_iif *)g_7932f8)->Call(v5, isactVolume(a1));
     }
@@ -3500,7 +3473,7 @@ void EISACTSoundManager::SetMasterVolume(float a0, int a1)
 }
 
 // EISACTSoundManager::SetDucking(bool)
-void EISACTSoundManager::SetDucking(unsigned char a0)
+void EISACTSoundManager::SetDucking(bool a0)
 {
     float v5;
 
@@ -3523,7 +3496,7 @@ void EISACTSoundManager::SetDucking(unsigned char a0)
 }
 
 // EISACTSoundManager::SetTriggerVariable(unsigned int, float, bool)
-void EISACTSoundManager::SetTriggerVariable(int a0, float a1, int a2)
+void EISACTSoundManager::SetTriggerVariable(unsigned int a0, float a1, int a2)
 {
     int v11;
     int v5;
@@ -3545,13 +3518,13 @@ void EISACTSoundManager::SetTriggerVariable(int a0, float a1, int a2)
 }
 
 // EISACTSoundManager::GetTriggerVariable(unsigned int)
-float EISACTSoundManager::GetTriggerVariable(int a0)
+float EISACTSoundManager::GetTriggerVariable(unsigned int a0)
 {
     return 0.0f;
 }
 
 // EISACTSoundManager::SetParameterControl(char const*, float, unsigned int, unsigned int)
-void EISACTSoundManager::SetParameterControl(int a0, float a1, int a2, int a3)
+void EISACTSoundManager::SetParameterControl(const char *str, float a1, unsigned int a2, unsigned int a3)
 {
     int v5;
 
@@ -3564,7 +3537,7 @@ void EISACTSoundManager::SetParameterControl(int a0, float a1, int a2, int a3)
 }
 
 // EISACTSoundManager::RequestSoundSource(void*, EVec3 const&, void*&)
-int EISACTSoundManager::RequestSoundSource(int a0, int a1, int a2)
+int EISACTSoundManager::RequestSoundSource(void *a0, const EVec3 &vec3, int a2)
 {
     S12 v39;
     S12 v28;
@@ -3580,38 +3553,38 @@ int EISACTSoundManager::RequestSoundSource(int a0, int a1, int a2)
     *(int *)a2 = 0;
     if (v11 == 0) {
         v21 = getFurthestSoundSource();
-        v26 = ((Unk *)((Unk *)a1)->Func_00401e20((int)&v28, (int)this + 60))->Func_00422a10();
+        v26 = ((Unk *)((Unk *)&vec3)->Func_00401e20((int)&v28, (int)this + 60))->Func_00422a10();
         if (*(float *)(v21 + 20) < v26) {
             return 0;
         }
-        Func_0068ee50(v21, 1);  // EISACTSoundManager::stopAllBySource(ESoundSource*, bool)
+        stopAllBySource_0068ee50(v21, 1);
         *(int *)a2 = *(int *)(v21 + 24);
         ((Unk *)m_24)->Func_00691580(v21);
         v11 = ((Unk *)m_24)->Func_006913b0();
     }
     v5 = ((Unk *)m_24)->Func_00691670(v11);
     ((ESoundSource *)v5)->SetOwner(a0);
-    ((ESoundSource *)v5)->SetPosition(a1, (int)this + 60, 1);
+    ((ESoundSource *)v5)->SetPosition((int)&vec3, (int)this + 60, 1);
     return v11;
 }
 
 // EISACTSoundManager::FreeSoundSource(unsigned int, void*)
-void EISACTSoundManager::FreeSoundSource(int a0, int a1)
+void EISACTSoundManager::FreeSoundSource(unsigned int a0, void *a1)
 {
     int v5;
 
-    if (!((V18_b *)this)->Call() || a0 == 0) {
+    if (!((V18_b *)this)->Call() || (int)a0 == 0) {
         return;
     }
-    v5 = ((Unk *)m_24)->Func_00691630(a0);
-    if (v5 != 0 && (a1 == 0 || a1 == *(int *)(v5 + 24))) {
-        stopAllBySource_0068ee10(a0, 0);
+    v5 = ((Unk *)m_24)->Func_00691630((int)a0);
+    if (v5 != 0 && (a1 == 0 || (int)a1 == *(int *)(v5 + 24))) {
+        stopAllBySource_0068ee10((int)a0, 0);
         ((Unk *)m_24)->Func_00691580(v5);
     }
 }
 
 // EISACTSoundManager::ProcessSoundSource(unsigned int, EVec3 const&)
-bool EISACTSoundManager::ProcessSoundSource(int a0, int a1)
+bool EISACTSoundManager::ProcessSoundSource(unsigned int a0, const EVec3 &vec3)
 {
     S12 v21;
     S12 v11;
@@ -3625,12 +3598,12 @@ bool EISACTSoundManager::ProcessSoundSource(int a0, int a1)
         return false;
     }
     if (*(int *)(v5 + 28) == 0) {
-        Func_0068ee50(v5, 1);  // EISACTSoundManager::stopAllBySource(ESoundSource*, bool)
+        stopAllBySource_0068ee50(v5, 1);
         ((Unk *)m_24)->Func_00691580(v5);
         return false;
     }
-    ((ESoundSource *)v5)->SetPosition(a1, (int)this + 60, 0);
-    *(float *)(v5 + 20) = ((Unk *)((Unk *)a1)->Func_00401e20((int)&v11, (int)this + 60))->Func_00422a10();
+    ((ESoundSource *)v5)->SetPosition((int)&vec3, (int)this + 60, 0);
+    *(float *)(v5 + 20) = ((Unk *)((Unk *)&vec3)->Func_00401e20((int)&v11, (int)this + 60))->Func_00422a10();
     return true;
 }
 
@@ -3650,13 +3623,13 @@ int EISACTSoundManager::SetRolloffFactor(int a0)
 }
 
 // EISACTSoundManager::SetSoundSourceEcho(unsigned int, bool)
-int EISACTSoundManager::SetSoundSourceEcho(int a0, int a1)
+int EISACTSoundManager::SetSoundSourceEcho(unsigned int a0, int a1)
 {
     return ((V18_i *)this)->Call();
 }
 
 // EISACTSoundManager::IsEntityPlayingCategory(void*, SOUNDCATEGORY)
-bool EISACTSoundManager::IsEntityPlayingCategory(int a0, int a1)
+bool EISACTSoundManager::IsEntityPlayingCategory(void *a0, SOUNDCATEGORY a1)
 {
     int v11;
     int v5;
@@ -3667,7 +3640,7 @@ bool EISACTSoundManager::IsEntityPlayingCategory(int a0, int a1)
     v5 = 0;
     for (; v5 < *(int *)(m_60 + 12); v5 = v5 + 1) {
         v11 = Elem<24, 28>(m_60, v5);
-        if (Bool((int)(*(int *)v11 != 0)) && *(int *)(Slot(*(int *)(v11 + 16)) + 24) == a1 && Slot(*(int *)(v11 + 24)) == a0) {
+        if (Bool((int)(*(int *)v11 != 0)) && *(int *)(Slot(*(int *)(v11 + 16)) + 24) == (int)a1 && Slot(*(int *)(v11 + 24)) == (int)a0) {
             return true;
         }
     }
@@ -3675,7 +3648,7 @@ bool EISACTSoundManager::IsEntityPlayingCategory(int a0, int a1)
 }
 
 // EISACTSoundManager::AssociateEntityWithInstance(void*, unsigned int)
-void EISACTSoundManager::AssociateEntityWithInstance(int a0, int a1)
+void EISACTSoundManager::AssociateEntityWithInstance(void *a0, unsigned int a1)
 {
     int v5;
 
@@ -3684,12 +3657,12 @@ void EISACTSoundManager::AssociateEntityWithInstance(int a0, int a1)
     }
     v5 = ((Unk *)m_60)->Func_00691a90(a1);
     if (v5 != 0) {
-        *(int *)(v5 + 24) = a0;
+        *(int *)(v5 + 24) = (int)a0;
     }
 }
 
 // EISACTSoundManager::SetSoundSourceSleeping(void*, bool)
-void EISACTSoundManager::SetSoundSourceSleeping(int a0, unsigned char a1)
+void EISACTSoundManager::SetSoundSourceSleeping(void *a0, bool a1)
 {
     int v11;
     int v5;
@@ -3700,7 +3673,7 @@ void EISACTSoundManager::SetSoundSourceSleeping(int a0, unsigned char a1)
     v5 = 0;
     for (; v5 <= *(int *)(m_24 + 20); v5 = v5 + 1) {
         v11 = Elem<24, 36>(m_24, v5);
-        if (Bool((int)(*(int *)v11 != 0)) && Slot(*(int *)(v11 + 24)) == a0) {
+        if (Bool((int)(*(int *)v11 != 0)) && Slot(*(int *)(v11 + 24)) == (int)a0) {
             *(unsigned char *)(v11 + 32) = a1;
             return;
         }
@@ -3708,7 +3681,7 @@ void EISACTSoundManager::SetSoundSourceSleeping(int a0, unsigned char a1)
 }
 
 // EISACTSoundManager::SetListenerPosition(EVec3 const&)
-void EISACTSoundManager::SetListenerPosition(int a0)
+void EISACTSoundManager::SetListenerPosition(const EVec3 &vec3)
 {
     float v39;
     int v28;
@@ -3721,7 +3694,7 @@ void EISACTSoundManager::SetListenerPosition(int a0)
         return;
     }
     v28 = (int)this + 60;
-    v21 = Func_00401850(a0, v28);
+    v21 = Func_00401850((int)&vec3, v28);
     __asm { fld v21
     fsqrt
     fstp v21 }
@@ -3730,14 +3703,14 @@ void EISACTSoundManager::SetListenerPosition(int a0)
     if (v39 < g_71d22c_f) {
         return;
     }
-    *(S12 *)&v11 = *(S12 *)a0;
+    *(S12 *)&v11 = *(S12 *)&vec3;
     v5 = -v5;
     ((V51_ii *)g_7932f8)->Call((int)&v11);
-    *(S12 *)((int)this + 60) = *(S12 *)a0;
+    *(S12 *)((int)this + 60) = *(S12 *)&vec3;
 }
 
 // EISACTSoundManager::SetListenerOrientation(EVec3 const&, EVec3 const&)
-void EISACTSoundManager::SetListenerOrientation(int a0, int a1)
+void EISACTSoundManager::SetListenerOrientation(const EVec3 &vec3, const EVec3 &vec3_2)
 {
     float v92;
     int v91;
@@ -3756,7 +3729,7 @@ void EISACTSoundManager::SetListenerOrientation(int a0, int a1)
         return;
     }
     v45 = (int)this + 72;
-    v28 = Func_00401850(a0, v45);
+    v28 = Func_00401850((int)&vec3, v45);
     __asm { fld v28
     fsqrt
     fstp v28 }
@@ -3764,7 +3737,7 @@ void EISACTSoundManager::SetListenerOrientation(int a0, int a1)
     v59 = v39;
     if (v59 < g_71d22c_f) {
         v91 = (int)this + 84;
-        v70 = Func_00401850(a1, v91);
+        v70 = Func_00401850((int)&vec3_2, v91);
         __asm { fld v70
         fsqrt
         fstp v70 }
@@ -3774,13 +3747,13 @@ void EISACTSoundManager::SetListenerOrientation(int a0, int a1)
             return;
         }
     }
-    *(S12 *)&v11 = *(S12 *)a0;
-    *(S12 *)&v26 = *(S12 *)a1;
+    *(S12 *)&v11 = *(S12 *)&vec3;
+    *(S12 *)&v26 = *(S12 *)&vec3_2;
     v5 = -v5;
     v21 = -v21;
     ((V53_iii *)g_7932f8)->Call((int)&v11, (int)&v26);
-    *(S12 *)((int)this + 72) = *(S12 *)a0;
-    *(S12 *)((int)this + 84) = *(S12 *)a1;
+    *(S12 *)((int)this + 72) = *(S12 *)&vec3;
+    *(S12 *)((int)this + 84) = *(S12 *)&vec3_2;
     (int)this + 84;
 }
 
@@ -3829,12 +3802,12 @@ int EISACTSoundManager::getFurthestSoundSource()
 }
 
 // EISACTSoundManager::isactLoadSampleBank(char const*, bool, int, bool)
-int EISACTSoundManager::isactLoadSampleBank(int a0, unsigned char a1, int a2, unsigned char a3)
+int EISACTSoundManager::isactLoadSampleBank(const char *str, bool a1, int a2, bool a3)
 {
     int v11;
     int v5;
 
-    v11 = isactFindSampleBank(a0);
+    v11 = isactFindSampleBank(str);
     if (v11 == 0) {
         return -1;
     }
@@ -3843,9 +3816,9 @@ int EISACTSoundManager::isactLoadSampleBank(int a0, unsigned char a1, int a2, un
         return v5;
     }
     if (a1) {
-        g_7932c0 = ((V5_iiiib *)g_7932f8)->Call(v5, a0, a2, (int)(a3 != 0));
+        g_7932c0 = ((V5_iiiib *)g_7932f8)->Call(v5, (int)str, a2, (int)(a3 != 0));
     } else {
-        g_7932c0 = ((V3_iiii *)g_7932f8)->Call(v5, a0, 0);
+        g_7932c0 = ((V3_iiii *)g_7932f8)->Call(v5, (int)str, 0);
     }
     if (g_7932c0 != 0) {
         return -1;
@@ -3880,13 +3853,13 @@ float EISACTSoundManager::isactVolume(float a0)
 }
 
 // EISACTSoundManager::isactGetCategoryFromGroupHandle(void*, unsigned int*)
-bool EISACTSoundManager::isactGetCategoryFromGroupHandle(int a0, int a1)
+bool EISACTSoundManager::isactGetCategoryFromGroupHandle(void *a0, int a1)
 {
     int v5;
 
     v5 = 0;
     for (; (unsigned int)v5 < 12; v5 = v5 + 1) {
-        if (g_7932c4_a[v5] == a0) {
+        if (g_7932c4_a[v5] == (int)a0) {
             *(int *)a1 = v5;
             return true;
         }
@@ -3895,29 +3868,29 @@ bool EISACTSoundManager::isactGetCategoryFromGroupHandle(int a0, int a1)
 }
 
 // EISACTSoundManager::isactVoiceCheck(ESoundCue*)
-bool EISACTSoundManager::isactVoiceCheck(int a0)
+bool EISACTSoundManager::isactVoiceCheck(ESoundCue *soundCue)
 {
     int v11;
     int v5;
 
     ((V42_ii *)g_7932f8)->Call((int)&v5);
-    ((V36_iii *)g_7932f8)->Call(*(int *)(a0 + 28), (int)&v11);
+    ((V36_iii *)g_7932f8)->Call(*(int *)((int)soundCue + 28), (int)&v11);
     return (int)(v5 >= v11);
 }
 
 // EISACTSoundManager::stopAllBySource(unsigned int, bool)
-void EISACTSoundManager::stopAllBySource_0068ee10(int a0, unsigned char a1)
+void EISACTSoundManager::stopAllBySource_0068ee10(unsigned int a0, bool a1)
 {
     int v5;
 
     v5 = ((Unk *)m_24)->Func_00691630(a0);
     if (v5 != 0) {
-        Func_0068ee50(v5, a1);  // EISACTSoundManager::stopAllBySource(ESoundSource*, bool)
+        stopAllBySource_0068ee50(v5, a1);
     }
 }
 
 // EISACTSoundManager::stopAllBySource(ESoundSource*, bool)
-void EISACTSoundManager::stopAllBySource_0068ee50(int a0, int a1)
+void EISACTSoundManager::stopAllBySource_0068ee50(ESoundSource *soundSource, int a1)
 {
     int v11;
     int v5;
@@ -3925,14 +3898,14 @@ void EISACTSoundManager::stopAllBySource_0068ee50(int a0, int a1)
     v5 = 0;
     for (; v5 < *(int *)(m_60 + 12); v5 = v5 + 1) {
         v11 = Elem<24, 28>(m_60, v5);
-        if (Bool((int)(*(int *)v11 != 0)) && Slot(*(int *)(v11 + 20)) == a0) {
+        if (Bool((int)(*(int *)v11 != 0)) && Slot(*(int *)(v11 + 20)) == (int)soundSource) {
             ((Unk *)m_60)->Func_006919e0(v11);
         }
     }
 }
 
 // EISACTSoundManager::stopAllByCue(unsigned int, bool)
-void EISACTSoundManager::stopAllByCue(int a0, unsigned char a1)
+void EISACTSoundManager::stopAllByCue(unsigned int a0, bool a1)
 {
     int v21;
     int v11;
@@ -3946,13 +3919,13 @@ void EISACTSoundManager::stopAllByCue(int a0, unsigned char a1)
     for (; v11 < *(int *)(m_60 + 12); v11 = v11 + 1) {
         v21 = Elem<24, 28>(m_60, v11);
         if (Bool((int)(*(int *)v21 != 0)) && Slot(*(int *)(v21 + 16)) == v5) {
-            ((EChannel *)v21)->SetSoundSource(a1);
+            ((EChannel *)v21)->SetSoundSource((ESoundSource *)a1);
         }
     }
 }
 
 // EISACTSoundManager::GetSoundBank(unsigned int)
-int EISACTSoundManager::GetSoundBank(int a0)
+int EISACTSoundManager::GetSoundBank(unsigned int a0)
 {
     int v5;
 
@@ -3967,7 +3940,7 @@ int EISACTSoundManager::GetNumOpenALDeviceStrings()
 }
 
 // EISACTSoundManager::GetOpenALDeviceString(unsigned int)
-int EISACTSoundManager::GetOpenALDeviceString(int a0)
+int EISACTSoundManager::GetOpenALDeviceString(unsigned int a0)
 {
     if ((unsigned int)a0 < ((unsigned int)m_4a4 >> 5 & 0x7ffffff)) {
         return ((int *)m_4ac)[a0];
@@ -4036,11 +4009,11 @@ void ESoundBank::Destruct()
 }
 
 // ESoundBank::ConvertNameToISACTContentHandle(char*)
-int ESoundBank::ConvertNameToISACTContentHandle(int a0)
+int ESoundBank::ConvertNameToISACTContentHandle(char *a0)
 {
     int v5;
 
-    if (((V30_iiii *)g_7932f8)->Call((int)&v5, a0, m_4)) {
+    if (((V30_iiii *)g_7932f8)->Call((int)&v5, (int)a0, m_4)) {
         return 0;
     }
     return v5;
@@ -4080,7 +4053,7 @@ void ESoundCue::Destruct()
 void EChannel::Destruct()
 {
     if (Bool((int)((F(int, 0x4) & 2) != 0))) {
-        SetSoundSource(1);
+        SetSoundSource((ESoundSource *)1);
     }
 }
 
@@ -4112,22 +4085,22 @@ void EChannel::Shutdown()
 }
 
 // EChannel::Prepare(ESoundCue*)
-bool EChannel::Prepare(int a0)
+bool EChannel::Prepare(ESoundCue *soundCue)
 {
     int v5;
 
-    if (((V67_iii *)g_7932f8)->Call(F(int, 0xc), *(int *)(a0 + 28))) {
+    if (((V67_iii *)g_7932f8)->Call(F(int, 0xc), *(int *)((int)soundCue + 28))) {
         return false;
     }
-    if (*(int *)(a0 + 32) != 0) {
-        v5 = ((EISACTSoundManager *)g_7932fc)->GetSoundBank(*(int *)(a0 + 4));
+    if (*(int *)((int)soundCue + 32) != 0) {
+        v5 = ((EISACTSoundManager *)g_7932fc)->GetSoundBank(*(int *)((int)soundCue + 4));
         if (v5 != 0) {
-            ((V64_iiiif *)g_7932f8)->Call(F(int, 0xc), *(int *)(a0 + 32), *(int *)(v5 + 4), 0.0f);
+            ((V64_iiiif *)g_7932f8)->Call(F(int, 0xc), *(int *)((int)soundCue + 32), *(int *)(v5 + 4), 0.0f);
         }
     } else {
         ((V66_ii *)g_7932f8)->Call(F(int, 0xc));
     }
-    F(int, 0x10) = a0;
+    F(int, 0x10) = (int)soundCue;
     F(int, 0x8) = g_793304;
     F(int, 0x4) = F(int, 0x4) | 10;
     *(int *)(F(int, 0x10) + 8) = *(int *)(F(int, 0x10) + 8) + 1;
@@ -4261,7 +4234,7 @@ void ESoundSource::Destruct()
 }
 
 // ESoundSource::SetPosition(EVec3 const&, EVec3 const&, bool)
-void ESoundSource::SetPosition(int a0, int a1, unsigned char a2)
+void ESoundSource::SetPosition(const EVec3 &vec3, const EVec3 &vec3_2, bool a2)
 {
     S24 v28;
     S12 v26;
@@ -4270,10 +4243,10 @@ void ESoundSource::SetPosition(int a0, int a1, unsigned char a2)
     float v5;
 
     v5 = 0.1f;
-    v11 = ((Unk *)((Unk *)a0)->Func_00401e20((int)&v21, (int)this + 8))->Func_00422a10();
+    v11 = ((Unk *)((Unk *)&vec3)->Func_00401e20((int)&v21, (int)this + 8))->Func_00422a10();
     if (a2 || v11 > v5) {
-        *(S12 *)((int)this + 8) = *(S12 *)a0;
-        F(float, 0x14) = ((Unk *)((Unk *)a0)->Func_00401e20((int)&v26, a1))->Func_00422a10();
+        *(S12 *)((int)this + 8) = *(S12 *)&vec3;
+        F(float, 0x14) = ((Unk *)((Unk *)&vec3)->Func_00401e20((int)&v26, (int)&vec3_2))->Func_00422a10();
         F(int, 0x4) = F(int, 0x4) | 8;
     }
 }
@@ -4284,12 +4257,12 @@ void ESoundSource::SetEcho(int a0)
 }
 
 // ESoundSource::SetOwner(void*)
-int ESoundSource::SetOwner(int a0)
+int ESoundSource::SetOwner(void *a0)
 {
     int v5;
 
     v5 = F(int, 0x18);
-    F(int, 0x18) = a0;
+    F(int, 0x18) = (int)a0;
     return v5;
 }
 
@@ -4378,7 +4351,7 @@ void ELoopingSound::UpdateLoops()
 }
 
 // ELoopingSound::SoundStopped(unsigned int)
-int ELoopingSound::SoundStopped(int a0)
+int ELoopingSound::SoundStopped(unsigned int a0)
 {
     int v11;
     int v5;

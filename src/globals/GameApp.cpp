@@ -6,9 +6,9 @@
 static const float CONST_2 = 2.0f;
 static const float TWO_OVER_17 = CONST_2 / 17.0;
 static const EQuat IDENTITY_QUAT(0.0f, 0.0f, 0.0f, 1.0f);
-static const Vector2 CONST_VEC2(32.0f, 325.0f);
+static const EVec2 CONST_VEC2(32.0f, 325.0f);
 
-Color g_debugTextColor(0.9f, 0.9f, 0.9f, 1.0f);
+EVec4 g_debugTextColor(0.9f, 0.9f, 0.9f, 1.0f);
 
 EProfileZone g_zInitFrame("InitFrame", ZONE_GAME, true);
 EProfileZone g_zLuaScripts("LuaScripts", ZONE_GAME, true);

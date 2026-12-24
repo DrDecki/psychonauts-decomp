@@ -12,7 +12,7 @@ public:
 
     char m_data[0x9c];
 
-    static EClassInfo s_class;
+    static EClassInfo sm_ClassInfo;
 };
 
-EClassInfo EKnapsackEntity::s_class("EntityType_Knapsack", 12, &EKnapsackEntity::Create, &g_entityClass);
+EClassInfo EKnapsackEntity::sm_ClassInfo("EntityType_Knapsack", 12, &EKnapsackEntity::Create, &g_entityClass);

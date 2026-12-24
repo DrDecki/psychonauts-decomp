@@ -38,7 +38,7 @@ public:
 class ERand : public Unk {
 public:
     int rand();
-    int Seed(int);
+    int Seed(unsigned int);
 
     char pad0[0x4];
     int m_4;

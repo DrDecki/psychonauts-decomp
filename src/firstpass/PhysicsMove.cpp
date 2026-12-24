@@ -60,7 +60,6 @@ struct Unk {
     int Func_00408ca0(int, int);
     int Func_00411070(int);
     int Func_00433e50(int, int);
-    int Func_00438b70(int);
     int Func_00445ad0(int, int, int);
     int Func_0046ddb0(int);
     int Func_0046f860(int);
@@ -69,14 +68,13 @@ struct Unk {
     int Func_0046fa80(int);
     int Func_0046faf0(int);
     int Func_00492b70(int);
-    int Func_00492cc0();
     int Func_00692760(int);
     int Func_006927c0(int);
 };
 
 class AttachInfo : public Unk {
 public:
-    int Construct(int a0, int a1, int a2);
+    int Construct(EPhysics *physics, const EMat4 &mat4, const char *str);
     void UpdatePointers();
 
     char pad0[0x40];
@@ -120,20 +118,26 @@ public:
     int m_4;
 };
 
+class EJoint : public Unk {
+public:
+    int GetId();
+};
+
 class EMesh : public Unk {
 public:
+    int FindJoint(const char *);
     int GetJointFromID(int);
-    int SetPosition(int);
-    int SetRotation_00439c10(int);
+    int SetPosition(const EVec3 &);
+    int SetRotation_00439c10(const EMat4 &);
 };
 
 class EPhysics : public Unk {
 public:
-    void SRT_UpdatePosition(int a0, int a1);
+    void SRT_UpdatePosition(const EMat4 &mat4, unsigned int a1);
     void SRT_CalculateFRU();
-    unsigned char SRT_MoveAttachments(int a0, int a1, int a2);
-    unsigned char SetAbsTrans(int a0, int a1);
-    unsigned char SetRelRotation(int a0, unsigned char a1);
+    unsigned char SRT_MoveAttachments(const EMat4 &mat4, int a1, int a2);
+    unsigned char SetAbsTrans(const EMat4 &mat4, unsigned int a1);
+    unsigned char SetRelRotation(const EMat4 &mat4, bool a1);
     unsigned char onMeshChange();
     int GetOwnerME();
     bool IsAttachedToJoint();
@@ -148,7 +152,7 @@ public:
 };
 
 // EPhysics::SRT_UpdatePosition(EMat4 const&, unsigned int)
-void EPhysics::SRT_UpdatePosition(int a0, int a1)
+void EPhysics::SRT_UpdatePosition(const EMat4 &mat4, unsigned int a1)
 {
     int v70;
     int v59;
@@ -162,13 +166,13 @@ void EPhysics::SRT_UpdatePosition(int a0, int a1)
 
     if (m_b8 != 0) {
         v5 = m_b8;
-        memcpy((void *)v5, (void *)a0, 64);
+        memcpy((void *)v5, (void *)&mat4, 64);
         v21 = ((Unk *)m_b8)->Func_0046f930((int)&v11);
         v26 = (int)this + 16;
         memcpy((void *)v26, (void *)v21, 64);
     } else {
         v28 = (int)this + 16;
-        memcpy((void *)v28, (void *)a0, 64);
+        memcpy((void *)v28, (void *)&mat4, 64);
     }
     v39 = GetOwnerME();
     if (v39 != 0) {
@@ -180,10 +184,10 @@ void EPhysics::SRT_UpdatePosition(int a0, int a1)
     v70 = v59;
     if (v70 != 0) {
         if ((a1 & 1)) {
-            ((EMesh *)v70)->SetPosition((int)this + 64);
+            ((EMesh *)v70)->SetPosition(*(const EVec3 *)((int)this + 64));
         }
         if ((a1 & 2)) {
-            ((EMesh *)v70)->SetRotation_00439c10((int)this + 16);
+            ((EMesh *)v70)->SetRotation_00439c10(*(const EMat4 *)((int)this + 16));
         }
     }
     UpdateCollision();
@@ -237,7 +241,7 @@ void EPhysics::SRT_CalculateFRU()
 }
 
 // EPhysics::SRT_MoveAttachments(EMat4 const&, unsigned int, bool)
-unsigned char EPhysics::SRT_MoveAttachments(int a0, int a1, int a2)
+unsigned char EPhysics::SRT_MoveAttachments(const EMat4 &mat4, int a1, int a2)
 {
     int v21;
     int v11;
@@ -257,7 +261,7 @@ unsigned char EPhysics::SRT_MoveAttachments(int a0, int a1, int a2)
 }
 
 // EPhysics::SetAbsTrans(EMat4 const&, unsigned int)
-unsigned char EPhysics::SetAbsTrans(int a0, int a1)
+unsigned char EPhysics::SetAbsTrans(const EMat4 &mat4, unsigned int a1)
 {
     A64 v21;
     int v11;
@@ -265,15 +269,15 @@ unsigned char EPhysics::SetAbsTrans(int a0, int a1)
 
     if (m_b8 != 0) {
         v11 = ((Unk *)m_b8)->Func_0046f860((int)&v5);
-        ((Unk *)v11)->Func_00433e50((int)&v21, a0);
+        ((Unk *)v11)->Func_00433e50((int)&v21, (int)&mat4);
         return SetRelTrans((int)&v21, a1, 0);
     } else {
-        return SetRelTrans(a0, a1, 0);
+        return SetRelTrans((int)&mat4, a1, 0);
     }
 }
 
 // EPhysics::SetRelRotation(EMat4 const&, bool)
-unsigned char EPhysics::SetRelRotation(int a0, unsigned char a1)
+unsigned char EPhysics::SetRelRotation(const EMat4 &mat4, bool a1)
 {
     A64 v21;
     int v11;
@@ -286,7 +290,7 @@ unsigned char EPhysics::SetRelRotation(int a0, unsigned char a1)
     }
     v11 = v5;
     *(S64 *)&v21 = *(S64 *)v11;
-    ((Unk *)&v21)->Func_0046ddb0(a0);
+    ((Unk *)&v21)->Func_0046ddb0((int)&mat4);
     return SetRelTrans((int)&v21, (a1 ? 8 : 4) | 2, 0);
 }
 
@@ -300,11 +304,11 @@ unsigned char EPhysics::onMeshChange()
     for (; v5 != 0; v5 = *(int *)(v5 + 188)) {
         ((Unk *)*(int *)(v5 + 184))->Func_0046fa20();  // AttachInfo::UpdatePointers()
     }
-    return SetAbsTrans((int)this + 16, 11);
+    return SetAbsTrans(*(const EMat4 *)((int)this + 16), 11);
 }
 
 // AttachInfo::AttachInfo(EPhysics*, EMat4 const&, char const*)
-int AttachInfo::Construct(int a0, int a1, int a2)
+int AttachInfo::Construct(EPhysics *physics, const EMat4 &mat4, const char *str)
 {
     A64 v91;
     int v83;
@@ -319,11 +323,11 @@ int AttachInfo::Construct(int a0, int a1, int a2)
     int v5;
 
     memcpy(this, (void *)&g_7933e0_c, 64);
-    m_40 = a0;
+    m_40 = (int)physics;
     m_44 = 0;
     m_48 = 0xffff;
-    if (a2 != 0) {
-        v5 = ((EPhysics *)a0)->GetOwnerME();
+    if (str != 0) {
+        v5 = ((EPhysics *)physics)->GetOwnerME();
         if (v5 != 0) {
             v21 = v11;
             v21 = *(int *)(v5 + 168);
@@ -332,7 +336,7 @@ int AttachInfo::Construct(int a0, int a1, int a2)
         }
         v26 = v21;
         if (v26 != 0) {
-            m_44 = ((Unk *)v26)->Func_00438b70(a2);  // ETriggerA8::FindBone
+            m_44 = ((EMesh *)v26)->FindJoint(str);
         }
         if (m_44 == 0) {
             v28 = *(int *)(m_40 + 80);
@@ -344,11 +348,11 @@ int AttachInfo::Construct(int a0, int a1, int a2)
                 v59 = (int)"None";
             }
         } else {
-            m_48 = ((Unk *)m_44)->Func_00492cc0();  // EBone::GetId
+            m_48 = ((EJoint *)m_44)->GetId();
         }
     }
     v83 = Func_0046f860((int)&v70);
-    ((Unk *)v83)->Func_00433e50((int)&v91, a1);
+    ((Unk *)v83)->Func_00433e50((int)&v91, (int)&mat4);
     memcpy(this, (void *)&v91, 64);
     return (int)this;
 }

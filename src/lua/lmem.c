@@ -117,7 +117,7 @@ static void *debug_realloc (void *block, size_t size) {
 #endif
 
 
-void *luaM_growaux (lua_State *L, void *block, size_t nelems,
+void *luaM_growaux_sized (lua_State *L, void *block, size_t nelems,
                int inc, size_t size, const char *errormsg, size_t limit, lint32 oldsize) {
   size_t newn = nelems+inc;
   if (nelems >= limit-inc) lua_error(L, errormsg);
@@ -125,14 +125,14 @@ void *luaM_growaux (lua_State *L, void *block, size_t nelems,
        (nelems > 0 && newn < MINPOWER2))  /* or block already is MINPOWER2? */
       return block;  /* do not need to reallocate */
   else  /* it crossed a power-of-2 boundary; grow to next power */
-    return luaM_realloc(L, block, luaO_power2(newn)*size, oldsize);
+    return luaM_realloc_sized(L, block, luaO_power2(newn)*size, oldsize);
 }
 
 
 /*
 ** generic allocation routine.
 */
-void *luaM_realloc (lua_State *L, void *block, lint32 size, lint32 oldsize) {
+void *luaM_realloc_sized (lua_State *L, void *block, lint32 size, lint32 oldsize) {
   if (size == 0) {
     free(block);  /* block may be NULL; that is OK for free */
     return NULL;

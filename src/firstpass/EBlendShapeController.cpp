@@ -37,7 +37,7 @@ class EBlendShapeController : public Unk {
 public:
     int Construct();
     int Destruct();
-    int AddBlendMapping(int a0);
+    int AddBlendMapping(const char *str);
 
     int m_0;
     char pad4[0x4];
@@ -67,7 +67,7 @@ int EBlendShapeController::Destruct()
 }
 
 // EBlendShapeController::AddBlendMapping(char const*)
-int EBlendShapeController::AddBlendMapping(int a0)
+int EBlendShapeController::AddBlendMapping(const char *str)
 {
     S32 v39;
     int v28;
@@ -78,11 +78,11 @@ int EBlendShapeController::AddBlendMapping(int a0)
 
     v11 = 0;
     for (; (unsigned int)v11 < ((unsigned int)m_0 >> 5 & 0x7ffffff); v11 = v11 + 1) {
-        if (strcmp((const char *)(((int *)m_8)[v11]), (const char *)(a0)) == 0) {
+        if (strcmp((const char *)(((int *)m_8)[v11]), (const char *)((int)str)) == 0) {
             return v11;
         }
     }
-    v21 = Func_006a6e50(a0, 10);  // StrDup
+    v21 = Func_006a6e50((int)str, 10);  // StrDup
     v26 = Func_00408bc0(4, 1, 0);
     v28 = m_8 + v26 * 4;
     v28 != 0 ? (*(int *)v28 = v21, v28) : 0;

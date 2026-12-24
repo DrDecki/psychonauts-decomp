@@ -47,7 +47,6 @@ struct D_004cad80 {
 
 // member functions of any class
 struct Unk {
-    float Func_00401900(int);
     int Func_00401dc0(int, int);
     int Func_00401e20(int, int);
     int Func_00401e80(int, float);
@@ -73,6 +72,8 @@ struct Unk {
     int Func_0042dc00(const char *, int, int, int);
     int Func_0042dc00(int, int, int, int);
     void Func_0042dcd0();
+    int Func_0042dd80();
+    int Func_0042df60(int);
     int Func_0042e010(int);
     int Func_0042e040(int);
     int Func_0042e140(int);
@@ -83,7 +84,6 @@ struct Unk {
     int Func_0042e5c0(int, int);
     int Func_0042e6f0();
     int Func_0042e790(int);
-    int Func_00438b70(const char *);
     int Func_00438d80(int, int);
     int Func_004455b0(int);
     int Func_004cad80();
@@ -91,10 +91,10 @@ struct Unk {
     int Func_004d15e0(int, int);
 };
 
-float Func_0042e090(float);
 float Func_0042e1e0(float);
 float Func_0042e260(float, float);
 int Func_006a6e50(int, int);
+float NormalizeAngle(float);
 
 class Class_0042a100 : public Unk {
 public:
@@ -269,17 +269,18 @@ public:
 
 class EHaloManager : public Unk {
 public:
-    int DeleteHalo(int);
+    int DeleteHalo(unsigned int);
 };
 
 class ELight : public Unk {
 public:
     int Construct();
     void Destruct();
-    void SetEnabled(unsigned char a0);
+    void SetEnabled(bool a0);
     void InvalidateCachedData();
-    int GetInclusivePosition(int a0, int a1);
+    int GetInclusivePosition(int a0, EMeshEntity *meshEntity);
     void CleanupReferences();
+    int GetInclusivePosition(const EVec3 *, EMeshEntity *);
     int UpdateCachedData();
 
     char pad0[0x4];
@@ -305,15 +306,13 @@ public:
     int Construct();
     int Destruct();
     int AddLight();
-    void DeleteLight(int a0);
-    void UnregisterLight(int a0);
-    int GetLight(int a0);
+    void DeleteLight(ELight *light);
+    void UnregisterLight(ELight *light);
+    int GetLight(unsigned int a0);
     void CleanupReferences();
-    void SortLightsByType(int a0);
-    int FindLightByName(int a0, int a1);
-    void RequestRenderSpheres(int a0);
-    int DisplayLightBlocks();
-    int SetPsiLightColor(int);
+    void SortLightsByType(ELightBlock *lightBlock);
+    int FindLightByName(const char *str, EMesh *mesh);
+    void SetPsiLightColor(const EVec3 &vec3);
 
     char pad0[0x48];
     int m_48;
@@ -329,6 +328,7 @@ public:
 
 class EMesh : public Unk {
 public:
+    int FindJoint(const char *);
     int GetJointFromID(int);
 };
 
@@ -366,6 +366,11 @@ public:
     float m_4;
     float m_8;
     float m_c;
+};
+
+class EVec3 : public Unk {
+public:
+    float Dot(const EVec3 &);
 };
 
 class GameApp : public Unk {
@@ -493,7 +498,7 @@ int Class_0042a100::Func_0042a100(int a0)
 }
 
 // ELight::SetEnabled(bool)
-void ELight::SetEnabled(unsigned char a0)
+void ELight::SetEnabled(bool a0)
 {
     if (a0) {
         m_c = m_c | 0x10000;
@@ -550,7 +555,7 @@ int Class_0042b2a0::Func_0042b2a0(int a0, int a1, int a2)
         v8 = *(int *)(a2 + 168);
         if (v8 != 0) {
             v19 = *(int *)(a2 + 168);
-            v11 = ((Unk *)v19)->Func_00438b70("rootJ_1");  // ETriggerA8::FindBone
+            v11 = ((EMesh *)v19)->FindJoint("rootJ_1");
             if (v11 == 0) {
                 v24 = *(int *)(a2 + 168);
                 v11 = ((EMesh *)v24)->GetJointFromID(0);
@@ -565,7 +570,7 @@ int Class_0042b2a0::Func_0042b2a0(int a0, int a1, int a2)
         ((Unk *)((GameApp *)g_78bc20)->GetRenderCamera())->Func_004d1580((int)&v70, ((Unk *)&v5)->Func_00401e20((int)&v94, (int)&v93));
         ((Unk *)((int)this + 0x128))->Func_00413050((int)&v39, ((Unk *)a2)->Func_004455b0((int)&v113));
         ((Unk *)&v39)->Func_0042e140((int)&v28);
-        v26 = Func_0042e090((float)(v26 + v59));
+        v26 = NormalizeAngle((float)(v26 + v59));
         ((Unk *)&v5)->Func_00401dc0(a0, ((Unk *)((GameApp *)g_78bc20)->GetRenderCamera())->Func_004d15e0((int)&v117, (int)&v28));
         return a0;
     }
@@ -580,7 +585,7 @@ int Class_0042b500::Func_0042b500()
 }
 
 // ELight::GetInclusivePosition(EVec3 const*, EMeshEntity*)
-int ELight::GetInclusivePosition(int a0, int a1)
+int ELight::GetInclusivePosition(int a0, EMeshEntity *meshEntity)
 {
     S12 v26;
     int v21;
@@ -669,7 +674,7 @@ int Class_0042b2a0::Func_0042b840(int a0, int a1, int a2)
     } else {
         *(S16 *)&v28 = *(S16 *)((Unk *)(v39 * 6 + ((int *)((int)this + 172))[a1]))->Func_0042e3d0((int)&v83);
     }
-    v11 = v11 - ((Unk *)&v28)->Func_00401900(Func_0042b2a0((int)&v91, 0, 0));
+    v11 = v11 - ((EVec3 *)&v28)->Dot(*(const EVec3 *)(Func_0042b2a0((int)&v91, 0, 0)));
     *(S16 *)a0 = *(S16 *)&v28;
     return a0;
 }
@@ -813,7 +818,7 @@ int ELightManager::AddLight()
     int v11;
     int v5;
 
-    v5 = ((ELightManager *)m_48)->DisplayLightBlocks();
+    v5 = ((Unk *)m_48)->Func_0042dd80();
     if (v5 == 0) {
         return 0;
     }
@@ -822,38 +827,38 @@ int ELightManager::AddLight()
 }
 
 // ELightManager::DeleteLight(ELight*)
-void ELightManager::DeleteLight(int a0)
+void ELightManager::DeleteLight(ELight *light)
 {
-    if (a0 == 0) {
+    if (light == 0) {
         return;
     }
-    ((ELightManager *)m_48)->SetPsiLightColor(a0);
+    ((Unk *)m_48)->Func_0042df60((int)light);
 }
 
 // ELightManager::UnregisterLight(ELight*)
-void ELightManager::UnregisterLight(int a0)
+void ELightManager::UnregisterLight(ELight *light)
 {
     int v5;
 
-    if (*(int *)(a0 + 88) != 0) {
-        ((EHaloManager *)*(int *)(g_78bc20 + 0x1bc))->DeleteHalo(*(int *)(a0 + 88));
+    if (*(int *)((int)light + 88) != 0) {
+        ((EHaloManager *)*(int *)(g_78bc20 + 0x1bc))->DeleteHalo(*(int *)((int)light + 88));
     }
-    v5 = ((EListBase *)this)->Find(a0, 0);
+    v5 = ((EListBase *)this)->Find((int)light, 0);
     if (v5 != 0) {
         ((EListBase *)this)->RemoveAt(v5);
     }
-    v5 = ((EListBase *)((int)this + 24))->Find(a0, 0);
+    v5 = ((EListBase *)((int)this + 24))->Find((int)light, 0);
     if (v5 != 0) {
         ((EListBase *)((int)this + 24))->RemoveAt(v5);
     }
-    v5 = ((EListBase *)((int)this + 48))->Find(a0, 0);
+    v5 = ((EListBase *)((int)this + 48))->Find((int)light, 0);
     if (v5 != 0) {
         ((EListBase *)((int)this + 48))->RemoveAt(v5);
     }
 }
 
 // ELightManager::GetLight(unsigned int)
-int ELightManager::GetLight(int a0)
+int ELightManager::GetLight(unsigned int a0)
 {
     if (a0 == 0) {
         return 0;
@@ -877,7 +882,7 @@ void ELightManager::CleanupReferences()
 }
 
 // ELightManager::SortLightsByType(ELightBlock*)
-void ELightManager::SortLightsByType(int a0)
+void ELightManager::SortLightsByType(ELightBlock *lightBlock)
 {
     int v94;
     int v93;
@@ -896,27 +901,27 @@ void ELightManager::SortLightsByType(int a0)
 
     v5 = 0;
     v11 = 0;
-    for (; v59 = *(int *)(a0 + 96), v11 < v59; v11 = v11 + 1) {
-        v21 = ((int *)a0)[v11];
+    for (; v59 = *(int *)((int)lightBlock + 96), v11 < v59; v11 = v11 + 1) {
+        v21 = ((int *)lightBlock)[v11];
         if (*(int *)(v21 + 8) == 4) {
             v5 = v5 + 1;
         }
     }
     v26 = 0;
     for (; v26 < v5; v26 = v26 + 1) {
-        v28 = ((int *)a0)[v26];
+        v28 = ((int *)lightBlock)[v26];
         if (*(int *)(v28 + 8) != 4) {
             v39 = v26 + 1;
-            for (; v39 < *(int *)(a0 + 96); v39 = v39 + 1) {
-                v45 = ((int *)a0)[v39];
+            for (; v39 < *(int *)((int)lightBlock + 96); v39 = v39 + 1) {
+                v45 = ((int *)lightBlock)[v39];
                 if (*(int *)(v45 + 8) == 4) {
-                    v91 = a0 + v39 * 4;
-                    v83 = a0 + v26 * 4;
+                    v91 = (int)lightBlock + v39 * 4;
+                    v83 = (int)lightBlock + v26 * 4;
                     v70 = *(int *)v83;
                     *(int *)v83 = *(int *)v91;
                     *(int *)v91 = v70;
-                    v94 = a0 + v39 * 4 + 48;
-                    v93 = a0 + v26 * 4 + 48;
+                    v94 = (int)lightBlock + v39 * 4 + 48;
+                    v93 = (int)lightBlock + v26 * 4 + 48;
                     v92 = *(float *)v93;
                     *(float *)v93 = *(float *)v94;
                     *(float *)v94 = v92;
@@ -928,12 +933,12 @@ void ELightManager::SortLightsByType(int a0)
 }
 
 // ELightManager::FindLightByName(char const*, EMesh*)
-int ELightManager::FindLightByName(int a0, int a1)
+int ELightManager::FindLightByName(const char *str, EMesh *mesh)
 {
     int v11;
     int v5;
 
-    if (a0 == 0) {
+    if (str == 0) {
         return 0;
     }
     v11 = 0;
@@ -943,7 +948,7 @@ int ELightManager::FindLightByName(int a0, int a1)
             continue;
         }
         if (*(int *)(v5 + 16) != 0) {
-            if (strcmp((const char *)(*(int *)(v5 + 16)), (const char *)(a0)) == 0 && (a1 == 0 || a1 == *(int *)(v5 + 4))) {
+            if (strcmp((const char *)(*(int *)(v5 + 16)), (const char *)((int)str)) == 0 && (mesh == 0 || (int)mesh == *(int *)(v5 + 4))) {
                 return *(int *)v5;
             }
         }
@@ -959,8 +964,8 @@ void Class_0042da00::Func_0042da00()
 {
 }
 
-// ELightManager::RequestRenderSpheres(EMeshEntity*)
-void ELightManager::RequestRenderSpheres(int a0)
+// ELightManager::SetPsiLightColor(EVec3 const&)
+void ELightManager::SetPsiLightColor(const EVec3 &vec3)
 {
     int v26;
     int v21;
@@ -976,10 +981,10 @@ void ELightManager::RequestRenderSpheres(int a0)
             continue;
         }
         if ((*(int *)(v5 + 12) & 128)) {
-            *(S12 *)(v5 + 20) = *(S12 *)a0;
+            *(S12 *)(v5 + 20) = *(S12 *)&vec3;
         }
     }
-    *(S12 *)(v21 + 172) = *(S12 *)a0;
+    *(S12 *)(v21 + 172) = *(S12 *)&vec3;
 }
 
 void Class_0042dad0::Func_0042dad0()
@@ -1008,7 +1013,7 @@ void Class_0042dad0::Func_0042dad0()
             continue;
         }
         ((Unk *)v45)->Func_0042b2a0((int)&v83, 0, 0);
-        ((ELight *)v45)->GetInclusivePosition((int)&v70, 0);
+        ((ELight *)v45)->GetInclusivePosition((const EVec3 *)&v70, 0);
         *(int *)(v45 + 16) != 0 ? *(int *)(v45 + 16) : (int)"Unnamed";
         (*(int *)(v45 + 12) & 1) ? (int)", dynamic" : (int)"";
         (*(int *)(v45 + 12) & 16) ? (int)", switchable" : (int)"";
@@ -1103,7 +1108,7 @@ float Func_0042e1e0(float a0)
     v26 = acos(a0);
     v11 = v26;
     v5 = v11 * g_783280_f;
-    return Func_0042e090(v5);
+    return NormalizeAngle(v5);
 }
 
 float Func_0042e260(float a0, float a1)
@@ -1116,7 +1121,7 @@ float Func_0042e260(float a0, float a1)
     v26 = atan2(a0, a1);
     v11 = v26;
     v5 = v11 * g_783280_f;
-    return Func_0042e090(v5);
+    return NormalizeAngle(v5);
 }
 
 int Class_0042e2a0::Func_0042e2a0(int a0)
@@ -1265,6 +1270,6 @@ int Class_0042e790::Func_0042e790(int a0)
     v21 = 1.0f;
     v11 = 1.0f;
     ((Unk *)((Unk *)(a0 + 12))->Func_00401e20((int)&v39, a0))->Func_00401e80((int)&v5, 0.5f);
-    m_c = ((Unk *)&v5)->Func_00401900((int)&v26) / 3.0f;
+    m_c = ((EVec3 *)&v5)->Dot(*(const EVec3 *)&v26) / 3.0f;
     return (int)this;
 }

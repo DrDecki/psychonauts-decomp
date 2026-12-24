@@ -1,4 +1,4 @@
-// Globals of Skeleton.cpp.
+// RTEngine/Skeleton.cpp
 
 #include "globals.h"
 

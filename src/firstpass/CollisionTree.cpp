@@ -57,7 +57,6 @@ extern "C" __declspec(dllimport) int __stdcall TlsGetValue(int);
 
 // member functions of any class
 struct Unk {
-    float Func_00401900(int);
     int Func_00401dc0(int, int);
     int Func_00401e20(int, int);
     int Func_00401e80(int, float);
@@ -87,7 +86,6 @@ struct Unk {
     int Func_00418770(int, int);
     int Func_00418840(int, int);
     void Func_00418840(int, unsigned char);
-    int Func_00418a10(int, int);
     int Func_00418a90(int, int);
     int Func_00418b00(int, int);
     int Func_00418b70(int, float);
@@ -224,15 +222,6 @@ public:
     int m_8;
 };
 
-class Class_00418a10 : public Unk {
-public:
-    int Func_00418a10(int a0, int a1);
-
-    float m_0;
-    float m_4;
-    float m_8;
-};
-
 class Class_00418a90 : public Unk {
 public:
     int Func_00418a90(int a0, int a1);
@@ -359,7 +348,7 @@ public:
 
 class DFMath : public Unk {
 public:
-    static bool TestIntersection_00695000(int, int);
+    static bool TestIntersection_00695000(const ETri3 &, const ESphere &);
 };
 
 class ECamera : public Unk {
@@ -369,24 +358,24 @@ public:
 
 class ECollide : public Unk {
 public:
-    int InitFor(int, int);
+    int InitFor(EEntity *, const EMat4 *);
 };
 
 class ECollisionPoly2 : public Unk {
 public:
-    int RequestRender(int);
+    int RequestRender(const RequestRenderData &);
 };
 
 class ECollisionTree : public Unk {
 public:
-    static int DrawDebugText(int a0);
+    static int DrawDebugText(DisplayTextHelper &displayTextHelper);
     int Construct();
-    void DebugDumpMem(int a0);
-    bool Read(int a0, int a1);
-    void GetTri(int a0, int a1, int a2);
-    void GetAdjacentPolies(unsigned short a0, int a1);
-    void RequestRenderPoly(int a0, int a1, int a2, int a3, int a4);
-    unsigned char CheckForContainment(int a0, unsigned char a1);
+    void DebugDumpMem(const char *str);
+    bool Read(EStream &stream, int a1);
+    void GetTri(unsigned int a0, int a1, int a2);
+    void GetAdjacentPolies(unsigned short a0, ETempArray<unsigned int> &a1);
+    void RequestRenderPoly(unsigned int a0, const EMat4 *mat4, COLLISIONPOLYSTYLE a2, const EVec4 &vec4, const EMesh *mesh);
+    unsigned char CheckForContainment(const EVec3 &vec3, bool a1);
 
     char pad0[0x4];
     int m_4;
@@ -407,9 +396,19 @@ public:
 
 class EOctree : public Unk {
 public:
-    int Construct(int);
-    int FindNode(int, int);
-    bool Read(int, int, int);
+    int Construct(EMemType);
+    int FindNode(const EVec3 &, ESSECube *);
+    bool Read(EStream &, unsigned int, unsigned int);
+};
+
+class EVec3 : public Unk {
+public:
+    int Cross(int a0, int a1);
+    float Dot(const EVec3 &);
+
+    float m_0;
+    float m_4;
+    float m_8;
 };
 
 class GameApp : public Unk {
@@ -418,12 +417,12 @@ public:
 };
 
 // ECollisionTree::DrawDebugText(DisplayTextHelper&)
-int ECollisionTree::DrawDebugText(int a0)
+int ECollisionTree::DrawDebugText(DisplayTextHelper &displayTextHelper)
 {
-    ((X0_isii *)a0)->Call("Collision Verts/Polys = %d/%d", g_78302c, g_783014);
-    ((X0_isii *)a0)->Call("Collision Node/Leaf = %d/%d", g_783020, g_783024);
-    ((X0_isi *)a0)->Call("Collision Primitives = %d", g_783028);
-    return ((V2_ii *)a0)->Call(1);
+    ((X0_isii *)&displayTextHelper)->Call("Collision Verts/Polys = %d/%d", g_78302c, g_783014);
+    ((X0_isii *)&displayTextHelper)->Call("Collision Node/Leaf = %d/%d", g_783020, g_783024);
+    ((X0_isi *)&displayTextHelper)->Call("Collision Primitives = %d", g_783028);
+    return ((V2_ii *)&displayTextHelper)->Call(1);
 }
 
 // ECollisionTree::ECollisionTree()
@@ -450,7 +449,7 @@ int ECollisionTree::Construct()
 }
 
 // ECollisionTree::DebugDumpMem(char const*)
-void ECollisionTree::DebugDumpMem(int a0)
+void ECollisionTree::DebugDumpMem(const char *str)
 {
     int v26;
     int v21;
@@ -464,7 +463,7 @@ void ECollisionTree::DebugDumpMem(int a0)
 }
 
 // ECollisionTree::Read(EStream&, unsigned long)
-bool ECollisionTree::Read(int a0, int a1)
+bool ECollisionTree::Read(EStream &stream, int a1)
 {
     int v232;
     int v227;
@@ -505,21 +504,21 @@ bool ECollisionTree::Read(int a0, int a1)
     int v11;
     int v5;
 
-    ((V2_iii *)a0)->Call((int)&v5, 4);
+    ((V2_iii *)&stream)->Call((int)&v5, 4);
     if (v5 == 0) {
         m_1c = 0;
     } else {
-        v19 = *(int *)(a0 + 8);
+        v19 = *(int *)((int)&stream + 8);
         if ((unsigned int)v19 >= 0x132) {
             ((Unk *)((int)this + 4))->Func_004185b0(v5, 1);
             v38 = v5;
             v34 = K(0) * 20 + m_c;
-            ((V2_iii *)a0)->Call(v34, K(20) * v38);
-            ((V2_iii *)a0)->Call((int)&v11, 4);
+            ((V2_iii *)&stream)->Call(v34, K(20) * v38);
+            ((V2_iii *)&stream)->Call((int)&v11, 4);
             ((Unk *)((int)this + 16))->Func_00418840(v11, 1);
             v85 = v11;
             v80 = K(0) * 12 + m_18;
-            ((V2_iii *)a0)->Call(v80, K(12) * v85);
+            ((V2_iii *)&stream)->Call(v80, K(12) * v85);
         } else {
             v96 = TlsGetValue(g_795868);
             if (v96 != (int)&g_795870_c) {
@@ -533,12 +532,12 @@ bool ECollisionTree::Read(int a0, int a1)
             L_414369:;
             v26 = ((Unk *)v106)->Func_00408ca0(v5 * 20, 0);
             v144 = v5;
-            ((V2_iii *)a0)->Call(v26, K(20) * v144);
-            ((V2_iii *)a0)->Call((int)&v21, 4);
+            ((V2_iii *)&stream)->Call(v26, K(20) * v144);
+            ((V2_iii *)&stream)->Call((int)&v21, 4);
             ((Unk *)((int)this + 16))->Func_00418840(v21, 1);
             v194 = (unsigned int)m_10 >> 5 & 0x7ffffff;
             v190 = m_18;
-            ((V2_iii *)a0)->Call(v190, K(12) * v194);
+            ((V2_iii *)&stream)->Call(v190, K(12) * v194);
             ((Unk *)((int)this + 4))->Func_004185b0(v5, 1);
             v28 = 0;
             for (; (unsigned int)v28 < v5; v28 = v28 + 1) {
@@ -552,14 +551,14 @@ bool ECollisionTree::Read(int a0, int a1)
                 *(int *)(v113 + 16) = *(int *)(v91 + 16);
                 *(unsigned short *)(v113 + 10) = 0;
                 if (*(unsigned short *)(v113 + 4) == *(unsigned short *)(v113 + 6) || *(unsigned short *)(v113 + 6) == *(unsigned short *)(v113 + 8) || *(unsigned short *)(v113 + 8) == *(unsigned short *)(v113 + 4)) {
-                    ((V1_i *)a0)->Call();
+                    ((V1_i *)&stream)->Call();
                     *(int *)v113 = *(int *)v113 & -0x1401;
                     *(float *)(v113 + 12) = 1.0f;
                 }
                 Func_00414770((int)&v94, v28);
                 ((Unk *)&v92)->Func_00401e20((int)&v83, (int)&v94);
                 ((Unk *)&v93)->Func_00401e20((int)&v70, (int)&v94);
-                ((Unk *)&v83)->Func_00418a10((int)&v59, (int)&v70);
+                ((EVec3 *)&v83)->Cross((int)&v59, (int)&v70);
                 v223 = v39 * v39 + (v45 * v45 + v59 * v59);
                 *(float *)(v113 + 12) = 1.0f / (float)sqrt(v223);
             }
@@ -567,11 +566,11 @@ bool ECollisionTree::Read(int a0, int a1)
     }
     if (v5 != 0) {
         v8 = (int)_aligned_malloc(64, 16);
-        m_1c = v8 != 0 ? ((EOctree *)v8)->Construct(13) : 0;
-        v227 = *(int *)(a0 + 8);
-        ((EOctree *)m_1c)->Read(a0, 0, v227);
+        m_1c = v8 != 0 ? ((EOctree *)v8)->Construct((EMemType)13) : 0;
+        v227 = *(int *)((int)&stream + 8);
+        ((EOctree *)m_1c)->Read(stream, 0, v227);
     }
-    ((V2_iii *)a0)->Call((int)this + 32, 24);
+    ((V2_iii *)&stream)->Call((int)this + 32, 24);
     g_78302c = ((unsigned int)m_10 >> 5 & 0x7ffffff) + g_78302c;
     g_783014 = ((unsigned int)m_4 >> 5 & 0x7ffffff) + g_783014;
     if (m_1c != 0) {
@@ -624,7 +623,7 @@ int Class_00414210::Func_00414770(int a0, int a1)
 }
 
 // ECollisionTree::GetTri(unsigned int, ETri3&, EPlane&) const
-void ECollisionTree::GetTri(int a0, int a1, int a2)
+void ECollisionTree::GetTri(unsigned int a0, int a1, int a2)
 {
     S12 v93;
     int v92;
@@ -646,13 +645,13 @@ void ECollisionTree::GetTri(int a0, int a1, int a2)
     *(S12 *)(a1 + 24) = *(S12 *)(m_18 + *(unsigned short *)(v5 + 8) * 12);
     v92 = ((Unk *)(a1 + 12))->Func_00401e20((int)&v21, a1);
     v91 = ((Unk *)(a1 + 24))->Func_00401e20((int)&v26, a1);
-    ((Unk *)v91)->Func_00418a10((int)&v28, v92);
+    ((EVec3 *)v91)->Cross((int)&v28, v92);
     Func_004135c0((int)&v11, *(float *)(v5 + 12), (int)&v28);
     v45 = 0.0f;
     v59 = 0.0f;
     v70 = 0.0f;
     *(S12 *)&v70 = *(S12 *)&v11;
-    v39 = -((Unk *)&v70)->Func_00401900(a1);
+    v39 = -((EVec3 *)&v70)->Dot(*(const EVec3 *)a1);
     *(S16 *)a2 = *(S16 *)&v70;
     a2;
 }
@@ -677,13 +676,13 @@ int Class_00414990::Func_00414990(int a0, int a1)
     v21 = *(unsigned short *)(v5 + 8) * 12 + m_18;
     v83 = ((Unk *)v11)->Func_00401e20((int)&v28, v26);
     v70 = ((Unk *)v21)->Func_00401e20((int)&v39, v26);
-    ((Unk *)v70)->Func_00418a10((int)&v45, v83);
+    ((EVec3 *)v70)->Cross((int)&v45, v83);
     Func_004135c0(a0, *(float *)(v5 + 12), (int)&v45);
     return a0;
 }
 
 // ECollisionTree::GetAdjacentPolies(unsigned short, ETempArray<unsigned int>&)
-void ECollisionTree::GetAdjacentPolies(unsigned short a0, int a1)
+void ECollisionTree::GetAdjacentPolies(unsigned short a0, ETempArray<unsigned int> &a1)
 {
     S24 v70;
     int v59;
@@ -696,7 +695,7 @@ void ECollisionTree::GetAdjacentPolies(unsigned short a0, int a1)
     int v5;
 
     v59 = a0 * 12 + m_18;
-    v21 = ((EOctree *)m_1c)->FindNode(v59, 0);
+    v21 = ((EOctree *)m_1c)->FindNode(*(const EVec3 *)v59, 0);
     v5 = *(int *)(m_1c + 36) + (v21 & -0x400001) * 4;
     v26 = *(int *)v5 & 0x7ffff;
     v11 = (unsigned int)*(int *)v5 >> 19 & 0x1fff;
@@ -705,18 +704,18 @@ void ECollisionTree::GetAdjacentPolies(unsigned short a0, int a1)
         v39 = ((int *)*(int *)(m_1c + 40))[v26 + v28];
         v45 = v39 * 20 + m_c;
         if (*(unsigned short *)(v45 + 4) == a0 || *(unsigned short *)(v45 + 6) == a0 || *(unsigned short *)(v45 + 8) == a0) {
-            ((Unk *)a1)->Func_00412df0((int)&v39);
+            ((Unk *)&a1)->Func_00412df0((int)&v39);
         }
     }
 }
 
 // ECollisionTree::RequestRenderPoly(unsigned int, EMat4 const*, COLLISIONPOLYSTYLE, EVec4 const&, EMesh const*)
-void ECollisionTree::RequestRenderPoly(int a0, int a1, int a2, int a3, int a4)
+void ECollisionTree::RequestRenderPoly(unsigned int a0, const EMat4 *mat4, COLLISIONPOLYSTYLE a2, const EVec4 &vec4, const EMesh *mesh)
 {
     A128 v5;
 
-    ((Unk *)&v5)->Func_00414b90((int)this, a1, a2, a3, 0, a4);
-    ((ECollisionPoly2 *)(a0 * 20 + m_c))->RequestRender((int)&v5);
+    ((Unk *)&v5)->Func_00414b90((int)this, (int)mat4, (int)a2, (int)&vec4, 0, (int)mesh);
+    ((ECollisionPoly2 *)(a0 * 20 + m_c))->RequestRender(*(const RequestRenderData *)&v5);
 }
 
 int Class_00414b90::Func_00414b90(int a0, int a1, int a2, int a3, unsigned char a4, int a5)
@@ -774,7 +773,7 @@ int Class_00414b90::Func_00414b90(int a0, int a1, int a2, int a3, unsigned char 
         v28 = ((GameApp *)g_78bc20)->GetCurrentCamera();
         *(S12 *)&v39 = *(S12 *)(v28 + 8);
         v59 = ((Unk *)((int)this + 32))->Func_00692760((int)&v45);
-        ((Unk *)v59)->Func_004136d0((int)&v70, (int)&v39);  // EMatrix::TransformPoint
+        ((Unk *)v59)->Func_004136d0((int)&v70, (int)&v39);  // EMat4::TransformPoint
         *(S12 *)((int)this + 12) = *(S12 *)&v70;
         v83 = *(int *)(m_0 + 28);
         m_4 = v83;
@@ -812,7 +811,7 @@ bool Func_004150c0(int a0, int a1)
 }
 
 // ECollisionTree::CheckForContainment(EVec3 const&, bool)
-unsigned char ECollisionTree::CheckForContainment(int a0, unsigned char a1)
+unsigned char ECollisionTree::CheckForContainment(const EVec3 &vec3, bool a1)
 {
     S56 v194;
     S60 v190;
@@ -855,7 +854,7 @@ unsigned char ECollisionTree::CheckForContainment(int a0, unsigned char a1)
     v5 = 0.0f;
     v11 = 0.0f;
     v21 = 0.0f;
-    v92 = *(float *)a0 - m_20;
+    v92 = *(float *)&vec3 - m_20;
     if (K(1)) {
         v26 = v92;
         v113 = -1.0f;
@@ -863,7 +862,7 @@ unsigned char ECollisionTree::CheckForContainment(int a0, unsigned char a1)
         v93 = 0.0f;
         *(S12 *)&v21 = *(S12 *)&v113;
     }
-    v92 = *(float *)(a0 + 4) - m_24;
+    v92 = *(float *)((int)&vec3 + 4) - m_24;
     if (v92 < v26) {
         v26 = v92;
         v157 = 0.0f;
@@ -871,7 +870,7 @@ unsigned char ECollisionTree::CheckForContainment(int a0, unsigned char a1)
         v117 = 0.0f;
         *(S12 *)&v21 = *(S12 *)&v157;
     }
-    v92 = *(float *)(a0 + 8) - m_28;
+    v92 = *(float *)((int)&vec3 + 8) - m_28;
     if (v92 < v26) {
         v26 = v92;
         v24 = 0.0f;
@@ -879,7 +878,7 @@ unsigned char ECollisionTree::CheckForContainment(int a0, unsigned char a1)
         v8 = -1.0f;
         *(S12 *)&v21 = *(S12 *)&v24;
     }
-    v92 = m_2c - *(float *)a0;
+    v92 = m_2c - *(float *)&vec3;
     if (v92 < v26) {
         v26 = v92;
         v43 = 1.0f;
@@ -887,7 +886,7 @@ unsigned char ECollisionTree::CheckForContainment(int a0, unsigned char a1)
         v34 = 0.0f;
         *(S12 *)&v21 = *(S12 *)&v43;
     }
-    v92 = m_30 - *(float *)(a0 + 4);
+    v92 = m_30 - *(float *)((int)&vec3 + 4);
     if (v92 < v26) {
         v26 = v92;
         v96 = 0.0f;
@@ -895,7 +894,7 @@ unsigned char ECollisionTree::CheckForContainment(int a0, unsigned char a1)
         v80 = 0.0f;
         *(S12 *)&v21 = *(S12 *)&v96;
     }
-    v92 = m_34 - *(float *)(a0 + 8);
+    v92 = m_34 - *(float *)((int)&vec3 + 8);
     if (v92 < v26) {
         v26 = v92;
         v140 = 0.0f;
@@ -907,12 +906,12 @@ unsigned char ECollisionTree::CheckForContainment(int a0, unsigned char a1)
         return 0;
     }
     ((Unk *)&v83)->Func_004156d0(0);
-    ((Unk *)&v83)->Func_0040da60(a0, ((Unk *)a0)->Func_00401dc0((int)&v148, ((Unk *)&v21)->Func_00401e80((int)&v144, (float)(v26 + 1.0f))));
+    ((Unk *)&v83)->Func_0040da60((int)&vec3, ((Unk *)&vec3)->Func_00401dc0((int)&v148, ((Unk *)&v21)->Func_00401e80((int)&v144, (float)(v26 + 1.0f))));
     v59 = 0x103;
     if (!Func_004158a0((int)&v83)) {
         return 0;
     }
-    v91 = ((Unk *)&v28)->Func_00401900((int)&v70) < 0.0f;
+    v91 = ((EVec3 *)&v28)->Dot(*(const EVec3 *)&v70) < 0.0f;
     if (a1) {
         v91 = (v91 ? 0 : 1);
     }
@@ -977,7 +976,7 @@ int Class_004156d0::Func_004156d0(int a0)
     *(float *)(v59 + 4) = 0.0f;
     *(float *)v59 = 0.0f;
     if (m_0 != 0) {
-        ((ECollide *)this)->InitFor(m_0, 0);
+        ((ECollide *)this)->InitFor((EEntity *)(m_0), 0);
     }
     return (int)this;
 }
@@ -1047,7 +1046,7 @@ bool Func_004183d0(int a0, int a1, int a2, int a3)
         if (!(1 << ((unsigned int)*(int *)v26 >> 22 & 3) & *(int *)(v11 + 12))) {
             continue;
         }
-        if (DFMath::TestIntersection_00695000((int)&v39, v11 + 24)) {
+        if (DFMath::TestIntersection_00695000(*(const ETri3 *)&v39, *(const ESphere *)(v11 + 24))) {
             v70 = *(int *)v11;
             v45 = ((Unk *)v70)->Func_00408ca0(4, 0);
             *(int *)v45 = v28;
@@ -1155,7 +1154,8 @@ void Class_00407c90::Func_00418840(int a0, unsigned char a1)
     }
 }
 
-int Class_00418a10::Func_00418a10(int a0, int a1)
+// EVec3::Cross(EVec3 const&) const
+int EVec3::Cross(int a0, int a1)
 {
     float v21;
     float v11;

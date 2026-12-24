@@ -10,7 +10,7 @@ public:
 
     char m_data[0x11c];
 
-    static EClassInfo s_class;
+    static EClassInfo sm_ClassInfo;
 };
 
-EClassInfo EMMGravityEntity::s_class("EMMGravityEntity", -2, &EMMGravityEntity::Create, &g_meshEntityClass);
+EClassInfo EMMGravityEntity::sm_ClassInfo("EMMGravityEntity", -2, &EMMGravityEntity::Create, &g_meshEntityClass);

@@ -15,21 +15,21 @@ struct Unk {
 
 class EControlHandler : public Unk {
 public:
-    bool Activate(int);
-    int Construct(int);
+    bool Activate(void *);
+    int Construct(GameApp *);
     bool Deactivate();
 };
 
 class ESelectionControlHandler : public Unk {
 public:
-    int Construct(int a0);
+    int Construct(GameApp *gameApp);
     int Func_0055b150();
     int Func_0055b160();
     int Func_0055b170(int a0);
     int Destruct();
-    bool Activate(int a0);
+    bool Activate(void *a0);
     bool Deactivate();
-    void HandleControls_Internal(int a0);
+    void HandleControls_Internal(Input &input);
 
     int m_0;
     char pad4[0x230];
@@ -37,11 +37,11 @@ public:
 };
 
 // ESelectionControlHandler::ESelectionControlHandler(GameApp*)
-int ESelectionControlHandler::Construct(int a0)
+int ESelectionControlHandler::Construct(GameApp *gameApp)
 {
     int v5;
 
-    ((EControlHandler *)this)->Construct(a0);
+    ((EControlHandler *)this)->Construct(gameApp);
     m_0 = (int)&g_70efec_c;
     m_234 = 0;
     v5 = (int)this + 0x238;
@@ -78,7 +78,7 @@ int ESelectionControlHandler::Destruct()
 }
 
 // ESelectionControlHandler::Activate(void*)
-bool ESelectionControlHandler::Activate(int a0)
+bool ESelectionControlHandler::Activate(void *a0)
 {
     ((EControlHandler *)this)->Activate(a0);
     return true;
@@ -92,6 +92,6 @@ bool ESelectionControlHandler::Deactivate()
 }
 
 // ESelectionControlHandler::HandleControls_Internal(Input&)
-void ESelectionControlHandler::HandleControls_Internal(int a0)
+void ESelectionControlHandler::HandleControls_Internal(Input &input)
 {
 }

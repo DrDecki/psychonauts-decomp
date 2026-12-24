@@ -71,7 +71,7 @@ public:
 
 class EControlHandler : public Unk {
 public:
-    bool Activate(int);
+    bool Activate(void *);
     bool Deactivate();
 };
 
@@ -83,7 +83,7 @@ public:
     void Shutdown();
     void SetupAssets();
     int UnloadAssets();
-    bool Activate(int a0);
+    bool Activate(void *a0);
     void Startup();
     void resetZoom();
     int getFigmentValue(int a0);
@@ -133,7 +133,7 @@ class EFigmentInfo : public Unk {
 public:
     int Construct();
     void Destruct();
-    void ParseData(int a0);
+    void ParseData(const char *str);
 
     int m_0;
     int m_4;
@@ -141,9 +141,9 @@ public:
 
 class EGameTextureManager : public Unk {
 public:
-    int AddTexture(const char *, int, int);
+    int AddTexture(const char *, unsigned int, EBitmap *);
     int DeleteTexture(int, int);
-    int GetTextureHandle(int, int);
+    int GetTextureHandle(unsigned int, ETexAnimInfo *);
 };
 
 class ERenderer : public Unk {
@@ -153,7 +153,7 @@ public:
 
 class EScriptObject : public Unk {
 public:
-    unsigned char GetTableValue_005cb440(const char *, int);
+    unsigned char GetTableValue_005cb440(const char *, int &);
 };
 
 class EScriptVM : public Unk {
@@ -180,15 +180,15 @@ void EFigmentInfo::Destruct()
 }
 
 // EFigmentInfo::ParseData(char const*)
-void EFigmentInfo::ParseData(int a0)
+void EFigmentInfo::ParseData(const char *str)
 {
     int v5;
 
-    v5 = (int)strstr((const char *)a0, "self.value");
+    v5 = (int)strstr((const char *)str, "self.value");
     if (v5 != 0) {
         sscanf((const char *)v5, "self.value = %d", (int)this);
     }
-    v5 = (int)strstr((const char *)a0, "self.GIOColNum");
+    v5 = (int)strstr((const char *)str, "self.GIOColNum");
     if (v5 != 0) {
         sscanf((const char *)v5, "self.GIOColNum=%d", (int)this + 4);
     }
@@ -280,7 +280,7 @@ int EFigmentControlHandler::UnloadAssets()
 }
 
 // EFigmentControlHandler::Activate(void*)
-bool EFigmentControlHandler::Activate(int a0)
+bool EFigmentControlHandler::Activate(void *a0)
 {
     int v28;
     int v26;
@@ -303,7 +303,7 @@ bool EFigmentControlHandler::Activate(int a0)
     v21 = g_78bc20 + 0x9a34;
     v5 = ((EScriptVM *)v21)->FindScriptByName("FigmentHelper");
     if (v5 != 0) {
-        ((EScriptObject *)v5)->GetTableValue_005cb440("nFigments", (int)this + 0x25c);
+        ((EScriptObject *)v5)->GetTableValue_005cb440("nFigments", *(int *)((int)this + 0x25c));
     } else {
         m_25c = 50;
     }

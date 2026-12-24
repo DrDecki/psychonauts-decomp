@@ -51,13 +51,13 @@ public:
 
 class EHashBase : public Unk {
 public:
-    int Set(int, int);
+    int Set(const char *, void *);
 };
 
 class ETGAFile : public Unk {
 public:
     void Initialize();
-    int ReadPal(int a0, int a1);
+    int ReadPal(EFile *file, void *a1);
 
     char pad0[0x1fc];
     int m_1fc;
@@ -82,7 +82,7 @@ void ETGAFile::Initialize()
 }
 
 // ETGAFile::ReadPal(EFile*, void*)
-int ETGAFile::ReadPal(int a0, int a1)
+int ETGAFile::ReadPal(EFile *file, void *a1)
 {
     int v5;
 
@@ -116,7 +116,7 @@ bool Class_006ad910::Func_006ad910(int a0)
     }
     m_0 = m_0 + 1;
     v59 = m_0;
-    ((EHashBase *)((int)this + 36))->Set(a0, v59);
+    ((EHashBase *)((int)this + 36))->Set((const char *)a0, (void *)v59);
     v70 = m_0;
     *(int *)(v5 + 4) = v70;
     v21 = ((V0_iiii *)g_781d90)->Call(a0, 0x400, 0);

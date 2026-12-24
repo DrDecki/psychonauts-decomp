@@ -69,7 +69,6 @@ struct V7_i {
 
 // member functions of any class
 struct Unk {
-    float Func_00401900(int);
     int Func_00401dc0(int, int);
     int Func_00401e20(int, int);
     int Func_00401e80(int, float);
@@ -79,23 +78,20 @@ struct Unk {
     int Func_00413150(float);
     int Func_00413410(int);
     int Func_004156d0(int);
-    int Func_00418a10(int, int);
     int Func_00418c80(int, int, int, int);
     int Func_00418c90(int, int, int, int);
     int Func_00418cb0(int, int);
     int Func_00445a90(float, float, float, float);
     int Func_00466d50();
     int Func_00470d90(int);
-    int Func_00475750(int);
-    int Func_00475a40(int, int);
     int Func_00475e50(float);
     int Func_00475ea0(int, float);
 };
 
 int Func_004135c0(int, float, int);
-int Phys_DrawHitAsSphere(int);
-void Phys_DrawHitAsTri(int, int, unsigned char);
-int Phys_DrawShadeLine(int, int, int);
+int Phys_DrawHitAsSphere(ECollide &);
+void Phys_DrawHitAsTri(const ECollide &, int, bool);
+int Phys_DrawShadeLine(const EVec3 &, const EVec3 &, const EVec4 &);
 
 class Class_00475e50 : public Unk {
 public:
@@ -114,23 +110,23 @@ public:
 
 class ECollide : public Unk {
 public:
-    int Construct(int);
+    int Construct(EEntity *);
 };
 
 class ECollisionManager : public Unk {
 public:
-    unsigned char LineCheck(int, int, int, int, float);
+    unsigned char LineCheck(const EVec3 &, const EVec3 &, ECollide &, EEntity *, float);
 };
 
 class EPhysics : public Unk {
 public:
-    int Construct(int);
+    int Construct(EEntity *);
     int Destruct();
     int End(float);
     float GetMinY();
     int Move_Animation(int, float, int, int);
     bool SafeSetAbsPosition(int, int, int);
-    int SaveRelAnimVel(int);
+    int SaveRelAnimVel(const EVec3 &);
     int SetBase(int, int);
     int SetFlag(int, int);
     int UpdateCollision();
@@ -138,7 +134,7 @@ public:
 
 class EPlayerPhysics : public Unk {
 public:
-    int Construct(int a0);
+    int Construct(EEntity *entity);
     int onEnterCanoe(int a0);
     void GetTriangleTop(unsigned char a0);
     bool PlaneAlignTop(float a0, float a1);
@@ -154,24 +150,26 @@ public:
 
 class EPlayerPhysicsInt : public Unk {
 public:
-    int Construct(int a0);
+    int Construct(EEntity *entity);
     int Func_00470d90(int a0);
-    int Move_PlayerGenericAir(int a0, float a1);
-    int Move_Tightrope(int a0, int a1);
-    int Move_Rail(int a0, float a1);
-    int Move_Cantilever(int a0, float a1);
+    int Move_PlayerGenericAir(EMat4 &mat4, float a1);
+    int Move_Tightrope(EMat4 &mat4, int a1);
+    int Move_Rail(EMat4 &mat4, float a1);
+    int Move_Cantilever(EMat4 &mat4, float a1);
     int End(float a0);
-    bool Collide_TryAutoMount(int a0, int a1, int a2);
-    bool Collide_CheckLedge(int a0, int a1, unsigned char a2);
-    void handleLadder(int a0);
-    void handleClimbWall(int a0);
-    void handlePole(int a0);
-    void handleGroundPlane(int a0);
-    void handleHangPlane(int a0);
-    void handleMount(int a0);
-    void setHitEntityAndFlag(int a0, int a1);
-    void Collide_OOW_Kludge(int a0);
+    bool Collide_TryAutoMount(int a0, int a1, const EVec3 &vec3);
+    bool Collide_CheckLedge(const EVec3 &vec3, ECollide &collide, bool a2);
+    void handleLadder(const ECollide &collide);
+    void handleClimbWall(const ECollide &collide);
+    void handlePole(const ECollide &collide);
+    void handleGroundPlane(const ECollide &collide);
+    void handleHangPlane(const ECollide &collide);
+    void handleMount(const ECollide &collide);
+    void setHitEntityAndFlag(EEntity *entity, PhysicsStateFlag a1);
+    void Collide_OOW_Kludge(EMat4 &mat4);
     int SetupDefaultCollision();
+    int handleHangPlane(int);
+    int setHitEntityAndFlag(int, int);
 
     int m_0;
     char pad4[0x4c];
@@ -189,13 +187,19 @@ public:
     int m_1a8;
 };
 
+class EVec3 : public Unk {
+public:
+    int Cross(int, int);
+    float Dot(const EVec3 &);
+};
+
 class RailControlHandler : public Unk {
 public:
     int AlterDesiredHeight(float);
 };
 
 // Phys_DrawHitAsTri(ECollide const&, int, bool)
-void Phys_DrawHitAsTri(int a0, int a1, unsigned char a2)
+void Phys_DrawHitAsTri(const ECollide &collide, int a1, bool a2)
 {
     S48 v190;
     S60 v148;
@@ -250,7 +254,7 @@ void Phys_DrawHitAsTri(int a0, int a1, unsigned char a2)
         g_786b30_f = 0.7f;
         g_786b34_f = 1.0f;
     }
-    if (*(int *)(a0 + 124) == 1) {
+    if (*(int *)((int)&collide + 124) == 1) {
         return;
     }
     if (a1 > 3) {
@@ -268,30 +272,30 @@ void Phys_DrawHitAsTri(int a0, int a1, unsigned char a2)
     v83 = 1.0f;
     v70 = 0.0f;
     ((Unk *)&v91)->Func_00401e80((int)&v11, (float)a1);
-    if (*(int *)(a0 + 124) == 3) {
+    if (*(int *)((int)&collide + 124) == 3) {
         ((Unk *)&v5)->Func_00475e50(0.8f);
     } else {
-        if (*(int *)(a0 + 124) == 4) {
-            v28 = a0 + (*(int *)(a0 + 128) << 4) + 72;
-            ((Unk *)((Unk *)(a0 + 20))->Func_00401dc0((int)&v92, v28))->Func_00401e20((int)&v26, ((Unk *)(a0 + 144))->Func_00401e80((int)&v93, *(float *)(v28 + 12)));
+        if (*(int *)((int)&collide + 124) == 4) {
+            v28 = (int)&collide + (*(int *)((int)&collide + 128) << 4) + 72;
+            ((Unk *)((Unk *)((int)&collide + 20))->Func_00401dc0((int)&v92, v28))->Func_00401e20((int)&v26, ((Unk *)((int)&collide + 144))->Func_00401e80((int)&v93, *(float *)(v28 + 12)));
             v117 = 0.0f;
             v113 = 1.0f;
             v94 = 0.0f;
-            ((Unk *)(a0 + 144))->Func_00418a10((int)&v153, (int)&v117);
+            ((EVec3 *)((int)&collide + 144))->Cross((int)&v153, (int)&v117);
             ((Unk *)((Unk *)&v153)->Func_00413410((int)&v157))->Func_00401e80((int)&v45, 5.0f);
-            ((Unk *)&v45)->Func_00418a10((int)&v8, a0 + 144);
+            ((EVec3 *)&v45)->Cross((int)&v8, (int)&collide + 144);
             ((Unk *)((Unk *)&v8)->Func_00413410((int)&v19))->Func_00401e80((int)&v39, 5.0f);
             ((Unk *)g_78bc1c)->Func_00418c80(((Unk *)&v26)->Func_00401e20((int)&v34, (int)&v45), ((Unk *)&v26)->Func_00401dc0((int)&v24, (int)&v45), (int)&g_791508_c, 0);
             ((Unk *)g_78bc1c)->Func_00418c80(((Unk *)&v26)->Func_00401e20((int)&v43, (int)&v39), ((Unk *)&v26)->Func_00401dc0((int)&v38, (int)&v39), (int)&g_791508_c, 0);
-            ((Unk *)g_78bc1c)->Func_00418c90((int)&v26, ((Unk *)&v26)->Func_00401dc0((int)&v85, ((Unk *)(a0 + 144))->Func_00401e80((int)&v80, 1e+01f)), (int)&g_791508_c, 0);
+            ((Unk *)g_78bc1c)->Func_00418c90((int)&v26, ((Unk *)&v26)->Func_00401dc0((int)&v85, ((Unk *)((int)&collide + 144))->Func_00401e80((int)&v80, 1e+01f)), (int)&g_791508_c, 0);
             ((Unk *)&v5)->Func_00475e50(0.6f);
         }
     }
     if (a2) {
         *(S16 *)&v5 = *(S16 *)((Unk *)&v96)->Func_00445a90(1.0f, 1.0f, 1.0f, 1.0f);
-        ((Unk *)*(int *)(g_78bc20 + 0x1c4))->Func_00418c80(a0 + 8, a0 + 20, (int)&v5, 0);
+        ((Unk *)*(int *)(g_78bc20 + 0x1c4))->Func_00418c80((int)&collide + 8, (int)&collide + 20, (int)&v5, 0);
     }
-    ((ECollide *)a0)->Construct((int)&v21);
+    ((ECollide *)&collide)->Construct((EEntity *)&v21);
     v59 = 0;
     for (; v59 < 3; v59 = v59 + 1) {
         ((Unk *)*(int *)(g_78bc20 + 0x1c4))->Func_00418c80(((Unk *)((int)&v21 + v59 * 12))->Func_00401dc0((int)&v106, (int)&v11), ((Unk *)((int)&v21 + (v59 + 1) % 3 * 12))->Func_00401dc0((int)&v102, (int)&v11), (int)&v5, 0);
@@ -299,7 +303,7 @@ void Phys_DrawHitAsTri(int a0, int a1, unsigned char a2)
 }
 
 // Phys_DrawHitAsSphere(ECollide&)
-int Phys_DrawHitAsSphere(int a0)
+int Phys_DrawHitAsSphere(ECollide &collide)
 {
     S48 v24;
     float v19;
@@ -335,17 +339,17 @@ int Phys_DrawHitAsSphere(int a0)
     v45 = 1.0f;
     v39 = 0.0f;
     v28 = 1.0f;
-    Phys_DrawShadeLine(a0 + 8, a0 + 20, (int)&v26);
-    v19 = *(float *)(a0 + 68);
+    Phys_DrawShadeLine(*(const EVec3 *)((int)&collide + 8), *(const EVec3 *)((int)&collide + 20), *(const EVec4 *)&v26);
+    v19 = *(float *)((int)&collide + 68);
     v8 = *(int *)(g_78bc20 + 0x1c4);
-    *(S12 *)&v157 = *(S12 *)(a0 + 20);
+    *(S12 *)&v157 = *(S12 *)((int)&collide + 20);
     v153 = v19;
     ((Unk *)v8)->Func_00418cb0((int)&v157, (int)&v92);
-    return ((Unk *)*(int *)(g_78bc20 + 0x1c4))->Func_00418c80(((Unk *)(a0 + 20))->Func_00401e20((int)&v117, ((Unk *)(a0 + 144))->Func_00401e80((int)&v113, *(float *)(a0 + 68))), ((Unk *)(a0 + 20))->Func_00401dc0((int)&v94, ((Unk *)(a0 + 144))->Func_00401e80((int)&v93, 5e+01f)), (int)&v59, 0);
+    return ((Unk *)*(int *)(g_78bc20 + 0x1c4))->Func_00418c80(((Unk *)((int)&collide + 20))->Func_00401e20((int)&v117, ((Unk *)((int)&collide + 144))->Func_00401e80((int)&v113, *(float *)((int)&collide + 68))), ((Unk *)((int)&collide + 20))->Func_00401dc0((int)&v94, ((Unk *)((int)&collide + 144))->Func_00401e80((int)&v93, 5e+01f)), (int)&v59, 0);
 }
 
 // EPlayerPhysics::EPlayerPhysics(EEntity*)
-int EPlayerPhysics::Construct(int a0)
+int EPlayerPhysics::Construct(EEntity *entity)
 {
     int v39;
     int v28;
@@ -354,7 +358,7 @@ int EPlayerPhysics::Construct(int a0)
     int v11;
     int v5;
 
-    ((EPhysics *)this)->Construct(a0);
+    ((EPhysics *)this)->Construct(entity);
     m_0 = (int)&g_704dfc_c;
     v5 = (int)this + 0x174;
     *(float *)(v5 + 8) = 0.0f;
@@ -471,13 +475,13 @@ bool EPlayerPhysics::PlaneAlignTop(float a0, float a1)
 }
 
 // EPlayerPhysicsInt::EPlayerPhysicsInt(EEntity*)
-int EPlayerPhysicsInt::Construct(int a0)
+int EPlayerPhysicsInt::Construct(EEntity *entity)
 {
     int v21;
     int v11;
     int v5;
 
-    ((EPlayerPhysics *)this)->Construct(a0);
+    ((EPlayerPhysics *)this)->Construct(entity);
     m_0 = (int)&g_704e34_c;
     v5 = (int)this + 0x1d0;
     *(float *)v5 = 0.0f;
@@ -508,7 +512,7 @@ int EPlayerPhysicsInt::Func_00470d90(int a0)
 }
 
 // EPlayerPhysicsInt::Move_PlayerGenericAir(EMat4&, float)
-int EPlayerPhysicsInt::Move_PlayerGenericAir(int a0, float a1)
+int EPlayerPhysicsInt::Move_PlayerGenericAir(EMat4 &mat4, float a1)
 {
     S24 v83;
     unsigned char v70;
@@ -521,7 +525,7 @@ int EPlayerPhysicsInt::Move_PlayerGenericAir(int a0, float a1)
     S12 v11;
     int v5;
 
-    v5 = ((EPhysics *)this)->Move_Animation(a0, a1, 1, 1);
+    v5 = ((EPhysics *)this)->Move_Animation((int)&mat4, a1, 1, 1);
     v28 = K(54) >> 5;
     v26 = 1 << (K(54) & 31);
     v39 = (int)((((int *)((int)this + 148))[v28] & v26) != 0);
@@ -532,7 +536,7 @@ int EPlayerPhysicsInt::Move_PlayerGenericAir(int a0, float a1)
         if (!v70 && Bool((int)((K(8) & m_54) != 0))) {
             Func_004135c0((int)&v11, (float)(*(float *)g_77ecfc * a1), (int)this + 236);
             ((Unk *)((int)this + 104))->Func_004130b0((int)&v11);
-            ((Unk *)(a0 + 48))->Func_004130b0(Func_004135c0((int)&v21, (float)(a1 * 0.5f), (int)&v11));
+            ((Unk *)((int)&mat4 + 48))->Func_004130b0(Func_004135c0((int)&v21, (float)(a1 * 0.5f), (int)&v11));
             v5 = v5 | 5;
         }
     }
@@ -540,23 +544,23 @@ int EPlayerPhysicsInt::Move_PlayerGenericAir(int a0, float a1)
 }
 
 // EPlayerPhysicsInt::Move_Tightrope(EMat4&, float)
-int EPlayerPhysicsInt::Move_Tightrope(int a0, int a1)
+int EPlayerPhysicsInt::Move_Tightrope(EMat4 &mat4, int a1)
 {
     float v21;
     float v11;
     float v5;
 
     *(S12 *)&v21 = *(S12 *)((int)this + 64);
-    *(float *)(a0 + 48) = v21;
-    *(float *)(a0 + 52) = v11;
-    *(float *)(a0 + 56) = v5;
+    *(float *)((int)&mat4 + 48) = v21;
+    *(float *)((int)&mat4 + 52) = v11;
+    *(float *)((int)&mat4 + 56) = v5;
     Func_00466d50();
     *(S12 *)((int)this + 116) = g_7952b8_v3;
     return 0;
 }
 
 // EPlayerPhysicsInt::Move_Rail(EMat4&, float)
-int EPlayerPhysicsInt::Move_Rail(int a0, float a1)
+int EPlayerPhysicsInt::Move_Rail(EMat4 &mat4, float a1)
 {
     S12 v39;
     float v28;
@@ -567,8 +571,8 @@ int EPlayerPhysicsInt::Move_Rail(int a0, float a1)
 
     v5 = *(int *)(g_78bc20 + 0x8238);
     if (((V7_i *)v5)->Call() == 16) {
-        ((RailControlHandler *)v5)->AlterDesiredHeight(((Unk *)((int)this + 128))->Func_00401900((int)this + 224));
-        ((EPhysics *)this)->SaveRelAnimVel(((Unk *)((int)this + 128))->Func_00401e80((int)&v11, (float)(1.0f / a1)));
+        ((RailControlHandler *)v5)->AlterDesiredHeight(((EVec3 *)((int)this + 128))->Dot(*(const EVec3 *)((int)this + 224)));
+        ((EPhysics *)this)->SaveRelAnimVel(*(const EVec3 *)(((Unk *)((int)this + 128))->Func_00401e80((int)&v11, (float)(1.0f / a1))));
         v28 = 0.0f;
         v26 = 0.0f;
         v21 = 0.0f;
@@ -578,10 +582,10 @@ int EPlayerPhysicsInt::Move_Rail(int a0, float a1)
 }
 
 // EPlayerPhysicsInt::Move_Cantilever(EMat4&, float)
-int EPlayerPhysicsInt::Move_Cantilever(int a0, float a1)
+int EPlayerPhysicsInt::Move_Cantilever(EMat4 &mat4, float a1)
 {
     ((Unk *)((int)this + 128))->Func_00413150(2.0f);
-    return ((EPhysics *)this)->Move_Animation(a0, a1, 0, 0);
+    return ((EPhysics *)this)->Move_Animation((int)&mat4, a1, 0, 0);
 }
 
 // EPlayerPhysicsInt::End(float)
@@ -591,7 +595,7 @@ int EPlayerPhysicsInt::End(float a0)
 }
 
 // EPlayerPhysicsInt::Collide_TryAutoMount(EPhysics::ECollideEx const&, EPhysics::ECollideEx&, EVec3 const&)
-bool EPlayerPhysicsInt::Collide_TryAutoMount(int a0, int a1, int a2)
+bool EPlayerPhysicsInt::Collide_TryAutoMount(int a0, int a1, const EVec3 &vec3)
 {
     float v117;
     float v113;
@@ -610,28 +614,28 @@ bool EPlayerPhysicsInt::Collide_TryAutoMount(int a0, int a1, int a2)
     float v11;
     S12 v5;
 
-    if (*(int *)(a0 + 124) != 2 || ((Unk *)(a0 + 144))->Func_00401900((int)this + 200) > -0.707) {
+    if (*(int *)(a0 + 124) != 2 || ((EVec3 *)(a0 + 144))->Dot(*(const EVec3 *)((int)this + 200)) > -0.707) {
         return false;
     }
     if (!(g_786b40 & 1)) {
         g_786b40 = g_786b40 | 1;
         g_786b3c_f = g_704e90_f + g_704dc4_f;
     }
-    *(S12 *)&v5 = *(S12 *)a2;
+    *(S12 *)&v5 = *(S12 *)&vec3;
     ((Unk *)&v5)->Func_00401dc0((int)&v26, Func_004135c0((int)&v70, g_786b3c_f, (int)this + 224));
-    v21 = ((ECollisionManager *)m_58)->LineCheck((int)&v5, (int)&v26, a1, m_50, 0.0f);
+    v21 = ((ECollisionManager *)m_58)->LineCheck(*(const EVec3 *)&v5, *(const EVec3 *)&v26, *(ECollide *)a1, (EEntity *)(m_50), 0.0f);
     if (v21) {
         return false;
     }
     *(S12 *)&v5 = *(S12 *)&v26;
     ((Unk *)&v5)->Func_00401dc0((int)&v39, Func_004135c0((int)&v83, 7e+01f, (int)this + 200));
-    v28 = ((ECollisionManager *)m_58)->LineCheck((int)&v5, (int)&v39, a1, m_50, 0.0f);
+    v28 = ((ECollisionManager *)m_58)->LineCheck(*(const EVec3 *)&v5, *(const EVec3 *)&v39, *(ECollide *)a1, (EEntity *)(m_50), 0.0f);
     if (v28) {
         return false;
     }
     *(S12 *)&v5 = *(S12 *)&v39;
     ((Unk *)&v5)->Func_00401dc0((int)&v59, Func_004135c0((int)&v91, -g_786b3c_f, (int)this + 224));
-    v45 = ((ECollisionManager *)m_58)->LineCheck((int)&v5, (int)&v59, a1, m_50, 0.0f);
+    v45 = ((ECollisionManager *)m_58)->LineCheck(*(const EVec3 *)&v5, *(const EVec3 *)&v59, *(ECollide *)a1, (EEntity *)(m_50), 0.0f);
     if (v45 != 1) {
         return false;
     }
@@ -649,7 +653,7 @@ bool EPlayerPhysicsInt::Collide_TryAutoMount(int a0, int a1, int a2)
     }
     v117 = v11;
     L_4737c1:;
-    if (v11 == v117 && ((Unk *)(a1 + 156))->Func_00401900((int)this + 224) > 0.94) {
+    if (v11 == v117 && ((EVec3 *)(a1 + 156))->Dot(*(const EVec3 *)((int)this + 224)) > 0.94) {
         return true;
     } else {
         return false;
@@ -657,7 +661,7 @@ bool EPlayerPhysicsInt::Collide_TryAutoMount(int a0, int a1, int a2)
 }
 
 // EPlayerPhysicsInt::Collide_CheckLedge(EVec3 const&, ECollide&, bool)
-bool EPlayerPhysicsInt::Collide_CheckLedge(int a0, int a1, unsigned char a2)
+bool EPlayerPhysicsInt::Collide_CheckLedge(const EVec3 &vec3, ECollide &collide, bool a2)
 {
     S24 v106;
     S60 v102;
@@ -694,28 +698,28 @@ bool EPlayerPhysicsInt::Collide_CheckLedge(int a0, int a1, unsigned char a2)
     v26 = 8e+01f;
     v11 = 1e+01f;
     if (a2) {
-        ((Unk *)a0)->Func_00401dc0((int)&v59, ((Unk *)((int)this + 200))->Func_00401e80((int)&v113, (float)(v5 + v21)));
-        v45 = ((ECollisionManager *)m_58)->LineCheck(a0, (int)&v59, a1, m_50, 0.0f);
+        ((Unk *)&vec3)->Func_00401dc0((int)&v59, ((Unk *)((int)this + 200))->Func_00401e80((int)&v113, (float)(v5 + v21)));
+        v45 = ((ECollisionManager *)m_58)->LineCheck(vec3, *(const EVec3 *)&v59, collide, (EEntity *)(m_50), 0.0f);
         if (v45) {
             return false;
         }
         ((Unk *)((int)this + 224))->Func_00401e80((int)&v28, (float)-(*(float *)g_77ecac + 1e+01f));
-        v45 = ((ECollisionManager *)m_58)->LineCheck((int)&v59, ((Unk *)&v59)->Func_00401dc0((int)&v117, (int)&v28), a1, m_50, 0.0f);
-        if (*(float *)(a1 + 44) < *(float *)g_77ecac) {
+        v45 = ((ECollisionManager *)m_58)->LineCheck(*(const EVec3 *)&v59, *(const EVec3 *)(((Unk *)&v59)->Func_00401dc0((int)&v117, (int)&v28)), collide, (EEntity *)(m_50), 0.0f);
+        if (*(float *)((int)&collide + 44) < *(float *)g_77ecac) {
             return false;
         }
         ((Unk *)((int)this + 224))->Func_00401e80((int)&v70, -v11);
-        ((Unk *)a0)->Func_00401e20((int)&v39, ((Unk *)((int)this + 200))->Func_00401e80((int)&v153, v26));
-        v45 = ((ECollisionManager *)m_58)->LineCheck(((Unk *)&v59)->Func_00401dc0((int)&v8, (int)&v70), ((Unk *)&v39)->Func_00401dc0((int)&v157, (int)&v70), a1, m_50, 0.0f);
-        if (!v45 || *(float *)(a1 + 44) < v5) {
+        ((Unk *)&vec3)->Func_00401e20((int)&v39, ((Unk *)((int)this + 200))->Func_00401e80((int)&v153, v26));
+        v45 = ((ECollisionManager *)m_58)->LineCheck(*(const EVec3 *)(((Unk *)&v59)->Func_00401dc0((int)&v8, (int)&v70)), *(const EVec3 *)(((Unk *)&v39)->Func_00401dc0((int)&v157, (int)&v70)), collide, (EEntity *)(m_50), 0.0f);
+        if (!v45 || *(float *)((int)&collide + 44) < v5) {
             return false;
         }
-        Func_00475750(a1);  // EPlayerPhysicsInt::handleHangPlane(ECollide const&)
+        handleHangPlane((int)&collide);
         return true;
     } else {
         *(S12 *)&v19 = *(S12 *)((int)this + 64);
         ((Unk *)&v19)->Func_00401e20((int)&v83, (int)this + 0x1b8);
-        v92 = ((Unk *)&v83)->Func_00401900((int)this + 224);
+        v92 = ((EVec3 *)&v83)->Dot(*(const EVec3 *)((int)this + 224));
         ((Unk *)&v83)->Func_00413100(Func_004135c0((int)&v24, v92, (int)this + 224));
         if (v92 > 0.0f || v92 < -8e+01f) {
             return false;
@@ -723,17 +727,17 @@ bool EPlayerPhysicsInt::Collide_CheckLedge(int a0, int a1, unsigned char a2)
         *(S12 *)&v34 = *(S12 *)((int)this + 64);
         ((Unk *)&v34)->Func_00401e20((int)&v91, Func_004135c0((int)&v38, (float)(v92 + 1e+01f), (int)this + 224));
         ((Unk *)&v91)->Func_00401e20((int)&v94, ((Unk *)((Unk *)&v83)->Func_00413410((int)&v43))->Func_00401e80((int)&v80, 1.8e+02f));
-        v93 = ((ECollisionManager *)m_58)->LineCheck((int)&v91, (int)&v94, a1, m_50, 0.0f);
+        v93 = ((ECollisionManager *)m_58)->LineCheck(*(const EVec3 *)&v91, *(const EVec3 *)&v94, collide, (EEntity *)(m_50), 0.0f);
         if (!v93) {
             return false;
         }
-        Func_00475750(a1);  // EPlayerPhysicsInt::handleHangPlane(ECollide const&)
+        handleHangPlane((int)&collide);
         return true;
     }
 }
 
 // EPlayerPhysicsInt::handleLadder(ECollide const&)
-void EPlayerPhysicsInt::handleLadder(int a0)
+void EPlayerPhysicsInt::handleLadder(const ECollide &collide)
 {
     int v28;
     int v26;
@@ -741,10 +745,10 @@ void EPlayerPhysicsInt::handleLadder(int a0)
     S36 v11;
     S16 v5;
 
-    *(S16 *)((int)this + 0x174) = *(S16 *)((Unk *)a0)->Func_00412230((int)&v5);
-    memcpy((void *)((int)this + 0x184), (void *)((ECollide *)a0)->Construct((int)&v11), 36);
-    Func_00475a40(*(int *)(a0 + 168), 27);  // EPlayerPhysicsInt::setHitEntityAndFlag(EEntity*, PhysicsStateFlag)
-    if ((*(int *)(a0 + 172) & 1)) {
+    *(S16 *)((int)this + 0x174) = *(S16 *)((Unk *)&collide)->Func_00412230((int)&v5);
+    memcpy((void *)((int)this + 0x184), (void *)((ECollide *)&collide)->Construct((EEntity *)&v11), 36);
+    setHitEntityAndFlag(*(int *)((int)&collide + 168), 27);
+    if ((*(int *)((int)&collide + 172) & 1)) {
         v28 = (int)this + 148;
         v26 = K(2) >> 5;
         v21 = 1 << (K(2) & 31);
@@ -753,7 +757,7 @@ void EPlayerPhysicsInt::handleLadder(int a0)
 }
 
 // EPlayerPhysicsInt::handleClimbWall(ECollide const&)
-void EPlayerPhysicsInt::handleClimbWall(int a0)
+void EPlayerPhysicsInt::handleClimbWall(const ECollide &collide)
 {
     int v59;
     int v45;
@@ -768,10 +772,10 @@ void EPlayerPhysicsInt::handleClimbWall(int a0)
     v26 = K(44) >> 5;
     v21 = 1 << (K(44) & 31);
     ((int *)v28)[v26] = ((int *)v28)[v26] | v21;
-    *(S16 *)((int)this + 0x174) = *(S16 *)((Unk *)a0)->Func_00412230((int)&v5);
-    memcpy((void *)((int)this + 0x184), (void *)((ECollide *)a0)->Construct((int)&v11), 36);
-    m_1a8 = *(int *)(a0 + 172);
-    if ((*(int *)(a0 + 172) & 1)) {
+    *(S16 *)((int)this + 0x174) = *(S16 *)((Unk *)&collide)->Func_00412230((int)&v5);
+    memcpy((void *)((int)this + 0x184), (void *)((ECollide *)&collide)->Construct((EEntity *)&v11), 36);
+    m_1a8 = *(int *)((int)&collide + 172);
+    if ((*(int *)((int)&collide + 172) & 1)) {
         v59 = (int)this + 148;
         v45 = K(2) >> 5;
         v39 = 1 << (K(2) & 31);
@@ -780,31 +784,31 @@ void EPlayerPhysicsInt::handleClimbWall(int a0)
 }
 
 // EPlayerPhysicsInt::handlePole(ECollide const&)
-void EPlayerPhysicsInt::handlePole(int a0)
+void EPlayerPhysicsInt::handlePole(const ECollide &collide)
 {
     S36 v11;
     S16 v5;
 
-    *(S16 *)((int)this + 0x174) = *(S16 *)((Unk *)a0)->Func_00412230((int)&v5);
-    memcpy((void *)((int)this + 0x184), (void *)((ECollide *)a0)->Construct((int)&v11), 36);
-    Func_00475a40(*(int *)(a0 + 168), 29);  // EPlayerPhysicsInt::setHitEntityAndFlag(EEntity*, PhysicsStateFlag)
+    *(S16 *)((int)this + 0x174) = *(S16 *)((Unk *)&collide)->Func_00412230((int)&v5);
+    memcpy((void *)((int)this + 0x184), (void *)((ECollide *)&collide)->Construct((EEntity *)&v11), 36);
+    setHitEntityAndFlag(*(int *)((int)&collide + 168), 29);
 }
 
 // EPlayerPhysicsInt::handleGroundPlane(ECollide const&)
-void EPlayerPhysicsInt::handleGroundPlane(int a0)
+void EPlayerPhysicsInt::handleGroundPlane(const ECollide &collide)
 {
     S36 v11;
     S16 v5;
 
-    if (!(*(int *)(a0 + 172) & 0x2020)) {
+    if (!(*(int *)((int)&collide + 172) & 0x2020)) {
         return;
     }
-    *(S16 *)((int)this + 0x174) = *(S16 *)((Unk *)a0)->Func_00412230((int)&v5);
-    memcpy((void *)((int)this + 0x184), (void *)((ECollide *)a0)->Construct((int)&v11), 36);
+    *(S16 *)((int)this + 0x174) = *(S16 *)((Unk *)&collide)->Func_00412230((int)&v5);
+    memcpy((void *)((int)this + 0x184), (void *)((ECollide *)&collide)->Construct((EEntity *)&v11), 36);
 }
 
 // EPlayerPhysicsInt::handleHangPlane(ECollide const&)
-void EPlayerPhysicsInt::handleHangPlane(int a0)
+void EPlayerPhysicsInt::handleHangPlane(const ECollide &collide)
 {
     int v117;
     int v113;
@@ -823,11 +827,11 @@ void EPlayerPhysicsInt::handleHangPlane(int a0)
     S36 v11;
     S16 v5;
 
-    if (*(int *)(a0 + 168) != 0) {
-        v21 = *(int *)(*(int *)(a0 + 168) + 16);
+    if (*(int *)((int)&collide + 168) != 0) {
+        v21 = *(int *)(*(int *)((int)&collide + 168) + 16);
         if (*(int *)(v21 + 0x110) != 4) {
             v26 = *(int *)(g_78bc20 + 0x8188);
-            if (*(int *)(a0 + 168) != v26) {
+            if (*(int *)((int)&collide + 168) != v26) {
                 return;
             }
         }
@@ -841,16 +845,16 @@ void EPlayerPhysicsInt::handleHangPlane(int a0)
         v59 = 1 << (K(19) & 31);
         ((int *)v83)[v70] = ((int *)v83)[v70] | v59;
     } else {
-        if ((*(int *)(a0 + 172) & 1)) {
+        if ((*(int *)((int)&collide + 172) & 1)) {
             v93 = (int)this + 148;
             v92 = K(3) >> 5;
             v91 = 1 << (K(3) & 31);
             ((int *)v93)[v92] = ((int *)v93)[v92] | v91;
             if (m_b4 == 0) {
-                m_b4 = *(int *)(a0 + 168);
+                m_b4 = *(int *)((int)&collide + 168);
             }
         } else {
-            if (!(*(int *)(a0 + 172) & 0x10200)) {
+            if (!(*(int *)((int)&collide + 172) & 0x10200)) {
                 v117 = (int)this + 148;
                 v113 = K(19) >> 5;
                 v94 = 1 << (K(19) & 31);
@@ -858,13 +862,13 @@ void EPlayerPhysicsInt::handleHangPlane(int a0)
             }
         }
     }
-    *(S16 *)((int)this + 0x174) = *(S16 *)((Unk *)a0)->Func_00412230((int)&v5);
-    memcpy((void *)((int)this + 0x184), (void *)((ECollide *)a0)->Construct((int)&v11), 36);
-    Func_00475a40(*(int *)(a0 + 168), -1);  // EPlayerPhysicsInt::setHitEntityAndFlag(EEntity*, PhysicsStateFlag)
+    *(S16 *)((int)this + 0x174) = *(S16 *)((Unk *)&collide)->Func_00412230((int)&v5);
+    memcpy((void *)((int)this + 0x184), (void *)((ECollide *)&collide)->Construct((EEntity *)&v11), 36);
+    setHitEntityAndFlag(*(int *)((int)&collide + 168), -1);
 }
 
 // EPlayerPhysicsInt::handleMount(ECollide const&)
-void EPlayerPhysicsInt::handleMount(int a0)
+void EPlayerPhysicsInt::handleMount(const ECollide &collide)
 {
     int v45;
     int v39;
@@ -874,10 +878,10 @@ void EPlayerPhysicsInt::handleMount(int a0)
     S36 v11;
     S16 v5;
 
-    if (*(int *)(a0 + 168) != 0) {
+    if (*(int *)((int)&collide + 168) != 0) {
         v21 = *(int *)(g_78bc20 + 0x8188);
-        if (*(int *)(a0 + 168) != v21) {
-            v26 = *(int *)(*(int *)(a0 + 168) + 16);
+        if (*(int *)((int)&collide + 168) != v21) {
+            v26 = *(int *)(*(int *)((int)&collide + 168) + 16);
             if (*(int *)(v26 + 0x110) != 4) {
                 return;
             }
@@ -887,12 +891,12 @@ void EPlayerPhysicsInt::handleMount(int a0)
     v39 = K(11) >> 5;
     v28 = 1 << (K(11) & 31);
     ((int *)v45)[v39] = ((int *)v45)[v39] | v28;
-    *(S16 *)((int)this + 0x174) = *(S16 *)((Unk *)a0)->Func_00412230((int)&v5);
-    memcpy((void *)((int)this + 0x184), (void *)((ECollide *)a0)->Construct((int)&v11), 36);
+    *(S16 *)((int)this + 0x174) = *(S16 *)((Unk *)&collide)->Func_00412230((int)&v5);
+    memcpy((void *)((int)this + 0x184), (void *)((ECollide *)&collide)->Construct((EEntity *)&v11), 36);
 }
 
 // EPlayerPhysicsInt::setHitEntityAndFlag(EEntity*, PhysicsStateFlag)
-void EPlayerPhysicsInt::setHitEntityAndFlag(int a0, int a1)
+void EPlayerPhysicsInt::setHitEntityAndFlag(EEntity *entity, PhysicsStateFlag a1)
 {
     int v157;
     int v153;
@@ -913,7 +917,7 @@ void EPlayerPhysicsInt::setHitEntityAndFlag(int a0, int a1)
     int v11;
     int v5;
 
-    if (a0 == 0) {
+    if (entity == 0) {
         v5 = 0;
         for (; (unsigned int)v5 < 4; v5 = v5 + 1) {
             v45 = g_704eb8_a[v5];
@@ -925,7 +929,7 @@ void EPlayerPhysicsInt::setHitEntityAndFlag(int a0, int a1)
         m_a0 = 0;
         return;
     }
-    if (a1 == -1) {
+    if ((int)a1 == -1) {
         v11 = 0;
         for (; (unsigned int)v11 < 4; v11 = v11 + 1) {
             v91 = g_704eb8_a[v11];
@@ -936,7 +940,7 @@ void EPlayerPhysicsInt::setHitEntityAndFlag(int a0, int a1)
                 return;
             }
         }
-        m_a0 = a0;
+        m_a0 = (int)entity;
         return;
     }
     v21 = 0;
@@ -948,14 +952,14 @@ void EPlayerPhysicsInt::setHitEntityAndFlag(int a0, int a1)
         ((int *)v94)[v93] = ~v92 & ((int *)v94)[v93];
     }
     v157 = (int)this + 148;
-    v153 = a1 >> 5;
-    v117 = 1 << (a1 & 31);
+    v153 = (int)a1 >> 5;
+    v117 = 1 << ((int)a1 & 31);
     ((int *)v157)[v153] = ((int *)v157)[v153] | v117;
-    m_a0 = a0;
+    m_a0 = (int)entity;
 }
 
 // EPlayerPhysicsInt::Collide_OOW_Kludge(EMat4&)
-void EPlayerPhysicsInt::Collide_OOW_Kludge(int a0)
+void EPlayerPhysicsInt::Collide_OOW_Kludge(EMat4 &mat4)
 {
     int v43;
     int v38;
@@ -985,21 +989,21 @@ void EPlayerPhysicsInt::Collide_OOW_Kludge(int a0)
     v91 = ((EPhysics *)this)->GetMinY();
     ((Unk *)&v83)->Func_004156d0(m_50);
     v28 = 1;
-    *(S12 *)&v11 = *(S12 *)(a0 + 48);
-    *(S12 *)&v5 = *(S12 *)(a0 + 16);
+    *(S12 *)&v11 = *(S12 *)((int)&mat4 + 48);
+    *(S12 *)&v5 = *(S12 *)((int)&mat4 + 16);
     v59 = 1.0f;
-    if (((ECollisionManager *)m_58)->LineCheck(((Unk *)&v11)->Func_00401dc0((int)&v113, Func_004135c0((int)&v94, (float)(v91 + 6e+01f), (int)&v5)), ((Unk *)&v11)->Func_00401dc0((int)&v93, Func_004135c0((int)&v92, v91, (int)&v5)), (int)&v83, m_50, 0.0f)) {
+    if (((ECollisionManager *)m_58)->LineCheck(*(const EVec3 *)(((Unk *)&v11)->Func_00401dc0((int)&v113, Func_004135c0((int)&v94, (float)(v91 + 6e+01f), (int)&v5))), *(const EVec3 *)(((Unk *)&v11)->Func_00401dc0((int)&v93, Func_004135c0((int)&v92, v91, (int)&v5))), *(ECollide *)&v83, (EEntity *)(m_50), 0.0f)) {
         v38 = ((Unk *)&v70)->Func_00401e20((int)&v153, Func_004135c0((int)&v117, v91, (int)&v5));
-        *(float *)(a0 + 48) = *(float *)v38;
-        *(float *)(a0 + 52) = *(float *)(v38 + 4);
-        *(float *)(a0 + 56) = *(float *)(v38 + 8);
+        *(float *)((int)&mat4 + 48) = *(float *)v38;
+        *(float *)((int)&mat4 + 52) = *(float *)(v38 + 4);
+        *(float *)((int)&mat4 + 56) = *(float *)(v38 + 8);
         return;
     }
-    if (!g_786ae8_b && ((Unk *)&v5)->Func_00401900((int)this + 236) > 0.999 && m_130 > 9.9e+03f && ((Bits8<2, 1> *)&*(unsigned char *)(g_78bc20 + 0x9035))->v) {
+    if (!g_786ae8_b && ((EVec3 *)&v5)->Dot(*(const EVec3 *)((int)this + 236)) > 0.999 && m_130 > 9.9e+03f && ((Bits8<2, 1> *)&*(unsigned char *)(g_78bc20 + 0x9035))->v) {
         v43 = (int)this + 0x1b8;
-        *(float *)(a0 + 48) = *(float *)v43;
-        *(float *)(a0 + 52) = *(float *)(v43 + 4);
-        *(float *)(a0 + 56) = *(float *)(v43 + 8);
+        *(float *)((int)&mat4 + 48) = *(float *)v43;
+        *(float *)((int)&mat4 + 52) = *(float *)(v43 + 4);
+        *(float *)((int)&mat4 + 56) = *(float *)(v43 + 8);
         v19 = 0.0f;
         v8 = 0.0f;
         v157 = 0.0f;

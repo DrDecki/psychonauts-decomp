@@ -40,8 +40,8 @@ public:
     int Func_004b5f40(int a0);
     void Destruct();
     void InitFrame(int a0, int a1);
-    void GetParticles(int a0, int a1);
-    void SetText(int a0);
+    void GetParticles(PARTICLE *particle, int a1);
+    void SetText(const char *str);
     float GetMaxExtent();
 
     int m_0;
@@ -132,12 +132,12 @@ void ETextDistribution::InitFrame(int a0, int a1)
 }
 
 // ETextDistribution::GetParticles(PARTICLE*, int)
-void ETextDistribution::GetParticles(int a0, int a1)
+void ETextDistribution::GetParticles(PARTICLE *particle, int a1)
 {
 }
 
 // ETextDistribution::SetText(char const*)
-void ETextDistribution::SetText(int a0)
+void ETextDistribution::SetText(const char *str)
 {
     int v26;
     int v21;
@@ -145,7 +145,7 @@ void ETextDistribution::SetText(int a0)
     int v5;
 
     if (m_14 != 0) {
-        if ((unsigned int)m_10 < strlen((const char *)a0) + 1) {
+        if ((unsigned int)m_10 < strlen((const char *)str) + 1) {
             v5 = m_14;
             _aligned_free((void *)v5);
             m_10 = 0;
@@ -153,12 +153,12 @@ void ETextDistribution::SetText(int a0)
         }
     }
     if (m_14 == 0) {
-        m_10 = strlen((const char *)a0) + 1;
+        m_10 = strlen((const char *)str) + 1;
         v21 = m_10;
         v11 = (int)_aligned_malloc(v21, 16);
         m_14 = v11;
     }
-    (int)strncpy((char *)m_14, (const char *)a0, m_10);
+    (int)strncpy((char *)m_14, (const char *)str, m_10);
     *(unsigned char *)(m_10 + m_14 + -1) = 0;
     m_18 = 0;
     v26 = (int)this + 32;

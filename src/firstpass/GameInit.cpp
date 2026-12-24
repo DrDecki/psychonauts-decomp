@@ -136,7 +136,6 @@ struct Unk {
     int Func_00408960(int, int);
     int Func_004282a0();
     int Func_0045a4f0();
-    int Func_004a8440(float, float);
     int Func_00501630();
     int Func_00507560();
     int Func_00508aa0();
@@ -273,7 +272,7 @@ public:
 
 class EControlHandlerFactory : public Unk {
 public:
-    static int Create(int, int);
+    static int Create(GameApp *, CONTROL_HANDLER_TYPE);
 };
 
 class EDialogChoiceControlHandler : public Unk {
@@ -312,7 +311,7 @@ public:
 
 class EGameTextureManager : public Unk {
 public:
-    int AddTexture(const char *, int, int);
+    int AddTexture(const char *, unsigned int, EBitmap *);
 };
 
 class EHashBase : public Unk {
@@ -328,6 +327,7 @@ public:
 class EParticleEmitterEntity : public Unk {
 public:
     int SetActive(int);
+    int SetConeAngle(float, float);
     int SetMaxStartOffset(float);
     int SetParticleStartSize(float, float);
     int SetStartColor(float, float, float, float);
@@ -347,7 +347,7 @@ public:
 
 class EPsiBlastManager : public Unk {
 public:
-    int Construct(int, int);
+    int Construct(EDomain *, int);
 };
 
 class EScriptVM : public Unk {
@@ -367,13 +367,13 @@ public:
 
 class GameApp : public Unk {
 public:
-    bool IsInitialized(int a0);
+    bool IsInitialized(EGameSubsystem a0);
     static int InitLua();
     int InitLua2();
     int InitControlHandlers();
     int ShutdownControlHandlers();
     int InitEntities();
-    int GetControlHandlerByType(int);
+    int GetControlHandlerByType(CONTROL_HANDLER_TYPE);
     int LoadLocalizedTextBank(const char *);
 
     char pad0[0xc];
@@ -442,9 +442,9 @@ void Class_00500070::Func_00508b20(int a0, unsigned char a1)
 }
 
 // GameApp::IsInitialized(EGameSubsystem)
-bool GameApp::IsInitialized(int a0)
+bool GameApp::IsInitialized(EGameSubsystem a0)
 {
-    return (int)((m_9e04 & a0) == a0);
+    return (int)((m_9e04 & (int)a0) == (int)a0);
 }
 
 int Func_00509a10()
@@ -549,20 +549,20 @@ int GameApp::InitControlHandlers()
     v5 = 0;
     for (; v5 < 20; v5 = v5 + 1) {
         v11 = v5;
-        ((int *)((int)this + 0x8244))[v11] = EControlHandlerFactory::Create((int)this, v11);
+        ((int *)((int)this + 0x8244))[v11] = EControlHandlerFactory::Create((GameApp *)this, (CONTROL_HANDLER_TYPE)v11);
     }
     m_8238 = 0;
     m_8234 = 0;
-    m_823c = GetControlHandlerByType(1);
+    m_823c = GetControlHandlerByType((CONTROL_HANDLER_TYPE)1);
     ((EBubbleControlHandler *)m_823c)->InitializeInventory();
-    m_8240 = GetControlHandlerByType(8);
-    m_88c4 = GetControlHandlerByType(12);
+    m_8240 = GetControlHandlerByType((CONTROL_HANDLER_TYPE)8);
+    m_88c4 = GetControlHandlerByType((CONTROL_HANDLER_TYPE)12);
     ((EProfileControlHandler *)m_88c4)->Startup();
-    m_88c8 = GetControlHandlerByType(18);
-    m_88d0 = ((GameApp *)g_78bc20)->GetControlHandlerByType(14);
-    m_88d4 = ((GameApp *)g_78bc20)->GetControlHandlerByType(17);
+    m_88c8 = GetControlHandlerByType((CONTROL_HANDLER_TYPE)18);
+    m_88d0 = ((GameApp *)g_78bc20)->GetControlHandlerByType((CONTROL_HANDLER_TYPE)14);
+    m_88d4 = ((GameApp *)g_78bc20)->GetControlHandlerByType((CONTROL_HANDLER_TYPE)17);
     ((ESlideshowControlHandler *)m_88d4)->Startup();
-    m_88cc = ((GameApp *)g_78bc20)->GetControlHandlerByType(19);
+    m_88cc = ((GameApp *)g_78bc20)->GetControlHandlerByType((CONTROL_HANDLER_TYPE)19);
     return Func_00508b20(8, 1);
 }
 
@@ -635,7 +635,7 @@ int GameApp::InitEntities()
     m_8198 = v94;
     ((EInvisibilityEntity *)m_8198)->Init();
     v21 = (int)_aligned_malloc(48, 16);
-    m_81a4 = v21 != 0 ? ((EPsiBlastManager *)v21)->Construct(m_81a8, 6) : 0;
+    m_81a4 = v21 != 0 ? ((EPsiBlastManager *)v21)->Construct((EDomain *)(m_81a8), 6) : 0;
     v153 = m_818c;
     ((EPlayerEntity *)v153)->SetupMesh("characters/dartnew.plb", 1, 0);
     v157 = m_818c;
@@ -661,7 +661,7 @@ int GameApp::InitEntities()
     ((V26_ii *)v11)->Call(0xfa0);
     *(float *)(v11 + 0x1c8) = 3e+01f;
     ((V27_i *)v11)->Call();
-    ((Unk *)v11)->Func_004a8440((float)(g_70b7e8_f / 4.0f), (float)(g_70b7e8_f * 3.0f / 4.0f));
+    ((EParticleEmitterEntity *)v11)->SetConeAngle((float)(g_70b7e8_f / 4.0f), (float)(g_70b7e8_f * 3.0f / 4.0f));
     *(float *)(v11 + 208) = 1.0f;
     *(float *)(v11 + 212) = 1e+01f;
     ((EParticleEmitterEntity *)v11)->SetParticleStartSize(15.0f, 15.0f);

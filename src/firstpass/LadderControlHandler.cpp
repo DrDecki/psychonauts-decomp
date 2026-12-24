@@ -70,7 +70,7 @@ public:
 class EControlHandler : public Unk {
 public:
     int CleanupReferences();
-    int Construct(int);
+    int Construct(GameApp *);
     int ControlsNeedBothHands(int);
     bool Deactivate();
     int LevelInit();
@@ -79,7 +79,7 @@ public:
 
 class ELadderControlHandler : public Unk {
 public:
-    int Construct(int a0);
+    int Construct(GameApp *gameApp);
     int Func_00529320();
     int Func_00529330();
     int Func_00529340();
@@ -115,11 +115,11 @@ public:
 
 class GameApp : public Unk {
 public:
-    unsigned char SetControlHandler(int, int);
+    unsigned char SetControlHandler(CONTROL_HANDLER_TYPE, void *);
 };
 
 // ELadderControlHandler::ELadderControlHandler(GameApp*)
-int ELadderControlHandler::Construct(int a0)
+int ELadderControlHandler::Construct(GameApp *gameApp)
 {
     int v45;
     int v39;
@@ -129,7 +129,7 @@ int ELadderControlHandler::Construct(int a0)
     int v11;
     int v5;
 
-    ((EControlHandler *)this)->Construct(a0);
+    ((EControlHandler *)this)->Construct(gameApp);
     m_0 = (int)&g_70d27c_c;
     m_230 = 0;
     v5 = (int)this + 0x234;
@@ -307,7 +307,7 @@ unsigned char ELadderControlHandler::Detach(float a0)
     ((Unk *)v5)->Func_00445e40(28);
     *(int *)(v11 + 160) = 0;
     *(S12 *)(v11 + 236) = *(S12 *)((int)this + 0x234);
-    return ((GameApp *)m_18)->SetControlHandler(0, 0);
+    return ((GameApp *)m_18)->SetControlHandler((CONTROL_HANDLER_TYPE)0, 0);
 }
 
 // ELanguageInfo::ELanguageInfo()

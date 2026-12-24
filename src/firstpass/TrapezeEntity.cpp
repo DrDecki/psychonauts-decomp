@@ -36,7 +36,6 @@ extern "C" __declspec(dllimport) int __stdcall UpdateWindow(int);
 
 // member functions of any class
 struct Unk {
-    float Func_00401900(int);
     int Func_004137f0(int, int);
     int Func_00433e50(int, int);
     int Func_00614770(int);
@@ -104,24 +103,24 @@ public:
 class EEntity : public Unk {
 public:
     int SetEntityFlag(int, int);
-    bool SetPhysics(int);
+    bool SetPhysics(EPhysics *);
 };
 
 class EMesh : public Unk {
 public:
-    int SetRotation_00439cc0(int);
+    int SetRotation_00439cc0(const EEuler &);
 };
 
 class EMeshEntity : public Unk {
 public:
-    int Construct(int, int);
+    int Construct(EDomain *, const char *);
     int Destruct();
-    int InitEntity(int);
+    int InitEntity(EDomain *);
 };
 
 class EPhysics : public Unk {
 public:
-    int Construct(int);
+    int Construct(EEntity *);
     int Destruct();
     unsigned char SetRelRotation(int, int);
 };
@@ -139,9 +138,9 @@ public:
 
 class ETrapezeEntity : public Unk {
 public:
-    int Construct(int a0, int a1);
+    int Construct(EDomain *domain, const char *str);
     int Func_00614770(int a0);
-    int InitEntity(int a0);
+    int InitEntity(EDomain *domain);
     bool ResetPhysics();
     bool Reset();
     float GetLeftWidth();
@@ -160,7 +159,7 @@ public:
 
 class ETrapezePhysics : public Unk {
 public:
-    int Construct(int a0);
+    int Construct(ETrapezeEntity *trapezeEntity);
     int Func_00614c60(int a0);
     int Destruct();
     void SetSwingSpeed(float a0);
@@ -169,6 +168,7 @@ public:
     void Push(float a0, float a1);
     float CalculateEnergy(float a0, int a1);
     void SetTheta_ConstantEnergy(float a0);
+    float CalculateEnergy(float, float *);
 
     int m_0;
     char pad4[0x50];
@@ -186,10 +186,15 @@ public:
     float m_1d4;
 };
 
+class EVec3 : public Unk {
+public:
+    float Dot(const EVec3 &);
+};
+
 // ETrapezeEntity::ETrapezeEntity(EDomain*, char const*)
-int ETrapezeEntity::Construct(int a0, int a1)
+int ETrapezeEntity::Construct(EDomain *domain, const char *str)
 {
-    ((EMeshEntity *)this)->Construct(a0, a1);
+    ((EMeshEntity *)this)->Construct(domain, str);
     m_0 = (int)&g_714344_c;
     m_110 = 0.0f;
     m_114 = 0.0f;
@@ -207,7 +212,7 @@ int ETrapezeEntity::Func_00614770(int a0)
 }
 
 // ETrapezeEntity::InitEntity(EDomain*)
-int ETrapezeEntity::InitEntity(int a0)
+int ETrapezeEntity::InitEntity(EDomain *domain)
 {
     float v39;
     float v28;
@@ -216,14 +221,14 @@ int ETrapezeEntity::InitEntity(int a0)
     float v11;
     float v5;
 
-    ((EMeshEntity *)this)->InitEntity(a0);
+    ((EMeshEntity *)this)->InitEntity(domain);
     v39 = 0.0f;
     v28 = 0.0f;
     v26 = 0.0f;
     v21 = v39;
     v11 = v28;
     v5 = v26;
-    ((EMesh *)m_a8)->SetRotation_00439cc0((int)&v21);
+    ((EMesh *)m_a8)->SetRotation_00439cc0(*(const EEuler *)&v21);
     return ((EEntity *)this)->SetEntityFlag(4, 1);
 }
 
@@ -233,7 +238,7 @@ bool ETrapezeEntity::ResetPhysics()
     int v5;
 
     v5 = (int)_aligned_malloc(0x1e0, 16);
-    return ((EEntity *)this)->SetPhysics(v5 != 0 ? ((ETrapezePhysics *)v5)->Construct((int)this) : 0);
+    return ((EEntity *)this)->SetPhysics((EPhysics *)(v5 != 0 ? ((ETrapezePhysics *)v5)->Construct((ETrapezeEntity *)this) : 0));
 }
 
 // ETrapezeEntity::Reset()
@@ -287,9 +292,9 @@ void ETrapezeEntity::SetWidth(float a0)
 }
 
 // ETrapezePhysics::ETrapezePhysics(ETrapezeEntity*)
-int ETrapezePhysics::Construct(int a0)
+int ETrapezePhysics::Construct(ETrapezeEntity *trapezeEntity)
 {
-    ((EPhysics *)this)->Construct(a0);
+    ((EPhysics *)this)->Construct((EEntity *)trapezeEntity);
     m_0 = (int)&g_7143cc_c;
     memcpy((void *)((int)this + 0x180), (void *)&g_7933e0_c, 64);
     m_1c4 = 0.45f;
@@ -336,7 +341,7 @@ float ETrapezePhysics::GetAngleCosine()
     int v5;
 
     v5 = m_b8 != 0 ? m_b8 : (int)this + 16;
-    return ((Unk *)((int)this + 0x190))->Func_00401900(v5 + 16);
+    return ((EVec3 *)((int)this + 0x190))->Dot(*(const EVec3 *)(v5 + 16));
 }
 
 // ETrapezePhysics::Push(float, float)
@@ -351,7 +356,7 @@ void ETrapezePhysics::Push(float a0, float a1)
     int v5;
 
     a1 = a1 * 2.0f;
-    v11 = CalculateEnergy(-2.0f, (int)&v5);
+    v11 = CalculateEnergy(-2.0f, (float *)&v5);
     if (v11 > g_780ed4_f) {
         v28 = (double)*(float *)g_77ed8c * (a1 * a0);
         *(int *)&v28 = *(int *)&v28 & 0x7fffffff;
@@ -433,7 +438,7 @@ void ETrapezePhysics::SetTheta_ConstantEnergy(float a0)
     float v11;
     float v5;
 
-    v11 = CalculateEnergy(-2.0f, (int)&v5);
+    v11 = CalculateEnergy(-2.0f, (float *)&v5);
     v21 = v11 - v5;
     v26 = cos(a0);
     v28 = v26;

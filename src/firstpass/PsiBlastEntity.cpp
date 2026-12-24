@@ -94,7 +94,6 @@ struct Unk {
     int Func_00401e20(int, int);
     float Func_00413310();
     int Func_005f19c0(int);
-    int Func_005f3c70(int, int);
     int Func_005f3f20(int);
     int Func_005f5450();
     int Func_0069ba90(int);
@@ -109,24 +108,24 @@ int Func_005cfee0(int, const char *, int, int, int);
 class EEntity : public Unk {
 public:
     bool AttachScript(const char *, int, int, int, int, int);
-    unsigned char GetValue_004217f0(const char *, int);
-    unsigned char GetValue_004218e0(const char *, int);
+    unsigned char GetValue_004217f0(const char *, float &);
+    unsigned char GetValue_004218e0(const char *, int &);
 };
 
 class EMeshEntity : public Unk {
 public:
     int CleanupReferences();
-    int Construct(int, int);
+    int Construct(EDomain *, const char *);
     int Destruct();
-    int InitEntity(int);
+    int InitEntity(EDomain *);
     int ProcessFrame(float);
 };
 
 class EPsiBlastEntity : public Unk {
 public:
-    int Construct(int a0, int a1);
+    int Construct(EDomain *domain, const char *str);
     int Func_005f3f20(int a0);
-    bool InitEntity(int a0);
+    bool InitEntity(EDomain *domain);
     int Destruct();
     void ProcessFrame(float a0);
     float GetCurrentCharge();
@@ -156,21 +155,22 @@ class EPsiBlastManager : public Unk {
 public:
     void Destruct();
     void CleanupReferences();
-    void AimAtTarget(int a0);
-    int Activate(int a0, unsigned char a1);
-    void Charge(int a0, int a1);
-    void Launch_005f3520(int a0, int a1);
-    int Launch_005f3a20(int a0, int a1, int a2, int a3, int a4, float a5);
+    void AimAtTarget(EEntity *entity);
+    int Activate(EEntity *entity, unsigned char a1);
+    void Charge(int a0, const EVec3 *vec3);
+    void Launch_005f3520(EVec3 *vec3, int a1);
+    int Launch_005f3a20(EVec3 *vec3, EVec3 *vec3_2, int a2, int a3, int a4, float a5);
     void StandDown();
     float GetCurrentCharge(int a0);
-    bool Explode(int a0, int a1);
-    void SetPsiBlastColor(int a0, int a1);
-    void SetPsiBlastTexture(int a0, int a1);
+    bool Explode(EVec3 *vec3, EEntity *entity);
+    void SetPsiBlastColor(int a0, const EVec4 &vec4);
+    void SetPsiBlastTexture(int a0, unsigned int a1);
     void AttractModeReset();
     bool ReadyToFire(int a0);
     void SetAmmo(int a0);
     void AdjustAmmo(int a0);
-    int Activate(int, bool);
+    int Activate(EEntity *, bool);
+    int SetPsiBlastTexture(int, int);
 
     int m_0;
     int m_4;
@@ -187,19 +187,19 @@ public:
 
 class EScriptObject : public Unk {
 public:
-    unsigned char GetTableValue_005cb440(const char *, int);
-    int SendMessage(const char *, int, int, int);
+    unsigned char GetTableValue_005cb440(const char *, int &);
+    int SendMessage(const char *, EScriptObject *, const char *, EMessagePriority);
     unsigned char SetTableValue_005cb510(const char *, int);
 };
 
 class EScriptVM : public Unk {
 public:
-    unsigned char GetScriptTableValue_005d2390(int, const char *, int);
+    unsigned char GetScriptTableValue_005d2390(const EScriptObject *, const char *, float &);
 };
 
 class GameApp : public Unk {
 public:
-    int DelayedDelete_004fa190(int);
+    int DelayedDelete_004fa190(EEntity *);
 };
 
 // EPsiBlastManager::~EPsiBlastManager()
@@ -210,7 +210,7 @@ void EPsiBlastManager::Destruct()
 
     v5 = 0;
     for (; v5 < m_4; v5 = v5 + 1) {
-        ((GameApp *)g_78bc20)->DelayedDelete_004fa190(((int *)m_0)[v5]);
+        ((GameApp *)g_78bc20)->DelayedDelete_004fa190((EEntity *)(((int *)m_0)[v5]));
     }
     v11 = m_0;
     _aligned_free((void *)v11);
@@ -234,7 +234,7 @@ void EPsiBlastManager::CleanupReferences()
 }
 
 // EPsiBlastManager::AimAtTarget(EEntity*)
-void EPsiBlastManager::AimAtTarget(int a0)
+void EPsiBlastManager::AimAtTarget(EEntity *entity)
 {
     S12 v38;
     S12 v34;
@@ -262,11 +262,11 @@ void EPsiBlastManager::AimAtTarget(int a0)
 
     v5 = *(int *)(g_78bc20 + 0x818c);
     v11 = v5;
-    v21 = *(int *)(a0 + 16);
+    v21 = *(int *)((int)entity + 16);
     *(S64 *)&v26 = *(S64 *)(v21 + 16);
-    v28 = *(int *)(a0 + 16);
+    v28 = *(int *)((int)entity + 16);
     *(S12 *)&v39 = *(S12 *)(v28 + 64);
-    ((Unk *)&v39)->Func_00401dc0((int)&v59, ((V22_ii *)a0)->Call((int)&v45));
+    ((Unk *)&v39)->Func_00401dc0((int)&v59, ((V22_ii *)entity)->Call((int)&v45));
     if (m_1c != 0) {
         v70 = m_1c;
         v83 = *(int *)(v70 + 16);
@@ -290,12 +290,12 @@ void EPsiBlastManager::AimAtTarget(int a0)
             *(S12 *)&v153 = *(S12 *)((Unk *)&v117)->Func_00401e20((int)&v34, ((Unk *)&v19)->Func_00401dc0((int)&v24, (int)&v157));
         }
     }
-    ((Unk *)&v153)->Func_00413310();  // Vector3::Normalize
+    ((Unk *)&v153)->Func_00413310();  // EVec3::Normalize
     *(S12 *)((int)this + 16) = *(S12 *)((Unk *)&v153)->Func_0069ba90((int)&v38);
 }
 
 // EPsiBlastManager::Activate(EEntity*, bool)
-int EPsiBlastManager::Activate(int a0, unsigned char a1)
+int EPsiBlastManager::Activate(EEntity *entity, unsigned char a1)
 {
     int v26;
     int v21;
@@ -327,19 +327,19 @@ int EPsiBlastManager::Activate(int a0, unsigned char a1)
         *(int *)(((int *)m_0)[m_8] + 0x110) = 1;
         *(float *)(((int *)m_0)[m_8] + 0x114) = 0.0f;
         v26 = *(int *)(g_78bc20 + 0x818c);
-        if (a0 == v26) {
+        if ((int)entity == v26) {
             m_c = m_8;
         }
-        *(int *)(((int *)m_0)[m_8] + 0x148) = a0;
+        *(int *)(((int *)m_0)[m_8] + 0x148) = (int)entity;
         *(int *)(((int *)m_0)[m_8] + 0x14c) = 0;
-        Func_005f3c70(m_8, m_20);  // EPsiBlastManager::SetPsiBlastTexture(int, unsigned int)
+        SetPsiBlastTexture(m_8, m_20);
         return m_8;
     }
     return -1;
 }
 
 // EPsiBlastManager::Charge(int, EVec3 const*)
-void EPsiBlastManager::Charge(int a0, int a1)
+void EPsiBlastManager::Charge(int a0, const EVec3 *vec3)
 {
     int v21;
     int v11;
@@ -356,12 +356,12 @@ void EPsiBlastManager::Charge(int a0, int a1)
         *(int *)(v5 + 0x110) = 2;
         v11 = *(int *)(g_78bc20 + 0x818c);
         v21 = *(int *)(v11 + 12);
-        ((EScriptObject *)v21)->SendMessage("StartPsiBlastCharge", 0, 0, 0);
+        ((EScriptObject *)v21)->SendMessage("StartPsiBlastCharge", 0, 0, (EMessagePriority)0);
     }
 }
 
 // EPsiBlastManager::Launch(EVec3*, int)
-void EPsiBlastManager::Launch_005f3520(int a0, int a1)
+void EPsiBlastManager::Launch_005f3520(EVec3 *vec3, int a1)
 {
     int v93;
     int v92;
@@ -392,13 +392,13 @@ void EPsiBlastManager::Launch_005f3520(int a0, int a1)
             v21 = 3e+03f;
             v45 = *(int *)(g_78bc20 + 0x818c);
             v59 = *(int *)(v45 + 12);
-            ((EScriptVM *)(g_78bc20 + 0x9a34))->GetScriptTableValue_005d2390(v59, "PsiBlastRange", (int)&v21);
+            ((EScriptVM *)(g_78bc20 + 0x9a34))->GetScriptTableValue_005d2390((const EScriptObject *)v59, "PsiBlastRange", *(float *)&v21);
             *(float *)(v5 + 0x144) = v21;
             v11 = 0;
             v70 = *(int *)(g_78bc20 + 0x818c);
-            ((EEntity *)v70)->GetValue_004218e0("bChainBlast", (int)&v11);
+            ((EEntity *)v70)->GetValue_004218e0("bChainBlast", *(int *)&v11);
             v26 = (int)(v11 > 0);
-            ((EPsiBlastEntity *)v5)->Launch(a0, 0, v26);
+            ((EPsiBlastEntity *)v5)->Launch((int)vec3, 0, v26);
             m_c = -1;
             if (v26 && *(int *)(v5 + 0x14c) != 0) {
                 v39 = *(int *)(v5 + 0x14c);
@@ -421,7 +421,7 @@ void EPsiBlastManager::Launch_005f3520(int a0, int a1)
 }
 
 // EPsiBlastManager::Launch(EVec3*, EVec3*, EEntity*, float, bool, float)
-int EPsiBlastManager::Launch_005f3a20(int a0, int a1, int a2, int a3, int a4, float a5)
+int EPsiBlastManager::Launch_005f3a20(EVec3 *vec3, EVec3 *vec3_2, int a2, int a3, int a4, float a5)
 {
     int v94;
     int v93;
@@ -441,9 +441,9 @@ int EPsiBlastManager::Launch_005f3a20(int a0, int a1, int a2, int a3, int a4, fl
     if (a2 == -1) {
         a2 = 0;
     }
-    v11 = Activate(a2, a2 != 0);
-    if (a1 != 0) {
-        ((Unk *)a1)->Func_0069bb70((int)&v39);
+    v11 = Activate((EEntity *)a2, a2 != 0);
+    if (vec3_2 != 0) {
+        ((Unk *)vec3_2)->Func_0069bb70((int)&v39);
         v92 = -v39;
         v91 = -v28;
         v83 = -v26;
@@ -458,10 +458,10 @@ int EPsiBlastManager::Launch_005f3a20(int a0, int a1, int a2, int a3, int a4, fl
         a5 = 3e+03f;
         v93 = *(int *)(g_78bc20 + 0x818c);
         v94 = *(int *)(v93 + 12);
-        ((EScriptVM *)(g_78bc20 + 0x9a34))->GetScriptTableValue_005d2390(v94, "PsiBlastRange", (int)&*(int *)&a5);
+        ((EScriptVM *)(g_78bc20 + 0x9a34))->GetScriptTableValue_005d2390((const EScriptObject *)v94, "PsiBlastRange", *(float *)((int)&*(int *)&a5));
     }
     *(float *)(v5 + 0x144) = a5;
-    ((EPsiBlastEntity *)v5)->Launch(a0, 0, 0);
+    ((EPsiBlastEntity *)v5)->Launch((int)vec3, 0, 0);
     return v11;
 }
 
@@ -480,7 +480,7 @@ void EPsiBlastManager::StandDown()
         m_c = -1;
         v5 = *(int *)(g_78bc20 + 0x818c);
         v11 = *(int *)(v5 + 12);
-        ((EScriptObject *)v11)->SendMessage("EndPsiBlastCharge", 0, 0, 1);
+        ((EScriptObject *)v11)->SendMessage("EndPsiBlastCharge", 0, 0, (EMessagePriority)1);
     }
 }
 
@@ -498,18 +498,18 @@ float EPsiBlastManager::GetCurrentCharge(int a0)
 }
 
 // EPsiBlastManager::Explode(EVec3*, EEntity*)
-bool EPsiBlastManager::Explode(int a0, int a1)
+bool EPsiBlastManager::Explode(EVec3 *vec3, EEntity *entity)
 {
     return true;
 }
 
 // EPsiBlastManager::SetPsiBlastColor(int, EVec4 const&)
-void EPsiBlastManager::SetPsiBlastColor(int a0, int a1)
+void EPsiBlastManager::SetPsiBlastColor(int a0, const EVec4 &vec4)
 {
 }
 
 // EPsiBlastManager::SetPsiBlastTexture(int, unsigned int)
-void EPsiBlastManager::SetPsiBlastTexture(int a0, int a1)
+void EPsiBlastManager::SetPsiBlastTexture(int a0, unsigned int a1)
 {
     int v5;
 
@@ -543,7 +543,7 @@ bool EPsiBlastManager::ReadyToFire(int a0)
     v5 = 0.0f;
     v21 = 0.0f;
     v26 = *(int *)(g_78bc20 + 0x818c);
-    ((EEntity *)v26)->GetValue_004217f0("PsiBlastRate", (int)&v21);
+    ((EEntity *)v26)->GetValue_004217f0("PsiBlastRate", *(float *)&v21);
     if (v21 > g_7136fc_f) {
         v5 = 1.0f / v21;
     }
@@ -582,7 +582,7 @@ void EPsiBlastManager::AdjustAmmo(int a0)
     m_2c = m_2c + a0;
     v11 = *(int *)(g_78bc20 + 0x818c);
     v21 = *(int *)(v11 + 12);
-    ((EScriptObject *)v21)->GetTableValue_005cb440("stats.psiBlastMaxAmmo", (int)&v5);
+    ((EScriptObject *)v21)->GetTableValue_005cb440("stats.psiBlastMaxAmmo", *(int *)&v5);
     if (m_2c < 0) {
         m_2c = 0;
         return;
@@ -593,13 +593,13 @@ void EPsiBlastManager::AdjustAmmo(int a0)
 }
 
 // EPsiBlastEntity::EPsiBlastEntity(EDomain*, char const*)
-int EPsiBlastEntity::Construct(int a0, int a1)
+int EPsiBlastEntity::Construct(EDomain *domain, const char *str)
 {
     int v21;
     int v11;
     int v5;
 
-    ((EMeshEntity *)this)->Construct(a0, a1);
+    ((EMeshEntity *)this)->Construct(domain, str);
     m_0 = (int)&g_71377c_c;
     m_110 = 0;
     m_114 = 0.0f;
@@ -631,11 +631,11 @@ int EPsiBlastEntity::Func_005f3f20(int a0)
 }
 
 // EPsiBlastEntity::InitEntity(EDomain*)
-bool EPsiBlastEntity::InitEntity(int a0)
+bool EPsiBlastEntity::InitEntity(EDomain *domain)
 {
     int v5;
 
-    ((EMeshEntity *)this)->InitEntity(a0);
+    ((EMeshEntity *)this)->InitEntity(domain);
     v5 = m_20;
     return ((EEntity *)this)->AttachScript("PsiBlast", v5, 0, 0, 1, 1);
 }

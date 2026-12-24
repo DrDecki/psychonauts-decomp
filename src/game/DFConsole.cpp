@@ -1,16 +1,16 @@
-// Native diagnostic path. Provisional names and partial layouts: diagnostic.h.
+// The developer console. In the release build it only writes a log file.
 #include <stdio.h>
 #include <string.h>
-#include "diagnostic.h"
+#include "EFile.h"
 
-DiagnosticSink *g_diagnosticSink;
+DFConsole *SingletonDFConsole::m_pConsole;
 
-bool DiagnosticStream::Write(const char *text)
+bool EConsoleLog::Write(const char *text)
 {
     if (!m_enabled)
         return false;
     const char *name = m_name;
-    DiagnosticFile *file = g_diagnosticFileFactory->Open(name, 0x800, 4);
+    EFile *file = g_pFileManager->Open(name, 0x800, 4);
     if (file) {
         file->Seek(0, 2);
         file->Write(text, 1, strlen(text));
@@ -21,16 +21,16 @@ bool DiagnosticStream::Write(const char *text)
     }
 }
 
-void NativeDiagnostic(const char *format, ...)
+void SingletonDFConsole::AddStringf(const char *format, ...)
 {
     va_list args;
     va_start(args, format);
-    if (g_diagnosticSink)
-        g_diagnosticSink->VPrintf(format, args);
+    if (m_pConsole)
+        m_pConsole->AddStringv(format, args);
     va_end(args);
 }
 
-void DiagnosticSink::Write(const char *text)
+void DFConsole::AddString(const char *text)
 {
     if (!text || !*text)
         return;
@@ -41,10 +41,10 @@ void DiagnosticSink::Write(const char *text)
     }
 }
 
-void DiagnosticSink::VPrintf(const char *format, va_list args)
+void DFConsole::AddStringv(const char *format, va_list args)
 {
     char buffer[1024];
     _vsnprintf(buffer, 1023, format, args);
     buffer[1023] = 0;
-    Write(buffer);
+    AddString(buffer);
 }

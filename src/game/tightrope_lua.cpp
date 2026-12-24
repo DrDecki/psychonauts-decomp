@@ -2,7 +2,7 @@
 
 #include <malloc.h>
 #include "engine.h"
-#include "luafunc.h"
+#include "ScriptAPI.h"
 
 static const float kDampingScale = 2.6f;
 static const float kStiffnessScale = 80.0f;
@@ -24,7 +24,7 @@ public:
     float m_velY;                   // 0x12c
     char pad130[0x144 - 0x130];
 
-    static EClassInfo s_class;
+    static EClassInfo sm_ClassInfo;
 };
 
 // control handler 7
@@ -47,15 +47,15 @@ static const float CONST_150 = 150.0f;
 static const float CONST_50 = 50.0f;
 static const float CONST_125 = CONST_150 - CONST_50 * 0.5f;
 
-EClassInfo ETightropeEntity::s_class("ETightropeEntity", -2, &ETightropeEntity::Create, &g_meshEntityClass);
+EClassInfo ETightropeEntity::sm_ClassInfo("ETightropeEntity", -2, &ETightropeEntity::Create, &g_meshEntityClass);
 
 LUA_FUNCTION(TightropeSetBouncy)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 2, 2))
+    if (!_lh_checkArgs(L, 2, 2))
         return 0;
-    ETightropeEntity *rope = (ETightropeEntity *)GetEntityArg(L, 1, false, &ETightropeEntity::s_class);
-    bool bouncy = GetNumberArg(L, 2, false) != 0;
+    ETightropeEntity *rope = (ETightropeEntity *)Lua_LSOToEntity(L, 1, false, &ETightropeEntity::sm_ClassInfo);
+    bool bouncy = Lua_ToNumberStrict(L, 2, false) != 0;
     rope->m_bouncy = bouncy;
     rope->m_120 = 0.0f;
     rope->m_128 = 0.0f;
@@ -67,11 +67,11 @@ LUA_FUNCTION(TightropeSetBouncy)
 LUA_FUNCTION(TightropeAddVel)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 2, 2))
+    if (!_lh_checkArgs(L, 2, 2))
         return 0;
-    float f1 = GetNumberArg(L, 1, false);
-    float f2 = GetNumberArg(L, 2, false);
-    ETightropeControlHandler *pHandler = (ETightropeControlHandler *)g_game->GetControlHandler(7);
+    float f1 = Lua_ToNumberStrict(L, 1, false);
+    float f2 = Lua_ToNumberStrict(L, 2, false);
+    ETightropeControlHandler *pHandler = (ETightropeControlHandler *)g_game->GetControlHandlerByType(7);
     ETightropeEntity *rope = pHandler->m_rope;
     if (!rope)
         return 0;
@@ -90,23 +90,23 @@ LUA_FUNCTION(TightropeAddVel)
 
 LUA_FUNCTION(TightropeGetRope)
 {
-    ETightropeControlHandler *pHandler = (ETightropeControlHandler *)g_game->GetControlHandler(7);
+    ETightropeControlHandler *pHandler = (ETightropeControlHandler *)g_game->GetControlHandlerByType(7);
     ETightropeEntity *rope = pHandler->m_rope;
     if (!rope)
         return 0;
-    PushEntity(L, (EEntity *)rope, false);
+    Lua_PushEntity(L, (EEntity *)rope, false);
     return 1;
 }
 
 LUA_FUNCTION(TightropeSetMass)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 2, 2))
+    if (!_lh_checkArgs(L, 2, 2))
         return 0;
-    ETightropeEntity *rope = (ETightropeEntity *)GetEntityArg(L, 1, false, &ETightropeEntity::s_class);
+    ETightropeEntity *rope = (ETightropeEntity *)Lua_LSOToEntity(L, 1, false, &ETightropeEntity::sm_ClassInfo);
     if (!rope)
         return 0;
-    float m = GetNumberArg(L, 2, false);
+    float m = Lua_ToNumberStrict(L, 2, false);
     if (m != 0)
         rope->m_mass = m;
     return 0;
@@ -115,13 +115,13 @@ LUA_FUNCTION(TightropeSetMass)
 LUA_FUNCTION(TightropeSetStiffness)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 3, 3))
+    if (!_lh_checkArgs(L, 3, 3))
         return 0;
-    ETightropeEntity *rope = (ETightropeEntity *)GetEntityArg(L, 1, false, &ETightropeEntity::s_class);
+    ETightropeEntity *rope = (ETightropeEntity *)Lua_LSOToEntity(L, 1, false, &ETightropeEntity::sm_ClassInfo);
     if (!rope)
         return 0;
-    float k = GetNumberArg(L, 2, false);
-    float damp = GetNumberArg(L, 3, false);
+    float k = Lua_ToNumberStrict(L, 2, false);
+    float damp = Lua_ToNumberStrict(L, 3, false);
     rope->m_stiffness = k * kStiffnessScale;
     rope->m_damping = damp * Sqrt(k) * kDampingScale;
     return 0;

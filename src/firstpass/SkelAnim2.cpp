@@ -43,12 +43,12 @@ public:
 
 class EAnimManager : public Unk {
 public:
-    int Release(int);
+    int Release(const ESkelAnimShared *);
 };
 
 class EBlendAnim : public Unk {
 public:
-    int setSkelAnim(int);
+    int setSkelAnim(ESkelAnim *);
 };
 
 class EListBase : public Unk {
@@ -63,19 +63,19 @@ public:
     bool GetAnims(unsigned char a0, int a1, int a2);
     void StartBlendOut(float a0);
     void NotifyDone();
-    void SetFlags(int a0);
-    void setBlendAnim(int a0);
+    void SetFlags(unsigned int a0);
+    void setBlendAnim(EBlendAnim *blendAnim);
     void unsetBlendAnim();
-    void setEventAnim(int a0);
+    void setEventAnim(EEventAnimInstance *eventAnimInstance);
     void unsetEventAnim();
-    static int FilenameToAnimName(int a0);
+    static int FilenameToAnimName(const char *str);
     int GetName();
     int GetFullName();
     bool IsInterruptible(float a0);
     void DisableTrans();
-    void ConvertTransMode(int a0, unsigned char a1);
+    void ConvertTransMode(int a0, bool a1);
     void UpdateEventAnim();
-    void HACK_SetAnimCompletionName(int a0);
+    void HACK_SetAnimCompletionName(const char *str);
     int HACK_GetAnimCompletionName();
 
     char pad0[0x4];
@@ -105,7 +105,7 @@ void ESkelAnim::Destruct()
     int v11;
     int v5;
 
-    ((EAnimManager *)g_782f24)->Release(m_4);
+    ((EAnimManager *)g_782f24)->Release((const ESkelAnimShared *)(m_4));
     if (m_38 != 0) {
         ((Unk *)m_38)->Func_0048d2f0(0);
         ((EBlendAnim *)m_38)->setSkelAnim(0);
@@ -184,7 +184,7 @@ void ESkelAnim::NotifyDone()
 }
 
 // ESkelAnim::SetFlags(unsigned int)
-void ESkelAnim::SetFlags(int a0)
+void ESkelAnim::SetFlags(unsigned int a0)
 {
     int v5;
 
@@ -215,9 +215,9 @@ int Class_00494db0::Func_00495390()
 }
 
 // ESkelAnim::setBlendAnim(EBlendAnim*)
-void ESkelAnim::setBlendAnim(int a0)
+void ESkelAnim::setBlendAnim(EBlendAnim *blendAnim)
 {
-    m_38 = a0;
+    m_38 = (int)blendAnim;
 }
 
 // ESkelAnim::unsetBlendAnim()
@@ -227,9 +227,9 @@ void ESkelAnim::unsetBlendAnim()
 }
 
 // ESkelAnim::setEventAnim(EEventAnimInstance*)
-void ESkelAnim::setEventAnim(int a0)
+void ESkelAnim::setEventAnim(EEventAnimInstance *eventAnimInstance)
 {
-    m_3c = a0;
+    m_3c = (int)eventAnimInstance;
 }
 
 // ESkelAnim::unsetEventAnim()
@@ -239,17 +239,17 @@ void ESkelAnim::unsetEventAnim()
 }
 
 // ESkelAnim::FilenameToAnimName(char const*)
-int ESkelAnim::FilenameToAnimName(int a0)
+int ESkelAnim::FilenameToAnimName(const char *str)
 {
     int v11;
     int v5;
 
-    v5 = a0;
-    v11 = (int)strrchr((const char *)a0, 92);
+    v5 = (int)str;
+    v11 = (int)strrchr((const char *)str, 92);
     if (v11 != 0) {
         v5 = v11 + 1;
     }
-    v11 = (int)strrchr((const char *)a0, 47);
+    v11 = (int)strrchr((const char *)str, 47);
     if (v11 != 0) {
         v5 = v11 + 1;
     }
@@ -259,7 +259,7 @@ int ESkelAnim::FilenameToAnimName(int a0)
 // ESkelAnim::GetName() const
 int ESkelAnim::GetName()
 {
-    return ESkelAnim::FilenameToAnimName(GetFullName());
+    return ESkelAnim::FilenameToAnimName((const char *)(GetFullName()));
 }
 
 // ESkelAnim::GetFullName() const
@@ -289,7 +289,7 @@ void ESkelAnim::DisableTrans()
 }
 
 // ESkelAnim::ConvertTransMode(ETranslateMode, bool)
-void ESkelAnim::ConvertTransMode(int a0, unsigned char a1)
+void ESkelAnim::ConvertTransMode(int a0, bool a1)
 {
     int v5;
 
@@ -337,11 +337,11 @@ void ESkelAnim::UpdateEventAnim()
 }
 
 // ESkelAnim::HACK_SetAnimCompletionName(char const*)
-void ESkelAnim::HACK_SetAnimCompletionName(int a0)
+void ESkelAnim::HACK_SetAnimCompletionName(const char *str)
 {
     int v5;
 
-    v5 = Func_006a6e50(a0, 9);  // StrDup
+    v5 = Func_006a6e50((int)str, 9);  // StrDup
     (int)_strlwr((char *)v5);
     m_5c = v5;
 }

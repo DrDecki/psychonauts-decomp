@@ -2,7 +2,7 @@
 
 #include <malloc.h>
 #include "engine.h"
-#include "luafunc.h"
+#include "ScriptAPI.h"
 
 class ETrapezePhysics {
 public:
@@ -25,7 +25,7 @@ public:
     ETrapezePhysics *m_physics;     // 0x10
     char pad14[0x11c - 0x14];
 
-    static EClassInfo s_class;
+    static EClassInfo sm_ClassInfo;
 };
 
 
@@ -37,14 +37,14 @@ static const double RAD_TO_DEG = 180.0 / PI;
 static const float DEG_TO_RAD_F = (float)DEG_TO_RAD;
 static const float RAD_TO_DEG_F = (float)RAD_TO_DEG;
 
-EClassInfo ETrapezeEntity::s_class("EntityType_Trapeze", 6, &ETrapezeEntity::Create, &g_meshEntityClass);
+EClassInfo ETrapezeEntity::sm_ClassInfo("EntityType_Trapeze", 6, &ETrapezeEntity::Create, &g_meshEntityClass);
 
 LUA_FUNCTION(TrapezeGetSwingSpeed)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
+    if (!_lh_checkArgs(L, 1, 1))
         return 0;
-    ETrapezeEntity *trapeze = (ETrapezeEntity *)GetEntityArg(L, 1, false, &ETrapezeEntity::s_class);
+    ETrapezeEntity *trapeze = (ETrapezeEntity *)Lua_LSOToEntity(L, 1, false, &ETrapezeEntity::sm_ClassInfo);
     if (!trapeze)
         return 0;
     lua_pushnumber(L, trapeze->GetPhysics()->GetSwingSpeed());
@@ -54,10 +54,10 @@ LUA_FUNCTION(TrapezeGetSwingSpeed)
 LUA_FUNCTION(TrapezeSetSwingSpeed)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 2, 2))
+    if (!_lh_checkArgs(L, 2, 2))
         return 0;
-    ETrapezeEntity *trapeze = (ETrapezeEntity *)GetEntityArg(L, 1, false, &ETrapezeEntity::s_class);
-    float rate = GetNumberArg(L, 2, false);
+    ETrapezeEntity *trapeze = (ETrapezeEntity *)Lua_LSOToEntity(L, 1, false, &ETrapezeEntity::sm_ClassInfo);
+    float rate = Lua_ToNumberStrict(L, 2, false);
     if (!trapeze)
         return 0;
     trapeze->GetPhysics()->SetSwingSpeed(rate);
@@ -67,10 +67,10 @@ LUA_FUNCTION(TrapezeSetSwingSpeed)
 LUA_FUNCTION(TrapezeSetMaxEnergyPct)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 2, 2))
+    if (!_lh_checkArgs(L, 2, 2))
         return 0;
-    ETrapezeEntity *trapeze = (ETrapezeEntity *)GetEntityArg(L, 1, false, &ETrapezeEntity::s_class);
-    float max = GetNumberArg(L, 2, false);
+    ETrapezeEntity *trapeze = (ETrapezeEntity *)Lua_LSOToEntity(L, 1, false, &ETrapezeEntity::sm_ClassInfo);
+    float max = Lua_ToNumberStrict(L, 2, false);
     if (!trapeze)
         return 0;
     max = Clamp(max, 0.1f, 2.0f);
@@ -81,9 +81,9 @@ LUA_FUNCTION(TrapezeSetMaxEnergyPct)
 LUA_FUNCTION(TrapezeReset)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
+    if (!_lh_checkArgs(L, 1, 1))
         return 0;
-    ETrapezeEntity *trapeze = (ETrapezeEntity *)GetEntityArg(L, 1, false, &ETrapezeEntity::s_class);
+    ETrapezeEntity *trapeze = (ETrapezeEntity *)Lua_LSOToEntity(L, 1, false, &ETrapezeEntity::sm_ClassInfo);
     if (!trapeze)
         return 0;
     trapeze->Reset();

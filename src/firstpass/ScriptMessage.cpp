@@ -33,12 +33,12 @@ int Func_006afb00(int, int);
 int Func_006b08e0(int, int, int);
 int Lua_LSOToMeshEntity(int, int, int);
 float Lua_ToNumberStrict(int, int, int);
-bool _lh_checkArgs(int, int, int);
+bool _lh_checkArgs(lua_State *, int, int);
 int sprintf_safe(int, int, const char *, int);
 
 class EPhysics : public Unk {
 public:
-    unsigned char SetAbsTrans(int, int);
+    unsigned char SetAbsTrans(const EMat4 &, unsigned int);
 };
 
 class EScriptMessage : public Unk {
@@ -47,10 +47,10 @@ public:
     void Destruct();
     bool CleanupReferences();
     void Free();
-    bool SetArg_005c9e20(int a0, int a1);
+    bool SetArg_005c9e20(int a0, const char *str);
     bool SetArg_005c9ee0(int a0, float a1);
     bool SetArg_005c9f20(int a0, int a1);
-    bool Dispatch(int a0);
+    bool Dispatch(lua_State *L);
     static int Free1(int, int);
 
     unsigned char m_0;
@@ -65,7 +65,7 @@ public:
 class EScriptObject : public Unk {
 public:
     int GetName();
-    unsigned char GetTableValue_005cb470(const char *, int);
+    unsigned char GetTableValue_005cb470(const char *, const char **);
 };
 
 // EScriptMessage::EScriptMessage()
@@ -121,7 +121,7 @@ void EScriptMessage::Free()
 }
 
 // EScriptMessage::SetArg(int, char const*)
-bool EScriptMessage::SetArg_005c9e20(int a0, int a1)
+bool EScriptMessage::SetArg_005c9e20(int a0, const char *str)
 {
     int v21;
     int v11;
@@ -130,12 +130,12 @@ bool EScriptMessage::SetArg_005c9e20(int a0, int a1)
     if (a0 < 0 || a0 >= 3) {
         return false;
     }
-    if (a1 != 0) {
+    if (str != 0) {
         *(unsigned char *)((int)this + a0 + 40) = 115;
-        v5 = strlen((const char *)a1) + 1;
+        v5 = strlen((const char *)str) + 1;
         v21 = (int)_aligned_malloc(v5, 16);
         v11 = v21;
-        (int)strncpy((char *)v11, (const char *)a1, v5);
+        (int)strncpy((char *)v11, (const char *)str, v5);
         ((int *)((int)this + 52))[a0] = v11;
     } else {
         *(unsigned char *)((int)this + a0 + 40) = 45;
@@ -167,7 +167,7 @@ bool EScriptMessage::SetArg_005c9f20(int a0, int a1)
 }
 
 // EScriptMessage::Dispatch(lua_State*)
-bool EScriptMessage::Dispatch(int a0)
+bool EScriptMessage::Dispatch(lua_State *L)
 {
     int v59;
     int v45;
@@ -186,17 +186,17 @@ bool EScriptMessage::Dispatch(int a0)
         v5 = (int)this + 52;
         v11 = (int)this + 40;
     }
-    *(int *)(a0 + 36) = 0;
-    *(int *)(a0 + 32) = m_2c;
+    *(int *)((int)L + 36) = 0;
+    *(int *)((int)L + 32) = m_2c;
     sprintf_safe((int)&v28, 0x12c, "on%s", (int)this);
-    Func_006afb00(a0, *(short *)(m_2c + 32));  // lua_getref
-    Func_006af7b0(a0, (int)&v28);  // lua_pushstring
-    Func_006af930(a0, -2);  // lua_gettable
-    if (Func_006af080(a0, -1) != 5) {  // lua_type
-        Func_006aef40(a0, -3);  // lua_settop
+    Func_006afb00((int)L, *(short *)(m_2c + 32));  // lua_getref
+    Func_006af7b0((int)L, (int)&v28);  // lua_pushstring
+    Func_006af930((int)L, -2);  // lua_gettable
+    if (Func_006af080((int)L, -1) != 5) {  // lua_type
+        Func_006aef40((int)L, -3);  // lua_settop
         return false;
     }
-    Func_006af030(a0, -2);  // lua_pushvalue
+    Func_006af030((int)L, -2);  // lua_pushvalue
     if (!*(char *)v11) {
         *(unsigned char *)v11 = 45;
         *(unsigned char *)(v11 + 1) = 0;
@@ -205,58 +205,58 @@ bool EScriptMessage::Dispatch(int a0)
     while (*(char *)v11) {
         switch (*(char *)v11) {
         case 45:
-            Func_006af5c0(a0);  // lua_pushnil
+            Func_006af5c0((int)L);  // lua_pushnil
             break;
         case 76:
-            Func_006afb00(a0, *(short *)(*(int *)v5 + 32));  // lua_getref
+            Func_006afb00((int)L, *(short *)(*(int *)v5 + 32));  // lua_getref
             break;
         case 69:
             v59 = *(int *)(*(int *)v5 + 12);
-            Func_006afb00(a0, *(short *)(v59 + 32));  // lua_getref
+            Func_006afb00((int)L, *(short *)(v59 + 32));  // lua_getref
             break;
         case 83:
         case 115:
-            Func_006af7b0(a0, *(int *)v5);  // lua_pushstring
+            Func_006af7b0((int)L, *(int *)v5);  // lua_pushstring
             break;
         case 102:
-            Func_006af600(a0, *(float *)v5);  // lua_pushnumber
+            Func_006af600((int)L, *(float *)v5);  // lua_pushnumber
             break;
         case 72:
-            Func_006af700(a0, *(int *)v5);  // lua_pushrawnumber
+            Func_006af700((int)L, *(int *)v5);  // lua_pushid
             break;
         case 105:
-            Func_006af650(a0, *(int *)v5);  // lua_pushint
+            Func_006af650((int)L, *(int *)v5);  // lua_pushint
             break;
         case 116:
-            v39 = Func_006afb00(a0, *(int *)v5);  // lua_getref
+            v39 = Func_006afb00((int)L, *(int *)v5);  // lua_getref
             if (v39 == 0) {
-                Func_006af5c0(a0);  // lua_pushnil
+                Func_006af5c0((int)L);  // lua_pushnil
             }
             break;
         default:
-            Func_006af5c0(a0);  // lua_pushnil
+            Func_006af5c0((int)L);  // lua_pushnil
         }
         if (v21 == 0) {
             if (m_30 != 0) {
-                if (!Func_006afb00(a0, *(short *)(m_30 + 32))) {  // lua_getref
-                    Func_006af5c0(a0);  // lua_pushnil
+                if (!Func_006afb00((int)L, *(short *)(m_30 + 32))) {  // lua_getref
+                    Func_006af5c0((int)L);  // lua_pushnil
                 }
             } else {
-                Func_006af5c0(a0);  // lua_pushnil
+                Func_006af5c0((int)L);  // lua_pushnil
             }
         }
         v11 = v11 + 1;
         v5 = v5 + 4;
         v21 = v21 + 1;
     }
-    if (Func_006b08e0(a0, v21 + 2, 0)) {  // lua_call
+    if (Func_006b08e0((int)L, v21 + 2, 0)) {  // lua_call
         v45 = 0;
-        ((EScriptObject *)m_2c)->GetTableValue_005cb470("Type", (int)&v45);
+        ((EScriptObject *)m_2c)->GetTableValue_005cb470("Type", (const char **)&v45);
         ((EScriptObject *)m_2c)->GetName();
-        Func_006aef40(a0, 0);  // lua_settop
+        Func_006aef40((int)L, 0);  // lua_settop
         return false;
     }
-    Func_006aef40(a0, -2);  // lua_settop
+    Func_006aef40((int)L, -2);  // lua_settop
     return true;
 }
 
@@ -285,7 +285,7 @@ int Func_005ca370(int a0)
     int v5;
 
     v5 = Func_006aef20(a0);  // lua_gettop
-    if (!_lh_checkArgs(a0, 3, 3)) {
+    if (!_lh_checkArgs((lua_State *)a0, 3, 3)) {
         return 0;
     }
     v11 = Lua_LSOToMeshEntity(a0, 1, 0);
@@ -308,6 +308,6 @@ int Func_005ca370(int a0)
     v94 = Func_00691e00((int)&v93, (int)&v26);
     ((Unk *)&v92)->Func_00433e50((int)&v113, v94);
     v117 = *(int *)(v11 + 16);
-    ((EPhysics *)v117)->SetAbsTrans((int)&v113, 11);
+    ((EPhysics *)v117)->SetAbsTrans(*(const EMat4 *)&v113, 11);
     return 0;
 }

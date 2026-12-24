@@ -58,7 +58,7 @@ public:
     int Func_004a3330(int a0);
     int Destruct();
     void InitFrame(int a0, int a1);
-    void GetParticles(int a0, int a1);
+    void GetParticles(PARTICLE *particle, int a1);
     bool CleanupReferences();
     float GetMaxExtent();
 
@@ -75,7 +75,7 @@ public:
 class EParticleDistribution : public Unk {
 public:
     int GetTangent(int a0);
-    void RequestRender(int a0);
+    void RequestRender(const EMat4 &mat4);
     int Construct();
     int Destruct();
 };
@@ -103,7 +103,7 @@ int EParticleDistribution::GetTangent(int a0)
 }
 
 // EParticleDistribution::RequestRender(EMat4 const&)
-void EParticleDistribution::RequestRender(int a0)
+void EParticleDistribution::RequestRender(const EMat4 &mat4)
 {
 }
 
@@ -139,7 +139,7 @@ void EMeshDistribution::InitFrame(int a0, int a1)
 }
 
 // EMeshDistribution::GetParticles(PARTICLE*, int)
-void EMeshDistribution::GetParticles(int a0, int a1)
+void EMeshDistribution::GetParticles(PARTICLE *particle, int a1)
 {
 }
 

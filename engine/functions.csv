@@ -1,7 +1,7 @@
 address,size,origin,name,status,object
 0x00401000,162,gap,,,
 0x004010b0,313,gap,,matching,firstpass/0040xxxx.cpp
-0x004011f0,48,pointer,??_I@YGXPAXIHP6EX0@Z@Z,matching,game/skeleton_input.cpp
+0x004011f0,48,pointer,??_I@YGXPAXIHP6EX0@Z@Z,matching,game/Skeleton.cpp
 0x00401220,694,gap,,,
 0x004014e0,59,gap,,matching,firstpass/0040xxxx.cpp
 0x00401520,21,gap,,matching,firstpass/0040xxxx.cpp
@@ -19,11 +19,11 @@ address,size,origin,name,status,object
 0x00401740,42,gap,,matching,firstpass/0040xxxx.cpp
 0x00401770,68,gap,,matching,firstpass/0040xxxx.cpp
 0x004017c0,90,gap,,matching,firstpass/0040xxxx.cpp
-0x00401820,35,pointer,??_H@YGXPAXIHP6EPAX0@Z@Z,matching,game/skeleton_input.cpp
+0x00401820,35,pointer,??_H@YGXPAXIHP6EPAX0@Z@Z,matching,game/Skeleton.cpp
 0x00401850,92,pointer,,matching,firstpass/0040xxxx.cpp
 0x004018b0,46,gap,,matching,firstpass/0040xxxx.cpp
 0x004018e0,32,gap,,matching,firstpass/0040xxxx.cpp
-0x00401900,59,gap,,matching,firstpass/0040xxxx.cpp
+0x00401900,59,gap,EVec3::Dot,matching,firstpass/0040xxxx.cpp
 0x00401940,72,gap,,,
 0x00401990,150,pointer,,matching,firstpass/0040xxxx.cpp
 0x00401a30,52,gap,,matching,firstpass/0040xxxx.cpp
@@ -32,9 +32,9 @@ address,size,origin,name,status,object
 0x00401af0,53,gap,,matching,firstpass/0040xxxx.cpp
 0x00401b30,457,pointer,,matching,firstpass/0040xxxx.cpp
 0x00401d00,184,pointer,,matching,firstpass/0040xxxx.cpp
-0x00401dc0,87,gap,?HVector3,matching,game/script_lua.cpp
-0x00401e20,87,pointer,?GVector3,matching,game/camera_lua.cpp
-0x00401e80,79,pointer,?DVector3,matching,game/camera_lua.cpp
+0x00401dc0,87,gap,?HEVec3,matching,game/script_lua.cpp
+0x00401e20,87,pointer,?GEVec3,matching,game/camera_lua.cpp
+0x00401e80,79,pointer,?DEVec3,matching,game/camera_lua.cpp
 0x00401ed0,184,gap,,matching,firstpass/0040xxxx.cpp
 0x00401f90,63,gap,,matching,firstpass/0040xxxx.cpp
 0x00401fd0,49,gap,,matching,firstpass/0040xxxx.cpp
@@ -45,16 +45,16 @@ address,size,origin,name,status,object
 0x004022a0,25,pointer,SingletonDFConsole::StartLogFile,matching,firstpass/DFConsole.cpp
 0x004022c0,25,pointer,SingletonDFConsole::StopLogFile,matching,firstpass/DFConsole.cpp
 0x004022e0,29,pointer,SingletonDFConsole::AddString,matching,firstpass/DFConsole.cpp
-0x00402300,49,pointer,NativeDiagnostic,matching,game/diagnostic.cpp
+0x00402300,49,pointer,SingletonDFConsole::AddStringf,matching,game/DFConsole.cpp
 0x00402340,88,pointer,SingletonDFConsole::CreateConsole,matching,firstpass/DFConsole.cpp
 0x004023a0,95,pointer,SingletonDFConsole::ShutdownConsole,matching,firstpass/DFConsole.cpp
 0x00402400,10,pointer,SingletonDFConsole::GetConsole,matching,firstpass/DFConsole.cpp
 0x00402410,57,pointer,DFConsole::DFConsole,matching,firstpass/DFConsole.cpp
 0x00402450,72,pointer,DFConsole::~DFConsole,matching,firstpass/DFConsole.cpp
 0x004024a0,44,pointer,DFConsole::Create,matching,firstpass/DFConsole.cpp
-0x004024d0,81,pointer,DiagnosticSink::Write,matching,game/diagnostic.cpp
+0x004024d0,81,pointer,DFConsole::AddString,matching,game/DFConsole.cpp
 0x00402530,37,pointer,DFConsole::AddStringf,matching,firstpass/DFConsole.cpp
-0x00402560,72,pointer,DiagnosticSink::VPrintf,matching,game/diagnostic.cpp
+0x00402560,72,pointer,DFConsole::AddStringv,matching,game/DFConsole.cpp
 0x004025b0,175,gap,DFConsole::DisplayConsole,matching,firstpass/DFConsole.cpp
 0x00402660,74,pointer,DFConsole::StartLogFile,matching,firstpass/DFConsole.cpp
 0x004026b0,69,pointer,DFConsole::StopLogFile,matching,firstpass/DFConsole.cpp
@@ -200,13 +200,13 @@ address,size,origin,name,status,object
 0x0040ac00,179,gap,,matching,firstpass/AnimManager.cpp
 0x0040acc0,137,gap,,matching,firstpass/AnimManager.cpp
 0x0040ad50,148,gap,,,
-0x0040adf0,78,gap,EFileStream::~EFileStream,matching,game/resource_stream.cpp
-0x0040ae40,28,pointer,EFileStream::GetName,matching,game/resource_stream.cpp
+0x0040adf0,78,gap,EFileStream::~EFileStream,matching,game/EStream.cpp
+0x0040ae40,28,pointer,EFileStream::GetName,matching,game/EStream.cpp
 0x0040ae60,45,pointer,EFileStream::Func_0040ae60,matching,firstpass/AnimManager.cpp
-0x0040ae90,29,pointer,EFileReader::Read,matching,game/resource_stream.cpp
-0x0040aeb0,87,pointer,EFileReader::ReadBytes,matching,game/resource_stream.cpp
+0x0040ae90,29,pointer,EFileReader::Read,matching,game/EStream.cpp
+0x0040aeb0,87,pointer,EFileReader::ReadBytes,matching,game/EStream.cpp
 0x0040af10,45,pointer,EFileReader::Func_0040af10,matching,firstpass/AnimManager.cpp
-0x0040af40,99,code,?$TArray::?$TArray,matching,game/savegame_lua.cpp
+0x0040af40,99,code,?$EArray::?$EArray,matching,game/savegame_lua.cpp
 0x0040afb0,67,gap,,matching,firstpass/AnimManager.cpp
 0x0040b000,94,gap,AnimManager_SqueezeCache,matching,game/animmanager_lua.cpp
 0x0040b060,142,gap,AnimManager_SqueezeCache_impl,matching,game/animmanager_lua.cpp
@@ -333,14 +333,14 @@ address,size,origin,name,status,object
 0x00413150,59,pointer,,matching,firstpass/CollisionManager.cpp
 0x00413190,183,pointer,,matching,firstpass/CollisionManager.cpp
 0x00413250,183,pointer,,matching,firstpass/CollisionManager.cpp
-0x00413310,249,gap,Vector3::Normalize,matching,game/script_lua.cpp
+0x00413310,249,gap,EVec3::Normalize,matching,game/script_lua.cpp
 0x00413410,196,pointer,,matching,firstpass/CollisionManager.cpp
-0x004134e0,71,pointer,Vector3::Length,matching,game/script_lua.cpp
+0x004134e0,71,pointer,EVec3::Length,matching,game/script_lua.cpp
 0x00413530,57,pointer,,matching,firstpass/CollisionManager.cpp
 0x00413570,71,pointer,,matching,firstpass/CollisionManager.cpp
 0x004135c0,74,pointer,,matching,firstpass/CollisionManager.cpp
 0x00413610,187,pointer,,matching,firstpass/CollisionManager.cpp
-0x004136d0,284,pointer,EMatrix::TransformPoint,matching,game/freeze_lua.cpp
+0x004136d0,284,pointer,EMat4::TransformPoint,matching,game/freeze_lua.cpp
 0x004137f0,169,pointer,,matching,firstpass/CollisionManager.cpp
 0x004138a0,207,pointer,,matching,firstpass/CollisionManager.cpp
 0x00413970,126,code,,matching,firstpass/CollisionManager.cpp
@@ -380,10 +380,10 @@ address,size,origin,name,status,object
 0x004184e0,99,pointer,,matching,firstpass/CollisionTree.cpp
 0x00418550,84,pointer,,matching,firstpass/CollisionTree.cpp
 0x004185b0,436,pointer,,matching,firstpass/CollisionTree.cpp
-0x00418770,99,pointer,?$TArray::?$TArray,matching,game/linecollision_lua.cpp
-0x004187e0,84,pointer,?$TArray::~?$TArray,matching,game/linecollision_lua.cpp
+0x00418770,99,pointer,?$EArray::?$EArray,matching,game/linecollision_lua.cpp
+0x004187e0,84,pointer,?$EArray::~?$EArray,matching,game/linecollision_lua.cpp
 0x00418840,450,pointer,,matching,firstpass/CollisionTree.cpp
-0x00418a10,127,pointer,,matching,firstpass/CollisionTree.cpp
+0x00418a10,127,pointer,EVec3::Cross,matching,firstpass/CollisionTree.cpp
 0x00418a90,111,pointer,,matching,firstpass/CollisionTree.cpp
 0x00418b00,111,pointer,,matching,firstpass/CollisionTree.cpp
 0x00418b70,100,pointer,,matching,firstpass/CollisionTree.cpp
@@ -446,7 +446,7 @@ address,size,origin,name,status,object
 0x0041c510,166,gap,,matching,firstpass/Decal.cpp
 0x0041c5c0,174,pointer,,,
 0x0041c670,173,pointer,EDomain::EDomain,matching,firstpass/Domain.cpp
-0x0041c720,102,pointer,ResourceContext::~ResourceContext,matching,game/resource_context.cpp
+0x0041c720,102,pointer,EDomain::~EDomain,matching,game/Domain.cpp
 0x0041c790,531,pointer,EDomain::Clear,,
 0x0041c9b0,54,gap,EDomain::IsChildOf,matching,firstpass/Domain.cpp
 0x0041c9f0,303,gap,EDomain::FindTrigger,,
@@ -460,15 +460,15 @@ address,size,origin,name,status,object
 0x0041ebc0,181,pointer,,matching,firstpass/Domain.cpp
 0x0041ec80,122,pointer,EDomain::LoadDomain,matching,firstpass/Domain.cpp
 0x0041ed00,270,pointer,EDomain::LoadSingleMesh,matching,firstpass/Domain.cpp
-0x0041ee10,42,pointer,,matching,firstpass/Domain.cpp
+0x0041ee10,42,pointer,EDomain::AddMesh,matching,firstpass/Domain.cpp
 0x0041ee40,545,pointer,EDomain::LoadSingleMesh,,
-0x0041f070,143,pointer,,matching,firstpass/Domain.cpp
+0x0041f070,143,pointer,EDomain::LoadDomain,matching,firstpass/Domain.cpp
 0x0041f100,164,gap,EDomain::FindDomain,,
-0x0041f1b0,143,pointer,MeshResourceReader::LoadFile,matching,game/resource_stream.cpp
-0x0041f240,519,pointer,,matching,firstpass/Domain.cpp
+0x0041f1b0,143,pointer,EDomain::LoadSingleMesh,matching,game/Domain.cpp
+0x0041f240,519,pointer,EDomain::LoadSingleMesh,matching,firstpass/Domain.cpp
 0x0041f450,327,pointer,,matching,firstpass/Domain.cpp
-0x0041f5a0,193,pointer,,matching,firstpass/Domain.cpp
-0x0041f670,61,pointer,ResourceContext::SetName,matching,game/resource_context.cpp
+0x0041f5a0,193,pointer,EDomain::FindDomain,matching,firstpass/Domain.cpp
+0x0041f670,61,pointer,EDomain::SetName,matching,game/Domain.cpp
 0x0041f6b0,130,pointer,EDomain::CreateChildDomain,matching,firstpass/Domain.cpp
 0x0041f740,285,pointer,EDomain::RunAffectors,,
 0x0041f860,184,pointer,EDomain::GetCollisionMesh,,
@@ -488,7 +488,7 @@ address,size,origin,name,status,object
 0x00420210,158,pointer,,matching,firstpass/Domain.cpp
 0x004202b0,99,pointer,,matching,firstpass/Domain.cpp
 0x00420320,79,pointer,,matching,firstpass/Domain.cpp
-0x00420370,48,pointer,EEntityArray::EEntityArray,matching,globals/Entity.cpp
+0x00420370,48,pointer,EEntityManager::EEntityManager,matching,globals/Entity.cpp
 0x004203a0,83,pointer,EEntityManager::Register,matching,firstpass/Entity.cpp
 0x00420400,50,pointer,EEntityManager::Unregister,matching,firstpass/Entity.cpp
 0x00420440,144,pointer,EEntityManager::GetFreeIndex,matching,firstpass/Entity.cpp
@@ -517,7 +517,7 @@ address,size,origin,name,status,object
 0x004211d0,106,pointer,EEntity::onDomainSleep,matching,firstpass/Entity.cpp
 0x00421240,150,pointer,EEntity::onDomainChange,,
 0x004212e0,469,pointer,EEntity::PlaySoundCue,matching,firstpass/Entity.cpp
-0x004214c0,83,gap,EEntity::PlaySoundCueWithBabble,matching,firstpass/Entity_2.cpp
+0x004214c0,83,gap,EEntity::PlaySoundCueWithBabble,matching,firstpass/Entity.cpp
 0x00421520,59,gap,EEntity::StopSounds,matching,game/sound_lua.cpp
 0x00421560,90,pointer,EEntity::AttachScript,matching,firstpass/Entity.cpp
 0x004215c0,42,pointer,EEntity::DetachScript,matching,firstpass/Entity.cpp
@@ -547,7 +547,7 @@ address,size,origin,name,status,object
 0x00422540,70,pointer,EEntity::onSupportingExit,matching,firstpass/Entity.cpp
 0x00422590,181,pointer,EEntity::onGroundChange,matching,firstpass/Entity.cpp
 0x00422650,84,pointer,,matching,firstpass/Entity.cpp
-0x004226b0,99,pointer,?$TArray::?$TArray,matching,globals/Entity.cpp
+0x004226b0,99,pointer,?$EArray::?$EArray,matching,globals/Entity.cpp
 0x00422720,409,pointer,,matching,firstpass/Entity.cpp
 0x004228c0,84,pointer,,matching,firstpass/Entity.cpp
 0x00422920,72,pointer,,matching,firstpass/Entity.cpp
@@ -560,7 +560,7 @@ address,size,origin,name,status,object
 0x00422df0,11,pointer,EEntity::AttractModeReset,matching,firstpass/Entity.cpp
 0x00422e00,11,pointer,EEntity::onActionChanged,matching,firstpass/Entity.cpp
 0x00422e10,13,pointer,EEntity::onSoundCallback,matching,firstpass/Entity.cpp
-0x00422e20,13,pointer,EEntity::Func_00422e20,matching,firstpass/Entity.cpp
+0x00422e20,13,pointer,EEntity::ApplyAnimTranslation,matching,firstpass/Entity.cpp
 0x00422e30,15,pointer,EEntity::CheckForCollision,matching,firstpass/Entity.cpp
 0x00422e40,48,pointer,,matching,firstpass/Entity.cpp
 0x00422e70,64,pointer,,matching,firstpass/Entity.cpp
@@ -599,7 +599,7 @@ address,size,origin,name,status,object
 0x004270a0,50,gap,FFrozenEntity::SetState,matching,firstpass/FreezeManager.cpp
 0x004270e0,53,pointer,FFrozenClass::FFrozenClass,matching,firstpass/FreezeManager.cpp
 0x00427120,133,code,EFreezeManager::EFreezeManager,matching,firstpass/FreezeManager.cpp
-0x004271b0,18,gap,,matching,firstpass/FreezeManager.cpp
+0x004271b0,18,gap,EFreezeManager::SetInstaThaw,matching,firstpass/FreezeManager.cpp
 0x004271d0,243,pointer,EFreezeManager::MoveEntitiesToDomain,matching,firstpass/FreezeManager.cpp
 0x004272d0,177,pointer,EFreezeManager::CleanupReferences,matching,firstpass/FreezeManager.cpp
 0x00427390,53,pointer,EFreezeManager::LevelReset,matching,firstpass/FreezeManager.cpp
@@ -697,7 +697,7 @@ address,size,origin,name,status,object
 0x0042d8f0,253,pointer,ELightManager::FindLightByName,matching,firstpass/Light.cpp
 0x0042d9f0,13,pointer,,matching,firstpass/Light.cpp
 0x0042da00,11,pointer,,matching,firstpass/Light.cpp
-0x0042da10,191,pointer,ELightManager::RequestRenderSpheres,matching,firstpass/Light.cpp
+0x0042da10,191,pointer,ELightManager::SetPsiLightColor,matching,firstpass/Light.cpp
 0x0042dad0,289,gap,,matching,firstpass/Light.cpp
 0x0042dc00,203,pointer,,matching,firstpass/Light.cpp
 0x0042dcd0,165,pointer,,matching,firstpass/Light.cpp
@@ -705,7 +705,7 @@ address,size,origin,name,status,object
 0x0042df60,166,pointer,ELightManager::SetPsiLightColor,,
 0x0042e010,33,pointer,,matching,firstpass/Light.cpp
 0x0042e040,67,pointer,,matching,firstpass/Light.cpp
-0x0042e090,166,gap,,,
+0x0042e090,166,gap,NormalizeAngle,,
 0x0042e140,154,pointer,,,
 0x0042e1e0,114,gap,,matching,firstpass/Light.cpp
 0x0042e260,57,pointer,,matching,firstpass/Light.cpp
@@ -745,7 +745,7 @@ address,size,origin,name,status,object
 0x004305e0,55,pointer,ELineCollision::IsSkipped,matching,firstpass/LineCollision.cpp
 0x00430620,99,pointer,ELineCollision::GetT,matching,firstpass/LineCollision.cpp
 0x00430690,82,pointer,ELineCollision::GetT,matching,firstpass/LineCollision.cpp
-0x004306f0,321,pointer,,,
+0x004306f0,321,pointer,ToTransform,,
 0x00430840,32,gap,ELineCollision::SetRadius,matching,firstpass/LineCollision.cpp
 0x00430860,1385,pointer,ELineCollision::RecalculateBounds,,
 0x00430dd0,449,pointer,ELineCollision::CheckForIntersection,matching,firstpass/LineCollision.cpp
@@ -764,7 +764,7 @@ address,size,origin,name,status,object
 0x004329a0,96,pointer,ELineCollision::GetUnsmoothedNormal,matching,firstpass/LineCollision.cpp
 0x00432a00,671,pointer,ELineCollision::GetSmoothedNormal,matching,firstpass/LineCollision.cpp
 0x00432ca0,144,pointer,,matching,firstpass/LineCollision.cpp
-0x00432d30,552,pointer,,matching,firstpass/LineCollision.cpp
+0x00432d30,552,pointer,ELineCollision::GetSmoothedNormal,matching,firstpass/LineCollision.cpp
 0x00432f60,535,pointer,ELineCollision::GetDistances,,
 0x00433180,510,gap,ELineCollision::GetDistanceBetween,,
 0x00433380,39,gap,TestIntersection,matching,firstpass/LineCollision.cpp
@@ -812,9 +812,9 @@ address,size,origin,name,status,object
 0x00437020,55,pointer,EJointAnimAffector::Func_00437020,matching,firstpass/Mesh.cpp
 0x00437060,129,pointer,EMesh::onDomainSleep,matching,firstpass/Mesh.cpp
 0x004370f0,363,pointer,EMesh::onDomainChange,matching,firstpass/Mesh.cpp
-0x00437260,481,pointer,EMesh::ReadSkelAnim,matching,firstpass/Mesh_2.cpp
+0x00437260,481,pointer,EMesh::ReadSkelAnim,matching,firstpass/Mesh.cpp
 0x00437450,1106,gap,EMesh::DebugRenderJoint,,
-0x004378b0,85,pointer,EBone::GetNext,matching,game/mesh.cpp
+0x004378b0,85,pointer,EJoint::GetSibling,matching,game/Mesh.cpp
 0x00437910,158,pointer,EMesh::IsSkelAnimDone,matching,firstpass/Mesh.cpp
 0x004379b0,178,gap,EMesh::ForceLODValue,matching,firstpass/Mesh.cpp
 0x00437a70,292,pointer,EMesh::GetLODForCamera,,
@@ -829,9 +829,9 @@ address,size,origin,name,status,object
 0x00438830,193,pointer,,matching,firstpass/Mesh.cpp
 0x00438900,174,pointer,,matching,firstpass/Mesh.cpp
 0x004389b0,438,pointer,EMesh::UpdateDynamicBoundingBox,matching,firstpass/Mesh.cpp
-0x00438b70,103,pointer,ETriggerA8::FindBone,matching,game/mesh.cpp
-0x00438be0,187,pointer,ETriggerA8::FindJoint,matching,game/mesh.cpp
-0x00438ca0,213,gap,,matching,firstpass/Mesh.cpp
+0x00438b70,103,pointer,EMesh::FindJoint,matching,game/Mesh.cpp
+0x00438be0,187,pointer,EMesh::FindSkeleton,matching,game/Mesh.cpp
+0x00438ca0,213,gap,EMesh::FindMesh,matching,firstpass/Mesh.cpp
 0x00438d80,113,pointer,,matching,firstpass/Mesh.cpp
 0x00438e00,41,pointer,,matching,firstpass/Mesh.cpp
 0x00438e30,254,gap,EMesh::GetJointWorldTrans,matching,firstpass/Mesh.cpp
@@ -868,7 +868,7 @@ address,size,origin,name,status,object
 0x0043a600,690,pointer,EMesh::DestroyInstance,,
 0x0043a8c0,159,pointer,,matching,firstpass/Mesh.cpp
 0x0043a960,1278,pointer,,,
-0x0043ae60,111,pointer,ETriggerA8::EnsureAnimState,matching,game/mesh.cpp
+0x0043ae60,111,pointer,EMesh::CreateBlendAnimController,matching,game/Mesh.cpp
 0x0043aed0,11,gap,EMesh::CreateBlendShapeController,matching,firstpass/Mesh.cpp
 0x0043aee0,240,pointer,EMesh::removeAllSkelAnimsWithPriority,,
 0x0043afd0,91,pointer,EMesh::SetBaseTexture,matching,firstpass/Mesh.cpp
@@ -878,9 +878,9 @@ address,size,origin,name,status,object
 0x0043b1b0,132,gap,EMesh::GetTextureFrame,matching,firstpass/Mesh.cpp
 0x0043b240,131,gap,EMesh::SetTextureFrame,matching,firstpass/Mesh.cpp
 0x0043b2d0,132,gap,EMesh::GetTextureFramerate,matching,firstpass/Mesh.cpp
-0x0043b360,131,gap,,matching,firstpass/Mesh.cpp
-0x0043b3f0,130,gap,,,
-0x0043b480,324,gap,EMesh::SetMonitorChannel,matching,firstpass/Mesh.cpp
+0x0043b360,131,gap,EMesh::SetTextureFramerate,matching,firstpass/Mesh.cpp
+0x0043b3f0,130,gap,EMesh::SetMonitorChannel,,
+0x0043b480,324,gap,EMesh::CopyStaticPose,matching,firstpass/Mesh.cpp
 0x0043b5d0,309,gap,,matching,firstpass/Mesh.cpp
 0x0043b710,99,pointer,,matching,firstpass/Mesh.cpp
 0x0043b780,84,gap,,matching,firstpass/Mesh.cpp
@@ -904,7 +904,7 @@ address,size,origin,name,status,object
 0x0043c7f0,146,pointer,EMeshEntity::CleanupReferences,matching,firstpass/MeshEntity.cpp
 0x0043c890,110,pointer,EMeshEntity::onDomainSleep,matching,firstpass/MeshEntity.cpp
 0x0043c900,114,pointer,EMeshEntity::onDomainChange,matching,firstpass/MeshEntity.cpp
-0x0043c980,323,pointer,EMeshEntity::LoadMesh,matching,game/mesh.cpp
+0x0043c980,323,pointer,EMeshEntity::LoadMesh,matching,game/Mesh.cpp
 0x0043cad0,301,pointer,EMeshEntity::SetMesh,,
 0x0043cc00,286,pointer,EMeshEntity::SetHeadJoint,matching,firstpass/MeshEntity.cpp
 0x0043cd20,380,pointer,EMeshEntity::LoadAnim,,
@@ -994,30 +994,30 @@ address,size,origin,name,status,object
 0x00445110,20,pointer,EMeshEntity::GetDetailCullingAlpha,matching,firstpass/MeshEntity.cpp
 0x00445130,85,pointer,EMeshEntity::GetCompoundAlpha,,
 0x00445190,71,pointer,EMeshEntity::GetShadowAlpha,,
-0x004451e0,76,pointer,EThoughtBubbleEntity::Func_004451e0,matching,firstpass/MeshEntity.cpp
+0x004451e0,76,pointer,EMeshEntity::SetTexCoordTransVel,matching,firstpass/MeshEntity.cpp
 0x00445230,39,pointer,,matching,firstpass/MeshEntity.cpp
-0x00445260,69,pointer,,matching,firstpass/MeshEntity.cpp
-0x004452b0,23,pointer,,matching,firstpass/MeshEntity.cpp
-0x004452d0,69,pointer,,matching,firstpass/MeshEntity.cpp
-0x00445320,23,pointer,,matching,firstpass/MeshEntity.cpp
-0x00445340,25,pointer,,matching,firstpass/MeshEntity.cpp
-0x00445360,20,pointer,,matching,firstpass/MeshEntity.cpp
-0x00445380,25,pointer,,matching,firstpass/MeshEntity.cpp
-0x004453a0,20,pointer,,matching,firstpass/MeshEntity.cpp
-0x004453c0,91,gap,,matching,firstpass/MeshEntity.cpp
+0x00445260,69,pointer,EMeshEntity::SetShadowCamera,matching,firstpass/MeshEntity.cpp
+0x004452b0,23,pointer,EMeshEntity::GetShadowCamera,matching,firstpass/MeshEntity.cpp
+0x004452d0,69,pointer,EMeshEntity::SetShadowTexture,matching,firstpass/MeshEntity.cpp
+0x00445320,23,pointer,EMeshEntity::GetShadowTexture,matching,firstpass/MeshEntity.cpp
+0x00445340,25,pointer,EMeshEntity::SetStaticLightBlock,matching,firstpass/MeshEntity.cpp
+0x00445360,20,pointer,EMeshEntity::GetStaticLightBlock,matching,firstpass/MeshEntity.cpp
+0x00445380,25,pointer,EMeshEntity::SetDynamicLightBlock,matching,firstpass/MeshEntity.cpp
+0x004453a0,20,pointer,EMeshEntity::GetDynamicLightBlock,matching,firstpass/MeshEntity.cpp
+0x004453c0,91,gap,EMeshEntity::SetTexGenMatrix,matching,firstpass/MeshEntity.cpp
 0x00445420,45,gap,,matching,firstpass/MeshEntity.cpp
-0x00445450,69,gap,,matching,firstpass/MeshEntity.cpp
-0x004454a0,23,pointer,,matching,firstpass/MeshEntity.cpp
-0x004454c0,84,gap,,matching,firstpass/MeshEntity.cpp
+0x00445450,69,gap,EMeshEntity::SetDistortionScale,matching,firstpass/MeshEntity.cpp
+0x004454a0,23,pointer,EMeshEntity::GetDistortionScale,matching,firstpass/MeshEntity.cpp
+0x004454c0,84,gap,EMeshEntity::SetDistortionColor,matching,firstpass/MeshEntity.cpp
 0x00445520,47,pointer,,matching,firstpass/MeshEntity.cpp
-0x00445550,84,gap,,matching,firstpass/MeshEntity.cpp
+0x00445550,84,gap,EMeshEntity::SetLightRigScale,matching,firstpass/MeshEntity.cpp
 0x004455b0,47,pointer,,matching,firstpass/MeshEntity.cpp
-0x004455e0,54,pointer,EMeshEntity::Func_004455e0,matching,firstpass/MeshEntity.cpp
-0x00445620,136,pointer,EMeshEntity::Func_00445620,matching,firstpass/MeshEntity.cpp
-0x004456b0,553,pointer,,,
-0x004458e0,99,code,?$TArray::?$TArray,matching,game/water_lua.cpp
+0x004455e0,54,pointer,EMeshEntity::GetLookTargetOffset,matching,firstpass/MeshEntity.cpp
+0x00445620,136,pointer,EMeshEntity::ApplyAnimTranslation,matching,firstpass/MeshEntity.cpp
+0x004456b0,553,pointer,EMeshEntity::TestCameraInterior,,
+0x004458e0,99,code,?$EArray::?$EArray,matching,game/water_lua.cpp
 0x00445950,94,gap,,matching,firstpass/MeshEntity.cpp
-0x004459b0,72,gap,PAVEScriptObject::?$TArray::Clear,matching,game/water_lua.cpp
+0x004459b0,72,gap,PAVEScriptObject::?$EArray::Clear,matching,game/water_lua.cpp
 0x00445a00,128,pointer,,matching,firstpass/MeshEntity.cpp
 0x00445a80,14,gap,,matching,firstpass/MeshEntity.cpp
 0x00445a90,51,pointer,,matching,firstpass/MeshEntity.cpp
@@ -1031,7 +1031,7 @@ address,size,origin,name,status,object
 0x00445eb0,15,pointer,EMeshEntity::Action_PlayRandomIdle,matching,firstpass/MeshEntity.cpp
 0x00445ec0,44,pointer,EMeshEntity::GetMeshTrans,matching,firstpass/MeshEntity.cpp
 0x00445ef0,42,pointer,EMeshEntity::SetStaticLightBlock,matching,firstpass/MeshEntity.cpp
-0x00445f20,15,pointer,EMeshEntity::SetDynamicLightBlock,matching,firstpass/MeshEntity.cpp
+0x00445f20,15,pointer,EMeshEntity::CanHoldLookTarget,matching,firstpass/MeshEntity.cpp
 0x00445f30,13,pointer,EMeshEntity::GetDynamicLightBlock,matching,firstpass/MeshEntity.cpp
 0x00445f40,93,pointer,EMeshEntity::SetTexGenMatrix,matching,firstpass/MeshEntity.cpp
 0x00445fa0,66,gap,EMeshEntity::Create,matching,globals/MeshEntity.cpp
@@ -1158,9 +1158,9 @@ address,size,origin,name,status,object
 0x00454bc0,500,pointer,EMeshManager::LoadMesh,matching,firstpass/MeshManager.cpp
 0x00454dc0,67,pointer,,matching,firstpass/MeshManager.cpp
 0x00454e10,151,gap,EMeshManager::PreloadMesh,matching,firstpass/MeshManager.cpp
-0x00454eb0,78,pointer,EMeshManager::Create,matching,game/mesh.cpp
+0x00454eb0,78,pointer,EMeshManager::GetEmptyMesh,matching,game/Mesh.cpp
 0x00454f00,101,pointer,,matching,firstpass/MeshManager.cpp
-0x00454f70,273,pointer,EMeshManager::Destroy,matching,game/mesh.cpp
+0x00454f70,273,pointer,EMeshManager::UnloadMesh,matching,game/Mesh.cpp
 0x00455090,365,pointer,EMeshManager::PurgeCache,,
 0x00455200,279,pointer,EMeshManager::ReadPackFile,matching,firstpass/MeshManager.cpp
 0x00455320,198,pointer,EMeshManager::ReadPackFile,matching,firstpass/MeshManager.cpp
@@ -1173,7 +1173,7 @@ address,size,origin,name,status,object
 0x004556c0,156,pointer,EModel::EModel,matching,firstpass/Model.cpp
 0x00455760,292,pointer,EModel::~EModel,,
 0x00455890,106,pointer,EModel::Init,matching,firstpass/Model.cpp
-0x00455900,73,pointer,EModel::SetName,matching,game/mesh.cpp
+0x00455900,73,pointer,EModel::SetName,matching,game/Mesh.cpp
 0x00455950,36,pointer,EModelFragManager::EModelFragManager,matching,firstpass/Model.cpp
 0x00455980,19,pointer,EModelFragManager::~EModelFragManager,matching,firstpass/Model.cpp
 0x004559a0,42,pointer,,matching,firstpass/Model.cpp
@@ -1256,7 +1256,7 @@ address,size,origin,name,status,object
 0x00463800,1145,gap,ENavMesh::FindExitEdge,,
 0x00463c80,875,gap,ENavMesh::HasStraightPath,matching,firstpass/NavMesh.cpp
 0x00463ff0,344,gap,ENavMesh::GetMemUsage,,
-0x00464150,186,pointer,ResourceNode::SetOwner,matching,game/resource_node.cpp
+0x00464150,186,pointer,ENavMesh::SetMesh,matching,game/NavMesh.cpp
 0x00464210,234,gap,ENavMesh::GetNextSolidPoly,,
 0x00464300,244,gap,ENavMesh::GetLastSolidPoly,,
 0x00464400,1447,gap,ENavMesh::GetPush,,
@@ -1386,10 +1386,10 @@ address,size,origin,name,status,object
 0x0046ddb0,119,pointer,,matching,firstpass/Physics.cpp
 0x0046de30,62,pointer,EPhysics::SetMass,matching,firstpass/Physics.cpp
 0x0046de70,135,pointer,,,
-0x0046df00,99,code,?$TArray::?$TArray,matching,globals/Physics.cpp
-0x0046df70,99,gap,?$TArray::?$TArray,matching,globals/Physics.cpp
-0x0046dfe0,84,pointer,?$TArray::~?$TArray,matching,globals/Physics.cpp
-0x0046e040,84,pointer,?$TArray::~?$TArray,matching,globals/Physics.cpp
+0x0046df00,99,code,?$EArray::?$EArray,matching,globals/Physics.cpp
+0x0046df70,99,gap,?$EArray::?$EArray,matching,globals/Physics.cpp
+0x0046dfe0,84,pointer,?$EArray::~?$EArray,matching,globals/Physics.cpp
+0x0046e040,84,pointer,?$EArray::~?$EArray,matching,globals/Physics.cpp
 0x0046e0a0,270,pointer,EPhysics::SRT_UpdatePosition,matching,firstpass/PhysicsMove.cpp
 0x0046e1b0,279,pointer,EPhysics::SRT_CalculateFRU,matching,firstpass/PhysicsMove.cpp
 0x0046e2d0,876,pointer,EPhysics::SRT_MovePassengers,,
@@ -1563,7 +1563,7 @@ address,size,origin,name,status,object
 0x00482410,114,pointer,EGameTextureManager::FindTextureByName,matching,firstpass/TextureManager.cpp
 0x00482490,116,pointer,EGameTextureManager::FindTextureByHandle,matching,firstpass/TextureManager.cpp
 0x00482510,156,pointer,EGameTextureManager::CreateBumpmapPalette,matching,firstpass/TextureManager.cpp
-0x004825b0,1022,gap,EGameTextureManager::PalettizeBumpmap,matching,firstpass/TextureManager.cpp
+0x004825b0,1022,gap,EGameTextureManager::PalettizeBumpmap,matching,firstpass/TextureManager_2.cpp
 0x004829b0,67,gap,EGameTextureManager::SetTrapTextureString,matching,firstpass/TextureManager.cpp
 0x00482a00,13,pointer,,matching,firstpass/TextureManager.cpp
 0x00482a10,977,gap,EGameTextureManager::WriteAllTexturesToPackFile,,
@@ -1572,7 +1572,7 @@ address,size,origin,name,status,object
 0x00482e60,1130,gap,EGameTextureManager::WriteAllLocalizedTexturesToPackFile,,
 0x004832d0,65,gap,,matching,firstpass/TextureManager.cpp
 0x00483320,206,pointer,EGameTextureManager::ReadPackFile,matching,firstpass/TextureManager.cpp
-0x004833f0,261,pointer,EGameTextureManager::ReadPackFile,matching,firstpass/TextureManager_2.cpp
+0x004833f0,261,pointer,EGameTextureManager::ReadPackFile,matching,firstpass/TextureManager.cpp
 0x00483500,74,pointer,EFileStream::EFileStream,matching,firstpass/TextureManager.cpp
 0x00483550,298,pointer,EGameTextureManager::ReadPackFileTextures,matching,firstpass/TextureManager.cpp
 0x00483680,11,pointer,EGameTextureManager::ValidateTextures,matching,firstpass/TextureManager.cpp
@@ -1775,7 +1775,7 @@ address,size,origin,name,status,object
 0x0048e010,682,pointer,EBlendAnimController::stopBlendAnim,,
 0x0048e2c0,274,gap,EBlendAnimController::unloadBlendAnim,,
 0x0048e3e0,146,pointer,EBlendAnimController::unloadBlendAnimRef,,
-0x0048e480,22,pointer,EMeshAnimState::SetBlendShapes,matching,game/mesh.cpp
+0x0048e480,22,pointer,EBlendAnimController::setBlendAnimManager,matching,game/Mesh.cpp
 0x0048e4a0,315,pointer,EBlendAnimController::update,,
 0x0048e5e0,397,gap,EBlendAnimController::GetBlendAnimCompletion,,
 0x0048e770,253,pointer,EBlendAnimController::IsBlendAnimLoaded,,
@@ -1843,10 +1843,10 @@ address,size,origin,name,status,object
 0x00491690,84,pointer,,matching,firstpass/EBlendShapeController.cpp
 0x004916f0,323,gap,,,
 0x00491840,456,gap,,,
-0x00491a10,117,pointer,BoneInfo::BoneInfo,matching,game/skeleton_input.cpp
+0x00491a10,117,pointer,EModelJoint::EModelJoint,matching,game/Skeleton.cpp
 0x00491a90,21,pointer,EModelJoint::~EModelJoint,matching,firstpass/Joint.cpp
 0x00491ab0,77,pointer,EModelJoint::SetName,matching,firstpass/Joint.cpp
-0x00491b00,419,pointer,RuntimeBone::RuntimeBone,matching,game/skeleton_input.cpp
+0x00491b00,419,pointer,EJoint::EJoint,matching,game/Skeleton.cpp
 0x00491cb0,11,pointer,EJoint::~EJoint,matching,firstpass/Joint.cpp
 0x00491cc0,833,pointer,EJoint::InitFrom,matching,firstpass/Joint.cpp
 0x00492010,955,pointer,EJoint::Read,,
@@ -1856,8 +1856,8 @@ address,size,origin,name,status,object
 0x00492780,1000,pointer,EJoint::Pose,,
 0x00492b70,78,pointer,,,
 0x00492bc0,78,pointer,,matching,firstpass/Joint.cpp
-0x00492c10,175,pointer,EBone::Find,matching,game/mesh.cpp
-0x00492cc0,29,pointer,EBone::GetId,matching,game/mesh.cpp
+0x00492c10,175,pointer,EJoint::FindJoint,matching,game/Mesh.cpp
+0x00492cc0,29,pointer,EJoint::GetId,matching,game/Mesh.cpp
 0x00492ce0,67,pointer,,matching,firstpass/Joint.cpp
 0x00492d30,232,pointer,,matching,firstpass/Joint.cpp
 0x00492e20,70,pointer,,matching,firstpass/Joint.cpp
@@ -1905,8 +1905,8 @@ address,size,origin,name,status,object
 0x00495e60,482,pointer,ESkelAnimShared::InitAsStub,,
 0x00496050,309,pointer,ESkelAnimShared::~ESkelAnimShared,matching,firstpass/SkelAnimShared.cpp
 0x00496190,294,pointer,ESkelAnimShared::InitFromFile,,
-0x004962c0,366,pointer,AnimationStub::ReadHeader,matching,game/animation_stub.cpp
-0x00496430,118,pointer,AnimationStub::RecalculateBytes,matching,game/animation_stub.cpp
+0x004962c0,366,pointer,ESkelAnimShared::ReadHeader,matching,game/SkelAnimShared.cpp
+0x00496430,118,pointer,ESkelAnimShared::CalculateMemUsage,matching,game/SkelAnimShared.cpp
 0x004964b0,58,pointer,ESkelAnimShared::GetRefCount,matching,firstpass/SkelAnimShared.cpp
 0x004964f0,17,pointer,ESkelAnimShared::GetNumJoints,matching,firstpass/SkelAnimShared.cpp
 0x00496510,25,pointer,ESkelAnimShared::GetNumLoadedJoints,matching,firstpass/SkelAnimShared.cpp
@@ -1937,7 +1937,7 @@ address,size,origin,name,status,object
 0x00498e30,71,pointer,,matching,firstpass/SkelAnimShared.cpp
 0x00498e80,99,pointer,,matching,firstpass/SkelAnimShared.cpp
 0x00498ef0,84,pointer,,matching,firstpass/SkelAnimShared.cpp
-0x00498f50,410,pointer,UAnimationTrackSet::?$AnimationArray::Resize,matching,game/animation_stub.cpp
+0x00498f50,410,pointer,UAnimationTrackSet::?$EGrowArray::Resize,matching,game/SkelAnimShared.cpp
 0x004990f0,99,pointer,,matching,firstpass/SkelAnimShared.cpp
 0x00499160,84,pointer,EKeyframeChannelVec3::GetFinalValue,matching,firstpass/SkelAnimShared.cpp
 0x004991c0,409,pointer,EKeyframeChannelQuat::GetValue,matching,firstpass/SkelAnimShared.cpp
@@ -1951,7 +1951,7 @@ address,size,origin,name,status,object
 0x00499660,351,pointer,,matching,firstpass/SkelAnimShared.cpp
 0x004997c0,340,pointer,,matching,firstpass/SkelAnimShared.cpp
 0x00499920,412,gap,,matching,firstpass/SkelAnimShared.cpp
-0x00499ac0,43,pointer,SkeletonData::SkeletonData,matching,game/skeleton_input.cpp
+0x00499ac0,43,pointer,EModelSkeleton::EModelSkeleton,matching,game/Skeleton.cpp
 0x00499af0,96,pointer,EModelSkeleton::~EModelSkeleton,matching,firstpass/Skeleton.cpp
 0x00499b50,147,pointer,,matching,firstpass/Skeleton.cpp
 0x00499bf0,186,pointer,ESkeleton::ESkeleton,matching,firstpass/Skeleton.cpp
@@ -1959,7 +1959,7 @@ address,size,origin,name,status,object
 0x00499dd0,149,pointer,,matching,firstpass/Skeleton.cpp
 0x00499e70,81,pointer,ESkeleton::ESkeleton,matching,firstpass/Skeleton.cpp
 0x00499ed0,359,pointer,,,
-0x0049a040,608,pointer,Skeleton::ReadInput,matching,game/skeleton_input.cpp
+0x0049a040,608,pointer,ESkeleton::Read,matching,game/Skeleton.cpp
 0x0049a2a0,213,pointer,ESkeleton::AddSkelAnim,matching,firstpass/Skeleton.cpp
 0x0049a380,242,pointer,ESkeleton::Transform,,
 0x0049a480,61,pointer,ESkeleton::Constrain,matching,firstpass/Skeleton.cpp
@@ -1968,7 +1968,7 @@ address,size,origin,name,status,object
 0x0049a6e0,120,pointer,ESkeleton::RemoveSkelAnim,matching,firstpass/Skeleton.cpp
 0x0049a760,250,pointer,ESkeleton::removeInactiveSkelAnims,,
 0x0049a860,179,pointer,ESkeleton::RemoveAllSkelAnims,,
-0x0049a920,142,pointer,ESkeleton::GetBoneId,matching,game/mesh.cpp
+0x0049a920,142,pointer,ESkeleton::GetJointIDFromAddress,matching,game/Mesh.cpp
 0x0049a9b0,59,pointer,,matching,firstpass/Skeleton.cpp
 0x0049a9f0,73,pointer,,matching,firstpass/Skeleton.cpp
 0x0049aa40,488,pointer,,matching,firstpass/Skeleton.cpp
@@ -2114,7 +2114,7 @@ address,size,origin,name,status,object
 0x004a8270,226,pointer,EParticleEmitterEntity::SetParticleStageSize,matching,firstpass/ParticleEmitterEntity.cpp
 0x004a8360,168,pointer,EParticleEmitterEntity::SetStageDuration,matching,firstpass/ParticleEmitterEntity.cpp
 0x004a8410,48,pointer,EParticleEmitterEntity::killAllParticles,matching,firstpass/ParticleEmitterEntity.cpp
-0x004a8440,249,pointer,,matching,firstpass/ParticleEmitterEntity.cpp
+0x004a8440,249,pointer,EParticleEmitterEntity::SetConeAngle,matching,firstpass/ParticleEmitterEntity.cpp
 0x004a8540,32,pointer,EParticleEmitterEntity::InitParticleEmitter,matching,firstpass/ParticleEmitterEntity.cpp
 0x004a8560,11,pointer,EParticleEmitterEntity::AttractModeReset,matching,firstpass/ParticleEmitterEntity.cpp
 0x004a8570,19,pointer,EParticleEmitterEntity::ResetParticleEmitter,matching,firstpass/ParticleEmitterEntity.cpp
@@ -2254,7 +2254,7 @@ address,size,origin,name,status,object
 0x004bbf70,420,pointer,EBallControlHandler::moreHandleControls,matching,firstpass/BallControlHandler.cpp
 0x004bc120,89,gap,EBallControlHandler::getBallGroundDeltaHeight,matching,firstpass/BallControlHandler.cpp
 0x004bc180,172,pointer,EBallControlHandler::PopBall,matching,firstpass/BallControlHandler.cpp
-0x004bc230,234,pointer,,matching,firstpass/BallControlHandler.cpp
+0x004bc230,234,pointer,EMat4::GetRotation,matching,firstpass/BallControlHandler.cpp
 0x004bc320,94,gap,ToggleSuperJump,matching,game/superjump_lua.cpp
 0x004bc380,26,gap,ToggleSuperJump_impl,matching,game/superjump_lua.cpp
 0x004bc3a0,981,pointer,EBubbleControlHandler::EBubbleControlHandler,matching,firstpass/BubbleControlHandler.cpp
@@ -2501,7 +2501,7 @@ address,size,origin,name,status,object
 0x004e3940,69,pointer,ECamera::SetIdealRadius,matching,firstpass/ChaseCamera.cpp
 0x004e3990,132,gap,ECamera::SetIdealAzimuth,matching,firstpass/ChaseCamera.cpp
 0x004e3a20,109,gap,ECamera::SetIdealAltitude,matching,firstpass/ChaseCamera.cpp
-0x004e3a90,118,gap,,matching,firstpass/ChaseCamera.cpp
+0x004e3a90,118,gap,ECamera::GetIdealPosition,matching,firstpass/ChaseCamera.cpp
 0x004e3b10,69,gap,,matching,firstpass/ChaseCamera.cpp
 0x004e3b60,253,pointer,ECamera::getCompoundIdealRadius,matching,firstpass/ChaseCamera.cpp
 0x004e3c60,164,pointer,ECamera::getCompoundIdealAltitude,matching,firstpass/ChaseCamera.cpp
@@ -3029,7 +3029,7 @@ address,size,origin,name,status,object
 0x005286f0,177,pointer,GameApp::SetShaderDebugBases,matching,firstpass/GameShader.cpp
 0x005287b0,37,pointer,GameApp::SetShaderZSprite,matching,firstpass/GameShader.cpp
 0x005287e0,1854,pointer,GameApp::SetShaderWater,,
-0x00528f20,193,pointer,,matching,firstpass/GameShader.cpp
+0x00528f20,193,pointer,GameApp::SetAnisotropicFiltering,matching,firstpass/GameShader.cpp
 0x00528ff0,73,gap,,matching,firstpass/GameShader.cpp
 0x00529040,352,pointer,GameApp::SetAnisotropicFiltering,matching,firstpass/GameShader.cpp
 0x005291a0,11,gap,,matching,firstpass/GameShader.cpp
@@ -3393,8 +3393,8 @@ address,size,origin,name,status,object
 0x0054d670,423,pointer,ERecordPlayback::Playback,,
 0x0054d820,117,gap,,matching,firstpass/RecordPlayback.cpp
 0x0054d8a0,98,gap,,matching,firstpass/RecordPlayback.cpp
-0x0054d910,18,pointer,,matching,firstpass/RecordPlayback.cpp
-0x0054d930,18,pointer,,matching,firstpass/RecordPlayback.cpp
+0x0054d910,18,pointer,ERecordPlayback::StopRecording,matching,firstpass/RecordPlayback.cpp
+0x0054d930,18,pointer,ERecordPlayback::StopPlayback,matching,firstpass/RecordPlayback.cpp
 0x0054d950,68,gap,ERecordPlayback::xtraRecord,matching,firstpass/RecordPlayback.cpp
 0x0054d9a0,68,gap,ERecordPlayback::xtraPlayback,matching,firstpass/RecordPlayback.cpp
 0x0054d9f0,363,pointer,ELoadSaveGame::ELoadSaveGame,matching,firstpass/SaveLoadGame.cpp
@@ -4116,7 +4116,7 @@ address,size,origin,name,status,object
 0x0057a7f0,242,gap,PESetTexAnimInfo2D_impl,matching,game/particles_lua.cpp
 0x0057a8f0,94,gap,PESetParticleForce,matching,game/particles_lua.cpp
 0x0057a950,215,gap,PESetParticleForce_impl,matching,game/particles_lua.cpp
-0x0057aa30,233,gap,,,
+0x0057aa30,233,gap,EParticleEmitterEntity::SetParticleForce,,
 0x0057ab20,94,gap,PEGetParticleForce,matching,game/particles_lua.cpp
 0x0057ab80,172,gap,PEGetParticleForce_impl,matching,game/particles_lua.cpp
 0x0057ac30,94,gap,PESetParticleBounceFactor,matching,game/particles_lua.cpp
@@ -4287,7 +4287,7 @@ address,size,origin,name,status,object
 0x00582b10,94,gap,FindPathToEntity,matching,game/navigation_lua.cpp
 0x00582b70,1610,gap,FindPathToEntity_impl,,
 0x005831c0,1669,gap,,,
-0x00583850,148,gap,,matching,firstpass/0058xxxx.cpp
+0x00583850,148,gap,EPhysics::SetNavGroup,matching,firstpass/0058xxxx.cpp
 0x005838f0,94,gap,FindPathToPosition,matching,game/navigation_lua.cpp
 0x00583950,1794,gap,FindPathToPosition_impl,,
 0x00584060,94,gap,IsPositionOnPath,matching,game/navigation_lua.cpp
@@ -5218,7 +5218,7 @@ address,size,origin,name,status,object
 0x005ac8f0,24,gap,GetPlayerMood_impl,matching,game/dialog_lua.cpp
 0x005ac910,94,gap,SetCamInvertPitch,matching,game/dialog_lua.cpp
 0x005ac970,204,gap,SetCamInvertPitch_impl,matching,game/dialog_lua.cpp
-0x005aca40,187,pointer,EProfile::_N::?$SetOption,matching,game/dialog_lua.cpp
+0x005aca40,187,pointer,EGameProfile::_N::?$SetOption,matching,game/dialog_lua.cpp
 0x005acb00,94,gap,SetCamInvertYaw,matching,game/dialog_lua.cpp
 0x005acb60,204,gap,SetCamInvertYaw_impl,matching,game/dialog_lua.cpp
 0x005acc30,94,gap,SetCamFirstPersonInvertPitch,matching,game/dialog_lua.cpp
@@ -5297,30 +5297,30 @@ address,size,origin,name,status,object
 0x005af3a0,115,gap,IsExitFromJournal_impl,matching,game/dialog_lua.cpp
 0x005af420,94,gap,GetLanguage,matching,game/dialog_lua.cpp
 0x005af480,158,gap,GetLanguage_impl,matching,game/dialog_lua.cpp
-0x005af520,68,pointer,ELuaFunction::ELuaFunction,matching,game/luafunc.cpp
-0x005af570,473,pointer,LuaCallSite,matching,game/luafunc.cpp
-0x005af750,79,pointer,CheckArgs,matching,game/luafunc.cpp
-0x005af7a0,31,pointer,LuaOwnerName,matching,game/luafunc.cpp
-0x005af7c0,319,pointer,ELuaFunction::RegisterAll,matching,game/luafunc.cpp
-0x005af900,66,pointer,GetScriptObjectById,matching,game/luafunc.cpp
-0x005af950,636,pointer,GetScriptObjectArg,matching,game/luafunc.cpp
-0x005afbd0,307,gap,GetVectorArg,matching,game/luafunc.cpp
-0x005afd10,304,gap,GetObjectPosition,matching,game/luafunc.cpp
-0x005afe40,89,gap,GetObjectOrientation,matching,game/luafunc.cpp
-0x005afea0,331,gap,CallLuaMethod,matching,game/luafunc.cpp
-0x005afff0,445,pointer,GetEntityArg,matching,game/luafunc.cpp
-0x005b01b0,40,gap,GetTriggerArg,matching,game/luafunc.cpp
-0x005b01e0,77,gap,GetTriggerA8Arg,matching,game/luafunc.cpp
-0x005b0230,115,pointer,GetNumberArg,matching,game/luafunc.cpp
-0x005b02b0,115,gap,GetStringArg,matching,game/luafunc.cpp
-0x005b0330,424,gap,GetColorArg,matching,game/luafunc.cpp
-0x005b04e0,70,gap,PushVector,matching,game/luafunc.cpp
-0x005b0530,179,gap,SetGlobalVector,matching,game/luafunc.cpp
-0x005b05f0,110,gap,PushEntity,matching,game/luafunc.cpp
-0x005b0660,51,pointer,PushScriptObject,matching,game/luafunc.cpp
-0x005b06a0,288,gap,GetResourceArg,matching,game/luafunc.cpp
-0x005b07c0,60,gap,GetTableField,matching,game/luafunc.cpp
-0x005b0800,92,gap,PushColor,matching,game/luafunc.cpp
+0x005af520,68,pointer,ELuaHelper::ELuaHelper,matching,game/ScriptAPI.cpp
+0x005af570,473,pointer,Lua_GetFrameInfo,matching,game/ScriptAPI.cpp
+0x005af750,79,pointer,_lh_checkArgs,matching,game/ScriptAPI.cpp
+0x005af7a0,31,pointer,GetScriptName,matching,game/ScriptAPI.cpp
+0x005af7c0,319,pointer,RegisterScriptAPIFunctions,matching,game/ScriptAPI.cpp
+0x005af900,66,pointer,APIFastFindScript,matching,game/ScriptAPI.cpp
+0x005af950,636,pointer,Lua_LSOToScriptObject,matching,game/ScriptAPI.cpp
+0x005afbd0,307,gap,Lua_TableToEVec3,matching,game/ScriptAPI.cpp
+0x005afd10,304,gap,Lua_GetLSOPosition,matching,game/ScriptAPI.cpp
+0x005afe40,89,gap,Lua_GetLSOOrientation,matching,game/ScriptAPI.cpp
+0x005afea0,331,gap,Lua_CallMethod,matching,game/ScriptAPI.cpp
+0x005afff0,445,pointer,Lua_LSOToEntity,matching,game/ScriptAPI.cpp
+0x005b01b0,40,gap,Lua_LSOToMeshEntity,matching,game/ScriptAPI.cpp
+0x005b01e0,77,gap,Lua_LSOToMesh,matching,game/ScriptAPI.cpp
+0x005b0230,115,pointer,Lua_ToNumberStrict,matching,game/ScriptAPI.cpp
+0x005b02b0,115,gap,Lua_ToStringStrict,matching,game/ScriptAPI.cpp
+0x005b0330,424,gap,Lua_ToColor,matching,game/ScriptAPI.cpp
+0x005b04e0,70,gap,Lua_PushVector,matching,game/ScriptAPI.cpp
+0x005b0530,179,gap,Lua_PushTableVector,matching,game/ScriptAPI.cpp
+0x005b05f0,110,gap,Lua_PushEntity,matching,game/ScriptAPI.cpp
+0x005b0660,51,pointer,Lua_PushLSO,matching,game/ScriptAPI.cpp
+0x005b06a0,288,gap,FindTexture,matching,game/ScriptAPI.cpp
+0x005b07c0,60,gap,GetLuaTableParameter,matching,game/ScriptAPI.cpp
+0x005b0800,92,gap,PushColor,matching,game/ScriptAPI.cpp
 0x005b0860,28,gap,Yield,matching,game/script_lua.cpp
 0x005b0880,94,gap,IsDead,matching,game/script_lua.cpp
 0x005b08e0,130,gap,IsDead_impl,matching,game/script_lua.cpp
@@ -5878,7 +5878,7 @@ address,size,origin,name,status,object
 0x005ca980,35,pointer,EScriptTimer::~EScriptTimer,matching,firstpass/ScriptVM.cpp
 0x005ca9b0,51,pointer,EScriptTimer::CleanupReferences,matching,firstpass/ScriptVM.cpp
 0x005ca9f0,21,pointer,,matching,firstpass/ScriptVM.cpp
-0x005caa10,306,pointer,EScriptTimer::Deactivate,matching,firstpass/ScriptVM.cpp
+0x005caa10,306,pointer,Lua_DoCallStackDump,matching,firstpass/ScriptVM.cpp
 0x005cab50,23,gap,EScriptObjectSoftReference::EScriptObjectSoftReference,matching,firstpass/ScriptVM.cpp
 0x005cab70,19,gap,EScriptObjectSoftReference::~EScriptObjectSoftReference,matching,firstpass/ScriptVM.cpp
 0x005cab90,72,gap,EScriptObjectSoftReference::Release,matching,firstpass/ScriptVM.cpp
@@ -5898,7 +5898,7 @@ address,size,origin,name,status,object
 0x005cb330,68,pointer,EScriptObject::CanHandleMessage,matching,firstpass/ScriptVM.cpp
 0x005cb380,140,pointer,EScriptObject::HasFunction,matching,firstpass/ScriptVM.cpp
 0x005cb410,48,gap,EScriptObject::GetTableValue,matching,firstpass/ScriptVM.cpp
-0x005cb440,48,gap,EScriptObject::GetTableValue,matching,firstpass/ScriptVM.cpp
+0x005cb440,48,gap,EScriptObject::GetTableValue,matching,firstpass/ScriptVM_2.cpp
 0x005cb470,48,pointer,EScriptObject::GetTableValue,matching,firstpass/ScriptVM.cpp
 0x005cb4a0,48,gap,EScriptObject::GetTableValue,matching,firstpass/ScriptVM.cpp
 0x005cb4d0,51,pointer,EScriptObject::SetTableValue,matching,firstpass/ScriptVM.cpp
@@ -6109,7 +6109,7 @@ address,size,origin,name,status,object
 0x005db450,1097,gap,EDialogManager::RenderProductionDialog,,
 0x005db8a0,43,gap,EDialogManager::IsPrintMessageDone,matching,firstpass/DialogManager.cpp
 0x005db8d0,524,gap,EDialogManager::SayDialogLine,,
-0x005dbae0,544,gap,EDialogManager::PrintProductionNote,matching,firstpass/DialogManager_2.cpp
+0x005dbae0,544,gap,EDialogManager::PrintProductionNote,matching,firstpass/DialogManager.cpp
 0x005dbd00,205,gap,EDialogManager::OverrideCurrentDialog,,
 0x005dbdd0,235,pointer,ESayLineDisplayManager::ESayLineDisplayManager,matching,firstpass/SayLineDisplayManager.cpp
 0x005dbec0,21,pointer,ESayLineDisplayManager::LevelPurge,matching,firstpass/SayLineDisplayManager.cpp
@@ -6126,7 +6126,7 @@ address,size,origin,name,status,object
 0x005dd940,72,gap,ESayLineDisplayManager::IsDialogDone,matching,firstpass/SayLineDisplayManager.cpp
 0x005dd990,95,gap,ESayLineDisplayManager::IsDialogDone,matching,firstpass/SayLineDisplayManager.cpp
 0x005dd9f0,1343,gap,ESayLineDisplayManager::InsertMesh,,
-0x005ddf30,123,gap,,matching,firstpass/SayLineDisplayManager.cpp
+0x005ddf30,123,gap,Bezier3,matching,firstpass/SayLineDisplayManager.cpp
 0x005ddfb0,8567,pointer,ESayLineDisplayManager::Startup,,
 0x005e0130,74,pointer,,matching,firstpass/SayLineDisplayManager.cpp
 0x005e0180,540,gap,Create2DMatrix,,
@@ -6154,7 +6154,7 @@ address,size,origin,name,status,object
 0x005e4e60,252,pointer,ESplineController::SplineCollided,matching,firstpass/ESplineController.cpp
 0x005e4f60,183,gap,ESplineController::setSplineEaseInOut,,
 0x005e5020,276,gap,ESplineController::setSplineTraversalPosition,matching,firstpass/ESplineController.cpp
-0x005e5140,88,gap,,matching,firstpass/ESplineController.cpp
+0x005e5140,88,gap,ESplineController::setSplineTraversalPositionInMeters,matching,firstpass/ESplineController.cpp
 0x005e51a0,167,pointer,,,
 0x005e5250,163,pointer,ESplineController::setSplineTraversalPositionInMeters,matching,firstpass/ESplineController.cpp
 0x005e5300,63,pointer,EEventAnim::EEventAnim,matching,firstpass/EEventAnim.cpp
@@ -6166,7 +6166,7 @@ address,size,origin,name,status,object
 0x005e5890,288,pointer,EEventAnim::update,matching,firstpass/EEventAnim.cpp
 0x005e59b0,332,pointer,EEventAnimChannel::loadFromMemory,,
 0x005e5b00,262,pointer,EEventAnimChannel::update,,
-0x005e5c10,71,pointer,,matching,firstpass/EEventAnimChannel.cpp
+0x005e5c10,71,pointer,EEventAnimKey::loadFromMemory,matching,firstpass/EEventAnimChannel.cpp
 0x005e5c60,91,gap,,matching,firstpass/EEventAnimChannel.cpp
 0x005e5cc0,11,gap,,matching,firstpass/EEventAnimChannel.cpp
 0x005e5cd0,63,gap,,,
@@ -6218,7 +6218,7 @@ address,size,origin,name,status,object
 0x005e8920,25,gap,EBallTrailEntity::SetOwner,matching,firstpass/BallTrailEntity.cpp
 0x005e8940,64,pointer,,matching,firstpass/BallTrailEntity.cpp
 0x005e8980,202,pointer,EBallTrailEntity::SetNumMeshes,,
-0x005e8a50,248,pointer,,,
+0x005e8a50,248,pointer,_ExpSlerp,,
 0x005e8b50,2286,pointer,EBallTrailEntity::ProcessFrame,,
 0x005e9440,99,gap,,matching,firstpass/BallTrailEntity.cpp
 0x005e94b0,115,pointer,,matching,firstpass/BallTrailEntity.cpp
@@ -6234,8 +6234,8 @@ address,size,origin,name,status,object
 0x005e9740,28,pointer,EFirestartingEntity::ProcessFrame,matching,firstpass/FirestartingEntity.cpp
 0x005e9760,11,pointer,EFirestartingEntity::RequestRender,matching,firstpass/FirestartingEntity.cpp
 0x005e9770,84,pointer,EFirestartingEntity::StartAFire,matching,firstpass/FirestartingEntity.cpp
-0x005e97d0,21,gap,,matching,firstpass/FirestartingEntity.cpp
-0x005e97f0,11,pointer,EFirestartingEntity::PunchBalloon,matching,firstpass/FirestartingEntity.cpp
+0x005e97d0,21,gap,EFirestartingEntity::PunchBalloon,matching,firstpass/FirestartingEntity.cpp
+0x005e97f0,11,pointer,EFirestartingEntity::SlamGround,matching,firstpass/FirestartingEntity.cpp
 0x005e9800,33,pointer,EFirestartingEntity::SlamGround,matching,firstpass/FirestartingEntity.cpp
 0x005e9830,63,gap,EFirestartingEntity::Create,matching,globals/FirestartingEntity.cpp
 0x005e9870,137,gap,EInvisibilityEntity::EInvisibilityEntity,matching,firstpass/InvisibilityEntity.cpp
@@ -6367,7 +6367,7 @@ address,size,origin,name,status,object
 0x005f19c0,395,pointer,,,
 0x005f1b50,110,pointer,EPlayerEntity::OnUnloadLevel,matching,firstpass/PlayerEntity.cpp
 0x005f1bc0,57,gap,EPlayerEntity::AddCustomIdle,matching,firstpass/PlayerEntity.cpp
-0x005f1c00,47,pointer,,matching,firstpass/PlayerEntity.cpp
+0x005f1c00,47,pointer,EPlayerEntity::ClearCustomIdles,matching,firstpass/PlayerEntity.cpp
 0x005f1c30,453,pointer,EPlayerEntity::GetIdle,,
 0x005f1e00,42,pointer,,matching,firstpass/PlayerEntity.cpp
 0x005f1e30,419,pointer,,,
@@ -6510,7 +6510,7 @@ address,size,origin,name,status,object
 0x006083f0,1810,gap,ETelekinesisEntity::ShowTrajectory,,
 0x00608b10,468,gap,ETelekinesisEntity::WillThrow,,
 0x00608cf0,5,gap,,matching,firstpass/TeleKinesisEntity.cpp
-0x00608d00,106,pointer,Dummy,matching,firstpass/TeleKinesisEntity_5.cpp
+0x00608d00,106,pointer,Dummy,matching,firstpass/TeleKinesisEntity.cpp
 0x00608d70,65,pointer,,matching,firstpass/TeleKinesisEntity.cpp
 0x00608dc0,66,gap,ETelekinesisEntity::Create,matching,globals/TeleKinesisEntity.cpp
 0x00608e10,260,gap,EThoughtBubbleEntity::EThoughtBubbleEntity,matching,firstpass/ThoughtBubbleEntity.cpp
@@ -6547,7 +6547,7 @@ address,size,origin,name,status,object
 0x0060f340,516,pointer,EThoughtBubbleEntity::GetMeshTrans,,
 0x0060f550,50,gap,,matching,firstpass/ThoughtBubbleEntity.cpp
 0x0060f590,178,pointer,,matching,firstpass/ThoughtBubbleEntity.cpp
-0x0060f650,66,gap,EBubbleEntity::Create,matching,game/bubble_lua.cpp
+0x0060f650,66,gap,EThoughtBubbleEntity::Create,matching,game/bubble_lua.cpp
 0x0060f6a0,94,gap,BubbleSetSquish,matching,game/bubble_lua.cpp
 0x0060f700,112,gap,BubbleSetSquish_impl,matching,game/bubble_lua.cpp
 0x0060f770,94,gap,BubbleGetAverageSpeed_ForSpikyBall,matching,game/bubble_lua.cpp
@@ -6612,7 +6612,7 @@ address,size,origin,name,status,object
 0x00613680,79,pointer,,matching,firstpass/TrampolineEntity.cpp
 0x006136d0,420,pointer,ETrampolineEntity::CalculateCenter,,
 0x00613880,2293,pointer,ETrampolineEntity::DoBounce,,
-0x00614180,207,pointer,,matching,firstpass/TrampolineEntity.cpp
+0x00614180,207,pointer,ETrampolineEntity::SetBouncer,matching,firstpass/TrampolineEntity.cpp
 0x00614250,109,pointer,,matching,firstpass/TrampolineEntity.cpp
 0x006142c0,33,gap,,matching,firstpass/TrampolineEntity.cpp
 0x006142f0,33,pointer,,matching,firstpass/TrampolineEntity.cpp
@@ -6665,7 +6665,7 @@ address,size,origin,name,status,object
 0x00615c30,36,gap,,matching,firstpass/TrapezeEntity.cpp
 0x00615c60,22,pointer,EPulsingHalo::EPulsingHalo,matching,firstpass/UI.cpp
 0x00615c80,654,pointer,EPulsingHalo::Render,matching,firstpass/UI.cpp
-0x00615f10,201,pointer,,matching,firstpass/UI.cpp
+0x00615f10,201,pointer,bezier,matching,firstpass/UI.cpp
 0x00615fe0,110,gap,EHealthBar::EHealthBar,matching,firstpass/UI.cpp
 0x00616050,11,pointer,EHealthBar::~EHealthBar,matching,firstpass/UI.cpp
 0x00616060,499,gap,EHealthBar::Startup,matching,firstpass/UI.cpp
@@ -7693,7 +7693,7 @@ address,size,origin,name,status,object
 0x0067bc70,13,gap,,matching,firstpass/HistoryManager.cpp
 0x0067bc80,13,gap,,matching,firstpass/HistoryManager.cpp
 0x0067bc90,570,gap,,matching,firstpass/HistoryManager.cpp
-0x0067bed0,719,gap,,matching,firstpass/HistoryManager.cpp
+0x0067bed0,719,gap,ERenderer::EndPush,matching,firstpass/HistoryManager.cpp
 0x0067c1a0,76,gap,,matching,firstpass/HistoryManager.cpp
 0x0067c1f0,372,gap,,matching,firstpass/HistoryManager.cpp
 0x0067c370,505,pointer,,,
@@ -7745,9 +7745,9 @@ address,size,origin,name,status,object
 0x0067edf0,49,pointer,,matching,firstpass/Renderer.cpp
 0x0067ee30,353,pointer,ERenderer::SetVertexShaderConstant,,
 0x0067efa0,353,pointer,ERenderer::SetPixelShaderConstant,,
-0x0067f110,253,pointer,,,
-0x0067f210,280,pointer,,,
-0x0067f330,320,pointer,,matching,firstpass/Renderer.cpp
+0x0067f110,253,pointer,ERenderer::CreatePerspectiveTexGenMatrix,,
+0x0067f210,280,pointer,ERenderer::CreateOrthoTexGenMatrix,,
+0x0067f330,320,pointer,ERenderer::CreateCubemapViewMatrix,matching,firstpass/Renderer.cpp
 0x0067f490,735,gap,ERenderer::SetRenderTarget,,
 0x0067f770,514,gap,ERenderer::RestoreRenderTarget,,
 0x0067f980,159,gap,ERenderer::ClearRenderTarget,matching,firstpass/Renderer.cpp
@@ -8015,7 +8015,7 @@ address,size,origin,name,status,object
 0x0068cdd0,56,pointer,EISACTSoundManager::DeleteSoundCue,matching,firstpass/ISACTSoundManager.cpp
 0x0068ce10,18,pointer,EISACTSoundManager::GetCueName,matching,firstpass/ISACTSoundManager.cpp
 0x0068ce30,639,pointer,EISACTSoundManager::PlaySoundCue,matching,firstpass/ISACTSoundManager.cpp
-0x0068d0b0,134,pointer,EISACTSoundManager::StopSoundCue,matching,firstpass/ISACTSoundManager.cpp
+0x0068d0b0,134,pointer,EISACTSoundManager::StopSoundCue,matching,firstpass/ISACTSoundManager_2.cpp
 0x0068d140,85,pointer,EISACTSoundManager::SoundCueIsPlaying,matching,firstpass/ISACTSoundManager.cpp
 0x0068d1a0,49,pointer,EISACTSoundManager::StopSoundsOnSource,matching,firstpass/ISACTSoundManager.cpp
 0x0068d1e0,80,pointer,EISACTSoundManager::SoundCueNumRefs,matching,firstpass/ISACTSoundManager.cpp
@@ -8173,7 +8173,7 @@ address,size,origin,name,status,object
 0x00692720,54,pointer,,matching,firstpass/0069xxxx.cpp
 0x00692760,96,pointer,,matching,firstpass/0069xxxx.cpp
 0x006927c0,199,pointer,,,
-0x00692890,792,pointer,,,
+0x00692890,792,pointer,EMat4::ToEuler,,
 0x00692bb0,93,pointer,,matching,firstpass/0069xxxx.cpp
 0x00692c10,62,gap,,matching,firstpass/0069xxxx.cpp
 0x00692c50,558,gap,,matching,firstpass/0069xxxx.cpp
@@ -8340,11 +8340,11 @@ address,size,origin,name,status,object
 0x0069f380,38,pointer,,matching,firstpass/Octree.cpp
 0x0069f3b0,71,pointer,,matching,firstpass/Octree.cpp
 0x0069f400,294,pointer,,,
-0x0069f530,89,pointer,,matching,firstpass/MathGeneral.cpp
+0x0069f530,89,pointer,EQuat::ToEuler,matching,firstpass/MathGeneral.cpp
 0x0069f590,185,pointer,,,
 0x0069f650,138,pointer,,matching,firstpass/MathGeneral.cpp
 0x0069f6e0,234,pointer,,matching,firstpass/MathGeneral.cpp
-0x0069f7d0,478,pointer,,matching,firstpass/MathGeneral.cpp
+0x0069f7d0,478,pointer,EQuat::Slerp,matching,firstpass/MathGeneral.cpp
 0x0069f9b0,289,pointer,,,
 0x0069fae0,263,pointer,,,
 0x0069fbf0,149,pointer,,matching,firstpass/MathGeneral.cpp
@@ -8385,7 +8385,7 @@ address,size,origin,name,status,object
 0x006a3ab0,183,gap,ESplinePath::getNearestPoint,matching,firstpass/Curve.cpp
 0x006a3b70,61,gap,,matching,firstpass/Curve.cpp
 0x006a3bb0,99,pointer,ESplinePath::GetMemUsage,matching,firstpass/Curve.cpp
-0x006a3c20,75,pointer,ERandom::ERandom,matching,globals/Random.cpp
+0x006a3c20,75,pointer,ERand::ERand,matching,globals/Random.cpp
 0x006a3c70,613,pointer,ERand::rand,matching,firstpass/Random.cpp
 0x006a3ee0,61,gap,,matching,firstpass/Random.cpp
 0x006a3f20,61,gap,EErrorManager::DumpContext,matching,firstpass/ErrorManager.cpp
@@ -8418,25 +8418,25 @@ address,size,origin,name,status,object
 0x006a4cb0,24,pointer,,matching,firstpass/ErrorManager.cpp
 0x006a4cd0,420,pointer,,,
 0x006a4e80,96,pointer,,matching,firstpass/ErrorManager.cpp
-0x006a4ee0,187,pointer,DiagnosticStream::Write,matching,game/diagnostic.cpp
-0x006a4fa0,62,pointer,AllocateResourceListPool,matching,game/resource_stream.cpp
-0x006a4fe0,66,gap,ResourceListPool::Release,matching,game/resource_stream.cpp
-0x006a5030,84,code,ContextListBase::ContextListBase,matching,game/resource_context.cpp
-0x006a5090,71,gap,ContextListBase::Clear,matching,game/resource_context.cpp
-0x006a50e0,19,gap,ContextListBase::~ContextListBase,matching,game/resource_context.cpp
-0x006a5100,136,pointer,ResourceList::RefillNodes,matching,game/resource_stream.cpp
-0x006a5190,204,pointer,ResourceList::AllocateNode,matching,game/resource_stream.cpp
-0x006a5260,62,gap,ResourceList::ReleaseNode,matching,game/resource_stream.cpp
-0x006a52a0,88,pointer,ResourceList::PushBack,matching,game/resource_stream.cpp
-0x006a5300,87,pointer,ResourceList::PushFront,matching,game/resource_stream.cpp
-0x006a5360,68,gap,ResourceList::AppendList,matching,game/resource_stream.cpp
-0x006a53b0,67,gap,ResourceList::PrependList,matching,game/resource_stream.cpp
-0x006a5400,91,gap,ResourceList::PopBack,matching,game/resource_stream.cpp
-0x006a5460,91,gap,ResourceList::PopFront,matching,game/resource_stream.cpp
-0x006a54c0,115,pointer,ResourceList::InsertAfter,matching,game/resource_stream.cpp
-0x006a5540,112,gap,ResourceList::InsertBefore,matching,game/resource_stream.cpp
-0x006a55b0,109,pointer,ResourceList::RemoveNode,matching,game/resource_stream.cpp
-0x006a5620,67,pointer,ResourceList::GetFromBack,matching,game/resource_stream.cpp
+0x006a4ee0,187,pointer,EConsoleLog::Write,matching,game/DFConsole.cpp
+0x006a4fa0,62,pointer,EPlex::Create,matching,game/List.cpp
+0x006a4fe0,66,gap,EPlex::FreeDataChain,matching,game/List.cpp
+0x006a5030,84,code,EListBase::EListBase,matching,game/List.cpp
+0x006a5090,71,gap,EListBase::RemoveAll,matching,game/List.cpp
+0x006a50e0,19,gap,EListBase::~EListBase,matching,game/List.cpp
+0x006a5100,136,pointer,EListBase::EnsureFreeNodeExists,matching,game/List.cpp
+0x006a5190,204,pointer,EListBase::NewNode,matching,game/List.cpp
+0x006a5260,62,gap,EListBase::FreeNode,matching,game/List.cpp
+0x006a52a0,88,pointer,EListBase::AddHead,matching,game/List.cpp
+0x006a5300,87,pointer,EListBase::AddTail,matching,game/List.cpp
+0x006a5360,68,gap,EListBase::AddHead,matching,game/List.cpp
+0x006a53b0,67,gap,EListBase::AddTail,matching,game/List.cpp
+0x006a5400,91,gap,EListBase::RemoveHead,matching,game/List.cpp
+0x006a5460,91,gap,EListBase::RemoveTail,matching,game/List.cpp
+0x006a54c0,115,pointer,EListBase::InsertBefore,matching,game/List.cpp
+0x006a5540,112,gap,EListBase::InsertAfter,matching,game/List.cpp
+0x006a55b0,109,pointer,EListBase::RemoveAt,matching,game/List.cpp
+0x006a5620,67,pointer,EListBase::FindIndex,matching,game/List.cpp
 0x006a5670,82,pointer,EListBase::Find,matching,firstpass/List.cpp
 0x006a56d0,78,gap,EListBase::GetIndex,matching,firstpass/List.cpp
 0x006a5720,138,pointer,EListBase::Sort,matching,firstpass/List.cpp
@@ -8445,8 +8445,8 @@ address,size,origin,name,status,object
 0x006a59e0,45,gap,,matching,firstpass/EStream.cpp
 0x006a5a10,323,pointer,,matching,firstpass/EStream.cpp
 0x006a5b60,208,gap,EStream::StreamString_1b,matching,firstpass/EStream.cpp
-0x006a5c30,209,pointer,EStream::ReadString2b,matching,game/resource_stream.cpp
-0x006a5d10,203,pointer,EStream::ReadString,matching,game/resource_stream.cpp
+0x006a5c30,209,pointer,EStream::StreamString_2b,matching,game/EStream.cpp
+0x006a5d10,203,pointer,EStream::StreamString_4b,matching,game/EStream.cpp
 0x006a5de0,131,pointer,EStream::StreamStringPooled_4b,matching,firstpass/EStream.cpp
 0x006a5e70,94,gap,EMemReader::EMemReader,matching,firstpass/EStream.cpp
 0x006a5ed0,45,pointer,EMemReader::Func_006a5ed0,matching,firstpass/EStream.cpp
@@ -8462,14 +8462,14 @@ address,size,origin,name,status,object
 0x006a61c0,414,code,EHashBase::Rehash,,
 0x006a6360,51,gap,EHashBase::RemoveAll,matching,firstpass/HashTable.cpp
 0x006a63a0,354,gap,EHashBase::Set,,
-0x006a6510,69,gap,ResourceCache::Lookup,matching,game/resource_cache.cpp
+0x006a6510,69,gap,EHashBase::Find,matching,game/HashTable.cpp
 0x006a6560,108,gap,EHashBase::Remove,matching,firstpass/HashTable.cpp
-0x006a65d0,81,gap,ResourceCache::TryGet,matching,game/resource_cache.cpp
-0x006a6630,108,pointer,ResourceCache::Unlink,matching,game/resource_cache.cpp
+0x006a65d0,81,gap,EHashBase::Contains,matching,game/HashTable.cpp
+0x006a6630,108,pointer,EHashBase::RemoveFromBucket,matching,game/HashTable.cpp
 0x006a66a0,218,gap,EHashBase::FindEntry,matching,firstpass/HashTable.cpp
-0x006a6780,69,code,ResourceCacheHash,matching,game/resource_cache.cpp
+0x006a6780,69,code,EHashBase::HashKey,matching,game/HashTable.cpp
 0x006a67d0,126,code,,matching,firstpass/HashTable.cpp
-0x006a6850,133,gap,ResourceCache::Release,matching,game/resource_cache.cpp
+0x006a6850,133,gap,EHashBase::Release,matching,game/HashTable.cpp
 0x006a68e0,185,gap,,matching,firstpass/HashTable.cpp
 0x006a69a0,22,gap,,matching,firstpass/HashTable.cpp
 0x006a69c0,260,gap,,matching,firstpass/HashTable.cpp
@@ -8481,9 +8481,9 @@ address,size,origin,name,status,object
 0x006a6d70,83,gap,,matching,firstpass/HashTable.cpp
 0x006a6dd0,19,gap,,matching,firstpass/HashTable.cpp
 0x006a6df0,27,gap,,matching,firstpass/HashTable.cpp
-0x006a6e10,21,code,CopyFileName,matching,game/file_memory.cpp
-0x006a6e30,27,gap,FreeFileName,matching,game/file_memory.cpp
-0x006a6e50,121,code,StrDup,matching,game/file_memory.cpp
+0x006a6e10,21,code,CopyFileName,matching,game/StrDup.cpp
+0x006a6e30,27,gap,FreeFileName,matching,game/StrDup.cpp
+0x006a6e50,121,code,StrDup,matching,game/StrDup.cpp
 0x006a6ed0,72,gap,,matching,firstpass/HashTable.cpp
 0x006a6f20,113,code,,matching,firstpass/HashTable.cpp
 0x006a6fa0,239,gap,,matching,firstpass/HashTable.cpp
@@ -8509,29 +8509,29 @@ address,size,origin,name,status,object
 0x006a75b0,13,gap,EProfileZone::GetName,matching,firstpass/Profiler.cpp
 0x006a75c0,90,gap,,matching,firstpass/Profiler.cpp
 0x006a7640,238,pointer,,,
-0x006a7730,355,pointer,EWin32StreamingFile::Read,matching,game/native_file.cpp
-0x006a78a0,232,pointer,EWin32StreamingFile::Vf20,matching,game/native_file.cpp
-0x006a7990,39,pointer,EWin32StreamingFile::Vf24,matching,game/native_file.cpp
-0x006a79c0,31,gap,NativeStreamingThread,matching,game/native_file.cpp
-0x006a79e0,170,code,EWin32StreamingFile::EWin32StreamingFile,matching,game/native_file.cpp
-0x006a7a90,16,gap,EWin32StreamingFile::Write,matching,game/native_file.cpp
-0x006a7aa0,45,pointer,?_GEWin32StreamingFile,matching,game/native_file.cpp
-0x006a7ad0,144,pointer,EWin32StreamingFile::~EWin32StreamingFile,matching,game/native_file.cpp
+0x006a7730,355,pointer,EWin32StreamingFile::Read,matching,game/EWin32File.cpp
+0x006a78a0,232,pointer,EWin32StreamingFile::ThreadReader,matching,game/EWin32File.cpp
+0x006a7990,39,pointer,EWin32StreamingFile::StartStream,matching,game/EWin32File.cpp
+0x006a79c0,31,gap,NativeStreamingThread,matching,game/EWin32File.cpp
+0x006a79e0,170,code,EWin32StreamingFile::EWin32StreamingFile,matching,game/EWin32File.cpp
+0x006a7a90,16,gap,EWin32StreamingFile::Write,matching,game/EWin32File.cpp
+0x006a7aa0,45,pointer,?_GEWin32StreamingFile,matching,game/EWin32File.cpp
+0x006a7ad0,144,pointer,EWin32StreamingFile::~EWin32StreamingFile,matching,game/EWin32File.cpp
 0x006a7b60,1532,gap,,,
 0x006a8160,21,pointer,,matching,firstpass/EFileManager.cpp
-0x006a8180,700,code,OpenNativeFile,matching,game/native_file.cpp
-0x006a8440,80,code,CreateParentDirectories,matching,game/native_file.cpp
+0x006a8180,700,code,EWin32File::Open,matching,game/EWin32File.cpp
+0x006a8440,80,code,CreateParentDirectories,matching,game/EWin32File.cpp
 0x006a8490,80,code,EWin32File::Exists,matching,firstpass/EFileManager.cpp
 0x006a84e0,157,gap,,matching,firstpass/EFileManager.cpp
-0x006a8580,84,code,EWin32File::EWin32File,matching,game/native_file.cpp
-0x006a85e0,45,gap,?_GEWin32File,matching,game/native_file.cpp
-0x006a8610,104,gap,EWin32File::~EWin32File,matching,game/native_file.cpp
-0x006a8680,84,pointer,EWin32File::Read,matching,game/native_file.cpp
-0x006a86e0,69,pointer,EWin32File::Write,matching,game/native_file.cpp
-0x006a8730,125,pointer,EWin32File::Seek,matching,game/native_file.cpp
-0x006a87b0,75,pointer,EWin32File::Size,matching,game/native_file.cpp
-0x006a8800,55,pointer,EWin32File::Vf18,matching,game/native_file.cpp
-0x006a8840,60,pointer,EWin32File::Vf1c,matching,game/native_file.cpp
+0x006a8580,84,code,EWin32File::EWin32File,matching,game/EWin32File.cpp
+0x006a85e0,45,gap,?_GEWin32File,matching,game/EWin32File.cpp
+0x006a8610,104,gap,EWin32File::~EWin32File,matching,game/EWin32File.cpp
+0x006a8680,84,pointer,EWin32File::Read,matching,game/EWin32File.cpp
+0x006a86e0,69,pointer,EWin32File::Write,matching,game/EWin32File.cpp
+0x006a8730,125,pointer,EWin32File::Seek,matching,game/EWin32File.cpp
+0x006a87b0,75,pointer,EWin32File::GetFilesize,matching,game/EWin32File.cpp
+0x006a8800,55,pointer,EWin32File::GetFiletime,matching,game/EWin32File.cpp
+0x006a8840,60,pointer,EWin32File::SetWriteFiletime,matching,game/EWin32File.cpp
 0x006a8880,36,gap,,matching,firstpass/EFileManager.cpp
 0x006a88b0,501,pointer,EFileManager::EFileManager,,
 0x006a8ab0,78,gap,EFileManager::~EFileManager,matching,firstpass/EFileManager.cpp
@@ -8540,13 +8540,13 @@ address,size,origin,name,status,object
 0x006a8bf0,59,code,EFileManager::SetWritePath,matching,firstpass/EFileManager.cpp
 0x006a8c30,106,code,EFileManager::hack_remove_workresource,matching,firstpass/EFileManager.cpp
 0x006a8ca0,1134,code,EFileManager::GetFullPath,,
-0x006a9140,197,gap,EFileManager::Open,matching,game/file_manager.cpp
+0x006a9140,197,gap,EFileManager::Open,matching,game/EFileManager.cpp
 0x006a9210,110,gap,EFileManager::Exists,matching,firstpass/006a9210.cpp
 0x006a9280,50,pointer,EFileManager::Delete,matching,firstpass/EFileManager.cpp
 0x006a92c0,77,gap,EFileManager::Copy,matching,firstpass/EFileManager.cpp
 0x006a9310,734,pointer,EFileManager::GetDirectory,,
 0x006a95f0,104,gap,EFileManager::AddReadBuffer,matching,firstpass/EFileManager.cpp
-0x006a9660,57,pointer,DiagnosticFile::Close,matching,game/native_file.cpp
+0x006a9660,57,pointer,EFile::Close,matching,game/EWin32File.cpp
 0x006a96a0,104,gap,EFileManager::AddWriteBuffer,matching,firstpass/EFileManager.cpp
 0x006a9710,15,pointer,EFile::GetFiletime,matching,firstpass/EFileManager.cpp
 0x006a9720,15,pointer,EFile::SetWriteFiletime,matching,firstpass/EFileManager.cpp
@@ -8555,30 +8555,30 @@ address,size,origin,name,status,object
 0x006a97b0,103,gap,EFile::ReadAndAlloc,,
 0x006a9820,173,gap,EFile::WriteString,,
 0x006a98d0,99,pointer,,matching,firstpass/EFileManager.cpp
-0x006a9940,46,pointer,?_GDiagnosticFile,matching,game/buffered_file.cpp
+0x006a9940,46,pointer,?_GEFile,matching,game/EBufferedFile.cpp
 0x006a9970,133,code,,matching,firstpass/EFileManager.cpp
 0x006a9a00,13,gap,EFileManager::Func_006a9a00,matching,firstpass/EFileManager.cpp
 0x006a9a10,11,pointer,EFileManager::Func_006a9a10,matching,firstpass/EFileManager.cpp
 0x006a9a20,132,code,,matching,firstpass/EFileManager.cpp
 0x006a9ab0,115,gap,,matching,firstpass/EFileManager.cpp
-0x006a9b30,139,gap,EWriteBufferedFile::EWriteBufferedFile,matching,game/buffered_file.cpp
-0x006a9bc0,50,pointer,EWriteBufferedFile::Read,matching,game/buffered_file.cpp
-0x006a9c00,50,pointer,EWriteBufferedFile::Seek,matching,game/buffered_file.cpp
-0x006a9c40,42,pointer,EWriteBufferedFile::Size,matching,game/buffered_file.cpp
-0x006a9c70,42,pointer,EWriteBufferedFile::Vf18,matching,game/buffered_file.cpp
-0x006a9ca0,175,pointer,EWriteBufferedFile::Write,matching,game/buffered_file.cpp
-0x006a9d50,80,pointer,EWriteBufferedFile::Flush,matching,game/buffered_file.cpp
-0x006a9da0,47,pointer,?_GEWriteBufferedFile,matching,game/buffered_file.cpp
-0x006a9dd0,126,pointer,EWriteBufferedFile::~EWriteBufferedFile,matching,game/buffered_file.cpp
-0x006a9e50,139,gap,EReadBufferedFile::EReadBufferedFile,matching,game/buffered_file.cpp
-0x006a9ee0,313,pointer,EReadBufferedFile::Read,matching,game/buffered_file.cpp
-0x006aa020,32,pointer,EReadBufferedFile::Size,matching,game/buffered_file.cpp
-0x006aa040,32,pointer,EReadBufferedFile::Vf18,matching,game/buffered_file.cpp
+0x006a9b30,139,gap,EWriteBufferedFile::EWriteBufferedFile,matching,game/EBufferedFile.cpp
+0x006a9bc0,50,pointer,EWriteBufferedFile::Read,matching,game/EBufferedFile.cpp
+0x006a9c00,50,pointer,EWriteBufferedFile::Seek,matching,game/EBufferedFile.cpp
+0x006a9c40,42,pointer,EWriteBufferedFile::GetFilesize,matching,game/EBufferedFile.cpp
+0x006a9c70,42,pointer,EWriteBufferedFile::GetFiletime,matching,game/EBufferedFile.cpp
+0x006a9ca0,175,pointer,EWriteBufferedFile::Write,matching,game/EBufferedFile.cpp
+0x006a9d50,80,pointer,EWriteBufferedFile::Flush,matching,game/EBufferedFile.cpp
+0x006a9da0,47,pointer,?_GEWriteBufferedFile,matching,game/EBufferedFile.cpp
+0x006a9dd0,126,pointer,EWriteBufferedFile::~EWriteBufferedFile,matching,game/EBufferedFile.cpp
+0x006a9e50,139,gap,EReadBufferedFile::EReadBufferedFile,matching,game/EBufferedFile.cpp
+0x006a9ee0,313,pointer,EReadBufferedFile::Read,matching,game/EBufferedFile.cpp
+0x006aa020,32,pointer,EReadBufferedFile::GetFilesize,matching,game/EBufferedFile.cpp
+0x006aa040,32,pointer,EReadBufferedFile::GetFiletime,matching,game/EBufferedFile.cpp
 0x006aa060,15,pointer,EReadBufferedFile::Seek,matching,firstpass/EFileManager.cpp
 0x006aa070,15,pointer,EReadBufferedFile::Write,matching,firstpass/EFileManager.cpp
-0x006aa080,60,pointer,EReadBufferedFile::Refill,matching,game/buffered_file.cpp
-0x006aa0c0,47,pointer,?_GEReadBufferedFile,matching,game/buffered_file.cpp
-0x006aa0f0,118,pointer,EReadBufferedFile::~EReadBufferedFile,matching,game/buffered_file.cpp
+0x006aa080,60,pointer,EReadBufferedFile::Refill,matching,game/EBufferedFile.cpp
+0x006aa0c0,47,pointer,?_GEReadBufferedFile,matching,game/EBufferedFile.cpp
+0x006aa0f0,118,pointer,EReadBufferedFile::~EReadBufferedFile,matching,game/EBufferedFile.cpp
 0x006aa170,36,code,,matching,firstpass/EFileManager.cpp
 0x006aa1a0,39,gap,,matching,firstpass/EFileManager.cpp
 0x006aa1d0,73,gap,,matching,firstpass/EFileManager.cpp
@@ -8594,16 +8594,16 @@ address,size,origin,name,status,object
 0x006aab20,26,pointer,,matching,firstpass/EFileManager.cpp
 0x006aab40,27,pointer,,matching,firstpass/EFileManager.cpp
 0x006aab60,70,gap,,matching,firstpass/EFileManager.cpp
-0x006aabb0,89,pointer,ReadPackedData,matching,game/file_manager.cpp
-0x006aac10,143,gap,AcquirePackedFile,matching,game/file_manager.cpp
+0x006aabb0,89,pointer,ReadPackedData,matching,game/EFileManager.cpp
+0x006aac10,143,gap,AcquirePackedFile,matching,game/EFileManager.cpp
 0x006aaca0,23,pointer,,matching,firstpass/EFileManager.cpp
 0x006aacc0,55,pointer,,matching,firstpass/EFileManager.cpp
 0x006aad00,61,pointer,,matching,firstpass/EFileManager.cpp
-0x006aad40,31,pointer,PackedFileSlot::Close,matching,game/file_manager.cpp
-0x006aad60,73,pointer,PackedFileSlot::Read,matching,game/file_manager.cpp
+0x006aad40,31,pointer,PackedFileSlot::Close,matching,game/EFileManager.cpp
+0x006aad60,73,pointer,PackedFileSlot::Read,matching,game/EFileManager.cpp
 0x006aadb0,15,pointer,,matching,firstpass/EFileManager.cpp
-0x006aadc0,70,pointer,PackedFileSlot::Seek,matching,game/file_manager.cpp
-0x006aae10,20,pointer,PackedFileSlot::Size,matching,game/file_manager.cpp
+0x006aadc0,70,pointer,PackedFileSlot::Seek,matching,game/EFileManager.cpp
+0x006aae10,20,pointer,PackedFileSlot::Size,matching,game/EFileManager.cpp
 0x006aae30,55,pointer,,matching,firstpass/EFileManager.cpp
 0x006aae70,30,gap,ELogFile::ELogFile,matching,firstpass/ELogFile.cpp
 0x006aae90,11,gap,ELogFile::~ELogFile,matching,firstpass/ELogFile.cpp
@@ -8650,7 +8650,7 @@ address,size,origin,name,status,object
 0x006adac0,96,gap,,matching,firstpass/ETga.cpp
 0x006adb20,725,pointer,EDynamicFileCache::cacheFile,,
 0x006ade00,47,pointer,,matching,firstpass/EFileCache.cpp
-0x006ade30,381,gap,EDynamicFileCache::purgeEmptyFiles,matching,firstpass/EFileCache.cpp
+0x006ade30,381,gap,EDynamicFileCache::cacheFile,matching,firstpass/EFileCache.cpp
 0x006adfb0,326,gap,EStaticFileCache::cacheFile,matching,firstpass/EFileCache.cpp
 0x006ae100,132,gap,,matching,firstpass/EFileCache.cpp
 0x006ae190,160,gap,,,
@@ -8684,7 +8684,7 @@ address,size,origin,name,status,object
 0x006aedb0,18,pointer,,matching,firstpass/String.cpp
 0x006aedd0,82,pointer,,matching,firstpass/String.cpp
 0x006aee30,49,pointer,luaA_index,matching,lua/lapi.c
-0x006aee70,68,gap,luaA_pushvalue,matching,lua/lapi.c
+0x006aee70,68,gap,luaA_pushtypedvalue,matching,lua/lapi.c
 0x006aeec0,63,pointer,luaA_pushobject,matching,lua/lapi.c
 0x006aef00,19,pointer,lua_stackspace,matching,lua/lapi.c
 0x006aef20,19,gap,lua_gettop,matching,lua/lapi.c
@@ -8697,13 +8697,13 @@ address,size,origin,name,status,object
 0x006af100,39,pointer,lua_typename,matching,lua/lapi.c
 0x006af130,91,gap,lua_iscfunction,matching,lua/lapi.c
 0x006af190,99,pointer,lua_isnumber,matching,lua/lapi.c
-0x006af200,61,gap,lua_isrealnumber,matching,lua/lapi.c
+0x006af200,61,gap,lua_isid,matching,lua/lapi.c
 0x006af240,60,pointer,lua_isstring,matching,lua/lapi.c
 0x006af280,62,pointer,lua_tag,matching,lua/lapi.c
 0x006af2c0,82,gap,lua_equal,matching,lua/lapi.c
 0x006af320,92,pointer,lua_lessthan,matching,lua/lapi.c
 0x006af380,78,gap,lua_tonumber,matching,lua/lapi.c
-0x006af3d0,56,pointer,lua_torawvalue,matching,lua/lapi.c
+0x006af3d0,56,pointer,lua_toid,matching,lua/lapi.c
 0x006af410,87,pointer,lua_tostring,matching,lua/lapi.c
 0x006af470,87,pointer,lua_strlen,matching,lua/lapi.c
 0x006af4d0,80,gap,lua_tocfunction,matching,lua/lapi.c
@@ -8713,7 +8713,7 @@ address,size,origin,name,status,object
 0x006af600,67,gap,lua_pushnumber,matching,lua/lapi.c
 0x006af650,67,gap,lua_pushint,matching,lua/lapi.c
 0x006af6a0,85,pointer,lua_pushuint,matching,lua/lapi.c
-0x006af700,67,pointer,lua_pushrawnumber,matching,lua/lapi.c
+0x006af700,67,pointer,lua_pushid,matching,lua/lapi.c
 0x006af750,84,gap,lua_pushlstring,matching,lua/lapi.c
 0x006af7b0,92,gap,lua_pushstring,matching,lua/lapi.c
 0x006af810,25,pointer,lua_pushcclosure,matching,lua/lapi.c
@@ -8742,8 +8742,8 @@ address,size,origin,name,status,object
 0x006b0180,198,pointer,lua_getn,matching,lua/lapi.c
 0x006b0250,68,pointer,lua_concat,matching,lua/lapi.c
 0x006b02a0,97,pointer,lua_newuserdata,matching,lua/lapi.c
-0x006b0310,13,pointer,lua_setgcmarkhook,matching,lua/lapi.c
-0x006b0320,13,pointer,lua_setgchook,matching,lua/lapi.c
+0x006b0310,13,pointer,lua_setgcthreadcallback,matching,lua/lapi.c
+0x006b0320,13,pointer,lua_setgccallback,matching,lua/lapi.c
 0x006b0330,106,pointer,luaD_init,matching,lua/ldo.c
 0x006b03a0,103,gap,luaD_checkstack,matching,lua/ldo.c
 0x006b0410,107,gap,luaD_adjusttop,matching,lua/ldo.c
@@ -8794,8 +8794,8 @@ address,size,origin,name,status,object
 0x006b1de0,114,gap,luaG_typeerror,matching,lua/ldebug.c
 0x006b1e60,44,gap,luaG_binerror,matching,lua/ldebug.c
 0x006b1e90,108,gap,luaG_ordererror,matching,lua/ldebug.c
-0x006b1f00,111,pointer,luaM_growaux,matching,lua/lmem.c
-0x006b1f70,108,gap,luaM_realloc,matching,lua/lmem.c
+0x006b1f00,111,pointer,luaM_growaux_sized,matching,lua/lmem.c
+0x006b1f70,108,gap,luaM_realloc_sized,matching,lua/lmem.c
 0x006b1fe0,46,pointer,luaT_validevent,matching,lua/ltm.c
 0x006b2010,125,gap,luaT_init,matching,lua/ltm.c
 0x006b2090,76,pointer,init_entry,matching,lua/ltm.c
@@ -8803,7 +8803,7 @@ address,size,origin,name,status,object
 0x006b2150,43,pointer,luaT_realtag,matching,lua/ltm.c
 0x006b2180,127,pointer,lua_copytagmethods,matching,lua/ltm.c
 0x006b2200,43,pointer,checktag,matching,lua/ltm.c
-0x006b2230,50,gap,luaT_tagvalue,matching,lua/ltm.c
+0x006b2230,50,gap,luaT_tag2,matching,lua/ltm.c
 0x006b2270,26,gap,luaT_tag,matching,lua/ltm.c
 0x006b2290,178,pointer,lua_gettagmethod,matching,lua/ltm.c
 0x006b2350,109,pointer,luaI_checkevent,matching,lua/ltm.c
@@ -8954,7 +8954,7 @@ address,size,origin,name,status,object
 0x006b8360,68,gap,errormessage,matching,lua/lstate.c
 0x006b83b0,285,pointer,lua_close,matching,lua/lstate.c
 0x006b84d0,36,gap,luaO_power2,matching,lua/lobject.c
-0x006b8500,189,gap,luaO_equalValue,matching,lua/lobject.c
+0x006b8500,189,gap,luaO_equalTypedValue,matching,lua/lobject.c
 0x006b85e0,201,gap,luaO_equalObj,matching,lua/lobject.c
 0x006b86d0,88,gap,luaO_openspace,matching,lua/lobject.c
 0x006b8730,100,gap,luaO_str2d,matching,lua/lobject.c
@@ -8988,7 +8988,7 @@ address,size,origin,name,status,object
 0x006bae20,134,pointer,luaS_createudata,matching,lua/lstring.c
 0x006baeb0,72,gap,luaS_new,matching,lua/lstring.c
 0x006baf00,49,gap,luaS_newfixed,matching,lua/lstring.c
-0x006baf40,117,gap,luaH_mainindex,matching,lua/ltable.c
+0x006baf40,117,gap,luaH_mainposition2,matching,lua/ltable.c
 0x006bafd0,73,gap,luaH_mainposition,matching,lua/ltable.c
 0x006bb020,132,gap,luaH_getnum,matching,lua/ltable.c
 0x006bb0b0,120,gap,luaH_getstr,matching,lua/ltable.c
@@ -9390,13 +9390,13 @@ address,size,origin,name,status,object
 0x006ef580,17,pointer,dynamic initializer for RAD_TO_DEG_F,matching,globals/Skeleton.cpp
 0x006ef5a0,24,pointer,dynamic initializer for g_zPose,matching,globals/Skeleton.cpp
 0x006ef5c0,33,pointer,dynamic initializer for fXInvSumAmplitude,matching,globals/LineParticleEntity.cpp
-0x006ef5f0,32,pointer,dynamic initializer for ?s_class@ELineParticleEntity,matching,globals/LineParticleEntity.cpp
+0x006ef5f0,32,pointer,dynamic initializer for ?sm_ClassInfo@ELineParticleEntity,matching,globals/LineParticleEntity.cpp
 0x006ef610,43,pointer,dynamic initializer for g_softLineAngle,matching,globals/LineParticleEntity.cpp
-0x006ef640,32,pointer,dynamic initializer for ?s_class@ESoftLineParticleEntity,matching,globals/LineParticleEntity.cpp
-0x006ef660,32,pointer,dynamic initializer for ?s_class@EMeshEmitterMeshEntity,matching,globals/MeshEmitterEntity.cpp
-0x006ef680,32,pointer,dynamic initializer for ?s_class@EMeshEmitterEntity,matching,globals/MeshEmitterEntity.cpp
+0x006ef640,32,pointer,dynamic initializer for ?sm_ClassInfo@ESoftLineParticleEntity,matching,globals/LineParticleEntity.cpp
+0x006ef660,32,pointer,dynamic initializer for ?sm_ClassInfo@EMeshEmitterMeshEntity,matching,globals/MeshEmitterEntity.cpp
+0x006ef680,32,pointer,dynamic initializer for ?sm_ClassInfo@EMeshEmitterEntity,matching,globals/MeshEmitterEntity.cpp
 0x006ef6a0,45,pointer,dynamic initializer for g_affectorDebugColor,matching,globals/ParticleAffectorEntity.cpp
-0x006ef6d0,32,pointer,dynamic initializer for ?s_class@EParticleAffectorEntity,matching,globals/ParticleAffectorEntity.cpp
+0x006ef6d0,32,pointer,dynamic initializer for ?sm_ClassInfo@EParticleAffectorEntity,matching,globals/ParticleAffectorEntity.cpp
 0x006ef6f0,45,pointer,dynamic initializer for g_distributionDebugColor,matching,globals/ParticleDistribution.cpp
 0x006ef720,23,pointer,dynamic initializer for DEG_TO_RAD,matching,globals/ParticleEmitterEntity.cpp
 0x006ef740,23,pointer,dynamic initializer for RAD_TO_DEG,matching,globals/ParticleEmitterEntity.cpp
@@ -9411,7 +9411,7 @@ address,size,origin,name,status,object
 0x006ef880,32,pointer,dynamic initializer for g_particleEmitterClass,matching,globals/ParticleEmitterEntity.cpp
 0x006ef8a0,27,pointer,dynamic initializer for g_f7878f0,matching,globals/ParticleEmitterEntity.cpp
 0x006ef8c0,27,pointer,dynamic initializer for g_f7878f4,matching,globals/ParticleEmitterEntity.cpp
-0x006ef8e0,32,pointer,dynamic initializer for ?s_class@ETableEmitterEntity,matching,globals/TableEmitterEntity.cpp
+0x006ef8e0,32,pointer,dynamic initializer for ?sm_ClassInfo@ETableEmitterEntity,matching,globals/TableEmitterEntity.cpp
 0x006ef900,29,pointer,dynamic initializer for CONST_125,matching,globals/BallControlHandler.cpp
 0x006ef920,25,pointer,dynamic initializer for ToggleSuperJump_reg,matching,game/superjump_lua.cpp
 0x006ef940,23,pointer,dynamic initializer for DEG_TO_RAD,matching,globals/BubbleControlHandler.cpp
@@ -10712,18 +10712,18 @@ address,size,origin,name,status,object
 0x006f9e50,23,pointer,dynamic initializer for ONE_OVER_255_EPS,matching,globals/constants27.cpp
 0x006f9e70,23,pointer,dynamic initializer for DEG_TO_RAD,matching,globals/BallTrailEntity.cpp
 0x006f9e90,29,pointer,dynamic initializer for CONST_125,matching,globals/BallTrailEntity.cpp
-0x006f9eb0,32,pointer,dynamic initializer for ?s_class@EBallTrailEntity,matching,globals/BallTrailEntity.cpp
+0x006f9eb0,32,pointer,dynamic initializer for ?sm_ClassInfo@EBallTrailEntity,matching,globals/BallTrailEntity.cpp
 0x006f9ed0,21,pointer,dynamic initializer for g_f78ce38,matching,globals/FirestartingEntity.cpp
-0x006f9ef0,32,pointer,dynamic initializer for ?s_class@EFirestartingEntity,matching,globals/FirestartingEntity.cpp
-0x006f9f10,32,pointer,dynamic initializer for ?s_class@EInvisibilityEntity,matching,globals/InvisibilityEntity.cpp
-0x006f9f30,32,pointer,dynamic initializer for ?s_class@EKnapsackEntity,matching,globals/KnapsackEntity.cpp
-0x006f9f50,32,pointer,dynamic initializer for ?s_class@EMMGravityEntity,matching,globals/MMGravityEntity.cpp
+0x006f9ef0,32,pointer,dynamic initializer for ?sm_ClassInfo@EFirestartingEntity,matching,globals/FirestartingEntity.cpp
+0x006f9f10,32,pointer,dynamic initializer for ?sm_ClassInfo@EInvisibilityEntity,matching,globals/InvisibilityEntity.cpp
+0x006f9f30,32,pointer,dynamic initializer for ?sm_ClassInfo@EKnapsackEntity,matching,globals/KnapsackEntity.cpp
+0x006f9f50,32,pointer,dynamic initializer for ?sm_ClassInfo@EMMGravityEntity,matching,globals/MMGravityEntity.cpp
 0x006f9f70,25,pointer,dynamic initializer for MMGravityEntity_Register_reg,matching,game/mmgravity_lua.cpp
 0x006f9f90,25,pointer,dynamic initializer for MMGravityEntity_Unregister_reg,matching,game/mmgravity_lua.cpp
 0x006f9fb0,25,pointer,dynamic initializer for MMGravityEntity_DoWork_reg,matching,game/mmgravity_lua.cpp
 0x006f9fd0,23,pointer,dynamic initializer for DEG_TO_RAD,matching,game/mover_lua.cpp
 0x006f9ff0,17,pointer,dynamic initializer for DEG_TO_RAD_F,matching,game/mover_lua.cpp
-0x006fa010,32,pointer,dynamic initializer for ?s_class@EMoverEntity,matching,game/mover_lua.cpp
+0x006fa010,32,pointer,dynamic initializer for ?sm_ClassInfo@EMoverEntity,matching,game/mover_lua.cpp
 0x006fa030,25,pointer,dynamic initializer for MoverReset_reg,matching,game/mover_lua.cpp
 0x006fa050,25,pointer,dynamic initializer for MoverSetMass_reg,matching,game/mover_lua.cpp
 0x006fa070,25,pointer,dynamic initializer for MoverCalculateMassDistribution_reg,matching,game/mover_lua.cpp
@@ -10736,19 +10736,19 @@ address,size,origin,name,status,object
 0x006fa150,25,pointer,dynamic initializer for RelativeRazPos_reg,matching,game/mover_lua.cpp
 0x006fa170,25,pointer,dynamic initializer for MoverSetDebug_reg,matching,game/mover_lua.cpp
 0x006fa190,29,pointer,dynamic initializer for CONST_125,matching,game/ladder_lua.cpp
-0x006fa1b0,32,pointer,dynamic initializer for ?s_class@EPlayerEntity,matching,game/ladder_lua.cpp
+0x006fa1b0,32,pointer,dynamic initializer for ?sm_ClassInfo@EPlayerEntity,matching,game/ladder_lua.cpp
 0x006fa1d0,25,pointer,dynamic initializer for PlayerGetLadderLSO_reg,matching,game/ladder_lua.cpp
 0x006fa1f0,25,pointer,dynamic initializer for PlayerSetLookTargetSearchDist_reg,matching,game/ladder_lua.cpp
 0x006fa210,25,pointer,dynamic initializer for PlayerGetSuckStatus_LLLL_reg,matching,game/ladder_lua.cpp
 0x006fa230,25,pointer,dynamic initializer for Cutscene_DisableBackpackBounce_reg,matching,game/ladder_lua.cpp
 0x006fa250,29,pointer,dynamic initializer for CONST_125,matching,globals/PsiBlastEntity.cpp
-0x006fa270,32,pointer,dynamic initializer for ?s_class@EPsiBlastEntity,matching,globals/PsiBlastEntity.cpp
+0x006fa270,32,pointer,dynamic initializer for ?sm_ClassInfo@EPsiBlastEntity,matching,globals/PsiBlastEntity.cpp
 0x006fa290,23,pointer,dynamic initializer for DEG_TO_RAD,matching,game/rope_lua.cpp
 0x006fa2b0,23,pointer,dynamic initializer for RAD_TO_DEG,matching,game/rope_lua.cpp
 0x006fa2d0,17,pointer,dynamic initializer for DEG_TO_RAD_F,matching,game/rope_lua.cpp
 0x006fa2f0,17,pointer,dynamic initializer for RAD_TO_DEG_F,matching,game/rope_lua.cpp
 0x006fa310,23,pointer,dynamic initializer for DEG_TO_RAD2,matching,game/rope_lua.cpp
-0x006fa330,32,pointer,dynamic initializer for ?s_class@ERopeEntity,matching,game/rope_lua.cpp
+0x006fa330,32,pointer,dynamic initializer for ?sm_ClassInfo@ERopeEntity,matching,game/rope_lua.cpp
 0x006fa350,25,pointer,dynamic initializer for RopeSetStart_reg,matching,game/rope_lua.cpp
 0x006fa370,25,pointer,dynamic initializer for RopeSetEnd_reg,matching,game/rope_lua.cpp
 0x006fa390,25,pointer,dynamic initializer for RopeSetK_reg,matching,game/rope_lua.cpp
@@ -10757,18 +10757,18 @@ address,size,origin,name,status,object
 0x006fa3f0,23,pointer,dynamic initializer for RAD_TO_DEG,matching,globals/TeleKinesisEntity.cpp
 0x006fa410,17,pointer,dynamic initializer for RAD_TO_DEG_F,matching,globals/TeleKinesisEntity.cpp
 0x006fa430,29,pointer,dynamic initializer for CONST_125,matching,globals/TeleKinesisEntity.cpp
-0x006fa450,32,pointer,dynamic initializer for ?s_class@ETelekinesisEntity,matching,globals/TeleKinesisEntity.cpp
+0x006fa450,32,pointer,dynamic initializer for ?sm_ClassInfo@ETelekinesisEntity,matching,globals/TeleKinesisEntity.cpp
 0x006fa470,23,pointer,dynamic initializer for RAD_TO_DEG,matching,game/bubble_lua.cpp
 0x006fa490,17,pointer,dynamic initializer for RAD_TO_DEG_F,matching,game/bubble_lua.cpp
 0x006fa4b0,29,pointer,dynamic initializer for CONST_125,matching,game/bubble_lua.cpp
-0x006fa4d0,32,pointer,dynamic initializer for ?s_class@EBubbleEntity,matching,game/bubble_lua.cpp
+0x006fa4d0,32,pointer,dynamic initializer for ?sm_ClassInfo@EThoughtBubbleEntity,matching,game/bubble_lua.cpp
 0x006fa4f0,25,pointer,dynamic initializer for BubbleSetSquish_reg,matching,game/bubble_lua.cpp
 0x006fa510,25,pointer,dynamic initializer for BubbleGetAverageSpeed_ForSpikyBall_reg,matching,game/bubble_lua.cpp
 0x006fa530,25,pointer,dynamic initializer for BubbleSetTrailEntity_reg,matching,game/bubble_lua.cpp
 0x006fa550,25,pointer,dynamic initializer for BubbleSetTrailTexture_reg,matching,game/bubble_lua.cpp
 0x006fa570,23,pointer,dynamic initializer for DEG_TO_RAD,matching,game/tightrope_lua.cpp
 0x006fa590,29,pointer,dynamic initializer for CONST_125,matching,game/tightrope_lua.cpp
-0x006fa5b0,32,pointer,dynamic initializer for ?s_class@ETightropeEntity,matching,game/tightrope_lua.cpp
+0x006fa5b0,32,pointer,dynamic initializer for ?sm_ClassInfo@ETightropeEntity,matching,game/tightrope_lua.cpp
 0x006fa5d0,25,pointer,dynamic initializer for TightropeSetBouncy_reg,matching,game/tightrope_lua.cpp
 0x006fa5f0,25,pointer,dynamic initializer for TightropeAddVel_reg,matching,game/tightrope_lua.cpp
 0x006fa610,25,pointer,dynamic initializer for TightropeGetRope_reg,matching,game/tightrope_lua.cpp
@@ -10777,7 +10777,7 @@ address,size,origin,name,status,object
 0x006fa670,23,pointer,dynamic initializer for DEG_TO_RAD,matching,game/trampoline_lua.cpp
 0x006fa690,29,pointer,dynamic initializer for CONST_125,matching,game/trampoline_lua.cpp
 0x006fa6b0,117,pointer,dynamic initializer for s_bounceCurve,matching,game/trampoline_lua.cpp
-0x006fa730,32,pointer,dynamic initializer for ?s_class@ETrampolineEntity,matching,game/trampoline_lua.cpp
+0x006fa730,32,pointer,dynamic initializer for ?sm_ClassInfo@ETrampolineEntity,matching,game/trampoline_lua.cpp
 0x006fa750,25,pointer,dynamic initializer for Trampoline_onBeginLevel_reg,matching,game/trampoline_lua.cpp
 0x006fa770,25,pointer,dynamic initializer for Trampoline_onEntered_reg,matching,game/trampoline_lua.cpp
 0x006fa790,25,pointer,dynamic initializer for Trampoline_onExited_reg,matching,game/trampoline_lua.cpp
@@ -10786,7 +10786,7 @@ address,size,origin,name,status,object
 0x006fa7f0,23,pointer,dynamic initializer for RAD_TO_DEG,matching,game/trapeze_lua.cpp
 0x006fa810,17,pointer,dynamic initializer for DEG_TO_RAD_F,matching,game/trapeze_lua.cpp
 0x006fa830,17,pointer,dynamic initializer for RAD_TO_DEG_F,matching,game/trapeze_lua.cpp
-0x006fa850,32,pointer,dynamic initializer for ?s_class@ETrapezeEntity,matching,game/trapeze_lua.cpp
+0x006fa850,32,pointer,dynamic initializer for ?sm_ClassInfo@ETrapezeEntity,matching,game/trapeze_lua.cpp
 0x006fa870,25,pointer,dynamic initializer for TrapezeGetSwingSpeed_reg,matching,game/trapeze_lua.cpp
 0x006fa890,25,pointer,dynamic initializer for TrapezeSetSwingSpeed_reg,matching,game/trapeze_lua.cpp
 0x006fa8b0,25,pointer,dynamic initializer for TrapezeSetMaxEnergyPct_reg,matching,game/trapeze_lua.cpp
@@ -10827,7 +10827,7 @@ address,size,origin,name,status,object
 0x006fae30,49,pointer,dynamic initializer for s_vPsychoBrightGreen,matching,globals/UIWidget.cpp
 0x006fae70,49,pointer,dynamic initializer for s_vPsychoDarkGreen,matching,globals/UIWidget.cpp
 0x006faeb0,45,pointer,dynamic initializer for s_vPsychoDarkBlueGreen,matching,globals/UIWidget.cpp
-0x006faee0,15,pointer,dynamic initializer for g_doubleClickTimer,matching,globals/UIWidget.cpp
+0x006faee0,15,pointer,dynamic initializer for g_HistoryManager,matching,globals/UIWidget.cpp
 0x006faef0,23,pointer,dynamic initializer for DEG_TO_RAD,matching,globals/Color.cpp
 0x006faf10,23,pointer,dynamic initializer for RAD_TO_DEG,matching,globals/Color.cpp
 0x006faf30,17,pointer,dynamic initializer for DEG_TO_RAD_F,matching,globals/Color.cpp
@@ -10873,26 +10873,26 @@ address,size,origin,name,status,object
 0x006fb650,23,pointer,dynamic initializer for RAD_TO_DEG,matching,globals/Vector.cpp
 0x006fb670,17,pointer,dynamic initializer for RAD_TO_DEG_F,matching,globals/Vector.cpp
 0x006fb690,21,pointer,dynamic initializer for cg_vZero2,matching,globals/Vector.cpp
-0x006fb6b0,29,pointer,dynamic initializer for g_zeroVector,matching,globals/Vector.cpp
+0x006fb6b0,29,pointer,dynamic initializer for cg_vZero3,matching,globals/Vector.cpp
 0x006fb6d0,37,pointer,dynamic initializer for cg_vZero4,matching,globals/Vector.cpp
 0x006fb700,29,pointer,dynamic initializer for cg_vDefaultRightVector,matching,globals/Vector.cpp
-0x006fb720,29,pointer,dynamic initializer for g_upVector,matching,globals/Vector.cpp
+0x006fb720,29,pointer,dynamic initializer for cg_vDefaultUpVector,matching,globals/Vector.cpp
 0x006fb740,29,pointer,dynamic initializer for cg_vDefaultForwardVector,matching,globals/Vector.cpp
 0x006fb760,23,pointer,dynamic initializer for DEG_TO_RAD,matching,globals/Quat.cpp
 0x006fb780,23,pointer,dynamic initializer for RAD_TO_DEG,matching,globals/Quat.cpp
 0x006fb7a0,17,pointer,dynamic initializer for RAD_TO_DEG_F,matching,globals/Quat.cpp
-0x006fb7c0,37,pointer,dynamic initializer for g_identityQuat,matching,globals/Quat.cpp
+0x006fb7c0,37,pointer,dynamic initializer for cg_qIdentity,matching,globals/Quat.cpp
 0x006fb7f0,24,pointer,dynamic initializer for g_zSplineEval,matching,globals/Curve.cpp
 0x006fb810,23,pointer,dynamic initializer for DEG_TO_RAD,matching,globals/Curve.cpp
 0x006fb830,23,pointer,dynamic initializer for RAD_TO_DEG,matching,globals/Curve.cpp
 0x006fb850,17,pointer,dynamic initializer for RAD_TO_DEG_F,matching,globals/Curve.cpp
-0x006fb870,28,pointer,dynamic initializer for g_fileManager,matching,globals/EFileManager.cpp
-0x006fb890,32,pointer,dynamic initializer for g_filePackages,matching,globals/EFileManager.cpp
+0x006fb870,28,pointer,dynamic initializer for g_ErrorManager,matching,globals/ErrorManager.cpp
+0x006fb890,32,pointer,dynamic initializer for sm_buf,matching,globals/ErrorManager.cpp
 0x006fb8b0,33,pointer,dynamic initializer for g_PrimaryStack,matching,globals/EMemStack.cpp
 0x006fb8e0,16,pointer,dynamic initializer for g_ticksPerSecond,matching,globals/Profiler.cpp
 0x006fb8f0,24,pointer,dynamic initializer for g_zTimerUpdate,matching,globals/Profiler.cpp
 0x006fb910,17,pointer,dynamic initializer for g_zTheUnchartedZone,matching,globals/Profiler.cpp
-0x006fb930,28,pointer,dynamic initializer for g_ErrorManager,matching,globals/ErrorManager.cpp
+0x006fb930,28,pointer,dynamic initializer for g_fileManager,matching,globals/EFileManager.cpp
 0x006fb950,107,pointer,dynamic initializer for g_masterFilePackage,matching,globals/EPackageFile.cpp
 0x006fb9c0,23,pointer,dynamic initializer for DEG_TO_RAD,matching,globals/constants41.cpp
 0x006fb9e0,23,pointer,dynamic initializer for RAD_TO_DEG,matching,globals/constants41.cpp
@@ -10922,10 +10922,10 @@ address,size,origin,name,status,object
 0x006fbcc0,5,gap,?__Fcg_TexFrameFlipX,matching,globals/Renderer.cpp
 0x006fbcd0,5,gap,?__Fcg_TexFrameFlipXY,matching,globals/Renderer.cpp
 0x006fbce0,15,gap,?__Fg_loopingSounds,matching,globals/ISACTSoundManager.cpp
-0x006fbcf0,15,gap,?__Fg_fileManager,matching,globals/EFileManager.cpp
-0x006fbd00,20,gap,?__Fg_filePackages,matching,globals/EFileManager.cpp
+0x006fbcf0,15,gap,?__Fg_ErrorManager,matching,globals/ErrorManager.cpp
+0x006fbd00,20,gap,?__Fsm_buf,matching,globals/ErrorManager.cpp
 0x006fbd20,15,gap,?__Fg_PrimaryStack,matching,globals/EMemStack.cpp
-0x006fbd30,15,gap,?__Fg_ErrorManager,matching,globals/ErrorManager.cpp
+0x006fbd30,15,gap,?__Fg_fileManager,matching,globals/EFileManager.cpp
 0x006fbd40,79,gap,?__Fg_masterFilePackage,matching,globals/EPackageFile.cpp
 0x006fbd90,15,gap,?__Fg_commandStack,matching,globals/constants42.cpp
 0x006fc000,15694,gap,,,

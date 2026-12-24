@@ -462,7 +462,6 @@ extern "C" __declspec(dllimport) int __stdcall WideCharToMultiByte(int, int, int
 // member functions of any class
 struct Unk {
     int Func_004010b0();
-    float Func_00401900(int);
     int Func_00401dc0(int, int);
     int Func_00401e20(int, int);
     int Func_00401e80(int, float);
@@ -568,15 +567,6 @@ public:
     int Func_004010b0();
 };
 
-class Class_00401900 : public Unk {
-public:
-    float Func_00401900(int a0);
-
-    float m_0;
-    float m_4;
-    float m_8;
-};
-
 class Class_00402040 : public Unk {
 public:
     int Func_00402040(int a0);
@@ -654,10 +644,10 @@ public:
 
 class DFMath : public Unk {
 public:
-    static int FindIntersectionCullBackfacing_00694b30(int, int, float, int, int, int);
-    static int FindIntersection_00694980(int, int, float, int, int, int);
-    static bool FindIntersection_00694ea0(int, int, float, int, int, int);
-    static bool TestIntersection_00696690(int, int);
+    static int FindIntersectionCullBackfacing_00694b30(const EVec3 &, const EVec3 &, float, const ETri3 &, float &, EVec2 *);
+    static int FindIntersection_00694980(const EVec3 &, const EVec3 &, float, const ETri3 &, float &, EVec2 *);
+    static bool FindIntersection_00694ea0(const EVec3 &, const EVec3 &, float, const EBox3 &, float &, float &);
+    static bool TestIntersection_00696690(const EBox3 &, const EFrustum &);
 };
 
 class EDisplayOptions : public Unk {
@@ -668,6 +658,15 @@ public:
 class EGameSettingsList : public Unk {
 public:
     int FindSetting(int, int);
+};
+
+class EVec3 : public Unk {
+public:
+    float Dot(const EVec3 &vec3);
+
+    float m_0;
+    float m_4;
+    float m_8;
 };
 
 int Class_004010b0::Func_004010b0()
@@ -908,13 +907,14 @@ float Func_004018e0(int a0, int a1)
 {
     float v5;
 
-    v5 = ((Unk *)a0)->Func_00401900(a1) + *(float *)(a1 + 12);
+    v5 = ((EVec3 *)a0)->Dot(*(const EVec3 *)a1) + *(float *)(a1 + 12);
     return v5;
 }
 
-float Class_00401900::Func_00401900(int a0)
+// EVec3::Dot(EVec3 const&) const
+float EVec3::Dot(const EVec3 &vec3)
 {
-    return m_0 * *(float *)a0 + m_4 * *(float *)(a0 + 4) + m_8 * *(float *)(a0 + 8);
+    return m_0 * *(float *)&vec3 + m_4 * *(float *)((int)&vec3 + 4) + m_8 * *(float *)((int)&vec3 + 8);
 }
 
 bool Func_00401990(int a0, int a1)
@@ -924,26 +924,26 @@ bool Func_00401990(int a0, int a1)
 
 bool Func_00401a30(int a0, int a1, int a2, int a3)
 {
-    return (int)(DFMath::FindIntersection_00694980(a0, a0 + 24, *(float *)(a0 + 36), a1, a2, a3) != 0);
+    return (int)(DFMath::FindIntersection_00694980(*(const EVec3 *)a0, *(const EVec3 *)(a0 + 24), *(float *)(a0 + 36), *(const ETri3 *)a1, *(float *)a2, (EVec2 *)a3) != 0);
 }
 
 bool Func_00401a70(int a0, int a1, int a2, int a3)
 {
-    return (int)(DFMath::FindIntersectionCullBackfacing_00694b30(a0, a0 + 24, *(float *)(a0 + 36), a1, a2, a3) != 0);
+    return (int)(DFMath::FindIntersectionCullBackfacing_00694b30(*(const EVec3 *)a0, *(const EVec3 *)(a0 + 24), *(float *)(a0 + 36), *(const ETri3 *)a1, *(float *)a2, (EVec2 *)a3) != 0);
 }
 
 bool Func_00401ab0(int a0, int a1)
 {
     int v5;
 
-    return (int)(DFMath::FindIntersection_00694980(a0, a0 + 24, *(float *)(a0 + 36), a1, (int)&v5, 0) != 0);
+    return (int)(DFMath::FindIntersection_00694980(*(const EVec3 *)a0, *(const EVec3 *)(a0 + 24), *(float *)(a0 + 36), *(const ETri3 *)a1, *(float *)&v5, 0) != 0);
 }
 
 bool Func_00401af0(int a0, int a1)
 {
     int v5;
 
-    return (int)(DFMath::FindIntersectionCullBackfacing_00694b30(a0, a0 + 24, *(float *)(a0 + 36), a1, (int)&v5, 0) != 0);
+    return (int)(DFMath::FindIntersectionCullBackfacing_00694b30(*(const EVec3 *)a0, *(const EVec3 *)(a0 + 24), *(float *)(a0 + 36), *(const ETri3 *)a1, *(float *)&v5, 0) != 0);
 }
 
 bool Func_00401b30(int a0, int a1, int a2)
@@ -1046,14 +1046,14 @@ bool Func_00401f90(int a0, int a1, int a2)
     int v5;
 
     ((Unk *)(a0 + 12))->Func_00401e20((int)&v11, a0);
-    return DFMath::FindIntersection_00694ea0(a0, (int)&v11, 1.0f, a1, a2, (int)&v5);
+    return DFMath::FindIntersection_00694ea0(*(const EVec3 *)a0, *(const EVec3 *)&v11, 1.0f, *(const EBox3 *)a1, *(float *)a2, *(float *)&v5);
 }
 
 bool Func_00401fd0(int a0, int a1, int a2)
 {
     int v5;
 
-    return DFMath::FindIntersection_00694ea0(a0, a0 + 24, *(float *)(a0 + 36), a1, a2, (int)&v5);
+    return DFMath::FindIntersection_00694ea0(*(const EVec3 *)a0, *(const EVec3 *)(a0 + 24), *(float *)(a0 + 36), *(const EBox3 *)a1, *(float *)a2, *(float *)&v5);
 }
 
 bool Func_00402010(int a0, int a1)
@@ -1062,7 +1062,7 @@ bool Func_00402010(int a0, int a1)
     S60 v11;
     S24 v5;
 
-    return DFMath::TestIntersection_00696690(((Unk *)&v5)->Func_00402040(a0), a1);
+    return DFMath::TestIntersection_00696690(*(const EBox3 *)(((Unk *)&v5)->Func_00402040(a0)), *(const EFrustum *)a1);
 }
 
 int Class_00402040::Func_00402040(int a0)

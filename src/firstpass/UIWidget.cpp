@@ -347,11 +347,6 @@ struct Unk {
     int Func_00475e50(float);
     int Func_00676830(int);
     int Func_00676d80();
-    int Func_00676d90(int);
-    int Func_00676e00(int);
-    int Func_00676f20(int);
-    int Func_006770f0(int);
-    int Func_006773a0(int);
     int Func_00677760(int);
     int Func_00677de0(int);
     void Func_006781e0(unsigned char);
@@ -426,7 +421,7 @@ public:
 
 class EBitmapButton : public Unk {
 public:
-    int Construct(int a0);
+    int Construct(unsigned int a0);
     int Func_00678820(int a0);
     int Destruct();
     void Render();
@@ -452,7 +447,7 @@ public:
     int Func_00678220(int a0);
     int Destruct();
     void Render();
-    void OnClicked(int a0);
+    void OnClicked(EWidget *widget);
 
     int m_0;
     char pad4[0x4];
@@ -469,14 +464,14 @@ public:
 class EFont : public Unk {
 public:
     float DisplayText2(float, float, int, int, int, int, int, int, float, int, int, float, int);
-    float GetStringHeight(int, int, int);
-    int TextLength(int);
+    float GetStringHeight(const char *, int &, int &);
+    int TextLength(const char *);
 };
 
 class EGameTextureManager : public Unk {
 public:
-    int AddTexture(const char *, int, int);
-    int GetTextureHandle(int, int);
+    int AddTexture(const char *, unsigned int, EBitmap *);
+    int GetTextureHandle(unsigned int, ETexAnimInfo *);
 };
 
 class ELabelCheckBox : public Unk {
@@ -484,11 +479,11 @@ public:
     int Construct();
     int Func_006784b0(int a0);
     int Destruct();
-    int SetSize(int a0);
-    int SetStringCode(int a0);
+    int SetSize(const EVec2 &vec2);
+    int SetStringCode(const char *str);
     int GetChecked();
-    int SetChecked(unsigned char a0);
-    void OnClicked(int a0);
+    int SetChecked(bool a0);
+    void OnClicked(EWidget *widget);
 
     int m_0;
     char pad4[0x78];
@@ -501,11 +496,11 @@ public:
     int Construct();
     int Func_00678ca0(int a0);
     int Destruct();
-    int SetSize(int a0);
-    int SetEnabled(unsigned char a0);
+    int SetSize(const EVec2 &vec2);
+    int SetEnabled(bool a0);
     void Render();
-    void OnClicked(int a0);
-    void AddItem(int a0, int a1);
+    void OnClicked(EWidget *widget);
+    void AddItem(const char *str, void *a1);
     void SetIndex(int a0);
     void ClearItems();
     int GetCurItem();
@@ -536,19 +531,19 @@ public:
 
 class EListBase : public Unk {
 public:
-    int AddTail_006a5300(int);
+    int AddTail_006a5300(void *);
     int Construct(int);
-    int FindIndex(int);
+    int FindIndex(unsigned int);
 };
 
 class ERenderer : public Unk {
 public:
-    int GetTextureDimensions(int, int, int);
+    int GetTextureDimensions(unsigned int, unsigned int &, unsigned int &);
 };
 
 class ESelectorItem : public Unk {
 public:
-    int Construct(int a0, int a1);
+    int Construct(const char *str, void *a1);
     void Destruct();
 
     int m_0;
@@ -561,8 +556,8 @@ public:
     float Func_00679450();
     int Func_00679470(int a0);
     int Destruct();
-    void OnClicked(int a0);
-    void OnDragged(int a0);
+    void OnClicked(EWidget *widget);
+    void OnDragged(EWidget *widget);
     void SetValue(float a0);
     float CalculateCursorValue();
 
@@ -580,16 +575,16 @@ public:
 
 class ESpriteManager : public Unk {
 public:
-    int AddSprite(int, float, float, int, int, int, int, int, float, int, int, int, int);
+    int AddSprite(unsigned int, float, float, unsigned int, const EBox2 *, const EVec4 *, const EVec2 *, const EVec2 *, float, EVec2 *, unsigned int, unsigned int, EBox2 *);
 };
 
 class ETextButton : public Unk {
 public:
-    int Construct(int a0);
+    int Construct(const char *str);
     int Func_00677de0(int a0);
     int Destruct();
     void Render();
-    void SetStringCode(int a0);
+    void SetStringCode(const char *str);
     void SetSizeFromString();
 
     int m_0;
@@ -618,29 +613,34 @@ public:
     bool WasClicked();
     void RenderTree();
     void Render();
-    void OnClicked(int a0);
-    void OnReleased(int a0);
-    void OnDragged(int a0);
-    void OnMouseIn(int a0);
-    void OnMouseOut(int a0);
-    int SetPos(int a0);
-    void SetSize(int a0);
-    void SetColor(int a0);
+    void OnClicked(EWidget *widget);
+    void OnReleased(EWidget *widget);
+    void OnDragged(EWidget *widget);
+    void OnMouseIn(EWidget *widget);
+    void OnMouseOut(EWidget *widget);
+    int SetPos(const EVec2 &vec2);
+    void SetSize(const EVec2 &vec2);
+    void SetColor(const EVec4 &vec4);
     int GetPos(int a0);
     int GetSize(int a0);
     int GetColor(int a0);
-    void SetEnabled(unsigned char a0);
-    void SetVisible(unsigned char a0);
-    void AddChild(int a0);
-    void DrawSpriteInBox(int a0, int a1, int a2, int a3, unsigned char a4, float a5);
-    void SetSpritePriority(int a0);
-    void SetFontSize(int a0);
-    int DrawCurveyLine(int a0, int a1, int a2, float a3);
-    int DrawCurveyBox(int a0, int a1);
+    void SetEnabled(bool a0);
+    void SetVisible(bool a0);
+    void AddChild(EWidget *widget);
+    void DrawSpriteInBox(unsigned int a0, const EBox2 &box2, const EVec4 &vec4, int a3, bool a4, float a5);
+    void SetSpritePriority(unsigned int a0);
+    void SetFontSize(const EVec2 &vec2);
+    int DrawCurveyLine(const EVec2 &vec2, const EVec2 &vec2_2, const EVec4 &vec4, float a3);
+    int DrawCurveyBox(EBox2 &box2, const EVec4 &vec4);
+    int AddChild(int);
     int Destruct();
     int DrawSpriteInBox(int, int, int, int, int, float);
-    int ScaleBox(int, int);
+    int OnClicked(int);
+    int OnDragged(int);
+    int ScaleBox(EBox2 &, const EVec2 &);
     int SetEnabled(int);
+    int SetSize(int);
+    int SetSpritePriority(int);
     int SetVisible(int);
 
     int m_0;
@@ -670,7 +670,7 @@ public:
     int Func_00677760(int a0);
     int Destruct();
     void Open();
-    void Close(unsigned char a0);
+    void Close(bool a0);
     void Render();
     static void UpdateAndDrawMenu();
 
@@ -693,7 +693,7 @@ public:
 
 class GameApp : public Unk {
 public:
-    int LookupLocalizedString(int);
+    int LookupLocalizedString(const char *);
 };
 
 // EWidget::EWidget()
@@ -717,7 +717,7 @@ int EWidget::Construct()
     m_78 = 1;
     memset(&*(S16 *)((int)this + 12), 0, 16);
     memset(&*(S16 *)((int)this + 28), 0, 16);
-    Func_006773a0(60);  // EWidget::SetSpritePriority(unsigned int)
+    SetSpritePriority(60);
     return (int)this;
 }
 
@@ -854,47 +854,47 @@ void EWidget::Render()
 }
 
 // EWidget::OnClicked(EWidget*)
-void EWidget::OnClicked(int a0)
+void EWidget::OnClicked(EWidget *widget)
 {
     if (m_5c != 0 && m_78) {
-        ((V6_ii *)m_5c)->Call(a0);
+        ((V6_ii *)m_5c)->Call((int)widget);
     }
 }
 
 // EWidget::OnReleased(EWidget*)
-void EWidget::OnReleased(int a0)
+void EWidget::OnReleased(EWidget *widget)
 {
     if (m_5c != 0) {
-        ((V7_ii *)m_5c)->Call(a0);
+        ((V7_ii *)m_5c)->Call((int)widget);
     }
 }
 
 // EWidget::OnDragged(EWidget*)
-void EWidget::OnDragged(int a0)
+void EWidget::OnDragged(EWidget *widget)
 {
     if (m_5c != 0) {
-        ((V8_ii *)m_5c)->Call(a0);
+        ((V8_ii *)m_5c)->Call((int)widget);
     }
 }
 
 // EWidget::OnMouseIn(EWidget*)
-void EWidget::OnMouseIn(int a0)
+void EWidget::OnMouseIn(EWidget *widget)
 {
     if (m_5c != 0) {
-        ((V9_ii *)m_5c)->Call(a0);
+        ((V9_ii *)m_5c)->Call((int)widget);
     }
 }
 
 // EWidget::OnMouseOut(EWidget*)
-void EWidget::OnMouseOut(int a0)
+void EWidget::OnMouseOut(EWidget *widget)
 {
     if (m_5c != 0) {
-        ((V10_ii *)m_5c)->Call(a0);
+        ((V10_ii *)m_5c)->Call((int)widget);
     }
 }
 
 // EWidget::SetPos(EVec2 const&)
-int EWidget::SetPos(int a0)
+int EWidget::SetPos(const EVec2 &vec2)
 {
     int v59;
     float v45;
@@ -913,23 +913,23 @@ int EWidget::SetPos(int a0)
     v45 = KD(*(float *)(v59 + 12)) - *(float *)(v59 + 4);
     *(int *)&v45 = *(int *)&v45 & 0x7fffffff;
     v11 = v45;
-    m_c = *(S8 *)a0;
+    m_c = *(S8 *)&vec2;
     v26 = v5;
     v21 = v11;
     return ((V12_ii *)this)->Call((int)&v26);
 }
 
 // EWidget::SetSize(EVec2 const&)
-void EWidget::SetSize(int a0)
+void EWidget::SetSize(const EVec2 &vec2)
 {
-    m_14 = (*(float *)&m_c) + *(float *)a0;
-    m_18 = F(float, 0x10) + *(float *)(a0 + 4);
+    m_14 = (*(float *)&m_c) + *(float *)&vec2;
+    m_18 = F(float, 0x10) + *(float *)((int)&vec2 + 4);
 }
 
 // EWidget::SetColor(EVec4 const&)
-void EWidget::SetColor(int a0)
+void EWidget::SetColor(const EVec4 &vec4)
 {
-    *(S16 *)((int)this + 44) = *(S16 *)a0;
+    *(S16 *)((int)this + 44) = *(S16 *)&vec4;
 }
 
 // EWidget::GetPos()
@@ -970,7 +970,7 @@ int EWidget::GetColor(int a0)
 }
 
 // EWidget::SetEnabled(bool)
-void EWidget::SetEnabled(unsigned char a0)
+void EWidget::SetEnabled(bool a0)
 {
     if (a0) {
         m_8 = m_8 & -2;
@@ -981,7 +981,7 @@ void EWidget::SetEnabled(unsigned char a0)
 }
 
 // EWidget::SetVisible(bool)
-void EWidget::SetVisible(unsigned char a0)
+void EWidget::SetVisible(bool a0)
 {
     if (a0) {
         m_8 = m_8 & 16;
@@ -991,15 +991,15 @@ void EWidget::SetVisible(unsigned char a0)
 }
 
 // EWidget::AddChild(EWidget*)
-void EWidget::AddChild(int a0)
+void EWidget::AddChild(EWidget *widget)
 {
-    ((EListBase *)((int)this + 96))->AddTail_006a5300(a0);
-    *(int *)(a0 + 92) = (int)this;
-    ((Unk *)a0)->Func_006773a0(m_54 + 1);  // EWidget::SetSpritePriority(unsigned int)
+    ((EListBase *)((int)this + 96))->AddTail_006a5300((void *)widget);
+    *(int *)((int)widget + 92) = (int)this;
+    ((EWidget *)widget)->SetSpritePriority(m_54 + 1);
 }
 
 // EWidget::DrawSpriteInBox(unsigned int, EBox2 const&, EVec4 const&, unsigned int, bool, float)
-void EWidget::DrawSpriteInBox(int a0, int a1, int a2, int a3, unsigned char a4, float a5)
+void EWidget::DrawSpriteInBox(unsigned int a0, const EBox2 &box2, const EVec4 &vec4, int a3, bool a4, float a5)
 {
     float v19;
     float v8;
@@ -1025,11 +1025,11 @@ void EWidget::DrawSpriteInBox(int a0, int a1, int a2, int a3, unsigned char a4, 
     if (a0 == 0) {
         return;
     }
-    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetTextureDimensions(a0, (int)&v59, (int)&v45);
-    v92 = KD(*(float *)(a1 + 12)) - *(float *)(a1 + 4);
+    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetTextureDimensions(a0, *(unsigned int *)&v59, *(unsigned int *)&v45);
+    v92 = KD(*(float *)((int)&box2 + 12)) - *(float *)((int)&box2 + 4);
     *(int *)&v92 = *(int *)&v92 & 0x7fffffff;
     v93 = v92;
-    v94 = KD(*(float *)(a1 + 8)) - *(float *)a1;
+    v94 = KD(*(float *)((int)&box2 + 8)) - *(float *)&box2;
     *(int *)&v94 = *(int *)&v94 & 0x7fffffff;
     v117 = v94 / (float)(unsigned int)v59;
     v113 = v93 / (float)(unsigned int)v45;
@@ -1039,25 +1039,25 @@ void EWidget::DrawSpriteInBox(int a0, int a1, int a2, int a3, unsigned char a4, 
     v153 = (float)(unsigned int)v45 * 0.5f;
     v26 = v157;
     v21 = v153;
-    v8 = KD(*(float *)(a1 + 8)) - *(float *)a1;
+    v8 = KD(*(float *)((int)&box2 + 8)) - *(float *)&box2;
     *(int *)&v8 = *(int *)&v8 & 0x7fffffff;
-    v11 = *(float *)a1 - ((float)(unsigned int)v59 - v8) * 0.5f;
-    v19 = KD(*(float *)(a1 + 12)) - *(float *)(a1 + 4);
+    v11 = *(float *)&box2 - ((float)(unsigned int)v59 - v8) * 0.5f;
+    v19 = KD(*(float *)((int)&box2 + 12)) - *(float *)((int)&box2 + 4);
     *(int *)&v19 = *(int *)&v19 & 0x7fffffff;
-    v5 = *(float *)(a1 + 4) - ((float)(unsigned int)v45 - v19) * 0.5f;
+    v5 = *(float *)((int)&box2 + 4) - ((float)(unsigned int)v45 - v19) * 0.5f;
     if (a4) {
         v70 = 2.0f;
-        *(S16 *)&v91 = *(S16 *)a2;
+        *(S16 *)&v91 = *(S16 *)&vec4;
         ((Unk *)&v91)->Func_00475e50(0.25f);
-        v83 = *(float *)(a2 + 12);
-        ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(a0, (float)(v11 + v70), (float)(v5 + v70), a3, (int)&g_7915fc_c, (int)&v91, (int)&v26, (int)&v39, a5, 0, 0, 0, 0);
+        v83 = *(float *)((int)&vec4 + 12);
+        ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(a0, (float)(v11 + v70), (float)(v5 + v70), a3, (const EBox2 *)&g_7915fc_c, (const EVec4 *)&v91, (const EVec2 *)&v26, (const EVec2 *)&v39, a5, 0, 0, 0, 0);
         a3 = a3 + 1;
     }
-    ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(a0, v11, v5, a3, (int)&g_7915fc_c, a2, (int)&v26, (int)&v39, a5, 0, 0, 0, 0);
+    ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(a0, v11, v5, a3, (const EBox2 *)&g_7915fc_c, (const EVec4 *)&vec4, (const EVec2 *)&v26, (const EVec2 *)&v39, a5, 0, 0, 0, 0);
 }
 
 // EWidget::SetSpritePriority(unsigned int)
-void EWidget::SetSpritePriority(int a0)
+void EWidget::SetSpritePriority(unsigned int a0)
 {
     int v26;
     int v21;
@@ -1071,25 +1071,25 @@ void EWidget::SetSpritePriority(int a0)
         v26 = v5;
         v5 = *(int *)v5;
         v11 = *(int *)(v26 + 8);
-        ((Unk *)v11)->Func_006773a0(a0 + 1);  // EWidget::SetSpritePriority(unsigned int)
+        ((EWidget *)v11)->SetSpritePriority(a0 + 1);
     }
 }
 
 // EWidget::SetFontSize(EVec2 const&)
-void EWidget::SetFontSize(int a0)
+void EWidget::SetFontSize(const EVec2 &vec2)
 {
-    m_4c = *(S8 *)a0;
+    m_4c = *(S8 *)&vec2;
     this;
 }
 
 // EWidget::DrawCurveyLine(EVec2 const&, EVec2 const&, EVec4 const&, float)
-int EWidget::DrawCurveyLine(int a0, int a1, int a2, float a3)
+int EWidget::DrawCurveyLine(const EVec2 &vec2, const EVec2 &vec2_2, const EVec4 &vec4, float a3)
 {
-    return ((E2DLinesManager *)*(int *)(g_78bc20 + 0x8c84))->DrawLine(*(S8 *)a0, *(S8 *)a1, a3, a2, m_54);
+    return ((E2DLinesManager *)*(int *)(g_78bc20 + 0x8c84))->DrawLine(*(S8 *)&vec2, *(S8 *)&vec2_2, a3, (int)&vec4, m_54);
 }
 
 // EWidget::DrawCurveyBox(EBox2&, EVec4 const&)
-int EWidget::DrawCurveyBox(int a0, int a1)
+int EWidget::DrawCurveyBox(EBox2 &box2, const EVec4 &vec4)
 {
     float v19;
     float v8;
@@ -1112,42 +1112,42 @@ int EWidget::DrawCurveyBox(int a0, int a1)
     float v11;
     float v5;
 
-    v39 = *(float *)a0;
-    v28 = *(float *)(a0 + 4);
+    v39 = *(float *)&box2;
+    v28 = *(float *)((int)&box2 + 4);
     v26 = v39;
     v21 = v28;
-    v59 = *(float *)(a0 + 8);
-    v45 = *(float *)(a0 + 4);
+    v59 = *(float *)((int)&box2 + 8);
+    v45 = *(float *)((int)&box2 + 4);
     v11 = v59;
     v5 = v45;
-    DrawCurveyLine((int)&v26, (int)&v11, a1, 0.3f);
-    v83 = *(float *)a0;
-    v70 = *(float *)(a0 + 12);
+    DrawCurveyLine(*(const EVec2 *)&v26, *(const EVec2 *)&v11, vec4, 0.3f);
+    v83 = *(float *)&box2;
+    v70 = *(float *)((int)&box2 + 12);
     v26 = v83;
     v21 = v70;
-    v92 = *(float *)(a0 + 8);
-    v91 = *(float *)(a0 + 12);
+    v92 = *(float *)((int)&box2 + 8);
+    v91 = *(float *)((int)&box2 + 12);
     v11 = v92;
     v5 = v91;
-    DrawCurveyLine((int)&v26, (int)&v11, a1, 0.3f);
-    v94 = *(float *)a0;
-    v93 = *(float *)(a0 + 4);
+    DrawCurveyLine(*(const EVec2 *)&v26, *(const EVec2 *)&v11, vec4, 0.3f);
+    v94 = *(float *)&box2;
+    v93 = *(float *)((int)&box2 + 4);
     v26 = v94;
     v21 = v93;
-    v117 = *(float *)a0;
-    v113 = *(float *)(a0 + 12);
+    v117 = *(float *)&box2;
+    v113 = *(float *)((int)&box2 + 12);
     v11 = v117;
     v5 = v113;
-    DrawCurveyLine((int)&v26, (int)&v11, a1, 0.3f);
-    v157 = *(float *)(a0 + 8);
-    v153 = *(float *)(a0 + 4);
+    DrawCurveyLine(*(const EVec2 *)&v26, *(const EVec2 *)&v11, vec4, 0.3f);
+    v157 = *(float *)((int)&box2 + 8);
+    v153 = *(float *)((int)&box2 + 4);
     v26 = v157;
     v21 = v153;
-    v19 = *(float *)(a0 + 8);
-    v8 = *(float *)(a0 + 12);
+    v19 = *(float *)((int)&box2 + 8);
+    v8 = *(float *)((int)&box2 + 12);
     v11 = v19;
     v5 = v8;
-    return DrawCurveyLine((int)&v26, (int)&v11, a1, 0.3f);
+    return DrawCurveyLine(*(const EVec2 *)&v26, *(const EVec2 *)&v11, vec4, 0.3f);
 }
 
 // EWidgetMenu::EWidgetMenu()
@@ -1201,7 +1201,7 @@ void EWidgetMenu::Open()
 }
 
 // EWidgetMenu::Close(bool)
-void EWidgetMenu::Close(unsigned char a0)
+void EWidgetMenu::Close(bool a0)
 {
     if (g_78d2e4 == (int)this) {
         m_89 = a0;
@@ -1354,7 +1354,7 @@ void EWidgetMenu::UpdateAndDrawMenu()
 }
 
 // ETextButton::ETextButton(char const*)
-int ETextButton::Construct(int a0)
+int ETextButton::Construct(const char *str)
 {
     int v5;
 
@@ -1362,7 +1362,7 @@ int ETextButton::Construct(int a0)
     m_0 = (int)&g_71c06c_c;
     m_94 = 1;
     *(S16 *)((int)this + 124) = g_79155c_v4;
-    m_8c = a0;
+    m_8c = (int)str;
     v5 = ((EListBase *)(g_78bc20 + 0x20c))->FindIndex(*(int *)(g_78bc20 + 0x83ac) - 1);
     m_90 = *(int *)(v5 + 8);
     return (int)this;
@@ -1402,7 +1402,7 @@ void ETextButton::Render()
         return;
     }
     Func_00676d80();  // EWidget::Render()
-    v28 = ((GameApp *)g_78bc20)->LookupLocalizedString(m_8c);
+    v28 = ((GameApp *)g_78bc20)->LookupLocalizedString((const char *)(m_8c));
     v11 = 0;
     if (m_94) {
         v45 = (int)this + 28;
@@ -1424,9 +1424,9 @@ void ETextButton::Render()
 }
 
 // ETextButton::SetStringCode(char const*)
-void ETextButton::SetStringCode(int a0)
+void ETextButton::SetStringCode(const char *str)
 {
-    m_8c = a0;
+    m_8c = (int)str;
 }
 
 // ETextButton::SetSizeFromString()
@@ -1444,9 +1444,9 @@ void ETextButton::SetSizeFromString()
     if (m_90 == 0 || m_8c == 0) {
         return;
     }
-    v39 = ((GameApp *)g_78bc20)->LookupLocalizedString(m_8c);
-    ((EFont *)m_90)->GetStringHeight(v39, (int)&v11, (int)&v21);
-    v28 = ((EFont *)m_90)->TextLength(v39);
+    v39 = ((GameApp *)g_78bc20)->LookupLocalizedString((const char *)(m_8c));
+    ((EFont *)m_90)->GetStringHeight((const char *)v39, *(int *)&v11, *(int *)&v21);
+    v28 = ((EFont *)m_90)->TextLength((const char *)v39);
     v26 = (float)(unsigned int)v28 * m_4c;
     v5 = (float)v11;
     v5 = v5 * m_50;
@@ -1475,12 +1475,12 @@ int ECheckBox::Construct()
     m_84 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(v5, 0);
     v5 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture("WorkResource/textures/MenuUI/Journal/CheckBox.dds", 1, 0);
     m_80 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(v5, 0);
-    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetTextureDimensions(m_80, (int)&v21, (int)&v11);
+    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetTextureDimensions(m_80, *(unsigned int *)&v21, *(unsigned int *)&v11);
     v45 = (float)(unsigned int)v21;
     v39 = (float)(unsigned int)v11;
     v28 = v45;
     v26 = v39;
-    Func_00676f20((int)&v28);  // EWidget::SetSize(EVec2 const&)
+    ((EWidget *)this)->SetSize((int)&v28);
     *(S16 *)((int)this + 136) = g_791508_v4;
     return (int)this;
 }
@@ -1530,10 +1530,10 @@ void ECheckBox::Render()
 }
 
 // ECheckBox::OnClicked(EWidget*)
-void ECheckBox::OnClicked(int a0)
+void ECheckBox::OnClicked(EWidget *widget)
 {
     m_7c = (m_7c ? 0 : 1);
-    Func_00676d90(a0);  // EWidget::OnClicked(EWidget*)
+    ((EWidget *)this)->OnClicked((int)widget);
 }
 
 // ELabelCheckBox::ELabelCheckBox()
@@ -1551,14 +1551,14 @@ int ELabelCheckBox::Construct()
     m_7c = v5 != 0 ? ((ECheckBox *)v5)->Construct() : 0;
     v11 = (int)_aligned_malloc(152, 16);
     m_80 = v11 != 0 ? ((ETextButton *)v11)->Construct(0) : 0;
-    Func_006770f0(m_7c);  // EWidget::AddChild(EWidget*)
-    Func_006770f0(m_80);  // EWidget::AddChild(EWidget*)
+    ((EWidget *)this)->AddChild(m_7c);
+    ((EWidget *)this)->AddChild(m_80);
     *(S16 *)(m_80 + 60) = *(S16 *)(m_80 + 44);
     v28 = m_80;
     *(unsigned char *)(v28 + 148) = 0;
     v26 = 1.2e+02f;
     v21 = 32.0f;
-    SetSize((int)&v26);
+    SetSize(*(const EVec2 *)&v26);
     return (int)this;
 }
 
@@ -1579,7 +1579,7 @@ int ELabelCheckBox::Destruct()
 }
 
 // ELabelCheckBox::SetSize(EVec2 const&)
-int ELabelCheckBox::SetSize(int a0)
+int ELabelCheckBox::SetSize(const EVec2 &vec2)
 {
     float v43;
     float v38;
@@ -1606,9 +1606,9 @@ int ELabelCheckBox::SetSize(int a0)
     float v11;
     float v5;
 
-    Func_00676f20(a0);  // EWidget::SetSize(EVec2 const&)
-    v83 = *(float *)(a0 + 4);
-    v70 = *(float *)(a0 + 4);
+    ((EWidget *)this)->SetSize((int)&vec2);
+    v83 = *(float *)((int)&vec2 + 4);
+    v70 = *(float *)((int)&vec2 + 4);
     v26 = v83;
     v21 = v70;
     ((V12_ii *)m_7c)->Call((int)&v26);
@@ -1642,9 +1642,9 @@ int ELabelCheckBox::SetSize(int a0)
 }
 
 // ELabelCheckBox::SetStringCode(char const*)
-int ELabelCheckBox::SetStringCode(int a0)
+int ELabelCheckBox::SetStringCode(const char *str)
 {
-    return ((V19_ii *)m_80)->Call(a0);
+    return ((V19_ii *)m_80)->Call((int)str);
 }
 
 // ELabelCheckBox::GetChecked()
@@ -1654,23 +1654,23 @@ int ELabelCheckBox::GetChecked()
 }
 
 // ELabelCheckBox::SetChecked(bool)
-int ELabelCheckBox::SetChecked(unsigned char a0)
+int ELabelCheckBox::SetChecked(bool a0)
 {
     return ((V19_ii *)m_7c)->Call(a0);
 }
 
 // ELabelCheckBox::OnClicked(EWidget*)
-void ELabelCheckBox::OnClicked(int a0)
+void ELabelCheckBox::OnClicked(EWidget *widget)
 {
-    if (a0 == m_7c) {
-        Func_00676d90((int)this);  // EWidget::OnClicked(EWidget*)
+    if ((int)widget == m_7c) {
+        ((EWidget *)this)->OnClicked((int)this);
         return;
     }
-    Func_00676d90(a0);  // EWidget::OnClicked(EWidget*)
+    ((EWidget *)this)->OnClicked((int)widget);
 }
 
 // EBitmapButton::EBitmapButton(unsigned int)
-int EBitmapButton::Construct(int a0)
+int EBitmapButton::Construct(unsigned int a0)
 {
     ((EWidget *)this)->Construct();
     m_0 = (int)&g_71c17c_c;
@@ -1735,7 +1735,7 @@ void EBitmapButton::SetSizeFromTexture()
     if (m_80 == 0) {
         return;
     }
-    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetTextureDimensions(m_80, (int)&v11, (int)&v5);
+    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetTextureDimensions(m_80, *(unsigned int *)&v11, *(unsigned int *)&v5);
     v39 = (float)(unsigned int)v11;
     v28 = (float)(unsigned int)v5;
     v26 = v39;
@@ -1744,10 +1744,10 @@ void EBitmapButton::SetSizeFromTexture()
 }
 
 // ESelectorItem::ESelectorItem(char const*, void*)
-int ESelectorItem::Construct(int a0, int a1)
+int ESelectorItem::Construct(const char *str, void *a1)
 {
-    m_0 = Func_006a6e50(a0, 26);  // StrDup
-    m_4 = a1;
+    m_0 = Func_006a6e50((int)str, 26);  // StrDup
+    m_4 = (int)a1;
     return (int)this;
 }
 
@@ -1796,8 +1796,8 @@ int ELeftRightSelector::Construct()
     *(S16 *)(v11 + 44) = g_78d318_v4;
     *(S16 *)(v11 + 60) = g_78d308_v4;
     m_88 = v11;
-    Func_006770f0(m_84);  // EWidget::AddChild(EWidget*)
-    Func_006770f0(m_88);  // EWidget::AddChild(EWidget*)
+    ((EWidget *)this)->AddChild(m_84);
+    ((EWidget *)this)->AddChild(m_88);
     v26 = ((EListBase *)(g_78bc20 + 0x20c))->FindIndex(*(int *)(g_78bc20 + 0x83ac) - 1);
     m_90 = *(int *)(v26 + 8);
     return (int)this;
@@ -1827,7 +1827,7 @@ int ELeftRightSelector::Destruct()
 }
 
 // ELeftRightSelector::SetSize(EVec2 const&)
-int ELeftRightSelector::SetSize(int a0)
+int ELeftRightSelector::SetSize(const EVec2 &vec2)
 {
     float v43;
     int v38;
@@ -1854,7 +1854,7 @@ int ELeftRightSelector::SetSize(int a0)
     float v11;
     float v5;
 
-    Func_00676f20(a0);  // EWidget::SetSize(EVec2 const&)
+    ((EWidget *)this)->SetSize((int)&vec2);
     v59 = (int)this + 12;
     v45 = KD(*(float *)(v59 + 12)) - *(float *)(v59 + 4);
     *(int *)&v45 = *(int *)&v45 & 0x7fffffff;
@@ -1891,7 +1891,7 @@ int ELeftRightSelector::SetSize(int a0)
 }
 
 // ELeftRightSelector::SetEnabled(bool)
-int ELeftRightSelector::SetEnabled(unsigned char a0)
+int ELeftRightSelector::SetEnabled(bool a0)
 {
     ((EWidget *)this)->SetEnabled(a0);
     ((V18_ii *)m_84)->Call(a0);
@@ -1966,13 +1966,13 @@ void ELeftRightSelector::Render()
         v94 = m_28;
         v8 = 1.0f;
         v157 = 1.2f;
-        ((EWidget *)this)->ScaleBox((int)&v153, (int)&v8);
+        ((EWidget *)this)->ScaleBox(*(EBox2 *)&v153, *(const EVec2 *)&v8);
         ((EWidget *)this)->DrawSpriteInBox(m_80, (int)&v153, (int)&v93, m_54, 0, 0.0f);
     }
 }
 
 // ELeftRightSelector::OnClicked(EWidget*)
-void ELeftRightSelector::OnClicked(int a0)
+void ELeftRightSelector::OnClicked(EWidget *widget)
 {
     if (!((unsigned int)m_94 >> 5 & 0x7ffffff)) {
         return;
@@ -1984,11 +1984,11 @@ void ELeftRightSelector::OnClicked(int a0)
             m_8c = m_8c + 1;
         }
     }
-    Func_00676d90(a0);  // EWidget::OnClicked(EWidget*)
+    ((EWidget *)this)->OnClicked((int)widget);
 }
 
 // ELeftRightSelector::AddItem(char const*, void*)
-void ELeftRightSelector::AddItem(int a0, int a1)
+void ELeftRightSelector::AddItem(const char *str, void *a1)
 {
     int v21;
     S20 v11;
@@ -1996,8 +1996,8 @@ void ELeftRightSelector::AddItem(int a0, int a1)
 
     v5 = ((Unk *)((int)this + 148))->Func_00679d10(1, 0);
     v21 = m_9c + v5 * 8;
-    *(int *)v21 = Func_006a6e50(a0, 26);  // StrDup
-    *(int *)(m_9c + v5 * 8 + 4) = a1;
+    *(int *)v21 = Func_006a6e50((int)str, 26);  // StrDup
+    *(int *)(m_9c + v5 * 8 + 4) = (int)a1;
     m_8c = 0;
 }
 
@@ -2084,21 +2084,21 @@ int ESlider::Destruct()
 }
 
 // ESlider::OnClicked(EWidget*)
-void ESlider::OnClicked(int a0)
+void ESlider::OnClicked(EWidget *widget)
 {
-    if (a0 == (int)this) {
+    if ((int)widget == (int)this) {
         ((V19_if *)this)->Call(((V21_f *)this)->Call());
     }
-    Func_00676d90(a0);  // EWidget::OnClicked(EWidget*)
+    ((EWidget *)this)->OnClicked((int)widget);
 }
 
 // ESlider::OnDragged(EWidget*)
-void ESlider::OnDragged(int a0)
+void ESlider::OnDragged(EWidget *widget)
 {
-    if (a0 == (int)this) {
+    if ((int)widget == (int)this) {
         ((V19_if *)this)->Call(((V21_f *)this)->Call());
     }
-    Func_00676e00(a0);  // EWidget::OnDragged(EWidget*)
+    ((EWidget *)this)->OnDragged((int)widget);
 }
 
 // ESlider::SetValue(float)

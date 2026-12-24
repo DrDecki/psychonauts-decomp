@@ -51,7 +51,7 @@ static TObject *luaA_indexAcceptable (lua_State *L, int index) {
 
 
 /* Psychonauts: push a value given by type and contents (e.g. from a Node) */
-void luaA_pushvalue (lua_State *L, int tt, const Value *v) {
+void luaA_pushtypedvalue (lua_State *L, int tt, const Value *v) {
   ttype(L->top) = tt;
   L->top->value = *v;
   incr_top;
@@ -136,7 +136,7 @@ LUA_API int lua_isnumber (lua_State *L, int index) {
 }
 
 /* Psychonauts: true only for real numbers, not for strings that convert */
-LUA_API int lua_isrealnumber (lua_State *L, int index) {
+LUA_API int lua_isid (lua_State *L, int index) {
   TObject *o = luaA_indexAcceptable(L, index);
   return (o == NULL) ? 0 : (ttype(o) == LUA_TNUMBER);
 }
@@ -174,7 +174,7 @@ LUA_API float lua_tonumber (lua_State *L, int index) {
 }
 
 /* Psychonauts: the raw contents of a slot, whatever its type */
-LUA_API void *lua_torawvalue (lua_State *L, int index) {
+LUA_API void *lua_toid (lua_State *L, int index) {
   StkId o = luaA_indexAcceptable(L, index);
   return (o == NULL) ? NULL : o->value.ts;
 }
@@ -247,7 +247,7 @@ LUA_API void lua_pushuint (lua_State *L, unsigned int n) {
 
 
 /* Psychonauts: push a number given by its bits */
-LUA_API void lua_pushrawnumber (lua_State *L, int bits) {
+LUA_API void lua_pushid (lua_State *L, int bits) {
   *(int *)&nvalue(L->top) = bits;
   ttype(L->top) = LUA_TNUMBER;
   api_incr_top(L);
@@ -418,7 +418,7 @@ LUA_API int lua_ref (lua_State *L,  int lock) {
     }
     else {  /* no more free places */
       /* the old size of the array is known here */
-      L->refArray = (struct Ref *)luaM_growaux(L, L->refArray, L->refSize, 1,
+      L->refArray = (struct Ref *)luaM_growaux_sized(L, L->refArray, L->refSize, 1,
                       sizeof(struct Ref), "reference table overflow", MAX_INT,
                       L->refArray ? luaO_power2(L->refSize)*sizeof(struct Ref) : 0);
       L->nblocks += sizeof(struct Ref);
@@ -552,12 +552,12 @@ LUA_API void *lua_newuserdata (lua_State *L, size_t size) {
 }
 
 
-LUA_API void lua_setgcmarkhook (lua_GCMarkHook hook) {
-  luaC_markhook = hook;
+LUA_API void lua_setgcthreadcallback (lua_GCThreadCallback hook) {
+  g_pGCThreadCallback = hook;
 }
 
 
-LUA_API void lua_setgchook (lua_GCHook hook) {
-  luaC_gchook = hook;
+LUA_API void lua_setgccallback (lua_GCCallback hook) {
+  g_pGCCallback = hook;
 }
 

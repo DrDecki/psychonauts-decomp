@@ -127,7 +127,7 @@ public:
 
 class EActionPos : public Unk {
 public:
-    int Construct(int a0);
+    int Construct(EActionListItem *actionListItem);
 
     int m_0;
     int m_4;
@@ -136,7 +136,7 @@ public:
 
 class EActionState : public Unk {
 public:
-    int Construct(int a0, unsigned char a1);
+    int Construct(const char *str, bool a1);
     int Destruct();
 
     int m_0;
@@ -149,7 +149,7 @@ public:
     void Destruct();
     int GetState(unsigned short a0);
     int GetStateName(unsigned short a0);
-    unsigned short GetStateIndex(int a0);
+    unsigned short GetStateIndex(const char *str);
     int GetBeginStateEntry(unsigned short a0);
     int GetEndStateEntry(unsigned short a0);
     void PreloadAnims();
@@ -166,12 +166,12 @@ public:
 
 class EAnimManager : public Unk {
 public:
-    int Preload(int, float, int);
+    int Preload(const char *, float, unsigned int);
 };
 
 class EErrorManager : public Unk {
 public:
-    bool SafeOutputDebugString(int);
+    bool SafeOutputDebugString(const char *);
 };
 
 bool Func_00407870(int a0, int a1, int a2, int a3)
@@ -274,24 +274,24 @@ void EActionListItem::Destruct()
 }
 
 // EActionPos::EActionPos(EActionListItem*)
-int EActionPos::Construct(int a0)
+int EActionPos::Construct(EActionListItem *actionListItem)
 {
-    m_0 = a0;
+    m_0 = (int)actionListItem;
     m_4 = 0;
     m_8 = 0;
     return (int)this;
 }
 
 // EActionState::EActionState(char const*, bool)
-int EActionState::Construct(int a0, unsigned char a1)
+int EActionState::Construct(const char *str, bool a1)
 {
     int v11;
     int v5;
 
     m_4 = a1;
-    v11 = strlen((const char *)a0);
+    v11 = strlen((const char *)str);
     v5 = Func_00406bb0(v11 + 1);
-    (int)strncpy((char *)v5, (const char *)a0, v11 + 1);
+    (int)strncpy((char *)v5, (const char *)str, v11 + 1);
     m_0 = v5;
     return (int)this;
 }
@@ -348,13 +348,13 @@ int EActionTable::GetStateName(unsigned short a0)
 }
 
 // EActionTable::GetStateIndex(char const*)
-unsigned short EActionTable::GetStateIndex(int a0)
+unsigned short EActionTable::GetStateIndex(const char *str)
 {
     int v5;
 
     v5 = 0;
     for (; (unsigned int)v5 < ((unsigned int)m_0 >> 5 & 0x7ffffff); v5 = v5 + 1) {
-        if (strcmp((const char *)(a0), (const char *)(*(int *)(m_8 + v5 * 8))) == 0) {
+        if (strcmp((const char *)((int)str), (const char *)(*(int *)(m_8 + v5 * 8))) == 0) {
             return (unsigned short)v5;
         }
     }
@@ -387,7 +387,7 @@ void EActionTable::PreloadAnims()
         if (*(int *)(v5 * 24 + *(int *)(v11 + 8)) == 7 || *(int *)(v5 * 24 + *(int *)(v11 + 8)) == 1) {
             v21 = *(int *)(v5 * 24 + *(int *)(v11 + 8)) == 1 ? 0.0f : *(float *)(*(int *)(v11 + 8) + v5 * 24 + 8);
             v26 = v5 * 24 + *(int *)(v11 + 8);
-            ((EAnimManager *)g_782f24)->Preload(*(int *)(v26 + 4), v21, 1);
+            ((EAnimManager *)g_782f24)->Preload((const char *)(*(int *)(v26 + 4)), v21, 1);
         }
     }
 }
@@ -541,7 +541,7 @@ int Class_00408ca0::Func_00408ca0(int a0, int a1)
     a1 = a1 != 0 ? a1 : a0 != 1 && a0 != 2 ? 4 : a0;
     v5 = m_8 + a1 + -1 & ~(a1 - 1);
     v11 = v5 + a0;
-    if ((unsigned int)v11 > m_4 && !((EErrorManager *)this)->SafeOutputDebugString(v11)) {
+    if ((unsigned int)v11 > m_4 && !((EErrorManager *)this)->SafeOutputDebugString((const char *)v11)) {
         return 0;
     } else {
         m_8 = v11;
@@ -570,7 +570,7 @@ void Class_00408db0::Func_00408db0()
     if (m_4 >= 0) {
         v11 = m_8;
         v5 = m_0;
-        ((EErrorManager *)v5)->SafeOutputDebugString(v11);
+        ((EErrorManager *)v5)->SafeOutputDebugString((const char *)v11);
         *(int *)(v5 + 8) = v11;
         *(int *)(m_0 + 148) = *(int *)(m_0 + 148) - 1;
         ((int *)(m_0 + 20))[m_4] = 0;

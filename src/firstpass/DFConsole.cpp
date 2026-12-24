@@ -91,14 +91,13 @@ class DFConsole : public Unk {
 public:
     int Construct();
     int Destruct();
-    bool Create(int a0, int a1);
+    bool Create(ESceneManager *sceneManager, unsigned int a1);
     static void AddStringf(int a0, int a1, int a2);
     void DisplayConsole(unsigned short a0, unsigned short a1);
     bool StartLogFile();
     void StopLogFile();
     bool AddString(const char *);
-    bool AddString(int);
-    bool AddStringv(int, int);
+    bool AddStringv(const char *, char *);
 
     int m_0;
     char pad4[0x10];
@@ -126,8 +125,8 @@ class SingletonDFConsole : public Unk {
 public:
     static void StartLogFile();
     static void StopLogFile();
-    static void AddString(int a0);
-    static void CreateConsole(int a0, int a1);
+    static void AddString(const char *str);
+    static void CreateConsole(ESceneManager *sceneManager, unsigned int a1);
     static void ShutdownConsole();
     static int GetConsole();
 };
@@ -149,15 +148,15 @@ void SingletonDFConsole::StopLogFile()
 }
 
 // SingletonDFConsole::AddString(char const*)
-void SingletonDFConsole::AddString(int a0)
+void SingletonDFConsole::AddString(const char *str)
 {
     if (g_781fd8 != 0) {
-        ((DFConsole *)g_781fd8)->AddString(a0);
+        ((DFConsole *)g_781fd8)->AddString(str);
     }
 }
 
 // SingletonDFConsole::CreateConsole(ESceneManager*, unsigned int)
-void SingletonDFConsole::CreateConsole(int a0, int a1)
+void SingletonDFConsole::CreateConsole(ESceneManager *sceneManager, unsigned int a1)
 {
     int v11;
     int v5;
@@ -170,7 +169,7 @@ void SingletonDFConsole::CreateConsole(int a0, int a1)
             v11 = 0;
         }
         g_781fd8 = v11;
-        ((DFConsole *)g_781fd8)->Create(a0, a1);
+        ((DFConsole *)g_781fd8)->Create(sceneManager, a1);
     }
 }
 
@@ -230,9 +229,9 @@ int DFConsole::Destruct()
 }
 
 // DFConsole::Create(ESceneManager*, unsigned int)
-bool DFConsole::Create(int a0, int a1)
+bool DFConsole::Create(ESceneManager *sceneManager, unsigned int a1)
 {
-    m_34 = a0;
+    m_34 = (int)sceneManager;
     m_18 = a1;
     return AddString("Console created");
 }
@@ -243,7 +242,7 @@ void DFConsole::AddStringf(int a0, int a1, int a2)
     int v5;
 
     v5 = (int)&a2;
-    ((DFConsole *)a0)->AddStringv(a1, v5);
+    ((DFConsole *)a0)->AddStringv((const char *)a1, (char *)v5);
     v5 = 0;
 }
 

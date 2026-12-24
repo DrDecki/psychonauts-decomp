@@ -70,12 +70,12 @@ class EBlendAnim : public Unk {
 public:
     void update(float a0);
     void updateBlend(float a0);
-    void SetAutoBlend(unsigned char a0, float a1);
+    void SetAutoBlend(bool a0, float a1);
     int Construct();
     void Destruct();
     void notifySkelAnim();
-    void setSkelAnim(int a0);
-    void sync(unsigned char a0, float a1, float a2);
+    void setSkelAnim(ESkelAnim *skelAnim);
+    void sync(bool a0, float a1, float a2);
 
     int m_0;
     char pad4[0x100];
@@ -97,17 +97,17 @@ public:
 
 class EBlendAnimManager : public Unk {
 public:
-    int AbortAsyncRequest_0048f7e0(int);
+    int AbortAsyncRequest_0048f7e0(EBlendAnimShared *);
 };
 
 class EBlendAnimShared : public Unk {
 public:
     int Construct();
     void Destruct();
-    int loadFromMemory_0048bd90(int a0);
+    int loadFromMemory_0048bd90(EDynamicCacheFile *dynamicCacheFile);
     float getTotalTimeInSecs();
-    void copyChannelNames(int a0);
-    int loadFromMemory_0048bdd0(int, int);
+    void copyChannelNames(const EBlendShape *blendShape);
+    int loadFromMemory_0048bdd0(char *, unsigned int);
 
     int m_0;
     int m_4;
@@ -149,7 +149,7 @@ void EBlendAnimShared::Destruct()
     int v11;
     int v5;
 
-    ((EBlendAnimManager *)*(int *)(g_78bc20 + 16))->AbortAsyncRequest_0048f7e0((int)this);
+    ((EBlendAnimManager *)*(int *)(g_78bc20 + 16))->AbortAsyncRequest_0048f7e0((EBlendAnimShared *)this);
     if (m_14 != 0 && m_4 != 0) {
         v5 = 0;
         for (; (unsigned int)v5 < m_0; v5 = v5 + 1) {
@@ -194,15 +194,15 @@ int Class_0048bcf0::Func_0048bcf0(int a0)
 }
 
 // EBlendAnimShared::loadFromMemory(EDynamicCacheFile*)
-int EBlendAnimShared::loadFromMemory_0048bd90(int a0)
+int EBlendAnimShared::loadFromMemory_0048bd90(EDynamicCacheFile *dynamicCacheFile)
 {
     int v11;
     int v5;
 
-    m_10 = a0;
-    v5 = *(int *)(a0 + 8);
-    v11 = *(int *)(a0 + 12);
-    return loadFromMemory_0048bdd0(v11, v5);
+    m_10 = (int)dynamicCacheFile;
+    v5 = *(int *)((int)dynamicCacheFile + 8);
+    v11 = *(int *)((int)dynamicCacheFile + 12);
+    return loadFromMemory_0048bdd0((char *)v11, v5);
 }
 
 // EBlendAnimShared::getTotalTimeInSecs() const
@@ -229,16 +229,16 @@ float EBlendAnimShared::getTotalTimeInSecs()
 }
 
 // EBlendAnimShared::copyChannelNames(EBlendShape const*)
-void EBlendAnimShared::copyChannelNames(int a0)
+void EBlendAnimShared::copyChannelNames(const EBlendShape *blendShape)
 {
     int v21;
     int v11;
     int v5;
 
-    v5 = *(int *)(a0 + 16);
+    v5 = *(int *)((int)blendShape + 16);
     v11 = 0;
     for (; (unsigned int)v11 < v5; v11 = v11 + 1) {
-        v21 = v11 * 40 + *(int *)(a0 + 28);
+        v21 = v11 * 40 + *(int *)((int)blendShape + 28);
         ((Unk *)(v11 * 12 + m_4))->Func_0048d3b0(v21);
     }
 }
@@ -287,7 +287,7 @@ void EBlendAnim::updateBlend(float a0)
 }
 
 // EBlendAnim::SetAutoBlend(bool, float)
-void EBlendAnim::SetAutoBlend(unsigned char a0, float a1)
+void EBlendAnim::SetAutoBlend(bool a0, float a1)
 {
     Func_0048d310();
     m_10f = a0;
@@ -348,13 +348,13 @@ void EBlendAnim::notifySkelAnim()
 }
 
 // EBlendAnim::setSkelAnim(ESkelAnim*)
-void EBlendAnim::setSkelAnim(int a0)
+void EBlendAnim::setSkelAnim(ESkelAnim *skelAnim)
 {
-    m_11c = a0;
+    m_11c = (int)skelAnim;
 }
 
 // EBlendAnim::sync(bool, float, float)
-void EBlendAnim::sync(unsigned char a0, float a1, float a2)
+void EBlendAnim::sync(bool a0, float a1, float a2)
 {
     m_10c = a0;
     m_118 = a1;

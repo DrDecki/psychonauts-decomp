@@ -31,6 +31,7 @@ struct Unk {
     int Func_00401e80(int, float);
     float Func_00413310();
     int Func_00431dc0(int, float, int);
+    int Func_00432a00(int, float);
     int Func_00432ca0(int, float);
     int Func_004e5d70();
     int Func_004e5d90();
@@ -45,19 +46,14 @@ int Func_00560620(int, int, int, float, float, float);
 
 class EControlHandler : public Unk {
 public:
-    int Construct(int);
+    int Construct(GameApp *);
     bool Deactivate();
     int LevelInit();
 };
 
-class ELineCollision : public Unk {
-public:
-    int GetSmoothedNormal(int, float);
-};
-
 class ETightropeControlHandler : public Unk {
 public:
-    int Construct(int a0);
+    int Construct(GameApp *gameApp);
     int Func_0055e590();
     int Func_0055e5a0();
     int Func_0055e5b0();
@@ -65,9 +61,9 @@ public:
     void LevelInit();
     void CleanupReferences();
     bool Deactivate();
-    bool PostHandleControls_Internal(int a0);
+    bool PostHandleControls_Internal(Input &input);
     int SetT(float a0);
-    int DrawDebug(int a0);
+    int DrawDebug(DisplayTextHelper &displayTextHelper);
     bool SnapToSpline1(float);
 
     int m_0;
@@ -83,13 +79,13 @@ public:
 };
 
 // ETightropeControlHandler::ETightropeControlHandler(GameApp*)
-int ETightropeControlHandler::Construct(int a0)
+int ETightropeControlHandler::Construct(GameApp *gameApp)
 {
     int v21;
     int v11;
     int v5;
 
-    ((EControlHandler *)this)->Construct(a0);
+    ((EControlHandler *)this)->Construct(gameApp);
     m_0 = (int)&g_70f194_c;
     m_230 = 0;
     v5 = (int)this + 0x244;
@@ -174,7 +170,7 @@ bool ETightropeControlHandler::Deactivate()
 }
 
 // ETightropeControlHandler::PostHandleControls_Internal(Input&)
-bool ETightropeControlHandler::PostHandleControls_Internal(int a0)
+bool ETightropeControlHandler::PostHandleControls_Internal(Input &input)
 {
     return SnapToSpline1(m_238);
 }
@@ -228,7 +224,7 @@ int Func_00560620(int a0, int a1, int a2, float a3, float a4, float a5)
     S12 v5;
 
     ((Unk *)a2)->Func_00401e20((int)&v5, a1);
-    v11 = ((Unk *)&v5)->Func_00413310();  // Vector3::Normalize
+    v11 = ((Unk *)&v5)->Func_00413310();  // EVec3::Normalize
     v39 = v11 * a4;
     if (v39 > a5) {
         v59 = v39;
@@ -256,16 +252,16 @@ int ETightropeControlHandler::SetT(float a0)
 
     v5 = *(int *)(m_230 + 104);
     m_238 = a0;
-    *(S12 *)((int)this + 0x244) = *(S12 *)((ELineCollision *)v5)->GetSmoothedNormal((int)&v11, m_238);
+    *(S12 *)((int)this + 0x244) = *(S12 *)((Unk *)v5)->Func_00432a00((int)&v11, m_238);
     *(S12 *)((int)this + 0x250) = *(S12 *)((Unk *)v5)->Func_00431dc0((int)&v21, m_238, 0);
     *(S12 *)((int)this + 0x25c) = *(S12 *)((Unk *)v5)->Func_00432ca0((int)&v26, m_238);
     return ((ETightropeEntity *)m_230)->SetRazPosition(m_238);
 }
 
 // ETightropeControlHandler::DrawDebug(DisplayTextHelper&)
-int ETightropeControlHandler::DrawDebug(int a0)
+int ETightropeControlHandler::DrawDebug(DisplayTextHelper &displayTextHelper)
 {
-    ((X1_iisi *)a0)->Call(0, "%s", m_230 != 0 ? (int)Enum(*(int *)(m_230 + 32)) : (int)"nil");
-    ((X1_iisd *)a0)->Call(140, "t: %.2f", m_238);
-    return ((V2_ii *)a0)->Call(1);
+    ((X1_iisi *)&displayTextHelper)->Call(0, "%s", m_230 != 0 ? (int)Enum(*(int *)(m_230 + 32)) : (int)"nil");
+    ((X1_iisd *)&displayTextHelper)->Call(140, "t: %.2f", m_238);
+    return ((V2_ii *)&displayTextHelper)->Call(1);
 }

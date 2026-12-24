@@ -10,7 +10,7 @@ public:
 
     char m_data[0x150];
 
-    static EClassInfo s_class;
+    static EClassInfo sm_ClassInfo;
 };
 
 // constants from shared headers, every file has its own copy
@@ -18,4 +18,4 @@ static const float CONST_50 = 50.0f;
 static const float CONST_150 = 150.0f;
 static const float CONST_125 = CONST_150 - CONST_50 * 0.5f;
 
-EClassInfo EPsiBlastEntity::s_class("EntityType_PsiBlast", 4, &EPsiBlastEntity::Create, &g_meshEntityClass);
+EClassInfo EPsiBlastEntity::sm_ClassInfo("EntityType_PsiBlast", 4, &EPsiBlastEntity::Create, &g_meshEntityClass);

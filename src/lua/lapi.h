@@ -13,7 +13,7 @@
 
 
 TObject *luaA_index (lua_State *L, int index);
-void luaA_pushvalue (lua_State *L, int tt, const Value *v);
+void luaA_pushtypedvalue (lua_State *L, int tt, const Value *v);
 void luaA_pushobject (lua_State *L, const TObject *o);
 
 #endif

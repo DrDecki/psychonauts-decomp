@@ -42,8 +42,8 @@ public:
 
 class EControlHandler : public Unk {
 public:
-    bool Activate(int);
-    int Construct(int);
+    bool Activate(void *);
+    int Construct(GameApp *);
     bool Deactivate();
 };
 
@@ -54,10 +54,10 @@ public:
 
 class EListBase : public Unk {
 public:
-    int AddTail_006a5300(int);
+    int AddTail_006a5300(void *);
     int Construct(int);
     int Destruct();
-    int FindIndex(int);
+    int FindIndex(unsigned int);
     int RemoveTail();
 };
 
@@ -69,15 +69,15 @@ public:
 
 class EPsackControlHandler : public Unk {
 public:
-    int Construct(int a0);
+    int Construct(GameApp *gameApp);
     int Func_005471f0();
     int Func_00547200();
     int Func_00547210(int a0);
     int Destruct();
-    bool Activate(int a0);
+    bool Activate(void *a0);
     bool Deactivate();
-    void SetItemsVisibility(unsigned char a0);
-    void AddToInventory(int a0);
+    void SetItemsVisibility(bool a0);
+    void AddToInventory(const char *str);
     int SetItemsVisibility(int);
 
     int m_0;
@@ -102,7 +102,7 @@ public:
 
 class EScriptVM : public Unk {
 public:
-    int FindScriptByName(int);
+    int FindScriptByName(const char *);
 };
 
 class SingletonDFConsole : public Unk {
@@ -111,7 +111,7 @@ public:
 };
 
 // EPsackControlHandler::EPsackControlHandler(GameApp*)
-int EPsackControlHandler::Construct(int a0)
+int EPsackControlHandler::Construct(GameApp *gameApp)
 {
     int v45;
     S12 v39;
@@ -121,7 +121,7 @@ int EPsackControlHandler::Construct(int a0)
     int v11;
     int v5;
 
-    ((EControlHandler *)this)->Construct(a0);
+    ((EControlHandler *)this)->Construct(gameApp);
     m_0 = (int)&g_70e534_c;
     m_238 = 1;
     v5 = (int)this + 0x254;
@@ -177,7 +177,7 @@ int EPsackControlHandler::Destruct()
 }
 
 // EPsackControlHandler::Activate(void*)
-bool EPsackControlHandler::Activate(int a0)
+bool EPsackControlHandler::Activate(void *a0)
 {
     int v92;
     int v91;
@@ -243,7 +243,7 @@ bool EPsackControlHandler::Deactivate()
 }
 
 // EPsackControlHandler::SetItemsVisibility(bool)
-void EPsackControlHandler::SetItemsVisibility(unsigned char a0)
+void EPsackControlHandler::SetItemsVisibility(bool a0)
 {
     int v28;
     int v26;
@@ -263,7 +263,7 @@ void EPsackControlHandler::SetItemsVisibility(unsigned char a0)
 }
 
 // EPsackControlHandler::AddToInventory(char const*)
-void EPsackControlHandler::AddToInventory(int a0)
+void EPsackControlHandler::AddToInventory(const char *str)
 {
     S8 v39;
     int v28;
@@ -273,7 +273,7 @@ void EPsackControlHandler::AddToInventory(int a0)
     int v5;
 
     v28 = m_18 + 0x9a34;
-    v21 = ((EScriptVM *)v28)->FindScriptByName(a0);
+    v21 = ((EScriptVM *)v28)->FindScriptByName(str);
     if (v21 == 0) {
         return;
     }
@@ -284,7 +284,7 @@ void EPsackControlHandler::AddToInventory(int a0)
     v26 = (int)_aligned_malloc(28, 16);
     v5 = v26 != 0 ? ((Unk *)v26)->Func_00548750() : 0;
     *(int *)v5 = v11;
-    ((EListBase *)((int)this + 0x294))->AddTail_006a5300(v5);
+    ((EListBase *)((int)this + 0x294))->AddTail_006a5300((void *)v5);
     SingletonDFConsole::AddString("Got Script Item for inventory");
 }
 

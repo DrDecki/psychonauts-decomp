@@ -11,6 +11,7 @@ struct S56 { int m[14]; };
 
 // globals, named after their address
 extern char g_7915fc_c;
+extern float g_712660_f;
 extern float g_78cd64_f;
 extern float g_78cd6c_f;
 extern int g_78bc20;
@@ -46,7 +47,8 @@ public:
     int Construct();
     int Destruct();
     void Free();
-    void Create(int a0, unsigned short a1, float a2, int a3, int a4, int a5, int a6, int a7, int a8);
+    void Create(const char *str, unsigned short a1, float a2, int a3, const EVec4 &vec4, const EVec4 &vec4_2, const EVec2 &vec2, const EVec2 &vec2_2, int a8);
+    int Create(int, int, float, int, int, int, int, int, float);
 
     int m_0;
     float m_4;
@@ -66,10 +68,11 @@ public:
     int Destruct();
     void Shutdown();
     unsigned char IsDialogLineDone(unsigned short a0);
-    int SetProximityHint(int a0, unsigned char a1);
-    void SetCollectedItemsText(int a0, unsigned char a1);
+    int SetProximityHint(const char *str, bool a1);
+    void SetCollectedItemsText(const char *str, bool a1);
     int DrawTextBackground(float a0, float a1, float a2, float a3, int a4, float a5);
     bool IsPrintMessageDone();
+    void PrintProductionNote(const char *str);
     int RenderTextBox(int, int, int, int, int, int, int, int, int);
 
     int m_0;
@@ -86,7 +89,9 @@ public:
     int m_2a4;
     char pad2a8[0x4];
     int m_2ac;
-    char pad2b0[0x14];
+    char pad2b0[0xc];
+    int m_2bc;
+    char pad2c0[0x4];
     unsigned short m_2c4;
     unsigned char m_2c6;
     char pad2c7[0x1];
@@ -101,20 +106,22 @@ public:
 
 class EFont : public Unk {
 public:
-    float WordWrap(int, float, int, float);
+    int TextLength(const char *);
+    float WordWrap(const char *, float, EArray<EString> &, float);
 };
 
 class EListBase : public Unk {
 public:
+    int AddTail_006a5300(void *);
     int Construct(int);
     int Destruct();
-    int FindIndex(int);
+    int FindIndex(unsigned int);
     int RemoveHead();
 };
 
 class ERenderer : public Unk {
 public:
-    int GetTextureDimensions(int, int, int);
+    int GetTextureDimensions(unsigned int, unsigned int &, unsigned int &);
 };
 
 class ESayLineDisplayManager : public Unk {
@@ -124,12 +131,12 @@ public:
 
 class ESpriteManager : public Unk {
 public:
-    int AddSprite(int, float, float, int, int, int, int, int, float, int, int, int, int);
+    int AddSprite(unsigned int, float, float, unsigned int, const EBox2 *, const EVec4 *, const EVec2 *, const EVec2 *, float, EVec2 *, unsigned int, unsigned int, EBox2 *);
 };
 
 class GameApp : public Unk {
 public:
-    int LookupLocalizedString(int);
+    int LookupLocalizedString(const char *);
 };
 
 // EDialogLine::EDialogLine()
@@ -160,7 +167,7 @@ void EDialogLine::Free()
 }
 
 // EDialogLine::Create(char const*, unsigned short, float, int, EVec4 const&, EVec4 const&, EVec2 const&, EVec2 const&, float)
-void EDialogLine::Create(int a0, unsigned short a1, float a2, int a3, int a4, int a5, int a6, int a7, int a8)
+void EDialogLine::Create(const char *str, unsigned short a1, float a2, int a3, const EVec4 &vec4, const EVec4 &vec4_2, const EVec2 &vec2, const EVec2 &vec2_2, int a8)
 {
     int v83;
     int v70;
@@ -173,19 +180,19 @@ void EDialogLine::Create(int a0, unsigned short a1, float a2, int a3, int a4, in
     int v11;
     int v5;
 
-    v11 = strlen((const char *)a0) + 1;
+    v11 = strlen((const char *)str) + 1;
     m_20 = a3;
-    *(S16 *)((int)this + 52) = *(S16 *)a4;
-    *(S16 *)((int)this + 68) = *(S16 *)a5;
-    m_2c = *(S8 *)a6;
+    *(S16 *)((int)this + 52) = *(S16 *)&vec4;
+    *(S16 *)((int)this + 68) = *(S16 *)&vec4_2;
+    m_2c = *(S8 *)&vec2;
     m_18 = a1;
     m_0 = 1;
     m_4 = 0.0f;
     m_8 = 0.0f;
-    m_24 = *(S8 *)a7;
+    m_24 = *(S8 *)&vec2_2;
     ((Unk *)&v45)->Func_0042b7d0(26, 0);
     v39 = 0;
-    ((Unk *)&v45)->Func_0040ba30(a0, -1);
+    ((Unk *)&v45)->Func_0040ba30((int)str, -1);
     v70 = (int)this + 12;
     ((Unk *)v70)->Func_00507a50((int)&v45);
     ((Unk *)&v45)->Func_0040bb00();
@@ -196,7 +203,7 @@ void EDialogLine::Create(int a0, unsigned short a1, float a2, int a3, int a4, in
         return;
     }
     v26 = 0;
-    v28 = (int)strchr((const char *)a0, 32);
+    v28 = (int)strchr((const char *)str, 32);
     if (v28 != 0) {
         v28 = v28 + 1;
     }
@@ -311,7 +318,7 @@ unsigned char EDialogManager::IsDialogLineDone(unsigned short a0)
 }
 
 // EDialogManager::SetProximityHint(char const*, bool)
-int EDialogManager::SetProximityHint(int a0, unsigned char a1)
+int EDialogManager::SetProximityHint(const char *str, bool a1)
 {
     S32 v45;
     int v39;
@@ -321,7 +328,7 @@ int EDialogManager::SetProximityHint(int a0, unsigned char a1)
     int v11;
     float v5;
 
-    if (a0 == 0) {
+    if (str == 0) {
         return ((Unk *)((int)this + 0x2c8))->Func_00485280();
     }
     v26 = 0x280;
@@ -329,13 +336,13 @@ int EDialogManager::SetProximityHint(int a0, unsigned char a1)
     v5 = (float)(unsigned int)v26 * 0.43f;
     v39 = ((EListBase *)(g_78bc20 + 0x20c))->FindIndex(m_2d4 - 1);
     v11 = *(int *)(v39 + 8);
-    m_2d8 = ((EFont *)v11)->WordWrap(((GameApp *)g_78bc20)->LookupLocalizedString(a0), v5, (int)this + 0x2c8, g_78cd64_f);
+    m_2d8 = ((EFont *)v11)->WordWrap((const char *)(((GameApp *)g_78bc20)->LookupLocalizedString(str)), v5, *(EArray<EString> *)((int)this + 0x2c8), g_78cd64_f);
     v28 = (unsigned int)m_2c8 >> 5 & 0x7ffffff;
     m_2dc = a1;
 }
 
 // EDialogManager::SetCollectedItemsText(char const*, bool)
-void EDialogManager::SetCollectedItemsText(int a0, unsigned char a1)
+void EDialogManager::SetCollectedItemsText(const char *str, bool a1)
 {
     S32 v39;
     int v28;
@@ -344,7 +351,7 @@ void EDialogManager::SetCollectedItemsText(int a0, unsigned char a1)
     int v11;
     float v5;
 
-    if (a0 == 0) {
+    if (str == 0) {
         return;
     }
     ((Unk *)((int)this + 0x2e0))->Func_00485280();
@@ -353,7 +360,7 @@ void EDialogManager::SetCollectedItemsText(int a0, unsigned char a1)
     v5 = 125.0f;
     v28 = ((EListBase *)(g_78bc20 + 0x20c))->FindIndex(m_2d4 - 1);
     v11 = *(int *)(v28 + 8);
-    m_2ec = ((EFont *)v11)->WordWrap(((GameApp *)g_78bc20)->LookupLocalizedString(a0), v5, (int)this + 0x2e0, g_78cd6c_f);
+    m_2ec = ((EFont *)v11)->WordWrap((const char *)(((GameApp *)g_78bc20)->LookupLocalizedString(str)), v5, *(EArray<EString> *)((int)this + 0x2e0), g_78cd6c_f);
     m_2c6 = a1;
 }
 
@@ -368,7 +375,7 @@ int Class_005daac0::Func_005daac0(int a0, int a1, int a2, float a3, int a4, int 
     v26 = ((EListBase *)(g_78bc20 + 0x20c))->FindIndex(a0 - 1);
     v5 = *(int *)(v26 + 8);
     ((Unk *)&v11)->Func_00484550(0, 0);
-    v21 = ((EFont *)v5)->WordWrap(a2, a3, (int)&v11, *(float *)a5);
+    v21 = ((EFont *)v5)->WordWrap((const char *)a2, a3, *(EArray<EString> *)&v11, *(float *)a5);
     ((EDialogManager *)this)->RenderTextBox(a0, a1, (int)&v11, a4, a5, a6, a7, a8, a9);
     ((Unk *)&v11)->Func_00485280();
     return ((Unk *)&v11)->Func_00408960(0, 0);
@@ -406,7 +413,7 @@ int EDialogManager::DrawTextBackground(float a0, float a1, float a2, float a3, i
     a2 = (float)(int)a2;
     a0 = (float)(int)a0;
     v157 = 15.0f;
-    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetTextureDimensions(*(int *)(g_78bc20 + 0x8984), (int)&v83, (int)&v70);
+    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetTextureDimensions(*(int *)(g_78bc20 + 0x8984), *(unsigned int *)&v83, *(unsigned int *)&v70);
     v28 = 0.0f;
     v26 = 0.0f;
     v21 = (float)(unsigned int)v83;
@@ -429,20 +436,20 @@ int EDialogManager::DrawTextBackground(float a0, float a1, float a2, float a3, i
     v93 = a5;
     v24 = v11;
     v19 = v91;
-    ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(*(int *)(g_78bc20 + 0x8984), a0, a1, a4, (int)&g_7915fc_c, (int)&v117, (int)&v28, (int)&v24, 0.0f, 0, 0, 0, 0);
+    ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(*(int *)(g_78bc20 + 0x8984), a0, a1, a4, (const EBox2 *)&g_7915fc_c, (const EVec4 *)&v117, (const EVec2 *)&v28, (const EVec2 *)&v24, 0.0f, 0, 0, 0, 0);
     v92 = v21 * v11;
     a0 = a0 + v92;
-    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetTextureDimensions(*(int *)(g_78bc20 + 0x898c), (int)&v5, (int)&v45);
+    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetTextureDimensions(*(int *)(g_78bc20 + 0x898c), *(unsigned int *)&v5, *(unsigned int *)&v45);
     v153 = a2 / (float)(unsigned int)v5;
     if (a2 > 0.0f) {
         v38 = v153;
         v34 = v91;
-        ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(*(int *)(g_78bc20 + 0x898c), a0, a1, a4, (int)&g_7915fc_c, (int)&v117, (int)&v28, (int)&v38, 0.0f, 0, 0, 0, 0);
+        ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(*(int *)(g_78bc20 + 0x898c), a0, a1, a4, (const EBox2 *)&g_7915fc_c, (const EVec4 *)&v117, (const EVec2 *)&v28, (const EVec2 *)&v38, 0.0f, 0, 0, 0, 0);
         a0 = (float)(unsigned int)v5 * v153 + a0;
     }
     v80 = v11;
     v43 = v91;
-    return ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(*(int *)(g_78bc20 + 0x8988), a0, a1, a4, (int)&g_7915fc_c, (int)&v117, (int)&v28, (int)&v80, 0.0f, 0, 0, 0, 0);
+    return ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(*(int *)(g_78bc20 + 0x8988), a0, a1, a4, (const EBox2 *)&g_7915fc_c, (const EVec4 *)&v117, (const EVec2 *)&v28, (const EVec2 *)&v80, 0.0f, 0, 0, 0, 0);
 }
 
 // EDialogManager::IsPrintMessageDone()
@@ -457,4 +464,83 @@ bool EDialogManager::IsPrintMessageDone()
         return true;
     }
     return false;
+}
+
+// EDialogManager::PrintProductionNote(char const*)
+void EDialogManager::PrintProductionNote(const char *str)
+{
+    int v38;
+    int v34;
+    int v24;
+    int v19;
+    int v8;
+    int v157;
+    int v153;
+    int v117;
+    float v113;
+    int v94;
+    float v93;
+    int v92;
+    int v91;
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    S8 v39;
+    S8 v28;
+    S16 v26;
+    S16 v21;
+    int v11;
+    float v5;
+
+    return;
+    v117 = (int)_aligned_malloc(84, 16);
+    v59 = v117 != 0 ? ((EDialogLine *)v117)->Construct() : 0;
+    v153 = m_2ac;
+    v45 = v153;
+    (*(float *)&v26) = 1.0f;
+    *(float *)((char *)&v26 + 4) = 1.0f;
+    *(float *)((char *)&v26 + 8) = 1.0f;
+    *(float *)((char *)&v26 + 12) = 1.0f;
+    (*(float *)&v21) = 0.0f;
+    *(float *)((char *)&v21 + 4) = 0.0f;
+    *(float *)((char *)&v21 + 8) = 0.0f;
+    *(float *)((char *)&v21 + 12) = 1.0f;
+    (*(float *)&v39) = 1.0f;
+    *(float *)((char *)&v39 + 4) = 1.0f;
+    v157 = m_2bc;
+    v11 = v157;
+    v5 = 0.0f;
+    if (v11 != 0) {
+        v8 = v11;
+        v11 = *(int *)v11;
+        v83 = *(int *)(v8 + 8);
+        *(S8 *)&v93 = *(S8 *)(v83 + 44);
+        v19 = *(int *)(v83 + 32);
+        v91 = ((EListBase *)(g_78bc20 + 0x20c))->FindIndex(v19 - 1);
+        v70 = *(int *)(v91 + 8);
+        v5 = *(float *)(v83 + 36);
+        v24 = m_2bc;
+        v11 = v24;
+        while (v11 != 0) {
+            v34 = v11;
+            v11 = *(int *)v11;
+            v94 = *(int *)(v34 + 8);
+            v38 = *(int *)(v94 + 20);
+            v113 = (float)(unsigned int)((EFont *)v70)->TextLength((const char *)v38) * v93;
+            v5 = v113 + g_712660_f + v5;
+        }
+    }
+    if (v5 < 6.4e+02f) {
+        v5 = 6.4e+02f;
+    }
+    (*(float *)&v28) = v5;
+    *(float *)((char *)&v28 + 4) = 0.0f;
+    ((EDialogLine *)v59)->Create(((GameApp *)g_78bc20)->LookupLocalizedString(str), (unsigned short)v45, 5e+03f, *(int *)(g_78bc20 + 0x83ac), (int)&v26, (int)&v21, (int)&v39, (int)&v28, 3.3e+02f);
+    if (v45 > 0) {
+        *(int *)v59 = 2;
+    } else {
+        m_4 = 0;
+    }
+    ((EListBase *)((int)this + 0x2ac))->AddTail_006a5300((void *)v59);
 }

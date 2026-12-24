@@ -38,7 +38,7 @@ Node *luaH_setint (lua_State *L, Hash *t, int key);
 void luaH_setstrnum (lua_State *L, Hash *t, TString *key, Number val);
 unsigned long luaH_hash (lua_State *L, const TObject *key);
 const Node *luaH_getglobal (lua_State *L, const char *name);
-int luaH_mainindex (const Hash *t, int tt, const Value *v);
+int luaH_mainposition2 (const Hash *t, int tt, const Value *v);
 
 /* exported only for debugging */
 Node *luaH_mainposition (const Hash *t, const TObject *key);

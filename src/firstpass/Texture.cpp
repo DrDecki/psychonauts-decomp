@@ -517,18 +517,12 @@ struct Unk {
     int Func_006846c0(int, int, int, int, int, int);
     int Func_006848c0(int, int, int, int);
     int Func_00684e50(int, int, int, int, int);
-    int Func_00685430(int, int);
-    int Func_006859b0(int, int, int);
-    int Func_006865b0(int, int);
     int Func_006867e0(int, int);
     int Func_00686890(int, int);
     int Func_00686b00(int, int);
     int Func_00686b40(int, int);
     int Func_00686b80(int, float);
     int Func_00686b80(int, int);
-    int Func_00686bc0(int, int);
-    int Func_00686bd0(int, int);
-    int Func_00686be0(int, int);
     int Func_00686c80();
     float Func_006873e0();
     int Func_00688dd0(int);
@@ -580,7 +574,7 @@ int __stdcall Func_006c4a43(int);
 int __stdcall Func_006eccf4(int, int, int, int);
 int Func_006ed06e(int, int, int);
 int GetCubemapNormal(int, int, float, float);
-int TextureFormatBytesPerPixel(int);
+int TextureFormatBytesPerPixel(TEXTUREFORMAT);
 
 class Class_0067a9e0 : public Unk {
 public:
@@ -640,45 +634,51 @@ public:
 
 class ERenderer : public Unk {
 public:
-    int DeleteTexture(int a0, unsigned char a1);
-    void SetTextureStages(int a0, int a1);
-    int GetTextureType(int a0);
-    int GetTextureFormat(int a0);
-    int GetTextureFlags(int a0);
-    void GetTextureDimensions(int a0, int a1, int a2);
-    int GetTextureSize(int a0, int a1);
-    int GetTextureLevelCount(int a0);
+    int DeleteTexture(unsigned int a0, bool a1);
+    void SetTextureStages(ETextureStageState *textureStageState, unsigned int a1);
+    int GetTextureType(unsigned int a0);
+    int GetTextureFormat(unsigned int a0);
+    int GetTextureFlags(unsigned int a0);
+    void GetTextureDimensions(unsigned int a0, int a1, int a2);
+    int GetTextureSize(unsigned int a0, int a1);
+    int GetTextureLevelCount(unsigned int a0);
     int BumpEnvMatSet(int a0, int a1, int a2, int a3, int a4);
-    void FilterTexture(int a0, unsigned char a1);
-    bool PalettizeTexture(int a0, int a1, int a2);
-    bool ContainsAlpha(int a0);
-    bool ContainsBinaryAlpha(int a0);
-    void setTexture(int a0, int a1);
-    int setColorOp(int a0, int a1);
-    int setColorArg1(int a0, int a1);
-    int setColorArg2(int a0, int a1);
-    int setAlphaOp(int a0, int a1);
-    int setAlphaArg1(int a0, int a1);
-    int setAlphaArg2(int a0, int a1);
-    int setTextureBorderColor(int a0, int a1);
-    void setSigned(int a0, int a1);
-    void setAlphaKill(int a0, int a1);
-    void setPalette(int a0, int a1);
-    int setProjected(int a0, unsigned char a1);
-    int LoadTextureFromDDS(int a0, int a1, int a2);
-    bool loadAllMipSurfaces(int a0, int a1, int a2, unsigned char a3, int a4);
-    int GetTextureDataSize(int a0);
-    int GetSurfaceDataSize(int a0, int a1);
-    bool saveAllMipSurfaces(int a0, int a1, int a2, unsigned char a3);
-    int WriteTextureDataToPackFile(int a0, int a1);
-    int ReadTextureFromPackFile(int a0, int a1, int a2);
+    void FilterTexture(unsigned int a0, bool a1);
+    bool PalettizeTexture(unsigned int a0, int a1, int a2);
+    bool ContainsAlpha(unsigned int a0);
+    bool ContainsBinaryAlpha(unsigned int a0);
+    void setTexture(unsigned int a0, int a1);
+    int setColorOp(unsigned int a0, SHADEOP a1);
+    int setColorArg1(unsigned int a0, SHADEARG a1);
+    int setColorArg2(unsigned int a0, SHADEARG a1);
+    int setAlphaOp(unsigned int a0, SHADEOP a1);
+    int setAlphaArg1(unsigned int a0, SHADEARG a1);
+    int setAlphaArg2(unsigned int a0, SHADEARG a1);
+    int setTextureBorderColor(unsigned int a0, unsigned int a1);
+    void setSigned(unsigned int a0, int a1);
+    void setAlphaKill(unsigned int a0, int a1);
+    void setPalette(unsigned int a0, unsigned int a1);
+    int setProjected(unsigned int a0, bool a1);
+    int LoadTextureFromDDS(const char *str, unsigned int a1, unsigned int *a2);
+    bool loadAllMipSurfaces(unsigned int a0, CUBEMAPFACE a1, EFile *file, bool a3, unsigned int a4);
+    int GetTextureDataSize(unsigned int a0);
+    int GetSurfaceDataSize(unsigned int a0, CUBEMAPFACE a1);
+    bool saveAllMipSurfaces(unsigned int a0, CUBEMAPFACE a1, EStream &stream, bool a3);
+    int WriteTextureDataToPackFile(unsigned int a0, EStream &stream);
+    int ReadTextureFromPackFile(EFileReader &fileReader, int a1, unsigned int *a2);
     int ClearRenderTarget(int, int, int, int, float);
-    int CreateSurfaceAliasTexture(int, int, int, int);
-    int LoadTextureFromDDSStream(int, int, int, int);
+    int CreateSurfaceAliasTexture(unsigned int, TEXTURETYPE, unsigned int, unsigned int);
+    int GetTextureDimensions(unsigned int, unsigned int &, unsigned int &);
+    int LoadTextureFromDDSStream(EFile *, const char *, unsigned int, unsigned int *);
     int RestoreRenderTarget();
-    int SetRenderTarget(int, int, int);
+    int SetRenderTarget(unsigned int, unsigned int, CUBEMAPFACE);
+    int SetTextureStages(int, int);
     bool loadAllMipSurfaces(int, int, int, int, int);
+    int setAlphaKill(int, int);
+    int setPalette(int, int);
     int setProjected(int, int);
+    int setSigned(int, int);
+    int setTexture(unsigned int, unsigned int);
 
     int m_0;
     char pad4[0x20];
@@ -694,7 +694,7 @@ public:
 
 class ETexture : public Unk {
 public:
-    int CreateSurfaceAlias(int a0, int a1, int a2);
+    int CreateSurfaceAlias(TEXTURETYPE a0, unsigned int a1, unsigned int a2);
     void GetDepthBufferAlias();
     void PreReset();
 
@@ -709,7 +709,7 @@ public:
 };
 
 // ERenderer::DeleteTexture(unsigned int, bool)
-int ERenderer::DeleteTexture(int a0, unsigned char a1)
+int ERenderer::DeleteTexture(unsigned int a0, bool a1)
 {
     int v92;
     int v91;
@@ -735,7 +735,7 @@ int ERenderer::DeleteTexture(int a0, unsigned char a1)
         v21 = (unsigned int)(*(int *)(v5 + 12) & 0xff0000) >> 16;
         ((int *)((int)this + 96))[v21] = ((int *)((int)this + 96))[v21] - GetTextureSize(a0, -1);
     }
-    Func_00685430(0, 0);  // ERenderer::SetTextureStages(ETextureStageState*, unsigned int)
+    SetTextureStages(0, 0);
     switch (*(int *)(v5 + 8)) {
     case 0:
         v26 = *(int *)(v5 + 28);
@@ -788,7 +788,7 @@ int ERenderer::DeleteTexture(int a0, unsigned char a1)
 }
 
 // ERenderer::SetTextureStages(ETextureStageState*, unsigned int)
-void ERenderer::SetTextureStages(int a0, int a1)
+void ERenderer::SetTextureStages(ETextureStageState *textureStageState, unsigned int a1)
 {
     int v28;
     int v26;
@@ -798,7 +798,7 @@ void ERenderer::SetTextureStages(int a0, int a1)
 
     v5 = 0;
     for (; (unsigned int)v5 < a1; v5 = v5 + 1) {
-        v11 = v5 * 68 + a0;
+        v11 = v5 * 68 + (int)textureStageState;
         v21 = *(unsigned char *)((int)this + v5 * 68 + 0x3b0);
         if (*(int *)(v11 + 4) != 0 && *(int *)(v11 + 32) == 1) {
             v26 = GetTextureFlags(*(int *)(v11 + 4));
@@ -810,7 +810,7 @@ void ERenderer::SetTextureStages(int a0, int a1)
             }
         }
         if (!v21 || *(int *)(v11 + 4) != *(int *)((int)this + v5 * 68 + 0x3b4)) {
-            Func_006865b0(v5, *(int *)(v11 + 4));  // ERenderer::setTexture(unsigned int, unsigned int)
+            setTexture(v5, *(int *)(v11 + 4));
         }
         if (!v21 || *(int *)(v11 + 32) != *(int *)((int)this + v5 * 68 + 0x3d0)) {
             Func_006867e0(v5, *(int *)(v11 + 32));
@@ -819,22 +819,22 @@ void ERenderer::SetTextureStages(int a0, int a1)
             Func_00686890(v5, *(int *)(v11 + 36));
         }
         if (!v21 || *(int *)(v11 + 40) != *(int *)((int)this + v5 * 68 + 0x3d8)) {
-            setColorOp(v5, *(int *)(v11 + 40));
+            setColorOp(v5, (SHADEOP)(*(int *)(v11 + 40)));
         }
         if (!v21 || *(int *)(v11 + 8) != *(int *)((int)this + v5 * 68 + 0x3b8)) {
-            setColorArg1(v5, *(int *)(v11 + 8));
+            setColorArg1(v5, (SHADEARG)(*(int *)(v11 + 8)));
         }
         if (!v21 || *(int *)(v11 + 12) != *(int *)((int)this + v5 * 68 + 0x3bc)) {
-            setColorArg2(v5, *(int *)(v11 + 12));
+            setColorArg2(v5, (SHADEARG)(*(int *)(v11 + 12)));
         }
         if (!v21 || *(int *)(v11 + 16) != *(int *)((int)this + v5 * 68 + 0x3c0)) {
-            setAlphaOp(v5, *(int *)(v11 + 16));
+            setAlphaOp(v5, (SHADEOP)(*(int *)(v11 + 16)));
         }
         if (!v21 || *(int *)(v11 + 20) != *(int *)((int)this + v5 * 68 + 0x3c4)) {
-            setAlphaArg1(v5, *(int *)(v11 + 20));
+            setAlphaArg1(v5, (SHADEARG)(*(int *)(v11 + 20)));
         }
         if (!v21 || *(int *)(v11 + 24) != *(int *)((int)this + v5 * 68 + 0x3c8)) {
-            setAlphaArg2(v5, *(int *)(v11 + 24));
+            setAlphaArg2(v5, (SHADEARG)(*(int *)(v11 + 24)));
         }
         if (!v21 || *(int *)(v11 + 28) != *(int *)((int)this + v5 * 68 + 0x3cc)) {
             setTextureBorderColor(v5, *(int *)(v11 + 28));
@@ -849,13 +849,13 @@ void ERenderer::SetTextureStages(int a0, int a1)
             Func_00686b80(v5, *(float *)(v11 + 48));
         }
         if (!v21 || *(unsigned char *)(v11 + 56) != *(unsigned char *)((int)this + v5 * 68 + 0x3e8)) {
-            Func_00686bc0(v5, *(unsigned char *)(v11 + 56));  // ERenderer::setSigned(unsigned int, bool)
+            setSigned(v5, *(unsigned char *)(v11 + 56));
         }
         if (!v21 || *(unsigned char *)(v11 + 57) != *(unsigned char *)((int)this + v5 * 68 + 0x3e9)) {
-            Func_00686bd0(v5, *(unsigned char *)(v11 + 57));  // ERenderer::setAlphaKill(unsigned int, bool)
+            setAlphaKill(v5, *(unsigned char *)(v11 + 57));
         }
         if (!v21 || *(int *)(v11 + 60) != *(int *)((int)this + v5 * 68 + 0x3ec)) {
-            Func_00686be0(v5, *(int *)(v11 + 60));  // ERenderer::setPalette(unsigned int, unsigned int)
+            setPalette(v5, *(int *)(v11 + 60));
         }
         if (!v21 || *(unsigned char *)(v11 + 64) != *(unsigned char *)((int)this + v5 * 68 + 0x3f0)) {
             setProjected(v5, *(unsigned char *)(v11 + 64));
@@ -865,14 +865,14 @@ void ERenderer::SetTextureStages(int a0, int a1)
     v28 = a1;
     for (; (unsigned int)v28 < 4; v28 = v28 + 1) {
         if (*(int *)((int)this + v28 * 68 + 0x3b4) != 0) {
-            Func_006865b0(v28, 0);  // ERenderer::setTexture(unsigned int, unsigned int)
+            setTexture(v28, 0);
             *(int *)((int)this + v28 * 68 + 0x3b4) = 0;
         }
     }
 }
 
 // ERenderer::GetTextureType(unsigned int)
-int ERenderer::GetTextureType(int a0)
+int ERenderer::GetTextureType(unsigned int a0)
 {
     int v5;
 
@@ -887,7 +887,7 @@ int ERenderer::GetTextureType(int a0)
 }
 
 // ERenderer::GetTextureFormat(unsigned int)
-int ERenderer::GetTextureFormat(int a0)
+int ERenderer::GetTextureFormat(unsigned int a0)
 {
     int v5;
 
@@ -899,7 +899,7 @@ int ERenderer::GetTextureFormat(int a0)
 }
 
 // ERenderer::GetTextureFlags(unsigned int)
-int ERenderer::GetTextureFlags(int a0)
+int ERenderer::GetTextureFlags(unsigned int a0)
 {
     int v5;
 
@@ -911,7 +911,7 @@ int ERenderer::GetTextureFlags(int a0)
 }
 
 // ERenderer::GetTextureDimensions(unsigned int, unsigned int&, unsigned int&)
-void ERenderer::GetTextureDimensions(int a0, int a1, int a2)
+void ERenderer::GetTextureDimensions(unsigned int a0, int a1, int a2)
 {
     int v5;
 
@@ -926,7 +926,7 @@ void ERenderer::GetTextureDimensions(int a0, int a1, int a2)
 }
 
 // ERenderer::GetTextureSize(unsigned int, int)
-int ERenderer::GetTextureSize(int a0, int a1)
+int ERenderer::GetTextureSize(unsigned int a0, int a1)
 {
     S24 v157;
     int v153;
@@ -982,7 +982,7 @@ int ERenderer::GetTextureSize(int a0, int a1)
 }
 
 // ERenderer::GetTextureLevelCount(unsigned int)
-int ERenderer::GetTextureLevelCount(int a0)
+int ERenderer::GetTextureLevelCount(unsigned int a0)
 {
     int v28;
     int v26;
@@ -1021,7 +1021,7 @@ int ERenderer::BumpEnvMatSet(int a0, int a1, int a2, int a3, int a4)
 }
 
 // ERenderer::FilterTexture(unsigned int, bool)
-void ERenderer::FilterTexture(int a0, unsigned char a1)
+void ERenderer::FilterTexture(unsigned int a0, bool a1)
 {
     int v39;
     int v28;
@@ -1053,7 +1053,7 @@ void ERenderer::FilterTexture(int a0, unsigned char a1)
 }
 
 // ERenderer::PalettizeTexture(unsigned int, unsigned int&, unsigned int&)
-bool ERenderer::PalettizeTexture(int a0, int a1, int a2)
+bool ERenderer::PalettizeTexture(unsigned int a0, int a1, int a2)
 {
     int v190;
     int v148;
@@ -1089,7 +1089,7 @@ bool ERenderer::PalettizeTexture(int a0, int a1, int a2)
     int v11;
     int v5;
 
-    Func_006859b0(a0, (int)&v59, (int)&v45);  // ERenderer::GetTextureDimensions(unsigned int, unsigned int&, unsigned int&)
+    GetTextureDimensions(a0, *(unsigned int *)&v59, *(unsigned int *)&v45);
     v70 = v59 * v45;
     v21 = v70 * 3;
     v28 = v70;
@@ -1117,7 +1117,7 @@ bool ERenderer::PalettizeTexture(int a0, int a1, int a2)
         *(unsigned char *)v39 = v117;
         v39 = v39 + 1;
     }
-    CreateSurfaceAliasTexture(a0, 0, 1, 0);
+    CreateSurfaceAliasTexture(a0, (TEXTURETYPE)0, 1, 0);
     Func_00689b50(v11, v21, 1);
     Func_0068a410();
     Func_00689bf0();
@@ -1146,8 +1146,8 @@ bool ERenderer::PalettizeTexture(int a0, int a1, int a2)
             *(unsigned char *)v39 = v24;
             v39 = v39 + 1;
         }
-        CreateSurfaceAliasTexture(a0, v153, 1, 0);
-        CreateSurfaceAliasTexture(*(int *)a1, v153, 1, 0);
+        CreateSurfaceAliasTexture(a0, (TEXTURETYPE)v153, 1, 0);
+        CreateSurfaceAliasTexture(*(int *)a1, (TEXTURETYPE)v153, 1, 0);
     }
     *(int *)a2 = Func_00689720();
     v5 = Func_00689770(*(int *)a2);
@@ -1173,7 +1173,7 @@ bool ERenderer::PalettizeTexture(int a0, int a1, int a2)
 }
 
 // ERenderer::ContainsAlpha(unsigned int)
-bool ERenderer::ContainsAlpha(int a0)
+bool ERenderer::ContainsAlpha(unsigned int a0)
 {
     switch (GetTextureFormat(a0)) {
     case 0:
@@ -1184,7 +1184,7 @@ bool ERenderer::ContainsAlpha(int a0)
 }
 
 // ERenderer::ContainsBinaryAlpha(unsigned int)
-bool ERenderer::ContainsBinaryAlpha(int a0)
+bool ERenderer::ContainsBinaryAlpha(unsigned int a0)
 {
     int v59;
     int v45;
@@ -1205,7 +1205,7 @@ bool ERenderer::ContainsBinaryAlpha(int a0)
         return true;
     }
     if (*(int *)(v5 + 4) == 9) {
-        Func_006859b0(a0, (int)&v26, (int)&v21);  // ERenderer::GetTextureDimensions(unsigned int, unsigned int&, unsigned int&)
+        GetTextureDimensions(a0, *(unsigned int *)&v26, *(unsigned int *)&v21);
         v28 = (unsigned int)(v26 * v21) >> 4;
         v11 = Func_00684e50(a0, 0, 0, 0, 0);
         v39 = 0;
@@ -1215,7 +1215,7 @@ bool ERenderer::ContainsBinaryAlpha(int a0)
                 v59 = 0;
                 for (; (unsigned int)v59 < 32; v59 = v59 + 2) {
                     if ((3 << v59 & v45) == 3 << v59) {
-                        CreateSurfaceAliasTexture(a0, 0, 1, 0);
+                        CreateSurfaceAliasTexture(a0, (TEXTURETYPE)0, 1, 0);
                         *(int *)(v5 + 12) = *(int *)(v5 + 12) | 64;
                         return true;
                     }
@@ -1223,13 +1223,13 @@ bool ERenderer::ContainsBinaryAlpha(int a0)
             }
             v11 = v11 + 8;
         }
-        CreateSurfaceAliasTexture(a0, 0, 1, 0);
+        CreateSurfaceAliasTexture(a0, (TEXTURETYPE)0, 1, 0);
     }
     return false;
 }
 
 // ERenderer::setTexture(unsigned int, unsigned int)
-void ERenderer::setTexture(int a0, int a1)
+void ERenderer::setTexture(unsigned int a0, int a1)
 {
     float v93;
     float v92;
@@ -1327,43 +1327,43 @@ int Class_0067a9e0::Func_00686890(int a0, int a1)
 }
 
 // ERenderer::setColorOp(unsigned int, SHADEOP)
-int ERenderer::setColorOp(int a0, int a1)
+int ERenderer::setColorOp(unsigned int a0, SHADEOP a1)
 {
-    return ((W69_iiii *)*(int *)(m_24 + 4))->Call(a0, 7, Func_006892d0(a1));
+    return ((W69_iiii *)*(int *)(m_24 + 4))->Call(a0, 7, Func_006892d0((int)a1));
 }
 
 // ERenderer::setColorArg1(unsigned int, SHADEARG)
-int ERenderer::setColorArg1(int a0, int a1)
+int ERenderer::setColorArg1(unsigned int a0, SHADEARG a1)
 {
-    return ((W67_iiii *)*(int *)(m_24 + 4))->Call(a0, 1, Func_00689330(a1));
+    return ((W67_iiii *)*(int *)(m_24 + 4))->Call(a0, 1, Func_00689330((int)a1));
 }
 
 // ERenderer::setColorArg2(unsigned int, SHADEARG)
-int ERenderer::setColorArg2(int a0, int a1)
+int ERenderer::setColorArg2(unsigned int a0, SHADEARG a1)
 {
-    return ((W67_iiii *)*(int *)(m_24 + 4))->Call(a0, 2, Func_006893c0(a1));
+    return ((W67_iiii *)*(int *)(m_24 + 4))->Call(a0, 2, Func_006893c0((int)a1));
 }
 
 // ERenderer::setAlphaOp(unsigned int, SHADEOP)
-int ERenderer::setAlphaOp(int a0, int a1)
+int ERenderer::setAlphaOp(unsigned int a0, SHADEOP a1)
 {
-    return ((W67_iiii *)*(int *)(m_24 + 4))->Call(a0, 3, Func_006893c0(a1));
+    return ((W67_iiii *)*(int *)(m_24 + 4))->Call(a0, 3, Func_006893c0((int)a1));
 }
 
 // ERenderer::setAlphaArg1(unsigned int, SHADEARG)
-int ERenderer::setAlphaArg1(int a0, int a1)
+int ERenderer::setAlphaArg1(unsigned int a0, SHADEARG a1)
 {
-    return ((W67_iiii *)*(int *)(m_24 + 4))->Call(a0, 4, Func_00689330(a1));
+    return ((W67_iiii *)*(int *)(m_24 + 4))->Call(a0, 4, Func_00689330((int)a1));
 }
 
 // ERenderer::setAlphaArg2(unsigned int, SHADEARG)
-int ERenderer::setAlphaArg2(int a0, int a1)
+int ERenderer::setAlphaArg2(unsigned int a0, SHADEARG a1)
 {
-    return ((W67_iiii *)*(int *)(m_24 + 4))->Call(a0, 5, Func_006893c0(a1));
+    return ((W67_iiii *)*(int *)(m_24 + 4))->Call(a0, 5, Func_006893c0((int)a1));
 }
 
 // ERenderer::setTextureBorderColor(unsigned int, unsigned int)
-int ERenderer::setTextureBorderColor(int a0, int a1)
+int ERenderer::setTextureBorderColor(unsigned int a0, unsigned int a1)
 {
     return ((W67_iiii *)*(int *)(m_24 + 4))->Call(a0, 6, Func_006893c0(a1));
 }
@@ -1384,22 +1384,22 @@ int Class_0067a9e0::Func_00686b80(int a0, int a1)
 }
 
 // ERenderer::setSigned(unsigned int, bool)
-void ERenderer::setSigned(int a0, int a1)
+void ERenderer::setSigned(unsigned int a0, int a1)
 {
 }
 
 // ERenderer::setAlphaKill(unsigned int, bool)
-void ERenderer::setAlphaKill(int a0, int a1)
+void ERenderer::setAlphaKill(unsigned int a0, int a1)
 {
 }
 
 // ERenderer::setPalette(unsigned int, unsigned int)
-void ERenderer::setPalette(int a0, int a1)
+void ERenderer::setPalette(unsigned int a0, unsigned int a1)
 {
 }
 
 // ERenderer::setProjected(unsigned int, bool)
-int ERenderer::setProjected(int a0, unsigned char a1)
+int ERenderer::setProjected(unsigned int a0, bool a1)
 {
     if (a1) {
         return ((W67_iiii *)*(int *)(m_24 + 4))->Call(a0, 24, 0x100);
@@ -1408,7 +1408,7 @@ int ERenderer::setProjected(int a0, unsigned char a1)
 }
 
 // ETexture::CreateSurfaceAlias(TEXTURETYPE, unsigned int, unsigned int)
-int ETexture::CreateSurfaceAlias(int a0, int a1, int a2)
+int ETexture::CreateSurfaceAlias(TEXTURETYPE a0, unsigned int a1, unsigned int a2)
 {
     int v5;
 
@@ -1448,7 +1448,7 @@ void ETexture::PreReset()
         }
         v5 = ((W23_iiiiiiiii *)*(int *)(*(int *)(g_7914a8 + 36) + 4))->Call(m_10, m_14, m_18, v11, Func_00689060(m_4), 0, (int)this + 28, 0);
         if ((m_c & 8)) {
-            ((ERenderer *)g_7914a8)->SetRenderTarget(m_0, 0, 0);
+            ((ERenderer *)g_7914a8)->SetRenderTarget(m_0, 0, (CUBEMAPFACE)0);
             ((ERenderer *)g_7914a8)->ClearRenderTarget((int)&g_7952c4_c, 1, 0, 0, 1.0f);
             ((ERenderer *)g_7914a8)->RestoreRenderTarget();
         }
@@ -1460,9 +1460,9 @@ void ETexture::PreReset()
 }
 
 // TextureFormatBytesPerPixel(TEXTUREFORMAT)
-int TextureFormatBytesPerPixel(int a0)
+int TextureFormatBytesPerPixel(TEXTUREFORMAT a0)
 {
-    switch (a0) {
+    switch ((int)a0) {
     case 0:
     case 1:
     case 13:
@@ -1534,7 +1534,7 @@ int GetCubemapNormal(int a0, int a1, float a2, float a3)
         v11 = -a3;
         v5 = -1.0f;
     }
-    ((Unk *)&v21)->Func_00413310();  // Vector3::Normalize
+    ((Unk *)&v21)->Func_00413310();  // EVec3::Normalize
     *(S12 *)a0 = *(S12 *)&v21;
     return a0;
 }
@@ -1577,19 +1577,19 @@ float Class_006873e0::Func_006873e0()
 }
 
 // ERenderer::LoadTextureFromDDS(char const*, unsigned int, unsigned int*)
-int ERenderer::LoadTextureFromDDS(int a0, int a1, int a2)
+int ERenderer::LoadTextureFromDDS(const char *str, unsigned int a1, unsigned int *a2)
 {
     int v5;
 
-    v5 = ((V0_iiii *)g_781d90)->Call(a0, 0x400, 0);
+    v5 = ((V0_iiii *)g_781d90)->Call((int)str, 0x400, 0);
     if (v5 == 0) {
         return 0;
     }
-    return LoadTextureFromDDSStream(v5, a0, a1, a2);
+    return LoadTextureFromDDSStream((EFile *)v5, str, a1, a2);
 }
 
 // ERenderer::loadAllMipSurfaces(unsigned int, CUBEMAPFACE, EFile*, bool, unsigned int)
-bool ERenderer::loadAllMipSurfaces(int a0, int a1, int a2, unsigned char a3, int a4)
+bool ERenderer::loadAllMipSurfaces(unsigned int a0, CUBEMAPFACE a1, EFile *file, bool a3, unsigned int a4)
 {
     int v93;
     int v92;
@@ -1605,7 +1605,7 @@ bool ERenderer::loadAllMipSurfaces(int a0, int a1, int a2, unsigned char a3, int
     int v11;
     int v5;
 
-    Func_006859b0(a0, (int)&v28, (int)&v26);  // ERenderer::GetTextureDimensions(unsigned int, unsigned int&, unsigned int&)
+    GetTextureDimensions(a0, *(unsigned int *)&v28, *(unsigned int *)&v26);
     v5 = GetTextureType(a0);
     v11 = GetTextureFormat(a0);
     v39 = GetTextureLevelCount(a0);
@@ -1617,30 +1617,30 @@ bool ERenderer::loadAllMipSurfaces(int a0, int a1, int a2, unsigned char a3, int
         v59 = 0;
         v70 = a4 != 0 && v45 != 0 ? 0 : 1;
         if (v70) {
-            v59 = Func_00684e50(a0, v45, (int)&v21, 0, a1);
+            v59 = Func_00684e50(a0, v45, (int)&v21, 0, (int)a1);
         }
         if (Func_00686e90(v11)) {
             v93 = (unsigned int)v26 >> 2;
             v83 = v21 * ((unsigned int)v93 > 1 ? v93 : 1);
             if (v70) {
-                ((V2_iii *)a2)->Call(v59, v83);
+                ((V2_iii *)file)->Call(v59, v83);
             } else {
-                ((V4_iii *)a2)->Call(v83, 1);
+                ((V4_iii *)file)->Call(v83, 1);
             }
         } else {
-            v91 = TextureFormatBytesPerPixel(v11) * v28;
+            v91 = TextureFormatBytesPerPixel((TEXTUREFORMAT)v11) * v28;
             v92 = 0;
             for (; (unsigned int)v92 < v26; v92 = v92 + 1) {
                 if (v70) {
-                    ((V2_iii *)a2)->Call(v59, v91);
+                    ((V2_iii *)file)->Call(v59, v91);
                     v59 = v59 + v21;
                 } else {
-                    ((V4_iii *)a2)->Call(v91, 1);
+                    ((V4_iii *)file)->Call(v91, 1);
                 }
             }
         }
         if (v70) {
-            CreateSurfaceAliasTexture(a0, v45, a3, a1);
+            CreateSurfaceAliasTexture(a0, (TEXTURETYPE)v45, a3, (int)a1);
         }
         v28 = (unsigned int)v28 >> 1;
         v26 = (unsigned int)v26 >> 1;
@@ -1655,7 +1655,7 @@ bool ERenderer::loadAllMipSurfaces(int a0, int a1, int a2, unsigned char a3, int
 }
 
 // ERenderer::GetTextureDataSize(unsigned int)
-int ERenderer::GetTextureDataSize(int a0)
+int ERenderer::GetTextureDataSize(unsigned int a0)
 {
     int v28;
     int v26;
@@ -1668,14 +1668,14 @@ int ERenderer::GetTextureDataSize(int a0)
     v21 = 0;
     switch (v5) {
     case 0:
-        v21 = GetSurfaceDataSize(a0, -1) + v21;
+        v21 = GetSurfaceDataSize(a0, (CUBEMAPFACE)(-1)) + v21;
         break;
     case 1:
         v26 = 0;
         for (; (unsigned int)v26 <= 5; v26 = v26 + 1) {
             v28 = Func_00688380(v21);
             v21 = v21 + v28;
-            v21 = GetSurfaceDataSize(a0, v26) + v21;
+            v21 = GetSurfaceDataSize(a0, (CUBEMAPFACE)v26) + v21;
         }
         break;
     case 2:
@@ -1694,7 +1694,7 @@ int Func_00688380()
 }
 
 // ERenderer::GetSurfaceDataSize(unsigned int, CUBEMAPFACE)
-int ERenderer::GetSurfaceDataSize(int a0, int a1)
+int ERenderer::GetSurfaceDataSize(unsigned int a0, CUBEMAPFACE a1)
 {
     int v94;
     int v93;
@@ -1713,25 +1713,25 @@ int ERenderer::GetSurfaceDataSize(int a0, int a1)
 
     v26 = 0;
     v45 = 0;
-    Func_006859b0(a0, (int)&v39, (int)&v28);  // ERenderer::GetTextureDimensions(unsigned int, unsigned int&, unsigned int&)
+    GetTextureDimensions(a0, *(unsigned int *)&v39, *(unsigned int *)&v28);
     v5 = GetTextureType(a0);
     v11 = GetTextureFormat(a0);
     v21 = GetTextureSize(a0, 0);
     v59 = GetTextureLevelCount(a0);
     v70 = 0;
     for (; (unsigned int)v70 < v59; v70 = v70 + 1) {
-        v91 = Func_00684e50(a0, v70, (int)&v83, v26, a1);
+        v91 = Func_00684e50(a0, v70, (int)&v83, v26, (int)a1);
         if (Func_00686e90(v11)) {
             v94 = (unsigned int)v28 >> 2;
             v45 = v83 * ((unsigned int)v94 > 1 ? v94 : 1) + v45;
         } else {
-            v92 = TextureFormatBytesPerPixel(v11) * v39;
+            v92 = TextureFormatBytesPerPixel((TEXTUREFORMAT)v11) * v39;
             v93 = 0;
             for (; (unsigned int)v93 < v28; v93 = v93 + 1) {
                 v45 = v45 + v83;
             }
         }
-        CreateSurfaceAliasTexture(a0, v70, v26, a1);
+        CreateSurfaceAliasTexture(a0, (TEXTURETYPE)v70, v26, (int)a1);
         v39 = (unsigned int)v39 >> 1;
         v28 = (unsigned int)v28 >> 1;
         v21 = (unsigned int)v21 >> 2;
@@ -1740,7 +1740,7 @@ int ERenderer::GetSurfaceDataSize(int a0, int a1)
 }
 
 // ERenderer::saveAllMipSurfaces(unsigned int, CUBEMAPFACE, EStream&, bool)
-bool ERenderer::saveAllMipSurfaces(int a0, int a1, int a2, unsigned char a3)
+bool ERenderer::saveAllMipSurfaces(unsigned int a0, CUBEMAPFACE a1, EStream &stream, bool a3)
 {
     int v93;
     int v92;
@@ -1756,27 +1756,27 @@ bool ERenderer::saveAllMipSurfaces(int a0, int a1, int a2, unsigned char a3)
     int v11;
     int v5;
 
-    Func_006859b0(a0, (int)&v28, (int)&v26);  // ERenderer::GetTextureDimensions(unsigned int, unsigned int&, unsigned int&)
+    GetTextureDimensions(a0, *(unsigned int *)&v28, *(unsigned int *)&v26);
     v5 = GetTextureType(a0);
     v11 = GetTextureFormat(a0);
     v21 = GetTextureSize(a0, 0);
     v39 = GetTextureLevelCount(a0);
     v45 = 0;
     for (; (unsigned int)v45 < v39; v45 = v45 + 1) {
-        v70 = Func_00684e50(a0, v45, (int)&v59, a3, a1);
+        v70 = Func_00684e50(a0, v45, (int)&v59, a3, (int)a1);
         if (Func_00686e90(v11)) {
             v93 = (unsigned int)v26 >> 2;
             v83 = v59 * ((unsigned int)v93 > 1 ? v93 : 1);
-            ((V2_iii *)a2)->Call(v70, v83);
+            ((V2_iii *)&stream)->Call(v70, v83);
         } else {
-            v91 = TextureFormatBytesPerPixel(v11) * v28;
+            v91 = TextureFormatBytesPerPixel((TEXTUREFORMAT)v11) * v28;
             v92 = 0;
             for (; (unsigned int)v92 < v26; v92 = v92 + 1) {
-                ((V2_iii *)a2)->Call(v70, v91);
+                ((V2_iii *)&stream)->Call(v70, v91);
                 v70 = v70 + v59;
             }
         }
-        CreateSurfaceAliasTexture(a0, v45, a3, a1);
+        CreateSurfaceAliasTexture(a0, (TEXTURETYPE)v45, a3, (int)a1);
         v28 = (unsigned int)v28 >> 1;
         v26 = (unsigned int)v26 >> 1;
         v21 = (unsigned int)v21 >> 2;
@@ -1785,13 +1785,13 @@ bool ERenderer::saveAllMipSurfaces(int a0, int a1, int a2, unsigned char a3)
 }
 
 // ERenderer::WriteTextureDataToPackFile(unsigned int, EStream&)
-int ERenderer::WriteTextureDataToPackFile(int a0, int a1)
+int ERenderer::WriteTextureDataToPackFile(unsigned int a0, EStream &stream)
 {
     return 0;
 }
 
 // ERenderer::ReadTextureFromPackFile(EFileReader&, unsigned int**, unsigned int*)
-int ERenderer::ReadTextureFromPackFile(int a0, int a1, int a2)
+int ERenderer::ReadTextureFromPackFile(EFileReader &fileReader, int a1, unsigned int *a2)
 {
     int v144;
     int v140;
@@ -1826,13 +1826,13 @@ int ERenderer::ReadTextureFromPackFile(int a0, int a1, int a2)
     int v5;
 
     Func_006ed06e((int)&v70, 0, 44);  // msvcr90.dll!memset
-    ((V2_iii *)a0)->Call((int)&v70, K(44) * K(1));
+    ((V2_iii *)&fileReader)->Call((int)&v70, K(44) * K(1));
     if (v59 == 14) {
-        ((Unk *)a0)->Func_0040aeb0((int)&v83, 2);  // EFileReader::ReadBytes
+        ((Unk *)&fileReader)->Func_0040aeb0((int)&v83, 2);  // EFileReader::ReadBytes
         if (v83) {
             v92 = Func_00689720();
             v91 = Func_00689770(v92);
-            ((V2_iii *)a0)->Call(v91, K(4) << 8);
+            ((V2_iii *)&fileReader)->Call(v91, K(4) << 8);
             Func_006897d0(v92);
             v93 = (int)_aligned_malloc(4, 16);
             *(int *)a1 = v93;
@@ -1843,42 +1843,42 @@ int ERenderer::ReadTextureFromPackFile(int a0, int a1, int a2)
     case 0:
         if (a2 != 0) {
             Func_006846c0(v59, v28, v26, v21, v39, *(int *)a2);
-            v157 = *(int *)(a0 + 16);
+            v157 = *(int *)((int)&fileReader + 16);
             loadAllMipSurfaces(*(int *)a2, -1, v157, 0, 0);
         } else {
             v5 = Func_006846c0(v59, v28, v26, v21, v39, 0);
-            v8 = *(int *)(a0 + 16);
+            v8 = *(int *)((int)&fileReader + 16);
             loadAllMipSurfaces(v5, -1, v8, 0, 0);
         }
         break;
     case 1:
         if (m_321) {
             v5 = Func_006848c0(v59, v28, v21, 0);
-            v19 = *(int *)(a0 + 16);
+            v19 = *(int *)((int)&fileReader + 16);
             loadAllMipSurfaces(v5, 1, v19, 0, 0);
-            v24 = *(int *)(a0 + 16);
+            v24 = *(int *)((int)&fileReader + 16);
             loadAllMipSurfaces(v5, 3, v24, 0, 0);
-            v34 = *(int *)(a0 + 16);
+            v34 = *(int *)((int)&fileReader + 16);
             loadAllMipSurfaces(v5, 5, v34, 0, 0);
-            v38 = *(int *)(a0 + 16);
+            v38 = *(int *)((int)&fileReader + 16);
             loadAllMipSurfaces(v5, 0, v38, 0, 0);
-            v43 = *(int *)(a0 + 16);
+            v43 = *(int *)((int)&fileReader + 16);
             loadAllMipSurfaces(v5, 2, v43, 0, 0);
-            v80 = *(int *)(a0 + 16);
+            v80 = *(int *)((int)&fileReader + 16);
             loadAllMipSurfaces(v5, 4, v80, 0, 0);
         } else {
             v5 = Func_006848c0(v59, v28, 1, 0);
-            v85 = *(int *)(a0 + 16);
+            v85 = *(int *)((int)&fileReader + 16);
             loadAllMipSurfaces(v5, 1, v85, 0, v21);
-            v96 = *(int *)(a0 + 16);
+            v96 = *(int *)((int)&fileReader + 16);
             loadAllMipSurfaces(v5, 3, v96, 0, v21);
-            v102 = *(int *)(a0 + 16);
+            v102 = *(int *)((int)&fileReader + 16);
             loadAllMipSurfaces(v5, 5, v102, 0, v21);
-            v106 = *(int *)(a0 + 16);
+            v106 = *(int *)((int)&fileReader + 16);
             loadAllMipSurfaces(v5, 0, v106, 0, v21);
-            v140 = *(int *)(a0 + 16);
+            v140 = *(int *)((int)&fileReader + 16);
             loadAllMipSurfaces(v5, 2, v140, 0, v21);
-            v144 = *(int *)(a0 + 16);
+            v144 = *(int *)((int)&fileReader + 16);
             loadAllMipSurfaces(v5, 4, v144, 0, v21);
         }
         break;

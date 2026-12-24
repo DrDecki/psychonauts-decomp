@@ -28,7 +28,7 @@ float Func_0069be00(int, int, int);
 
 class EControlHandler : public Unk {
 public:
-    int Construct(int);
+    int Construct(GameApp *);
     int ControlsNeedBothHands(int);
     bool Deactivate();
 };
@@ -40,15 +40,15 @@ public:
 
 class ETrapezeControlHandler : public Unk {
 public:
-    int Construct(int a0);
+    int Construct(GameApp *gameApp);
     int Func_00564ab0();
     int Func_00564ac0();
     int Func_00564ad0();
     int Func_00564af0(int a0);
     void LevelInit();
     bool Deactivate();
-    void UpdateTrapezeAngle(unsigned char a0);
-    bool InSnapRange(int a0);
+    void UpdateTrapezeAngle(bool a0);
+    bool InSnapRange(bool *a0);
     int Detach(int);
 
     int m_0;
@@ -75,9 +75,9 @@ public:
 };
 
 // ETrapezeControlHandler::ETrapezeControlHandler(GameApp*)
-int ETrapezeControlHandler::Construct(int a0)
+int ETrapezeControlHandler::Construct(GameApp *gameApp)
 {
-    ((EControlHandler *)this)->Construct(a0);
+    ((EControlHandler *)this)->Construct(gameApp);
     m_0 = (int)&g_70f534_c;
     return (int)this;
 }
@@ -160,7 +160,7 @@ bool ETrapezeControlHandler::Deactivate()
 }
 
 // ETrapezeControlHandler::UpdateTrapezeAngle(bool)
-void ETrapezeControlHandler::UpdateTrapezeAngle(unsigned char a0)
+void ETrapezeControlHandler::UpdateTrapezeAngle(bool a0)
 {
     S8 v38;
     int v34;
@@ -208,7 +208,7 @@ void ETrapezeControlHandler::UpdateTrapezeAngle(unsigned char a0)
         v83 = ((ETrapezePhysics *)v45)->GetSwingSpeed();
         m_23c = m_238 * m_248 + v83 * v70;
         v92 = *(int *)(m_230 + 12);
-        v91 = ((Unk *)((Unk *)m_230)->Func_00614ae0((int)&v117))->Func_004134e0();  // Vector3::Length
+        v91 = ((Unk *)((Unk *)m_230)->Func_00614ae0((int)&v117))->Func_004134e0();  // EVec3::Length
         if ((int)(v59 < 0.0f) != (int)(m_23c < 0.0f)) {
             Func_005cfee0(v92, "PlayerSwing", 0, 1, "f", v91);
         }
@@ -216,7 +216,7 @@ void ETrapezeControlHandler::UpdateTrapezeAngle(unsigned char a0)
 }
 
 // ETrapezeControlHandler::InSnapRange(bool*)
-bool ETrapezeControlHandler::InSnapRange(int a0)
+bool ETrapezeControlHandler::InSnapRange(bool *a0)
 {
     return false;
 }

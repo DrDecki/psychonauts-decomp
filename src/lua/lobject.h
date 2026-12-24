@@ -198,7 +198,7 @@ extern const char *const luaO_typenames[];
 lint32 luaO_power2 (lint32 n);
 char *luaO_openspace (lua_State *L, size_t n);
 
-int luaO_equalValue (const TObject *t1, int tt2, const Value *v2);
+int luaO_equalTypedValue (const TObject *t1, int tt2, const Value *v2);
 int luaO_equalObj (const TObject *t1, const TObject *t2);
 int luaO_str2d (const char *s, Number *result);
 

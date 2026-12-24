@@ -1,7 +1,7 @@
 // Script functions, file name made up.
 
-#include "engine.h"
-#include "luafunc.h"
+#include "classes.h"
+#include "ScriptAPI.h"
 
 #include "win32.h"
 #include <stdlib.h>
@@ -12,20 +12,10 @@ static const EQuat IDENTITY_QUAT(0.0f, 0.0f, 0.0f, 1.0f);
 
 // Shared ESoundManager layout is declared in engine.h.
 
-class EBlendShapeManager {
+class EBlendAnimManager {
 public:
     void DumpInfo();
-    void DumpUsage();
-};
-
-class EMeshManager {
-public:
-    void DumpInfo();
-};
-
-class EAnimManager {
-public:
-    void SetCacheSize(unsigned int bytes);
+    void GetMemUsage();
 };
 
 class ECrashHandler {
@@ -35,27 +25,10 @@ public:
 
 class EParticleManager {
 public:
-    void DumpInfo(bool all, bool details);
+    void DebugDumpParticles(bool all, bool details);
 };
 
-struct ECamera {
-    int GetType() { return m_type; }
-    EEntity *GetPrimaryTarget() { return m_primaryTarget; }
-    void SetPrimaryTarget(void *ent, bool snap);
-
-    int m_type;
-    char pad4[0x47c - 4];
-    EEntity *m_primaryTarget;       // 0x47c
-    char pad480[0x531 - 0x480];
-    unsigned char m_531_0 : 1;
-    unsigned char m_531_1 : 1;
-    unsigned char m_flyCam : 1;
-};
-
-extern EAnimManager *g_animManager;
-extern EMeshManager *g_meshManager;
 extern ECrashHandler g_crashHandler;
-void CreateMeshManager();
 extern float g_globalTimerMs;
 extern FILETIME g_globalTimerStart;
 extern int g_fragDebugCount;
@@ -82,48 +55,48 @@ struct ETriCache {
 
 LUA_FUNCTION(DbgMenuReset)
 {
-    EMenuPage *page = g_game->m_menus->GetPage("DebugPage");
+    EInGameDebugPage *page = g_game->m_menus->FindMenu("DebugPage");
     if (page)
-        page->Reset();
+        page->ClearCustomTab();
     return 0;
 }
 
 LUA_FUNCTION(DbgMenuAppend)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 2, 3))
+    if (!_lh_checkArgs(L, 2, 3))
         return 0;
-    const char *name = GetStringArg(L, 1, false);
-    const char *pszCommand1 = GetStringArg(L, 2, false);
-    const char *szArg2 = n >= 3 ? GetStringArg(L, 3, true) : 0;
-    EMenuPage *page = g_game->m_menus->GetPage("DebugPage");
+    const char *name = Lua_ToStringStrict(L, 1, false);
+    const char *pszCommand1 = Lua_ToStringStrict(L, 2, false);
+    const char *szArg2 = n >= 3 ? Lua_ToStringStrict(L, 3, true) : 0;
+    EInGameDebugPage *page = g_game->m_menus->FindMenu("DebugPage");
     if (page)
-        page->Append(name, szArg2, pszCommand1);
+        page->AdddCustomTabItem(name, szArg2, pszCommand1);
     return 0;
 }
 
 LUA_FUNCTION(DBGMenuSetCheck)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 2, 2))
+    if (!_lh_checkArgs(L, 2, 2))
         return 0;
-    const char *name = GetStringArg(L, 1, false);
-    bool bCheck2 = GetNumberArg(L, 2, false) != 0;
-    EMenuPage *page = g_game->m_menus->GetPage("DebugPage");
+    const char *name = Lua_ToStringStrict(L, 1, false);
+    bool bCheck2 = Lua_ToNumberStrict(L, 2, false) != 0;
+    EInGameDebugPage *page = g_game->m_menus->FindMenu("DebugPage");
     if (page)
-        page->SetCheck(name, bCheck2);
+        page->SetCustomTabChecked(name, bCheck2);
     return 0;
 }
 
 LUA_FUNCTION(DBGMenuSelect)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
+    if (!_lh_checkArgs(L, 1, 1))
         return 0;
-    const char *name = GetStringArg(L, 1, false);
-    EMenuPage *page = g_game->m_menus->GetPage("DebugPage");
+    const char *name = Lua_ToStringStrict(L, 1, false);
+    EInGameDebugPage *page = g_game->m_menus->FindMenu("DebugPage");
     if (page)
-        page->Select(name);
+        page->SelectItem(name);
     return 0;
 }
 
@@ -143,11 +116,11 @@ LUA_FUNCTION(ShowTimingInfo)
 {
     int nModeInfo;
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
+    if (!_lh_checkArgs(L, 1, 1))
         return 0;
-    nModeInfo = (unsigned int)GetNumberArg(L, 1, false);
+    nModeInfo = (unsigned int)Lua_ToNumberStrict(L, 1, false);
     if (lua_type(L, 1) == LUA_TNIL) {
-        LuaCallSite(L);
+        Lua_GetFrameInfo(L);
         return 0;
     }
     if (nModeInfo < 0)
@@ -160,9 +133,9 @@ LUA_FUNCTION(ShowTimingInfo)
 LUA_FUNCTION(DebugSetGameSpeed)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
+    if (!_lh_checkArgs(L, 1, 1))
         return 0;
-    float speed = GetNumberArg(L, 1, false);
+    float speed = Lua_ToNumberStrict(L, 1, false);
     g_game->m_gameSpeed = speed;
     return 0;
 }
@@ -177,15 +150,15 @@ LUA_FUNCTION(ShowDebugInfo)
 {
     int nModeInfo;
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
+    if (!_lh_checkArgs(L, 1, 1))
         return 0;
-    nModeInfo = (unsigned int)GetNumberArg(L, 1, false);
+    nModeInfo = (unsigned int)Lua_ToNumberStrict(L, 1, false);
     if (lua_type(L, 1) == LUA_TNIL) {
-        LuaCallSite(L);
+        Lua_GetFrameInfo(L);
         return 0;
     }
     if (nModeInfo == -1)
-        g_game->m_debug.CycleDebugInfo();
+        g_game->m_debug.CycleDebugDisplay();
     else if (g_game->m_debug.m_mode == nModeInfo)
         g_game->m_debug.m_mode = 0;
     else
@@ -196,9 +169,9 @@ LUA_FUNCTION(ShowDebugInfo)
 LUA_FUNCTION(SetAnimDisplayEntity)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
+    if (!_lh_checkArgs(L, 1, 1))
         return 0;
-    ETriggerBase *ent = GetTriggerArg(L, 1, true);
+    EMeshEntity *ent = Lua_LSOToMeshEntity(L, 1, true);
     g_game->m_animDisplayEntity = ent;
     return 0;
 }
@@ -206,14 +179,14 @@ LUA_FUNCTION(SetAnimDisplayEntity)
 LUA_FUNCTION(TraceSetEnabled)
 {
     int iN = lua_gettop(L);
-    if (!CheckArgs(L, 2, 2))
+    if (!_lh_checkArgs(L, 2, 2))
         return 0;
-    unsigned int channel = (unsigned int)GetNumberArg(L, 1, false);
+    unsigned int channel = (unsigned int)Lua_ToNumberStrict(L, 1, false);
     if (lua_type(L, 1) == LUA_TNIL) {
-        LuaCallSite(L);
+        Lua_GetFrameInfo(L);
         return 0;
     }
-    bool on = GetNumberArg(L, 2, false) != 0;
+    bool on = Lua_ToNumberStrict(L, 2, false) != 0;
     g_traceChannels[channel].m_enabled = on;
     return 0;
 }
@@ -221,9 +194,9 @@ LUA_FUNCTION(TraceSetEnabled)
 LUA_FUNCTION(DebugIs3dFlyCamera)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 0, 0))
+    if (!_lh_checkArgs(L, 0, 0))
         return 0;
-    ECamera *cam = g_game->GetCamera();
+    ECamera *cam = g_game->GetCurrentCamera();
     bool bFly = cam->GetType() == 0 && cam->m_flyCam ? 1 : 0;
     lua_pushnumber(L, bFly);
     return 1;
@@ -238,10 +211,10 @@ LUA_FUNCTION(DebugToggleInGameMenu)
 LUA_FUNCTION(DebugTogglePrimaryTarget)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 0, 1))
+    if (!_lh_checkArgs(L, 0, 1))
         return 0;
-    int on = n >= 1 ? (int)GetNumberArg(L, 1, true) : -1;
-    ECamera *cam = g_game->GetCamera();
+    int on = n >= 1 ? (int)Lua_ToNumberStrict(L, 1, true) : -1;
+    ECamera *cam = g_game->GetCurrentCamera();
     if (on >= 0 && (cam->GetPrimaryTarget() == 0) == (on == 1))
         return 0;
     if (cam->GetPrimaryTarget())
@@ -254,9 +227,9 @@ LUA_FUNCTION(DebugTogglePrimaryTarget)
 LUA_FUNCTION(DebugCycleHighlightedSurface)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 0, 1))
+    if (!_lh_checkArgs(L, 0, 1))
         return 0;
-    int step = n >= 1 ? (int)GetNumberArg(L, 1, true) : 1;
+    int step = n >= 1 ? (int)Lua_ToNumberStrict(L, 1, true) : 1;
     g_game->m_debug.CycleHighlightedSurface(step);
     return 0;
 }
@@ -272,10 +245,10 @@ LUA_FUNCTION_TODO(DebugResetRaz)
 LUA_FUNCTION(DumpTextureInfo)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 0, 1))
+    if (!_lh_checkArgs(L, 0, 1))
         return 0;
-    bool all = n >= 1 ? GetNumberArg(L, 1, true) != 0 : false;
-    g_game->m_resources->DumpInfo(all);
+    bool all = n >= 1 ? Lua_ToNumberStrict(L, 1, true) != 0 : false;
+    g_game->m_resources->DumpTextureInfo(all);
     return 0;
 }
 
@@ -288,8 +261,8 @@ LUA_FUNCTION(DumpLightInfo)
 LUA_FUNCTION(DumpMeshManagerInfo)
 {
     if (!g_meshManager)
-        CreateMeshManager();
-    g_meshManager->DumpInfo();
+        EMeshManager::Initialize();
+    g_meshManager->DumpDebugInfo();
     return 0;
 }
 
@@ -306,9 +279,9 @@ LUA_FUNCTION_TODO(DebugHookVars)
 LUA_FUNCTION(DebugSetAnimCacheSize)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
+    if (!_lh_checkArgs(L, 1, 1))
         return 0;
-    int size = (int)GetNumberArg(L, 1, false);
+    int size = (int)Lua_ToNumberStrict(L, 1, false);
     if (size > 0)
         g_animManager->SetCacheSize(size);
     return 0;
@@ -319,11 +292,11 @@ LUA_FUNCTION_TODO(TestBitfields)
 LUA_FUNCTION(StackTrace)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 0, 2))
+    if (!_lh_checkArgs(L, 0, 2))
         return 0;
-    int nFirst = n >= 1 ? (int)GetNumberArg(L, 1, true) : 0;
-    int last = n >= 2 ? (int)GetNumberArg(L, 2, true) : 0;
-    DumpLuaStack(L, nFirst, last);
+    int nFirst = n >= 1 ? (int)Lua_ToNumberStrict(L, 1, true) : 0;
+    int last = n >= 2 ? (int)Lua_ToNumberStrict(L, 2, true) : 0;
+    Lua_DoCallStackDump(L, nFirst, last);
     return 0;
 }
 
@@ -332,9 +305,9 @@ LUA_FUNCTION_TODO(SetTriCache)
 LUA_FUNCTION(ReportTriCache)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
+    if (!_lh_checkArgs(L, 1, 1))
         return 0;
-    ETriggerBase *trig = GetTriggerArg(L, 1, false);
+    EMeshEntity *trig = Lua_LSOToMeshEntity(L, 1, false);
     if (!trig)
         return 0;
     ETriCache *cache = trig->GetPhysics()->GetTriCache(0);
@@ -347,9 +320,9 @@ LUA_FUNCTION(ReportTriCache)
 LUA_FUNCTION(DebugDumpSounds)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 0, 1))
+    if (!_lh_checkArgs(L, 0, 1))
         return 0;
-    bool all = n >= 1 ? GetNumberArg(L, 1, true) != 0 : false;
+    bool all = n >= 1 ? Lua_ToNumberStrict(L, 1, true) != 0 : false;
     g_game->m_sound->DumpSounds(all);
     return 0;
 }
@@ -357,9 +330,9 @@ LUA_FUNCTION(DebugDumpSounds)
 LUA_FUNCTION(dcs)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 0, 1))
+    if (!_lh_checkArgs(L, 0, 1))
         return 0;
-    bool all = n >= 1 ? GetNumberArg(L, 1, true) != 0 : false;
+    bool all = n >= 1 ? Lua_ToNumberStrict(L, 1, true) != 0 : false;
     g_game->m_sound->DumpChannels();
     return 0;
 }
@@ -367,10 +340,10 @@ LUA_FUNCTION(dcs)
 LUA_FUNCTION(DebugDumpBlendShapes)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 0, 0))
+    if (!_lh_checkArgs(L, 0, 0))
         return 0;
     g_game->m_blendShapes->DumpInfo();
-    g_game->m_blendShapes->DumpUsage();
+    g_game->m_blendShapes->GetMemUsage();
     return 0;
 }
 
@@ -379,20 +352,20 @@ LUA_FUNCTION_TODO(DebugDumpMemory)
 LUA_FUNCTION(DebugDumpParticles)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 0, 2))
+    if (!_lh_checkArgs(L, 0, 2))
         return 0;
-    bool all = n >= 1 ? GetNumberArg(L, 1, true) != 0 : false;
-    bool bDetails = n >= 2 ? GetNumberArg(L, 2, true) != 0 : false;
-    g_game->m_particles->DumpInfo(all, bDetails);
+    bool all = n >= 1 ? Lua_ToNumberStrict(L, 1, true) != 0 : false;
+    bool bDetails = n >= 2 ? Lua_ToNumberStrict(L, 2, true) != 0 : false;
+    g_game->m_particles->DebugDumpParticles(all, bDetails);
     return 0;
 }
 
 LUA_FUNCTION(DebugDumpBlendshape)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
+    if (!_lh_checkArgs(L, 1, 1))
         return 0;
-    ETriggerBase *ent = GetTriggerArg(L, 1, false);
+    EMeshEntity *ent = Lua_LSOToMeshEntity(L, 1, false);
     if (!ent)
         return 0;
     void *model = ((void **)ent)[0xa8 / 4];
@@ -402,26 +375,26 @@ LUA_FUNCTION(DebugDumpBlendshape)
 LUA_FUNCTION(DumpDoFileArray)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 0, 1))
+    if (!_lh_checkArgs(L, 0, 1))
         return 0;
-    bool all = n >= 1 ? GetNumberArg(L, 1, true) != 0 : false;
+    bool all = n >= 1 ? Lua_ToNumberStrict(L, 1, true) != 0 : false;
     g_game->m_scripts.DumpDoFileArray(all);
     return 0;
 }
 
 LUA_FUNCTION(DebugDumpBaseClassHash)
 {
-    g_game->m_scripts.DumpBaseClassHash();
+    g_game->m_scripts.DebugDumpBaseClassHash();
     return 0;
 }
 
 LUA_FUNCTION(DebugGetSharedBase)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
+    if (!_lh_checkArgs(L, 1, 1))
         return 0;
-    const char *szName1 = GetStringArg(L, 1, false);
-    int ref = GetScriptManager()->GetSharedBase(szName1, "<reload>", 1);
+    const char *szName1 = Lua_ToStringStrict(L, 1, false);
+    int ref = GetScriptManager()->GetBaseClass(szName1, "<reload>", 1);
     if (ref) {
         lua_getref(L, ref);
         return 1;
@@ -434,10 +407,10 @@ LUA_FUNCTION_NOSTACK(DebugReloadClassConstructor)
 {
     char buf[256];
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
+    if (!_lh_checkArgs(L, 1, 1))
         return 0;
-    const char *name = GetStringArg(L, 1, false);
-    if (!GetScriptManager()->ReloadClass(name, buf, 256, "<reload>", 1)) {
+    const char *name = Lua_ToStringStrict(L, 1, false);
+    if (!GetScriptManager()->LoadLuaClass(name, buf, 256, "<reload>", 1)) {
         return 0;
     } else {
         lua_pushstring(L, buf);
@@ -522,24 +495,24 @@ LUA_FUNCTION(GetXboxMem)
 
 LUA_FUNCTION(GetLuaMem)
 {
-    lua_pushnumber(L, GetScriptManager()->GetMemoryUsage() / 1024.0);
+    lua_pushnumber(L, GetScriptManager()->ForceGarbageCollection() / 1024.0);
     return 1;
 }
 
 LUA_FUNCTION(WriteAllTexturesToPackFile)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 2, 2))
+    if (!_lh_checkArgs(L, 2, 2))
         return 0;
-    bool all = GetNumberArg(L, 1, false) != 0;
-    int flags = (int)GetNumberArg(L, 2, false);
-    g_game->m_resources->WriteAllToPackFile(all, flags);
+    bool all = Lua_ToNumberStrict(L, 1, false) != 0;
+    int flags = (int)Lua_ToNumberStrict(L, 2, false);
+    g_game->m_resources->WriteAllTexturesToPackFile(all, flags);
     return 0;
 }
 
 LUA_FUNCTION(DebugDumpLSODupes)
 {
-    g_game->m_scripts.DumpLSODupes();
+    g_game->m_scripts.DebugDumpDupeLSOs();
     return 0;
 }
 
@@ -553,7 +526,7 @@ LUA_FUNCTION(DebugClearGlobals)
 LUA_FUNCTION(DebugGetTableSize)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
+    if (!_lh_checkArgs(L, 1, 1))
         return 0;
     int size = lua_gettablesize(L, 1);
     if (size < 0)
@@ -571,9 +544,9 @@ LUA_FUNCTION(DebugDumpNonGarbage)
 LUA_FUNCTION(Debug_GetEntityName)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
+    if (!_lh_checkArgs(L, 1, 1))
         return 0;
-    EEntity *ent = GetEntityArg(L, 1, false, 0);
+    EEntity *ent = Lua_LSOToEntity(L, 1, false, 0);
     if (!ent)
         return 0;
     lua_pushstring(L, ent->GetName());
@@ -583,9 +556,9 @@ LUA_FUNCTION(Debug_GetEntityName)
 LUA_FUNCTION(Debug_GetEntityType)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
+    if (!_lh_checkArgs(L, 1, 1))
         return 0;
-    EEntity *ent = GetEntityArg(L, 1, false, 0);
+    EEntity *ent = Lua_LSOToEntity(L, 1, false, 0);
     if (!ent)
         return 0;
     lua_pushstring(L, ent->GetClass()->m_name);
@@ -610,9 +583,9 @@ LUA_FUNCTION(TestExit)
 LUA_FUNCTION(Debug_SetProductionLoading)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
+    if (!_lh_checkArgs(L, 1, 1))
         return 0;
-    bool on = GetNumberArg(L, 1, false) != 0;
+    bool on = Lua_ToNumberStrict(L, 1, false) != 0;
     lua_pushnumber(L, g_game->m_productionLoading);
     g_game->m_productionLoading = on;
     return 1;

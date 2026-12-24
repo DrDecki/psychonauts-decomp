@@ -107,14 +107,10 @@ struct Unk {
     int Func_004ea8a0(const char *, int);
     void Func_004ea8a0(int, int);
     void Func_004ed140(int);
-    int Func_004ed150(int, int);
-    int Func_004ed160(int);
     int Func_004ef1e0(int);
     void Func_004ef3d0(int);
     void Func_004ef3e0(int);
     void Func_004efc50(int);
-    int Func_004f0470(int);
-    int Func_004f0bb0(int);
     int Func_004f18c0(int);
     float Func_004f21e0(int);
     void Func_004f2370(int);
@@ -422,7 +418,7 @@ public:
 
 class EMeshFragManager : public Unk {
 public:
-    int GetLastVisibleCount(int);
+    int GetLastVisibleCount(RENDERDOMAIN);
 };
 
 class EProfileZone : public Unk {
@@ -432,7 +428,7 @@ public:
 
 class ERenderer : public Unk {
 public:
-    int Reset(int);
+    int Reset(unsigned int);
 };
 
 class EScriptVM : public Unk {
@@ -444,26 +440,30 @@ public:
 
 class GameApp : public Unk {
 public:
-    int requestRenderDebugScreen(int a0);
-    int ShowTesterImportantData(int a0);
-    void ShowDebugMemory(int a0, int a1);
-    void ShowDebugMemoryDeltas(int a0);
-    void ShowMemoryDumpInfo(int a0);
-    void ShowDebugWarnings(int a0, unsigned char a1);
-    void ShowDebugPathInfo(int a0);
-    int ShowDebugPathAIInfo(int a0);
-    void ShowDebugParticles(int a0);
-    int ShowDebugEvents(int a0);
+    int requestRenderDebugScreen(DisplayTextHelper &displayTextHelper);
+    int ShowTesterImportantData(DisplayTextHelper &displayTextHelper);
+    void ShowDebugMemory(DisplayTextHelper &displayTextHelper, int a1);
+    void ShowDebugMemoryDeltas(DisplayTextHelper &displayTextHelper);
+    void ShowMemoryDumpInfo(DisplayTextHelper &displayTextHelper);
+    void ShowDebugWarnings(DisplayTextHelper &displayTextHelper, bool a1);
+    void ShowDebugPathInfo(DisplayTextHelper &displayTextHelper);
+    int ShowDebugPathAIInfo(DisplayTextHelper &displayTextHelper);
+    void ShowDebugParticles(DisplayTextHelper &displayTextHelper);
+    int ShowDebugEvents(DisplayTextHelper &displayTextHelper);
     static int DisplayText(int, int, int, int, const char *, double);
-    int DisplayTextv(int, int, int, int, int);
+    int DisplayTextv(unsigned int, unsigned int, unsigned int, const char *, char *);
     int GetCurrentCamera();
-    int GetRetailMemState(int, int);
-    int ShowDebugCamera(int);
-    int ShowDebugItemCounts(int);
-    int ShowDebugPerformance(int);
-    int ShowDebugPhysics(int);
-    int ShowDebugPlayer(int);
-    int ShowDebugSound(int);
+    int GetRetailMemState(float &, float &);
+    int ShowDebugCamera(DisplayTextHelper &);
+    int ShowDebugItemCounts(DisplayTextHelper &);
+    int ShowDebugMemory(int, int);
+    int ShowDebugMemoryDeltas(int);
+    int ShowDebugParticles(int);
+    int ShowDebugPathInfo(int);
+    int ShowDebugPerformance(DisplayTextHelper &);
+    int ShowDebugPhysics(DisplayTextHelper &);
+    int ShowDebugPlayer(DisplayTextHelper &);
+    int ShowDebugSound(DisplayTextHelper &);
     int ShowDebugWarnings(int, int);
 
     char pad0[0x1c];
@@ -929,7 +929,7 @@ void EDebugHooks::CycleHighlightedSurface2()
 }
 
 // GameApp::requestRenderDebugScreen(DisplayTextHelper&)
-int GameApp::requestRenderDebugScreen(int a0)
+int GameApp::requestRenderDebugScreen(DisplayTextHelper &displayTextHelper)
 {
     int v11;
     int v5;
@@ -944,77 +944,77 @@ int GameApp::requestRenderDebugScreen(int a0)
         g_78bbb8_b = m_e0;
     }
     if (((Bits8<2, 1> *)&m_9035)->v) {
-        *(int *)(a0 + 12) = 50;
-        *(int *)(a0 + 16) = 45;
+        *(int *)((int)&displayTextHelper + 12) = 50;
+        *(int *)((int)&displayTextHelper + 16) = 45;
         switch (m_2c) {
         case 0:
-            ShowDebugWarnings(a0, 0);
+            ShowDebugWarnings((int)&displayTextHelper, 0);
             break;
         case 1:
-            ShowDebugPerformance(a0);
+            ShowDebugPerformance(displayTextHelper);
             break;
         case 2:
-            Func_004ed140(a0);
+            Func_004ed140((int)&displayTextHelper);
             break;
         case 3:
-            Func_004ed150(a0, 0);  // GameApp::ShowDebugMemory(DisplayTextHelper&, bool)
+            ShowDebugMemory((int)&displayTextHelper, 0);
             break;
         case 4:
-            Func_004ed160(a0);  // GameApp::ShowDebugMemoryDeltas(DisplayTextHelper&)
+            ShowDebugMemoryDeltas((int)&displayTextHelper);
             break;
         case 5:
-            ShowDebugItemCounts(a0);
+            ShowDebugItemCounts(displayTextHelper);
             break;
         case 7:
-            ShowDebugPlayer(a0);
+            ShowDebugPlayer(displayTextHelper);
             break;
         case 8:
-            ShowDebugCamera(a0);
+            ShowDebugCamera(displayTextHelper);
             break;
         case 9:
-            Func_004ef3e0(a0);
+            Func_004ef3e0((int)&displayTextHelper);
             break;
         case 10:
-            Func_004efc50(a0);
+            Func_004efc50((int)&displayTextHelper);
             break;
         case 13:
-            Func_004f0470(a0);  // GameApp::ShowDebugPathInfo(DisplayTextHelper&)
+            ShowDebugPathInfo((int)&displayTextHelper);
             break;
         case 14:
-            ShowDebugPathAIInfo(a0);
+            ShowDebugPathAIInfo(displayTextHelper);
             break;
         case 6:
-            ShowDebugPhysics(a0);
+            ShowDebugPhysics(displayTextHelper);
             break;
         case 11:
-            Func_004f0bb0(a0);  // GameApp::ShowDebugParticles(DisplayTextHelper&)
+            ShowDebugParticles((int)&displayTextHelper);
             break;
         case 15:
-            ShowDebugEvents(a0);
+            ShowDebugEvents(displayTextHelper);
             break;
         case 18:
-            Func_004f18c0(a0);
+            Func_004f18c0((int)&displayTextHelper);
             break;
         case 19:
-            Func_004f2370(a0);
+            Func_004f2370((int)&displayTextHelper);
             break;
         case 20:
-            ShowDebugWarnings(a0, 1);
+            ShowDebugWarnings((int)&displayTextHelper, 1);
             break;
         case 21:
-            ShowTesterImportantData(a0);
+            ShowTesterImportantData(displayTextHelper);
             break;
         case 12:
-            ShowDebugSound(a0);
+            ShowDebugSound(displayTextHelper);
         }
     }
     switch (m_2c) {
     case 16:
-        Func_004ef1e0(a0);
+        Func_004ef1e0((int)&displayTextHelper);
         break;
     case 17:
         if (m_9575) {
-            Func_004ef3d0(a0);
+            Func_004ef3d0((int)&displayTextHelper);
         }
     }
     ((Unk *)m_892c)->Func_006a73f0();
@@ -1022,7 +1022,7 @@ int GameApp::requestRenderDebugScreen(int a0)
 }
 
 // GameApp::ShowTesterImportantData(DisplayTextHelper&)
-int GameApp::ShowTesterImportantData(int a0)
+int GameApp::ShowTesterImportantData(DisplayTextHelper &displayTextHelper)
 {
     int v85;
     float v80;
@@ -1051,7 +1051,7 @@ int GameApp::ShowTesterImportantData(int a0)
     float v11;
     float v5;
 
-    Func_004ecfe0(a0);
+    Func_004ecfe0((int)&displayTextHelper);
     v34 = m_818c;
     v24 = *(int *)(v34 + 16);
     *(S12 *)&v21 = *(S12 *)(v24 + 64);
@@ -1074,25 +1074,25 @@ int GameApp::ShowTesterImportantData(int a0)
             *(S16 *)&v59 = g_791518_v4;
         }
     }
-    v43 = *(int *)(a0 + 4);
+    v43 = *(int *)((int)&displayTextHelper + 4);
     *(S16 *)(v43 + 0x9040) = *(S16 *)&v59;
-    *(int *)(a0 + 12) = 50;
-    *(int *)(a0 + 16) = 50;
-    ((X1_iis *)a0)->Call(0, "FPS:");
+    *(int *)((int)&displayTextHelper + 12) = 50;
+    *(int *)((int)&displayTextHelper + 16) = 50;
+    ((X1_iis *)&displayTextHelper)->Call(0, "FPS:");
     v80 = *(float *)((K(0) << 2) + m_892c);
-    ((X1_iisd *)a0)->Call(50, "%.1f", 1.0f / v80);
+    ((X1_iisd *)&displayTextHelper)->Call(50, "%.1f", 1.0f / v80);
     v19 = 1.0f;
     v8 = 1.0f;
     v157 = 1.0f;
     v153 = 1.0f;
-    v85 = *(int *)(a0 + 4);
+    v85 = *(int *)((int)&displayTextHelper + 4);
     *(S16 *)(v85 + 0x9040) = *(S16 *)&v19;
-    ((V2_ii *)a0)->Call(1);
-    ((X1_iis *)a0)->Call(0, "Raz Pos:");
-    ((X1_iisddd *)a0)->Call(100, "%.1f %.1f %.1f ", v21, v11, v5);
-    ((V2_ii *)a0)->Call(1);
-    ((X1_iis *)a0)->Call(0, "Cam Pos:");
-    return ((X1_iisddd *)a0)->Call(100, "%.1f %.1f %.1f ", v92, v91, v83);
+    ((V2_ii *)&displayTextHelper)->Call(1);
+    ((X1_iis *)&displayTextHelper)->Call(0, "Raz Pos:");
+    ((X1_iisddd *)&displayTextHelper)->Call(100, "%.1f %.1f %.1f ", v21, v11, v5);
+    ((V2_ii *)&displayTextHelper)->Call(1);
+    ((X1_iis *)&displayTextHelper)->Call(0, "Cam Pos:");
+    return ((X1_iisddd *)&displayTextHelper)->Call(100, "%.1f %.1f %.1f ", v92, v91, v83);
 }
 
 void Func_004ecfe0(int a0)
@@ -1116,7 +1116,7 @@ void Func_004ecfe0(int a0)
     float v11;
     float v5;
 
-    ((GameApp *)g_78bc20)->GetRetailMemState((int)&v11, (int)&v5);
+    ((GameApp *)g_78bc20)->GetRetailMemState(*(float *)&v11, *(float *)&v5);
     v21 = 0x10000000;
     *(int *)(a0 + 12) = 50;
     *(int *)(a0 + 16) = 0x1b8;
@@ -1149,22 +1149,22 @@ void Class_004eb470::Func_004ed140(int a0)
 }
 
 // GameApp::ShowDebugMemory(DisplayTextHelper&, bool)
-void GameApp::ShowDebugMemory(int a0, int a1)
+void GameApp::ShowDebugMemory(DisplayTextHelper &displayTextHelper, int a1)
 {
 }
 
 // GameApp::ShowDebugMemoryDeltas(DisplayTextHelper&)
-void GameApp::ShowDebugMemoryDeltas(int a0)
+void GameApp::ShowDebugMemoryDeltas(DisplayTextHelper &displayTextHelper)
 {
 }
 
 // GameApp::ShowMemoryDumpInfo(DisplayTextHelper&)
-void GameApp::ShowMemoryDumpInfo(int a0)
+void GameApp::ShowMemoryDumpInfo(DisplayTextHelper &displayTextHelper)
 {
 }
 
 // GameApp::ShowDebugWarnings(DisplayTextHelper&, bool)
-void GameApp::ShowDebugWarnings(int a0, unsigned char a1)
+void GameApp::ShowDebugWarnings(DisplayTextHelper &displayTextHelper, bool a1)
 {
     float v19;
     int v8;
@@ -1211,31 +1211,31 @@ void GameApp::ShowDebugWarnings(int a0, unsigned char a1)
     v8 = m_1b8;
     v157 = *(int *)v8;
     v45 = v157;
-    v11 = ((EMeshFragManager *)m_1b0)->GetLastVisibleCount(-1);
+    v11 = ((EMeshFragManager *)m_1b0)->GetLastVisibleCount((RENDERDOMAIN)(-1));
     v39 = m_8184 + m_8180;
     v28 = *(int *)(m_194 + 0x10c);
     if (!a1 && (unsigned int)v5 <= 0x1e80000 && v45 <= 100 && v11 <= 250 && v28 <= 0x1f4 && v39 <= 0x19000) {
         return;
     }
     *(S16 *)((int)this + 0x9040) = g_791508_v4;
-    ((X0_is *)a0)->Call("Content Warnings");
-    ((V2_ii *)a0)->Call(1);
+    ((X0_is *)&displayTextHelper)->Call("Content Warnings");
+    ((V2_ii *)&displayTextHelper)->Call(1);
     g_78bbb0 = 0;
-    Func_004ed900(a0, (unsigned int)v5 > 0x1e80000, (unsigned int)v5 > 0x2380000, "Total content memory = %.1f M", (float)(unsigned int)v5 / 1048576.0f);
-    Func_004ed900(a0, v45 > 100, v45 > 150, "Total scene lights = %i", v45);
-    Func_004ed900(a0, v11 > 250, v11 > 0x190, "Visible mesh fragments = %i", v11);
-    Func_004ed900(a0, v28 > 0x1f4, v28 > 0x320, "Render batches = %i", v28);
-    Func_004ed900(a0, v39 > 0x19000, v39 > 0x25800, "Rendered polygons = %iK", v39 / 0x400);
+    Func_004ed900((int)&displayTextHelper, (unsigned int)v5 > 0x1e80000, (unsigned int)v5 > 0x2380000, "Total content memory = %.1f M", (float)(unsigned int)v5 / 1048576.0f);
+    Func_004ed900((int)&displayTextHelper, v45 > 100, v45 > 150, "Total scene lights = %i", v45);
+    Func_004ed900((int)&displayTextHelper, v11 > 250, v11 > 0x190, "Visible mesh fragments = %i", v11);
+    Func_004ed900((int)&displayTextHelper, v28 > 0x1f4, v28 > 0x320, "Render batches = %i", v28);
+    Func_004ed900((int)&displayTextHelper, v39 > 0x19000, v39 > 0x25800, "Rendered polygons = %iK", v39 / 0x400);
     if (g_78bbb0 == 0) {
         *(S16 *)((int)this + 0x9040) = *(S16 *)&v91;
-        ((X0_is *)a0)->Call("None");
+        ((X0_is *)&displayTextHelper)->Call("None");
     }
-    *(int *)(a0 + 12) = 0x190;
-    *(int *)(a0 + 16) = 45;
+    *(int *)((int)&displayTextHelper + 12) = 0x190;
+    *(int *)((int)&displayTextHelper + 16) = 45;
     *(S16 *)((int)this + 0x9040) = g_791508_v4;
     v19 = m_14c;
-    ((X0_isd *)a0)->Call("FPS = %.1f", 1.0f / v19);
-    ((V2_ii *)a0)->Call(1);
+    ((X0_isd *)&displayTextHelper)->Call("FPS = %.1f", 1.0f / v19);
+    ((V2_ii *)&displayTextHelper)->Call(1);
     *(S16 *)((int)this + 0x9040) = *(S16 *)&v26;
     (int)this + 0x9040;
 }
@@ -1261,7 +1261,7 @@ void Func_004ed900(int a0, unsigned char a1, unsigned char a2, int a3, int a4)
     v21 = g_78bc20;
     *(S16 *)(v21 + 0x9040) = *(S16 *)v11;
     v26 = a3;
-    ((GameApp *)*(int *)(a0 + 4))->DisplayTextv(*(int *)(a0 + 8), *(int *)(a0 + 12), *(int *)(a0 + 16), v26, v5);
+    ((GameApp *)*(int *)(a0 + 4))->DisplayTextv(*(int *)(a0 + 8), *(int *)(a0 + 12), *(int *)(a0 + 16), (const char *)v26, (char *)v5);
     *(int *)(a0 + 16) = *(int *)(a0 + 16) + *(int *)(a0 + 20);
     v5 = 0;
     g_78bbb0 = g_78bbb0 + 1;
@@ -1390,7 +1390,7 @@ void Class_004eb470::Func_004efc50(int a0)
 }
 
 // GameApp::ShowDebugPathInfo(DisplayTextHelper&)
-void GameApp::ShowDebugPathInfo(int a0)
+void GameApp::ShowDebugPathInfo(DisplayTextHelper &displayTextHelper)
 {
     int v28;
     int v26;
@@ -1398,19 +1398,19 @@ void GameApp::ShowDebugPathInfo(int a0)
     float v11;
     int v5;
 
-    *(int *)(a0 + 12) = 50;
-    *(int *)(a0 + 16) = 45;
+    *(int *)((int)&displayTextHelper + 12) = 50;
+    *(int *)((int)&displayTextHelper + 16) = 45;
     v11 = m_14c;
     GameApp::DisplayText((int)this, m_83b4, 0x14a, 45, "FPS = %.1f", 1.0f / v11);
-    ((X0_is *)a0)->Call("Path Info");
-    ((V2_ii *)a0)->Call(1);
-    ((X0_isi *)a0)->Call("Unique Paths %i", g_78cd9c);
-    ((X0_isi *)a0)->Call("Path Users %i", g_78cda0);
-    ((V2_ii *)a0)->Call(1);
+    ((X0_is *)&displayTextHelper)->Call("Path Info");
+    ((V2_ii *)&displayTextHelper)->Call(1);
+    ((X0_isi *)&displayTextHelper)->Call("Unique Paths %i", g_78cd9c);
+    ((X0_isi *)&displayTextHelper)->Call("Path Users %i", g_78cda0);
+    ((V2_ii *)&displayTextHelper)->Call(1);
     v5 = 0;
     for (; v5 < 16; v5 = v5 + 1) {
         if (v5 == 8) {
-            ((V2_ii *)a0)->Call(1);
+            ((V2_ii *)&displayTextHelper)->Call(1);
         }
         v26 = m_1c;
         v21 = Elem<24, 36>(*(int *)v26, v5);
@@ -1420,12 +1420,12 @@ void GameApp::ShowDebugPathInfo(int a0)
         }
         v28 = 0;
         L_4f059f:;
-        ((X0_isii *)a0)->Call("Path %i, Ref %i", v5, v28);
+        ((X0_isii *)&displayTextHelper)->Call("Path %i, Ref %i", v5, v28);
     }
 }
 
 // GameApp::ShowDebugPathAIInfo(DisplayTextHelper&)
-int GameApp::ShowDebugPathAIInfo(int a0)
+int GameApp::ShowDebugPathAIInfo(DisplayTextHelper &displayTextHelper)
 {
     int v28;
     int v26;
@@ -1433,69 +1433,69 @@ int GameApp::ShowDebugPathAIInfo(int a0)
     int v11;
     float v5;
 
-    *(int *)(a0 + 12) = 50;
-    *(int *)(a0 + 16) = 45;
+    *(int *)((int)&displayTextHelper + 12) = 50;
+    *(int *)((int)&displayTextHelper + 16) = 45;
     v5 = m_14c;
     GameApp::DisplayText((int)this, m_83b4, 0x14a, 45, "FPS = %.1f", 1.0f / v5);
-    ((X0_is *)a0)->Call("Path AI Info");
-    ((V2_ii *)a0)->Call(1);
+    ((X0_is *)&displayTextHelper)->Call("Path AI Info");
+    ((V2_ii *)&displayTextHelper)->Call(1);
     v11 = m_20;
     v21 = *(int *)v11;
-    ((X0_isi *)a0)->Call("AI Objects %i", v21);
+    ((X0_isi *)&displayTextHelper)->Call("AI Objects %i", v21);
     v26 = *(int *)(m_20 + 4);
-    ((X0_isi *)a0)->Call("AI Obstacles %i", v26);
+    ((X0_isi *)&displayTextHelper)->Call("AI Obstacles %i", v26);
     v28 = *(int *)(m_20 + 8);
-    ((X0_isi *)a0)->Call("AI Fences %i", v28);
-    return ((V2_ii *)a0)->Call(1);
+    ((X0_isi *)&displayTextHelper)->Call("AI Fences %i", v28);
+    return ((V2_ii *)&displayTextHelper)->Call(1);
 }
 
 // GameApp::ShowDebugParticles(DisplayTextHelper&)
-void GameApp::ShowDebugParticles(int a0)
+void GameApp::ShowDebugParticles(DisplayTextHelper &displayTextHelper)
 {
     int v21;
     int v11;
     float v5;
 
-    *(int *)(a0 + 12) = 0x14a;
-    *(int *)(a0 + 16) = 45;
+    *(int *)((int)&displayTextHelper + 12) = 0x14a;
+    *(int *)((int)&displayTextHelper + 16) = 45;
     v5 = m_14c;
-    ((X0_isd *)a0)->Call("FPS = %.1f", 1.0f / v5);
-    *(int *)(a0 + 12) = 45;
-    *(int *)(a0 + 16) = 45;
-    ((X0_is *)a0)->Call("Particle Info");
-    ((V2_ii *)a0)->Call(1);
-    ((X0_isi *)a0)->Call("Num simulated emitters = %i", g_78787c);
-    ((X0_isi *)a0)->Call("Num empty emitters = %i", g_787880);
-    ((X0_isi *)a0)->Call("Num not simulated emitters = %i", g_787884);
-    ((X0_isi *)a0)->Call("Num sleeping emitters = %i", g_787868 - (g_78787c + g_787884 + g_787880));
-    ((X0_isi *)a0)->Call("Total emitters = %i", g_787868);
-    ((X0_isi *)a0)->Call("Total emitters = %i", g_787868);
-    ((V2_ii *)a0)->Call(1);
-    ((X0_isi *)a0)->Call("Num simulated particles = %i", g_787888);
-    ((X0_isi *)a0)->Call("Num not simulated particles = %i", g_78788c);
-    ((V2_ii *)a0)->Call(1);
-    ((X0_isd *)a0)->Call("Particle update time = %.1f", ((EProfileZone *)&g_7878a4_c)->GetHierTime() * g_708a28_f);
-    ((X0_isd *)a0)->Call("Particle preprocess time = %.1f", ((EProfileZone *)&g_7878a5_c)->GetHierTime() * g_708a28_f);
-    ((V2_ii *)a0)->Call(1);
-    ((X0_isi *)a0)->Call("Num drawn emitters = %i", g_787890);
-    ((X0_isi *)a0)->Call("Num not drawn emitters = %i", g_787894);
-    ((X0_isd *)a0)->Call("Particle render time = %.1f", ((EProfileZone *)&g_7878a6_c)->GetHierTime() * g_708a28_f);
+    ((X0_isd *)&displayTextHelper)->Call("FPS = %.1f", 1.0f / v5);
+    *(int *)((int)&displayTextHelper + 12) = 45;
+    *(int *)((int)&displayTextHelper + 16) = 45;
+    ((X0_is *)&displayTextHelper)->Call("Particle Info");
+    ((V2_ii *)&displayTextHelper)->Call(1);
+    ((X0_isi *)&displayTextHelper)->Call("Num simulated emitters = %i", g_78787c);
+    ((X0_isi *)&displayTextHelper)->Call("Num empty emitters = %i", g_787880);
+    ((X0_isi *)&displayTextHelper)->Call("Num not simulated emitters = %i", g_787884);
+    ((X0_isi *)&displayTextHelper)->Call("Num sleeping emitters = %i", g_787868 - (g_78787c + g_787884 + g_787880));
+    ((X0_isi *)&displayTextHelper)->Call("Total emitters = %i", g_787868);
+    ((X0_isi *)&displayTextHelper)->Call("Total emitters = %i", g_787868);
+    ((V2_ii *)&displayTextHelper)->Call(1);
+    ((X0_isi *)&displayTextHelper)->Call("Num simulated particles = %i", g_787888);
+    ((X0_isi *)&displayTextHelper)->Call("Num not simulated particles = %i", g_78788c);
+    ((V2_ii *)&displayTextHelper)->Call(1);
+    ((X0_isd *)&displayTextHelper)->Call("Particle update time = %.1f", ((EProfileZone *)&g_7878a4_c)->GetHierTime() * g_708a28_f);
+    ((X0_isd *)&displayTextHelper)->Call("Particle preprocess time = %.1f", ((EProfileZone *)&g_7878a5_c)->GetHierTime() * g_708a28_f);
+    ((V2_ii *)&displayTextHelper)->Call(1);
+    ((X0_isi *)&displayTextHelper)->Call("Num drawn emitters = %i", g_787890);
+    ((X0_isi *)&displayTextHelper)->Call("Num not drawn emitters = %i", g_787894);
+    ((X0_isd *)&displayTextHelper)->Call("Particle render time = %.1f", ((EProfileZone *)&g_7878a6_c)->GetHierTime() * g_708a28_f);
     v11 = *(int *)(m_1b4 + 24);
-    ((X0_isi *)a0)->Call("Billboard particles = %i", v11);
+    ((X0_isi *)&displayTextHelper)->Call("Billboard particles = %i", v11);
     v21 = *(int *)(m_1b4 + 40);
-    ((X0_isi *)a0)->Call("Point sprite particles = %i", v21);
+    ((X0_isi *)&displayTextHelper)->Call("Point sprite particles = %i", v21);
     if (g_787898 != 0) {
-        *(int *)(a0 + 16) = 240;
+        *(int *)((int)&displayTextHelper + 16) = 240;
     }
     g_787890 = 0;
     g_787894 = 0;
 }
 
 // GameApp::ShowDebugEvents(DisplayTextHelper&)
-int GameApp::ShowDebugEvents(int a0)
+int GameApp::ShowDebugEvents(DisplayTextHelper &displayTextHelper)
 {
-    ((X0_is *)a0)->Call("Event Animation Info");
-    return ((V2_ii *)a0)->Call(1);
+    ((X0_is *)&displayTextHelper)->Call("Event Animation Info");
+    return ((V2_ii *)&displayTextHelper)->Call(1);
 }
 
 int Class_004eb470::Func_004f18c0(int a0)
@@ -1592,7 +1592,7 @@ void DisplayTextHelper::Printf(int a0, int a1, int a2)
     int v5;
 
     v5 = (int)&a2;
-    ((GameApp *)*(int *)(a0 + 4))->DisplayTextv(*(int *)(a0 + 8), *(int *)(a0 + 12), *(int *)(a0 + 16), a1, v5);
+    ((GameApp *)*(int *)(a0 + 4))->DisplayTextv(*(int *)(a0 + 8), *(int *)(a0 + 12), *(int *)(a0 + 16), (const char *)a1, (char *)v5);
     v5 = 0;
     *(int *)(a0 + 16) = *(int *)(a0 + 16) + *(int *)(a0 + 20);
 }
@@ -1603,7 +1603,7 @@ void DisplayTextHelper::Printf_table(int a0, int a1, int a2, int a3)
     int v5;
 
     v5 = (int)&a3;
-    ((GameApp *)*(int *)(a0 + 4))->DisplayTextv(*(int *)(a0 + 8), *(int *)(a0 + 12) + a1, *(int *)(a0 + 16), a2, v5);
+    ((GameApp *)*(int *)(a0 + 4))->DisplayTextv(*(int *)(a0 + 8), *(int *)(a0 + 12) + a1, *(int *)(a0 + 16), (const char *)a2, (char *)v5);
     v5 = 0;
 }
 

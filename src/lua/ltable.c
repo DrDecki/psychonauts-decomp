@@ -40,7 +40,7 @@
 ** returns the `main' position of an element in a table (that is, the index
 ** of its hash value), counting from 1; 0 for an invalid key
 */
-int luaH_mainindex (const Hash *t, int tt, const Value *v) {
+int luaH_mainposition2 (const Hash *t, int tt, const Value *v) {
   unsigned long h;
   switch (tt) {
     case LUA_TNUMBER:
@@ -68,7 +68,7 @@ int luaH_mainindex (const Hash *t, int tt, const Value *v) {
 
 
 Node *luaH_mainposition (const Hash *t, const TObject *key) {
-  int i = luaH_mainindex(t, ttype(key), &key->value);
+  int i = luaH_mainposition2(t, ttype(key), &key->value);
   return i ? node(t, i-1) : NULL;
 }
 
@@ -79,7 +79,7 @@ static const Node *luaH_getany (lua_State *L, const Hash *t,
   if (!n)
     lua_error(L, "table index is nil");
   else do {
-    if (luaO_equalValue(key, n->keytt, &n->key))
+    if (luaO_equalTypedValue(key, n->keytt, &n->key))
       return n;
     n = nextnode(t, n);
   } while (n);
@@ -150,7 +150,7 @@ void luaH_remove (Hash *t, Node *key) {
   return;  /* do not remove numbers nor small strings */
   else {
     /* try to find a number `n' with the same hash as `key' */
-    int mp = luaH_mainindex(t, key->keytt, &key->key);
+    int mp = luaH_mainposition2(t, key->keytt, &key->key);
     int n = mp - 1;
     /* make sure `n' is not in `t' */
     while (luaH_getnum(t, n) != &luaO_nilnode) {
@@ -250,13 +250,13 @@ static void rehash (lua_State *L, Hash *t) {
 ** new key goes to an empty position.
 */
 Node *luaH_set (lua_State *L, Hash *t, const TObject *key) {
-  int mpi = luaH_mainindex(t, ttype(key), &key->value);
+  int mpi = luaH_mainposition2(t, ttype(key), &key->value);
   int pos = mpi;
   Node *mp;
   if (!mpi)
     lua_error(L, "table index is nil");
   do {  /* check whether `key' is somewhere in the chain */
-    if (luaO_equalValue(key, t->node[pos-1].keytt, &t->node[pos-1].key))
+    if (luaO_equalTypedValue(key, t->node[pos-1].keytt, &t->node[pos-1].key))
       return &t->node[pos-1];  /* that's all */
     else pos = t->node[pos-1].next;
   } while (pos);
@@ -267,7 +267,7 @@ Node *luaH_set (lua_State *L, Hash *t, const TObject *key) {
     pos = t->firstfree - t->node + 1;  /* get a free place */
     /* is colliding node out of its main position? (can only happens if
        its position is after "firstfree") */
-    if (mpi > pos && (othern=luaH_mainindex(t, mp->keytt, &mp->key)) != mpi) {
+    if (mpi > pos && (othern=luaH_mainposition2(t, mp->keytt, &mp->key)) != mpi) {
       /* yes; move colliding node into free position */
       while (t->node[othern-1].next != mpi)
         othern = t->node[othern-1].next;  /* find previous */

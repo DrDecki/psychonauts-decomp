@@ -1,17 +1,16 @@
 // Script functions, file name made up.
-// Partial native sound bindings; remaining bodies are marked TODO.
 
 #include "engine.h"
-#include "luafunc.h"
+#include "ScriptAPI.h"
 #include "classes.h"
 #include <stdio.h>
 
 void StrToLower(char *s);
-#include "diagnostic.h"
+#include "EFile.h"
 
 // Constants the original gets from shared headers. Every file that includes them
 // has its own copy, set up by a dynamic initializer at startup.
-static const Vector2 CONST_VEC2(32.0f, 325.0f);
+static const EVec2 CONST_VEC2(32.0f, 325.0f);
 
 void EEntity::StopSounds()
 {
@@ -19,17 +18,16 @@ void EEntity::StopSounds()
         g_game->m_sound->StopOnInstance(m_soundInstance);
 }
 
-// Provisional helper name. Observed at 0x00597d60 in the hash-gated Steam PE.
 // Sound handles retain their raw Lua numeric bits; they are not float casts.
 static void *GetSoundArg(lua_State *L, int idx)
 {
     if (((idx & 0x80000000) ? -idx : idx) < 20) {
-        if (lua_isrealnumber(L, idx)) {
-            void *handle = lua_torawvalue(L, idx);
+        if (lua_isid(L, idx)) {
+            void *handle = lua_toid(L, idx);
             return handle;
         } else if (lua_isstring(L, idx)) {
             const char *name = lua_tostring(L, idx);
-            LuaCallSite(L);
+            Lua_GetFrameInfo(L);
             void *result = g_game->m_sound->FindSound(name);
             return result;
         } else {
@@ -44,16 +42,16 @@ static void *GetSoundArg(lua_State *L, int idx)
 LUA_FUNCTION(LoadSound)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
+    if (!_lh_checkArgs(L, 1, 1))
         return 0;
-    const char *name = GetStringArg(L, 1, false);
+    const char *name = Lua_ToStringStrict(L, 1, false);
     if (!name)
         return 0;
     if (g_game->m_sound->IsAvailable()) {
         void *sound = g_game->m_sound->FindSound(name);
-        lua_pushrawnumber(L, (int)sound);
+        lua_pushid(L, (int)sound);
     } else {
-        lua_pushrawnumber(L, -1);
+        lua_pushid(L, -1);
     }
     return 1;
 }
@@ -61,11 +59,11 @@ LUA_FUNCTION(LoadSound)
 LUA_FUNCTION(GetSoundName)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
+    if (!_lh_checkArgs(L, 1, 1))
         return 0;
     void *sound = GetSoundArg(L, 1);
     if ((unsigned int)sound <= 0) {
-        NativeDiagnostic("ScriptVM: Invalid sound handle ", sound);
+        SingletonDFConsole::AddStringf("ScriptVM: Invalid sound handle ", sound);
         return 0;
     }
     if (g_game->m_sound && g_game->m_sound->IsAvailable()) {
@@ -85,57 +83,57 @@ LUA_FUNCTION_NOSTACK_TODO(PlaySoundWithBabble)
 LUA_FUNCTION(StopBabbleForLine)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 3, 3))
+    if (!_lh_checkArgs(L, 3, 3))
         return 0;
-    EMeshEntity *ent = (EMeshEntity *)GetTriggerArg(L, 1, false);
+    EMeshEntity *ent = (EMeshEntity *)Lua_LSOToMeshEntity(L, 1, false);
     if (!ent)
         return 0;
-    const char *who = GetStringArg(L, 2, false);
-    const char *curLine = GetStringArg(L, 3, false);
+    const char *who = Lua_ToStringStrict(L, 2, false);
+    const char *curLine = Lua_ToStringStrict(L, 3, false);
     char myPath[512];
     myPath[0] = 0;
     if (ent == (EMeshEntity *)g_game->GetPlayerControl() && curLine[0] && curLine[1])
         _snprintf(myPath, 255, "Anims/%s/LipSync/%c%c/%s.pba", who, curLine[0], curLine[1], curLine);
     else
         _snprintf(myPath, 255, "Anims/%s/LipSync/%s.pba", who, curLine);
-    ent->GetMesh()->StopBlendAnim(myPath, -1.0f);
+    ent->GetMesh()->stopBlendAnim(myPath, -1.0f);
     return 0;
 }
 
 LUA_FUNCTION_NOSTACK(PlaySound)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 2, 6))
+    if (!_lh_checkArgs(L, 2, 6))
         return 0;
-    EEntity *theEnt = GetEntityArg(L, 1, true, 0);
+    EEntity *theEnt = Lua_LSOToEntity(L, 1, true, 0);
     void *pSound = GetSoundArg(L, 2);
-    int nVolume = n >= 3 ? (int)GetNumberArg(L, 3, true) : 0;
-    int iWait = n >= 4 ? (int)GetNumberArg(L, 4, true) : 0;
-    int skippable = n >= 5 ? (int)GetNumberArg(L, 5, true) : 0;
-    bool theOnce = n >= 6 ? GetNumberArg(L, 6, true) != 0 : false;
+    int nVolume = n >= 3 ? (int)Lua_ToNumberStrict(L, 3, true) : 0;
+    int iWait = n >= 4 ? (int)Lua_ToNumberStrict(L, 4, true) : 0;
+    int skippable = n >= 5 ? (int)Lua_ToNumberStrict(L, 5, true) : 0;
+    bool theOnce = n >= 6 ? Lua_ToNumberStrict(L, 6, true) != 0 : false;
     if (!pSound)
         return 0;
     int state = g_game->m_gameState;
     if (state != 2 && state != 3 && state != 0) {
-        LuaCallSite(L);
-        DumpLuaStack(L, 0, 0);
+        Lua_GetFrameInfo(L);
+        Lua_DoCallStackDump(L, 0, 0);
     }
     void *curInstanceVal = 0;
     if (theEnt)
-        curInstanceVal = theEnt->PlaySound(pSound, 0, theOnce);
+        curInstanceVal = theEnt->PlaySoundCue(pSound, 0, theOnce);
     else
         curInstanceVal = g_game->m_sound->Play(pSound, 0, 0);
     if (g_game->m_sound->HasFlag(pSound, 0))
-        g_game->StartMusicCue();
+        g_game->SetDelayedStartMusic();
     if (g_game->m_sound->HasFlag(pSound, 6))
-        g_game->StartStinger();
+        g_game->SetDelayedStartAmbFx();
     if (iWait) {
         bool waiting = true;
         if (g_game->m_recorder && g_game->m_recorder->IsPlaying()) {
             while (waiting) {
                 waiting = g_game->m_recorder->WaitForPlayback();
                 if (waiting) {
-                    if (!g_game->GetScriptVM()->Yield(L)) {
+                    if (!g_game->GetScriptVM()->YieldThread(L)) {
                         // whatever happened here is compiled out
                     }
                 }
@@ -146,13 +144,13 @@ LUA_FUNCTION_NOSTACK(PlaySound)
         while (g_game->m_sound && g_game->m_sound->IsPlaying(pSound)) {
             if (g_game->m_recorder && g_game->m_recorder->IsRecording())
                 g_game->m_recorder->PauseRecording(true);
-            if (!g_game->GetScriptVM()->Yield(L)) {
+            if (!g_game->GetScriptVM()->YieldThread(L)) {
                 if (g_game->m_recorder && g_game->m_recorder->IsRecording())
                     g_game->m_recorder->PauseRecording(false);
                 return 0;
             }
             if (!first && skippable && (g_game->m_skipDialog || g_game->m_skipSounds)) {
-                g_game->m_saylines->Remove(false);
+                g_game->m_saylines->DeleteAllDialog(false);
                 g_game->m_sound->Stop(pSound, 0, 0);
                 g_game->m_skipDialog = false;
                 break;
@@ -162,14 +160,14 @@ LUA_FUNCTION_NOSTACK(PlaySound)
         if (g_game->m_recorder && g_game->m_recorder->IsRecording())
             g_game->m_recorder->PauseRecording(false);
     }
-    lua_pushrawnumber(L, (int)curInstanceVal);
+    lua_pushid(L, (int)curInstanceVal);
     return 1;
 }
 
 LUA_FUNCTION(IsSoundPlaying)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
+    if (!_lh_checkArgs(L, 1, 1))
         return 0;
     void *sound = GetSoundArg(L, 1);
     if (g_game->m_sound && g_game->m_sound->IsPlaying(sound))
@@ -182,10 +180,10 @@ LUA_FUNCTION(IsSoundPlaying)
 LUA_FUNCTION(StopSound)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 2))
+    if (!_lh_checkArgs(L, 1, 2))
         return 0;
     void *sound = GetSoundArg(L, 1);
-    EEntity *ent = n >= 2 ? GetEntityArg(L, 2, true, 0) : 0;
+    EEntity *ent = n >= 2 ? Lua_LSOToEntity(L, 2, true, 0) : 0;
     if (g_game->m_sound)
         g_game->m_sound->Stop(sound, ent ? ent->GetSoundInstance() : 0, 0);
     return 0;
@@ -194,9 +192,9 @@ LUA_FUNCTION(StopSound)
 LUA_FUNCTION(StopSoundsOnEntity)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
+    if (!_lh_checkArgs(L, 1, 1))
         return 0;
-    EEntity *entity = GetEntityArg(L, 1, false, 0);
+    EEntity *entity = Lua_LSOToEntity(L, 1, false, 0);
     if (!entity)
         return 0;
     if (g_game->m_sound)
@@ -207,10 +205,10 @@ LUA_FUNCTION(StopSoundsOnEntity)
 LUA_FUNCTION(StopSoundInstance)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 2, 2))
+    if (!_lh_checkArgs(L, 2, 2))
         return 0;
     void *sound = GetSoundArg(L, 1);
-    void *result = lua_torawvalue(L, 2);
+    void *result = lua_toid(L, 2);
     if (g_game->m_sound)
         g_game->m_sound->Stop(sound, 0, result);
     return 0;
@@ -226,11 +224,11 @@ LUA_FUNCTION(StopAllSounds)
 LUA_FUNCTION(SoundStopCategory)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
+    if (!_lh_checkArgs(L, 1, 1))
         return 0;
-    int category = (unsigned int)GetNumberArg(L, 1, false);
+    int category = (unsigned int)Lua_ToNumberStrict(L, 1, false);
     if (lua_type(L, 1) == LUA_TNIL) {
-        LuaCallSite(L);
+        Lua_GetFrameInfo(L);
         return 0;
     }
     if (category >= 0 && category < 256)
@@ -261,15 +259,15 @@ LUA_FUNCTION(SoundMuteNone)
 LUA_FUNCTION(SoundVolumeCategory)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 2, 3))
+    if (!_lh_checkArgs(L, 2, 3))
         return 0;
-    int category = (unsigned int)GetNumberArg(L, 1, false);
+    int category = (unsigned int)Lua_ToNumberStrict(L, 1, false);
     if (lua_type(L, 1) == LUA_TNIL) {
-        LuaCallSite(L);
+        Lua_GetFrameInfo(L);
         return 0;
     }
-    float categoryVolume = GetNumberArg(L, 2, false);
-    float time = n >= 3 ? GetNumberArg(L, 3, true) : 0.0f;
+    float categoryVolume = Lua_ToNumberStrict(L, 2, false);
+    float time = n >= 3 ? Lua_ToNumberStrict(L, 3, true) : 0.0f;
     if (category >= 0 && category < 256)
         g_game->m_sound->SetCategoryVolume(category, categoryVolume, time);
     return 0;
@@ -278,18 +276,18 @@ LUA_FUNCTION(SoundVolumeCategory)
 LUA_FUNCTION(SoundSetDucking)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
+    if (!_lh_checkArgs(L, 1, 1))
         return 0;
-    bool enable = GetNumberArg(L, 1, false) != 0;
+    bool enable = Lua_ToNumberStrict(L, 1, false) != 0;
     return 0;
 }
 
 LUA_FUNCTION(FXVolume)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
+    if (!_lh_checkArgs(L, 1, 1))
         return 0;
-    float volume = GetNumberArg(L, 1, false);
+    float volume = Lua_ToNumberStrict(L, 1, false);
     g_game->m_sound->SetFXVolume(volume, 0.0f);
     return 0;
 }
@@ -297,9 +295,9 @@ LUA_FUNCTION(FXVolume)
 LUA_FUNCTION(VoiceVolume)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
+    if (!_lh_checkArgs(L, 1, 1))
         return 0;
-    float volume = GetNumberArg(L, 1, false);
+    float volume = Lua_ToNumberStrict(L, 1, false);
     g_game->m_sound->SetVoiceVolume(volume, 0.0f);
     return 0;
 }
@@ -307,9 +305,9 @@ LUA_FUNCTION(VoiceVolume)
 LUA_FUNCTION(MusicVolume)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
+    if (!_lh_checkArgs(L, 1, 1))
         return 0;
-    float volume = GetNumberArg(L, 1, false);
+    float volume = Lua_ToNumberStrict(L, 1, false);
     g_game->m_sound->SetMusicVolume(volume, 0.0f);
     return 0;
 }
@@ -317,14 +315,14 @@ LUA_FUNCTION(MusicVolume)
 LUA_FUNCTION(SoundMuteCategory)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 2))
+    if (!_lh_checkArgs(L, 1, 2))
         return 0;
-    int category = (unsigned int)GetNumberArg(L, 1, false);
+    int category = (unsigned int)Lua_ToNumberStrict(L, 1, false);
     if (lua_type(L, 1) == LUA_TNIL) {
-        LuaCallSite(L);
+        Lua_GetFrameInfo(L);
         return 0;
     }
-    float time = n >= 2 ? GetNumberArg(L, 2, true) : 0.0f;
+    float time = n >= 2 ? Lua_ToNumberStrict(L, 2, true) : 0.0f;
     if (category >= 0 && category < 256)
         g_game->m_sound->MuteCategory(category, time);
     return 0;
@@ -333,14 +331,14 @@ LUA_FUNCTION(SoundMuteCategory)
 LUA_FUNCTION(SoundUnmuteCategory)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 2))
+    if (!_lh_checkArgs(L, 1, 2))
         return 0;
-    int category = (unsigned int)GetNumberArg(L, 1, false);
+    int category = (unsigned int)Lua_ToNumberStrict(L, 1, false);
     if (lua_type(L, 1) == LUA_TNIL) {
-        LuaCallSite(L);
+        Lua_GetFrameInfo(L);
         return 0;
     }
-    float time = n >= 2 ? GetNumberArg(L, 2, true) : 0.0f;
+    float time = n >= 2 ? Lua_ToNumberStrict(L, 2, true) : 0.0f;
     if (category >= 0 && category < 256)
         g_game->m_sound->UnmuteCategory(category);
     return 0;
@@ -361,11 +359,11 @@ LUA_FUNCTION(SoundResumeAll)
 LUA_FUNCTION(SoundPauseCategory)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
+    if (!_lh_checkArgs(L, 1, 1))
         return 0;
-    int category = (unsigned int)GetNumberArg(L, 1, false);
+    int category = (unsigned int)Lua_ToNumberStrict(L, 1, false);
     if (lua_type(L, 1) == LUA_TNIL) {
-        LuaCallSite(L);
+        Lua_GetFrameInfo(L);
         return 0;
     }
     if (category >= 0 && category < 256)
@@ -382,11 +380,11 @@ LUA_FUNCTION(SoundPauseNonMenu)
 LUA_FUNCTION(SoundResumeCategory)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
+    if (!_lh_checkArgs(L, 1, 1))
         return 0;
-    int category = (unsigned int)GetNumberArg(L, 1, false);
+    int category = (unsigned int)Lua_ToNumberStrict(L, 1, false);
     if (lua_type(L, 1) == LUA_TNIL) {
-        LuaCallSite(L);
+        Lua_GetFrameInfo(L);
         return 0;
     }
     if (category >= 0 && category <= 11)
@@ -403,11 +401,11 @@ LUA_FUNCTION(SoundResumeNonMenu)
 LUA_FUNCTION(SoundSetTriggerVariable)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 2, 2))
+    if (!_lh_checkArgs(L, 2, 2))
         return 0;
-    unsigned int variable = (unsigned int)GetNumberArg(L, 1, false);
-    // Local spelling selects the observed RTM stack layout; name not recovered.
-    float time = GetNumberArg(L, 2, false);
+    unsigned int variable = (unsigned int)Lua_ToNumberStrict(L, 1, false);
+    // the name of the variable decides about its place on the stack
+    float time = Lua_ToNumberStrict(L, 2, false);
     if (variable >= 0 && variable < 32)
         g_game->m_sound->SetTriggerVariable(variable, time, 0);
     return 0;
@@ -416,9 +414,9 @@ LUA_FUNCTION(SoundSetTriggerVariable)
 LUA_FUNCTION(SoundGetTriggerVariable)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
+    if (!_lh_checkArgs(L, 1, 1))
         return 0;
-    unsigned int variable = (unsigned int)GetNumberArg(L, 1, false);
+    unsigned int variable = (unsigned int)Lua_ToNumberStrict(L, 1, false);
     if (variable >= 0 && variable < 32) {
         float value = g_game->m_sound->GetTriggerVariable(variable);
         lua_pushnumber(L, value);
@@ -430,12 +428,12 @@ LUA_FUNCTION(SoundGetTriggerVariable)
 LUA_FUNCTION(SoundSetParameterControl)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 4, 4))
+    if (!_lh_checkArgs(L, 4, 4))
         return 0;
     void *sound = GetSoundArg(L, 1);
-    void *instance = lua_torawvalue(L, 2);
-    const char *name = GetStringArg(L, 3, false);
-    float time = GetNumberArg(L, 4, false);
+    void *instance = lua_toid(L, 2);
+    const char *name = Lua_ToStringStrict(L, 3, false);
+    float time = Lua_ToNumberStrict(L, 4, false);
     if (name)
         g_game->m_sound->SetParameterControl(name, time, instance, sound);
     return 0;
@@ -444,9 +442,9 @@ LUA_FUNCTION(SoundSetParameterControl)
 LUA_FUNCTION(SoundSetDistanceFactor)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
+    if (!_lh_checkArgs(L, 1, 1))
         return 0;
-    float factor = GetNumberArg(L, 1, false);
+    float factor = Lua_ToNumberStrict(L, 1, false);
     g_game->m_sound->SetDistanceFactor(factor);
     return 0;
 }
@@ -454,9 +452,9 @@ LUA_FUNCTION(SoundSetDistanceFactor)
 LUA_FUNCTION(SoundSetRolloffFactor)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
+    if (!_lh_checkArgs(L, 1, 1))
         return 0;
-    float factor = GetNumberArg(L, 1, false);
+    float factor = Lua_ToNumberStrict(L, 1, false);
     g_game->m_sound->SetRolloffFactor(factor);
     return 0;
 }
@@ -464,7 +462,7 @@ LUA_FUNCTION(SoundSetRolloffFactor)
 LUA_FUNCTION(SoundIsDolbyDigital)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 0, 0))
+    if (!_lh_checkArgs(L, 0, 0))
         return 0;
     if (g_game->m_sound->IsDolbyDigital())
         lua_pushnumber(L, 1.0f);
@@ -476,10 +474,10 @@ LUA_FUNCTION(SoundIsDolbyDigital)
 LUA_FUNCTION(SoundSetCameraRelative)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 2))
+    if (!_lh_checkArgs(L, 1, 2))
         return 0;
-    bool cameraRelative = GetNumberArg(L, 1, false) != 0;
-    bool second = n >= 2 ? GetNumberArg(L, 2, true) != 0 : true;
+    bool cameraRelative = Lua_ToNumberStrict(L, 1, false) != 0;
+    bool second = n >= 2 ? Lua_ToNumberStrict(L, 2, true) != 0 : true;
     g_game->SetSoundCameraRelative(cameraRelative, second);
     return 0;
 }
@@ -487,12 +485,12 @@ LUA_FUNCTION(SoundSetCameraRelative)
 LUA_FUNCTION(SoundSetEcho)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 2, 2))
+    if (!_lh_checkArgs(L, 2, 2))
         return 0;
-    EEntity *entity = GetEntityArg(L, 1, false, 0);
+    EEntity *entity = Lua_LSOToEntity(L, 1, false, 0);
     if (!entity)
         return 0;
-    bool useEcho = GetNumberArg(L, 2, false) != 0;
+    bool useEcho = Lua_ToNumberStrict(L, 2, false) != 0;
     entity->m_echo = useEcho;
     void *sound = entity->m_soundInstance;
     if (sound) {
@@ -505,12 +503,12 @@ LUA_FUNCTION(SoundSetEcho)
 LUA_FUNCTION(IsEntityPlayingCategory)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 2, 2))
+    if (!_lh_checkArgs(L, 2, 2))
         return 0;
-    EEntity *ent = GetEntityArg(L, 1, true, 0);
-    int nCat = (unsigned int)GetNumberArg(L, 2, false);
+    EEntity *ent = Lua_LSOToEntity(L, 1, true, 0);
+    int nCat = (unsigned int)Lua_ToNumberStrict(L, 2, false);
     if (lua_type(L, 2) == LUA_TNIL) {
-        LuaCallSite(L);
+        Lua_GetFrameInfo(L);
         return 0;
     }
     if (ent) {
@@ -526,11 +524,11 @@ LUA_FUNCTION(IsEntityPlayingCategory)
 LUA_FUNCTION(LoadSoundData)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 3))
+    if (!_lh_checkArgs(L, 1, 3))
         return 0;
-    const char *name = GetStringArg(L, 1, false);
-    bool night = n >= 2 ? GetNumberArg(L, 2, true) != 0 : false;
-    bool curAll = n >= 3 ? GetNumberArg(L, 3, true) != 0 : false;
+    const char *name = Lua_ToStringStrict(L, 1, false);
+    bool night = n >= 2 ? Lua_ToNumberStrict(L, 2, true) != 0 : false;
+    bool curAll = n >= 3 ? Lua_ToNumberStrict(L, 3, true) != 0 : false;
     if (!name || !*name)
         g_game->LoadSoundData(0, night, false);
     else {
@@ -546,10 +544,10 @@ LUA_FUNCTION(LoadSoundData)
 LUA_FUNCTION(PurgeSoundData)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 0, 2))
+    if (!_lh_checkArgs(L, 0, 2))
         return 0;
-    const char *name = n >= 1 ? GetStringArg(L, 1, true) : 0;
-    bool all = n >= 2 ? GetNumberArg(L, 2, true) != 0 : false;
+    const char *name = n >= 1 ? Lua_ToStringStrict(L, 1, true) : 0;
+    bool all = n >= 2 ? Lua_ToNumberStrict(L, 2, true) != 0 : false;
     if (name) {
         char path[300];
         strncpy(path, name, 300);
@@ -568,11 +566,11 @@ LUA_FUNCTION(AnalyzeSounds)
 LUA_FUNCTION(PlayPCSound)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 3))
+    if (!_lh_checkArgs(L, 1, 3))
         return 0;
-    const char *name = GetStringArg(L, 1, false);
-    bool loop = n >= 2 ? GetNumberArg(L, 2, true) != 0 : false;
-    bool wait = n >= 3 ? GetNumberArg(L, 3, true) != 0 : false;
+    const char *name = Lua_ToStringStrict(L, 1, false);
+    bool loop = n >= 2 ? Lua_ToNumberStrict(L, 2, true) != 0 : false;
+    bool wait = n >= 3 ? Lua_ToNumberStrict(L, 3, true) != 0 : false;
     void *mySound = g_game->m_sound->FindSound(name);
     g_game->m_sound->Play(mySound, 0, 0);
     return 0;
@@ -581,20 +579,20 @@ LUA_FUNCTION(PlayPCSound)
 LUA_FUNCTION(GetCueLength)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
+    if (!_lh_checkArgs(L, 1, 1))
         return 0;
     void *sound = GetSoundArg(L, 1);
     int result = g_game->m_sound->GetCueLength(sound);
-    // The original release binding discards this result and pushes nothing.
+    // the original does nothing with the result either
     return 0;
 }
 
 LUA_FUNCTION(Set2DAttenuation)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
+    if (!_lh_checkArgs(L, 1, 1))
         return 0;
-    int nValue = (int)GetNumberArg(L, 1, false);
+    int nValue = (int)Lua_ToNumberStrict(L, 1, false);
     g_game->m_sound->Set2DAttenuation(nValue);
     return 0;
 }
@@ -602,8 +600,8 @@ LUA_FUNCTION(Set2DAttenuation)
 LUA_FUNCTION(SoundEnableDebugStreams)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
+    if (!_lh_checkArgs(L, 1, 1))
         return 0;
-    bool on = GetNumberArg(L, 1, false) != 0;
+    bool on = Lua_ToNumberStrict(L, 1, false) != 0;
     return 0;
 }

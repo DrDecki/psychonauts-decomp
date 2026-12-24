@@ -452,7 +452,7 @@ class EPCSoundOptionsWidget : public Unk {
 public:
     int Func_0066c7f0(int a0);
     int Destruct();
-    int OnDragged(int a0);
+    int OnDragged(EWidget *widget);
     void Open();
     void CommitVolumes();
     void RestoreVolumes();
@@ -494,18 +494,18 @@ int EPCSoundOptionsWidget::Destruct()
 }
 
 // EPCSoundOptionsWidget::OnDragged(EWidget*)
-int EPCSoundOptionsWidget::OnDragged(int a0)
+int EPCSoundOptionsWidget::OnDragged(EWidget *widget)
 {
-    if (a0 == m_9c) {
+    if ((int)widget == m_9c) {
         return ((V42_if *)*(int *)(g_78bc20 + 0x198))->Call(((V20_ff *)m_9c)->Call(0.0f));
     }
-    if (a0 == m_a0) {
+    if ((int)widget == m_a0) {
         return ((V40_if *)*(int *)(g_78bc20 + 0x198))->Call(((V20_ff *)m_a0)->Call(0.0f));
     }
-    if (a0 == m_a4) {
+    if ((int)widget == m_a4) {
         return ((V39_if *)*(int *)(g_78bc20 + 0x198))->Call(((V20_ff *)m_a4)->Call(0.0f));
     }
-    if (a0 == m_a8) {
+    if ((int)widget == m_a8) {
         ((V41_if *)*(int *)(g_78bc20 + 0x198))->Call(((V20_ff *)m_a8)->Call(0.0f));
     }
 }

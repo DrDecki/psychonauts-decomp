@@ -5,7 +5,7 @@
 struct EBoundingSphere {
     EBoundingSphere() {}
 
-    ZeroVector3 m_center;
+    EVec3Zero m_center;
     float m_radius;
 };
 
@@ -23,7 +23,7 @@ static const float CONST_125 = CONST_150 - CONST_50 * 0.5f;
 
 EBoundingSphere g_insideSphereHistory[32];
 
-ZeroVector3 g_outsidePointHistory[32];
-ZeroVector3 g_surfaceGradientGroundHistory[512];
+EVec3Zero g_outsidePointHistory[32];
+EVec3Zero g_surfaceGradientGroundHistory[512];
 
-Vector2 g_surfaceGradientResultHistory[512];
+EVec2 g_surfaceGradientResultHistory[512];

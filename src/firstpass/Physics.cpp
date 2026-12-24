@@ -108,7 +108,6 @@ extern "C" __declspec(dllimport) int __stdcall TlsGetValue(int);
 
 // member functions of any class
 struct Unk {
-    float Func_00401900(int);
     int Func_00401dc0(int, int);
     int Func_00401e20(int, int);
     int Func_00401e80(int, float);
@@ -130,10 +129,8 @@ struct Unk {
     int Func_00466db0();
     int Func_00466f10();
     int Func_00467090(int, int, int, int);
-    int Func_00467400(int, int, int, int);
     int Func_00467520(int, int);
     int Func_00469050(int);
-    int Func_00469780(int, int);
     int Func_0046a200(int, int);
     int Func_0046a730();
     int Func_0046b410();
@@ -154,13 +151,13 @@ bool Func_00469b90(int, int, float);
 void Func_0046d1e0(int, int, int, int, int);
 int Func_005cfee0(int, int, int, int, const char *, double, double, double);
 int Func_005cfee0(int, int, int, int, int);
-float GetPhysicsConstant(int);
-void SetPhysicsConstant(int, float);
-unsigned char _TmpCollideWithMesh(int, int);
+float GetPhysicsConstant(PHYSICS_CONSTANT);
+void SetPhysicsConstant(PHYSICS_CONSTANT, float);
+unsigned char _TmpCollideWithMesh(EMesh *, ECollide &);
 
 class AttachInfo : public Unk {
 public:
-    int Construct(int, int, int);
+    int Construct(EPhysics *, const EMat4 &, const char *);
 };
 
 class Class_00407c90 : public Unk {
@@ -281,81 +278,83 @@ public:
 
 class ECollide : public Unk {
 public:
-    int InitFor(int, int);
+    int InitFor(EEntity *, const EMat4 *);
 };
 
 class ECollisionManager : public Unk {
 public:
-    unsigned char CheckCollision(int);
-    int Collide_OneSphere_Entities(int);
-    int Register_0040bf90(int);
-    int Unregister_0040c060(int);
-    int Update_0040c410(int);
+    unsigned char CheckCollision(ECollide &);
+    int Collide_OneSphere_Entities(ECollide &);
+    int Register_0040bf90(EEntity *);
+    int Unregister_0040c060(EEntity *);
+    int Update_0040c410(EEntity *);
 };
 
 class EMesh : public Unk {
 public:
-    unsigned char CheckForCollision(int);
+    unsigned char CheckForCollision(ECollide &);
     bool HasCollision();
 };
 
 class EPhysics : public Unk {
 public:
-    int Construct(int a0);
+    int Construct(EEntity *entity);
     int Func_00466560(int a0);
-    void InitFrom(int a0);
+    void InitFrom(EPhysics *physics);
     void Destruct();
     void OwnerDeleted();
-    void SetBase(int a0, unsigned char a1);
-    int GetTriCache(unsigned char a0);
-    void onDomainChange(int a0, int a1);
-    void onDomainSleep(unsigned char a0);
+    void SetBase(EPhysics *physics, bool a1);
+    int GetTriCache(bool a0);
+    void onDomainChange(EDomain *domain, EDomain *domain2);
+    void onDomainSleep(bool a0);
     int GetOwnerME();
     void DetachAllChildren();
-    void AttachToParent(int a0, int a1, int a2);
+    void AttachToParent(EPhysics *physics, const EMat4 *mat4, const char *str);
     void DetachFromParent();
-    void MoveToPosition(int a0, unsigned char a1);
+    void MoveToPosition(const EVec3 &vec3, bool a1);
     void Shutdown();
     int AddEffectiveAnimationVelocity();
-    void SendMessage_BiDir_004673d0(int a0, int a1, int a2);
-    void SendMessage_BiDir_00467400(int a0, int a1, int a2, int a3);
+    void SendMessage_BiDir_004673d0(EEntity *entity, const char *str, const EVec3 *vec3);
+    void SendMessage_BiDir_00467400(EEntity *entity, const char *str, const char *str2, const EVec3 *vec3);
     bool IsAttachedToJoint();
-    void SaveRelAnimVel(int a0);
-    int Move_External(int a0, int a1);
-    void Collide(int a0, int a1, unsigned char a2);
+    void SaveRelAnimVel(const EVec3 &vec3);
+    int Move_External(EMat4 &mat4, int a1);
+    void Collide(const EMat4 &mat4, EMat4 &mat4_2, bool a2);
     void End(int a0);
-    static void ProcessTouch_004696b0(int a0, int a1);
-    void InsertTouch(int a0, int a1);
-    unsigned char Collide_TryStairStep(int a0, int a1, int a2);
+    static void ProcessTouch_004696b0(const EHitResult &hitResult, EEntity *entity);
+    void InsertTouch(EEntity *entity, const EVec3 &vec3);
+    unsigned char Collide_TryStairStep(int a0, const EVec3 &vec3, const EVec3 &vec3_2);
     float GetMinY();
     void Collide_UnsetFlags();
     void SetupDefaultCollision();
-    void SetCollisionType(int a0);
+    void SetCollisionType(EPrimitiveType a0);
     int GetCollisionType();
-    void SetFlag(int a0, unsigned char a1);
+    void SetFlag(EPhysicsFlag a0, bool a1);
     void UpdateCollision();
-    void _ComputeWalkability(int a0, int a1, int a2);
-    bool SafeSetAbsPosition(int a0, unsigned short a1, unsigned char a2);
-    unsigned char PointCheck_0046cae0(int a0, int a1, int a2);
+    void _ComputeWalkability(int a0, int a1, const EVec3 &vec3);
+    bool SafeSetAbsPosition(const EVec3 &vec3, unsigned short a1, bool a2);
+    unsigned char PointCheck_0046cae0(const EMat4 &mat4, int a1, int a2);
     void handleGroundCollide(int a0);
     static void DebugCheckCollision(int a0, int a1, int a2);
-    bool CanPush(int a0);
+    bool CanPush(EPhysics *physics);
     int GetUltimateGravityDir();
     void SetMass(float a0);
     bool CollideWithSlide(int, int, int);
     int End_ProcessTouch();
     bool FindSafePosition(int, int, int, int, int);
+    int InsertTouch(int, int);
     int RegisterPostprocess();
     bool SafeSetAbsPosition(int, int, int);
+    int SendMessage_BiDir_00467400(int, int, int, int);
     unsigned char SetAbsPosition(int, int);
-    unsigned char SetAbsTrans(int, int);
+    unsigned char SetAbsTrans(const EMat4 &, unsigned int);
     int SetBase(int, int);
-    int SetCollision(int, int);
+    int SetCollision(const ESphere *, int);
     int SetFlag(int, int);
     bool SetRelPosition(int, int);
     unsigned char SetRelTrans(int, int, int);
-    int _SetFlag(int);
-    int _UnsetFlag(int);
+    int _SetFlag(EPhysicsFlag);
+    int _UnsetFlag(EPhysicsFlag);
 
     int m_0;
     char pad4[0x4c];
@@ -395,43 +394,48 @@ public:
 
 class EPhysicsFactory : public Unk {
 public:
-    static int CreatePhysics(int a0);
-    static int CreatePlayerPhysics(int a0);
+    static int CreatePhysics(EEntity *entity);
+    static int CreatePlayerPhysics(EEntity *entity);
 };
 
 class EPlayerPhysicsInt : public Unk {
 public:
-    int Construct(int);
+    int Construct(EEntity *);
 };
 
 class ETriCache : public Unk {
 public:
-    int Construct(float, int, const char *, int);
+    int Construct(float, unsigned int, const char *, ECollisionManager *);
     int Destruct();
-    int onDomainChange(int, int);
+    int onDomainChange(EDomain *, EDomain *);
+};
+
+class EVec3 : public Unk {
+public:
+    float Dot(const EVec3 &);
 };
 
 // GetPhysicsConstant(PHYSICS_CONSTANT)
-float GetPhysicsConstant(int a0)
+float GetPhysicsConstant(PHYSICS_CONSTANT a0)
 {
-    return g_77eb50_f_a[a0];
+    return g_77eb50_f_a[(int)a0];
 }
 
 // SetPhysicsConstant(PHYSICS_CONSTANT, float)
-void SetPhysicsConstant(int a0, float a1)
+void SetPhysicsConstant(PHYSICS_CONSTANT a0, float a1)
 {
-    g_77eb50_f_a[a0] = a1;
+    g_77eb50_f_a[(int)a0] = a1;
 }
 
 // EPhysicsFactory::CreatePhysics(EEntity*)
-int EPhysicsFactory::CreatePhysics(int a0)
+int EPhysicsFactory::CreatePhysics(EEntity *entity)
 {
     int v11;
     int v5;
 
     v5 = (int)_aligned_malloc(0x180, 16);
     if (v5 != 0) {
-        v11 = ((EPhysics *)v5)->Construct(a0);
+        v11 = ((EPhysics *)v5)->Construct(entity);
     } else {
         v11 = 0;
     }
@@ -439,14 +443,14 @@ int EPhysicsFactory::CreatePhysics(int a0)
 }
 
 // EPhysicsFactory::CreatePlayerPhysics(EEntity*)
-int EPhysicsFactory::CreatePlayerPhysics(int a0)
+int EPhysicsFactory::CreatePlayerPhysics(EEntity *entity)
 {
     int v11;
     int v5;
 
     v5 = (int)_aligned_malloc(0x1e0, 16);
     if (v5 != 0) {
-        v11 = ((EPlayerPhysicsInt *)v5)->Construct(a0);
+        v11 = ((EPlayerPhysicsInt *)v5)->Construct(entity);
     } else {
         v11 = 0;
     }
@@ -454,7 +458,7 @@ int EPhysicsFactory::CreatePlayerPhysics(int a0)
 }
 
 // EPhysics::EPhysics(EEntity*)
-int EPhysics::Construct(int a0)
+int EPhysics::Construct(EEntity *entity)
 {
     int v153;
     int v117;
@@ -476,7 +480,7 @@ int EPhysics::Construct(int a0)
 
     m_0 = (int)&g_704cc8_c;
     memcpy((void *)((int)this + 16), (void *)&g_7933e0_c, 64);
-    m_50 = a0;
+    m_50 = (int)entity;
     m_54 = 0;
     m_5c = 0;
     m_60 = 0;
@@ -589,40 +593,40 @@ int EPhysics::Func_00466560(int a0)
 }
 
 // EPhysics::InitFrom(EPhysics*)
-void EPhysics::InitFrom(int a0)
+void EPhysics::InitFrom(EPhysics *physics)
 {
     int v5;
 
-    m_58 = *(int *)(a0 + 88);
-    SetAbsTrans(a0 + 16, 11);
-    *(S12 *)((int)this + 236) = *(S12 *)(a0 + 236);
-    m_f8 = *(int *)(a0 + 248);
-    *(int *)(a0 + 248) = 0;
-    m_130 = *(float *)(a0 + 0x130);
-    m_9c = *(int *)(a0 + 156);
-    if (*(int *)(a0 + 184) != 0) {
-        m_b8 = *(int *)(a0 + 184);
-        *(int *)(a0 + 184) = 0;
+    m_58 = *(int *)((int)physics + 88);
+    SetAbsTrans(*(const EMat4 *)((int)physics + 16), 11);
+    *(S12 *)((int)this + 236) = *(S12 *)((int)physics + 236);
+    m_f8 = *(int *)((int)physics + 248);
+    *(int *)((int)physics + 248) = 0;
+    m_130 = *(float *)((int)physics + 0x130);
+    m_9c = *(int *)((int)physics + 156);
+    if (*(int *)((int)physics + 184) != 0) {
+        m_b8 = *(int *)((int)physics + 184);
+        *(int *)((int)physics + 184) = 0;
         if (m_b8 != 0) {
             SetFlag(0x400000, 1);
         }
     }
-    v5 = *(int *)(a0 + 192);
+    v5 = *(int *)((int)physics + 192);
     for (; v5 != 0; v5 = *(int *)(v5 + 188)) {
         *(int *)(*(int *)(v5 + 184) + 64) = (int)this;
     }
-    m_c0 = *(int *)(a0 + 192);
-    *(int *)(a0 + 192) = 0;
-    SetBase(*(int *)(a0 + 92), 1);
-    if (*(int *)(a0 + 92) != 0) {
-        ((EPhysics *)a0)->SetBase(0, 0);
+    m_c0 = *(int *)((int)physics + 192);
+    *(int *)((int)physics + 192) = 0;
+    SetBase(*(int *)((int)physics + 92), 1);
+    if (*(int *)((int)physics + 92) != 0) {
+        ((EPhysics *)physics)->SetBase(0, 0);
     }
-    while (*(int *)(a0 + 100) != 0) {
-        ((EPhysics *)*(int *)(a0 + 100))->SetBase((int)this, 0);
+    while (*(int *)((int)physics + 100) != 0) {
+        ((EPhysics *)*(int *)((int)physics + 100))->SetBase((int)this, 0);
     }
-    m_10a = *(unsigned char *)(a0 + 0x10a);
-    m_108 = *(unsigned short *)(a0 + 0x108);
-    ((Bits32<5, 3> *)&m_a4)->v = (unsigned int)*(int *)(a0 + 164) >> 5 & 7;
+    m_10a = *(unsigned char *)((int)physics + 0x10a);
+    m_108 = *(unsigned short *)((int)physics + 0x108);
+    ((Bits32<5, 3> *)&m_a4)->v = (unsigned int)*(int *)((int)physics + 164) >> 5 & 7;
 }
 
 // EPhysics::~EPhysics()
@@ -654,7 +658,7 @@ void EPhysics::OwnerDeleted()
 }
 
 // EPhysics::SetBase(EPhysics*, bool)
-void EPhysics::SetBase(int a0, unsigned char a1)
+void EPhysics::SetBase(EPhysics *physics, bool a1)
 {
     int v92;
     int v91;
@@ -669,23 +673,23 @@ void EPhysics::SetBase(int a0, unsigned char a1)
     int v11;
     int v5;
 
-    if (a0 == m_5c) {
+    if ((int)physics == m_5c) {
         return;
     }
-    if (a0 != 0) {
-        v39 = *(int *)(a0 + 80);
+    if (physics != 0) {
+        v39 = *(int *)((int)physics + 80);
         if (v39 != 0) {
-            v21 = *(int *)(a0 + 80);
+            v21 = *(int *)((int)physics + 80);
             if (Bool((int)((*(int *)(v21 + 4) & 4) != 0)) || (((unsigned int)m_a4 >> 4 & 1) && Bool((int)((*(int *)(v21 + 4) & 8) != 0)))) {
                 return;
             }
         }
     }
-    v26 = a0;
+    v26 = (int)physics;
     for (; v26 != 0; v26 = *(int *)(v26 + 92)) {
         if (v26 == (int)this) {
             v45 = m_50;
-            v59 = *(int *)(a0 + 80);
+            v59 = *(int *)((int)physics + 80);
             return;
         }
     }
@@ -708,9 +712,9 @@ void EPhysics::SetBase(int a0, unsigned char a1)
         }
         m_5c = 0;
     }
-    if (a0 != 0) {
-        v5 = *(int *)(a0 + 80);
-        m_5c = a0;
+    if (physics != 0) {
+        v5 = *(int *)((int)physics + 80);
+        m_5c = (int)physics;
         v91 = *(int *)(g_78bc20 + 0x8188);
         if (v5 != v91) {
             m_60 = *(int *)(m_5c + 100);
@@ -723,7 +727,7 @@ void EPhysics::SetBase(int a0, unsigned char a1)
 }
 
 // EPhysics::GetTriCache(bool)
-int EPhysics::GetTriCache(unsigned char a0)
+int EPhysics::GetTriCache(bool a0)
 {
     int v21;
     int v11;
@@ -731,38 +735,38 @@ int EPhysics::GetTriCache(unsigned char a0)
 
     if (a0 && m_f8 == 0) {
         v5 = (int)_aligned_malloc(208, 16);
-        m_f8 = v5 != 0 ? (v11 = m_50, v21 = *(int *)(v11 + 52), ((ETriCache *)v5)->Construct(3e+02f, 0x400, "player", *(int *)v21)) : 0;
+        m_f8 = v5 != 0 ? (v11 = m_50, v21 = *(int *)(v11 + 52), ((ETriCache *)v5)->Construct(3e+02f, 0x400, "player", (ECollisionManager *)(*(int *)v21))) : 0;
     }
     return m_f8;
 }
 
 // EPhysics::onDomainChange(EDomain*, EDomain*)
-void EPhysics::onDomainChange(int a0, int a1)
+void EPhysics::onDomainChange(EDomain *domain, EDomain *domain2)
 {
     int v26;
     int v21;
     int v11;
     int v5;
 
-    if (a0 != 0) {
+    if (domain != 0) {
         v5 = m_50;
-        ((ECollisionManager *)*(int *)a0)->Unregister_0040c060(v5);
+        ((ECollisionManager *)*(int *)domain)->Unregister_0040c060((EEntity *)v5);
     }
     m_58 = (int)&g_782fb4_c;
-    if (a1 != 0) {
+    if (domain2 != 0) {
         v11 = m_50;
         v21 = *(int *)(v11 + 52);
         m_58 = *(int *)v21;
         v26 = m_50;
-        ((ECollisionManager *)m_58)->Register_0040bf90(v26);
+        ((ECollisionManager *)m_58)->Register_0040bf90((EEntity *)v26);
     }
     if (m_f8 != 0) {
-        ((ETriCache *)m_f8)->onDomainChange(a0, a1);
+        ((ETriCache *)m_f8)->onDomainChange(domain, domain2);
     }
 }
 
 // EPhysics::onDomainSleep(bool)
-void EPhysics::onDomainSleep(unsigned char a0)
+void EPhysics::onDomainSleep(bool a0)
 {
     if (!a0) {
         Func_0046bb80();  // EPhysics::UpdateCollision()
@@ -808,7 +812,7 @@ void EPhysics::DetachAllChildren()
 }
 
 // EPhysics::AttachToParent(EPhysics*, EMat4 const*, char const*)
-void EPhysics::AttachToParent(int a0, int a1, int a2)
+void EPhysics::AttachToParent(EPhysics *physics, const EMat4 *mat4, const char *str)
 {
     int v45;
     int v39;
@@ -820,23 +824,23 @@ void EPhysics::AttachToParent(int a0, int a1, int a2)
 
     v5 = m_b8 != 0 ? *(int *)(m_b8 + 64) : 0;
     if (v5 != 0) {
-        if (v5 != a0) {
+        if (v5 != (int)physics) {
             v21 = m_50;
             v26 = *(int *)(v5 + 80);
-            v28 = *(int *)(a0 + 80);
+            v28 = *(int *)((int)physics + 80);
         }
         return;
     }
-    v39 = *(int *)(a0 + 80);
+    v39 = *(int *)((int)physics + 80);
     v45 = m_50;
     *(int *)(v45 + 24) = v39;
     v11 = (int)_aligned_malloc(80, 16);
-    m_b8 = v11 != 0 ? ((AttachInfo *)v11)->Construct(a0, (int)this + 16, a2) : 0;
-    m_bc = *(int *)(a0 + 192);
+    m_b8 = v11 != 0 ? ((AttachInfo *)v11)->Construct(physics, *(const EMat4 *)((int)this + 16), str) : 0;
+    m_bc = *(int *)((int)physics + 192);
     *(int *)((m_b8 != 0 ? *(int *)(m_b8 + 64) : 0) + 192) = (int)this;
     SetFlag(0x400000, 1);
-    if (a1 != 0) {
-        SetRelTrans(a1, 11, 0);
+    if (mat4 != 0) {
+        SetRelTrans((int)mat4, 11, 0);
     }
 }
 
@@ -916,15 +920,15 @@ int Class_00466d10::Func_00467090(int a0, int a1, int a2, int a3)
 }
 
 // EPhysics::MoveToPosition(EVec3 const&, bool)
-void EPhysics::MoveToPosition(int a0, unsigned char a1)
+void EPhysics::MoveToPosition(const EVec3 &vec3, bool a1)
 {
     if (Bool((int)((K(4) & m_54) != 0))) {
         if (a1) {
-            SetAbsPosition(a0, 1);
+            SetAbsPosition((int)&vec3, 1);
         }
         return;
     }
-    *(S12 *)((int)this + 0x134) = *(S12 *)a0;
+    *(S12 *)((int)this + 0x134) = *(S12 *)&vec3;
     SetFlag(0x20000, 1);
     if (a1) {
         SetFlag(0x40000, 1);
@@ -946,7 +950,7 @@ int EPhysics::AddEffectiveAnimationVelocity()
     S12 v11;
     float v5;
 
-    v5 = ((Unk *)((int)this + 116))->Func_00401900((int)this + 224);
+    v5 = ((EVec3 *)((int)this + 116))->Dot(*(const EVec3 *)((int)this + 224));
     if (v5 > 3e+02f) {
         ((Unk *)((int)this + 116))->Func_004130b0(((Unk *)((int)this + 224))->Func_00401e80((int)&v11, (float)(3e+02f - v5)));
     }
@@ -954,35 +958,35 @@ int EPhysics::AddEffectiveAnimationVelocity()
 }
 
 // EPhysics::SendMessage_BiDir(EEntity*, char const*, EVec3 const*)
-void EPhysics::SendMessage_BiDir_004673d0(int a0, int a1, int a2)
+void EPhysics::SendMessage_BiDir_004673d0(EEntity *entity, const char *str, const EVec3 *vec3)
 {
-    Func_00467400(a0, a1, a1, a2);  // EPhysics::SendMessage_BiDir(EEntity*, char const*, char const*, EVec3 const*)
+    SendMessage_BiDir_00467400((int)entity, (int)str, (int)str, (int)vec3);
 }
 
 // EPhysics::SendMessage_BiDir(EEntity*, char const*, char const*, EVec3 const*)
-void EPhysics::SendMessage_BiDir_00467400(int a0, int a1, int a2, int a3)
+void EPhysics::SendMessage_BiDir_00467400(EEntity *entity, const char *str, const char *str2, const EVec3 *vec3)
 {
     int v21;
     int v11;
     int v5;
 
     v5 = *(int *)(m_50 + 12);
-    v11 = a0 != 0 ? (int)Enum(*(int *)(a0 + 12)) : 0;
-    if (a3 == 0) {
+    v11 = entity != 0 ? (int)Enum(*(int *)((int)entity + 12)) : 0;
+    if (vec3 == 0) {
         if (v5 != 0) {
-            Func_005cfee0(v5, a1, v11, 0, 0);
+            Func_005cfee0(v5, (int)str, v11, 0, 0);
         }
         if (v11 != 0) {
-            Func_005cfee0(v11, a2, v5, 0, 0);
+            Func_005cfee0(v11, (int)str2, v5, 0, 0);
         }
         return;
     }
-    v21 = a3;
+    v21 = (int)vec3;
     if (v5 != 0) {
-        Func_005cfee0(v5, a1, v11, 0, "fff", *(float *)v21, *(float *)(v21 + 4), *(float *)(v21 + 8));
+        Func_005cfee0(v5, (int)str, v11, 0, "fff", *(float *)v21, *(float *)(v21 + 4), *(float *)(v21 + 8));
     }
     if (v11 != 0) {
-        Func_005cfee0(v11, a2, v5, 0, "fff", -*(float *)v21, -*(float *)(v21 + 4), -*(float *)(v21 + 8));
+        Func_005cfee0(v11, (int)str2, v5, 0, "fff", -*(float *)v21, -*(float *)(v21 + 4), -*(float *)(v21 + 8));
     }
 }
 
@@ -993,32 +997,32 @@ bool EPhysics::IsAttachedToJoint()
 }
 
 // EPhysics::SaveRelAnimVel(EVec3 const&)
-void EPhysics::SaveRelAnimVel(int a0)
+void EPhysics::SaveRelAnimVel(const EVec3 &vec3)
 {
     S36 v26;
     S12 v21;
     S12 v11;
     S12 v5;
 
-    ((Unk *)((Unk *)a0)->Func_00401e80((int)&v11, (float)(1.0f - g_7037ac_f)))->Func_00401dc0((int)&v5, ((Unk *)((int)this + 116))->Func_00401e80((int)&v21, 0.3f));
+    ((Unk *)((Unk *)&vec3)->Func_00401e80((int)&v11, (float)(1.0f - g_7037ac_f)))->Func_00401dc0((int)&v5, ((Unk *)((int)this + 116))->Func_00401e80((int)&v21, 0.3f));
     *(S12 *)((int)this + 116) = *(S12 *)&v5;
     (int)this + 116;
 }
 
 // EPhysics::Move_External(EMat4&, float)
-int EPhysics::Move_External(int a0, int a1)
+int EPhysics::Move_External(EMat4 &mat4, int a1)
 {
     int v5;
 
     v5 = (int)this + 0x134;
-    *(float *)(a0 + 48) = *(float *)v5;
-    *(float *)(a0 + 52) = *(float *)(v5 + 4);
-    *(float *)(a0 + 56) = *(float *)(v5 + 8);
+    *(float *)((int)&mat4 + 48) = *(float *)v5;
+    *(float *)((int)&mat4 + 52) = *(float *)(v5 + 4);
+    *(float *)((int)&mat4 + 56) = *(float *)(v5 + 8);
     return 5;
 }
 
 // EPhysics::Collide(EMat4 const&, EMat4&, bool)
-void EPhysics::Collide(int a0, int a1, unsigned char a2)
+void EPhysics::Collide(const EMat4 &mat4, EMat4 &mat4_2, bool a2)
 {
     int v21;
     int v11;
@@ -1029,7 +1033,7 @@ void EPhysics::Collide(int a0, int a1, unsigned char a2)
     }
     SetFlag(0x80000, 1);
     m_a4 = m_a4 & -5;
-    if (((V9_biii *)this)->Call(a0, a1, a2)) {
+    if (((V9_biii *)this)->Call((int)&mat4, (int)&mat4_2, a2)) {
         m_a4 = m_a4 | 4;
         v21 = (int)this + 148;
         v11 = K(23) >> 5;
@@ -1046,7 +1050,7 @@ void EPhysics::Collide(int a0, int a1, unsigned char a2)
 }
 
 // _TmpCollideWithMesh(EMesh*, ECollide&)
-unsigned char _TmpCollideWithMesh(int a0, int a1)
+unsigned char _TmpCollideWithMesh(EMesh *mesh, ECollide &collide)
 {
     unsigned char v59;
     int v45;
@@ -1057,13 +1061,13 @@ unsigned char _TmpCollideWithMesh(int a0, int a1)
     S60 v11;
     int v5;
 
-    if (*(int *)(a1 + 64) == 2) {
-        *(S192 *)&v39 = *(S192 *)a1;
+    if (*(int *)((int)&collide + 64) == 2) {
+        *(S192 *)&v39 = *(S192 *)&collide;
         v5 = -1;
         v45 = 0;
-        for (; v45 < *(int *)(a1 + 120); v45 = v45 + 1) {
-            ((ECollisionManager *)&v39)->Collide_OneSphere_Entities(v45);
-            v59 = ((EMesh *)a0)->CheckForCollision((int)&v39);
+        for (; v45 < *(int *)((int)&collide + 120); v45 = v45 + 1) {
+            ((ECollisionManager *)&v39)->Collide_OneSphere_Entities(*(ECollide *)v45);
+            v59 = ((EMesh *)mesh)->CheckForCollision(*(ECollide *)&v39);
             if (v59) {
                 v5 = v45;
             }
@@ -1072,13 +1076,13 @@ unsigned char _TmpCollideWithMesh(int a0, int a1)
         if (v5 == -1) {
             return 0;
         } else {
-            v28 = *(int *)(a1 + 64);
-            memcpy((void *)a1, (void *)&v39, 192);
-            *(int *)(a1 + 128) = v5;
+            v28 = *(int *)((int)&collide + 64);
+            memcpy((void *)&collide, (void *)&v39, 192);
+            *(int *)((int)&collide + 128) = v5;
             return 1;
         }
     } else {
-        return ((EMesh *)a0)->CheckForCollision(a1);
+        return ((EMesh *)mesh)->CheckForCollision(collide);
     }
 }
 
@@ -1113,7 +1117,7 @@ void EPhysics::End(int a0)
 }
 
 // EPhysics::ProcessTouch(EHitResult const&, EEntity*)
-void EPhysics::ProcessTouch_004696b0(int a0, int a1)
+void EPhysics::ProcessTouch_004696b0(const EHitResult &hitResult, EEntity *entity)
 {
     int v92;
     int v91;
@@ -1128,30 +1132,30 @@ void EPhysics::ProcessTouch_004696b0(int a0, int a1)
     float v11;
     float v5;
 
-    if (*(int *)(a0 + 20) == 0) {
+    if (*(int *)((int)&hitResult + 20) == 0) {
         return;
     }
-    v26 = *(int *)(a1 + 52);
-    v28 = *(int *)(*(int *)(a0 + 20) + 52);
+    v26 = *(int *)((int)entity + 52);
+    v28 = *(int *)(*(int *)((int)&hitResult + 20) + 52);
     if (*(int *)v26 != *(int *)v28) {
         return;
     }
     ((Unk *)g_78bc28)->Func_00411070(0);
-    v45 = *(int *)(a1 + 16);
-    ((Unk *)v45)->Func_00469780(*(int *)(a0 + 20), a0 + 24);  // EPhysics::InsertTouch(EEntity*, EVec3 const&)
-    v91 = a0 + 24;
+    v45 = *(int *)((int)entity + 16);
+    ((EPhysics *)v45)->InsertTouch(*(int *)((int)&hitResult + 20), (int)&hitResult + 24);
+    v91 = (int)&hitResult + 24;
     v83 = -*(float *)v91;
     v70 = -*(float *)(v91 + 4);
     v59 = -*(float *)(v91 + 8);
     v21 = v83;
     v11 = v70;
     v5 = v59;
-    v92 = *(int *)(*(int *)(a0 + 20) + 16);
-    ((Unk *)v92)->Func_00469780(a1, (int)&v21);  // EPhysics::InsertTouch(EEntity*, EVec3 const&)
+    v92 = *(int *)(*(int *)((int)&hitResult + 20) + 16);
+    ((EPhysics *)v92)->InsertTouch((int)entity, (int)&v21);
 }
 
 // EPhysics::InsertTouch(EEntity*, EVec3 const&)
-void EPhysics::InsertTouch(int a0, int a1)
+void EPhysics::InsertTouch(EEntity *entity, const EVec3 &vec3)
 {
     int v59;
     S8 v45;
@@ -1168,7 +1172,7 @@ void EPhysics::InsertTouch(int a0, int a1)
     }
     v5 = m_b0;
     for (; v5 != 0; v5 = *(int *)(v5 + 16)) {
-        if (*(int *)v5 == a0) {
+        if (*(int *)v5 == (int)entity) {
             break;
         }
     }
@@ -1188,16 +1192,16 @@ void EPhysics::InsertTouch(int a0, int a1)
         v5 = v11 != 0 ? (v59 = v11 + 4, *(float *)(v59 + 8) = 0.0f, *(float *)(v59 + 4) = 0.0f, *(float *)v59 = 0.0f, v11) : 0;
         *(int *)(v5 + 16) = m_b0;
         m_b0 = v5;
-        *(int *)v5 = a0;
-        *(S12 *)(v5 + 4) = *(S12 *)a1;
+        *(int *)v5 = (int)entity;
+        *(S12 *)(v5 + 4) = *(S12 *)&vec3;
         v5 + 4;
         return;
     }
-    *(S12 *)(v5 + 4) = *(S12 *)a1;
+    *(S12 *)(v5 + 4) = *(S12 *)&vec3;
 }
 
 // EPhysics::Collide_TryStairStep(EPhysics::ECollideEx&, EVec3 const&, EVec3 const&)
-unsigned char EPhysics::Collide_TryStairStep(int a0, int a1, int a2)
+unsigned char EPhysics::Collide_TryStairStep(int a0, const EVec3 &vec3, const EVec3 &vec3_2)
 {
     float v38;
     int v34;
@@ -1231,20 +1235,20 @@ unsigned char EPhysics::Collide_TryStairStep(int a0, int a1, int a2)
         return 0;
     }
     ((Unk *)((int)this + 224))->Func_00401e80((int)&v11, m_114);
-    v113 = ((Unk *)a1)->Func_00401dc0((int)&v39, (int)&v11);
-    ((Unk *)a0)->Func_0040da60(a1, v113);
+    v113 = ((Unk *)&vec3)->Func_00401dc0((int)&v39, (int)&v11);
+    ((Unk *)a0)->Func_0040da60((int)&vec3, v113);
     if (CollideWithSlide(0, a0, 0)) {
         return 0;
     }
-    v157 = ((Unk *)a2)->Func_00401dc0((int)&v45, (int)&v11);
-    v153 = ((Unk *)a1)->Func_00401dc0((int)&v59, (int)&v11);
+    v157 = ((Unk *)&vec3_2)->Func_00401dc0((int)&v45, (int)&v11);
+    v153 = ((Unk *)&vec3)->Func_00401dc0((int)&v59, (int)&v11);
     ((Unk *)a0)->Func_0040da60(v153, v157);
     if (CollideWithSlide(0, a0, 0)) {
         return 0;
     }
     *(unsigned char *)(a0 + 193) = 0;
-    v19 = ((Unk *)a2)->Func_00401dc0((int)&v70, (int)&v11);
-    ((Unk *)a0)->Func_0040da60(v19, a2);
+    v19 = ((Unk *)&vec3_2)->Func_00401dc0((int)&v70, (int)&v11);
+    ((Unk *)a0)->Func_0040da60(v19, (int)&vec3_2);
     v21 = CollideWithSlide(0, a0, 0);
     if (!v21) {
         return 1;
@@ -1253,9 +1257,9 @@ unsigned char EPhysics::Collide_TryStairStep(int a0, int a1, int a2)
             return 1;
         } else {
             v26 = *(float *)(a0 + (*(int *)(a0 + 128) << 4) + 84);
-            v34 = ((Unk *)(a0 + 20))->Func_00401e20((int)&v83, a1);
-            v38 = ((Unk *)v34)->Func_00401900((int)this + 224);
-            v28 = (1.0f - ((Unk *)(a0 + 144))->Func_00401900((int)this + 224)) * v26 + v38;
+            v34 = ((Unk *)(a0 + 20))->Func_00401e20((int)&v83, (int)&vec3);
+            v38 = ((EVec3 *)v34)->Dot(*(const EVec3 *)((int)this + 224));
+            v28 = (1.0f - ((EVec3 *)(a0 + 144))->Dot(*(const EVec3 *)((int)this + 224))) * v26 + v38;
             if (v28 > m_114) {
                 return 0;
             }
@@ -1401,16 +1405,16 @@ void EPhysics::SetupDefaultCollision()
     } else {
         if (*(int *)(v5 + 104) != 0) {
             if (*(unsigned short *)(v5 + 38) != 0xffff) {
-                ((ECollisionManager *)*(int *)Slot(*(int *)(v5 + 52)))->Unregister_0040c060(v5);
+                ((ECollisionManager *)*(int *)Slot(*(int *)(v5 + 52)))->Unregister_0040c060((EEntity *)v5);
                 m_110 = 5;
-                ((ECollisionManager *)*(int *)Slot(*(int *)(v5 + 52)))->Register_0040bf90(v5);
+                ((ECollisionManager *)*(int *)Slot(*(int *)(v5 + 52)))->Register_0040bf90((EEntity *)v5);
             } else {
                 m_110 = 5;
             }
         } else {
             if (Bool((int)((unsigned int)0 < ((unsigned int)*(int *)(v11 + 84) >> 5 & 0x7ffffff)))) {
                 ((Unk *)&v21)->Func_0042e790(v11 + 28);
-                SetCollision((int)&v21, 1);
+                SetCollision((const ESphere *)&v21, 1);
                 SetFlag(1, 1);
             } else {
                 if (((EMesh *)v11)->HasCollision()) {
@@ -1430,7 +1434,7 @@ void EPhysics::SetupDefaultCollision()
 }
 
 // EPhysics::SetCollisionType(EPrimitiveType)
-void EPhysics::SetCollisionType(int a0)
+void EPhysics::SetCollisionType(EPrimitiveType a0)
 {
     int v26;
     int v21;
@@ -1440,13 +1444,13 @@ void EPhysics::SetCollisionType(int a0)
     if (m_110 == 5) {
         return;
     }
-    if (m_110 == a0) {
+    if (m_110 == (int)a0) {
         return;
     }
     v5 = m_110;
-    m_110 = a0;
+    m_110 = (int)a0;
     if ((m_54 & 1)) {
-        if (a0 == 4) {
+        if ((int)a0 == 4) {
             v21 = m_50;
             Func_0040edf0(v21, Func_00467520((int)&v11, 0));
         } else {
@@ -1466,7 +1470,7 @@ int EPhysics::GetCollisionType()
 }
 
 // EPhysics::SetFlag(EPhysicsFlag, bool)
-void EPhysics::SetFlag(int a0, unsigned char a1)
+void EPhysics::SetFlag(EPhysicsFlag a0, bool a1)
 {
     if (a1) {
         _SetFlag(a0);
@@ -1484,19 +1488,19 @@ void EPhysics::UpdateCollision()
     if (g_786ac0 == 0) {
         v5 = m_50;
         v11 = *(int *)*(int *)(v5 + 52);
-        ((ECollisionManager *)v11)->Update_0040c410(m_50);
+        ((ECollisionManager *)v11)->Update_0040c410((EEntity *)(m_50));
     }
 }
 
 // EPhysics::_ComputeWalkability(EPhysics::ECollideEx&, float, EVec3 const&)
-void EPhysics::_ComputeWalkability(int a0, int a1, int a2)
+void EPhysics::_ComputeWalkability(int a0, int a1, const EVec3 &vec3)
 {
     float v21;
     float v11;
     unsigned char v5;
 
     v21 = *(int *)(a0 + 124) != 3 && *(int *)(a0 + 124) != 4 ? *(float *)g_77ed20 : 0.85f;
-    v11 = ((Unk *)(a0 + 144))->Func_00401900((int)this + 236);
+    v11 = ((EVec3 *)(a0 + 144))->Dot(*(const EVec3 *)((int)this + 236));
     v5 = !(*(int *)(a0 + 172) & 128) && !(v11 >= v21) ? 0 : 1;
     if (*(int *)(a0 + 172) & 72 || (*(int *)(a0 + 168) != 0 && Bool((int)((*(int *)(*(int *)(a0 + 168) + 4) & 4) != 0))) || (*(int *)(a0 + 168) != 0 && ((unsigned int)m_a4 >> 4 & 1) && Bool((int)((*(int *)(*(int *)(a0 + 168) + 4) & 8) != 0)))) {
         v5 = 0;
@@ -1506,7 +1510,7 @@ void EPhysics::_ComputeWalkability(int a0, int a1, int a2)
         *(unsigned char *)(a0 + 208) = 1;
         return;
     }
-    if (!(*(int *)(a0 + 172) & 8) && ((Unk *)(a0 + 156))->Func_00401900((int)this + 224) > 0.25f) {
+    if (!(*(int *)(a0 + 172) & 8) && ((EVec3 *)(a0 + 156))->Dot(*(const EVec3 *)((int)this + 224)) > 0.25f) {
         *(unsigned char *)(a0 + 208) = 1;
     }
 }
@@ -1542,7 +1546,7 @@ int Class_0046c670::Func_0046c670(int a0, int a1, int a2)
 }
 
 // EPhysics::SafeSetAbsPosition(EVec3 const&, unsigned short, bool)
-bool EPhysics::SafeSetAbsPosition(int a0, unsigned short a1, unsigned char a2)
+bool EPhysics::SafeSetAbsPosition(const EVec3 &vec3, unsigned short a1, bool a2)
 {
     float v21;
     float v11;
@@ -1551,7 +1555,7 @@ bool EPhysics::SafeSetAbsPosition(int a0, unsigned short a1, unsigned char a2)
     v5 = 0.0f;
     v11 = 0.0f;
     v21 = 0.0f;
-    if (!FindSafePosition((int)&v21, a0, a1, a2, 0)) {
+    if (!FindSafePosition((int)&v21, (int)&vec3, a1, a2, 0)) {
         return false;
     }
     SetAbsPosition((int)&v21, 1);
@@ -1559,7 +1563,7 @@ bool EPhysics::SafeSetAbsPosition(int a0, unsigned short a1, unsigned char a2)
 }
 
 // EPhysics::PointCheck(EMat4 const&, EVec3*, float*)
-unsigned char EPhysics::PointCheck_0046cae0(int a0, int a1, int a2)
+unsigned char EPhysics::PointCheck_0046cae0(const EMat4 &mat4, int a1, int a2)
 {
     S44 v83;
     unsigned char v70;
@@ -1573,11 +1577,11 @@ unsigned char EPhysics::PointCheck_0046cae0(int a0, int a1, int a2)
     S44 v5;
 
     ((Unk *)&v59)->Func_004156d0(0);
-    ((ECollide *)&v59)->InitFor(m_50, a0);
-    ((Unk *)&v59)->Func_0046cbb0(a0 + 48);
+    ((ECollide *)&v59)->InitFor((EEntity *)(m_50), (const EMat4 *)&mat4);
+    ((Unk *)&v59)->Func_0046cbb0((int)&mat4 + 48);
     v28 = v28 | 8;
     v28 = v28 | 0x400;
-    v70 = ((ECollisionManager *)m_58)->CheckCollision((int)&v59);
+    v70 = ((ECollisionManager *)m_58)->CheckCollision(*(ECollide *)&v59);
     if (v70) {
         if (a1 != 0) {
             *(S12 *)a1 = *(S12 *)&v11;
@@ -1738,18 +1742,18 @@ void Func_0046d1e0(int a0, int a1, int a2, int a3, int a4)
 }
 
 // EPhysics::CanPush(EPhysics*)
-bool EPhysics::CanPush(int a0)
+bool EPhysics::CanPush(EPhysics *physics)
 {
-    if ((*(int *)(a0 + 184) != 0 ? *(int *)(*(int *)(a0 + 184) + 64) : 0) != 0) {
+    if ((*(int *)((int)physics + 184) != 0 ? *(int *)(*(int *)((int)physics + 184) + 64) : 0) != 0) {
         return false;
     }
-    if (!m_10a || !*(unsigned char *)(a0 + 0x10a)) {
+    if (!m_10a || !*(unsigned char *)((int)physics + 0x10a)) {
         return false;
     }
-    if (m_10a <= (*(unsigned char *)(a0 + 0x10a) & -2)) {
+    if (m_10a <= (*(unsigned char *)((int)physics + 0x10a) & -2)) {
         return false;
     }
-    if (!Bool((int)((K(2) & *(int *)(a0 + 84)) != 0))) {
+    if (!Bool((int)((K(2) & *(int *)((int)physics + 84)) != 0))) {
         return false;
     }
     return true;

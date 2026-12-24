@@ -19,7 +19,6 @@ extern int g_78bc20;
 struct Unk {
     int Func_00408960(int, int);
     int Func_00433e50(int, int);
-    int Func_00438b70(int);
     int Func_00484550(int, int);
     int Func_00485280();
     int Func_00559800();
@@ -42,7 +41,6 @@ struct Unk {
     int Func_0055b060(int);
     int Func_0055b090();
     int Func_005daac0(int, int, int, float, int, int, int, int, int, int);
-    int Func_0069f530(int);
 };
 
 int Func_006ed06e(int, int, int);
@@ -150,18 +148,19 @@ public:
 
 class EFont : public Unk {
 public:
-    int Display3dTextOriented(float, float, float, int, int, int, int, int, int, int);
+    int Display3dTextOriented(float, float, float, const char *, unsigned int, const EVec4 *, const EVec4 *, const EVec3 *, const EEuler *, const EMat4 *);
     float DisplayText2(float, float, int, int, int, int, int, int, float, int, int, float, int);
-    float WordWrap(int, float, int, float);
+    float WordWrap(const char *, float, EArray<EString> &, float);
 };
 
 class EListBase : public Unk {
 public:
-    int FindIndex(int);
+    int FindIndex(unsigned int);
 };
 
 class EMesh : public Unk {
 public:
+    int FindJoint(const char *);
     int GetInclusiveTrans();
 };
 
@@ -170,24 +169,29 @@ public:
     bool InAction(int);
 };
 
+class EQuat : public Unk {
+public:
+    int ToEuler(int);
+};
+
 class EScriptTextManager : public Unk {
 public:
     int Construct();
     void Destruct();
     int Startup();
     void PurgeAllLines();
-    int AddLine2(int a0, int a1, int a2, int a3, int a4, float a5, float a6, int a7, unsigned char a8, unsigned char a9, unsigned char a10, float a11, int a12);
+    int AddLine2(char *a0, EVec2 &vec2, EVec2 &vec2_2, EVec4 &vec4, EVec4 &vec4_2, float a5, float a6, int a7, bool a8, bool a9, bool a10, float a11, unsigned int a12);
     void render2d();
     void Render();
-    void SetDrawPriority(int a0, int a1);
-    void SetTextEnableFadeForHUD2(int a0, unsigned char a1);
-    void AdjustLine2(int a0, int a1, int a2, int a3, int a4, int a5);
-    void RemoveLine2(int a0);
-    void AttachToEntityBone(int a0, int a1, int a2);
-    int AddLine3(int a0, int a1, int a2, int a3, int a4, int a5, int a6, unsigned char a7, unsigned char a8);
-    int GetLine3(int a0);
-    void AdjustLine3(int a0, int a1, int a2, int a3, int a4, int a5, int a6);
-    void RemoveLine3(int a0);
+    void SetDrawPriority(unsigned int a0, unsigned int a1);
+    void SetTextEnableFadeForHUD2(unsigned int a0, bool a1);
+    void AdjustLine2(unsigned int a0, EVec2 &vec2, EVec2 &vec2_2, EVec4 &vec4, EVec4 &vec4_2, const char *str);
+    void RemoveLine2(unsigned int a0);
+    void AttachToEntityBone(int a0, EMeshEntity *meshEntity, char *a2);
+    int AddLine3(char *a0, EVec3 &vec3, EVec3 &vec3_2, EVec4 &vec4, EVec4 &vec4_2, int a5, EEuler &euler, bool a7, bool a8);
+    int GetLine3(unsigned int a0);
+    void AdjustLine3(unsigned int a0, EVec3 &vec3, EVec3 &vec3_2, EVec4 &vec4, EVec4 &vec4_2, const char *str, EEuler &euler);
+    void RemoveLine3(unsigned int a0);
     void render3d();
 
     int m_0;
@@ -201,7 +205,7 @@ public:
 class GameApp : public Unk {
 public:
     int GetCurrentCamera();
-    int LookupLocalizedString(int);
+    int LookupLocalizedString(const char *);
 };
 
 // EScriptTextManager::EScriptTextManager()
@@ -249,7 +253,7 @@ void EScriptTextManager::PurgeAllLines()
 }
 
 // EScriptTextManager::AddLine2(char*, EVec2&, EVec2&, EVec4&, EVec4&, float, float, int, bool, bool, bool, float, unsigned int)
-int EScriptTextManager::AddLine2(int a0, int a1, int a2, int a3, int a4, float a5, float a6, int a7, unsigned char a8, unsigned char a9, unsigned char a10, float a11, int a12)
+int EScriptTextManager::AddLine2(char *a0, EVec2 &vec2, EVec2 &vec2_2, EVec4 &vec4, EVec4 &vec4_2, float a5, float a6, int a7, bool a8, bool a9, bool a10, float a11, unsigned int a12)
 {
     int v21;
     int v11;
@@ -260,17 +264,17 @@ int EScriptTextManager::AddLine2(int a0, int a1, int a2, int a3, int a4, float a
         return -1;
     }
     v5 = ((Unk *)m_0)->Func_0055ab90(v11);
-    (int)strncpy((char *)(v5 + 4), (const char *)((GameApp *)g_78bc20)->LookupLocalizedString(a0), 255);
+    (int)strncpy((char *)(v5 + 4), (const char *)((GameApp *)g_78bc20)->LookupLocalizedString((const char *)a0), 255);
     *(unsigned char *)(v5 + 0x102) = 0;
-    *(S8 *)(v5 + 0x104) = *(S8 *)a1;
-    *(S8 *)(v5 + 0x10c) = *(S8 *)a2;
+    *(S8 *)(v5 + 0x104) = *(S8 *)&vec2;
+    *(S8 *)(v5 + 0x10c) = *(S8 *)&vec2_2;
     *(float *)(v5 + 0x118) = a5;
     *(float *)(v5 + 0x11c) = a6;
     *(int *)(v5 + 0x148) = 0;
     *(int *)(v5 + 0x120) = a7;
     *(float *)(v5 + 0x114) = 0.0f;
-    *(S16 *)(v5 + 0x124) = *(S16 *)a3;
-    *(S16 *)(v5 + 0x134) = *(S16 *)a4;
+    *(S16 *)(v5 + 0x124) = *(S16 *)&vec4;
+    *(S16 *)(v5 + 0x134) = *(S16 *)&vec4_2;
     *(unsigned char *)(v5 + 0x144) = a8;
     *(int *)(v5 + 0x150) = (int)(a8 != 0) + 1;
     *(unsigned char *)(v5 + 0x14c) = a9;
@@ -401,7 +405,7 @@ void EScriptTextManager::render2d()
             ((Unk *)(g_78bc20 + 0x95a0))->Func_005daac0(*(int *)(v117 + 0x120), v117 + 0x104, v117 + 4, *(float *)(v117 + 0x158), (int)&v24, v117 + 0x10c, 0, 0, *(int *)(v117 + 0x150), 0);
         } else {
             ((Unk *)&v43)->Func_00484550(0, 0);
-            ((EFont *)v94)->WordWrap(v117 + 4, *(float *)(v117 + 0x158), (int)&v43, *(float *)(v117 + 0x10c));
+            ((EFont *)v94)->WordWrap((const char *)(v117 + 4), *(float *)(v117 + 0x158), *(EArray<EString> *)&v43, *(float *)(v117 + 0x10c));
             v80 = 0;
             for (; (unsigned int)v80 < ((unsigned int)(*(int *)&v43) >> 5 & 0x7ffffff); v80 = v80 + 1) {
                 v96 = v80 * 12 + v38;
@@ -425,7 +429,7 @@ void EScriptTextManager::Render()
 }
 
 // EScriptTextManager::SetDrawPriority(unsigned int, unsigned int)
-void EScriptTextManager::SetDrawPriority(int a0, int a1)
+void EScriptTextManager::SetDrawPriority(unsigned int a0, unsigned int a1)
 {
     int v5;
 
@@ -437,7 +441,7 @@ void EScriptTextManager::SetDrawPriority(int a0, int a1)
 }
 
 // EScriptTextManager::SetTextEnableFadeForHUD2(unsigned int, bool)
-void EScriptTextManager::SetTextEnableFadeForHUD2(int a0, unsigned char a1)
+void EScriptTextManager::SetTextEnableFadeForHUD2(unsigned int a0, bool a1)
 {
     int v5;
 
@@ -449,7 +453,7 @@ void EScriptTextManager::SetTextEnableFadeForHUD2(int a0, unsigned char a1)
 }
 
 // EScriptTextManager::AdjustLine2(unsigned int, EVec2&, EVec2&, EVec4&, EVec4&, char const*)
-void EScriptTextManager::AdjustLine2(int a0, int a1, int a2, int a3, int a4, int a5)
+void EScriptTextManager::AdjustLine2(unsigned int a0, EVec2 &vec2, EVec2 &vec2_2, EVec4 &vec4, EVec4 &vec4_2, const char *str)
 {
     int v5;
 
@@ -457,44 +461,44 @@ void EScriptTextManager::AdjustLine2(int a0, int a1, int a2, int a3, int a4, int
     if (v5 == 0) {
         return;
     }
-    if (*(float *)a1 >= 0.0f) {
-        *(float *)(v5 + 0x104) = *(float *)a1;
+    if (*(float *)&vec2 >= 0.0f) {
+        *(float *)(v5 + 0x104) = *(float *)&vec2;
     }
-    if (*(float *)(a1 + 4) >= 0.0f) {
-        *(float *)(v5 + 0x108) = *(float *)(a1 + 4);
+    if (*(float *)((int)&vec2 + 4) >= 0.0f) {
+        *(float *)(v5 + 0x108) = *(float *)((int)&vec2 + 4);
     }
-    if (*(float *)a2 >= 0.0f) {
-        *(float *)(v5 + 0x10c) = *(float *)a2;
+    if (*(float *)&vec2_2 >= 0.0f) {
+        *(float *)(v5 + 0x10c) = *(float *)&vec2_2;
     }
-    if (*(float *)(a2 + 4) >= 0.0f) {
-        *(float *)(v5 + 0x110) = *(float *)(a2 + 4);
+    if (*(float *)((int)&vec2_2 + 4) >= 0.0f) {
+        *(float *)(v5 + 0x110) = *(float *)((int)&vec2_2 + 4);
     }
-    if (*(float *)a3 >= 0.0f) {
-        *(float *)(v5 + 0x124) = *(float *)a3;
+    if (*(float *)&vec4 >= 0.0f) {
+        *(float *)(v5 + 0x124) = *(float *)&vec4;
     }
-    if (*(float *)(a3 + 4) >= 0.0f) {
-        *(float *)(v5 + 0x128) = *(float *)(a3 + 4);
+    if (*(float *)((int)&vec4 + 4) >= 0.0f) {
+        *(float *)(v5 + 0x128) = *(float *)((int)&vec4 + 4);
     }
-    if (*(float *)(a3 + 8) >= 0.0f) {
-        *(float *)(v5 + 0x12c) = *(float *)(a3 + 8);
+    if (*(float *)((int)&vec4 + 8) >= 0.0f) {
+        *(float *)(v5 + 0x12c) = *(float *)((int)&vec4 + 8);
     }
-    if (*(float *)a4 >= 0.0f) {
-        *(float *)(v5 + 0x134) = *(float *)a4;
+    if (*(float *)&vec4_2 >= 0.0f) {
+        *(float *)(v5 + 0x134) = *(float *)&vec4_2;
     }
-    if (*(float *)(a4 + 4) >= 0.0f) {
-        *(float *)(v5 + 0x138) = *(float *)(a4 + 4);
+    if (*(float *)((int)&vec4_2 + 4) >= 0.0f) {
+        *(float *)(v5 + 0x138) = *(float *)((int)&vec4_2 + 4);
     }
-    if (*(float *)a4 >= 0.0f) {
-        *(float *)(v5 + 0x13c) = *(float *)(a4 + 8);
+    if (*(float *)&vec4_2 >= 0.0f) {
+        *(float *)(v5 + 0x13c) = *(float *)((int)&vec4_2 + 8);
     }
-    if (a5 != 0) {
-        (int)strncpy((char *)(v5 + 4), (const char *)((GameApp *)g_78bc20)->LookupLocalizedString(a5), 255);
+    if (str != 0) {
+        (int)strncpy((char *)(v5 + 4), (const char *)((GameApp *)g_78bc20)->LookupLocalizedString(str), 255);
         *(unsigned char *)(v5 + 0x102) = 0;
     }
 }
 
 // EScriptTextManager::RemoveLine2(unsigned int)
-void EScriptTextManager::RemoveLine2(int a0)
+void EScriptTextManager::RemoveLine2(unsigned int a0)
 {
     int v5;
 
@@ -510,21 +514,21 @@ void EScriptTextManager::RemoveLine2(int a0)
 }
 
 // EScriptTextManager::AttachToEntityBone(int, EMeshEntity*, char*)
-void EScriptTextManager::AttachToEntityBone(int a0, int a1, int a2)
+void EScriptTextManager::AttachToEntityBone(int a0, EMeshEntity *meshEntity, char *a2)
 {
     int v5;
 
     v5 = ((Unk *)m_c)->Func_0055b010(a0);
-    if (v5 == 0 || a1 == 0 || a2 == 0) {
+    if (v5 == 0 || meshEntity == 0 || a2 == 0) {
         return;
     }
-    *(int *)(v5 + 0x14c) = a1;
+    *(int *)(v5 + 0x14c) = (int)meshEntity;
     (int)strncpy((char *)(v5 + 0x151), (const char *)a2, 128);
     *(unsigned char *)(v5 + 0x1d0) = 0;
 }
 
 // EScriptTextManager::AddLine3(char*, EVec3&, EVec3&, EVec4&, EVec4&, int, EEuler&, bool, bool)
-int EScriptTextManager::AddLine3(int a0, int a1, int a2, int a3, int a4, int a5, int a6, unsigned char a7, unsigned char a8)
+int EScriptTextManager::AddLine3(char *a0, EVec3 &vec3, EVec3 &vec3_2, EVec4 &vec4, EVec4 &vec4_2, int a5, EEuler &euler, bool a7, bool a8)
 {
     int v21;
     int v11;
@@ -536,17 +540,17 @@ int EScriptTextManager::AddLine3(int a0, int a1, int a2, int a3, int a4, int a5,
     }
     v5 = ((Unk *)m_c)->Func_0055b060(v11);
     if (a7) {
-        (int)strncpy((char *)(v5 + 4), (const char *)((GameApp *)g_78bc20)->LookupLocalizedString(a0), 255);
+        (int)strncpy((char *)(v5 + 4), (const char *)((GameApp *)g_78bc20)->LookupLocalizedString((const char *)a0), 255);
     } else {
         (int)strncpy((char *)(v5 + 4), (const char *)a0, 255);
     }
     *(unsigned char *)(v5 + 0x102) = 0;
-    *(S12 *)(v5 + 0x104) = *(S12 *)a1;
-    *(S12 *)(v5 + 0x110) = *(S12 *)a2;
+    *(S12 *)(v5 + 0x104) = *(S12 *)&vec3;
+    *(S12 *)(v5 + 0x110) = *(S12 *)&vec3_2;
     *(int *)(v5 + 0x11c) = a5;
-    *(S16 *)(v5 + 0x120) = *(S16 *)a3;
-    *(S16 *)(v5 + 0x130) = *(S16 *)a4;
-    *(S12 *)(v5 + 0x140) = *(S12 *)a6;
+    *(S16 *)(v5 + 0x120) = *(S16 *)&vec4;
+    *(S16 *)(v5 + 0x130) = *(S16 *)&vec4_2;
+    *(S12 *)(v5 + 0x140) = *(S12 *)&euler;
     *(unsigned char *)(v5 + 0x151) = 0;
     *(int *)(v5 + 0x14c) = 0;
     *(unsigned char *)(v5 + 0x150) = a8;
@@ -562,7 +566,7 @@ int EScriptTextManager::AddLine3(int a0, int a1, int a2, int a3, int a4, int a5,
 }
 
 // EScriptTextManager::GetLine3(unsigned int)
-int EScriptTextManager::GetLine3(int a0)
+int EScriptTextManager::GetLine3(unsigned int a0)
 {
     int v5;
 
@@ -571,7 +575,7 @@ int EScriptTextManager::GetLine3(int a0)
 }
 
 // EScriptTextManager::AdjustLine3(unsigned int, EVec3&, EVec3&, EVec4&, EVec4&, char const*, EEuler&)
-void EScriptTextManager::AdjustLine3(int a0, int a1, int a2, int a3, int a4, int a5, int a6)
+void EScriptTextManager::AdjustLine3(unsigned int a0, EVec3 &vec3, EVec3 &vec3_2, EVec4 &vec4, EVec4 &vec4_2, const char *str, EEuler &euler)
 {
     int v5;
 
@@ -579,19 +583,19 @@ void EScriptTextManager::AdjustLine3(int a0, int a1, int a2, int a3, int a4, int
     if (v5 == 0) {
         return;
     }
-    *(S12 *)(v5 + 0x104) = *(S12 *)a1;
-    *(S12 *)(v5 + 0x110) = *(S12 *)a2;
-    *(S16 *)(v5 + 0x120) = *(S16 *)a3;
-    *(S16 *)(v5 + 0x130) = *(S16 *)a4;
-    *(S12 *)(v5 + 0x140) = *(S12 *)a6;
-    if (a5 != 0) {
-        (int)strncpy((char *)(v5 + 4), (const char *)((GameApp *)g_78bc20)->LookupLocalizedString(a5), 255);
+    *(S12 *)(v5 + 0x104) = *(S12 *)&vec3;
+    *(S12 *)(v5 + 0x110) = *(S12 *)&vec3_2;
+    *(S16 *)(v5 + 0x120) = *(S16 *)&vec4;
+    *(S16 *)(v5 + 0x130) = *(S16 *)&vec4_2;
+    *(S12 *)(v5 + 0x140) = *(S12 *)&euler;
+    if (str != 0) {
+        (int)strncpy((char *)(v5 + 4), (const char *)((GameApp *)g_78bc20)->LookupLocalizedString(str), 255);
         *(unsigned char *)(v5 + 0x102) = 0;
     }
 }
 
 // EScriptTextManager::RemoveLine3(unsigned int)
-void EScriptTextManager::RemoveLine3(int a0)
+void EScriptTextManager::RemoveLine3(unsigned int a0)
 {
     int v5;
 
@@ -643,24 +647,24 @@ void EScriptTextManager::render3d()
             *(float *)((int)&v45 + 4) = *(float *)(v39 + 4);
             *(float *)((int)&v45 + 8) = *(float *)(v39 + 8);
             *(float *)((int)&v45 + 12) = *(float *)(v39 + 12);
-            *(int *)((int)&v70 + 12) = ((Unk *)&v45)->Func_0069f530((int)&v59);
+            *(int *)((int)&v70 + 12) = ((EQuat *)&v45)->ToEuler((int)&v59);
             (*(float *)&v70) = *(float *)*(int *)((int)&v70 + 12);
             *(float *)((int)&v70 + 4) = *(float *)(*(int *)((int)&v70 + 12) + 4);
             *(float *)((int)&v70 + 8) = *(float *)(*(int *)((int)&v70 + 12) + 8);
-            ((EFont *)v26)->Display3dTextOriented(*(float *)(v11 + 0x104), *(float *)(v11 + 0x108), *(float *)(v11 + 0x10c), v11 + 4, 8, v11 + 0x120, v11 + 0x130, v11 + 0x110, (int)&v70, 0);
+            ((EFont *)v26)->Display3dTextOriented(*(float *)(v11 + 0x104), *(float *)(v11 + 0x108), *(float *)(v11 + 0x10c), (const char *)(v11 + 4), 8, (const EVec4 *)(v11 + 0x120), (const EVec4 *)(v11 + 0x130), (const EVec3 *)(v11 + 0x110), (const EEuler *)&v70, 0);
         } else {
             v83 = 0;
             memcpy((void *)&v91, (void *)&g_7933e0_c, 64);
             if (*(int *)(v11 + 0x14c) != 0 && (v11 + 0x151)) {
                 v92 = *(int *)(*(int *)(v11 + 0x14c) + 168);
-                v93 = ((Unk *)v92)->Func_00438b70(v11 + 0x151);  // ETriggerA8::FindBone
+                v93 = ((EMesh *)v92)->FindJoint((const char *)(v11 + 0x151));
                 v94 = *(int *)(*(int *)(v11 + 0x14c) + 168);
                 v113 = ((EMesh *)v94)->GetInclusiveTrans();
                 ((Unk *)v113)->Func_00433e50((int)&v117, v93);
                 memcpy((void *)&v91, (void *)&v117, 64);
                 v83 = (int)&v91;
             }
-            ((EFont *)v26)->Display3dTextOriented(*(float *)(v11 + 0x104), *(float *)(v11 + 0x108), *(float *)(v11 + 0x10c), v11 + 4, 8, v11 + 0x120, v11 + 0x130, v11 + 0x110, v11 + 0x140, v83);
+            ((EFont *)v26)->Display3dTextOriented(*(float *)(v11 + 0x104), *(float *)(v11 + 0x108), *(float *)(v11 + 0x10c), (const char *)(v11 + 4), 8, (const EVec4 *)(v11 + 0x120), (const EVec4 *)(v11 + 0x130), (const EVec3 *)(v11 + 0x110), (const EEuler *)(v11 + 0x140), (const EMat4 *)v83);
         }
     }
 }

@@ -28,8 +28,6 @@ int Func_005943d0(int);
 int Func_00594790(int);
 int Func_00595500(int);
 void Func_00597d50();
-bool Func_005afd10(int, int, int);
-int Func_005b0330(int, int, int, int);
 int Func_006aef20(int);
 int Func_006aef40(int, int);
 int Func_006af080(int, int);
@@ -39,10 +37,12 @@ int Func_006af7b0(int, const char *);
 int Func_006af930(int, int);
 int Func_006afa10(int, int, int);
 int Func_006b0180(int, int);
-int GetScriptName(int);
+int GetScriptName(lua_State *);
+bool Lua_GetLSOPosition(lua_State *, int, EVec3 &);
 int Lua_LSOToMeshEntity(int, int, int);
+int Lua_ToColor(int, int, int, int);
 float Lua_ToNumberStrict(int, int, int);
-bool _lh_checkArgs(int, int, int);
+bool _lh_checkArgs(lua_State *, int, int);
 
 class Class_005926f0 : public Unk {
 public:
@@ -55,16 +55,16 @@ public:
 
 class ELightManager : public Unk {
 public:
-    int GetLight(int);
+    int GetLight(unsigned int);
 };
 
 class EMeshEntity : public Unk {
 public:
     int FadeInAura(float);
     int FadeOutAura(float);
-    int SetAuraColor(int);
-    int SetColor(int, float);
-    int SetSolidColor(int);
+    int SetAuraColor(const EVec4 &);
+    int SetColor(const EVec3 &, float);
+    int SetSolidColor(const EVec4 &);
 };
 
 class GameApp : public Unk {
@@ -89,7 +89,7 @@ int Func_00590810(int a0)
     int v5;
 
     v5 = Func_006aef20(a0);  // lua_gettop
-    if (!_lh_checkArgs(a0, 4, 4)) {
+    if (!_lh_checkArgs((lua_State *)a0, 4, 4)) {
         return 0;
     }
     v45 = Func_006af380(a0, 1);  // lua_tonumber
@@ -158,7 +158,7 @@ int Func_00591020(int a0)
     int v5;
 
     v5 = Func_006aef20(a0);  // lua_gettop
-    if (!_lh_checkArgs(a0, 3, 3)) {
+    if (!_lh_checkArgs((lua_State *)a0, 3, 3)) {
         return 0;
     }
     v26 = Lua_ToNumberStrict(a0, 1, 0);
@@ -217,7 +217,7 @@ int Func_00591590(int a0)
     int v5;
 
     v5 = Func_006aef20(a0);  // lua_gettop
-    if (!_lh_checkArgs(a0, 4, 4)) {
+    if (!_lh_checkArgs((lua_State *)a0, 4, 4)) {
         return 0;
     }
     v28 = Lua_ToNumberStrict(a0, 1, 0);
@@ -287,7 +287,7 @@ int Func_005918e0(int a0)
     int v5;
 
     v5 = Func_006aef20(a0);  // lua_gettop
-    if (!_lh_checkArgs(a0, 1, 3)) {
+    if (!_lh_checkArgs((lua_State *)a0, 1, 3)) {
         return 0;
     }
     v26 = Lua_ToNumberStrict(a0, 1, 0);
@@ -369,17 +369,17 @@ bool Func_005925a0(int a0, int a1, int a2)
                 v26 = 0;
                 Func_006aef40(a0, -2);  // lua_settop
             }
-            if (Func_005afd10(a0, -1, (int)&v45)) {  // GetObjectPosition
+            if (Lua_GetLSOPosition((lua_State *)a0, -1, *(EVec3 *)&v45)) {
                 ((Unk *)a1)->Func_005926f0((int)&v45);
             } else {
-                GetScriptName(a0);
+                GetScriptName((lua_State *)a0);
             }
             if (v26) {
                 Func_006aef40(a0, -2);  // lua_settop
             }
         } else {
             if (v21 != 0) {
-                GetScriptName(a0);
+                GetScriptName((lua_State *)a0);
             }
         }
         Func_006aef40(a0, -2);  // lua_settop
@@ -428,7 +428,7 @@ int Func_00593bf0(int a0)
     int v5;
 
     v5 = Func_006aef20(a0);  // lua_gettop
-    if (!_lh_checkArgs(a0, 4, 5)) {
+    if (!_lh_checkArgs((lua_State *)a0, 4, 5)) {
         return 0;
     }
     v11 = Lua_LSOToMeshEntity(a0, 1, 0);
@@ -484,7 +484,7 @@ int Func_00593bf0(int a0)
         v117 = 0.0f;
     }
     v21 = v117;
-    ((EMeshEntity *)v11)->SetColor((int)&v59, v21);
+    ((EMeshEntity *)v11)->SetColor(*(const EVec3 *)&v59, v21);
     return 0;
 }
 
@@ -508,14 +508,14 @@ int Func_005943d0(int a0)
     int v5;
 
     v5 = Func_006aef20(a0);  // lua_gettop
-    if (!_lh_checkArgs(a0, 5, 10)) {
+    if (!_lh_checkArgs((lua_State *)a0, 5, 10)) {
         return 0;
     }
     v26 = Lua_LSOToMeshEntity(a0, 1, 0);
     if (v26 == 0) {
         return 0;
     }
-    Func_005b0330((int)&v59, a0, 2, 0);  // GetColorArg
+    Lua_ToColor((int)&v59, a0, 2, 0);
     if (v5 >= 6) {
         v83 = Lua_ToNumberStrict(a0, 6, 1);
     } else {
@@ -553,7 +553,7 @@ int Func_005943d0(int a0)
     }
     v39 = v113;
     if (v45 != 0.0f) {
-        ((EMeshEntity *)v26)->SetAuraColor((int)&v59);
+        ((EMeshEntity *)v26)->SetAuraColor(*(const EVec4 *)&v59);
         ((EMeshEntity *)v26)->FadeInAura(v39);
     } else {
         ((EMeshEntity *)v26)->FadeOutAura(v39);
@@ -580,7 +580,7 @@ int Func_00594790(int a0)
     int v5;
 
     v5 = Func_006aef20(a0);  // lua_gettop
-    if (!_lh_checkArgs(a0, 5, 5)) {
+    if (!_lh_checkArgs((lua_State *)a0, 5, 5)) {
         return 0;
     }
     v21 = Lua_LSOToMeshEntity(a0, 1, 0);
@@ -635,7 +635,7 @@ int Func_00594790(int a0)
     v59 = v93;
     v45 = v92;
     v39 = v91;
-    ((EMeshEntity *)v21)->SetSolidColor((int)&v70);
+    ((EMeshEntity *)v21)->SetSolidColor(*(const EVec4 *)&v70);
     return 0;
 }
 
@@ -655,13 +655,13 @@ int Func_00595500(int a0)
     int v5;
 
     v5 = Func_006aef20(a0);  // lua_gettop
-    if (!_lh_checkArgs(a0, 4, 5)) {
+    if (!_lh_checkArgs((lua_State *)a0, 4, 5)) {
         return 0;
     }
     if (Func_006af080(a0, 1) == 1) {  // lua_type
         return 0;
     }
-    v21 = Func_006af3d0(a0, 1);  // lua_torawvalue
+    v21 = Func_006af3d0(a0, 1);  // lua_toid
     v45 = Lua_ToNumberStrict(a0, 2, 0);
     v39 = Lua_ToNumberStrict(a0, 3, 0);
     v28 = Lua_ToNumberStrict(a0, 4, 0);

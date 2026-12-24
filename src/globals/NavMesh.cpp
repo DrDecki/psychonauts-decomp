@@ -1,4 +1,4 @@
-// Globals of NavMesh.cpp.
+// RTEngine/NavMesh.cpp
 
 #include "globals.h"
 
@@ -9,4 +9,4 @@ static const float RAD_TO_DEG_F = (float)RAD_TO_DEG;
 
 EProfileZone g_zNavigation("Navigation", ZONE_UPDATE, false);
 
-ZeroVector3 g_navZero;
+EVec3Zero g_navZero;

@@ -12,12 +12,9 @@ extern char g_7952b8_c;
 
 // member functions of any class
 struct Unk {
-    float Func_00401900(int);
     int Func_00401e20(int, int);
     float Func_00413310();
-    int Func_00418a10(int, int);
     int Func_005f71c0(int);
-    int Func_005f71f0(int, int);
     void Func_005f8230(int, int, int);
 };
 
@@ -30,15 +27,16 @@ public:
 
 class EMeshEntity : public Unk {
 public:
-    int Construct(int, int);
+    int Construct(EDomain *, const char *);
     int Destruct();
 };
 
 class ERopeEntity : public Unk {
 public:
-    int Construct(int a0, int a1);
+    int Construct(EDomain *domain, const char *str);
     int Func_005f71c0(int a0);
-    void SetEndpoints(int a0, int a1);
+    void SetEndpoints(const EVec3 &vec3, const EVec3 &vec3_2);
+    int SetEndpoints(int, int);
 
     int m_0;
     char pad4[0x10c];
@@ -52,15 +50,21 @@ public:
     float m_15c;
 };
 
+class EVec3 : public Unk {
+public:
+    int Cross(int, int);
+    float Dot(const EVec3 &);
+};
+
 // ERopeEntity::ERopeEntity(EDomain*, char const*)
-int ERopeEntity::Construct(int a0, int a1)
+int ERopeEntity::Construct(EDomain *domain, const char *str)
 {
     int v26;
     int v21;
     int v11;
     int v5;
 
-    ((EMeshEntity *)this)->Construct(a0, a1);
+    ((EMeshEntity *)this)->Construct(domain, str);
     m_0 = (int)&g_7138f4_c;
     m_110 = 0;
     v5 = (int)this + 0x114;
@@ -84,7 +88,7 @@ int ERopeEntity::Construct(int a0, int a1)
     m_154 = 5e+01f;
     m_158 = 0.3f;
     m_15c = 2.0f;
-    Func_005f71f0((int)&g_7952b8_c, (int)&g_7952b8_c);  // ERopeEntity::SetEndpoints(EVec3 const&, EVec3 const&)
+    SetEndpoints((int)&g_7952b8_c, (int)&g_7952b8_c);
     return (int)this;
 }
 
@@ -98,7 +102,7 @@ int ERopeEntity::Func_005f71c0(int a0)
 }
 
 // ERopeEntity::SetEndpoints(EVec3 const&, EVec3 const&)
-void ERopeEntity::SetEndpoints(int a0, int a1)
+void ERopeEntity::SetEndpoints(const EVec3 &vec3, const EVec3 &vec3_2)
 {
     S16 v92;
     S60 v91;
@@ -113,22 +117,22 @@ void ERopeEntity::SetEndpoints(int a0, int a1)
     S12 v11;
     S12 v5;
 
-    ((Unk *)a1)->Func_00401e20((int)&v11, a0);
-    *(S12 *)((int)this + 0x13c) = *(S12 *)a0;
-    *(S12 *)((int)this + 0x148) = *(S12 *)a1;
+    ((Unk *)&vec3_2)->Func_00401e20((int)&v11, (int)&vec3);
+    *(S12 *)((int)this + 0x13c) = *(S12 *)&vec3;
+    *(S12 *)((int)this + 0x148) = *(S12 *)&vec3_2;
     v28 = 0.0f;
     v26 = 1.0f;
     v21 = 0.0f;
-    ((Unk *)&v11)->Func_00418a10((int)&v39, (int)&v28);
+    ((EVec3 *)&v11)->Cross((int)&v39, (int)&v28);
     *(S12 *)((int)this + 0x114) = *(S12 *)&v39;
-    ((Unk *)((int)this + 0x114))->Func_00413310();  // Vector3::Normalize
-    ((Unk *)((int)this + 0x114))->Func_00418a10((int)&v5, (int)&v11);
-    ((Unk *)&v5)->Func_00413310();  // Vector3::Normalize
+    ((Unk *)((int)this + 0x114))->Func_00413310();  // EVec3::Normalize
+    ((EVec3 *)((int)this + 0x114))->Cross((int)&v5, (int)&v11);
+    ((Unk *)&v5)->Func_00413310();  // EVec3::Normalize
     v59 = 0.0f;
     v70 = 0.0f;
     v83 = 0.0f;
     *(S12 *)&v83 = *(S12 *)&v5;
-    v45 = -((Unk *)&v83)->Func_00401900(a0);
+    v45 = -((EVec3 *)&v83)->Dot(vec3);
     *(S16 *)((int)this + 0x120) = *(S16 *)&v83;
 }
 

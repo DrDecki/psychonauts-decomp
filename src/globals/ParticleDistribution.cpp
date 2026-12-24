@@ -2,4 +2,4 @@
 
 #include "globals.h"
 
-Color g_distributionDebugColor(1.0f, 0.5f, 0.5f, 1.0f);
+EVec4 g_distributionDebugColor(1.0f, 0.5f, 0.5f, 1.0f);

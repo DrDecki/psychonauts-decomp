@@ -12,7 +12,7 @@ public:
 
     char m_data[0x128];
 
-    static EClassInfo s_class;
+    static EClassInfo sm_ClassInfo;
 };
 
 class EMeshEmitterEntity {
@@ -23,8 +23,8 @@ public:
 
     char m_data[0x3a8];
 
-    static EClassInfo s_class;
+    static EClassInfo sm_ClassInfo;
 };
 
-EClassInfo EMeshEmitterMeshEntity::s_class("EntityType_Mesh", 1, &EMeshEmitterMeshEntity::Create, &g_meshEntityClass);
-EClassInfo EMeshEmitterEntity::s_class("EntityType_MeshEmitter", 11, &EMeshEmitterEntity::Create, &g_particleEmitterClass);
+EClassInfo EMeshEmitterMeshEntity::sm_ClassInfo("EntityType_Mesh", 1, &EMeshEmitterMeshEntity::Create, &g_meshEntityClass);
+EClassInfo EMeshEmitterEntity::sm_ClassInfo("EntityType_MeshEmitter", 11, &EMeshEmitterEntity::Create, &g_particleEmitterClass);

@@ -106,6 +106,7 @@ struct Unk {
     int Func_00534e20(int);
     int Func_00536440();
     int Func_00536460(int, int);
+    void Func_00536920(int, int);
     void Func_00536980(int);
     void Func_00536990(int);
     int Func_005369e0();
@@ -129,8 +130,8 @@ void Func_00535560(int);
 int Func_005358a0(int, int);
 int Func_00536b90(int, int, int);
 int Func_00536bd0(int, int, int);
-int Func_00615f10(int, float, int, int, int, int);
-bool PCGameApp_GetNativePath(int, int);
+bool PCGameApp_GetNativePath(const char *, EString &);
+int bezier(int, float, int, int, int, int);
 
 class Class_00407c90 : public Unk {
 public:
@@ -145,6 +146,14 @@ public:
 class Class_00536440 : public Unk {
 public:
     int Func_00536440();
+};
+
+class Class_00536920 : public Unk {
+public:
+    void Func_00536920(int a0, int a1);
+
+    char pad0[0x9e70];
+    int m_9e70;
 };
 
 class Class_00536980 : public Unk {
@@ -205,13 +214,12 @@ public:
     unsigned char InitFrame();
     unsigned char Shutdown();
     int IsJoystickPresent(int a0);
-    bool InitInput(int a0);
-    void SetWindowActive(unsigned char a0);
-    bool DeleteSaveGame(int a0);
-    void HandleCommandLineArg(int a0);
+    bool InitInput(void *a0);
+    void SetWindowActive(bool a0);
+    bool DeleteSaveGame(const char *str);
+    void HandleCommandLineArg(const char *str);
     void UpdateRumble(float a0);
-    void UnlockAchievement(int a0);
-    void OnUserStatsReceived(int a0, int a1);
+    void UnlockAchievement(const char *str);
 
     int m_0;
     char pad4[0x14c];
@@ -234,11 +242,10 @@ public:
     S8 m_9e58;
     char pad9e60[0xc];
     int m_9e6c;
-    int m_9e70;
 };
 
 // PCGameApp_GetNativePath(char const*, EString&)
-bool PCGameApp_GetNativePath(int a0, int a1)
+bool PCGameApp_GetNativePath(const char *str, EString &a1)
 {
     int v28;
     int v26;
@@ -246,21 +253,21 @@ bool PCGameApp_GetNativePath(int a0, int a1)
     int v11;
     int v5;
 
-    if (((unsigned int)*(int *)a0 >> 5 & 0x7ffffff)) {
-        v26 = ((unsigned int)*(int *)a0 >> 5 & 0x7ffffff) - 1;
+    if (((unsigned int)*(int *)str >> 5 & 0x7ffffff)) {
+        v26 = ((unsigned int)*(int *)str >> 5 & 0x7ffffff) - 1;
     } else {
         v26 = 0;
     }
-    if (((unsigned int)*(int *)a1 >> 5 & 0x7ffffff)) {
-        v28 = ((unsigned int)*(int *)a1 >> 5 & 0x7ffffff) - 1;
+    if (((unsigned int)*(int *)&a1 >> 5 & 0x7ffffff)) {
+        v28 = ((unsigned int)*(int *)&a1 >> 5 & 0x7ffffff) - 1;
     } else {
         v28 = 0;
     }
     if ((v5 = v26 - v28) < 0) {
         return false;
     }
-    v11 = *(int *)(a1 + 8);
-    v21 = *(int *)(a0 + 8);
+    v11 = *(int *)((int)&a1 + 8);
+    v21 = *(int *)((int)str + 8);
     return (int)(strcmp((const char *)(v21 + v5), (const char *)(v11)) == 0);
 }
 
@@ -355,9 +362,9 @@ void Func_00535560(int a0)
 }
 
 // PCGameApp::InitInput(void*)
-bool PCGameApp::InitInput(int a0)
+bool PCGameApp::InitInput(void *a0)
 {
-    m_9e48 = a0;
+    m_9e48 = (int)a0;
     Func_00402810(0);
     Func_00402a00();
     Func_00402960(m_9e48);
@@ -366,7 +373,7 @@ bool PCGameApp::InitInput(int a0)
 }
 
 // PCGameApp::SetWindowActive(bool)
-void PCGameApp::SetWindowActive(unsigned char a0)
+void PCGameApp::SetWindowActive(bool a0)
 {
     Func_00403b80(a0);
     if (*(int *)(g_78bc20 + 0x8c64) != 0) {
@@ -423,7 +430,7 @@ int Func_005358a0(int a0, int a1)
 }
 
 // PCGameApp::DeleteSaveGame(char const*)
-bool PCGameApp::DeleteSaveGame(int a0)
+bool PCGameApp::DeleteSaveGame(const char *str)
 {
     return true;
 }
@@ -444,14 +451,14 @@ int Class_00407c90::Func_00536460(int a0, int a1)
 }
 
 // PCGameApp::HandleCommandLineArg(char const*)
-void PCGameApp::HandleCommandLineArg(int a0)
+void PCGameApp::HandleCommandLineArg(const char *str)
 {
     unsigned short v11;
     int v5;
 
-    if (a0 != 0) {
+    if (str != 0) {
         v11 = g_708a2c_w;
-        v5 = (int)strtok((char *)a0, (const char *)(int)&v11);
+        v5 = (int)strtok((char *)str, (const char *)(int)&v11);
         while (v5 != 0) {
             if (!_stricmp((const char *)v5, "-width")) {
                 v5 = (int)strtok((char *)0, (const char *)(int)&v11);
@@ -507,7 +514,7 @@ void PCGameApp::UpdateRumble(float a0)
     v5 = 0;
     if (m_81d4 < m_150 && m_81d8 > m_150) {
         v26 = (float)(m_150 - m_81d4) * m_81dc;
-        Func_00615f10((int)&v21, v26, (int)this + 0x81ec, (int)this + 0x81f4, (int)this + 0x81fc, (int)this + 0x8204);
+        bezier((int)&v21, v26, (int)this + 0x81ec, (int)this + 0x81f4, (int)this + 0x81fc, (int)this + 0x8204);
         m_822c = v11;
         v5 = 1;
     } else {
@@ -518,7 +525,7 @@ void PCGameApp::UpdateRumble(float a0)
     }
     if (m_81e0 < m_150 && m_81e4 > m_150) {
         v28 = (float)(m_150 - m_81e0) * m_81e8;
-        Func_00615f10((int)&v45, v28, (int)this + 0x820c, (int)this + 0x8214, (int)this + 0x821c, (int)this + 0x8224);
+        bezier((int)&v45, v28, (int)this + 0x820c, (int)this + 0x8214, (int)this + 0x821c, (int)this + 0x8224);
         m_8230 = v39;
         v5 = 1;
     } else {
@@ -533,16 +540,15 @@ void PCGameApp::UpdateRumble(float a0)
 }
 
 // PCGameApp::UnlockAchievement(char const*)
-void PCGameApp::UnlockAchievement(int a0)
+void PCGameApp::UnlockAchievement(const char *str)
 {
     if (m_9e6c != 0) {
-        ((V7_ii *)m_9e6c)->Call(a0);
+        ((V7_ii *)m_9e6c)->Call((int)str);
         ((V10_i *)m_9e6c)->Call();
     }
 }
 
-// PCGameApp::OnUserStatsReceived(UserStatsReceived_t*)
-void PCGameApp::OnUserStatsReceived(int a0, int a1)
+void Class_00536920::Func_00536920(int a0, int a1)
 {
     a1 != 0 ? a1 : (int)"<null>";
     if (m_9e70 != 0 && a0 != 0) {

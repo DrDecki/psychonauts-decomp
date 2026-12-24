@@ -103,8 +103,6 @@ struct Unk {
     int Func_00627d70();
     int Func_00628b90(int, int);
     int Func_00628c70();
-    int Func_00629370(int, int, int);
-    int Func_00629440(int, int, int);
     int Func_0062a800(int, int);
     int Func_0062a800(int, unsigned char);
     int Func_0062a870(int, unsigned char);
@@ -177,7 +175,7 @@ public:
 
 class EGameTextureManager : public Unk {
 public:
-    int AddTexture(int, int, int);
+    int AddTexture(const char *, unsigned int, EBitmap *);
 };
 
 class EInGameDebugPage : public Unk {
@@ -196,13 +194,13 @@ public:
     void DebugDecrementColumnSelection();
     int RenderMenu();
     void DrawMenu();
-    int AdddCustomTabItem(int a0, int a1, int a2);
+    int AdddCustomTabItem(const char *str, const char *str2, const char *str3);
     int ClearCustomTab();
     void ReInit();
     void ItemSelected();
     int GoBack();
-    void SetCustomTabChecked(int a0, unsigned char a1);
-    bool SelectItem(int a0);
+    void SetCustomTabChecked(const char *str, bool a1);
+    bool SelectItem(const char *str);
 
     int m_0;
     char pad4[0xe0];
@@ -227,7 +225,7 @@ public:
 
 class EMenuPage : public Unk {
 public:
-    void Handle_ControlsInt(int a0);
+    void Handle_ControlsInt(Input *input);
     void AcceptSettings();
     int Construct();
 
@@ -239,9 +237,9 @@ class ETab : public Unk {
 public:
     int Construct();
     int GetItem(int a0);
-    int GetTextureId(unsigned char a0);
+    int GetTextureId(bool a0);
     void Shutdown();
-    int InitTab(int, int);
+    int InitTab(const char *, int);
     int ItemSelected(int, int);
     int NewItem();
 
@@ -256,8 +254,8 @@ public:
 class ETabCtrl : public Unk {
 public:
     int Construct();
-    int GetTab(int a0);
-    int InsertTab(int a0);
+    int GetTab(const char *str);
+    int InsertTab(const char *str);
     void ItemSelected(int a0, int a1);
     int GetTabNumItems(int a0);
     void Shutdown();
@@ -278,9 +276,11 @@ public:
 class ETabItem : public Unk {
 public:
     int Construct();
-    void Init_00629370(int a0, int a1, int a2);
-    void Init_00629410(int a0, int a1, int a2);
-    void Init_00629440(int a0, int a1, int a2);
+    void Init_00629370(const char *str, const char *str2, TAB_STYLE a2);
+    void Init_00629410(const char *str, const char *str2, int a2);
+    void Init_00629440(const char *str, const char *str2, const char *str3);
+    int Init_00629370(int, int, int);
+    int Init_00629440(int, int, int);
     int ProcessSelection();
     int UpdateState();
 
@@ -326,10 +326,10 @@ void EInGameDebugPage::Func_00627030(int a0, unsigned char a1)
 }
 
 // EMenuPage::Handle_ControlsInt(Input*)
-void EMenuPage::Handle_ControlsInt(int a0)
+void EMenuPage::Handle_ControlsInt(Input *input)
 {
     if (m_100 != (int)this) {
-        ((V16_ii *)m_100)->Call(a0);
+        ((V16_ii *)m_100)->Call((int)input);
     }
 }
 
@@ -459,9 +459,9 @@ void EInGameDebugPage::DrawMenu()
 }
 
 // EInGameDebugPage::AdddCustomTabItem(char const*, char const*, char const*)
-int EInGameDebugPage::AdddCustomTabItem(int a0, int a1, int a2)
+int EInGameDebugPage::AdddCustomTabItem(const char *str, const char *str2, const char *str3)
 {
-    return ((Unk *)((ETab *)m_13c)->NewItem())->Func_00629440(a0, a1, a2);  // ETabItem::Init(char const*, char const*, char const*)
+    return ((ETabItem *)((ETab *)m_13c)->NewItem())->Init_00629440((int)str, (int)str2, (int)str3);
 }
 
 // EInGameDebugPage::ClearCustomTab()
@@ -506,7 +506,7 @@ int EInGameDebugPage::GoBack()
 }
 
 // EInGameDebugPage::SetCustomTabChecked(char const*, bool)
-void EInGameDebugPage::SetCustomTabChecked(int a0, unsigned char a1)
+void EInGameDebugPage::SetCustomTabChecked(const char *str, bool a1)
 {
     int v26;
     int v21;
@@ -521,7 +521,7 @@ void EInGameDebugPage::SetCustomTabChecked(int a0, unsigned char a1)
             continue;
         }
         v21 = *(int *)(v26 + 36);
-        if (!_stricmp((const char *)a0, (const char *)v21)) {
+        if (!_stricmp((const char *)str, (const char *)v21)) {
             *(unsigned char *)(v26 + 24) = a1;
             return;
         }
@@ -529,7 +529,7 @@ void EInGameDebugPage::SetCustomTabChecked(int a0, unsigned char a1)
 }
 
 // EInGameDebugPage::SelectItem(char const*)
-bool EInGameDebugPage::SelectItem(int a0)
+bool EInGameDebugPage::SelectItem(const char *str)
 {
     int v39;
     int v28;
@@ -540,7 +540,7 @@ bool EInGameDebugPage::SelectItem(int a0)
 
     v5 = 0;
     for (; v5 < 5; v5 = v5 + 1) {
-        v21 = ((ETabCtrl *)m_130)->GetTab(g_780fdc_a[v5]);
+        v21 = ((ETabCtrl *)m_130)->GetTab((const char *)(g_780fdc_a[v5]));
         v11 = (unsigned int)*(int *)(v21 + 20) >> 5 & 0x7ffffff;
         v26 = 0;
         for (; v26 < v11; v26 = v26 + 1) {
@@ -549,7 +549,7 @@ bool EInGameDebugPage::SelectItem(int a0)
                 continue;
             }
             v28 = *(int *)(v39 + 36);
-            if (!_stricmp((const char *)a0, (const char *)v28)) {
+            if (!_stricmp((const char *)str, (const char *)v28)) {
                 ((ETabItem *)v39)->ProcessSelection();
                 return true;
             }
@@ -571,7 +571,7 @@ int ETabCtrl::Construct()
 }
 
 // ETabCtrl::GetTab(char const*)
-int ETabCtrl::GetTab(int a0)
+int ETabCtrl::GetTab(const char *str)
 {
     int v21;
     int v11;
@@ -581,7 +581,7 @@ int ETabCtrl::GetTab(int a0)
     for (; v5 < m_c; v5 = v5 + 1) {
         v11 = ((Unk *)m_4)->Func_0062aca0(((int *)m_10)[v5]);
         v21 = *(int *)(v11 + 44);
-        if (strcmp((const char *)(v21), (const char *)(a0)) == 0) {
+        if (strcmp((const char *)(v21), (const char *)((int)str)) == 0) {
             return v11;
         }
     }
@@ -589,7 +589,7 @@ int ETabCtrl::GetTab(int a0)
 }
 
 // ETabCtrl::InsertTab(char const*)
-int ETabCtrl::InsertTab(int a0)
+int ETabCtrl::InsertTab(const char *str)
 {
     int v11;
     int v5;
@@ -599,7 +599,7 @@ int ETabCtrl::InsertTab(int a0)
         return 0;
     }
     v11 = ((Unk *)m_4)->Func_0062aca0(v5);
-    ((ETab *)v11)->InitTab(a0, m_c);
+    ((ETab *)v11)->InitTab(str, m_c);
     ((int *)m_10)[m_c] = v5;
     m_c = m_c + 1;
     return v11;
@@ -679,7 +679,7 @@ int ETab::GetItem(int a0)
 }
 
 // ETab::GetTextureId(bool)
-int ETab::GetTextureId(unsigned char a0)
+int ETab::GetTextureId(bool a0)
 {
     if (a0) {
         return m_28;
@@ -704,39 +704,39 @@ int ETabItem::Construct()
 }
 
 // ETabItem::Init(char const*, char const*, TAB_STYLE)
-void ETabItem::Init_00629370(int a0, int a1, int a2)
+void ETabItem::Init_00629370(const char *str, const char *str2, TAB_STYLE a2)
 {
     int v11;
     int v5;
 
     v5 = (int)"Workresource\\Textures\\MenuUi\\Debug\\TabItemOff.tga";
     v11 = (int)"Workresource\\Textures\\MenuUi\\Debug\\TabItemOn.tga";
-    m_24 = a0;
-    m_8 = a2;
-    m_20 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture(v11, 1, 0);
-    m_1c = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture(v5, 1, 0);
-    (int)strncpy((char *)((int)this + 44), (const char *)a1, 255);
+    m_24 = (int)str;
+    m_8 = (int)a2;
+    m_20 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture((const char *)v11, 1, 0);
+    m_1c = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture((const char *)v5, 1, 0);
+    (int)strncpy((char *)((int)this + 44), (const char *)str2, 255);
     m_4 = -1;
     UpdateState();
 }
 
 // ETabItem::Init(char const*, char const*, bool EDebugHooks::*)
-void ETabItem::Init_00629410(int a0, int a1, int a2)
+void ETabItem::Init_00629410(const char *str, const char *str2, int a2)
 {
-    Func_00629370(a0, a1, 2);  // ETabItem::Init(char const*, char const*, TAB_STYLE)
+    Init_00629370((int)str, (int)str2, 2);
     m_4 = a2;
     UpdateState();
 }
 
 // ETabItem::Init(char const*, char const*, char const*)
-void ETabItem::Init_00629440(int a0, int a1, int a2)
+void ETabItem::Init_00629440(const char *str, const char *str2, const char *str3)
 {
-    if (a1 != 0) {
-        Func_00629370(a0, a1, 4);  // ETabItem::Init(char const*, char const*, TAB_STYLE)
+    if (str2 != 0) {
+        Init_00629370((int)str, (int)str2, 4);
     } else {
-        Func_00629370(a0, a0, 4);  // ETabItem::Init(char const*, char const*, TAB_STYLE)
+        Init_00629370((int)str, (int)str, 4);
     }
-    m_28 = a2;
+    m_28 = (int)str3;
     UpdateState();
 }
 

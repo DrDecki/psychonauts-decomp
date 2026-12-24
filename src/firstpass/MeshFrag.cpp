@@ -95,14 +95,6 @@ struct Unk {
     int Func_00429590();
     int Func_00444e00(int);
     int Func_00445230(int);
-    int Func_004452b0();
-    int Func_004452d0(int);
-    int Func_00445320();
-    int Func_00445340(int);
-    int Func_00445360();
-    int Func_00445380(int);
-    int Func_004453a0();
-    float Func_004454a0();
     int Func_00445520(int);
     int Func_00446d60(int);
     int Func_00446e00(int);
@@ -112,7 +104,6 @@ struct Unk {
     int Func_00447840(int);
     int Func_00447a40(int);
     int Func_00448810();
-    int Func_0044bb70(int, int);
     int Func_0044c040();
     int Func_0044d540();
     int Func_0044d750();
@@ -356,8 +347,8 @@ public:
 
 class EGameTextureManager : public Unk {
 public:
-    int GetTexture(int);
-    int GetTextureHandle(int, int);
+    int GetTexture(unsigned int);
+    int GetTextureHandle(unsigned int, ETexAnimInfo *);
 };
 
 class EMesh : public Unk {
@@ -365,14 +356,14 @@ public:
     int GetInclusiveTrans();
     int GetInvInclusiveTrans();
     int GetJointFromID(int);
-    unsigned char GetLODForCamera(int);
+    unsigned char GetLODForCamera(ECamera *);
 };
 
 class EMeshAnimInfo : public Unk {
 public:
     int Construct(int a0);
     bool CopyJointTable(int a0, unsigned char a1);
-    bool CopyJointTable(int, int);
+    bool CopyJointTable(const EMesh *, const EModelAnimInfo *);
 
     char pad0[0xc];
     int m_c;
@@ -388,8 +379,16 @@ class EMeshEntity : public Unk {
 public:
     float GetCompoundAlpha();
     float GetCurInvisibilityForRendering();
+    float GetDistortionScale();
+    int GetDynamicLightBlock();
     float GetGlare();
+    int GetShadowCamera();
+    int GetShadowTexture();
     float GetSolidColorIntensity();
+    int GetStaticLightBlock();
+    int SetDynamicLightBlock(ELightBlock *);
+    int SetShadowTexture(unsigned int);
+    int SetStaticLightBlock(ELightBlock *);
 };
 
 class EMeshFrag : public Unk {
@@ -397,15 +396,15 @@ public:
     int Construct();
     int Func_004476b0(int a0);
     void DestroyInstance();
-    bool Read(int a0, int a1, int a2, int a3);
-    void SetBaseTexture(int a0, int a1, unsigned char a2);
+    bool Read(EStream &stream, int a1, const unsigned int *a2, DATATYPE a3);
+    void SetBaseTexture(unsigned int a0, unsigned int a1, bool a2);
     int GetTexturePlayMode();
-    void SetTexturePlayMode(int a0, float a1, int a2);
-    void RenderConstantColor(int a0, int a1);
+    void SetTexturePlayMode(ANIMTEXMODE a0, float a1, int a2);
+    void RenderConstantColor(const EVec4 &vec4, CONSTANTCOLORMODE a1);
     void RenderZBufferOnly();
-    void RenderVolumeFog(int a0);
+    void RenderVolumeFog(VOLUMEFOGMODE a0);
     void RenderCoyote();
-    void RenderBasic(unsigned char a0, int a1);
+    void RenderBasic(bool a0, unsigned int a1);
     void InvalidateCachedPositions();
     void InvalidateCachedLights();
     void InvalidateCachedData();
@@ -416,7 +415,7 @@ public:
     float GetGlareIntensity();
     int GetReflectionTexture();
     void RenderInlineTranslucence();
-    void RenderInlineDistortion(unsigned char a0);
+    void RenderInlineDistortion(bool a0);
     void RenderInlineInvisEffect();
     void RenderInlineCoyoteProjection();
     void RenderInlineStencilReceiver();
@@ -425,9 +424,9 @@ public:
     int GetTexCoordTransVel();
     bool HasActiveAnims();
     bool HasActiveBlendAnims();
-    int GetGeomShader(unsigned char a0);
+    int GetGeomShader(bool a0);
     void renderAddShadowPasses();
-    int renderLowLevel(int a0, int a1, int a2, int a3, int a4);
+    int renderLowLevel(unsigned int *a0, int a1, RENDERPASS a2, int a3, int a4);
     bool testValidMonitorFragment();
     void separateGlobalLighting();
     int getStaticLightBlock();
@@ -443,13 +442,15 @@ public:
     int GetGeomShader(int);
     int Render();
     int RenderBasic(int, int);
+    int RenderConstantColor(int, int);
     int RenderDistortion(int, int, int);
     int RenderInlineDistortion(int);
-    int RenderStencilOnly(int);
-    bool SoftwareBindSingleVert(int, int, int);
-    int addPostModulationPass(int);
+    int RenderStencilOnly(STENCILONLYMODE);
+    bool SoftwareBindSingleVert(unsigned int, VERTEX_NOTEX_NORM *, VERTEX_STREAM_BASIS *);
+    int addPostModulationPass(RENDERPASS);
     int generateBillboardMatrices(S12);
-    int setDynamicStreams(int, int);
+    int renderLowLevel(unsigned int *, int, RENDERPASS, unsigned int, int);
+    int setDynamicStreams(unsigned int *, int &);
 
     float m_0;
     float m_4;
@@ -477,12 +478,12 @@ public:
 
 class EMeshFragManager : public Unk {
 public:
-    int DrawMeshEntityConstantColor(int a0, int a1, int a2, unsigned char a3);
-    int DrawMeshEntityZBufferOnly(int a0);
-    int DrawMeshEntityStencilOnly(int a0, int a1, unsigned char a2);
-    int DrawMeshEntityDistortion(int a0, int a1, int a2, unsigned char a3);
-    int DrawMeshEntityCoyote(int a0);
-    int GetLastVisibleCount(int a0);
+    int DrawMeshEntityConstantColor(EMeshEntity *meshEntity, const EVec4 &vec4, CONSTANTCOLORMODE a2, bool a3);
+    int DrawMeshEntityZBufferOnly(EMeshEntity *meshEntity);
+    int DrawMeshEntityStencilOnly(EMeshEntity *meshEntity, STENCILONLYMODE a1, bool a2);
+    int DrawMeshEntityDistortion(EMeshEntity *meshEntity, unsigned int a1, STENCILMODE a2, unsigned char a3);
+    int DrawMeshEntityCoyote(EMeshEntity *meshEntity);
+    int GetLastVisibleCount(RENDERDOMAIN a0);
     void ClearInlineEntityFlags();
     int CreateDummyBlendVBs();
     int DrawMeshEntityDistortion(int, int, int, int);
@@ -501,7 +502,7 @@ public:
 
 class ERenderProfileZone : public Unk {
 public:
-    int Construct(const char *, int);
+    int Construct(const char *, const EVec4 &);
     int Destruct();
 };
 
@@ -509,31 +510,31 @@ class ERenderer : public Unk {
 public:
     int ClearRenderTarget(int, int, int, int, float);
     int CreateVertexBuffer(int, int, int, const char *);
-    int DeleteVertexBuffer(int);
-    int DrawIndexedVertexBuffers(int, int, int, int, int, int);
-    int GetIndexBufferCount(int);
-    int GetViewportDimensions(int, int);
-    int LockVertexBuffer(int, int, int, int);
-    int SetRenderState(int);
-    int SetRenderTarget(int, int, int);
-    int UnlockVertexBuffer(int);
+    int DeleteVertexBuffer(unsigned int);
+    int DrawIndexedVertexBuffers(VBDRAWMODE, int, unsigned int *, unsigned int, unsigned int, unsigned int);
+    int GetIndexBufferCount(unsigned int);
+    int GetViewportDimensions(unsigned int &, unsigned int &);
+    int LockVertexBuffer(unsigned int, unsigned int, unsigned int, unsigned int);
+    int SetRenderState(ERenderState *);
+    int SetRenderTarget(unsigned int, unsigned int, CUBEMAPFACE);
+    int UnlockVertexBuffer(unsigned int);
 };
 
 class GameApp : public Unk {
 public:
-    int ApplyDistortionToScreen(int, float, int, int);
+    int ApplyDistortionToScreen(unsigned int, float, const EVec3 &, ERect *);
     int BlitTexture(int, int, int, int, int, int, float, int, int);
-    int ConvertNameToMonitorChannel(int);
+    int ConvertNameToMonitorChannel(const char *);
     int GetRenderCamera();
     int GetScreenDepthTexture();
     int GetScreenImageTexture();
-    int RenderColorClear(int, int);
+    int RenderColorClear(const EVec4 &, ERect *);
     int RenderUnitScreenTri();
-    int SetHWSkinningConstants(int);
-    int SetMonitorChannelDimensions(int, int);
-    int SetShaderColorBlit(int, int, int, int);
+    int SetHWSkinningConstants(unsigned int);
+    int SetMonitorChannelDimensions(int, unsigned int);
+    int SetShaderColorBlit(const EVec2 &, const EVec2 &, const EVec2 &, const EVec4 &);
     int SetShaderConstantColor(int, int, int);
-    int SetShaderVolumeFog(int);
+    int SetShaderVolumeFog(const ESphere &);
 };
 
 int Class_00446d60::Func_00446d60(int a0)
@@ -542,7 +543,7 @@ int Class_00446d60::Func_00446d60(int a0)
     int v11;
     unsigned char v5;
 
-    ((ERenderProfileZone *)&v5)->Construct("Draw Z-buffer Fragments", (int)&g_7836d0_c);
+    ((ERenderProfileZone *)&v5)->Construct("Draw Z-buffer Fragments", *(const EVec4 *)&g_7836d0_c);
     *(int *)(g_78bc20 + 0x230) = a0;
     v11 = 0;
     for (; v11 < ((int *)((int)this + 0xccc4))[a0]; v11 = v11 + 1) {
@@ -563,7 +564,7 @@ int Class_00446e00::Func_00446e00(int a0)
     unsigned char v11;
     int v5;
 
-    ((ERenderProfileZone *)&v11)->Construct("Draw Entity Default", (int)&g_7836d0_c);
+    ((ERenderProfileZone *)&v11)->Construct("Draw Entity Default", *(const EVec4 *)&g_7836d0_c);
     v28 = *(int *)(a0 + 168);
     v5 = v28 + 60;
     v21 = 0;
@@ -585,7 +586,7 @@ int Class_00446ea0::Func_00446ea0(int a0)
     unsigned char v11;
     int v5;
 
-    ((ERenderProfileZone *)&v11)->Construct("Draw Entity Basic", (int)&g_7836d0_c);
+    ((ERenderProfileZone *)&v11)->Construct("Draw Entity Basic", *(const EVec4 *)&g_7836d0_c);
     v28 = *(int *)(a0 + 168);
     v5 = v28 + 60;
     v21 = 0;
@@ -600,7 +601,7 @@ int Class_00446ea0::Func_00446ea0(int a0)
 }
 
 // EMeshFragManager::DrawMeshEntityConstantColor(EMeshEntity*, EVec4 const&, CONSTANTCOLORMODE, bool)
-int EMeshFragManager::DrawMeshEntityConstantColor(int a0, int a1, int a2, unsigned char a3)
+int EMeshFragManager::DrawMeshEntityConstantColor(EMeshEntity *meshEntity, const EVec4 &vec4, CONSTANTCOLORMODE a2, bool a3)
 {
     int v28;
     int v26;
@@ -608,8 +609,8 @@ int EMeshFragManager::DrawMeshEntityConstantColor(int a0, int a1, int a2, unsign
     unsigned char v11;
     int v5;
 
-    ((ERenderProfileZone *)&v11)->Construct("Draw Entity Constant Color", (int)&g_7836d0_c);
-    v28 = *(int *)(a0 + 168);
+    ((ERenderProfileZone *)&v11)->Construct("Draw Entity Constant Color", *(const EVec4 *)&g_7836d0_c);
+    v28 = *(int *)((int)meshEntity + 168);
     v5 = v28 + 60;
     v21 = 0;
     for (; (unsigned int)v21 < ((unsigned int)*(int *)v5 >> 5 & 0x7ffffff); v21 = v21 + 1) {
@@ -618,15 +619,15 @@ int EMeshFragManager::DrawMeshEntityConstantColor(int a0, int a1, int a2, unsign
             continue;
         }
         if (*(int *)(v26 + 28) == *(int *)(g_78bc20 + 0x190)) {
-            *(int *)(v26 + 24) = a0;
-            ((Unk *)v26)->Func_0044bb70(a1, a2);  // EMeshFrag::RenderConstantColor(EVec4 const&, CONSTANTCOLORMODE)
+            *(int *)(v26 + 24) = (int)meshEntity;
+            ((EMeshFrag *)v26)->RenderConstantColor((int)&vec4, (int)a2);
         }
     }
     return ((ERenderProfileZone *)&v11)->Destruct();
 }
 
 // EMeshFragManager::DrawMeshEntityZBufferOnly(EMeshEntity*)
-int EMeshFragManager::DrawMeshEntityZBufferOnly(int a0)
+int EMeshFragManager::DrawMeshEntityZBufferOnly(EMeshEntity *meshEntity)
 {
     int v28;
     int v26;
@@ -634,14 +635,14 @@ int EMeshFragManager::DrawMeshEntityZBufferOnly(int a0)
     unsigned char v11;
     int v5;
 
-    ((ERenderProfileZone *)&v11)->Construct("Draw Entity Z Only", (int)&g_7836d0_c);
-    v28 = *(int *)(a0 + 168);
+    ((ERenderProfileZone *)&v11)->Construct("Draw Entity Z Only", *(const EVec4 *)&g_7836d0_c);
+    v28 = *(int *)((int)meshEntity + 168);
     v5 = v28 + 60;
     v21 = 0;
     for (; (unsigned int)v21 < ((unsigned int)*(int *)v5 >> 5 & 0x7ffffff); v21 = v21 + 1) {
         v26 = ((int *)*(int *)(v5 + 8))[v21];
         if (*(int *)(v26 + 28) == *(int *)(g_78bc20 + 0x190)) {
-            *(int *)(v26 + 24) = a0;
+            *(int *)(v26 + 24) = (int)meshEntity;
             ((Unk *)v26)->Func_0044c040();  // EMeshFrag::RenderZBufferOnly()
         }
     }
@@ -649,7 +650,7 @@ int EMeshFragManager::DrawMeshEntityZBufferOnly(int a0)
 }
 
 // EMeshFragManager::DrawMeshEntityStencilOnly(EMeshEntity*, STENCILONLYMODE, bool)
-int EMeshFragManager::DrawMeshEntityStencilOnly(int a0, int a1, unsigned char a2)
+int EMeshFragManager::DrawMeshEntityStencilOnly(EMeshEntity *meshEntity, STENCILONLYMODE a1, bool a2)
 {
     int v28;
     int v26;
@@ -657,8 +658,8 @@ int EMeshFragManager::DrawMeshEntityStencilOnly(int a0, int a1, unsigned char a2
     unsigned char v11;
     int v5;
 
-    ((ERenderProfileZone *)&v11)->Construct("Draw Entity Stencil Only", (int)&g_7836d0_c);
-    v28 = *(int *)(a0 + 168);
+    ((ERenderProfileZone *)&v11)->Construct("Draw Entity Stencil Only", *(const EVec4 *)&g_7836d0_c);
+    v28 = *(int *)((int)meshEntity + 168);
     v5 = v28 + 60;
     v21 = 0;
     for (; (unsigned int)v21 < ((unsigned int)*(int *)v5 >> 5 & 0x7ffffff); v21 = v21 + 1) {
@@ -667,7 +668,7 @@ int EMeshFragManager::DrawMeshEntityStencilOnly(int a0, int a1, unsigned char a2
             continue;
         }
         if (*(int *)(v26 + 28) == *(int *)(g_78bc20 + 0x190)) {
-            *(int *)(v26 + 24) = a0;
+            *(int *)(v26 + 24) = (int)meshEntity;
             ((EMeshFrag *)v26)->RenderStencilOnly(a1);
         }
     }
@@ -675,7 +676,7 @@ int EMeshFragManager::DrawMeshEntityStencilOnly(int a0, int a1, unsigned char a2
 }
 
 // EMeshFragManager::DrawMeshEntityDistortion(EMeshEntity*, unsigned int, STENCILMODE, unsigned char)
-int EMeshFragManager::DrawMeshEntityDistortion(int a0, int a1, int a2, unsigned char a3)
+int EMeshFragManager::DrawMeshEntityDistortion(EMeshEntity *meshEntity, unsigned int a1, STENCILMODE a2, unsigned char a3)
 {
     int v28;
     int v26;
@@ -683,22 +684,22 @@ int EMeshFragManager::DrawMeshEntityDistortion(int a0, int a1, int a2, unsigned 
     unsigned char v11;
     int v5;
 
-    ((ERenderProfileZone *)&v11)->Construct("Draw Entity Distortion", (int)&g_7836d0_c);
-    v28 = *(int *)(a0 + 168);
+    ((ERenderProfileZone *)&v11)->Construct("Draw Entity Distortion", *(const EVec4 *)&g_7836d0_c);
+    v28 = *(int *)((int)meshEntity + 168);
     v5 = v28 + 60;
     v21 = 0;
     for (; (unsigned int)v21 < ((unsigned int)*(int *)v5 >> 5 & 0x7ffffff); v21 = v21 + 1) {
         v26 = ((int *)*(int *)(v5 + 8))[v21];
         if (*(int *)(v26 + 28) == *(int *)(g_78bc20 + 0x190)) {
-            *(int *)(v26 + 24) = a0;
-            ((EMeshFrag *)v26)->RenderDistortion(a1, a2, a3);
+            *(int *)(v26 + 24) = (int)meshEntity;
+            ((EMeshFrag *)v26)->RenderDistortion(a1, (int)a2, a3);
         }
     }
     return ((ERenderProfileZone *)&v11)->Destruct();
 }
 
 // EMeshFragManager::DrawMeshEntityCoyote(EMeshEntity*)
-int EMeshFragManager::DrawMeshEntityCoyote(int a0)
+int EMeshFragManager::DrawMeshEntityCoyote(EMeshEntity *meshEntity)
 {
     int v28;
     int v26;
@@ -706,14 +707,14 @@ int EMeshFragManager::DrawMeshEntityCoyote(int a0)
     unsigned char v11;
     int v5;
 
-    ((ERenderProfileZone *)&v11)->Construct("Draw Entity Coyote", (int)&g_7836d0_c);
-    v28 = *(int *)(a0 + 168);
+    ((ERenderProfileZone *)&v11)->Construct("Draw Entity Coyote", *(const EVec4 *)&g_7836d0_c);
+    v28 = *(int *)((int)meshEntity + 168);
     v5 = v28 + 60;
     v21 = 0;
     for (; (unsigned int)v21 < ((unsigned int)*(int *)v5 >> 5 & 0x7ffffff); v21 = v21 + 1) {
         v26 = ((int *)*(int *)(v5 + 8))[v21];
         if (*(int *)(v26 + 28) == *(int *)(g_78bc20 + 0x190) && !((EMeshFrag *)v26)->IsAdditiveBlended()) {
-            *(int *)(v26 + 24) = a0;
+            *(int *)(v26 + 24) = (int)meshEntity;
             ((Unk *)v26)->Func_0044d540();  // EMeshFrag::RenderCoyote()
         }
     }
@@ -729,12 +730,12 @@ int Class_004465a0::Func_004472c0(int a0, int a1)
 }
 
 // EMeshFragManager::GetLastVisibleCount(RENDERDOMAIN)
-int EMeshFragManager::GetLastVisibleCount(int a0)
+int EMeshFragManager::GetLastVisibleCount(RENDERDOMAIN a0)
 {
     int v11;
     int v5;
 
-    if (a0 == -1) {
+    if ((int)a0 == -1) {
         v5 = 0;
         v11 = 0;
         for (; v11 < 4; v11 = v11 + 1) {
@@ -742,7 +743,7 @@ int EMeshFragManager::GetLastVisibleCount(int a0)
         }
         return v5;
     }
-    return ((int *)((int)this + 0xccd4))[a0];
+    return ((int *)((int)this + 0xccd4))[(int)a0];
 }
 
 // EMeshFragManager::ClearInlineEntityFlags()
@@ -886,7 +887,7 @@ void EMeshFrag::DestroyInstance()
 }
 
 // EMeshFrag::Read(EStream&, unsigned long, unsigned int const*, DATATYPE)
-bool EMeshFrag::Read(int a0, int a1, int a2, int a3)
+bool EMeshFrag::Read(EStream &stream, int a1, const unsigned int *a2, DATATYPE a3)
 {
     int v5;
 
@@ -895,7 +896,7 @@ bool EMeshFrag::Read(int a0, int a1, int a2, int a3)
         return false;
     }
     *(int *)(v5 + 4) = *(int *)(m_14 + 24);
-    if (!((EModelFrag *)v5)->Read(a0, a1, a2, a3)) {
+    if (!((EModelFrag *)v5)->Read((int)&stream, a1, (int)a2, (int)a3)) {
         return false;
     }
     Func_00447840(v5);  // EMeshFrag::operator=(EModelFrag&)
@@ -903,7 +904,7 @@ bool EMeshFrag::Read(int a0, int a1, int a2, int a3)
 }
 
 // EMeshFrag::SetBaseTexture(unsigned int, unsigned int, bool)
-void EMeshFrag::SetBaseTexture(int a0, int a1, unsigned char a2)
+void EMeshFrag::SetBaseTexture(unsigned int a0, unsigned int a1, bool a2)
 {
     int v5;
 
@@ -933,7 +934,7 @@ void EMeshFrag::SetBaseTexture(int a0, int a1, unsigned char a2)
         *(int *)(m_10 + 168) = *(int *)(m_10 + 168) & -0x401;
     }
     if (*(int *)(v5 + 12) != 0) {
-        *(unsigned short *)(m_10 + 38) = ((GameApp *)g_78bc20)->ConvertNameToMonitorChannel(*(int *)(v5 + 12));
+        *(unsigned short *)(m_10 + 38) = ((GameApp *)g_78bc20)->ConvertNameToMonitorChannel((const char *)(*(int *)(v5 + 12)));
         if (*(short *)(m_10 + 38) != -1) {
             ((GameApp *)g_78bc20)->SetMonitorChannelDimensions(*(short *)(m_10 + 38), ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(a0, 0));
         }
@@ -952,13 +953,13 @@ int EMeshFrag::GetTexturePlayMode()
 }
 
 // EMeshFrag::SetTexturePlayMode(ANIMTEXMODE, float, int)
-void EMeshFrag::SetTexturePlayMode(int a0, float a1, int a2)
+void EMeshFrag::SetTexturePlayMode(ANIMTEXMODE a0, float a1, int a2)
 {
     int v21;
     int v11;
     int v5;
 
-    if (a0 != 8 && m_68 == 0) {
+    if ((int)a0 != 8 && m_68 == 0) {
         v11 = (int)_aligned_malloc(28, 16);
         m_68 = v11 != 0 ? ((Unk *)v11)->Func_00429590() : 0;
         v5 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTexture(m_6c != 0 ? m_6c : *(int *)(m_10 + 40));
@@ -966,7 +967,7 @@ void EMeshFrag::SetTexturePlayMode(int a0, float a1, int a2)
             *(S28 *)m_68 = *(S28 *)*(int *)(v5 + 16);
         }
     } else {
-        if (a0 == 8) {
+        if ((int)a0 == 8) {
             if (m_68 != 0) {
                 v21 = m_68;
                 _aligned_free((void *)v21);
@@ -975,9 +976,9 @@ void EMeshFrag::SetTexturePlayMode(int a0, float a1, int a2)
             return;
         }
     }
-    *(int *)(m_68 + 20) = a0;
+    *(int *)(m_68 + 20) = (int)a0;
     *(float *)(m_68 + 12) = a1;
-    switch (a0) {
+    switch ((int)a0) {
     case 0:
     case 1:
     case 3:
@@ -1023,7 +1024,7 @@ int Class_00448810::Func_00448810()
 }
 
 // EMeshFrag::RenderConstantColor(EVec4 const&, CONSTANTCOLORMODE)
-void EMeshFrag::RenderConstantColor(int a0, int a1)
+void EMeshFrag::RenderConstantColor(const EVec4 &vec4, CONSTANTCOLORMODE a1)
 {
     int v34;
     int v24;
@@ -1050,19 +1051,19 @@ void EMeshFrag::RenderConstantColor(int a0, int a1)
 
     v28 = *(int *)(g_78bc20 + 0x1cc);
     v11 = *(int *)v28;
-    if (*(unsigned char *)(m_10 + 89) && *(unsigned char *)(m_10 + 89) != ((EMesh *)m_14)->GetLODForCamera(((GameApp *)g_78bc20)->GetRenderCamera())) {
+    if (*(unsigned char *)(m_10 + 89) && *(unsigned char *)(m_10 + 89) != ((EMesh *)m_14)->GetLODForCamera((ECamera *)(((GameApp *)g_78bc20)->GetRenderCamera()))) {
         return;
     }
     ((Bits8<2, 1> *)&g_783a2d_b)->v = IsBinaryAlpha();
-    g_783788 = ((Bits8<2, 1> *)&g_783a2d_b)->v ? ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(m_6c != 0 ? m_6c : *(int *)(m_10 + 40), m_68) : 0;
+    g_783788 = ((Bits8<2, 1> *)&g_783a2d_b)->v ? ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(m_6c != 0 ? m_6c : *(int *)(m_10 + 40), (ETexAnimInfo *)(m_68)) : 0;
     ((Unk *)&g_7837ac_c)->Func_004021c0();
     g_7837b0 = 2;
     g_7837c8_b = 1;
     g_7837c9_b = 0;
-    if (a1 == 1) {
+    if ((int)a1 == 1) {
         g_7837c8_b = 0;
     } else {
-        if (a1 == 2) {
+        if ((int)a1 == 2) {
             g_7837d0_b = 1;
         }
     }
@@ -1084,7 +1085,7 @@ void EMeshFrag::RenderConstantColor(int a0, int a1)
     v91 = *(float *)(m_10 + 148);
     v83 = g_78bc20;
     *(float *)(v83 + 0x330) = v91;
-    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetRenderState((int)&g_7837ac_c);
+    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetRenderState((ERenderState *)&g_7837ac_c);
     v92 = ((EMesh *)m_14)->GetInclusiveTrans();
     memcpy((void *)&g_7836f0_c, (void *)v92, 64);
     v93 = ((EMesh *)m_14)->GetInvInclusiveTrans();
@@ -1103,7 +1104,7 @@ void EMeshFrag::RenderConstantColor(int a0, int a1)
     v34 = g_78bc20;
     v24 = v34 + 0x2c0;
     memcpy((void *)v24, (void *)&g_783730_c, 64);
-    ((GameApp *)g_78bc20)->SetShaderConstantColor(a0, g_783788, 0);
+    ((GameApp *)g_78bc20)->SetShaderConstantColor((int)&vec4, g_783788, 0);
     if (HasActiveAnims()) {
         ((GameApp *)g_78bc20)->SetHWSkinningConstants(*(unsigned short *)(*(int *)(m_10 + 156) + 12));
     }
@@ -1119,13 +1120,13 @@ void EMeshFrag::RenderConstantColor(int a0, int a1)
         v5 = v5 + 1;
     }
     if ((*(int *)(m_10 + 164) & 1)) {
-        setDynamicStreams((int)&g_7835cc_a, (int)&v5);
+        setDynamicStreams((unsigned int *)&g_7835cc_a, *(int *)&v5);
     }
     if (g_783788 != 0) {
-        renderLowLevel((int)&g_7835cc_a, v5, 0, 0, 0);
+        renderLowLevel((unsigned int *)&g_7835cc_a, v5, (RENDERPASS)0, 0, 0);
         return;
     }
-    renderLowLevel((int)&g_7835cc_a, v5, 6, 0, 0);
+    renderLowLevel((unsigned int *)&g_7835cc_a, v5, (RENDERPASS)6, 0, 0);
 }
 
 // EMeshFrag::RenderZBufferOnly()
@@ -1156,11 +1157,11 @@ void EMeshFrag::RenderZBufferOnly()
 
     v28 = *(int *)(g_78bc20 + 0x1cc);
     v11 = *(int *)v28;
-    if (*(unsigned char *)(m_10 + 89) && *(unsigned char *)(m_10 + 89) != ((EMesh *)m_14)->GetLODForCamera(((GameApp *)g_78bc20)->GetRenderCamera())) {
+    if (*(unsigned char *)(m_10 + 89) && *(unsigned char *)(m_10 + 89) != ((EMesh *)m_14)->GetLODForCamera((ECamera *)(((GameApp *)g_78bc20)->GetRenderCamera()))) {
         return;
     }
     ((Bits8<2, 1> *)&g_783a2d_b)->v = IsBinaryAlpha();
-    g_783788 = ((Bits8<2, 1> *)&g_783a2d_b)->v ? ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(m_6c != 0 ? m_6c : *(int *)(m_10 + 40), m_68) : 0;
+    g_783788 = ((Bits8<2, 1> *)&g_783a2d_b)->v ? ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(m_6c != 0 ? m_6c : *(int *)(m_10 + 40), (ETexAnimInfo *)(m_68)) : 0;
     ((Unk *)&g_7837ac_c)->Func_004021c0();
     g_7837b0 = 1;
     if ((*(int *)(m_10 + 168) & 16)) {
@@ -1183,7 +1184,7 @@ void EMeshFrag::RenderZBufferOnly()
     v91 = *(float *)(m_10 + 148);
     v83 = g_78bc20;
     *(float *)(v83 + 0x330) = v91;
-    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetRenderState((int)&g_7837ac_c);
+    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetRenderState((ERenderState *)&g_7837ac_c);
     v92 = ((EMesh *)m_14)->GetInclusiveTrans();
     memcpy((void *)&g_7836f0_c, (void *)v92, 64);
     v93 = ((EMesh *)m_14)->GetInvInclusiveTrans();
@@ -1218,17 +1219,17 @@ void EMeshFrag::RenderZBufferOnly()
         v5 = v5 + 1;
     }
     if ((*(int *)(m_10 + 164) & 1)) {
-        setDynamicStreams((int)&g_7835f0_a, (int)&v5);
+        setDynamicStreams((unsigned int *)&g_7835f0_a, *(int *)&v5);
     }
     if (g_783788 != 0) {
-        renderLowLevel((int)&g_7835f0_a, v5, 0, 0, 0);
+        renderLowLevel((unsigned int *)&g_7835f0_a, v5, (RENDERPASS)0, 0, 0);
         return;
     }
-    renderLowLevel((int)&g_7835f0_a, v5, 6, 0, 0);
+    renderLowLevel((unsigned int *)&g_7835f0_a, v5, (RENDERPASS)6, 0, 0);
 }
 
 // EMeshFrag::RenderVolumeFog(VOLUMEFOGMODE)
-void EMeshFrag::RenderVolumeFog(int a0)
+void EMeshFrag::RenderVolumeFog(VOLUMEFOGMODE a0)
 {
     int v223;
     S24 v198;
@@ -1269,7 +1270,7 @@ void EMeshFrag::RenderVolumeFog(int a0)
 
     v83 = *(int *)(g_78bc20 + 0x1cc);
     v11 = *(int *)v83;
-    if (*(unsigned char *)(m_10 + 89) && *(unsigned char *)(m_10 + 89) != ((EMesh *)m_14)->GetLODForCamera(((GameApp *)g_78bc20)->GetRenderCamera())) {
+    if (*(unsigned char *)(m_10 + 89) && *(unsigned char *)(m_10 + 89) != ((EMesh *)m_14)->GetLODForCamera((ECamera *)(((GameApp *)g_78bc20)->GetRenderCamera()))) {
         return;
     }
     ((Unk *)&g_7837ac_c)->Func_004021c0();
@@ -1281,12 +1282,12 @@ void EMeshFrag::RenderVolumeFog(int a0)
         g_7837b4 = 2;
         g_7837b8_b = 1;
     } else {
-        if (a0 == 1) {
+        if ((int)a0 == 1) {
             g_7837c8_b = 1;
             g_7837c9_b = 1;
             g_7837c4 = 2;
         } else {
-            if (a0 == 2) {
+            if ((int)a0 == 2) {
                 g_7837c8_b = 1;
                 g_7837c9_b = 1;
                 g_7837b4 = 4;
@@ -1310,7 +1311,7 @@ void EMeshFrag::RenderVolumeFog(int a0)
     v117 = *(float *)(m_10 + 148);
     v113 = g_78bc20;
     *(float *)(v113 + 0x330) = v117;
-    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetRenderState((int)&g_7837ac_c);
+    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetRenderState((ERenderState *)&g_7837ac_c);
     v153 = ((EMesh *)m_14)->GetInclusiveTrans();
     memcpy((void *)&g_7836f0_c, (void *)v153, 64);
     v157 = ((EMesh *)m_14)->GetInvInclusiveTrans();
@@ -1342,7 +1343,7 @@ void EMeshFrag::RenderVolumeFog(int a0)
     ((Unk *)((Unk *)(v223 + 12))->Func_00401dc0((int)&v194, v223))->Func_00401e80((int)&v70, 0.5f);
     *(S12 *)&v28 = *(S12 *)&v70;
     v26 = v21 + 5e+01f;
-    ((GameApp *)g_78bc20)->SetShaderVolumeFog((int)&v28);
+    ((GameApp *)g_78bc20)->SetShaderVolumeFog(*(const ESphere *)&v28);
     if (m_64 != 0 && *(int *)(m_64 + 24) != 0) {
         ((GameApp *)g_78bc20)->SetHWSkinningConstants(*(unsigned short *)(*(int *)(m_10 + 156) + 12));
     }
@@ -1354,9 +1355,9 @@ void EMeshFrag::RenderVolumeFog(int a0)
         v5 = v5 + 1;
     }
     if ((*(int *)(m_10 + 164) & 1)) {
-        setDynamicStreams((int)&g_783638_a, (int)&v5);
+        setDynamicStreams((unsigned int *)&g_783638_a, *(int *)&v5);
     }
-    renderLowLevel((int)&g_783638_a, v5, 24, 0, 0);
+    renderLowLevel((unsigned int *)&g_783638_a, v5, (RENDERPASS)24, 0, 0);
 }
 
 // EMeshFrag::RenderCoyote()
@@ -1365,7 +1366,7 @@ void EMeshFrag::RenderCoyote()
 }
 
 // EMeshFrag::RenderBasic(bool, unsigned int)
-void EMeshFrag::RenderBasic(unsigned char a0, int a1)
+void EMeshFrag::RenderBasic(bool a0, unsigned int a1)
 {
     float v45;
     int v39;
@@ -1375,7 +1376,7 @@ void EMeshFrag::RenderBasic(unsigned char a0, int a1)
     int v11;
     int v5;
 
-    if (*(unsigned char *)(m_10 + 89) && *(unsigned char *)(m_10 + 89) != ((EMesh *)m_14)->GetLODForCamera(((GameApp *)g_78bc20)->GetRenderCamera())) {
+    if (*(unsigned char *)(m_10 + 89) && *(unsigned char *)(m_10 + 89) != ((EMesh *)m_14)->GetLODForCamera((ECamera *)(((GameApp *)g_78bc20)->GetRenderCamera()))) {
         return;
     }
     if (m_64 != 0) {
@@ -1406,9 +1407,9 @@ void EMeshFrag::RenderBasic(unsigned char a0, int a1)
         v5 = v5 + 1;
     }
     if ((*(int *)(m_10 + 164) & 1)) {
-        setDynamicStreams((int)&g_783680_a, (int)&v5);
+        setDynamicStreams((unsigned int *)&g_783680_a, *(int *)&v5);
     }
-    renderLowLevel((int)&g_783680_a, v5, 6, a1, a1 != 0 ? ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetIndexBufferCount(a1) : 0);
+    renderLowLevel((unsigned int *)&g_783680_a, v5, (RENDERPASS)6, a1, a1 != 0 ? ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetIndexBufferCount(a1) : 0);
 }
 
 // EMeshFrag::InvalidateCachedPositions()
@@ -1560,10 +1561,10 @@ void EMeshFrag::RenderInlineTranslucence()
     v70 = *(int *)(*(int *)(g_78bc20 + 0x194) + 0x4c4);
     v21 = ((GameApp *)g_78bc20)->GetScreenImageTexture();
     v11 = ((GameApp *)g_78bc20)->GetScreenDepthTexture();
-    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetRenderTarget(v21, v11, 0);
+    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetRenderTarget(v21, v11, (CUBEMAPFACE)0);
     ((V29_ii *)m_18)->Call((int)&v39);
     ((ECamera *)((GameApp *)g_78bc20)->GetRenderCamera())->CalculateScreenRect((int)&v59, (int)&v39);
-    ((GameApp *)g_78bc20)->RenderColorClear((int)&g_7952c4_c, (int)&v59);
+    ((GameApp *)g_78bc20)->RenderColorClear(*(const EVec4 *)&g_7952c4_c, (ERect *)&v59);
     v45 = *(int *)(g_78bc20 + 0x228);
     *(int *)(g_78bc20 + 0x228) = 1;
     ((Unk *)*(int *)(g_78bc20 + 0x1b0))->Func_00446e00(m_18);
@@ -1574,11 +1575,11 @@ void EMeshFrag::RenderInlineTranslucence()
     v91 = 1.0f;
     v83 = v28;
     ((GameApp *)g_78bc20)->BlitTexture(v21, v26, v5, 0, 0, (int)&v93, 0.0f, (int)&v59, 0);
-    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetRenderTarget(v26, v70, 0);
+    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetRenderTarget(v26, v70, (CUBEMAPFACE)0);
 }
 
 // EMeshFrag::RenderInlineDistortion(bool)
-void EMeshFrag::RenderInlineDistortion(unsigned char a0)
+void EMeshFrag::RenderInlineDistortion(bool a0)
 {
     int v8;
     int v157;
@@ -1625,7 +1626,7 @@ void EMeshFrag::RenderInlineDistortion(unsigned char a0)
     v39 = *(int *)(*(int *)(g_78bc20 + 0x194) + 0x4c4);
     v28 = a0 ? 4 : 0;
     if (a0) {
-        ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetRenderTarget(((GameApp *)g_78bc20)->GetScreenImageTexture(), ((GameApp *)g_78bc20)->GetScreenDepthTexture(), 0);
+        ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetRenderTarget(((GameApp *)g_78bc20)->GetScreenImageTexture(), ((GameApp *)g_78bc20)->GetScreenDepthTexture(), (CUBEMAPFACE)0);
         v92 = 0.5f;
         v91 = 0.5f;
         v83 = 1.0f;
@@ -1636,16 +1637,16 @@ void EMeshFrag::RenderInlineDistortion(unsigned char a0)
         } else {
             RenderDistortion(v28, 1, 0);
         }
-        ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetRenderTarget(v11, v39, 0);
+        ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetRenderTarget(v11, v39, (CUBEMAPFACE)0);
     }
     v93 = m_18 != 0 ? ((V29_ii *)m_18)->Call((int)&v94) : Func_0044d800((int)&v113);
     *(S24 *)&v5 = *(S24 *)v93;
     ((ECamera *)((GameApp *)g_78bc20)->GetRenderCamera())->CalculateScreenRect((int)&v26, (int)&v5);
-    v45 = m_18 != 0 ? ((Unk *)m_18)->Func_004454a0() : *(float *)(v59 + 92);
+    v45 = m_18 != 0 ? ((EMeshEntity *)m_18)->GetDistortionScale() : *(float *)(v59 + 92);
     v117 = m_18 != 0 ? ((Unk *)m_18)->Func_00445520((int)&v153) : v59 + 96;
     *(S12 *)&v21 = *(S12 *)v117;
-    ((GameApp *)g_78bc20)->ApplyDistortionToScreen(v28, v45, (int)&v21, (int)&v26);
-    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetRenderTarget(v11, v39, 0);
+    ((GameApp *)g_78bc20)->ApplyDistortionToScreen(v28, v45, *(const EVec3 *)&v21, (ERect *)&v26);
+    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetRenderTarget(v11, v39, (CUBEMAPFACE)0);
     ((ERenderer *)*(int *)(g_78bc20 + 0x194))->ClearRenderTarget((int)&g_7952c4_c, 0, 0, 1, 1.0f);
 }
 
@@ -1713,17 +1714,17 @@ void EMeshFrag::RenderInlineCoyoteProjection()
     v5 = *(int *)(*(int *)(g_78bc20 + 0x194) + 0x4c0);
     v11 = *(int *)(*(int *)(g_78bc20 + 0x194) + 0x4c4);
     v21 = 0;
-    if (!((Unk *)m_18)->Func_00445320()) {
-        ((Unk *)m_18)->Func_004452d0(((Unk *)*(int *)(g_78bc20 + 0x194))->Func_006846c0(0, 0x140, 240, 1, 12, 0));
+    if (!((EMeshEntity *)m_18)->GetShadowTexture()) {
+        ((EMeshEntity *)m_18)->SetShadowTexture(((Unk *)*(int *)(g_78bc20 + 0x194))->Func_006846c0(0, 0x140, 240, 1, 12, 0));
         v21 = 1;
     }
     if (!*(unsigned char *)(v26 + 0x130) || v21) {
-        ((GameApp *)g_78bc20)->BlitTexture(-1, ((Unk *)m_18)->Func_00445320(), 2, 0, 0, 0, 0.0f, 0, 0);
+        ((GameApp *)g_78bc20)->BlitTexture(-1, ((EMeshEntity *)m_18)->GetShadowTexture(), 2, 0, 0, 0, 0.0f, 0, 0);
     }
-    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetRenderTarget(((GameApp *)g_78bc20)->GetScreenImageTexture(), ((GameApp *)g_78bc20)->GetScreenDepthTexture(), 0);
-    ((EMeshFragManager *)*(int *)(g_78bc20 + 0x1b0))->DrawMeshEntityZBufferOnly(m_18);
-    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetRenderTarget(v5, v11, 0);
-    ((EMeshFragManager *)*(int *)(g_78bc20 + 0x1b0))->DrawMeshEntityCoyote(m_18);
+    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetRenderTarget(((GameApp *)g_78bc20)->GetScreenImageTexture(), ((GameApp *)g_78bc20)->GetScreenDepthTexture(), (CUBEMAPFACE)0);
+    ((EMeshFragManager *)*(int *)(g_78bc20 + 0x1b0))->DrawMeshEntityZBufferOnly((EMeshEntity *)(m_18));
+    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetRenderTarget(v5, v11, (CUBEMAPFACE)0);
+    ((EMeshFragManager *)*(int *)(g_78bc20 + 0x1b0))->DrawMeshEntityCoyote((EMeshEntity *)(m_18));
 }
 
 // EMeshFrag::RenderInlineStencilReceiver()
@@ -1746,7 +1747,7 @@ void EMeshFrag::RenderInlineStencilReceiver()
         *(int *)(v26 + 8) = ~K(8) & *(int *)(v26 + 8);
     }
     if ((m_70 & 4)) {
-        ((EMeshFragManager *)*(int *)(g_78bc20 + 0x1b0))->DrawMeshEntityZBufferOnly(m_18);
+        ((EMeshFragManager *)*(int *)(g_78bc20 + 0x1b0))->DrawMeshEntityZBufferOnly((EMeshEntity *)(m_18));
     }
     v28 = *(int *)(g_78bc20 + 0x8ffc);
     v5 = v28;
@@ -1806,8 +1807,8 @@ void EMeshFrag::RenderInlineSolidColor()
     g_7837c9_b = 0;
     g_7837b4 = 4;
     g_7837b8_b = 0;
-    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetRenderState((int)&g_7837ac_c);
-    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetViewportDimensions((int)&v26, (int)&v5);
+    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetRenderState((ERenderState *)&g_7837ac_c);
+    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetViewportDimensions(*(unsigned int *)&v26, *(unsigned int *)&v5);
     v92 = (float)(unsigned int)v26;
     v91 = (float)(unsigned int)v5;
     v70 = v92;
@@ -1816,7 +1817,7 @@ void EMeshFrag::RenderInlineSolidColor()
     v93 = (float)(unsigned int)v5;
     v21 = v94;
     v11 = v93;
-    ((GameApp *)g_78bc20)->SetShaderColorBlit((int)&v70, (int)&g_7952b0_c, (int)&v21, (int)&v39);
+    ((GameApp *)g_78bc20)->SetShaderColorBlit(*(const EVec2 *)&v70, *(const EVec2 *)&g_7952b0_c, *(const EVec2 *)&v21, *(const EVec4 *)&v39);
     ((GameApp *)g_78bc20)->RenderUnitScreenTri();
     ((ERenderer *)*(int *)(g_78bc20 + 0x194))->ClearRenderTarget((int)&g_7952c4_c, 0, 0, 1, 1.0f);
 }
@@ -1851,10 +1852,10 @@ void EMeshFrag::debugDrawSoftwareVerts()
     v59 = ((EMesh *)m_14)->GetInclusiveTrans();
     v83 = 0;
     for (; v83 < *(unsigned short *)(m_10 + 32); v83 = v83 + 50) {
-        if (!SoftwareBindSingleVert(v83, (int)&v70, 0)) {
+        if (!SoftwareBindSingleVert(v83, (VERTEX_NOTEX_NORM *)&v70, 0)) {
             continue;
         }
-        *(S12 *)&v21 = *(S12 *)((Unk *)v59)->Func_004136d0((int)&v91, (int)&v70);  // EMatrix::TransformPoint
+        *(S12 *)&v21 = *(S12 *)((Unk *)v59)->Func_004136d0((int)&v91, (int)&v70);  // EMat4::TransformPoint
         v113 = *(int *)(g_78bc20 + 0x1c4);
         *(S12 *)&v94 = *(S12 *)&v21;
         v93 = 2.0f;
@@ -1907,7 +1908,7 @@ bool EMeshFrag::HasActiveBlendAnims()
 }
 
 // EMeshFrag::GetGeomShader(bool)
-int EMeshFrag::GetGeomShader(unsigned char a0)
+int EMeshFrag::GetGeomShader(bool a0)
 {
     int v5;
 
@@ -1943,16 +1944,16 @@ void EMeshFrag::renderAddShadowPasses()
         v39 = v5;
         v5 = *(int *)v5;
         v26 = *(int *)(v39 + 8);
-        v21 = ((Unk *)v26)->Func_004452b0();
+        v21 = ((EMeshEntity *)v26)->GetShadowCamera();
         if (v11 >= 12) {
             return;
         }
         if (v21 != 0) {
             v45 = *(int *)(v21 + 0x47c);
             if (v45 != m_18) {
-                if (((ECamera *)v21)->BoxVisible(g_783770_x, m_40, 0) && ((Unk *)v26)->Func_00445320()) {
+                if (((ECamera *)v21)->BoxVisible(g_783770_x, m_40, 0) && ((EMeshEntity *)v26)->GetShadowTexture()) {
                     g_7839d4_a[g_783a24] = v26;
-                    addPostModulationPass(22);
+                    addPostModulationPass((RENDERPASS)22);
                     v11 = v11 + 1;
                 }
             }
@@ -1965,7 +1966,7 @@ void Class_004524d0::Func_004524d0()
 }
 
 // EMeshFrag::renderLowLevel(unsigned int*, int, RENDERPASS, unsigned int, int)
-int EMeshFrag::renderLowLevel(int a0, int a1, int a2, int a3, int a4)
+int EMeshFrag::renderLowLevel(unsigned int *a0, int a1, RENDERPASS a2, int a3, int a4)
 {
     int v11;
     unsigned char v5;
@@ -1978,7 +1979,7 @@ int EMeshFrag::renderLowLevel(int a0, int a1, int a2, int a3, int a4)
         a4 = v5 ? *(unsigned short *)(m_10 + 34) + 2 : *(unsigned short *)(m_10 + 34) * 3;
     }
     v11 = (int)(v5 != 0) + 3;
-    return ((ERenderer *)*(int *)(g_78bc20 + 0x194))->DrawIndexedVertexBuffers(v11, a1, a0, a3, a4, 0);
+    return ((ERenderer *)*(int *)(g_78bc20 + 0x194))->DrawIndexedVertexBuffers((VBDRAWMODE)v11, a1, a0, a3, a4, 0);
 }
 
 // EMeshFrag::testValidMonitorFragment()
@@ -2016,12 +2017,12 @@ int EMeshFrag::getStaticLightBlock()
     int v5;
 
     if (m_18 != 0) {
-        if (!((Unk *)m_18)->Func_00445360()) {
+        if (!((EMeshEntity *)m_18)->GetStaticLightBlock()) {
             v5 = (int)_aligned_malloc(124, 16);
-            ((Unk *)m_18)->Func_00445340(v5 != 0 ? (*(int *)(v5 + 96) = 0, *(S12 *)(v5 + 100) = g_7952b8_v3, *(S12 *)(v5 + 112) = g_7952b8_v3, v5) : 0);
-            *(int *)(((Unk *)m_18)->Func_00445360() + 96) = -1;
+            ((EMeshEntity *)m_18)->SetStaticLightBlock((ELightBlock *)(v5 != 0 ? (*(int *)(v5 + 96) = 0, *(S12 *)(v5 + 100) = g_7952b8_v3, *(S12 *)(v5 + 112) = g_7952b8_v3, v5) : 0));
+            *(int *)(((EMeshEntity *)m_18)->GetStaticLightBlock() + 96) = -1;
         }
-        return ((Unk *)m_18)->Func_00445360();
+        return ((EMeshEntity *)m_18)->GetStaticLightBlock();
     } else {
         if (m_44 == 0) {
             v11 = (int)_aligned_malloc(124, 16);
@@ -2039,12 +2040,12 @@ int EMeshFrag::getDynamicLightBlock()
     int v5;
 
     if (m_18 != 0) {
-        if (!((Unk *)m_18)->Func_004453a0()) {
+        if (!((EMeshEntity *)m_18)->GetDynamicLightBlock()) {
             v5 = (int)_aligned_malloc(124, 16);
-            ((Unk *)m_18)->Func_00445380(v5 != 0 ? (*(int *)(v5 + 96) = 0, *(S12 *)(v5 + 100) = g_7952b8_v3, *(S12 *)(v5 + 112) = g_7952b8_v3, v5) : 0);
-            *(int *)(((Unk *)m_18)->Func_004453a0() + 96) = -1;
+            ((EMeshEntity *)m_18)->SetDynamicLightBlock((ELightBlock *)(v5 != 0 ? (*(int *)(v5 + 96) = 0, *(S12 *)(v5 + 100) = g_7952b8_v3, *(S12 *)(v5 + 112) = g_7952b8_v3, v5) : 0));
+            *(int *)(((EMeshEntity *)m_18)->GetDynamicLightBlock() + 96) = -1;
         }
-        return ((Unk *)m_18)->Func_004453a0();
+        return ((EMeshEntity *)m_18)->GetDynamicLightBlock();
     } else {
         if (m_48 == 0) {
             v11 = (int)_aligned_malloc(124, 16);
@@ -2356,7 +2357,7 @@ void Class_00454780::Func_00454780(int a0, int a1, float a2)
 
 bool Class_00454600::Func_00454800(unsigned char a0)
 {
-    return ((EMeshAnimInfo *)this)->CopyJointTable(m_1c, a0);
+    return ((EMeshAnimInfo *)this)->CopyJointTable((const EMesh *)(m_1c), (const EModelAnimInfo *)a0);
 }
 
 int Class_00454830::Func_00454830(int a0)

@@ -48,7 +48,6 @@ struct Unk {
     int Func_004559a0();
     void Func_004559f0();
     void Func_00455bf0();
-    int Func_00455db0(int);
     int Func_00456ef0();
     int Func_0045a090();
     int Func_0045a100();
@@ -217,7 +216,7 @@ public:
 
 class EHashBase : public Unk {
 public:
-    int RemoveFromBucket(int, int);
+    int RemoveFromBucket(unsigned int, unsigned int);
 };
 
 class EModel : public Unk {
@@ -284,8 +283,9 @@ public:
 
 class EModelFrag : public Unk {
 public:
-    void SetSwitchLightName(int a0);
-    float CompressTexcoords(int a0, int a1, int a2);
+    void SetSwitchLightName(const char *str);
+    float CompressTexcoords(EVec2 *vec2, ENormShort2 *normShort2, int a2);
+    int SetSwitchLightName(int);
 
     char pad0[0x8c];
     int m_8c;
@@ -295,13 +295,13 @@ class EModelFragManager : public Unk {
 public:
     int Construct();
     void Destruct();
-    int ModelFragDelete(int a0);
+    int ModelFragDelete(EModelFrag *modelFrag);
 };
 
 class ERenderer : public Unk {
 public:
-    int DeleteIndexBuffer(int);
-    int DeleteVertexBuffer(int);
+    int DeleteIndexBuffer(unsigned int);
+    int DeleteVertexBuffer(unsigned int);
 };
 
 int Class_004555b0::Func_004555b0()
@@ -406,9 +406,9 @@ int Class_004559a0::Func_004559a0()
 }
 
 // EModelFragManager::ModelFragDelete(EModelFrag*)
-int EModelFragManager::ModelFragDelete(int a0)
+int EModelFragManager::ModelFragDelete(EModelFrag *modelFrag)
 {
-    return Func_0045a970(a0);
+    return Func_0045a970((int)modelFrag);
 }
 
 void Class_004559f0::Func_004559f0()
@@ -430,7 +430,7 @@ void Class_00455bf0::Func_00455bf0()
         ((ERenderer *)*(int *)(g_78bc20 + 0x194))->DeleteIndexBuffer(m_1c);
         m_1c = 0;
     }
-    Func_00455db0(0);  // EModelFrag::SetSwitchLightName(char const*)
+    ((EModelFrag *)this)->SetSwitchLightName(0);
     delete (D_0045a090 *)m_98;
     delete (D_0045a100 *)m_9c;
     delete (D_0045a240 *)m_a0;
@@ -443,14 +443,14 @@ void Class_00455bf0::Func_00455bf0()
 }
 
 // EModelFrag::SetSwitchLightName(char const*)
-void EModelFrag::SetSwitchLightName(int a0)
+void EModelFrag::SetSwitchLightName(const char *str)
 {
     if (m_8c != 0) {
         Func_006a6e30(m_8c, 7, 1);  // FreeFileName
         m_8c = 0;
     }
-    if (a0 != 0) {
-        m_8c = Func_006a6e10(a0, 7);  // CopyFileName
+    if (str != 0) {
+        m_8c = Func_006a6e10((int)str, 7);  // CopyFileName
     }
 }
 
@@ -471,7 +471,7 @@ int Class_00456ef0::Func_00456ef0()
 }
 
 // EModelFrag::CompressTexcoords(EVec2*, ENormShort2*, int)
-float EModelFrag::CompressTexcoords(int a0, int a1, int a2)
+float EModelFrag::CompressTexcoords(EVec2 *vec2, ENormShort2 *normShort2, int a2)
 {
     S36 v113;
     int v94;
@@ -492,10 +492,10 @@ float EModelFrag::CompressTexcoords(int a0, int a1, int a2)
     v5 = 1;
     v21 = 0;
     for (; v21 < a2; v21 = v21 + 1) {
-        v59 = *(float *)(a0 + v21 * 8 + 4);
+        v59 = *(float *)((int)vec2 + v21 * 8 + 4);
         *(int *)&v59 = *(int *)&v59 & 0x7fffffff;
         v70 = v59;
-        v83 = *(float *)(a0 + v21 * 8);
+        v83 = *(float *)((int)vec2 + v21 * 8);
         *(int *)&v83 = *(int *)&v83 & 0x7fffffff;
         v91 = v83;
         v26 = v91 > v70 ? v91 : v70;
@@ -506,12 +506,12 @@ float EModelFrag::CompressTexcoords(int a0, int a1, int a2)
     v11 = 1.0f / (float)(unsigned int)v5;
     v28 = 0;
     for (; v28 < a2; v28 = v28 + 1) {
-        v94 = a0 + v28 * 8;
+        v94 = (int)vec2 + v28 * 8;
         v93 = v11 * *(float *)v94;
         v92 = v11 * *(float *)(v94 + 4);
         v45 = v93;
         v39 = v92;
-        ((Unk *)(a1 + v28 * 4))->Func_00426e00((int)&v45);
+        ((Unk *)((int)normShort2 + v28 * 4))->Func_00426e00((int)&v45);
     }
     return (float)(unsigned int)v5;
 }

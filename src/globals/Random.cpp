@@ -8,9 +8,9 @@ public:
 };
 
 // Mersenne Twister
-class ERandom {
+class ERand {
 public:
-    ERandom();
+    ERand();
 
     unsigned int m_state[0x271];
     int m_index;                    // 0x9c4
@@ -28,11 +28,11 @@ static const float RAD_TO_DEG_F = (float)RAD_TO_DEG;
 
 EMathManager g_MathManager;
 
-ERandom g_SimRand;
-ERandom g_RenderRand;
-ERandom g_ScriptRand;
+ERand g_SimRand;
+ERand g_RenderRand;
+ERand g_ScriptRand;
 
-ERandom::ERandom()
+ERand::ERand()
 {
     m_state[0] = 1;
     m_index = 0x271;

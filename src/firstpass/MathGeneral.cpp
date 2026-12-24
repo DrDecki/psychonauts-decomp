@@ -20,9 +20,7 @@ extern float g_7021cc_f;
 
 // member functions of any class
 struct Unk {
-    float Func_00401900(int);
     float Func_00413310();
-    int Func_00418a10(int, int);
     int Func_00465200(int, int, int);
     int Func_0046dd20(int, int, int);
     int Func_00494270(int, float);
@@ -32,16 +30,12 @@ struct Unk {
     int Func_004d4f50(int, int);
     int Func_004d5020(int, float);
     int Func_004e5470(int, int);
-    int Func_00692890(int);
     int Func_00699cd0(int, int);
     int Func_0069bc40(int, int);
     int Func_0069f380(int);
     int Func_0069f3b0(int);
-    int Func_0069f530(int);
     void Func_0069f650(int);
     int Func_0069f6e0(int);
-    int Func_0069f7d0(int, int, float, int);
-    int Func_0069f7d0(int, int, float, unsigned char);
     int Func_0069fbf0(int, int);
     int Func_006a0290(int, int);
     int Func_006a0300(int, int, float);
@@ -55,7 +49,6 @@ int Func_0069fd70(int, int, int);
 
 class Class_004944c0 : public Unk {
 public:
-    int Func_0069f7d0(int a0, int a1, float a2, unsigned char a3);
     int Func_006a0290(int a0, int a1);
     int Func_006a0300(int a0, int a1, float a2);
 
@@ -63,11 +56,6 @@ public:
     float m_4;
     float m_8;
     float m_c;
-};
-
-class Class_0069f3b0 : public Unk {
-public:
-    int Func_0069f530(int a0);
 };
 
 class Class_0069f650 : public Unk {
@@ -102,13 +90,32 @@ public:
     unsigned char m_0;
 };
 
-int Class_0069f3b0::Func_0069f530(int a0)
+class EMat4 : public Unk {
+public:
+    int ToEuler(int);
+};
+
+class EQuat : public Unk {
+public:
+    int ToEuler(int a0);
+    int Slerp(int a0, int a1, float a2, unsigned char a3);
+    int Slerp(int, int, float, int);
+};
+
+class EVec3 : public Unk {
+public:
+    int Cross(int, int);
+    float Dot(const EVec3 &);
+};
+
+// EQuat::ToEuler() const
+int EQuat::ToEuler(int a0)
 {
     int v21;
     A64 v11;
     S12 v5;
 
-    v21 = ((Unk *)Func_0069f3b0((int)&v11))->Func_00692890((int)&v5);
+    v21 = ((EMat4 *)Func_0069f3b0((int)&v11))->ToEuler((int)&v5);
     *(float *)a0 = *(float *)v21;
     *(float *)(a0 + 4) = *(float *)(v21 + 4);
     *(float *)(a0 + 8) = *(float *)(v21 + 8);
@@ -167,7 +174,8 @@ int Class_0069f6e0::Func_0069f6e0(int a0)
     }
 }
 
-int Class_004944c0::Func_0069f7d0(int a0, int a1, float a2, unsigned char a3)
+// EQuat::Slerp(EQuat const&, float, bool) const
+int EQuat::Slerp(int a0, int a1, float a2, unsigned char a3)
 {
     S28 v34;
     S60 v24;
@@ -236,9 +244,9 @@ int Class_0069fbf0::Func_0069fbf0(int a0, int a1)
     S12 v5;
 
     Func_004942e0((int)&v5, (int)&g_7952ec_c);
-    ((Unk *)&v5)->Func_00413310();  // Vector3::Normalize
+    ((Unk *)&v5)->Func_00413310();  // EVec3::Normalize
     ((Unk *)a1)->Func_0069bc40((int)&v11, (int)&v5);
-    ((Unk *)&v5)->Func_00418a10((int)&v21, (int)&v11);
+    ((EVec3 *)&v5)->Cross((int)&v21, (int)&v11);
     memcpy((void *)&v26, (void *)&g_7933e0_c, 64);
     ((Unk *)&v26)->Func_0046dd20((int)&v11, (int)&v21, (int)&v5);
     ((Unk *)a0)->Func_0069f380((int)&v26);
@@ -252,9 +260,9 @@ int Func_0069fc90(int a0, int a1, int a2, int a3, float a4, float a5)
     float v5;
 
     v5 = a4 + a5;
-    ((Unk *)a1)->Func_0069f7d0((int)&v11, a2, v5, 1);
-    ((Unk *)a1)->Func_0069f7d0((int)&v21, a3, v5, 1);
-    ((Unk *)&v11)->Func_0069f7d0(a0, (int)&v21, (float)(a5 / v5), 1);
+    ((EQuat *)a1)->Slerp((int)&v11, a2, v5, 1);
+    ((EQuat *)a1)->Slerp((int)&v21, a3, v5, 1);
+    ((EQuat *)&v11)->Slerp(a0, (int)&v21, (float)(a5 / v5), 1);
     return a0;
 }
 
@@ -263,9 +271,9 @@ int Func_0069fd00(int a0, int a1, int a2, int a3, int a4, float a5)
     S16 v11;
     S16 v5;
 
-    ((Unk *)a1)->Func_0069f7d0((int)&v5, a4, a5, 0);
-    ((Unk *)a2)->Func_0069f7d0((int)&v11, a3, a5, 0);
-    ((Unk *)&v5)->Func_0069f7d0(a0, (int)&v11, (float)(a5 * g_703698_d * (1.0f - a5)), 0);
+    ((EQuat *)a1)->Slerp((int)&v5, a4, a5, 0);
+    ((EQuat *)a2)->Slerp((int)&v11, a3, a5, 0);
+    ((EQuat *)&v5)->Slerp(a0, (int)&v11, (float)(a5 * g_703698_d * (1.0f - a5)), 0);
     return a0;
 }
 
@@ -290,8 +298,8 @@ int Func_0069fd70(int a0, int a1, int a2)
     float v11;
     float v5;
 
-    ((Unk *)a1)->Func_00418a10((int)&v28, a2);
-    v94 = ((Unk *)a1)->Func_00401900(a2);
+    ((EVec3 *)a1)->Cross((int)&v28, a2);
+    v94 = ((EVec3 *)a1)->Dot(*(const EVec3 *)a2);
     if (v94 > K(1.0f)) {
         v11 = 1.0f;
         goto L_69fdd1;

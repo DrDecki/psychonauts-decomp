@@ -35,20 +35,20 @@ bool Func_00567de0(int, int, int, float);
 
 class ECollide : public Unk {
 public:
-    int Construct(int);
+    int Construct(EEntity *);
     bool GetInterpolatedNormal(int, int, int);
-    int InitFor(int, int);
+    int InitFor(EEntity *, const EMat4 *);
 };
 
 class ECollisionManager : public Unk {
 public:
-    unsigned char LineCheck(int, int, int, int, float);
+    unsigned char LineCheck(const EVec3 &, const EVec3 &, ECollide &, EEntity *, float);
 };
 
 class EControlHandler : public Unk {
 public:
-    bool Activate(int);
-    int Construct(int);
+    bool Activate(void *);
+    int Construct(GameApp *);
     int ControlsNeedBothHands(int);
     bool Deactivate();
     static int Detach_DisableAirControl(float);
@@ -68,14 +68,14 @@ public:
 
 class EWallControlHandler : public Unk {
 public:
-    int Construct(int a0);
+    int Construct(GameApp *gameApp);
     int Func_00567630();
     int Func_00567640();
     int Func_00567650(int a0);
-    bool Activate(int a0);
+    bool Activate(void *a0);
     bool Deactivate();
     bool HC_UpdateClimbState();
-    unsigned char Detach(unsigned char a0, unsigned char a1);
+    unsigned char Detach(bool a0, bool a1);
 
     int m_0;
     char pad4[0x22c];
@@ -91,11 +91,11 @@ public:
 
 class GameApp : public Unk {
 public:
-    unsigned char SetControlHandler(int, int);
+    unsigned char SetControlHandler(CONTROL_HANDLER_TYPE, void *);
 };
 
 // EWallControlHandler::EWallControlHandler(GameApp*)
-int EWallControlHandler::Construct(int a0)
+int EWallControlHandler::Construct(GameApp *gameApp)
 {
     int v45;
     int v39;
@@ -105,7 +105,7 @@ int EWallControlHandler::Construct(int a0)
     int v11;
     int v5;
 
-    ((EControlHandler *)this)->Construct(a0);
+    ((EControlHandler *)this)->Construct(gameApp);
     m_0 = (int)&g_70f674_c;
     v21 = (int)this + 0x238;
     v11 = 3;
@@ -155,7 +155,7 @@ int EWallControlHandler::Func_00567650(int a0)
 }
 
 // EWallControlHandler::Activate(void*)
-bool EWallControlHandler::Activate(int a0)
+bool EWallControlHandler::Activate(void *a0)
 {
     float v39;
     float v28;
@@ -209,7 +209,7 @@ bool Func_00567de0(int a0, int a1, int a2, float a3)
 
     v26 = *(int *)(a0 + 80);
     v39 = *(int *)(a0 + 88);
-    v5 = ((ECollisionManager *)v39)->LineCheck(a2, ((Unk *)a2)->Func_00401dc0((int)&v21, ((Unk *)(a0 + 200))->Func_00401e80((int)&v11, a3)), a1, v26, 0.0f);
+    v5 = ((ECollisionManager *)v39)->LineCheck(*(const EVec3 *)a2, *(const EVec3 *)(((Unk *)a2)->Func_00401dc0((int)&v21, ((Unk *)(a0 + 200))->Func_00401e80((int)&v11, a3))), *(ECollide *)a1, (EEntity *)v26, 0.0f);
     if (!v5) {
         *(int *)(a1 + 172) = 0;
     }
@@ -249,7 +249,7 @@ bool EWallControlHandler::HC_UpdateClimbState()
     v38 = Func_004e5d90();
     v113 = *(int *)(v38 + 16);
     ((Unk *)&v93)->Func_004156d0(0);
-    ((ECollide *)&v93)->InitFor(Func_004e5d90(), 0);
+    ((ECollide *)&v93)->InitFor((EEntity *)(Func_004e5d90()), 0);
     ((Unk *)(v113 + 224))->Func_00401e80((int)&v21, 15.0f);
     ((Unk *)(v113 + 224))->Func_00401e80((int)&v11, (float)(-g_70f660_f + g_780ac8_f));
     ((Unk *)(v113 + 212))->Func_00401e80((int)&v94, 6e+01f);
@@ -261,7 +261,7 @@ bool EWallControlHandler::HC_UpdateClimbState()
     m_233 = Func_00567de0(v113, (int)&v93, ((Unk *)&v5)->Func_00401dc0((int)&v19, (int)&v21), 1.4e+02f);
     m_235 = (int)((v28 & 1) != 0);
     if (m_235) {
-        memcpy((void *)((int)this + 0x238), (void *)((ECollide *)&v93)->Construct((int)&v24), 36);
+        memcpy((void *)((int)this + 0x238), (void *)((ECollide *)&v93)->Construct((EEntity *)&v24), 36);
     }
     m_234 = Func_00567de0(v113, (int)&v93, ((Unk *)&v5)->Func_00401dc0((int)&v34, (int)&v11), 1.4e+02f);
     v70 = 0;
@@ -272,7 +272,7 @@ bool EWallControlHandler::HC_UpdateClimbState()
 }
 
 // EWallControlHandler::Detach(bool, bool)
-unsigned char EWallControlHandler::Detach(unsigned char a0, unsigned char a1)
+unsigned char EWallControlHandler::Detach(bool a0, bool a1)
 {
     int v11;
     int v5;
@@ -287,5 +287,5 @@ unsigned char EWallControlHandler::Detach(unsigned char a0, unsigned char a1)
     if (a0) {
         ((EControlHandler *)this)->Detach_DisableAttach(0.5f);
     }
-    return ((GameApp *)g_78bc20)->SetControlHandler(0, 0);
+    return ((GameApp *)g_78bc20)->SetControlHandler((CONTROL_HANDLER_TYPE)0, 0);
 }

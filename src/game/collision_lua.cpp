@@ -1,7 +1,7 @@
 // Script functions, file name made up.
 
 #include "engine.h"
-#include "luafunc.h"
+#include "ScriptAPI.h"
 
 #include "classes.h"
 
@@ -27,23 +27,23 @@ LUA_FUNCTION_TODO(GetEntityGround)
 LUA_FUNCTION(GetEntityTouching)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
+    if (!_lh_checkArgs(L, 1, 1))
         return 0;
-    EEntity *ent = GetEntityArg(L, 1, false, 0);
+    EEntity *ent = Lua_LSOToEntity(L, 1, false, 0);
     if (!ent)
         return 0;
     EPhysics *phys = ent->m_physics;
     EEntity *myTouchingVal = phys->GetTouching(0);
-    PushEntity(L, myTouchingVal, false);
+    Lua_PushEntity(L, myTouchingVal, false);
     return 1;
 }
 
 LUA_FUNCTION(GetWallMaterial)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 0, 0))
+    if (!_lh_checkArgs(L, 0, 0))
         return 0;
-    EPlayerControl *pc = g_game->m_playerControl;
+    EPlayerEntity *pc = g_game->m_playerControl;
     lua_pushnumber(L, pc->m_wallMaterial);
     return 1;
 }
@@ -51,12 +51,12 @@ LUA_FUNCTION(GetWallMaterial)
 LUA_FUNCTION(IsSurfaceFlagSet)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 2, 2))
+    if (!_lh_checkArgs(L, 2, 2))
         return 0;
-    EEntity *ent = GetEntityArg(L, 1, false, 0);
+    EEntity *ent = Lua_LSOToEntity(L, 1, false, 0);
     if (!ent)
         return 0;
-    unsigned int theFlagVal = (unsigned int)GetNumberArg(L, 2, false);
+    unsigned int theFlagVal = (unsigned int)Lua_ToNumberStrict(L, 2, false);
     lua_pushuint(L, (ent->GetPhysics()->GetSurfaceFlags() & theFlagVal) != 0);
     return 1;
 }
@@ -64,9 +64,9 @@ LUA_FUNCTION(IsSurfaceFlagSet)
 LUA_FUNCTION(GetGroundMaterial)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
+    if (!_lh_checkArgs(L, 1, 1))
         return 0;
-    EEntity *ent = GetEntityArg(L, 1, false, 0);
+    EEntity *ent = Lua_LSOToEntity(L, 1, false, 0);
     if (!ent)
         return 0;
     EPhysics *phys = ent->m_physics;
@@ -77,24 +77,24 @@ LUA_FUNCTION(GetGroundMaterial)
 LUA_FUNCTION(GetTriggerSurfaceNormal)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 2))
+    if (!_lh_checkArgs(L, 1, 2))
         return 0;
-    ETriggerBase *trig = GetTriggerArg(L, 1, false);
+    EMeshEntity *trig = Lua_LSOToMeshEntity(L, 1, false);
     if (!trig)
         return 0;
-    bool smooth = n >= 2 ? GetNumberArg(L, 2, true) != 0 : false;
+    bool smooth = n >= 2 ? Lua_ToNumberStrict(L, 2, true) != 0 : false;
     EPhysics *pPhys = trig->m_physics;
-    Vector3 *aNormalObj = smooth ? &pPhys->m_smoothSurfaceNormal : &pPhys->m_surfaceNormal;
-    PushVector(L, *aNormalObj);
+    EVec3 *aNormalObj = smooth ? &pPhys->m_smoothSurfaceNormal : &pPhys->m_surfaceNormal;
+    Lua_PushVector(L, *aNormalObj);
     return 3;
 }
 
 LUA_FUNCTION(GetTriggerSurfaceDistance)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
+    if (!_lh_checkArgs(L, 1, 1))
         return 0;
-    ETriggerBase *trig = GetTriggerArg(L, 1, false);
+    EMeshEntity *trig = Lua_LSOToMeshEntity(L, 1, false);
     if (!trig)
         return 0;
     lua_pushnumber(L, trig->GetPhysics()->m_surfaceDistance);
@@ -104,9 +104,9 @@ LUA_FUNCTION(GetTriggerSurfaceDistance)
 LUA_FUNCTION(GetTriggerSurfaceNumber)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
+    if (!_lh_checkArgs(L, 1, 1))
         return 0;
-    EEntity *ent = GetEntityArg(L, 1, false, 0);
+    EEntity *ent = Lua_LSOToEntity(L, 1, false, 0);
     if (!ent)
         return 0;
     ESurfaceInfo pSurface = ent->GetPhysics()->m_surface;
@@ -117,9 +117,9 @@ LUA_FUNCTION(GetTriggerSurfaceNumber)
 LUA_FUNCTION(GetCollisionMaterialNumber)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
+    if (!_lh_checkArgs(L, 1, 1))
         return 0;
-    EEntity *ent = GetEntityArg(L, 1, false, 0);
+    EEntity *ent = Lua_LSOToEntity(L, 1, false, 0);
     if (!ent)
         return 0;
     ESurfaceInfo pSurface = ent->GetPhysics()->m_surface;
@@ -130,12 +130,12 @@ LUA_FUNCTION(GetCollisionMaterialNumber)
 LUA_FUNCTION(SetEntityStepHeight)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 2, 2))
+    if (!_lh_checkArgs(L, 2, 2))
         return 0;
-    EEntity *theEnt = GetEntityArg(L, 1, false, 0);
+    EEntity *theEnt = Lua_LSOToEntity(L, 1, false, 0);
     if (!theEnt)
         return 0;
-    float height = GetNumberArg(L, 2, false);
+    float height = Lua_ToNumberStrict(L, 2, false);
     theEnt->GetPhysics()->m_stepHeight = height;
     return 0;
 }
@@ -147,9 +147,9 @@ LUA_FUNCTION_TODO(SetEntityCollideSphere)
 LUA_FUNCTION(GetEntityCollideSpheres)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
+    if (!_lh_checkArgs(L, 1, 1))
         return 0;
-    EEntity *ent = GetEntityArg(L, 1, false, 0);
+    EEntity *ent = Lua_LSOToEntity(L, 1, false, 0);
     if (!ent)
         return 0;
     EPhysics *phys = ent->m_physics;
@@ -157,7 +157,7 @@ LUA_FUNCTION(GetEntityCollideSpheres)
     for (int i = 0; i < theCount; i++) {
         ECollideSphere *sphere = &phys->m_spheres[i];
         lua_pushnumber(L, sphere->m_radius);
-        PushVector(L, sphere->m_center);
+        Lua_PushVector(L, sphere->m_center);
     }
     return theCount * 4;
 }
@@ -165,54 +165,54 @@ LUA_FUNCTION(GetEntityCollideSpheres)
 LUA_FUNCTION(SetEntityCollideGeometry)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
+    if (!_lh_checkArgs(L, 1, 1))
         return 0;
-    ETriggerBase *trig = GetTriggerArg(L, 1, false);
+    EMeshEntity *trig = Lua_LSOToMeshEntity(L, 1, false);
     if (!trig)
         return 0;
-    ETriggerA8 *pMesh = (ETriggerA8 *)GetTriggerA8Arg(L, 1, false);
+    EMesh *pMesh = (EMesh *)Lua_LSOToMesh(L, 1, false);
     if (!pMesh)
         return 0;
-    if (!pMesh->HasCollideGeometry()) {
-        LuaCallSite(L);
+    if (!pMesh->HasCollision()) {
+        Lua_GetFrameInfo(L);
         return 0;
     }
-    trig->GetPhysics()->SetCollideMode(4);
+    trig->GetPhysics()->SetCollisionType(4);
     return 0;
 }
 
 LUA_FUNCTION(HasCollideGeometry)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
+    if (!_lh_checkArgs(L, 1, 1))
         return 0;
-    ETriggerA8 *pMesh = (ETriggerA8 *)GetTriggerA8Arg(L, 1, false);
+    EMesh *pMesh = (EMesh *)Lua_LSOToMesh(L, 1, false);
     if (!pMesh)
         return 0;
-    lua_pushint(L, pMesh->HasCollideGeometry() != 0);
+    lua_pushint(L, pMesh->HasCollision() != 0);
     return 1;
 }
 
 LUA_FUNCTION(SetEntitySplineRadius)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 2, 2))
+    if (!_lh_checkArgs(L, 2, 2))
         return 0;
-    EEntity *ent = GetEntityArg(L, 1, false, 0);
+    EEntity *ent = Lua_LSOToEntity(L, 1, false, 0);
     if (!ent)
         return 0;
-    float fRadius = GetNumberArg(L, 2, false);
+    float fRadius = Lua_ToNumberStrict(L, 2, false);
     if (ent->m_splineCollision)
-        ent->m_splineCollision->setRadius(fRadius);
+        ent->m_splineCollision->SetRadius(fRadius);
     return 0;
 }
 
 LUA_FUNCTION(GetEntityCollideType)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
+    if (!_lh_checkArgs(L, 1, 1))
         return 0;
-    EEntity *ent = GetEntityArg(L, 1, false, 0);
+    EEntity *ent = Lua_LSOToEntity(L, 1, false, 0);
     if (!ent)
         return 0;
     lua_pushint(L, ent->GetPhysics()->m_collideType);
@@ -222,15 +222,15 @@ LUA_FUNCTION(GetEntityCollideType)
 LUA_FUNCTION(SetEntityCollideIgnoreEntity)
 {
     int nN = lua_gettop(L);
-    if (!CheckArgs(L, 3, 3))
+    if (!_lh_checkArgs(L, 3, 3))
         return 0;
-    EEntity *ent = GetEntityArg(L, 1, false, 0);
+    EEntity *ent = Lua_LSOToEntity(L, 1, false, 0);
     if (!ent)
         return 0;
-    EEntity *other = GetEntityArg(L, 2, false, 0);
+    EEntity *other = Lua_LSOToEntity(L, 2, false, 0);
     if (!other)
         return 0;
-    float newTimeVal = GetNumberArg(L, 3, false);
+    float newTimeVal = Lua_ToNumberStrict(L, 3, false);
     EPhysics *phys = ent->m_physics;
     phys->m_ignoreEntity = other;
     phys->m_ignoreTime = newTimeVal;
@@ -244,32 +244,32 @@ LUA_FUNCTION_TODO(GetPhysicsState)
 LUA_FUNCTION(SetPhysicsFlag)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 3, 3))
+    if (!_lh_checkArgs(L, 3, 3))
         return 0;
-    EEntity *ent = GetEntityArg(L, 1, false, 0);
+    EEntity *ent = Lua_LSOToEntity(L, 1, false, 0);
     if (!ent)
         return 0;
-    unsigned int flag = (unsigned int)GetNumberArg(L, 2, false);
+    unsigned int flag = (unsigned int)Lua_ToNumberStrict(L, 2, false);
     if (lua_type(L, 2) == LUA_TNIL) {
-        LuaCallSite(L);
+        Lua_GetFrameInfo(L);
         return 0;
     }
-    bool on = GetNumberArg(L, 3, false) != 0;
-    ent->GetPhysics()->SetMode(flag, on);
+    bool on = Lua_ToNumberStrict(L, 3, false) != 0;
+    ent->GetPhysics()->SetFlag(flag, on);
     return 0;
 }
 
 LUA_FUNCTION(GetPhysicsFlag)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 2, 2))
+    if (!_lh_checkArgs(L, 2, 2))
         return 0;
-    EEntity *ent = GetEntityArg(L, 1, false, 0);
+    EEntity *ent = Lua_LSOToEntity(L, 1, false, 0);
     if (!ent)
         return 0;
-    unsigned int flag = (unsigned int)GetNumberArg(L, 2, false);
+    unsigned int flag = (unsigned int)Lua_ToNumberStrict(L, 2, false);
     if (lua_type(L, 2) == LUA_TNIL) {
-        LuaCallSite(L);
+        Lua_GetFrameInfo(L);
         return 0;
     }
     lua_pushint(L, ent->GetPhysics()->TestPhysFlag(flag) != 0);
@@ -279,46 +279,46 @@ LUA_FUNCTION(GetPhysicsFlag)
 LUA_FUNCTION(SetCollideLayer)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 3, 3))
+    if (!_lh_checkArgs(L, 3, 3))
         return 0;
-    EEntity *ent = GetEntityArg(L, 1, false, 0);
+    EEntity *ent = Lua_LSOToEntity(L, 1, false, 0);
     if (!ent)
         return 0;
-    int theLayer = (int)GetNumberArg(L, 2, false);
-    bool bOnVal = GetNumberArg(L, 3, false) != 0;
+    int theLayer = (int)Lua_ToNumberStrict(L, 2, false);
+    bool bOnVal = Lua_ToNumberStrict(L, 3, false) != 0;
     unsigned int mask = 1 << (theLayer + 0x1b);
     if (!(mask & 0xf0000000))
-        LuaCallSite(L);
+        Lua_GetFrameInfo(L);
     else
-        ent->GetPhysics()->SetMode(mask, bOnVal);
+        ent->GetPhysics()->SetFlag(mask, bOnVal);
     return 0;
 }
 
 LUA_FUNCTION(IgnoreCollideLayer)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 3, 3))
+    if (!_lh_checkArgs(L, 3, 3))
         return 0;
-    EEntity *ent = GetEntityArg(L, 1, false, 0);
+    EEntity *ent = Lua_LSOToEntity(L, 1, false, 0);
     if (!ent)
         return 0;
-    int iLayer = (int)GetNumberArg(L, 2, false);
-    bool bOnEnt = GetNumberArg(L, 3, false) != 0;
+    int iLayer = (int)Lua_ToNumberStrict(L, 2, false);
+    bool bOnEnt = Lua_ToNumberStrict(L, 3, false) != 0;
     unsigned int mask = 1 << (iLayer + 0x17);
     if (!(mask & 0xf000000))
-        LuaCallSite(L);
+        Lua_GetFrameInfo(L);
     else
-        ent->GetPhysics()->SetMode(mask, bOnEnt);
+        ent->GetPhysics()->SetFlag(mask, bOnEnt);
     return 0;
 }
 
 LUA_FUNCTION(MI_DisableFallOffBall)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
+    if (!_lh_checkArgs(L, 1, 1))
         return 0;
-    bool off = GetNumberArg(L, 1, false) != 0;
-    EPlayerControl *pc = g_game->m_playerControl;
+    bool off = Lua_ToNumberStrict(L, 1, false) != 0;
+    EPlayerEntity *pc = g_game->m_playerControl;
     pc->m_noFallOffBall = off;
     return 0;
 }
@@ -326,9 +326,9 @@ LUA_FUNCTION(MI_DisableFallOffBall)
 LUA_FUNCTION(MM_DisableOOWKludge)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
+    if (!_lh_checkArgs(L, 1, 1))
         return 0;
-    bool off = GetNumberArg(L, 1, false) != 0;
+    bool off = Lua_ToNumberStrict(L, 1, false) != 0;
     EPhysics *phys = g_game->GetPlayerControl()->GetPhysics();
     g_disableOOWKludge = off;
     return 0;
@@ -343,13 +343,13 @@ LUA_FUNCTION_TODO(SetMass)
 LUA_FUNCTION(SetPushParams)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 3, 3))
+    if (!_lh_checkArgs(L, 3, 3))
         return 0;
-    EEntity *ent = GetEntityArg(L, 1, false, 0);
+    EEntity *ent = Lua_LSOToEntity(L, 1, false, 0);
     if (!ent)
         return 0;
-    unsigned char priority = (unsigned char)GetNumberArg(L, 2, false);
-    unsigned short speed = (unsigned short)GetNumberArg(L, 3, false);
+    unsigned char priority = (unsigned char)Lua_ToNumberStrict(L, 2, false);
+    unsigned short speed = (unsigned short)Lua_ToNumberStrict(L, 3, false);
     ent->GetPhysics()->m_pushPriority = priority;
     ent->GetPhysics()->m_pushSpeed = speed;
     return 0;
@@ -358,9 +358,9 @@ LUA_FUNCTION(SetPushParams)
 LUA_FUNCTION(GetPushParams)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
+    if (!_lh_checkArgs(L, 1, 1))
         return 0;
-    EEntity *ent = GetEntityArg(L, 1, false, 0);
+    EEntity *ent = Lua_LSOToEntity(L, 1, false, 0);
     if (!ent)
         return 0;
     lua_pushnumber(L, ent->GetPhysics()->m_pushPriority);

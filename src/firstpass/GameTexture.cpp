@@ -34,7 +34,7 @@ class EGameTexture : public Unk {
 public:
     int Construct();
     void Destruct();
-    void SetPlayMode(int a0, float a1, int a2);
+    void SetPlayMode(ANIMTEXMODE a0, float a1, int a2);
     bool HasAlpha();
     bool HasBinaryAlpha();
     int GetTextureFormat();
@@ -56,10 +56,10 @@ public:
 
 class ERenderer : public Unk {
 public:
-    bool ContainsAlpha(int);
-    bool ContainsBinaryAlpha(int);
-    int GetTextureDimensions(int, int, int);
-    int GetTextureFormat(int);
+    bool ContainsAlpha(unsigned int);
+    bool ContainsBinaryAlpha(unsigned int);
+    int GetTextureDimensions(unsigned int, unsigned int &, unsigned int &);
+    int GetTextureFormat(unsigned int);
 };
 
 // EGameTexture::EGameTexture()
@@ -100,14 +100,14 @@ void EGameTexture::Destruct()
 }
 
 // EGameTexture::SetPlayMode(ANIMTEXMODE, float, int)
-void EGameTexture::SetPlayMode(int a0, float a1, int a2)
+void EGameTexture::SetPlayMode(ANIMTEXMODE a0, float a1, int a2)
 {
     if (m_10 == 0) {
         return;
     }
-    *(int *)(m_10 + 20) = a0;
+    *(int *)(m_10 + 20) = (int)a0;
     *(float *)(m_10 + 12) = a1;
-    switch (a0) {
+    switch ((int)a0) {
     case 0:
     case 1:
     case 3:
@@ -178,7 +178,7 @@ int EGameTexture::GetMemoryImportance()
         return m_1c;
     }
     m_1c = 0;
-    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetTextureDimensions(*(int *)m_4, (int)&v11, (int)&v5);
+    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetTextureDimensions(*(int *)m_4, *(unsigned int *)&v11, *(unsigned int *)&v5);
     v21 = (unsigned int)v11 < v5 ? v11 : v5;
     if ((unsigned int)v21 >= 0x200) {
         m_1c = 25;

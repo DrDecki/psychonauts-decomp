@@ -18,11 +18,11 @@ public:
     unsigned short m_unk10;
 };
 
-class ETriggerBase;
+class EMeshEntity;
 
 // constants from shared headers, every file has its own copy
 static const double PI = 3.14159265358979323846;
 static const double RAD_TO_DEG = 180.0 / PI;
 static const float RAD_TO_DEG_F = (float)RAD_TO_DEG;
 
-EHandleAllocator<ETriggerBase *> g_triggers(0);
+EHandleAllocator<EMeshEntity *> g_triggers(0);

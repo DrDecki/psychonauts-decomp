@@ -1,7 +1,8 @@
 // Helpers of the first pass. The files in this folder were written by a script that
 // follows the machine code of one function at a time. They compile to the exact bytes,
-// but the types are only guesses from the instructions (nearly every pointer is an int)
-// and functions, globals and members are named after their address or offset.
+// but most types are only guesses from the instructions (nearly every pointer is an int)
+// and globals and members are named after their address or offset. Functions with a real
+// name have their real parameter types too, both are from the Linux version of the game.
 // A function moves to src/game once somebody has worked out what it does.
 #ifndef FIRSTPASS_H
 #define FIRSTPASS_H
@@ -66,5 +67,7 @@ template <int N> inline int AtN(int p, int i) { return (int)((Sz<N> *)p + i); }
 // new for an array element with an empty constructor
 inline void *operator new(size_t, void *p) { return p; }
 struct E0 { int x; E0() {} };
+
+#include "types.h"
 
 #endif

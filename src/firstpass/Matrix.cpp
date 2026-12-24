@@ -42,7 +42,6 @@ extern int g_793500;
 
 // member functions of any class
 struct Unk {
-    float Func_00401900(int);
     int Func_00401dc0(int, int);
     int Func_00401e20(int, int);
     int Func_00401e80(int, float);
@@ -51,7 +50,6 @@ struct Unk {
     float Func_00413310();
     int Func_004136d0(int, int);
     int Func_004137f0(int, int);
-    int Func_00418a10(int, int);
     int Func_00433b50(int, int);
     int Func_00697db0(int);
     int Func_00697e60(int);
@@ -74,7 +72,6 @@ struct Unk {
     int Func_0069bdb0(int);
     int Func_0069bde0(int);
     int Func_0069f400(int);
-    int Func_0069f530(int);
     int Func_0069f650(int);
     int Func_0069f6e0(int);
 };
@@ -83,13 +80,8 @@ float Func_0042e1e0(float);
 float Func_0042e260(float, float);
 float Func_004649b0(float);
 int Func_00692300(int, int);
-int Func_00697ef0(int, int, int);
-int Func_00697f50(int, int, int);
-int Func_00698140(int, int, int);
 void Func_00698880();
 int Func_00698880(int, int, int, int);
-int Func_00698c40(int, int, int);
-int Func_00698d50(int, int, int);
 int Func_00699b00(int, float, int, int);
 void Func_0069b950();
 int Func_0069b950(int);
@@ -235,20 +227,31 @@ public:
 
 class EMat2 : public Unk {
 public:
-    void CovarianceTranslateToLocal(int a0);
-    void CovarianceTranslateFromLocal(int a0);
+    void CovarianceTranslateToLocal(const EVec2 &vec2);
+    void CovarianceTranslateFromLocal(const EVec2 &vec2);
 };
 
 class EMat3 : public Unk {
 public:
-    void CovarianceTranslateToLocal(int a0);
-    void CovarianceTranslateFromLocal(int a0);
+    void CovarianceTranslateToLocal(const EVec3 &vec3);
+    void CovarianceTranslateFromLocal(const EVec3 &vec3);
 };
 
 class EMat4 : public Unk {
 public:
-    void CovarianceTranslateToLocal(int a0);
-    void CovarianceTranslateFromLocal(int a0);
+    void CovarianceTranslateToLocal(const EVec4 &vec4);
+    void CovarianceTranslateFromLocal(const EVec4 &vec4);
+};
+
+class EQuat : public Unk {
+public:
+    int ToEuler(int);
+};
+
+class EVec3 : public Unk {
+public:
+    int Cross(int, int);
+    float Dot(const EVec3 &);
 };
 
 class Eigen : public Unk {
@@ -257,9 +260,9 @@ public:
     static void Tridiagonal2(int a0, int a1, int a2);
     static void Tridiagonal3(int a0, int a1, int a2);
     static void Tridiagonal4(int a0, int a1, int a2);
-    static void DecreasingSort(int a0, int a1, int a2);
-    static void IncreasingSort(int a0, int a1, int a2);
-    void SetMatrix(int a0);
+    static void DecreasingSort(int a0, float *a1, float **a2);
+    static void IncreasingSort(int a0, float *a1, float **a2);
+    void SetMatrix(float **a0);
     bool EigenStuff2();
     bool EigenStuff3();
     bool EigenStuff4();
@@ -275,7 +278,12 @@ public:
     void IncrSortEigenStuff4();
     void IncrSortEigenStuffN();
     void IncrSortEigenStuff();
-    static bool QLAlgorithm(int, int, int, int);
+    static int DecreasingSort(int, int, int);
+    static int IncreasingSort(int, int, int);
+    static bool QLAlgorithm(int, float *, float *, float **);
+    static int Tridiagonal2(float **, float *, float *);
+    static int Tridiagonal3(float **, float *, float *);
+    static int Tridiagonal4(float **, float *, float *);
 
     int m_0;
     int m_4;
@@ -591,7 +599,7 @@ void Func_00698880()
 }
 
 // Eigen::DecreasingSort(int, float*, float**)
-void Eigen::DecreasingSort(int a0, int a1, int a2)
+void Eigen::DecreasingSort(int a0, float *a1, float **a2)
 {
     float v28;
     int v26;
@@ -624,7 +632,7 @@ void Eigen::DecreasingSort(int a0, int a1, int a2)
 }
 
 // Eigen::IncreasingSort(int, float*, float**)
-void Eigen::IncreasingSort(int a0, int a1, int a2)
+void Eigen::IncreasingSort(int a0, float *a1, float **a2)
 {
     float v28;
     int v26;
@@ -657,7 +665,7 @@ void Eigen::IncreasingSort(int a0, int a1, int a2)
 }
 
 // Eigen::SetMatrix(float**)
-void Eigen::SetMatrix(int a0)
+void Eigen::SetMatrix(float **a0)
 {
     int v11;
     int v5;
@@ -674,29 +682,29 @@ void Eigen::SetMatrix(int a0)
 // Eigen::EigenStuff2()
 bool Eigen::EigenStuff2()
 {
-    Func_00697ef0(m_4, m_8, m_c);  // Eigen::Tridiagonal2(float**, float*, float*)
-    return Eigen::QLAlgorithm(m_0, m_8, m_c, m_4);
+    Eigen::Tridiagonal2((float **)(m_4), (float *)(m_8), (float *)(m_c));
+    return Eigen::QLAlgorithm(m_0, (float *)(m_8), (float *)(m_c), (float **)(m_4));
 }
 
 // Eigen::EigenStuff3()
 bool Eigen::EigenStuff3()
 {
-    Func_00697f50(m_4, m_8, m_c);  // Eigen::Tridiagonal3(float**, float*, float*)
-    return Eigen::QLAlgorithm(m_0, m_8, m_c, m_4);
+    Eigen::Tridiagonal3((float **)(m_4), (float *)(m_8), (float *)(m_c));
+    return Eigen::QLAlgorithm(m_0, (float *)(m_8), (float *)(m_c), (float **)(m_4));
 }
 
 // Eigen::EigenStuff4()
 bool Eigen::EigenStuff4()
 {
-    Func_00698140(m_4, m_8, m_c);  // Eigen::Tridiagonal4(float**, float*, float*)
-    return Eigen::QLAlgorithm(m_0, m_8, m_c, m_4);
+    Eigen::Tridiagonal4((float **)(m_4), (float *)(m_8), (float *)(m_c));
+    return Eigen::QLAlgorithm(m_0, (float *)(m_8), (float *)(m_c), (float **)(m_4));
 }
 
 // Eigen::EigenStuffN()
 bool Eigen::EigenStuffN()
 {
     Func_00698880(m_0, m_4, m_8, m_c);
-    return Eigen::QLAlgorithm(m_0, m_8, m_c, m_4);
+    return Eigen::QLAlgorithm(m_0, (float *)(m_8), (float *)(m_c), (float **)(m_4));
 }
 
 // Eigen::EigenStuff()
@@ -704,50 +712,50 @@ bool Eigen::EigenStuff()
 {
     switch (m_0) {
     case 2:
-        Func_00697ef0(m_4, m_8, m_c);  // Eigen::Tridiagonal2(float**, float*, float*)
+        Eigen::Tridiagonal2((float **)(m_4), (float *)(m_8), (float *)(m_c));
         break;
     case 3:
-        Func_00697f50(m_4, m_8, m_c);  // Eigen::Tridiagonal3(float**, float*, float*)
+        Eigen::Tridiagonal3((float **)(m_4), (float *)(m_8), (float *)(m_c));
         break;
     case 4:
-        Func_00698140(m_4, m_8, m_c);  // Eigen::Tridiagonal4(float**, float*, float*)
+        Eigen::Tridiagonal4((float **)(m_4), (float *)(m_8), (float *)(m_c));
         break;
     default:
         Func_00698880(m_0, m_4, m_8, m_c);
     }
-    return Eigen::QLAlgorithm(m_0, m_8, m_c, m_4);
+    return Eigen::QLAlgorithm(m_0, (float *)(m_8), (float *)(m_c), (float **)(m_4));
 }
 
 // Eigen::DecrSortEigenStuff2()
 void Eigen::DecrSortEigenStuff2()
 {
-    Func_00697ef0(m_4, m_8, m_c);  // Eigen::Tridiagonal2(float**, float*, float*)
-    Eigen::QLAlgorithm(m_0, m_8, m_c, m_4);
-    Func_00698c40(m_0, m_8, m_4);  // Eigen::DecreasingSort(int, float*, float**)
+    Eigen::Tridiagonal2((float **)(m_4), (float *)(m_8), (float *)(m_c));
+    Eigen::QLAlgorithm(m_0, (float *)(m_8), (float *)(m_c), (float **)(m_4));
+    Eigen::DecreasingSort(m_0, m_8, m_4);
 }
 
 // Eigen::DecrSortEigenStuff3()
 void Eigen::DecrSortEigenStuff3()
 {
-    Func_00697f50(m_4, m_8, m_c);  // Eigen::Tridiagonal3(float**, float*, float*)
-    Eigen::QLAlgorithm(m_0, m_8, m_c, m_4);
-    Func_00698c40(m_0, m_8, m_4);  // Eigen::DecreasingSort(int, float*, float**)
+    Eigen::Tridiagonal3((float **)(m_4), (float *)(m_8), (float *)(m_c));
+    Eigen::QLAlgorithm(m_0, (float *)(m_8), (float *)(m_c), (float **)(m_4));
+    Eigen::DecreasingSort(m_0, m_8, m_4);
 }
 
 // Eigen::DecrSortEigenStuff4()
 void Eigen::DecrSortEigenStuff4()
 {
-    Func_00698140(m_4, m_8, m_c);  // Eigen::Tridiagonal4(float**, float*, float*)
-    Eigen::QLAlgorithm(m_0, m_8, m_c, m_4);
-    Func_00698c40(m_0, m_8, m_4);  // Eigen::DecreasingSort(int, float*, float**)
+    Eigen::Tridiagonal4((float **)(m_4), (float *)(m_8), (float *)(m_c));
+    Eigen::QLAlgorithm(m_0, (float *)(m_8), (float *)(m_c), (float **)(m_4));
+    Eigen::DecreasingSort(m_0, m_8, m_4);
 }
 
 // Eigen::DecrSortEigenStuffN()
 void Eigen::DecrSortEigenStuffN()
 {
     Func_00698880(m_0, m_4, m_8, m_c);
-    Eigen::QLAlgorithm(m_0, m_8, m_c, m_4);
-    Func_00698c40(m_0, m_8, m_4);  // Eigen::DecreasingSort(int, float*, float**)
+    Eigen::QLAlgorithm(m_0, (float *)(m_8), (float *)(m_c), (float **)(m_4));
+    Eigen::DecreasingSort(m_0, m_8, m_4);
 }
 
 // Eigen::DecrSortEigenStuff()
@@ -755,51 +763,51 @@ void Eigen::DecrSortEigenStuff()
 {
     switch (m_0) {
     case 2:
-        Func_00697ef0(m_4, m_8, m_c);  // Eigen::Tridiagonal2(float**, float*, float*)
+        Eigen::Tridiagonal2((float **)(m_4), (float *)(m_8), (float *)(m_c));
         break;
     case 3:
-        Func_00697f50(m_4, m_8, m_c);  // Eigen::Tridiagonal3(float**, float*, float*)
+        Eigen::Tridiagonal3((float **)(m_4), (float *)(m_8), (float *)(m_c));
         break;
     case 4:
-        Func_00698140(m_4, m_8, m_c);  // Eigen::Tridiagonal4(float**, float*, float*)
+        Eigen::Tridiagonal4((float **)(m_4), (float *)(m_8), (float *)(m_c));
         break;
     default:
         Func_00698880(m_0, m_4, m_8, m_c);
     }
-    Eigen::QLAlgorithm(m_0, m_8, m_c, m_4);
-    Func_00698c40(m_0, m_8, m_4);  // Eigen::DecreasingSort(int, float*, float**)
+    Eigen::QLAlgorithm(m_0, (float *)(m_8), (float *)(m_c), (float **)(m_4));
+    Eigen::DecreasingSort(m_0, m_8, m_4);
 }
 
 // Eigen::IncrSortEigenStuff2()
 void Eigen::IncrSortEigenStuff2()
 {
-    Func_00697ef0(m_4, m_8, m_c);  // Eigen::Tridiagonal2(float**, float*, float*)
-    Eigen::QLAlgorithm(m_0, m_8, m_c, m_4);
-    Func_00698d50(m_0, m_8, m_4);  // Eigen::IncreasingSort(int, float*, float**)
+    Eigen::Tridiagonal2((float **)(m_4), (float *)(m_8), (float *)(m_c));
+    Eigen::QLAlgorithm(m_0, (float *)(m_8), (float *)(m_c), (float **)(m_4));
+    Eigen::IncreasingSort(m_0, m_8, m_4);
 }
 
 // Eigen::IncrSortEigenStuff3()
 void Eigen::IncrSortEigenStuff3()
 {
-    Func_00697f50(m_4, m_8, m_c);  // Eigen::Tridiagonal3(float**, float*, float*)
-    Eigen::QLAlgorithm(m_0, m_8, m_c, m_4);
-    Func_00698d50(m_0, m_8, m_4);  // Eigen::IncreasingSort(int, float*, float**)
+    Eigen::Tridiagonal3((float **)(m_4), (float *)(m_8), (float *)(m_c));
+    Eigen::QLAlgorithm(m_0, (float *)(m_8), (float *)(m_c), (float **)(m_4));
+    Eigen::IncreasingSort(m_0, m_8, m_4);
 }
 
 // Eigen::IncrSortEigenStuff4()
 void Eigen::IncrSortEigenStuff4()
 {
-    Func_00698140(m_4, m_8, m_c);  // Eigen::Tridiagonal4(float**, float*, float*)
-    Eigen::QLAlgorithm(m_0, m_8, m_c, m_4);
-    Func_00698d50(m_0, m_8, m_4);  // Eigen::IncreasingSort(int, float*, float**)
+    Eigen::Tridiagonal4((float **)(m_4), (float *)(m_8), (float *)(m_c));
+    Eigen::QLAlgorithm(m_0, (float *)(m_8), (float *)(m_c), (float **)(m_4));
+    Eigen::IncreasingSort(m_0, m_8, m_4);
 }
 
 // Eigen::IncrSortEigenStuffN()
 void Eigen::IncrSortEigenStuffN()
 {
     Func_00698880(m_0, m_4, m_8, m_c);
-    Eigen::QLAlgorithm(m_0, m_8, m_c, m_4);
-    Func_00698d50(m_0, m_8, m_4);  // Eigen::IncreasingSort(int, float*, float**)
+    Eigen::QLAlgorithm(m_0, (float *)(m_8), (float *)(m_c), (float **)(m_4));
+    Eigen::IncreasingSort(m_0, m_8, m_4);
 }
 
 // Eigen::IncrSortEigenStuff()
@@ -807,67 +815,67 @@ void Eigen::IncrSortEigenStuff()
 {
     switch (m_0) {
     case 2:
-        Func_00697ef0(m_4, m_8, m_c);  // Eigen::Tridiagonal2(float**, float*, float*)
+        Eigen::Tridiagonal2((float **)(m_4), (float *)(m_8), (float *)(m_c));
         break;
     case 3:
-        Func_00697f50(m_4, m_8, m_c);  // Eigen::Tridiagonal3(float**, float*, float*)
+        Eigen::Tridiagonal3((float **)(m_4), (float *)(m_8), (float *)(m_c));
         break;
     case 4:
-        Func_00698140(m_4, m_8, m_c);  // Eigen::Tridiagonal4(float**, float*, float*)
+        Eigen::Tridiagonal4((float **)(m_4), (float *)(m_8), (float *)(m_c));
         break;
     default:
         Func_00698880(m_0, m_4, m_8, m_c);
     }
-    Eigen::QLAlgorithm(m_0, m_8, m_c, m_4);
-    Func_00698d50(m_0, m_8, m_4);  // Eigen::IncreasingSort(int, float*, float**)
+    Eigen::QLAlgorithm(m_0, (float *)(m_8), (float *)(m_c), (float **)(m_4));
+    Eigen::IncreasingSort(m_0, m_8, m_4);
 }
 
 // EMat2::CovarianceTranslateToLocal(EVec2 const&)
-void EMat2::CovarianceTranslateToLocal(int a0)
+void EMat2::CovarianceTranslateToLocal(const EVec2 &vec2)
 {
     S8 v5;
 
-    Func_00699b00(2, -1.0f, a0, (int)this);
+    Func_00699b00(2, -1.0f, (int)&vec2, (int)this);
 }
 
 // EMat3::CovarianceTranslateToLocal(EVec3 const&)
-void EMat3::CovarianceTranslateToLocal(int a0)
+void EMat3::CovarianceTranslateToLocal(const EVec3 &vec3)
 {
     S8 v5;
 
-    Func_00699b00(3, -1.0f, a0, (int)this);
+    Func_00699b00(3, -1.0f, (int)&vec3, (int)this);
 }
 
 // EMat4::CovarianceTranslateToLocal(EVec4 const&)
-void EMat4::CovarianceTranslateToLocal(int a0)
+void EMat4::CovarianceTranslateToLocal(const EVec4 &vec4)
 {
     S8 v5;
 
-    Func_00699b00(4, -1.0f, a0, (int)this);
+    Func_00699b00(4, -1.0f, (int)&vec4, (int)this);
 }
 
 // EMat2::CovarianceTranslateFromLocal(EVec2 const&)
-void EMat2::CovarianceTranslateFromLocal(int a0)
+void EMat2::CovarianceTranslateFromLocal(const EVec2 &vec2)
 {
     S8 v5;
 
-    Func_00699b00(2, 1.0f, a0, (int)this);
+    Func_00699b00(2, 1.0f, (int)&vec2, (int)this);
 }
 
 // EMat3::CovarianceTranslateFromLocal(EVec3 const&)
-void EMat3::CovarianceTranslateFromLocal(int a0)
+void EMat3::CovarianceTranslateFromLocal(const EVec3 &vec3)
 {
     S8 v5;
 
-    Func_00699b00(3, 1.0f, a0, (int)this);
+    Func_00699b00(3, 1.0f, (int)&vec3, (int)this);
 }
 
 // EMat4::CovarianceTranslateFromLocal(EVec4 const&)
-void EMat4::CovarianceTranslateFromLocal(int a0)
+void EMat4::CovarianceTranslateFromLocal(const EVec4 &vec4)
 {
     S8 v5;
 
-    Func_00699b00(4, 1.0f, a0, (int)this);
+    Func_00699b00(4, 1.0f, (int)&vec4, (int)this);
 }
 
 void Class_00413250::Func_00699cd0(int a0, int a1)
@@ -911,7 +919,7 @@ int Class_0069a980::Func_0069a980(int a0, int a1)
     ((Unk *)a1)->Func_00401e80((int)&v113, (float)(m_c - m_0));
     ((Unk *)(a1 + 16))->Func_00401e80((int)&v70, (float)(m_10 - m_4));
     ((Unk *)(a1 + 32))->Func_00401e80((int)&v39, (float)(m_14 - m_8));
-    ((Unk *)a1)->Func_004136d0((int)&v21, (int)this);  // EMatrix::TransformPoint
+    ((Unk *)a1)->Func_004136d0((int)&v21, (int)this);  // EMat4::TransformPoint
     *(S12 *)&v92 = *(S12 *)&v21;
     if (v113 < 0.0f) {
         v21 = v21 + v113;
@@ -1227,7 +1235,7 @@ int Class_0069bdb0::Func_0069bdb0(int a0)
     S16 v5;
 
     ((Unk *)&v5)->Func_0069f650((int)this);
-    ((Unk *)&v5)->Func_0069f530(a0);
+    ((EQuat *)&v5)->ToEuler(a0);
     return a0;
 }
 
@@ -1254,7 +1262,7 @@ float Func_0069bf90(int a0, int a1)
     S12 v11;
     float v5;
 
-    v5 = ((Unk *)a0)->Func_00401900(a1);
+    v5 = ((EVec3 *)a0)->Dot(*(const EVec3 *)a1);
     return Func_0042e1e0(v5);
 }
 
@@ -1282,11 +1290,11 @@ int Func_0069bfc0(int a0, int a1, int a2)
     float v11;
     float v5;
 
-    ((Unk *)a1)->Func_00418a10((int)&v21, a2);
-    v26 = ((Unk *)&v21)->Func_00413310();  // Vector3::Normalize
+    ((EVec3 *)a1)->Cross((int)&v21, a2);
+    v26 = ((Unk *)&v21)->Func_00413310();  // EVec3::Normalize
     if (v26 > 0.00017f) {
         v28 = Func_004649b0(v26);
-        if (((Unk *)a1)->Func_00401900(a2) < 0.0f) {
+        if (((EVec3 *)a1)->Dot(*(const EVec3 *)a2) < 0.0f) {
             *(float *)a0 = v21;
             *(float *)(a0 + 4) = v11;
             *(float *)(a0 + 8) = v5;
@@ -1315,9 +1323,9 @@ int Func_0069bfc0(int a0, int a1, int a2)
         }
         v83 = v24;
         *(S12 *)&v39 = *(S12 *)v83;
-        ((Unk *)&v39)->Func_00418a10((int)&v153, a1);
+        ((EVec3 *)&v39)->Cross((int)&v153, a1);
         ((Unk *)&v153)->Func_00433b50((int)&v70, 0);
-        if (((Unk *)a1)->Func_00401900(a2) < 0.0f) {
+        if (((EVec3 *)a1)->Dot(*(const EVec3 *)a2) < 0.0f) {
             *(float *)a0 = v70;
             *(float *)(a0 + 4) = v59;
             *(float *)(a0 + 8) = v45;

@@ -53,14 +53,14 @@ public:
 
 class EProfileZoneStats : public Unk {
 public:
-    void UpdateFrom(int a0, int a1);
-    int UpdateFrom(int, bool);
+    void UpdateFrom(EProfileZone *profileZone, int a1);
+    int UpdateFrom(EProfileZone *, bool);
 };
 
 class EProfilerStats : public Unk {
 public:
     void Destruct();
-    int GetDt(int, int);
+    int GetDt(double &, double &);
 };
 
 int Class_006a72b0::Func_006a72b0()
@@ -111,18 +111,18 @@ void Class_006a73f0::Func_006a73f0()
     int v11;
     double v5;
 
-    ((EProfilerStats *)this)->GetDt((int)&v5, (int)&g_795a28_c);
+    ((EProfilerStats *)this)->GetDt(*(double *)&v5, *(double *)&g_795a28_c);
     StringToLower(v5);
     Func_006ae650((float)v5);
     v11 = 0;
     for (; (unsigned int)v11 < g_795a20; v11 = v11 + 1) {
-        ((EProfileZoneStats *)(int)&((S80 *)((int)this + 24))[v11])->UpdateFrom(g_795a14_a[v11], (unsigned int)m_68 < 10);
+        ((EProfileZoneStats *)(int)&((S80 *)((int)this + 24))[v11])->UpdateFrom((EProfileZone *)(g_795a14_a[v11]), (unsigned int)m_68 < 10);
     }
     m_68 = m_68 + 1;
 }
 
 // EProfileZoneStats::UpdateFrom(EProfileZone*, bool)
-void EProfileZoneStats::UpdateFrom(int a0, int a1)
+void EProfileZoneStats::UpdateFrom(EProfileZone *profileZone, int a1)
 {
 }
 

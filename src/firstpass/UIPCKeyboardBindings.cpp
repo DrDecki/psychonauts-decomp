@@ -181,7 +181,6 @@ struct Unk {
     int Func_00408960(int, int);
     int Func_00408bc0(int, int, int);
     int Func_00668790(int);
-    int Func_00668a40(int);
     int Func_00669300(int);
     int Func_00669a30(int);
     int Func_0066a0e0(int);
@@ -204,7 +203,7 @@ int Func_00405b70(int);
 int Func_00405b80(int);
 int Func_00405b90(int);
 int Func_00651990(int, float, int, int, int, int);
-bool InputPressed(int, unsigned char, int);
+bool InputPressed(PHYSICAL_INPUT, bool, void *);
 
 class Class_00407c90 : public Unk {
 public:
@@ -244,7 +243,7 @@ public:
 
 class EBitmapButton : public Unk {
 public:
-    int Construct(int);
+    int Construct(unsigned int);
 };
 
 class EFont : public Unk {
@@ -259,8 +258,8 @@ public:
 
 class EGameTextureManager : public Unk {
 public:
-    int AddTexture(const char *, int, int);
-    int GetTextureHandle(int, int);
+    int AddTexture(const char *, unsigned int, EBitmap *);
+    int GetTextureHandle(unsigned int, ETexAnimInfo *);
 };
 
 class EKBGridBoundary : public Unk {
@@ -281,11 +280,12 @@ public:
 
 class EKBTextButton : public Unk {
 public:
-    int Construct(int a0, int a1);
+    int Construct(GAME_ACTION a0, INPUT_MAP a1);
     int Func_00668790(int a0);
     int Destruct();
     void Render();
-    void BindAction(int a0);
+    void BindAction(PHYSICAL_INPUT a0);
+    int BindAction(int);
 
     int m_0;
     char pad4[0x4];
@@ -307,7 +307,7 @@ public:
 
 class EKBWidgetGrid : public Unk {
 public:
-    int Construct(int a0);
+    int Construct(const EVec2 &vec2);
     int Func_0066a0e0(int a0);
     int Destruct();
     int ChangeDisplayIndex(int a0);
@@ -328,7 +328,7 @@ public:
     int Construct();
     int Func_00669300(int a0);
     int Destruct();
-    void OnClicked(int a0);
+    void OnClicked(EWidget *widget);
     void Render();
 
     int m_0;
@@ -355,38 +355,38 @@ public:
 
 class ELoadSaveGame : public Unk {
 public:
-    int WriteProfileOptionsToFile(int, int);
+    int WriteProfileOptionsToFile(int, EGameOptions *);
 };
 
 class ERenderer : public Unk {
 public:
-    int GetTextureDimensions(int, int, int);
+    int GetTextureDimensions(unsigned int, unsigned int &, unsigned int &);
 };
 
 class ESpriteManager : public Unk {
 public:
-    int AddSprite(int, float, float, int, int, int, int, int, float, int, int, int, int);
+    int AddSprite(unsigned int, float, float, unsigned int, const EBox2 *, const EVec4 *, const EVec2 *, const EVec2 *, float, EVec2 *, unsigned int, unsigned int, EBox2 *);
 };
 
 class ETextButton : public Unk {
 public:
-    int Construct(int);
+    int Construct(const char *);
     int Destruct();
     int SetSizeFromString();
 };
 
 class EWidget : public Unk {
 public:
-    int AddChild(int);
+    int AddChild(EWidget *);
     int Construct();
     int Destruct();
-    int DrawCurveyBox(int, int);
+    int DrawCurveyBox(EBox2 &, const EVec4 &);
     int DrawSpriteInBox(int, int, int, int, int, float);
     int Render();
-    int ScaleBox(int, int);
-    int SetFontSize(int);
-    int SetPos(int);
-    int SetSize(int);
+    int ScaleBox(EBox2 &, const EVec2 &);
+    int SetFontSize(const EVec2 &);
+    int SetPos(const EVec2 &);
+    int SetSize(const EVec2 &);
     int SetVisible(int);
 };
 
@@ -397,14 +397,14 @@ public:
 };
 
 // InputPressed(PHYSICAL_INPUT, bool, void*)
-bool InputPressed(int a0, unsigned char a1, int a2)
+bool InputPressed(PHYSICAL_INPUT a0, bool a1, void *a2)
 {
     if (a1) {
-        if (a0 != 1) {
-            ((Unk *)a2)->Func_00668a40(a0);  // EKBTextButton::BindAction(PHYSICAL_INPUT)
+        if ((int)a0 != 1) {
+            ((EKBTextButton *)a2)->BindAction((int)a0);
         } else {
             g_78d254_b = 0;
-            *(unsigned char *)(a2 + 160) = 0;
+            *(unsigned char *)((int)a2 + 160) = 0;
         }
         return false;
     }
@@ -412,7 +412,7 @@ bool InputPressed(int a0, unsigned char a1, int a2)
 }
 
 // EKBTextButton::EKBTextButton(GAME_ACTION, INPUT_MAP)
-int EKBTextButton::Construct(int a0, int a1)
+int EKBTextButton::Construct(GAME_ACTION a0, INPUT_MAP a1)
 {
     float v11;
     float v5;
@@ -420,11 +420,11 @@ int EKBTextButton::Construct(int a0, int a1)
     ((ETextButton *)this)->Construct(0);
     m_0 = (int)&g_71b80c_c;
     m_a0 = 0;
-    m_98 = a1;
-    m_9c = a0;
+    m_98 = (int)a1;
+    m_9c = (int)a0;
     v11 = 175.0f;
     v5 = 16.0f;
-    ((EWidget *)this)->SetSize((int)&v11);
+    ((EWidget *)this)->SetSize(*(const EVec2 *)&v11);
     return (int)this;
 }
 
@@ -476,11 +476,11 @@ void EKBTextButton::Render()
     *(S16 *)&v28 = *(S16 *)((int)this + 28);
     v59 = 1.0f;
     v45 = 1.25f;
-    ((EWidget *)this)->ScaleBox((int)&v28, (int)&v59);
+    ((EWidget *)this)->ScaleBox(*(EBox2 *)&v28, *(const EVec2 *)&v59);
     if (m_a0) {
         v91 = *(int *)(g_78bc20 + 0x8c84);
         *(unsigned char *)(v91 + 49) = 1;
-        ((EWidget *)this)->DrawCurveyBox((int)&v28, (int)&g_791528_c);
+        ((EWidget *)this)->DrawCurveyBox(*(EBox2 *)&v28, *(const EVec4 *)&g_791528_c);
         v92 = *(int *)(g_78bc20 + 0x8c84);
         *(unsigned char *)(v92 + 49) = 0;
         return;
@@ -488,16 +488,16 @@ void EKBTextButton::Render()
     if (Bool((int)((m_8 & 2) != 0)) && !g_78d254_b) {
         v93 = *(int *)(g_78bc20 + 0x8c84);
         *(unsigned char *)(v93 + 49) = 1;
-        ((EWidget *)this)->DrawCurveyBox((int)&v28, (int)&g_78d308_c);
+        ((EWidget *)this)->DrawCurveyBox(*(EBox2 *)&v28, *(const EVec4 *)&g_78d308_c);
         v94 = *(int *)(g_78bc20 + 0x8c84);
         *(unsigned char *)(v94 + 49) = 0;
     }
 }
 
 // EKBTextButton::BindAction(PHYSICAL_INPUT)
-void EKBTextButton::BindAction(int a0)
+void EKBTextButton::BindAction(PHYSICAL_INPUT a0)
 {
-    Func_004059b0(m_9c, a0, m_98);
+    Func_004059b0(m_9c, (int)a0, m_98);
     g_78d254_b = 0;
     m_a0 = 0;
 }
@@ -549,10 +549,10 @@ int EKeyboardBindingsWidget::Construct()
     v11 = 4.8e+02f - v39 * 2.0f;
     (*(float *)&v70) = v59;
     *(float *)((char *)&v70 + 4) = v11;
-    ((EWidget *)this)->SetSize((int)&v70);
+    ((EWidget *)this)->SetSize(*(const EVec2 *)&v70);
     (*(float *)&v83) = v39;
     *(float *)((char *)&v83 + 4) = v39;
-    ((EWidget *)this)->SetPos((int)&v83);
+    ((EWidget *)this)->SetPos(*(const EVec2 *)&v83);
     v45 = g_71b800_f * 6.0f + g_71b7fc_f * 5.0f;
     v91 = (int)_aligned_malloc(140, 16);
     m_94 = v91 != 0 ? ((EKBGridBoundary *)v91)->Construct() : 0;
@@ -562,10 +562,10 @@ int EKeyboardBindingsWidget::Construct()
     (*(float *)&v93) = 3e+01f;
     *(float *)((char *)&v93 + 4) = 8e+01f;
     ((V11_ii *)m_94)->Call((int)&v93);
-    ((EWidget *)this)->AddChild(m_94);
+    ((EWidget *)this)->AddChild((EWidget *)(m_94));
     v94 = (int)_aligned_malloc(156, 16);
-    m_90 = v94 != 0 ? (v148 = m_94 + 12, v144 = KD(*(float *)(v148 + 12)) - *(float *)(v148 + 4), *(int *)&v144 = *(int *)&v144 & 0x7fffffff, v190 = v144, v198 = m_94 + 12, v194 = KD(*(float *)(v198 + 8)) - *(float *)v198, *(int *)&v194 = *(int *)&v194 & 0x7fffffff, v223 = v194, v117 = v223, v113 = v190, ((EKBWidgetGrid *)v94)->Construct((int)&v117)) : 0;
-    ((EWidget *)m_94)->AddChild(m_90);
+    m_90 = v94 != 0 ? (v148 = m_94 + 12, v144 = KD(*(float *)(v148 + 12)) - *(float *)(v148 + 4), *(int *)&v144 = *(int *)&v144 & 0x7fffffff, v190 = v144, v198 = m_94 + 12, v194 = KD(*(float *)(v198 + 8)) - *(float *)v198, *(int *)&v194 = *(int *)&v194 & 0x7fffffff, v223 = v194, v117 = v223, v113 = v190, ((EKBWidgetGrid *)v94)->Construct(*(const EVec2 *)&v117)) : 0;
+    ((EWidget *)m_94)->AddChild((EWidget *)(m_90));
     v153 = (int)_aligned_malloc(152, 16);
     v21 = v153 != 0 ? ((ETextButton *)v153)->Construct(0) : 0;
     ((V19_is *)v21)->Call("/GLPC028TO/");
@@ -573,7 +573,7 @@ int EKeyboardBindingsWidget::Construct()
     (*(float *)&v157) = 175.25f;
     *(float *)((char *)&v157 + 4) = 357.0f;
     ((V11_ii *)v21)->Call((int)&v157);
-    ((EWidget *)this)->AddChild(v21);
+    ((EWidget *)this)->AddChild((EWidget *)v21);
     m_9c = v21;
     v8 = (int)_aligned_malloc(152, 16);
     v21 = v8 != 0 ? ((ETextButton *)v8)->Construct(0) : 0;
@@ -582,7 +582,7 @@ int EKeyboardBindingsWidget::Construct()
     (*(float *)&v19) = 335.88f;
     *(float *)((char *)&v19 + 4) = 357.0f;
     ((V11_ii *)v21)->Call((int)&v19);
-    ((EWidget *)this)->AddChild(v21);
+    ((EWidget *)this)->AddChild((EWidget *)v21);
     m_98 = v21;
     v24 = (int)_aligned_malloc(152, 16);
     v21 = v24 != 0 ? ((ETextButton *)v24)->Construct(0) : 0;
@@ -591,7 +591,7 @@ int EKeyboardBindingsWidget::Construct()
     (*(float *)&v34) = 404.38f;
     *(float *)((char *)&v34 + 4) = 357.0f;
     ((V11_ii *)v21)->Call((int)&v34);
-    ((EWidget *)this)->AddChild(v21);
+    ((EWidget *)this)->AddChild((EWidget *)v21);
     m_a0 = v21;
     v38 = (int)_aligned_malloc(152, 16);
     v21 = v38 != 0 ? ((ETextButton *)v38)->Construct(0) : 0;
@@ -601,14 +601,14 @@ int EKeyboardBindingsWidget::Construct()
     ((V11_ii *)v21)->Call((int)&v43);
     ((ETextButton *)v21)->SetSizeFromString();
     *(S16 *)(v21 + 60) = g_78d318_v4;
-    ((EWidget *)this)->AddChild(v21);
+    ((EWidget *)this)->AddChild((EWidget *)v21);
     v5 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture("WorkResource/textures/MenuUI/Journal/Options_KeyboardIcon.dds", 1, 0);
     v80 = (int)_aligned_malloc(152, 16);
     v28 = v80 != 0 ? ((EBitmapButton *)v80)->Construct(((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(v5, 0)) : 0;
     (*(float *)&v85) = 177.0f;
     *(float *)((char *)&v85 + 4) = 2.0f;
     ((V11_ii *)v28)->Call((int)&v85);
-    ((EWidget *)this)->AddChild(v28);
+    ((EWidget *)this)->AddChild((EWidget *)v28);
     v5 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture("Workresource\\Textures\\UI\\ArrowSquare.tga", 1, 0);
     v26 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(v5, 0);
     v96 = (int)_aligned_malloc(152, 16);
@@ -620,7 +620,7 @@ int EKeyboardBindingsWidget::Construct()
     *(S16 *)(m_a4 + 44) = g_78d318_v4;
     *(S16 *)(m_a4 + 60) = g_78d308_v4;
     ((V18_ii *)m_a4)->Call(0);
-    ((EWidget *)this)->AddChild(m_a4);
+    ((EWidget *)this)->AddChild((EWidget *)(m_a4));
     v106 = (int)_aligned_malloc(152, 16);
     m_a8 = v106 != 0 ? ((EBitmapButton *)v106)->Construct(((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(v5, 0)) : 0;
     *(float *)(m_a8 + 132) = -9e+01f;
@@ -629,7 +629,7 @@ int EKeyboardBindingsWidget::Construct()
     ((V11_ii *)m_a8)->Call((int)&v140);
     *(S16 *)(m_a8 + 44) = g_78d318_v4;
     *(S16 *)(m_a8 + 60) = g_78d308_v4;
-    ((EWidget *)this)->AddChild(m_a8);
+    ((EWidget *)this)->AddChild((EWidget *)(m_a8));
     return (int)this;
 }
 
@@ -650,27 +650,27 @@ int EKeyboardBindingsWidget::Destruct()
 }
 
 // EKeyboardBindingsWidget::OnClicked(EWidget*)
-void EKeyboardBindingsWidget::OnClicked(int a0)
+void EKeyboardBindingsWidget::OnClicked(EWidget *widget)
 {
-    if (a0 == m_a0) {
+    if ((int)widget == m_a0) {
         ((Unk *)m_90)->Func_0066a3f0();  // EKBWidgetGrid::RestoreBindings()
         ((V20_ii *)this)->Call(1);
         return;
     }
-    if (a0 == m_9c) {
+    if ((int)widget == m_9c) {
         ((Unk *)m_90)->Func_0066a300();  // EKBWidgetGrid::LoadDefaults()
         return;
     }
-    if (a0 == m_98) {
+    if ((int)widget == m_98) {
         ((EKBWidgetGrid *)m_90)->CommitBindings();
         ((V20_ii *)this)->Call(1);
         return;
     }
-    if (a0 == m_a4) {
+    if ((int)widget == m_a4) {
         ((EKBWidgetGrid *)m_90)->ChangeDisplayIndex(-1);
         return;
     }
-    if (a0 == m_a8) {
+    if ((int)widget == m_a8) {
         ((EKBWidgetGrid *)m_90)->ChangeDisplayIndex(1);
     }
 }
@@ -765,7 +765,7 @@ void EKeyboardBindingsWidget::Render()
     Func_00651990((int)&v113, v70, (int)&v59, (int)&v39, (int)&v28, (int)&v26);
     v92 = *(int *)(g_78bc20 + 0x89e0);
     if (v92 != 0) {
-        ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetTextureDimensions(v92, (int)&v8, (int)&v157);
+        ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetTextureDimensions(v92, *(unsigned int *)&v8, *(unsigned int *)&v157);
         v140 = g_78d268_f / (float)(unsigned int)v8;
         v106 = g_78d26c_f / (float)(unsigned int)v157;
         v24 = v140;
@@ -776,7 +776,7 @@ void EKeyboardBindingsWidget::Render()
         v117 = v144;
         v113 = (float)(unsigned int)v8 * v24 / 3.5f + v113;
         v94 = (float)(unsigned int)v157 / 2.0f + v94;
-        ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(v92, v113, v94, m_54, (int)&g_7915fc_c, (int)&g_791508_c, (int)&v153, (int)&v24, v93, 0, 0, 0, 0);
+        ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(v92, v113, v94, m_54, (const EBox2 *)&g_7915fc_c, (const EVec4 *)&g_791508_c, (const EVec2 *)&v153, (const EVec2 *)&v24, v93, 0, 0, 0, 0);
     }
     if (!m_88 && v70 == 1.0f) {
         g_78d2e4 = 0;
@@ -838,13 +838,13 @@ void EKBGridBoundary::Render()
         v28 = v28 + *(float *)(v93 + 4);
         v91 = 1.1f;
         v83 = 1.25f;
-        ((EWidget *)this)->ScaleBox((int)&v59, (int)&v91);
+        ((EWidget *)this)->ScaleBox(*(EBox2 *)&v59, *(const EVec2 *)&v91);
         ((EWidget *)this)->DrawSpriteInBox(m_7c, (int)&v59, (int)&v26, m_54, 0, 0.0f);
     }
 }
 
 // EKBWidgetGrid::EKBWidgetGrid(EVec2 const&)
-int EKBWidgetGrid::Construct(int a0)
+int EKBWidgetGrid::Construct(const EVec2 &vec2)
 {
     int v223;
     S32 v198;
@@ -889,14 +889,14 @@ int EKBWidgetGrid::Construct(int a0)
     ((Unk *)((int)this + 144))->Func_0066a5f0(0, 0);
     m_7c = 0;
     m_80 = 15;
-    v19 = *(float *)a0;
+    v19 = *(float *)&vec2;
     v8 = g_71b7fc_f * 2e+01f + g_71b800_f * 21.0f;
     (*(float *)&v59) = v19;
     *(float *)((char *)&v59 + 4) = v8;
-    ((EWidget *)this)->SetSize((int)&v59);
+    ((EWidget *)this)->SetSize(*(const EVec2 *)&v59);
     (*(float *)&v70) = 0.0f;
     *(float *)((char *)&v70 + 4) = 0.0f;
-    ((EWidget *)this)->SetPos((int)&v70);
+    ((EWidget *)this)->SetPos(*(const EVec2 *)&v70);
     v34 = (int)this + 12;
     v24 = KD(*(float *)(v34 + 8)) - *(float *)v34;
     *(int *)&v24 = *(int *)&v24 & 0x7fffffff;
@@ -909,7 +909,7 @@ int EKBWidgetGrid::Construct(int a0)
         v21 = 0.67f;
         v11 = 0.67f;
         v83 = (int)_aligned_malloc(152, 16);
-        v45 = v83 != 0 ? ((ETextButton *)v83)->Construct(Func_00405b80(v28)) : 0;
+        v45 = v83 != 0 ? ((ETextButton *)v83)->Construct((const char *)(Func_00405b80(v28))) : 0;
         v43 = 1.8e+02f;
         v38 = 25.0f;
         (*(float *)&v91) = v43;
@@ -919,12 +919,12 @@ int EKBWidgetGrid::Construct(int a0)
         *(float *)((char *)&v92 + 4) = v5 - 5.0f;
         ((V11_ii *)v45)->Call((int)&v92);
         *(S16 *)(v45 + 60) = g_78d318_v4;
-        ((EWidget *)v45)->SetFontSize((int)&v21);
-        ((EWidget *)this)->AddChild(v45);
+        ((EWidget *)v45)->SetFontSize(*(const EVec2 *)&v21);
+        ((EWidget *)this)->AddChild((EWidget *)v45);
         v21 = 0.9f;
         v11 = 0.9f;
         v93 = (int)_aligned_malloc(164, 16);
-        v39 = v93 != 0 ? ((EKBTextButton *)v93)->Construct(v28, 0) : 0;
+        v39 = v93 != 0 ? ((EKBTextButton *)v93)->Construct((GAME_ACTION)v28, (INPUT_MAP)0) : 0;
         v80 = 25.0f;
         (*(float *)&v94) = v26;
         *(float *)((char *)&v94 + 4) = v80;
@@ -933,14 +933,14 @@ int EKBWidgetGrid::Construct(int a0)
         (*(float *)&v113) = v85;
         *(float *)((char *)&v113 + 4) = v5;
         ((V11_ii *)v39)->Call((int)&v113);
-        ((EWidget *)v39)->SetFontSize((int)&v21);
+        ((EWidget *)v39)->SetFontSize(*(const EVec2 *)&v21);
         v140 = (int)this + 132;
         v96 = ((Unk *)v140)->Func_00408bc0(4, 1, 0);
         v102 = *(int *)(v140 + 8) + v96 * 4;
         v102 != 0 ? (*(int *)v102 = v39, v102) : 0;
-        ((EWidget *)this)->AddChild(v39);
+        ((EWidget *)this)->AddChild((EWidget *)v39);
         v117 = (int)_aligned_malloc(164, 16);
-        v39 = v117 != 0 ? ((EKBTextButton *)v117)->Construct(v28, 1) : 0;
+        v39 = v117 != 0 ? ((EKBTextButton *)v117)->Construct((GAME_ACTION)v28, (INPUT_MAP)1) : 0;
         v144 = 25.0f;
         (*(float *)&v153) = v26;
         *(float *)((char *)&v153 + 4) = v144;
@@ -949,12 +949,12 @@ int EKBWidgetGrid::Construct(int a0)
         (*(float *)&v157) = v148;
         *(float *)((char *)&v157 + 4) = v5;
         ((V11_ii *)v39)->Call((int)&v157);
-        ((EWidget *)v39)->SetFontSize((int)&v21);
+        ((EWidget *)v39)->SetFontSize(*(const EVec2 *)&v21);
         v223 = (int)this + 144;
         v190 = ((Unk *)v223)->Func_00408bc0(4, 1, 0);
         v194 = *(int *)(v223 + 8) + v190 * 4;
         v194 != 0 ? (*(int *)v194 = v39, v194) : 0;
-        ((EWidget *)this)->AddChild(v39);
+        ((EWidget *)this)->AddChild((EWidget *)v39);
         v5 = g_71b7fc_f + g_71b800_f + v5;
     }
     return (int)this;

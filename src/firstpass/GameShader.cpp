@@ -49,8 +49,8 @@ struct Unk {
     int Func_0051ca60();
     void Func_0051caa0();
     int Func_0051cad0();
-    void Func_00528f20(int, int);
     float Func_00528ff0(int);
+    int Func_00529040(int, float);
     void Func_005291a0();
     int Func_0067d2a0(int, int, int);
     int Func_0067ec20(int);
@@ -60,16 +60,6 @@ struct Unk {
 };
 
 float Func_005291b0(float, float, float);
-
-class Class_0050d020 : public Unk {
-public:
-    void Func_00528f20(int a0, int a1);
-
-    char pad0[0x194];
-    int m_194;
-    char pad198[0x194];
-    float m_32c;
-};
 
 class Class_0051ca60 : public Unk {
 public:
@@ -97,74 +87,9 @@ public:
     float m_c;
 };
 
-class Class_005291a0 : public Unk {
+class Class_00529040 : public Unk {
 public:
-    void Func_005291a0();
-};
-
-class ERenderer : public Unk {
-public:
-    int GetTextureFormat(int);
-    int SetTextureStages(int, int);
-    int SetVertexShader(int);
-    int SetVertexShaderConstant(int, int, int);
-};
-
-class GameApp : public Unk {
-public:
-    bool InitVertexShaders();
-    bool InitPixelShaders();
-    bool ShutdownVertexShaders();
-    bool ShutdownPixelShaders();
-    void ShutdownRunTimeVertexShaders();
-    int LoadGeomShaderSource(int a0, int a1, int a2);
-    int LoadDiffuseShaderSource(int a0, int a1, int a2);
-    int LoadFogShaderSource(int a0, int a1, int a2);
-    int LoadTextureShaderSource(int a0, int a1, int a2);
-    int SetMaterialVertexConstants(int a0);
-    int SetShaderXRay(int a0, int a1);
-    void SetShaderColor1Tex(int a0, int a1, int a2, unsigned char a3, unsigned char a4, unsigned char a5);
-    void SetShaderColor1TexLM(int a0, int a1, int a2, int a3, unsigned char a4);
-    void SetShaderColor2Tex(int a0, int a1, int a2, unsigned char a3, unsigned char a4, unsigned char a5);
-    void SetShaderColor2TexLM(int a0, int a1, int a2, int a3, int a4, unsigned char a5);
-    void SetShaderColor2TexMask(int a0, int a1, int a2, unsigned char a3, unsigned char a4);
-    void SetShaderShaderColor3Tex(int a0, int a1, int a2, int a3, unsigned char a4, unsigned char a5);
-    void SetShaderShaderColor3TexLM(int a0, int a1, int a2, int a3, int a4, int a5, unsigned char a6);
-    int SetShaderVertexColor();
-    int SetShaderVertexLight(int a0, int a1);
-    int SetShaderConstantColor(int a0, int a1, unsigned char a2);
-    int SetShaderDiffuseColor(int a0);
-    int SetShaderLayeredFog(int a0, int a1);
-    int SetShaderLightmap(int a0, int a1, int a2, int a3);
-    void SetShaderLightmapBump(int a0, int a1, int a2, int a3, int a4);
-    void SetShaderLightmapInterp(int a0, int a1, int a2, int a3, int a4, int a5);
-    int SetShaderSpecularLightVL(int a0, float a1, int a2, int a3, int a4);
-    void SetHWSkinningConstants(int a0);
-    int SetBlendShapeConstants(float a0, float a1, float a2, float a3, float a4, float a5, float a6, float a7, float a8);
-    int SetShaderPointSprite(int a0);
-    int SetShaderHalo(int a0, int a1, int a2, int a3, int a4);
-    int SetShaderDestAlpha(int a0, int a1);
-    int SetShaderColorBlit(int a0, int a1, int a2, int a3);
-    int SetShaderTextureBlit(int a0, int a1, int a2, int a3, int a4, int a5, float a6, unsigned char a7, unsigned char a8);
-    void SetShaderAveragedBlit(int a0, int a1, int a2, int a3, int a4);
-    void SetShaderAlphaCombineBlit(int a0, int a1, int a2, int a3, int a4, int a5, int a6, unsigned char a7, int a8);
-    void SetShaderAlphaCombineSprite(int a0, int a1, int a2, int a3, int a4, int a5, int a6, unsigned char a7, int a8, int a9);
-    void SetShaderSubtractBlit(int a0, int a1, int a2, int a3, int a4, int a5, int a6);
-    void SetShaderDistortionBlit(int a0, int a1, int a2, int a3, int a4, int a5, int a6, int a7, float a8);
-    int SetShaderSpriteBlit(int a0, int a1, int a2);
-    int SetShaderDebugNormals();
-    int SetShaderDebugBases();
-    int SetShaderZSprite(int a0);
-    int SetAnisotropicFiltering(int a0, float a1);
-    int GetRenderCamera();
-    int InitRunTimeVertexShaders();
-    int LoadPixelShader(const char *);
-    int LoadShaderSource(int, int, int, int);
-    int LoadVertexShader(const char *, int);
-    int SetFogVertexConstants();
-    int SetProjectionVertexConstants();
-    int SetShaderParticleBillboard(float, float, int);
-    int SetVertexLightingConstants(int, int, int, int, int);
+    int Func_00529040(int a0, float a1);
 
     float m_0;
     float m_4;
@@ -182,7 +107,79 @@ public:
     float m_34;
     float m_38;
     float m_3c;
-    char pad40[0x154];
+};
+
+class Class_005291a0 : public Unk {
+public:
+    void Func_005291a0();
+};
+
+class ERenderer : public Unk {
+public:
+    int GetTextureFormat(unsigned int);
+    int SetTextureStages(ETextureStageState *, unsigned int);
+    int SetVertexShader(unsigned int);
+    int SetVertexShaderConstant(int, const EVec4 *, int);
+};
+
+class GameApp : public Unk {
+public:
+    bool InitVertexShaders();
+    bool InitPixelShaders();
+    bool ShutdownVertexShaders();
+    bool ShutdownPixelShaders();
+    void ShutdownRunTimeVertexShaders();
+    int LoadGeomShaderSource(VSGEOM a0, unsigned int &a1, int a2);
+    int LoadDiffuseShaderSource(VSDIFFUSE a0, unsigned int &a1, int a2);
+    int LoadFogShaderSource(VSFOG a0, unsigned int &a1, int a2);
+    int LoadTextureShaderSource(VSTEXTURE a0, unsigned int &a1, int a2);
+    int SetMaterialVertexConstants(const EVec4 &vec4);
+    int SetShaderXRay(const EVec4 &vec4, unsigned int a1);
+    void SetShaderColor1Tex(const EVec4 &vec4, unsigned int a1, unsigned int a2, bool a3, bool a4, bool a5);
+    void SetShaderColor1TexLM(const EVec4 &vec4, unsigned int a1, unsigned int a2, unsigned int a3, bool a4);
+    void SetShaderColor2Tex(const EVec4 &vec4, unsigned int a1, unsigned int a2, bool a3, bool a4, bool a5);
+    void SetShaderColor2TexLM(const EVec4 &vec4, unsigned int a1, unsigned int a2, unsigned int a3, unsigned int a4, bool a5);
+    void SetShaderColor2TexMask(const EVec4 &vec4, unsigned int a1, unsigned int a2, bool a3, unsigned char a4);
+    void SetShaderShaderColor3Tex(const EVec4 &vec4, unsigned int a1, unsigned int a2, unsigned int a3, bool a4, bool a5);
+    void SetShaderShaderColor3TexLM(const EVec4 &vec4, unsigned int a1, unsigned int a2, unsigned int a3, unsigned int a4, unsigned int a5, bool a6);
+    int SetShaderVertexColor();
+    int SetShaderVertexLight(ELightBlock *lightBlock, int a1);
+    int SetShaderConstantColor(const EVec4 &vec4, unsigned int a1, bool a2);
+    int SetShaderDiffuseColor(const EVec4 &vec4);
+    int SetShaderLayeredFog(const EVec4 &vec4, unsigned int a1);
+    int SetShaderLightmap(const EVec4 &vec4, unsigned int a1, unsigned int a2, int a3);
+    void SetShaderLightmapBump(const EVec4 &vec4, unsigned int a1, unsigned int a2, unsigned int a3, int a4);
+    void SetShaderLightmapInterp(const EVec4 &vec4, unsigned int a1, unsigned int a2, unsigned int a3, unsigned int a4, int a5);
+    int SetShaderSpecularLightVL(const EVec4 &vec4, float a1, unsigned int a2, ELightBlock *lightBlock, int a4);
+    void SetHWSkinningConstants(unsigned int a0);
+    int SetBlendShapeConstants(float a0, float a1, float a2, float a3, float a4, float a5, float a6, float a7, float a8);
+    int SetShaderPointSprite(const EVec4 &vec4);
+    int SetShaderHalo(int a0, int a1, int a2, int a3, int a4);
+    int SetShaderDestAlpha(const EVec4 &vec4, unsigned int a1);
+    int SetShaderColorBlit(const EVec2 &vec2, const EVec2 &vec2_2, const EVec2 &vec2_3, const EVec4 &vec4);
+    int SetShaderTextureBlit(unsigned int a0, const EVec2 &vec2, const EVec2 &vec2_2, const EVec2 &vec2_3, const EVec2 &vec2_4, const EVec4 &vec4, float a6, bool a7, bool a8);
+    void SetShaderAveragedBlit(unsigned int *a0, const EVec2 &vec2, const EVec2 &vec2_2, const EVec2 &vec2_3, const EVec4 &vec4);
+    void SetShaderAlphaCombineBlit(unsigned int a0, unsigned int a1, const EVec2 &vec2, const EVec2 &vec2_2, const EVec2 &vec2_3, const EVec2 &vec2_4, const EVec4 &vec4, bool a7, const EVec2 *vec2_5);
+    void SetShaderAlphaCombineSprite(unsigned int a0, unsigned int a1, const EVec2 &vec2, const EVec2 &vec2_2, const EVec2 &vec2_3, const EVec2 &vec2_4, const EVec4 &vec4, bool a7, const EVec2 *vec2_5, const EVec2 *vec2_6);
+    void SetShaderSubtractBlit(unsigned int a0, unsigned int a1, const EVec2 &vec2, const EVec2 &vec2_2, const EVec2 &vec2_3, const EVec2 &vec2_4, const EVec4 &vec4);
+    void SetShaderDistortionBlit(unsigned int a0, unsigned int a1, const EVec2 &vec2, const EVec2 &vec2_2, const EVec2 &vec2_3, const EVec2 &vec2_4, const EVec2 &vec2_5, const EVec2 &vec2_6, float a8);
+    int SetShaderSpriteBlit(const EVec2 &vec2, const EVec2 &vec2_2, const EVec2 &vec2_3);
+    int SetShaderDebugNormals();
+    int SetShaderDebugBases();
+    int SetShaderZSprite(const EVec4 &vec4);
+    void SetAnisotropicFiltering(ETextureStageState *textureStageState, int a1);
+    int GetRenderCamera();
+    int InitRunTimeVertexShaders();
+    int LoadPixelShader(const char *);
+    int LoadShaderSource(int, int, int, int);
+    int LoadVertexShader(const char *, const VBFORMAT *);
+    int SetAnisotropicFiltering(int, int);
+    int SetFogVertexConstants();
+    int SetProjectionVertexConstants();
+    int SetShaderParticleBillboard(float, float, const EVec4 &);
+    int SetVertexLightingConstants(int, int, int, int, int);
+
+    char pad0[0x194];
     int m_194;
     char pad198[0xa0];
     int m_238;
@@ -192,7 +189,8 @@ public:
     S8 m_318;
     int m_320;
     S8 m_324;
-    char pad32c[0xc];
+    float m_32c;
+    char pad330[0x8];
     int m_338;
     int m_33c;
     int m_340;
@@ -283,16 +281,16 @@ public:
 // GameApp::InitVertexShaders()
 bool GameApp::InitVertexShaders()
 {
-    m_338 = LoadVertexShader("XRay.vsh", (int)&g_70c1dc_c);
-    m_33c = LoadVertexShader("DiffuseColor.vsh", (int)&g_70c208_c);
-    m_340 = LoadVertexShader("Sprite.vsh", (int)&g_70c1e8_c);
-    m_344 = LoadVertexShader("PointSprite.vsh", (int)&g_70c1f8_c);
-    m_34c = LoadVertexShader("ParticleBB.vsh", (int)&g_70c200_c);
-    m_350 = LoadVertexShader("ParticleBBNonUniform.vsh", (int)&g_70c200_c);
-    m_358 = LoadVertexShader("CheapWater.vsh", (int)&g_70c208_c);
-    m_354 = LoadVertexShader("Water.vsh", (int)&g_70c208_c);
-    m_348 = LoadVertexShader("ZSprite.vsh", (int)&g_70c200_c);
-    m_35c = LoadVertexShader("BaseTexture.vsh", (int)&g_70c1f0_c);
+    m_338 = LoadVertexShader("XRay.vsh", (const VBFORMAT *)&g_70c1dc_c);
+    m_33c = LoadVertexShader("DiffuseColor.vsh", (const VBFORMAT *)&g_70c208_c);
+    m_340 = LoadVertexShader("Sprite.vsh", (const VBFORMAT *)&g_70c1e8_c);
+    m_344 = LoadVertexShader("PointSprite.vsh", (const VBFORMAT *)&g_70c1f8_c);
+    m_34c = LoadVertexShader("ParticleBB.vsh", (const VBFORMAT *)&g_70c200_c);
+    m_350 = LoadVertexShader("ParticleBBNonUniform.vsh", (const VBFORMAT *)&g_70c200_c);
+    m_358 = LoadVertexShader("CheapWater.vsh", (const VBFORMAT *)&g_70c208_c);
+    m_354 = LoadVertexShader("Water.vsh", (const VBFORMAT *)&g_70c208_c);
+    m_348 = LoadVertexShader("ZSprite.vsh", (const VBFORMAT *)&g_70c200_c);
+    m_35c = LoadVertexShader("BaseTexture.vsh", (const VBFORMAT *)&g_70c1f0_c);
     InitRunTimeVertexShaders();
     return true;
 }
@@ -700,11 +698,11 @@ void GameApp::ShutdownRunTimeVertexShaders()
 }
 
 // GameApp::LoadGeomShaderSource(VSGEOM, unsigned int&, long long&)
-int GameApp::LoadGeomShaderSource(int a0, int a1, int a2)
+int GameApp::LoadGeomShaderSource(VSGEOM a0, unsigned int &a1, int a2)
 {
     int v5;
 
-    switch (a0) {
+    switch ((int)a0) {
     case 0:
         v5 = (int)"Modules\\Geometry\\GeomProject.vsh";
         break;
@@ -723,15 +721,15 @@ int GameApp::LoadGeomShaderSource(int a0, int a1, int a2)
     case 5:
         v5 = (int)"Modules\\Geometry\\GeomTransform.vsh";
     }
-    return LoadShaderSource(v5, a1, a2, 0);
+    return LoadShaderSource(v5, (int)&a1, a2, 0);
 }
 
 // GameApp::LoadDiffuseShaderSource(VSDIFFUSE, unsigned int&, long long&)
-int GameApp::LoadDiffuseShaderSource(int a0, int a1, int a2)
+int GameApp::LoadDiffuseShaderSource(VSDIFFUSE a0, unsigned int &a1, int a2)
 {
     int v5;
 
-    switch (a0) {
+    switch ((int)a0) {
     case 0:
         v5 = (int)"Modules\\Diffuse\\DiffuseMaterial.vsh";
         break;
@@ -783,30 +781,30 @@ int GameApp::LoadDiffuseShaderSource(int a0, int a1, int a2)
     case 16:
         v5 = (int)"Modules\\Diffuse\\DiffuseBasis.vsh";
     }
-    return LoadShaderSource(v5, a1, a2, 0);
+    return LoadShaderSource(v5, (int)&a1, a2, 0);
 }
 
 // GameApp::LoadFogShaderSource(VSFOG, unsigned int&, long long&)
-int GameApp::LoadFogShaderSource(int a0, int a1, int a2)
+int GameApp::LoadFogShaderSource(VSFOG a0, unsigned int &a1, int a2)
 {
     int v5;
 
-    switch (a0) {
+    switch ((int)a0) {
     case 0:
         v5 = (int)"Modules\\Fog\\FogNone.vsh";
         break;
     case 1:
         v5 = (int)"Modules\\Fog\\FogLayered.vsh";
     }
-    return LoadShaderSource(v5, a1, a2, 0);
+    return LoadShaderSource(v5, (int)&a1, a2, 0);
 }
 
 // GameApp::LoadTextureShaderSource(VSTEXTURE, unsigned int&, long long&)
-int GameApp::LoadTextureShaderSource(int a0, int a1, int a2)
+int GameApp::LoadTextureShaderSource(VSTEXTURE a0, unsigned int &a1, int a2)
 {
     int v5;
 
-    switch (a0) {
+    switch ((int)a0) {
     case 0:
         v5 = (int)"Modules\\Texture\\TexNone.vsh";
         break;
@@ -924,17 +922,17 @@ int GameApp::LoadTextureShaderSource(int a0, int a1, int a2)
     case 38:
         v5 = (int)"Modules\\Texture\\TexDistortion.vsh";
     }
-    return LoadShaderSource(v5, a1, a2, 0);
+    return LoadShaderSource(v5, (int)&a1, a2, 0);
 }
 
 // GameApp::SetMaterialVertexConstants(EVec4 const&)
-int GameApp::SetMaterialVertexConstants(int a0)
+int GameApp::SetMaterialVertexConstants(const EVec4 &vec4)
 {
-    return ((ERenderer *)m_194)->SetVertexShaderConstant(2, a0, 1);
+    return ((ERenderer *)m_194)->SetVertexShaderConstant(2, (const EVec4 *)&vec4, 1);
 }
 
 // GameApp::SetShaderXRay(EVec4 const&, unsigned int)
-int GameApp::SetShaderXRay(int a0, int a1)
+int GameApp::SetShaderXRay(const EVec4 &vec4, unsigned int a1)
 {
     A64 v8;
     int v157;
@@ -957,22 +955,22 @@ int GameApp::SetShaderXRay(int a0, int a1)
     int v5;
 
     ((Unk *)m_194)->Func_0067ec20(m_338);
-    SetMaterialVertexConstants(a0);
+    SetMaterialVertexConstants(vec4);
     SetProjectionVertexConstants();
     v5 = ((GameApp *)g_78bc20)->GetRenderCamera();
     *(S12 *)&v11 = *(S12 *)(v5 + 8);
     *(S64 *)&v21 = *(S64 *)((int)this + 0x280);
-    v28 = ((Unk *)&v21)->Func_004136d0((int)&v26, (int)&v11);  // EMatrix::TransformPoint
+    v28 = ((Unk *)&v21)->Func_004136d0((int)&v26, (int)&v11);  // EMat4::TransformPoint
     (*(float *)&v39) = *(float *)v28;
     *(float *)((int)&v39 + 4) = *(float *)(v28 + 4);
     *(float *)((int)&v39 + 8) = *(float *)(v28 + 8);
     *(float *)((int)&v39 + 12) = 1.0f;
-    ((ERenderer *)m_194)->SetVertexShaderConstant(10, (int)&v39, 1);
+    ((ERenderer *)m_194)->SetVertexShaderConstant(10, (const EVec4 *)&v39, 1);
     (*(float *)&v45) = 0.6f;
     *(float *)((int)&v45 + 4) = 0.2f;
     *(float *)((int)&v45 + 8) = 0.5f;
     *(float *)((int)&v45 + 12) = 0.5f;
-    ((ERenderer *)m_194)->SetVertexShaderConstant(11, (int)&v45, 1);
+    ((ERenderer *)m_194)->SetVertexShaderConstant(11, (const EVec4 *)&v45, 1);
     memcpy((void *)&v59, (void *)&g_7933e0_c, 64);
     memcpy((void *)&v70, (void *)&g_7933e0_c, 64);
     memcpy((void *)&v83, (void *)&g_7933e0_c, 64);
@@ -986,15 +984,15 @@ int GameApp::SetShaderXRay(int a0, int a1)
     memcpy((void *)&v91, (void *)v117, 64);
     v157 = ((Unk *)&v91)->Func_0042e2a0((int)&v153);
     memcpy((void *)&v91, (void *)v157, 64);
-    ((ERenderer *)m_194)->SetVertexShaderConstant(14, (int)&v91, 4);
+    ((ERenderer *)m_194)->SetVertexShaderConstant(14, (const EVec4 *)&v91, 4);
     ((ERenderer *)m_194)->SetVertexShader(m_7fb8);
     ((Unk *)&v8)->Func_00402100();
     *(int *)((int)&v8 + 4) = m_80a4;
-    return ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetTextureStages((int)&v8, 1);
+    return ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetTextureStages((ETextureStageState *)&v8, 1);
 }
 
 // GameApp::SetShaderColor1Tex(EVec4 const&, unsigned int, unsigned int, bool, bool, bool)
-void GameApp::SetShaderColor1Tex(int a0, int a1, int a2, unsigned char a3, unsigned char a4, unsigned char a5)
+void GameApp::SetShaderColor1Tex(const EVec4 &vec4, unsigned int a1, unsigned int a2, bool a3, bool a4, bool a5)
 {
     int v80;
     int v43;
@@ -1036,7 +1034,7 @@ void GameApp::SetShaderColor1Tex(int a0, int a1, int a2, unsigned char a3, unsig
         v83 = v21 ? 13 : 5;
     }
     ((Unk *)m_194)->Func_0067ec20(((int *)((int)&((S5304 *)((int)this + 0x360))[v93] + v92 * 0x138 + v91 * 156))[v83]);
-    SetMaterialVertexConstants(a0);
+    SetMaterialVertexConstants(vec4);
     SetProjectionVertexConstants();
     SetFogVertexConstants();
     if (v59 != 0) {
@@ -1046,21 +1044,21 @@ void GameApp::SetShaderColor1Tex(int a0, int a1, int a2, unsigned char a3, unsig
         *(float *)((char *)&v94 + 4) = v157;
         *(float *)((char *)&v94 + 8) = 1.0f;
         *(float *)((char *)&v94 + 12) = 1.0f;
-        ((ERenderer *)m_194)->SetVertexShaderConstant(5, (int)&v94, 1);
+        ((ERenderer *)m_194)->SetVertexShaderConstant(5, (const EVec4 *)&v94, 1);
     }
     if (v21) {
         (*(float *)&v113) = 1.0f;
         *(float *)((char *)&v113 + 4) = 1.0f;
         *(float *)((char *)&v113 + 8) = 1.0f;
         *(float *)((char *)&v113 + 12) = 1.0f;
-        ((ERenderer *)m_194)->SetVertexShaderConstant(12, (int)&v113, 1);
+        ((ERenderer *)m_194)->SetVertexShaderConstant(12, (const EVec4 *)&v113, 1);
         v24 = v28;
         v19 = v26;
         (*(float *)&v117) = v24;
         *(float *)((char *)&v117 + 4) = v19;
         *(float *)((char *)&v117 + 8) = 0.0f;
         *(float *)((char *)&v117 + 12) = 0.0f;
-        ((ERenderer *)m_194)->SetVertexShaderConstant(13, (int)&v117, 1);
+        ((ERenderer *)m_194)->SetVertexShaderConstant(13, (const EVec4 *)&v117, 1);
     }
     if (a5) {
         ((ERenderer *)m_194)->SetVertexShader(m_8090);
@@ -1082,8 +1080,8 @@ void GameApp::SetShaderColor1Tex(int a0, int a1, int a2, unsigned char a3, unsig
         *(int *)((char *)&v45 + 60) = a2;
     }
     *(int *)((char *)&v45 + 72) = v59;
-    Func_00528f20((int)&v45, 1);
-    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetTextureStages((int)&v45, (int)(v59 != 0) + 1);
+    SetAnisotropicFiltering((int)&v45, 1);
+    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetTextureStages((ETextureStageState *)&v45, (int)(v59 != 0) + 1);
     v80 = 2;
     v43 = (int)&v45;
     v43 = K(68) * v80 + v43;
@@ -1093,7 +1091,7 @@ void GameApp::SetShaderColor1Tex(int a0, int a1, int a2, unsigned char a3, unsig
 }
 
 // GameApp::SetShaderColor1TexLM(EVec4 const&, unsigned int, unsigned int, unsigned int, bool)
-void GameApp::SetShaderColor1TexLM(int a0, int a1, int a2, int a3, unsigned char a4)
+void GameApp::SetShaderColor1TexLM(const EVec4 &vec4, unsigned int a1, unsigned int a2, unsigned int a3, bool a4)
 {
     int v43;
     int v38;
@@ -1133,7 +1131,7 @@ void GameApp::SetShaderColor1TexLM(int a0, int a1, int a2, int a3, unsigned char
         v83 = 6;
     }
     ((Unk *)m_194)->Func_0067ec20(((int *)((int)&((S5304 *)((int)this + 0x360))[v92] + v91 * 156))[v83]);
-    SetMaterialVertexConstants(a0);
+    SetMaterialVertexConstants(vec4);
     SetProjectionVertexConstants();
     SetFogVertexConstants();
     if (v59 != 0) {
@@ -1143,23 +1141,23 @@ void GameApp::SetShaderColor1TexLM(int a0, int a1, int a2, int a3, unsigned char
         *(float *)((char *)&v93 + 4) = v153;
         *(float *)((char *)&v93 + 8) = 1.0f;
         *(float *)((char *)&v93 + 12) = 1.0f;
-        ((ERenderer *)m_194)->SetVertexShaderConstant(5, (int)&v93, 1);
+        ((ERenderer *)m_194)->SetVertexShaderConstant(5, (const EVec4 *)&v93, 1);
     }
     if (v21) {
         (*(float *)&v94) = 1.0f;
         *(float *)((char *)&v94 + 4) = 1.0f;
         *(float *)((char *)&v94 + 8) = 1.0f;
         *(float *)((char *)&v94 + 12) = 1.0f;
-        ((ERenderer *)m_194)->SetVertexShaderConstant(12, (int)&v94, 1);
-        ((ERenderer *)m_194)->SetVertexShaderConstant(13, (int)&v94, 1);
+        ((ERenderer *)m_194)->SetVertexShaderConstant(12, (const EVec4 *)&v94, 1);
+        ((ERenderer *)m_194)->SetVertexShaderConstant(13, (const EVec4 *)&v94, 1);
         v19 = v28;
         v8 = v26;
         (*(float *)&v113) = v19;
         *(float *)((char *)&v113 + 4) = v8;
         *(float *)((char *)&v113 + 8) = 0.0f;
         *(float *)((char *)&v113 + 12) = 0.0f;
-        ((ERenderer *)m_194)->SetVertexShaderConstant(13, (int)&v113, 1);
-        ((ERenderer *)m_194)->SetVertexShaderConstant(14, (int)&g_7952c4_c, 1);
+        ((ERenderer *)m_194)->SetVertexShaderConstant(13, (const EVec4 *)&v113, 1);
+        ((ERenderer *)m_194)->SetVertexShaderConstant(14, (const EVec4 *)&g_7952c4_c, 1);
     }
     if (v59 != 0) {
         ((ERenderer *)m_194)->SetVertexShader(a4 ? m_7fd4 : m_7fd0);
@@ -1179,8 +1177,8 @@ void GameApp::SetShaderColor1TexLM(int a0, int a1, int a2, int a3, unsigned char
         *(int *)((char *)&v45 + 128) = a3;
     }
     *(int *)((char *)&v45 + 140) = v59;
-    Func_00528f20((int)&v45, 1);
-    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetTextureStages((int)&v45, (int)(v59 != 0) + 2);
+    SetAnisotropicFiltering((int)&v45, 1);
+    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetTextureStages((ETextureStageState *)&v45, (int)(v59 != 0) + 2);
     v43 = 3;
     v38 = (int)&v45;
     v38 = K(68) * v43 + v38;
@@ -1190,7 +1188,7 @@ void GameApp::SetShaderColor1TexLM(int a0, int a1, int a2, int a3, unsigned char
 }
 
 // GameApp::SetShaderColor2Tex(EVec4 const&, unsigned int, unsigned int, bool, bool, bool)
-void GameApp::SetShaderColor2Tex(int a0, int a1, int a2, unsigned char a3, unsigned char a4, unsigned char a5)
+void GameApp::SetShaderColor2Tex(const EVec4 &vec4, unsigned int a1, unsigned int a2, bool a3, bool a4, bool a5)
 {
     int v144;
     int v140;
@@ -1236,7 +1234,7 @@ void GameApp::SetShaderColor2Tex(int a0, int a1, int a2, unsigned char a3, unsig
         v153 = 6;
     }
     ((Unk *)m_194)->Func_0067ec20(((int *)((int)&((S5304 *)((int)this + 0x360))[v19] + v8 * 0x138 + v157 * 156))[v153]);
-    SetMaterialVertexConstants(a0);
+    SetMaterialVertexConstants(vec4);
     SetProjectionVertexConstants();
     SetFogVertexConstants();
     if (v113 != 0) {
@@ -1246,7 +1244,7 @@ void GameApp::SetShaderColor2Tex(int a0, int a1, int a2, unsigned char a3, unsig
         v38 = v85;
         v34 = 1.0f;
         v24 = 1.0f;
-        ((ERenderer *)m_194)->SetVertexShaderConstant(5, (int)&v43, 1);
+        ((ERenderer *)m_194)->SetVertexShaderConstant(5, (const EVec4 *)&v43, 1);
     }
     if (v113 != 0) {
         ((ERenderer *)m_194)->SetVertexShader(a4 ? m_7fe4 : m_7fe0);
@@ -1262,12 +1260,12 @@ void GameApp::SetShaderColor2Tex(int a0, int a1, int a2, unsigned char a3, unsig
     v93 = a1;
     v70 = a2;
     v28 = v113;
-    Func_00528f20((int)&v94, 1);
+    SetAnisotropicFiltering((int)&v94, 1);
     if (a5) {
         v91 = 3;
         v45 = 3;
     }
-    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetTextureStages((int)&v94, (int)(v113 != 0) + 2);
+    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetTextureStages((ETextureStageState *)&v94, (int)(v113 != 0) + 2);
     v144 = 3;
     v140 = (int)&v94;
     v140 = K(68) * v144 + v140;
@@ -1277,7 +1275,7 @@ void GameApp::SetShaderColor2Tex(int a0, int a1, int a2, unsigned char a3, unsig
 }
 
 // GameApp::SetShaderColor2TexLM(EVec4 const&, unsigned int, unsigned int, unsigned int, unsigned int, bool)
-void GameApp::SetShaderColor2TexLM(int a0, int a1, int a2, int a3, int a4, unsigned char a5)
+void GameApp::SetShaderColor2TexLM(const EVec4 &vec4, unsigned int a1, unsigned int a2, unsigned int a3, unsigned int a4, bool a5)
 {
     int v190;
     int v148;
@@ -1324,7 +1322,7 @@ void GameApp::SetShaderColor2TexLM(int a0, int a1, int a2, int a3, int a4, unsig
         v19 = 7;
     }
     ((Unk *)m_194)->Func_0067ec20(((int *)((int)&((S5304 *)((int)this + 0x360))[v34] + v24 * 156))[v19]);
-    SetMaterialVertexConstants(a0);
+    SetMaterialVertexConstants(vec4);
     SetProjectionVertexConstants();
     SetFogVertexConstants();
     if (v157 != 0) {
@@ -1334,7 +1332,7 @@ void GameApp::SetShaderColor2TexLM(int a0, int a1, int a2, int a3, int a4, unsig
         v80 = v102;
         v43 = 1.0f;
         v38 = 1.0f;
-        ((ERenderer *)m_194)->SetVertexShaderConstant(5, (int)&v85, 1);
+        ((ERenderer *)m_194)->SetVertexShaderConstant(5, (const EVec4 *)&v85, 1);
     }
     if (v157 != 0) {
         ((ERenderer *)m_194)->SetVertexShader(a5 ? m_7ff4 : m_7ff0);
@@ -1355,8 +1353,8 @@ void GameApp::SetShaderColor2TexLM(int a0, int a1, int a2, int a3, int a4, unsig
         v39 = a4;
     }
     v26 = v157;
-    Func_00528f20((int)&v153, 1);
-    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetTextureStages((int)&v153, (int)(v157 != 0) + 3);
+    SetAnisotropicFiltering((int)&v153, 1);
+    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetTextureStages((ETextureStageState *)&v153, (int)(v157 != 0) + 3);
     v190 = 4;
     v148 = (int)&v153;
     v148 = K(68) * v190 + v148;
@@ -1366,7 +1364,7 @@ void GameApp::SetShaderColor2TexLM(int a0, int a1, int a2, int a3, int a4, unsig
 }
 
 // GameApp::SetShaderColor2TexMask(EVec4 const&, unsigned int, unsigned int, bool, bool)
-void GameApp::SetShaderColor2TexMask(int a0, int a1, int a2, unsigned char a3, unsigned char a4)
+void GameApp::SetShaderColor2TexMask(const EVec4 &vec4, unsigned int a1, unsigned int a2, bool a3, unsigned char a4)
 {
     int v96;
     int v85;
@@ -1410,7 +1408,7 @@ void GameApp::SetShaderColor2TexMask(int a0, int a1, int a2, unsigned char a3, u
         v93 = 6;
     }
     ((Unk *)m_194)->Func_0067ec20(((int *)((int)&((S5304 *)((int)this + 0x360))[v117] + v113 * 0x138 + v94 * 156))[v93]);
-    SetMaterialVertexConstants(a0);
+    SetMaterialVertexConstants(vec4);
     SetProjectionVertexConstants();
     SetFogVertexConstants();
     if (v91 != 0) {
@@ -1420,7 +1418,7 @@ void GameApp::SetShaderColor2TexMask(int a0, int a1, int a2, unsigned char a3, u
         v8 = v34;
         v157 = 1.0f;
         v153 = 1.0f;
-        ((ERenderer *)m_194)->SetVertexShaderConstant(5, (int)&v19, 1);
+        ((ERenderer *)m_194)->SetVertexShaderConstant(5, (const EVec4 *)&v19, 1);
     }
     if (v91 != 0) {
         ((ERenderer *)m_194)->SetVertexShader(a4 ? m_7fe4 : m_7fe0);
@@ -1435,7 +1433,7 @@ void GameApp::SetShaderColor2TexMask(int a0, int a1, int a2, unsigned char a3, u
     }
     v70 = a1;
     v39 = a2;
-    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetTextureStages((int)&v83, 2);
+    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetTextureStages((ETextureStageState *)&v83, 2);
     v96 = 3;
     v85 = (int)&v83;
     v85 = K(68) * v96 + v85;
@@ -1445,7 +1443,7 @@ void GameApp::SetShaderColor2TexMask(int a0, int a1, int a2, unsigned char a3, u
 }
 
 // GameApp::SetShaderShaderColor3Tex(EVec4 const&, unsigned int, unsigned int, unsigned int, bool, bool)
-void GameApp::SetShaderShaderColor3Tex(int a0, int a1, int a2, int a3, unsigned char a4, unsigned char a5)
+void GameApp::SetShaderShaderColor3Tex(const EVec4 &vec4, unsigned int a1, unsigned int a2, unsigned int a3, bool a4, bool a5)
 {
     int v144;
     int v140;
@@ -1491,7 +1489,7 @@ void GameApp::SetShaderShaderColor3Tex(int a0, int a1, int a2, int a3, unsigned 
         v153 = 7;
     }
     ((Unk *)m_194)->Func_0067ec20(((int *)((int)&((S5304 *)((int)this + 0x360))[v19] + v8 * 0x138 + v157 * 156))[v153]);
-    SetMaterialVertexConstants(a0);
+    SetMaterialVertexConstants(vec4);
     SetProjectionVertexConstants();
     SetFogVertexConstants();
     if (v113 != 0) {
@@ -1501,7 +1499,7 @@ void GameApp::SetShaderShaderColor3Tex(int a0, int a1, int a2, int a3, unsigned 
         v38 = v85;
         v34 = 1.0f;
         v24 = 1.0f;
-        ((ERenderer *)m_194)->SetVertexShaderConstant(5, (int)&v43, 1);
+        ((ERenderer *)m_194)->SetVertexShaderConstant(5, (const EVec4 *)&v43, 1);
     }
     if (v113 != 0) {
         ((ERenderer *)m_194)->SetVertexShader(a5 ? m_8008 : m_8004);
@@ -1518,8 +1516,8 @@ void GameApp::SetShaderShaderColor3Tex(int a0, int a1, int a2, int a3, unsigned 
     v83 = a3;
     v45 = a2;
     v26 = v113;
-    Func_00528f20((int)&v94, 1);
-    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetTextureStages((int)&v94, 4);
+    SetAnisotropicFiltering((int)&v94, 1);
+    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetTextureStages((ETextureStageState *)&v94, 4);
     v144 = 4;
     v140 = (int)&v94;
     v140 = K(68) * v144 + v140;
@@ -1529,7 +1527,7 @@ void GameApp::SetShaderShaderColor3Tex(int a0, int a1, int a2, int a3, unsigned 
 }
 
 // GameApp::SetShaderShaderColor3TexLM(EVec4 const&, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, bool)
-void GameApp::SetShaderShaderColor3TexLM(int a0, int a1, int a2, int a3, int a4, int a5, unsigned char a6)
+void GameApp::SetShaderShaderColor3TexLM(const EVec4 &vec4, unsigned int a1, unsigned int a2, unsigned int a3, unsigned int a4, unsigned int a5, bool a6)
 {
     int v43;
     int v38;
@@ -1561,7 +1559,7 @@ void GameApp::SetShaderShaderColor3TexLM(int a0, int a1, int a2, int a3, int a4,
     v8 = m_238;
     v157 = !*(unsigned char *)(v153 + 28) && !*(unsigned char *)(v153 + 29) ? 0 : 1;
     ((Unk *)m_194)->Func_0067ec20(*(int *)((int)&((S5304 *)((int)this + 0x360))[v8] + v157 * 156 + 16));
-    SetMaterialVertexConstants(a0);
+    SetMaterialVertexConstants(vec4);
     SetProjectionVertexConstants();
     SetFogVertexConstants();
     ((ERenderer *)m_194)->SetVertexShader(a6 ? m_8010 : m_800c);
@@ -1579,8 +1577,8 @@ void GameApp::SetShaderShaderColor3TexLM(int a0, int a1, int a2, int a3, int a4,
     if (a5 != 0) {
         v11 = a5;
     }
-    Func_00528f20((int)&v117, 1);
-    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetTextureStages((int)&v117, 4);
+    SetAnisotropicFiltering((int)&v117, 1);
+    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetTextureStages((ETextureStageState *)&v117, 4);
     v43 = 4;
     v38 = (int)&v117;
     v38 = K(68) * v43 + v38;
@@ -1596,31 +1594,31 @@ int GameApp::SetShaderVertexColor()
 
     v5 = m_238;
     ((Unk *)m_194)->Func_0067ec20(*(int *)((int)this + v5 * 0x14b8 + 0x49c));
-    SetMaterialVertexConstants((int)&g_791508_c);
+    SetMaterialVertexConstants(*(const EVec4 *)&g_791508_c);
     SetProjectionVertexConstants();
     ((ERenderer *)m_194)->SetVertexShader(m_7fb0);
     return ((ERenderer *)m_194)->SetTextureStages(0, 0);
 }
 
 // GameApp::SetShaderVertexLight(ELightBlock*, int)
-int GameApp::SetShaderVertexLight(int a0, int a1)
+int GameApp::SetShaderVertexLight(ELightBlock *lightBlock, int a1)
 {
     int v21;
     int v11;
     bool v5;
 
-    v5 = *(int *)(a0 + 96) > a1 && *(int *)(Slot(((int *)a0)[a1]) + 8) == 4;
+    v5 = *(int *)((int)lightBlock + 96) > a1 && *(int *)(Slot(((int *)lightBlock)[a1]) + 8) == 4;
     v21 = m_238;
     v11 = (int)(v5 != 0) + 2;
     ((Unk *)m_194)->Func_0067ec20(*(int *)((int)&((S5304 *)((int)this + 0x360))[v21] + v11 * 0x138));
-    SetVertexLightingConstants(a0, a1, (int)&g_791508_c, v5, 0);
+    SetVertexLightingConstants((int)lightBlock, a1, (int)&g_791508_c, v5, 0);
     SetProjectionVertexConstants();
     ((ERenderer *)m_194)->SetVertexShader(m_7fb0);
     return ((ERenderer *)m_194)->SetTextureStages(0, 0);
 }
 
 // GameApp::SetShaderConstantColor(EVec4 const&, unsigned int, bool)
-int GameApp::SetShaderConstantColor(int a0, int a1, unsigned char a2)
+int GameApp::SetShaderConstantColor(const EVec4 &vec4, unsigned int a1, bool a2)
 {
     int v70;
     int v59;
@@ -1638,7 +1636,7 @@ int GameApp::SetShaderConstantColor(int a0, int a1, unsigned char a2)
     v21 = a2 ? !*(unsigned char *)(v5 + 28) && !*(unsigned char *)(v5 + 29) ? 0 : 1 : 0;
     v11 = (int)(a1 != 0);
     ((Unk *)m_194)->Func_0067ec20(((int *)((int)&((S5304 *)((int)this + 0x360))[v26] + v21 * 156))[v11]);
-    SetMaterialVertexConstants(a0);
+    SetMaterialVertexConstants(vec4);
     SetProjectionVertexConstants();
     if (a2) {
         SetFogVertexConstants();
@@ -1651,23 +1649,23 @@ int GameApp::SetShaderConstantColor(int a0, int a1, unsigned char a2)
     if (a1 != 0) {
         ((Unk *)&v59)->Func_00402100();
         v45 = a1;
-        return ((ERenderer *)m_194)->SetTextureStages((int)&v59, 1);
+        return ((ERenderer *)m_194)->SetTextureStages((ETextureStageState *)&v59, 1);
     }
     return ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetTextureStages(0, 0);
 }
 
 // GameApp::SetShaderDiffuseColor(EVec4 const&)
-int GameApp::SetShaderDiffuseColor(int a0)
+int GameApp::SetShaderDiffuseColor(const EVec4 &vec4)
 {
     ((Unk *)m_194)->Func_0067ec20(m_33c);
-    SetMaterialVertexConstants(a0);
+    SetMaterialVertexConstants(vec4);
     SetProjectionVertexConstants();
     ((ERenderer *)m_194)->SetVertexShader(m_7fb0);
     return ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetTextureStages(0, 0);
 }
 
 // GameApp::SetShaderLayeredFog(EVec4 const&, unsigned int)
-int GameApp::SetShaderLayeredFog(int a0, int a1)
+int GameApp::SetShaderLayeredFog(const EVec4 &vec4, unsigned int a1)
 {
     S16 v113;
     int v94;
@@ -1695,8 +1693,8 @@ int GameApp::SetShaderLayeredFog(int a0, int a1)
     v91 = *(float *)(v94 + 4);
     v83 = *(float *)(v94 + 8);
     v70 = 1.0f;
-    ((Unk *)&v92)->Func_004300c0((int)&v21, a0);
-    SetMaterialVertexConstants((int)&v21);
+    ((Unk *)&v92)->Func_004300c0((int)&v21, (int)&vec4);
+    SetMaterialVertexConstants(*(const EVec4 *)&v21);
     SetProjectionVertexConstants();
     SetFogVertexConstants();
     if (a1 != 0) {
@@ -1707,13 +1705,13 @@ int GameApp::SetShaderLayeredFog(int a0, int a1)
     if (a1 != 0) {
         ((Unk *)&v59)->Func_00402100();
         v45 = a1;
-        return ((ERenderer *)m_194)->SetTextureStages((int)&v59, 1);
+        return ((ERenderer *)m_194)->SetTextureStages((ETextureStageState *)&v59, 1);
     }
     return ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetTextureStages(0, 0);
 }
 
 // GameApp::SetShaderLightmap(EVec4 const&, unsigned int, unsigned int, int)
-int GameApp::SetShaderLightmap(int a0, int a1, int a2, int a3)
+int GameApp::SetShaderLightmap(const EVec4 &vec4, unsigned int a1, unsigned int a2, int a3)
 {
     int v70;
     int v59;
@@ -1728,7 +1726,7 @@ int GameApp::SetShaderLightmap(int a0, int a1, int a2, int a3)
     v70 = m_238;
     v59 = a3 + 16;
     ((Unk *)m_194)->Func_0067ec20(((int *)(int)&((S5304 *)((int)this + 0x360))[v70])[v59]);
-    SetMaterialVertexConstants(a0);
+    SetMaterialVertexConstants(vec4);
     SetProjectionVertexConstants();
     ((ERenderer *)m_194)->SetVertexShader(m_7fb8);
     ((Unk *)&v45)->Func_00402100();
@@ -1737,11 +1735,11 @@ int GameApp::SetShaderLightmap(int a0, int a1, int a2, int a3)
     if (a2 != 0) {
         v11 = a2;
     }
-    return ((ERenderer *)m_194)->SetTextureStages((int)&v45, 1);
+    return ((ERenderer *)m_194)->SetTextureStages((ETextureStageState *)&v45, 1);
 }
 
 // GameApp::SetShaderLightmapBump(EVec4 const&, unsigned int, unsigned int, unsigned int, int)
-void GameApp::SetShaderLightmapBump(int a0, int a1, int a2, int a3, int a4)
+void GameApp::SetShaderLightmapBump(const EVec4 &vec4, unsigned int a1, unsigned int a2, unsigned int a3, int a4)
 {
     int v24;
     int v19;
@@ -1768,7 +1766,7 @@ void GameApp::SetShaderLightmapBump(int a0, int a1, int a2, int a3, int a4)
     v153 = m_238;
     v117 = a4 + 19;
     ((Unk *)m_194)->Func_0067ec20(((int *)(int)&((S5304 *)((int)this + 0x360))[v153])[v117]);
-    SetMaterialVertexConstants(a0);
+    SetMaterialVertexConstants(vec4);
     SetProjectionVertexConstants();
     ((ERenderer *)m_194)->SetVertexShader(m_8084);
     v8 = 3;
@@ -1788,7 +1786,7 @@ void GameApp::SetShaderLightmapBump(int a0, int a1, int a2, int a3, int a4)
     if (a3 != 0) {
         v11 = a3;
     }
-    ((ERenderer *)m_194)->SetTextureStages((int)&v113, 3);
+    ((ERenderer *)m_194)->SetTextureStages((ETextureStageState *)&v113, 3);
     v24 = 3;
     v19 = (int)&v113;
     v19 = K(68) * v24 + v19;
@@ -1798,7 +1796,7 @@ void GameApp::SetShaderLightmapBump(int a0, int a1, int a2, int a3, int a4)
 }
 
 // GameApp::SetShaderLightmapInterp(EVec4 const&, unsigned int, unsigned int, unsigned int, unsigned int, int)
-void GameApp::SetShaderLightmapInterp(int a0, int a1, int a2, int a3, int a4, int a5)
+void GameApp::SetShaderLightmapInterp(const EVec4 &vec4, unsigned int a1, unsigned int a2, unsigned int a3, unsigned int a4, int a5)
 {
     int v8;
     int v157;
@@ -1823,7 +1821,7 @@ void GameApp::SetShaderLightmapInterp(int a0, int a1, int a2, int a3, int a4, in
     v113 = m_238;
     v94 = a5 + 25;
     ((Unk *)m_194)->Func_0067ec20(((int *)(int)&((S5304 *)((int)this + 0x360))[v113])[v94]);
-    SetMaterialVertexConstants(a0);
+    SetMaterialVertexConstants(vec4);
     SetProjectionVertexConstants();
     ((ERenderer *)m_194)->SetVertexShader(m_8088);
     v153 = 2;
@@ -1842,7 +1840,7 @@ void GameApp::SetShaderLightmapInterp(int a0, int a1, int a2, int a3, int a4, in
     if (a4 != 0) {
         v11 = a4;
     }
-    ((ERenderer *)m_194)->SetTextureStages((int)&v93, 2);
+    ((ERenderer *)m_194)->SetTextureStages((ETextureStageState *)&v93, 2);
     v8 = 2;
     v157 = (int)&v93;
     v157 = K(68) * v8 + v157;
@@ -1852,7 +1850,7 @@ void GameApp::SetShaderLightmapInterp(int a0, int a1, int a2, int a3, int a4, in
 }
 
 // GameApp::SetShaderSpecularLightVL(EVec4 const&, float, unsigned int, ELightBlock*, int)
-int GameApp::SetShaderSpecularLightVL(int a0, float a1, int a2, int a3, int a4)
+int GameApp::SetShaderSpecularLightVL(const EVec4 &vec4, float a1, unsigned int a2, ELightBlock *lightBlock, int a4)
 {
     S72 v93;
     S16 v92;
@@ -1878,30 +1876,30 @@ int GameApp::SetShaderSpecularLightVL(int a0, float a1, int a2, int a3, int a4)
     }
     v28 = v26;
     ((Unk *)m_194)->Func_0067ec20(*(int *)((int)&((S5304 *)((int)this + 0x360))[v21] + v28 * 156 + 0x4e4));
-    SetVertexLightingConstants(a3, a4, a0, 0, 1);
+    SetVertexLightingConstants((int)lightBlock, a4, (int)&vec4, 0, 1);
     SetFogVertexConstants();
     v39 = GetRenderCamera();
     *(S12 *)&v45 = *(S12 *)(v39 + 8);
     *(S64 *)&v59 = *(S64 *)((int)this + 0x280);
-    v83 = ((Unk *)&v59)->Func_004136d0((int)&v70, (int)&v45);  // EMatrix::TransformPoint
+    v83 = ((Unk *)&v59)->Func_004136d0((int)&v70, (int)&v45);  // EMat4::TransformPoint
     (*(float *)&v91) = *(float *)v83;
     *(float *)((int)&v91 + 4) = *(float *)(v83 + 4);
     *(float *)((int)&v91 + 8) = *(float *)(v83 + 8);
     *(float *)((int)&v91 + 12) = 1.0f;
-    ((ERenderer *)m_194)->SetVertexShaderConstant(10, (int)&v91, 1);
+    ((ERenderer *)m_194)->SetVertexShaderConstant(10, (const EVec4 *)&v91, 1);
     (*(float *)&v92) = a1;
     *(float *)((int)&v92 + 4) = 0.0f;
     *(float *)((int)&v92 + 8) = 0.0f;
     *(float *)((int)&v92 + 12) = 0.0f;
-    ((ERenderer *)m_194)->SetVertexShaderConstant(11, (int)&v92, 1);
+    ((ERenderer *)m_194)->SetVertexShaderConstant(11, (const EVec4 *)&v92, 1);
     ((ERenderer *)m_194)->SetVertexShader(m_7fb8);
     ((Unk *)&v93)->Func_00402100();
     *(int *)((int)&v93 + 4) = a2;
-    return ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetTextureStages((int)&v93, 1);
+    return ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetTextureStages((ETextureStageState *)&v93, 1);
 }
 
 // GameApp::SetHWSkinningConstants(unsigned int)
-void GameApp::SetHWSkinningConstants(int a0)
+void GameApp::SetHWSkinningConstants(unsigned int a0)
 {
     S16 v39;
     A64 v28;
@@ -1930,12 +1928,12 @@ void GameApp::SetHWSkinningConstants(int a0)
             memcpy((void *)((v26 * 3 << 4) + (int)&g_78c198_c), (void *)&g_7933e0_c, 48);
         }
     }
-    ((ERenderer *)m_194)->SetVertexShaderConstant(96, (int)&g_78c198_c, a0 * 3);
+    ((ERenderer *)m_194)->SetVertexShaderConstant(96, (const EVec4 *)&g_78c198_c, a0 * 3);
     (*(float *)&v39) = 766.5f;
     *(float *)((int)&v39 + 4) = 96.0f;
     *(float *)((int)&v39 + 8) = 0.0f;
     *(float *)((int)&v39 + 12) = 0.0f;
-    ((ERenderer *)m_194)->SetVertexShaderConstant(23, (int)&v39, 1);
+    ((ERenderer *)m_194)->SetVertexShaderConstant(23, (const EVec4 *)&v39, 1);
 }
 
 // GameApp::SetBlendShapeConstants(float, float, float, float, float, float, float, float, float)
@@ -1966,13 +1964,13 @@ int GameApp::SetBlendShapeConstants(float a0, float a1, float a2, float a3, floa
     v21 = a8;
     v11 = a8;
     v5 = a8;
-    ((ERenderer *)m_194)->SetVertexShaderConstant(24, (int)&v59, 1);
-    ((ERenderer *)m_194)->SetVertexShaderConstant(25, (int)&v92, 1);
-    return ((ERenderer *)m_194)->SetVertexShaderConstant(26, (int)&v26, 1);
+    ((ERenderer *)m_194)->SetVertexShaderConstant(24, (const EVec4 *)&v59, 1);
+    ((ERenderer *)m_194)->SetVertexShaderConstant(25, (const EVec4 *)&v92, 1);
+    return ((ERenderer *)m_194)->SetVertexShaderConstant(26, (const EVec4 *)&v26, 1);
 }
 
 // GameApp::SetShaderPointSprite(EVec4 const&)
-int GameApp::SetShaderPointSprite(int a0)
+int GameApp::SetShaderPointSprite(const EVec4 &vec4)
 {
     int v117;
     A64 v113;
@@ -1996,7 +1994,7 @@ int GameApp::SetShaderPointSprite(int a0)
     *(float *)((int)&v5 + 8) = 32.0f;
     *(float *)((int)&v5 + 12) = 64.0f;
     ((Unk *)m_194)->Func_0067ec20(m_344);
-    SetMaterialVertexConstants(a0);
+    SetMaterialVertexConstants(vec4);
     SetProjectionVertexConstants();
     v11 = *(int *)(g_78bc20 + 0x1cc);
     v21 = *(int *)v11;
@@ -2020,8 +2018,8 @@ int GameApp::SetShaderPointSprite(int a0)
     memcpy((void *)&v70, (void *)v94, 64);
     v117 = ((Unk *)&v70)->Func_0042e2a0((int)&v113);
     memcpy((void *)&v70, (void *)v117, 64);
-    ((ERenderer *)m_194)->SetVertexShaderConstant(10, (int)&v70, 4);
-    ((ERenderer *)m_194)->SetVertexShaderConstant(14, (int)&v5, 1);
+    ((ERenderer *)m_194)->SetVertexShaderConstant(10, (const EVec4 *)&v70, 4);
+    ((ERenderer *)m_194)->SetVertexShaderConstant(14, (const EVec4 *)&v5, 1);
     return ((ERenderer *)m_194)->SetVertexShader(0);
 }
 
@@ -2034,16 +2032,16 @@ int GameApp::SetShaderHalo(int a0, int a1, int a2, int a3, int a4)
     S60 v5;
 
     ((Unk *)m_194)->Func_0067ec20(m_35c);
-    SetMaterialVertexConstants((int)&a0);
+    SetMaterialVertexConstants(*(const EVec4 *)&a0);
     SetProjectionVertexConstants();
     ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetVertexShader(m_7fb8);
     ((Unk *)&v26)->Func_00402100();
     v21 = a4;
-    return ((ERenderer *)m_194)->SetTextureStages((int)&v26, 1);
+    return ((ERenderer *)m_194)->SetTextureStages((ETextureStageState *)&v26, 1);
 }
 
 // GameApp::SetShaderDestAlpha(EVec4 const&, unsigned int)
-int GameApp::SetShaderDestAlpha(int a0, int a1)
+int GameApp::SetShaderDestAlpha(const EVec4 &vec4, unsigned int a1)
 {
     int v28;
     int v26;
@@ -2053,16 +2051,16 @@ int GameApp::SetShaderDestAlpha(int a0, int a1)
 
     v28 = m_238;
     ((Unk *)m_194)->Func_0067ec20(*(int *)((int)this + v28 * 0x14b8 + 0x364));
-    SetMaterialVertexConstants(a0);
+    SetMaterialVertexConstants(vec4);
     SetProjectionVertexConstants();
     ((ERenderer *)m_194)->SetVertexShader(m_8044);
     ((Unk *)&v26)->Func_00402100();
     v21 = a1;
-    return ((ERenderer *)m_194)->SetTextureStages((int)&v26, 1);
+    return ((ERenderer *)m_194)->SetTextureStages((ETextureStageState *)&v26, 1);
 }
 
 // GameApp::SetShaderColorBlit(EVec2 const&, EVec2 const&, EVec2 const&, EVec4 const&)
-int GameApp::SetShaderColorBlit(int a0, int a1, int a2, int a3)
+int GameApp::SetShaderColorBlit(const EVec2 &vec2, const EVec2 &vec2_2, const EVec2 &vec2_3, const EVec4 &vec4)
 {
     float v92;
     float v91;
@@ -2078,27 +2076,27 @@ int GameApp::SetShaderColorBlit(int a0, int a1, int a2, int a3)
     float v5;
 
     ((Unk *)m_194)->Func_0067ec20(m_6af8);
-    SetMaterialVertexConstants(a3);
-    v83 = KD(*(float *)a0 * 2.0f) / *(float *)a2;
-    v70 = KD(-*(float *)(a0 + 4) * 2.0f) / *(float *)(a2 + 4);
+    SetMaterialVertexConstants(vec4);
+    v83 = KD(*(float *)&vec2 * 2.0f) / *(float *)&vec2_3;
+    v70 = KD(-*(float *)((int)&vec2 + 4) * 2.0f) / *(float *)((int)&vec2_3 + 4);
     v26 = v83;
     v21 = v70;
     v11 = 1.0f;
     v5 = 1.0f;
-    ((ERenderer *)m_194)->SetVertexShaderConstant(10, (int)&v26, 1);
-    v92 = KD(*(float *)a1 * 2.0f) / *(float *)a2 + -1.0f;
-    v91 = 1.0f - KD(*(float *)(a1 + 4) * 2.0f) / *(float *)(a2 + 4);
+    ((ERenderer *)m_194)->SetVertexShaderConstant(10, (const EVec4 *)&v26, 1);
+    v92 = KD(*(float *)&vec2_2 * 2.0f) / *(float *)&vec2_3 + -1.0f;
+    v91 = 1.0f - KD(*(float *)((int)&vec2_2 + 4) * 2.0f) / *(float *)((int)&vec2_3 + 4);
     v59 = v92;
     v45 = v91;
     v39 = 0.0f;
     v28 = 0.0f;
-    ((ERenderer *)m_194)->SetVertexShaderConstant(11, (int)&v59, 1);
+    ((ERenderer *)m_194)->SetVertexShaderConstant(11, (const EVec4 *)&v59, 1);
     ((ERenderer *)m_194)->SetVertexShader(m_7fb0);
     return ((ERenderer *)m_194)->SetTextureStages(0, 0);
 }
 
 // GameApp::SetShaderTextureBlit(unsigned int, EVec2 const&, EVec2 const&, EVec2 const&, EVec2 const&, EVec4 const&, float, bool, bool)
-int GameApp::SetShaderTextureBlit(int a0, int a1, int a2, int a3, int a4, int a5, float a6, unsigned char a7, unsigned char a8)
+int GameApp::SetShaderTextureBlit(unsigned int a0, const EVec2 &vec2, const EVec2 &vec2_2, const EVec2 &vec2_3, const EVec2 &vec2_4, const EVec4 &vec4, float a6, bool a7, bool a8)
 {
     float v236;
     float v232;
@@ -2141,21 +2139,21 @@ int GameApp::SetShaderTextureBlit(int a0, int a1, int a2, int a3, int a4, int a5
     S28 v5;
 
     ((Unk *)m_194)->Func_0067ec20(m_6b18);
-    SetMaterialVertexConstants(a5);
-    v227 = KD(*(float *)a2 * 2.0f) / *(float *)a4;
-    v223 = KD(-*(float *)(a2 + 4) * 2.0f) / *(float *)(a4 + 4);
+    SetMaterialVertexConstants(vec4);
+    v227 = KD(*(float *)&vec2_2 * 2.0f) / *(float *)&vec2_4;
+    v223 = KD(-*(float *)((int)&vec2_2 + 4) * 2.0f) / *(float *)((int)&vec2_4 + 4);
     v113 = v227;
     v94 = v223;
     v93 = 1.0f;
     v92 = 1.0f;
-    ((ERenderer *)m_194)->SetVertexShaderConstant(10, (int)&v113, 1);
-    v236 = KD(*(float *)a3 * 2.0f) / *(float *)a4 + -1.0f;
-    v232 = 1.0f - KD(*(float *)(a3 + 4) * 2.0f) / *(float *)(a4 + 4);
+    ((ERenderer *)m_194)->SetVertexShaderConstant(10, (const EVec4 *)&v113, 1);
+    v236 = KD(*(float *)&vec2_3 * 2.0f) / *(float *)&vec2_4 + -1.0f;
+    v232 = 1.0f - KD(*(float *)((int)&vec2_3 + 4) * 2.0f) / *(float *)((int)&vec2_4 + 4);
     v8 = v236;
     v157 = v232;
     v153 = 0.0f;
     v117 = 0.0f;
-    ((ERenderer *)m_194)->SetVertexShaderConstant(11, (int)&v8, 1);
+    ((ERenderer *)m_194)->SetVertexShaderConstant(11, (const EVec4 *)&v8, 1);
     v91 = 1.0f;
     v83 = 1.0f;
     v70 = 1.0f;
@@ -2166,7 +2164,7 @@ int GameApp::SetShaderTextureBlit(int a0, int a1, int a2, int a3, int a4, int a5
         *(S8 *)&v144 = m_318;
         v83 = v83 * v140;
     }
-    ((ERenderer *)m_194)->SetVertexShaderConstant(12, (int)&v91, 1);
+    ((ERenderer *)m_194)->SetVertexShaderConstant(12, (const EVec4 *)&v91, 1);
     v38 = 0.0f;
     v34 = 0.0f;
     v24 = 0.0f;
@@ -2177,7 +2175,7 @@ int GameApp::SetShaderTextureBlit(int a0, int a1, int a2, int a3, int a4, int a5
         *(S8 *)&v198 = m_310;
         v34 = v34 + v194;
     }
-    ((ERenderer *)m_194)->SetVertexShaderConstant(13, (int)&v38, 1);
+    ((ERenderer *)m_194)->SetVertexShaderConstant(13, (const EVec4 *)&v38, 1);
     ((ERenderer *)m_194)->SetVertexShader(a6 != 0.0f ? m_803c : m_7fb8);
     if (a6 != 0.0f) {
         v96 = 1.0f;
@@ -2201,11 +2199,11 @@ int GameApp::SetShaderTextureBlit(int a0, int a1, int a2, int a3, int a4, int a5
             }
         }
     }
-    return ((ERenderer *)m_194)->SetTextureStages((int)&v45, 1);
+    return ((ERenderer *)m_194)->SetTextureStages((ETextureStageState *)&v45, 1);
 }
 
 // GameApp::SetShaderAveragedBlit(unsigned int*, EVec2 const&, EVec2 const&, EVec2 const&, EVec4 const&)
-void GameApp::SetShaderAveragedBlit(int a0, int a1, int a2, int a3, int a4)
+void GameApp::SetShaderAveragedBlit(unsigned int *a0, const EVec2 &vec2, const EVec2 &vec2_2, const EVec2 &vec2_3, const EVec4 &vec4)
 {
     int v140;
     int v106;
@@ -2239,21 +2237,21 @@ void GameApp::SetShaderAveragedBlit(int a0, int a1, int a2, int a3, int a4)
     S240 v5;
 
     ((Unk *)m_194)->Func_0067ec20(m_6b20);
-    SetMaterialVertexConstants((int)&g_791508_c);
-    v157 = KD(*(float *)a1 * 2.0f) / *(float *)a3;
-    v153 = KD(-*(float *)(a1 + 4) * 2.0f) / *(float *)(a3 + 4);
+    SetMaterialVertexConstants(*(const EVec4 *)&g_791508_c);
+    v157 = KD(*(float *)&vec2 * 2.0f) / *(float *)&vec2_3;
+    v153 = KD(-*(float *)((int)&vec2 + 4) * 2.0f) / *(float *)((int)&vec2_3 + 4);
     v59 = v157;
     v45 = v153;
     v39 = 1.0f;
     v28 = 1.0f;
-    ((ERenderer *)m_194)->SetVertexShaderConstant(10, (int)&v59, 1);
-    v19 = KD(*(float *)a2 * 2.0f) / *(float *)a3 + -1.0f;
-    v8 = 1.0f - KD(*(float *)(a2 + 4) * 2.0f) / *(float *)(a3 + 4);
+    ((ERenderer *)m_194)->SetVertexShaderConstant(10, (const EVec4 *)&v59, 1);
+    v19 = KD(*(float *)&vec2_2 * 2.0f) / *(float *)&vec2_3 + -1.0f;
+    v8 = 1.0f - KD(*(float *)((int)&vec2_2 + 4) * 2.0f) / *(float *)((int)&vec2_3 + 4);
     v93 = v19;
     v92 = v8;
     v91 = 0.0f;
     v83 = 0.0f;
-    ((ERenderer *)m_194)->SetVertexShaderConstant(11, (int)&v93, 1);
+    ((ERenderer *)m_194)->SetVertexShaderConstant(11, (const EVec4 *)&v93, 1);
     v34 = 4;
     v24 = (int)&v26;
     while ((v34 = v34 - 1) >= 0) {
@@ -2267,7 +2265,7 @@ void GameApp::SetShaderAveragedBlit(int a0, int a1, int a2, int a3, int a4)
         *(float *)(v38 + 8) = 1.0f;
         *(float *)(v38 + 12) = 1.0f;
     }
-    ((ERenderer *)m_194)->SetVertexShaderConstant(12, (int)&v26, 4);
+    ((ERenderer *)m_194)->SetVertexShaderConstant(12, (const EVec4 *)&v26, 4);
     v80 = 4;
     v43 = (int)&v70;
     while ((v80 = v80 - 1) >= 0) {
@@ -2281,7 +2279,7 @@ void GameApp::SetShaderAveragedBlit(int a0, int a1, int a2, int a3, int a4)
         *(float *)(v85 + 8) = 0.0f;
         *(float *)(v85 + 12) = 0.0f;
     }
-    ((ERenderer *)m_194)->SetVertexShaderConstant(16, (int)&v70, 4);
+    ((ERenderer *)m_194)->SetVertexShaderConstant(16, (const EVec4 *)&v70, 4);
     ((ERenderer *)m_194)->SetVertexShader(m_8028);
     v102 = 4;
     v96 = (int)&v21;
@@ -2294,7 +2292,7 @@ void GameApp::SetShaderAveragedBlit(int a0, int a1, int a2, int a3, int a4)
         *(int *)((int)&v11 + v117 * 68) = ((int *)a0)[v117];
         *(int *)((int)&v5 + v117 * 68) = 4;
     }
-    ((ERenderer *)m_194)->SetTextureStages((int)&v21, 4);
+    ((ERenderer *)m_194)->SetTextureStages((ETextureStageState *)&v21, 4);
     v140 = 4;
     v106 = (int)&v21;
     v106 = K(68) * v140 + v106;
@@ -2304,7 +2302,7 @@ void GameApp::SetShaderAveragedBlit(int a0, int a1, int a2, int a3, int a4)
 }
 
 // GameApp::SetShaderAlphaCombineBlit(unsigned int, unsigned int, EVec2 const&, EVec2 const&, EVec2 const&, EVec2 const&, EVec4 const&, bool, EVec2 const*)
-void GameApp::SetShaderAlphaCombineBlit(int a0, int a1, int a2, int a3, int a4, int a5, int a6, unsigned char a7, int a8)
+void GameApp::SetShaderAlphaCombineBlit(unsigned int a0, unsigned int a1, const EVec2 &vec2, const EVec2 &vec2_2, const EVec2 &vec2_3, const EVec2 &vec2_4, const EVec4 &vec4, bool a7, const EVec2 *vec2_5)
 {
     int v227;
     int v223;
@@ -2345,21 +2343,21 @@ void GameApp::SetShaderAlphaCombineBlit(int a0, int a1, int a2, int a3, int a4, 
     S32 v5;
 
     ((Unk *)m_194)->Func_0067ec20(m_6b1c);
-    SetMaterialVertexConstants(a6);
-    v144 = KD(*(float *)a3 * 2.0f) / *(float *)a5;
-    v140 = KD(-*(float *)(a3 + 4) * 2.0f) / *(float *)(a5 + 4);
+    SetMaterialVertexConstants(vec4);
+    v144 = KD(*(float *)&vec2_2 * 2.0f) / *(float *)&vec2_4;
+    v140 = KD(-*(float *)((int)&vec2_2 + 4) * 2.0f) / *(float *)((int)&vec2_4 + 4);
     v153 = v144;
     v117 = v140;
     v113 = 1.0f;
     v94 = 1.0f;
-    ((ERenderer *)m_194)->SetVertexShaderConstant(10, (int)&v153, 1);
-    v190 = KD(*(float *)a4 * 2.0f) / *(float *)a5 + -1.0f;
-    v148 = 1.0f - KD(*(float *)(a4 + 4) * 2.0f) / *(float *)(a5 + 4);
+    ((ERenderer *)m_194)->SetVertexShaderConstant(10, (const EVec4 *)&v153, 1);
+    v190 = KD(*(float *)&vec2_3 * 2.0f) / *(float *)&vec2_4 + -1.0f;
+    v148 = 1.0f - KD(*(float *)((int)&vec2_3 + 4) * 2.0f) / *(float *)((int)&vec2_4 + 4);
     v24 = v190;
     v19 = v148;
     v8 = 0.0f;
     v157 = 0.0f;
-    ((ERenderer *)m_194)->SetVertexShaderConstant(11, (int)&v24, 1);
+    ((ERenderer *)m_194)->SetVertexShaderConstant(11, (const EVec4 *)&v24, 1);
     v80 = 1.0f;
     v43 = 1.0f;
     v38 = 1.0f;
@@ -2368,18 +2366,18 @@ void GameApp::SetShaderAlphaCombineBlit(int a0, int a1, int a2, int a3, int a4, 
     v92 = 1.0f;
     v91 = 1.0f;
     v83 = 1.0f;
-    if (a8 != 0) {
-        v80 = v80 * *(float *)a8;
-        v43 = v43 * *(float *)(a8 + 4);
+    if (vec2_5 != 0) {
+        v80 = v80 * *(float *)vec2_5;
+        v43 = v43 * *(float *)((int)vec2_5 + 4);
     }
-    ((ERenderer *)m_194)->SetVertexShaderConstant(12, (int)&v80, 1);
-    ((ERenderer *)m_194)->SetVertexShaderConstant(13, (int)&v93, 1);
+    ((ERenderer *)m_194)->SetVertexShaderConstant(12, (const EVec4 *)&v80, 1);
+    ((ERenderer *)m_194)->SetVertexShaderConstant(13, (const EVec4 *)&v93, 1);
     v106 = 0.0f;
     v102 = 0.0f;
     v96 = 0.0f;
     v85 = 0.0f;
-    ((ERenderer *)m_194)->SetVertexShaderConstant(14, (int)&v106, 1);
-    ((ERenderer *)m_194)->SetVertexShaderConstant(15, (int)&v106, 1);
+    ((ERenderer *)m_194)->SetVertexShaderConstant(14, (const EVec4 *)&v106, 1);
+    ((ERenderer *)m_194)->SetVertexShaderConstant(15, (const EVec4 *)&v106, 1);
     if (a7) {
         ((ERenderer *)m_194)->SetVertexShader(m_8034);
     } else {
@@ -2395,7 +2393,7 @@ void GameApp::SetShaderAlphaCombineBlit(int a0, int a1, int a2, int a3, int a4, 
     v39 = 4;
     v26 = a1;
     v11 = 4;
-    ((ERenderer *)m_194)->SetTextureStages((int)&v70, 2);
+    ((ERenderer *)m_194)->SetTextureStages((ETextureStageState *)&v70, 2);
     v227 = 2;
     v223 = (int)&v70;
     v223 = K(68) * v227 + v223;
@@ -2405,7 +2403,7 @@ void GameApp::SetShaderAlphaCombineBlit(int a0, int a1, int a2, int a3, int a4, 
 }
 
 // GameApp::SetShaderAlphaCombineSprite(unsigned int, unsigned int, EVec2 const&, EVec2 const&, EVec2 const&, EVec2 const&, EVec4 const&, bool, EVec2 const*, EVec2 const*)
-void GameApp::SetShaderAlphaCombineSprite(int a0, int a1, int a2, int a3, int a4, int a5, int a6, unsigned char a7, int a8, int a9)
+void GameApp::SetShaderAlphaCombineSprite(unsigned int a0, unsigned int a1, const EVec2 &vec2, const EVec2 &vec2_2, const EVec2 &vec2_3, const EVec2 &vec2_4, const EVec4 &vec4, bool a7, const EVec2 *vec2_5, const EVec2 *vec2_6)
 {
     int v19;
     int v8;
@@ -2429,21 +2427,21 @@ void GameApp::SetShaderAlphaCombineSprite(int a0, int a1, int a2, int a3, int a4
     S136 v5;
 
     ((Unk *)m_194)->Func_0067ec20(m_6b1c);
-    SetMaterialVertexConstants(a6);
-    v92 = KD(*(float *)a3 * 2.0f) / *(float *)a5;
-    v91 = KD(-*(float *)(a3 + 4) * 2.0f) / *(float *)(a5 + 4);
+    SetMaterialVertexConstants(vec4);
+    v92 = KD(*(float *)&vec2_2 * 2.0f) / *(float *)&vec2_4;
+    v91 = KD(-*(float *)((int)&vec2_2 + 4) * 2.0f) / *(float *)((int)&vec2_4 + 4);
     (*(float *)&v21) = v92;
     *(float *)((char *)&v21 + 4) = v91;
     *(float *)((char *)&v21 + 8) = 1.0f;
     *(float *)((char *)&v21 + 12) = 1.0f;
-    ((ERenderer *)m_194)->SetVertexShaderConstant(10, (int)&v21, 1);
-    v94 = KD(*(float *)a4 * 2.0f) / *(float *)a5 + -1.0f;
-    v93 = 1.0f - KD(*(float *)(a4 + 4) * 2.0f) / *(float *)(a5 + 4);
+    ((ERenderer *)m_194)->SetVertexShaderConstant(10, (const EVec4 *)&v21, 1);
+    v94 = KD(*(float *)&vec2_3 * 2.0f) / *(float *)&vec2_4 + -1.0f;
+    v93 = 1.0f - KD(*(float *)((int)&vec2_3 + 4) * 2.0f) / *(float *)((int)&vec2_4 + 4);
     (*(float *)&v26) = v94;
     *(float *)((char *)&v26 + 4) = v93;
     *(float *)((char *)&v26 + 8) = 0.0f;
     *(float *)((char *)&v26 + 12) = 0.0f;
-    ((ERenderer *)m_194)->SetVertexShaderConstant(11, (int)&v26, 1);
+    ((ERenderer *)m_194)->SetVertexShaderConstant(11, (const EVec4 *)&v26, 1);
     v59 = 1.0f;
     v45 = 1.0f;
     v39 = 1.0f;
@@ -2452,28 +2450,28 @@ void GameApp::SetShaderAlphaCombineSprite(int a0, int a1, int a2, int a3, int a4
     *(float *)((char *)&v11 + 4) = 1.0f;
     *(float *)((char *)&v11 + 8) = 1.0f;
     *(float *)((char *)&v11 + 12) = 1.0f;
-    if (a8 != 0) {
-        v59 = v59 * *(float *)a8;
-        v45 = v45 * *(float *)(a8 + 4);
+    if (vec2_5 != 0) {
+        v59 = v59 * *(float *)vec2_5;
+        v45 = v45 * *(float *)((int)vec2_5 + 4);
     }
-    ((ERenderer *)m_194)->SetVertexShaderConstant(12, (int)&v59, 1);
-    ((ERenderer *)m_194)->SetVertexShaderConstant(13, (int)&v11, 1);
+    ((ERenderer *)m_194)->SetVertexShaderConstant(12, (const EVec4 *)&v59, 1);
+    ((ERenderer *)m_194)->SetVertexShaderConstant(13, (const EVec4 *)&v11, 1);
     (*(float *)&v70) = 0.0f;
     *(float *)((char *)&v70 + 4) = 0.0f;
     *(float *)((char *)&v70 + 8) = 0.0f;
     *(float *)((char *)&v70 + 12) = 0.0f;
-    if (a9 != 0) {
-        v117 = *(float *)a9;
-        v113 = *(float *)(a9 + 4);
+    if (vec2_6 != 0) {
+        v117 = *(float *)vec2_6;
+        v113 = *(float *)((int)vec2_6 + 4);
         (*(float *)&v83) = v117;
         *(float *)((char *)&v83 + 4) = v113;
         *(float *)((char *)&v83 + 8) = 0.0f;
         *(float *)((char *)&v83 + 12) = 0.0f;
-        ((ERenderer *)m_194)->SetVertexShaderConstant(14, (int)&v83, 1);
+        ((ERenderer *)m_194)->SetVertexShaderConstant(14, (const EVec4 *)&v83, 1);
     } else {
-        ((ERenderer *)m_194)->SetVertexShaderConstant(14, (int)&v70, 1);
+        ((ERenderer *)m_194)->SetVertexShaderConstant(14, (const EVec4 *)&v70, 1);
     }
-    ((ERenderer *)m_194)->SetVertexShaderConstant(15, (int)&v70, 1);
+    ((ERenderer *)m_194)->SetVertexShaderConstant(15, (const EVec4 *)&v70, 1);
     if (a7) {
         ((ERenderer *)m_194)->SetVertexShader(m_8034);
     } else {
@@ -2489,7 +2487,7 @@ void GameApp::SetShaderAlphaCombineSprite(int a0, int a1, int a2, int a3, int a4
     *(int *)((char *)&v5 + 32) = 1;
     *(int *)((char *)&v5 + 72) = a1;
     *(int *)((char *)&v5 + 100) = 4;
-    ((ERenderer *)m_194)->SetTextureStages((int)&v5, 2);
+    ((ERenderer *)m_194)->SetTextureStages((ETextureStageState *)&v5, 2);
     v19 = 2;
     v8 = (int)&v5;
     v8 = K(68) * v19 + v8;
@@ -2499,7 +2497,7 @@ void GameApp::SetShaderAlphaCombineSprite(int a0, int a1, int a2, int a3, int a4
 }
 
 // GameApp::SetShaderSubtractBlit(unsigned int, unsigned int, EVec2 const&, EVec2 const&, EVec2 const&, EVec2 const&, EVec4 const&)
-void GameApp::SetShaderSubtractBlit(int a0, int a1, int a2, int a3, int a4, int a5, int a6)
+void GameApp::SetShaderSubtractBlit(unsigned int a0, unsigned int a1, const EVec2 &vec2, const EVec2 &vec2_2, const EVec2 &vec2_3, const EVec2 &vec2_4, const EVec4 &vec4)
 {
     int v227;
     int v223;
@@ -2540,21 +2538,21 @@ void GameApp::SetShaderSubtractBlit(int a0, int a1, int a2, int a3, int a4, int 
     S32 v5;
 
     ((Unk *)m_194)->Func_0067ec20(m_6b1c);
-    SetMaterialVertexConstants(a6);
-    v144 = KD(*(float *)a3 * 2.0f) / *(float *)a5;
-    v140 = KD(-*(float *)(a3 + 4) * 2.0f) / *(float *)(a5 + 4);
+    SetMaterialVertexConstants(vec4);
+    v144 = KD(*(float *)&vec2_2 * 2.0f) / *(float *)&vec2_4;
+    v140 = KD(-*(float *)((int)&vec2_2 + 4) * 2.0f) / *(float *)((int)&vec2_4 + 4);
     v153 = v144;
     v117 = v140;
     v113 = 1.0f;
     v94 = 1.0f;
-    ((ERenderer *)m_194)->SetVertexShaderConstant(10, (int)&v153, 1);
-    v190 = KD(*(float *)a4 * 2.0f) / *(float *)a5 + -1.0f;
-    v148 = 1.0f - KD(*(float *)(a4 + 4) * 2.0f) / *(float *)(a5 + 4);
+    ((ERenderer *)m_194)->SetVertexShaderConstant(10, (const EVec4 *)&v153, 1);
+    v190 = KD(*(float *)&vec2_3 * 2.0f) / *(float *)&vec2_4 + -1.0f;
+    v148 = 1.0f - KD(*(float *)((int)&vec2_3 + 4) * 2.0f) / *(float *)((int)&vec2_4 + 4);
     v24 = v190;
     v19 = v148;
     v8 = 0.0f;
     v157 = 0.0f;
-    ((ERenderer *)m_194)->SetVertexShaderConstant(11, (int)&v24, 1);
+    ((ERenderer *)m_194)->SetVertexShaderConstant(11, (const EVec4 *)&v24, 1);
     v80 = 1.0f;
     v43 = 1.0f;
     v38 = 1.0f;
@@ -2563,14 +2561,14 @@ void GameApp::SetShaderSubtractBlit(int a0, int a1, int a2, int a3, int a4, int 
     v92 = 1.0f;
     v91 = 1.0f;
     v83 = 1.0f;
-    ((ERenderer *)m_194)->SetVertexShaderConstant(12, (int)&v80, 1);
-    ((ERenderer *)m_194)->SetVertexShaderConstant(13, (int)&v93, 1);
+    ((ERenderer *)m_194)->SetVertexShaderConstant(12, (const EVec4 *)&v80, 1);
+    ((ERenderer *)m_194)->SetVertexShaderConstant(13, (const EVec4 *)&v93, 1);
     v106 = 0.0f;
     v102 = 0.0f;
     v96 = 0.0f;
     v85 = 0.0f;
-    ((ERenderer *)m_194)->SetVertexShaderConstant(14, (int)&v106, 1);
-    ((ERenderer *)m_194)->SetVertexShaderConstant(15, (int)&v106, 1);
+    ((ERenderer *)m_194)->SetVertexShaderConstant(14, (const EVec4 *)&v106, 1);
+    ((ERenderer *)m_194)->SetVertexShaderConstant(15, (const EVec4 *)&v106, 1);
     ((ERenderer *)m_194)->SetVertexShader(m_8038);
     v198 = 2;
     v194 = (int)&v70;
@@ -2582,7 +2580,7 @@ void GameApp::SetShaderSubtractBlit(int a0, int a1, int a2, int a3, int a4, int 
     v39 = 4;
     v26 = a1;
     v11 = 4;
-    ((ERenderer *)m_194)->SetTextureStages((int)&v70, 2);
+    ((ERenderer *)m_194)->SetTextureStages((ETextureStageState *)&v70, 2);
     v227 = 2;
     v223 = (int)&v70;
     v223 = K(68) * v227 + v223;
@@ -2592,7 +2590,7 @@ void GameApp::SetShaderSubtractBlit(int a0, int a1, int a2, int a3, int a4, int 
 }
 
 // GameApp::SetShaderDistortionBlit(unsigned int, unsigned int, EVec2 const&, EVec2 const&, EVec2 const&, EVec2 const&, EVec2 const&, EVec2 const&, float)
-void GameApp::SetShaderDistortionBlit(int a0, int a1, int a2, int a3, int a4, int a5, int a6, int a7, float a8)
+void GameApp::SetShaderDistortionBlit(unsigned int a0, unsigned int a1, const EVec2 &vec2, const EVec2 &vec2_2, const EVec2 &vec2_3, const EVec2 &vec2_4, const EVec2 &vec2_5, const EVec2 &vec2_6, float a8)
 {
     int v157;
     int v153;
@@ -2614,21 +2612,21 @@ void GameApp::SetShaderDistortionBlit(int a0, int a1, int a2, int a3, int a4, in
     S208 v5;
 
     ((Unk *)m_194)->Func_0067ec20(m_6b90);
-    SetMaterialVertexConstants((int)&g_791508_c);
-    v83 = KD(*(float *)a3 * 2.0f) / *(float *)a6;
-    v70 = KD(-*(float *)(a3 + 4) * 2.0f) / *(float *)(a6 + 4);
+    SetMaterialVertexConstants(*(const EVec4 *)&g_791508_c);
+    v83 = KD(*(float *)&vec2_2 * 2.0f) / *(float *)&vec2_5;
+    v70 = KD(-*(float *)((int)&vec2_2 + 4) * 2.0f) / *(float *)((int)&vec2_5 + 4);
     (*(float *)&v21) = v83;
     *(float *)((char *)&v21 + 4) = v70;
     *(float *)((char *)&v21 + 8) = 1.0f;
     *(float *)((char *)&v21 + 12) = 1.0f;
-    ((ERenderer *)m_194)->SetVertexShaderConstant(10, (int)&v21, 1);
-    v92 = KD(*(float *)a5 * 2.0f) / *(float *)a6 + -1.0f;
-    v91 = 1.0f - KD(*(float *)(a5 + 4) * 2.0f) / *(float *)(a6 + 4);
+    ((ERenderer *)m_194)->SetVertexShaderConstant(10, (const EVec4 *)&v21, 1);
+    v92 = KD(*(float *)&vec2_4 * 2.0f) / *(float *)&vec2_5 + -1.0f;
+    v91 = 1.0f - KD(*(float *)((int)&vec2_4 + 4) * 2.0f) / *(float *)((int)&vec2_5 + 4);
     (*(float *)&v26) = v92;
     *(float *)((char *)&v26 + 4) = v91;
     *(float *)((char *)&v26 + 8) = 0.0f;
     *(float *)((char *)&v26 + 12) = 0.0f;
-    ((ERenderer *)m_194)->SetVertexShaderConstant(11, (int)&v26, 1);
+    ((ERenderer *)m_194)->SetVertexShaderConstant(11, (const EVec4 *)&v26, 1);
     (*(float *)&v28) = 1.0f;
     *(float *)((char *)&v28 + 4) = 1.0f;
     *(float *)((char *)&v28 + 8) = 1.0f;
@@ -2637,10 +2635,10 @@ void GameApp::SetShaderDistortionBlit(int a0, int a1, int a2, int a3, int a4, in
     *(float *)((char *)&v11 + 4) = 1.0f;
     *(float *)((char *)&v11 + 8) = 1.0f;
     *(float *)((char *)&v11 + 12) = 1.0f;
-    ((ERenderer *)m_194)->SetVertexShaderConstant(12, (int)&v28, 1);
-    ((ERenderer *)m_194)->SetVertexShaderConstant(13, (int)&v11, 1);
-    v94 = *(float *)a7;
-    v93 = *(float *)(a7 + 4);
+    ((ERenderer *)m_194)->SetVertexShaderConstant(12, (const EVec4 *)&v28, 1);
+    ((ERenderer *)m_194)->SetVertexShaderConstant(13, (const EVec4 *)&v11, 1);
+    v94 = *(float *)&vec2_6;
+    v93 = *(float *)((int)&vec2_6 + 4);
     (*(float *)&v59) = v94;
     *(float *)((char *)&v59 + 4) = v93;
     *(float *)((char *)&v59 + 8) = 0.0f;
@@ -2649,14 +2647,14 @@ void GameApp::SetShaderDistortionBlit(int a0, int a1, int a2, int a3, int a4, in
     *(float *)((char *)&v39 + 4) = 0.0f;
     *(float *)((char *)&v39 + 8) = 0.0f;
     *(float *)((char *)&v39 + 12) = 0.0f;
-    ((ERenderer *)m_194)->SetVertexShaderConstant(14, (int)&v59, 1);
-    ((ERenderer *)m_194)->SetVertexShaderConstant(15, (int)&v39, 1);
+    ((ERenderer *)m_194)->SetVertexShaderConstant(14, (const EVec4 *)&v59, 1);
+    ((ERenderer *)m_194)->SetVertexShaderConstant(15, (const EVec4 *)&v39, 1);
     a8 = a8 / 4.8e+02f;
     (*(float *)&v45) = a8;
     *(float *)((char *)&v45 + 4) = a8;
     *(float *)((char *)&v45 + 8) = a8;
     *(float *)((char *)&v45 + 12) = a8;
-    ((ERenderer *)m_194)->SetVertexShaderConstant(16, (int)&v45, 1);
+    ((ERenderer *)m_194)->SetVertexShaderConstant(16, (const EVec4 *)&v45, 1);
     ((ERenderer *)m_194)->SetVertexShader(m_8040);
     v117 = 3;
     v113 = (int)&v5;
@@ -2668,7 +2666,7 @@ void GameApp::SetShaderDistortionBlit(int a0, int a1, int a2, int a3, int a4, in
     *(int *)((char *)&v5 + 32) = 1;
     *(int *)((char *)&v5 + 140) = a0;
     *(int *)((char *)&v5 + 168) = 3;
-    ((ERenderer *)m_194)->SetTextureStages((int)&v5, 3);
+    ((ERenderer *)m_194)->SetTextureStages((ETextureStageState *)&v5, 3);
     v157 = 3;
     v153 = (int)&v5;
     v153 = K(68) * v157 + v153;
@@ -2678,7 +2676,7 @@ void GameApp::SetShaderDistortionBlit(int a0, int a1, int a2, int a3, int a4, in
 }
 
 // GameApp::SetShaderSpriteBlit(EVec2 const&, EVec2 const&, EVec2 const&)
-int GameApp::SetShaderSpriteBlit(int a0, int a1, int a2)
+int GameApp::SetShaderSpriteBlit(const EVec2 &vec2, const EVec2 &vec2_2, const EVec2 &vec2_3)
 {
     float v92;
     float v91;
@@ -2694,21 +2692,21 @@ int GameApp::SetShaderSpriteBlit(int a0, int a1, int a2)
     float v5;
 
     ((Unk *)m_194)->Func_0067ec20(m_340);
-    SetMaterialVertexConstants((int)&g_791508_c);
-    v83 = KD(*(float *)a0 * 2.0f) / *(float *)a2;
-    v70 = KD(-*(float *)(a0 + 4) * 2.0f) / *(float *)(a2 + 4);
+    SetMaterialVertexConstants(*(const EVec4 *)&g_791508_c);
+    v83 = KD(*(float *)&vec2 * 2.0f) / *(float *)&vec2_3;
+    v70 = KD(-*(float *)((int)&vec2 + 4) * 2.0f) / *(float *)((int)&vec2_3 + 4);
     v26 = v83;
     v21 = v70;
     v11 = 1.0f;
     v5 = 1.0f;
-    ((ERenderer *)m_194)->SetVertexShaderConstant(10, (int)&v26, 1);
-    v92 = KD(*(float *)a1 * 2.0f) / *(float *)a2 + -1.0f;
-    v91 = 1.0f - KD(*(float *)(a1 + 4) * 2.0f) / *(float *)(a2 + 4);
+    ((ERenderer *)m_194)->SetVertexShaderConstant(10, (const EVec4 *)&v26, 1);
+    v92 = KD(*(float *)&vec2_2 * 2.0f) / *(float *)&vec2_3 + -1.0f;
+    v91 = 1.0f - KD(*(float *)((int)&vec2_2 + 4) * 2.0f) / *(float *)((int)&vec2_3 + 4);
     v59 = v92;
     v45 = v91;
     v39 = 0.0f;
     v28 = 0.0f;
-    ((ERenderer *)m_194)->SetVertexShaderConstant(11, (int)&v59, 1);
+    ((ERenderer *)m_194)->SetVertexShaderConstant(11, (const EVec4 *)&v59, 1);
     return ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetVertexShader(m_7fb8);
 }
 
@@ -2721,13 +2719,13 @@ int GameApp::SetShaderDebugNormals()
     float v5;
 
     ((Unk *)m_194)->Func_0067ec20(*(int *)((int)this + m_238 * 0x14b8 + 0x15a8));
-    SetMaterialVertexConstants((int)&g_791508_c);
+    SetMaterialVertexConstants(*(const EVec4 *)&g_791508_c);
     SetProjectionVertexConstants();
     v26 = 0.5f;
     v21 = 0.5f;
     v11 = 0.5f;
     v5 = 0.5f;
-    ((ERenderer *)m_194)->SetVertexShaderConstant(10, (int)&v26, 1);
+    ((ERenderer *)m_194)->SetVertexShaderConstant(10, (const EVec4 *)&v26, 1);
     ((ERenderer *)m_194)->SetVertexShader(m_7fb0);
     return ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetTextureStages(0, 0);
 }
@@ -2741,24 +2739,25 @@ int GameApp::SetShaderDebugBases()
     float v5;
 
     ((Unk *)m_194)->Func_0067ec20(*(int *)((int)this + m_238 * 0x14b8 + 0x16e0));
-    SetMaterialVertexConstants((int)&g_791508_c);
+    SetMaterialVertexConstants(*(const EVec4 *)&g_791508_c);
     SetProjectionVertexConstants();
     v26 = 0.5f;
     v21 = 0.5f;
     v11 = 0.5f;
     v5 = 0.5f;
-    ((ERenderer *)m_194)->SetVertexShaderConstant(10, (int)&v26, 1);
+    ((ERenderer *)m_194)->SetVertexShaderConstant(10, (const EVec4 *)&v26, 1);
     ((ERenderer *)m_194)->SetVertexShader(m_7fb0);
     return ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetTextureStages(0, 0);
 }
 
 // GameApp::SetShaderZSprite(EVec4 const&)
-int GameApp::SetShaderZSprite(int a0)
+int GameApp::SetShaderZSprite(const EVec4 &vec4)
 {
-    return SetShaderParticleBillboard(1.0f, 1.0f, a0);
+    return SetShaderParticleBillboard(1.0f, 1.0f, vec4);
 }
 
-void Class_0050d020::Func_00528f20(int a0, int a1)
+// GameApp::SetAnisotropicFiltering(ETextureStageState*, int)
+void GameApp::SetAnisotropicFiltering(ETextureStageState *textureStageState, int a1)
 {
     int v59;
     float v45;
@@ -2785,8 +2784,8 @@ void Class_0050d020::Func_00528f20(int a0, int a1)
     }
     v21 = 0;
     for (; v21 < a1; v21 = v21 + 1) {
-        *(int *)(a0 + v21 * 68 + 36) = 4;
-        *(int *)(a0 + v21 * 68 + 44) = v5;
+        *(int *)((int)textureStageState + v21 * 68 + 36) = 4;
+        *(int *)((int)textureStageState + v21 * 68 + 44) = v5;
     }
 }
 
@@ -2795,8 +2794,7 @@ float Class_00528ff0::Func_00528ff0(int a0)
     return m_0 * *(float *)a0 + m_4 * *(float *)(a0 + 4) + m_8 * *(float *)(a0 + 8) + m_c * *(float *)(a0 + 12);
 }
 
-// GameApp::SetAnisotropicFiltering(ETextureStageState*, int)
-int GameApp::SetAnisotropicFiltering(int a0, float a1)
+int Class_00529040::Func_00529040(int a0, float a1)
 {
     float v117;
     float v113;

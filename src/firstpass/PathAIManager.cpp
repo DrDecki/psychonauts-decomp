@@ -23,7 +23,6 @@ struct Unk {
     int Func_0046dd20(int, int, int);
     void Func_005e7c80(int, int, int, int);
     int Func_005e8040(int, int, int, int);
-    int Func_005e8110(int, int, float, float);
     int Func_005e8310(int, float);
 };
 
@@ -47,10 +46,10 @@ public:
 
 class EPathAIManager : public Unk {
 public:
-    int CreateAIPath(int a0, int a1);
-    int AddAIBoid(int a0, int a1);
-    int AddAIObstacle(int a0, int a1);
-    void GetBoidParameters(int a0, int a1, int a2, int a3, int a4);
+    int CreateAIPath(unsigned int a0, EVec3 *vec3);
+    int AddAIBoid(int a0, const void *a1);
+    int AddAIObstacle(int a0, const void *a1);
+    void GetBoidParameters(int a0, EVec3 *vec3, EVec3 *vec3_2, EMat4 *mat4, int a4);
 
     int m_0;
     int m_4;
@@ -66,8 +65,9 @@ public:
 
 class PathAIPath : public Unk {
 public:
-    void setUp(int a0, int a1, float a2, float a3);
+    void setUp(unsigned int a0, EVec3 *vec3, float a2, float a3);
     void draw();
+    int setUp(int, int, float, float);
 
     char pad0[0x140];
     float m_140;
@@ -76,14 +76,14 @@ public:
 };
 
 // EPathAIManager::CreateAIPath(unsigned int, EVec3*)
-int EPathAIManager::CreateAIPath(int a0, int a1)
+int EPathAIManager::CreateAIPath(unsigned int a0, EVec3 *vec3)
 {
-    ((Unk *)m_18)->Func_005e8110(a0, a1, 1e+02f, 2e+02f);  // PathAIPath::setUp(unsigned int, EVec3*, float, float)
+    ((PathAIPath *)m_18)->setUp(a0, (int)vec3, 1e+02f, 2e+02f);
     return 0xc000;
 }
 
 // EPathAIManager::AddAIBoid(int, void const*)
-int EPathAIManager::AddAIBoid(int a0, int a1)
+int EPathAIManager::AddAIBoid(int a0, const void *a1)
 {
     int v11;
     int v5;
@@ -92,7 +92,7 @@ int EPathAIManager::AddAIBoid(int a0, int a1)
         v5 = 0;
         for (; (unsigned int)v5 < 32; v5 = v5 + 1) {
             if (((int *)m_c)[v5] == 0) {
-                ((int *)m_c)[v5] = a1;
+                ((int *)m_c)[v5] = (int)a1;
                 m_0 = m_0 + 1;
                 v11 = m_0;
                 m_20 = v11;
@@ -104,7 +104,7 @@ int EPathAIManager::AddAIBoid(int a0, int a1)
 }
 
 // EPathAIManager::AddAIObstacle(int, void const*)
-int EPathAIManager::AddAIObstacle(int a0, int a1)
+int EPathAIManager::AddAIObstacle(int a0, const void *a1)
 {
     int v11;
     int v5;
@@ -113,7 +113,7 @@ int EPathAIManager::AddAIObstacle(int a0, int a1)
         v5 = 0;
         for (; (unsigned int)v5 < 32; v5 = v5 + 1) {
             if (((int *)m_10)[v5] == 0) {
-                ((int *)m_10)[v5] = a1;
+                ((int *)m_10)[v5] = (int)a1;
                 m_4 = m_4 + 1;
                 v11 = m_4;
                 m_24 = v11;
@@ -125,12 +125,12 @@ int EPathAIManager::AddAIObstacle(int a0, int a1)
 }
 
 // EPathAIManager::GetBoidParameters(int, EVec3*, EVec3*, EMat4*, float)
-void EPathAIManager::GetBoidParameters(int a0, int a1, int a2, int a3, int a4)
+void EPathAIManager::GetBoidParameters(int a0, EVec3 *vec3, EVec3 *vec3_2, EMat4 *mat4, int a4)
 {
     int v5;
 
     v5 = a0 - 0x8000;
-    ((Unk *)((int)this + 32))->Func_005e7c80(v5, a1, a2, a3);
+    ((Unk *)((int)this + 32))->Func_005e7c80(v5, (int)vec3, (int)vec3_2, (int)mat4);
 }
 
 void Class_005e7c80::Func_005e7c80(int a0, int a1, int a2, int a3)
@@ -154,7 +154,7 @@ int Class_005e8040::Func_005e8040(int a0, int a1, int a2, int a3)
 }
 
 // PathAIPath::setUp(unsigned int, EVec3*, float, float)
-void PathAIPath::setUp(int a0, int a1, float a2, float a3)
+void PathAIPath::setUp(unsigned int a0, EVec3 *vec3, float a2, float a3)
 {
     S40 v59;
     int v45;
@@ -169,20 +169,20 @@ void PathAIPath::setUp(int a0, int a1, float a2, float a3)
     v11 = 0;
     for (; (unsigned int)v11 < a0; v11 = v11 + 1) {
         v45 = v11 * 20 + (int)this;
-        *(S12 *)v45 = *(S12 *)(v11 * 12 + a1);
+        *(S12 *)v45 = *(S12 *)(v11 * 12 + (int)vec3);
         *(float *)(v45 + 12) = a2;
         *(float *)(v45 + 16) = a3;
     }
     v5 = 0.0f;
     v21 = 0;
     for (; (unsigned int)v21 < a0 - 1; v21 = v21 + 1) {
-        v5 = ((Unk *)((Unk *)((v21 + 1) * 12 + a1))->Func_00401e20((int)&v28, v21 * 12 + a1))->Func_004134e0() + v5;  // Vector3::Length
+        v5 = ((Unk *)((Unk *)((v21 + 1) * 12 + (int)vec3))->Func_00401e20((int)&v28, v21 * 12 + (int)vec3))->Func_004134e0() + v5;  // EVec3::Length
     }
     m_140 = 0.0f;
     ((float *)((int)this + 0x13c))[a0] = 1.0f;
     v26 = 1;
     for (; (unsigned int)v26 < a0 - 1; v26 = v26 + 1) {
-        ((float *)((int)this + 0x17c))[v26] = ((Unk *)((Unk *)((v26 + 1) * 12 + a1))->Func_00401e20((int)&v39, v26 * 12 + a1))->Func_004134e0() / v5;  // Vector3::Length
+        ((float *)((int)this + 0x17c))[v26] = ((Unk *)((Unk *)((v26 + 1) * 12 + (int)vec3))->Func_00401e20((int)&v39, v26 * 12 + (int)vec3))->Func_004134e0() / v5;  // EVec3::Length
         ((float *)((int)this + 0x140))[v26] = ((float *)((int)this + 0x13c))[v26] + ((float *)((int)this + 0x17c))[v26];
     }
 }

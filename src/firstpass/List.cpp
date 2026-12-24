@@ -4,7 +4,7 @@
 
 class EListBase {
 public:
-    int Find(int a0, int a1);
+    int Find(void *a0, int a1);
     int GetIndex(int a0);
     void Sort(int a0);
 
@@ -13,7 +13,7 @@ public:
 };
 
 // EListBase::Find(void*, __E_POSITION*) const
-int EListBase::Find(int a0, int a1)
+int EListBase::Find(void *a0, int a1)
 {
     int v5;
 
@@ -24,7 +24,7 @@ int EListBase::Find(int a0, int a1)
         v5 = *(int *)v5;
     }
     for (; v5 != 0; v5 = *(int *)v5) {
-        if (*(int *)(v5 + 8) == a0) {
+        if (*(int *)(v5 + 8) == (int)a0) {
             return v5;
         }
     }

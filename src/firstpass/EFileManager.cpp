@@ -67,7 +67,6 @@ struct Unk {
     int Func_00499920(int, int);
     int Func_00649830(int, int, int);
     int Func_006a8880();
-    int Func_006a9730(int);
     int Func_006a98d0(int, unsigned char);
     int Func_006a9970(int, int);
     int Func_006a9970(int, unsigned char);
@@ -142,7 +141,7 @@ class EFile : public Unk {
 public:
     __int64 GetFiletime();
     bool SetWriteFiletime(int a0, int a1);
-    int ReadAndAlloc_006a9760(int a0);
+    int ReadAndAlloc_006a9760(EArray<unsigned char> &a0);
 
     int m_0;
 };
@@ -150,17 +149,18 @@ public:
 class EFileManager : public Unk {
 public:
     int Destruct();
-    void AddReadPath(int a0, unsigned char a1);
-    void SetWritePath(int a0);
+    void AddReadPath(const char *str, bool a1);
+    void SetWritePath(const char *str);
     int hack_remove_workresource(int a0);
-    void Delete(int a0, int a1);
-    void Copy(int a0, int a1, int a2, int a3);
-    int AddReadBuffer(int a0, int a1);
-    int AddWriteBuffer(int a0, int a1);
-    void HandleError(int a0);
+    void Delete(const char *str, EFileLoc a1);
+    void Copy(const char *str, EFileLoc a1, const char *str2, EFileLoc a3);
+    int AddReadBuffer(EFile *file, unsigned int a1);
+    int AddWriteBuffer(EFile *file, unsigned int a1);
+    void HandleError(EFileErrorType a0);
     void Func_006a9a00(int a0);
     void Func_006a9a10();
     int GetFullPath(int, int, int, int);
+    int HandleError(int);
 
     int m_0;
     char pad4[0x8];
@@ -173,19 +173,19 @@ public:
 
 class EReadBufferedFile : public Unk {
 public:
-    int Seek(int a0, int a1);
-    int Write(int a0, int a1);
-    int Construct(int, int);
+    int Seek(int a0, ESeekType a1);
+    int Write(const void *a0, unsigned int a1);
+    int Construct(EFile *, unsigned int);
 };
 
 class EWin32File : public Unk {
 public:
-    static bool Exists(int a0);
+    static bool Exists(const char *str);
 };
 
 class EWriteBufferedFile : public Unk {
 public:
-    int Construct(int, int);
+    int Construct(EFile *, unsigned int);
 };
 
 bool Func_006a8160(int a0)
@@ -194,18 +194,18 @@ bool Func_006a8160(int a0)
 }
 
 // EWin32File::Exists(char const*)
-bool EWin32File::Exists(int a0)
+bool EWin32File::Exists(const char *str)
 {
     int v11;
     int v5;
 
-    v5 = GetFileAttributesA(a0);
+    v5 = GetFileAttributesA((int)str);
     if (v5 == -1) {
         v11 = GetLastError();
         switch (v11) {
         case 23:
         case 30:
-            ((Unk *)g_781d90)->Func_006a9730(0);  // EFileManager::HandleError(EFileErrorType)
+            ((EFileManager *)g_781d90)->HandleError(0);
         }
     }
     return (int)(v5 != -1);
@@ -267,7 +267,7 @@ int EFileManager::Destruct()
 }
 
 // EFileManager::AddReadPath(char const*, bool)
-void EFileManager::AddReadPath(int a0, unsigned char a1)
+void EFileManager::AddReadPath(const char *str, bool a1)
 {
     int v28;
     S8 v26;
@@ -281,19 +281,19 @@ void EFileManager::AddReadPath(int a0, unsigned char a1)
         v11 = ((Unk *)((int)this + 32))->Func_006a9970(1, 0);
     }
     v5 = (v11 << 4) + m_28;
-    v28 = GetFullPath(a0, 9, 0, 0);
+    v28 = GetFullPath((int)str, 9, 0, 0);
     ((Unk *)v5)->Func_0040ba30(v28, -1);
 }
 
 // EFileManager::SetWritePath(char const*)
-void EFileManager::SetWritePath(int a0)
+void EFileManager::SetWritePath(const char *str)
 {
     int v26;
     int v21;
     int v11;
     S60 v5;
 
-    v26 = GetFullPath(a0, 9, 0, 0);
+    v26 = GetFullPath((int)str, 9, 0, 0);
     v21 = (int)this + 20;
     ((Unk *)v21)->Func_0040ba30(v26, -1);
 }
@@ -312,53 +312,53 @@ int EFileManager::hack_remove_workresource(int a0)
 }
 
 // EFileManager::Delete(char const*, EFileLoc)
-void EFileManager::Delete(int a0, int a1)
+void EFileManager::Delete(const char *str, EFileLoc a1)
 {
     int v5;
 
-    v5 = GetFullPath(a0, a1, 0, 0);
+    v5 = GetFullPath((int)str, (int)a1, 0, 0);
     Func_006a8160(v5);
 }
 
 // EFileManager::Copy(char const*, EFileLoc, char const*, EFileLoc)
-void EFileManager::Copy(int a0, int a1, int a2, int a3)
+void EFileManager::Copy(const char *str, EFileLoc a1, const char *str2, EFileLoc a3)
 {
     int v11;
     int v5;
 
-    v5 = GetFullPath(a0, a1, 0, 0);
-    v11 = GetFullPath(a2, a3, 0, 0);
+    v5 = GetFullPath((int)str, (int)a1, 0, 0);
+    v11 = GetFullPath((int)str2, (int)a3, 0, 0);
     Func_006a7b60(v5, v11);
 }
 
 // EFileManager::AddReadBuffer(EFile*, unsigned int)
-int EFileManager::AddReadBuffer(int a0, int a1)
+int EFileManager::AddReadBuffer(EFile *file, unsigned int a1)
 {
     S12 v21;
     int v11;
     int v5;
 
-    if (a0 == 0) {
+    if (file == 0) {
         return 0;
     }
     v11 = (int)_aligned_malloc(28, 16);
-    v5 = v11 != 0 ? ((EReadBufferedFile *)v11)->Construct(a0, a1) : 0;
-    return v5 != 0 ? v5 : a0;
+    v5 = v11 != 0 ? ((EReadBufferedFile *)v11)->Construct(file, a1) : 0;
+    return v5 != 0 ? v5 : (int)file;
 }
 
 // EFileManager::AddWriteBuffer(EFile*, unsigned int)
-int EFileManager::AddWriteBuffer(int a0, int a1)
+int EFileManager::AddWriteBuffer(EFile *file, unsigned int a1)
 {
     S12 v21;
     int v11;
     int v5;
 
-    if (a0 == 0) {
+    if (file == 0) {
         return 0;
     }
     v11 = (int)_aligned_malloc(28, 16);
-    v5 = v11 != 0 ? ((EWriteBufferedFile *)v11)->Construct(a0, a1) : 0;
-    return v5 != 0 ? v5 : a0;
+    v5 = v11 != 0 ? ((EWriteBufferedFile *)v11)->Construct(file, a1) : 0;
+    return v5 != 0 ? v5 : (int)file;
 }
 
 // EFile::GetFiletime()
@@ -374,22 +374,22 @@ bool EFile::SetWriteFiletime(int a0, int a1)
 }
 
 // EFileManager::HandleError(EFileErrorType)
-void EFileManager::HandleError(int a0)
+void EFileManager::HandleError(EFileErrorType a0)
 {
     if (m_38 != 0) {
-        ((int (*)(int))m_38)(a0);
+        ((int (*)(int))m_38)((int)a0);
     }
 }
 
 // EFile::ReadAndAlloc(EArray<unsigned char>&)
-int EFile::ReadAndAlloc_006a9760(int a0)
+int EFile::ReadAndAlloc_006a9760(EArray<unsigned char> &a0)
 {
     S36 v11;
     int v5;
 
     v5 = ((V5_i *)this)->Call();
-    ((Unk *)a0)->Func_00499920(v5, 0);
-    return ((V2_iii *)this)->Call(*(int *)(a0 + 8), v5);
+    ((Unk *)&a0)->Func_00499920(v5, 0);
+    return ((V2_iii *)this)->Call(*(int *)((int)&a0 + 8), v5);
 }
 
 int Class_006a98d0::Func_006a98d0(int a0, unsigned char a1)
@@ -461,13 +461,13 @@ int Class_00407c90::Func_006a9ab0()
 }
 
 // EReadBufferedFile::Seek(int, ESeekType)
-int EReadBufferedFile::Seek(int a0, int a1)
+int EReadBufferedFile::Seek(int a0, ESeekType a1)
 {
     return 0;
 }
 
 // EReadBufferedFile::Write(void const*, unsigned int)
-int EReadBufferedFile::Write(int a0, int a1)
+int EReadBufferedFile::Write(const void *a0, unsigned int a1)
 {
     return 0;
 }

@@ -63,7 +63,7 @@ public:
 
 class EListBase : public Unk {
 public:
-    int AddTail_006a5300(int);
+    int AddTail_006a5300(void *);
     int Construct(int);
     int Destruct();
     int RemoveAt(int);
@@ -72,7 +72,7 @@ public:
 
 class ESubTimer : public Unk {
 public:
-    int Construct(int a0, int a1);
+    int Construct(const char *str, unsigned int a1);
     void Destruct();
     void GetTime();
     int PauseTimer();
@@ -90,11 +90,11 @@ class ETiming : public Unk {
 public:
     int Construct();
     int Destruct();
-    int FindTimer(int a0);
-    bool StartSubTimer(int a0, int a1);
-    int CreateSubTimer(int a0, int a1);
-    bool PauseSubTimer(int a0);
-    bool StopSubTimer(int a0);
+    int FindTimer(const char *str);
+    bool StartSubTimer(const char *str, unsigned int a1);
+    int CreateSubTimer(const char *str, unsigned int a1);
+    bool PauseSubTimer(const char *str);
+    bool StopSubTimer(const char *str);
     void ResetSubTimers();
     void RemoveStoppedTimers();
 
@@ -142,7 +142,7 @@ int ETiming::Destruct()
 }
 
 // ETiming::FindTimer(char const*)
-int ETiming::FindTimer(int a0)
+int ETiming::FindTimer(const char *str)
 {
     int v26;
     int v21;
@@ -155,7 +155,7 @@ int ETiming::FindTimer(int a0)
         v26 = v5;
         v5 = *(int *)v5;
         v11 = *(int *)(v26 + 8);
-        if (!strncmp((const char *)a0, (const char *)(v11 + 24), 31)) {
+        if (!strncmp((const char *)str, (const char *)(v11 + 24), 31)) {
             return v11;
         }
     }
@@ -163,42 +163,42 @@ int ETiming::FindTimer(int a0)
 }
 
 // ETiming::StartSubTimer(char const*, unsigned int)
-bool ETiming::StartSubTimer(int a0, int a1)
+bool ETiming::StartSubTimer(const char *str, unsigned int a1)
 {
     int v11;
     int v5;
 
-    v5 = FindTimer(a0);
+    v5 = FindTimer(str);
     if (v5 == 0) {
         v11 = Func_006aedb0(56, (int)&g_795d30_c);
-        v5 = v11 != 0 ? ((ESubTimer *)v11)->Construct(a0, a1) : 0;
-        ((EListBase *)((int)this + 16))->AddTail_006a5300(v5);
+        v5 = v11 != 0 ? ((ESubTimer *)v11)->Construct(str, a1) : 0;
+        ((EListBase *)((int)this + 16))->AddTail_006a5300((void *)v5);
     }
     ((Unk *)v5)->Func_006aec00();  // ESubTimer::GetTime()
     return true;
 }
 
 // ETiming::CreateSubTimer(char const*, unsigned int)
-int ETiming::CreateSubTimer(int a0, int a1)
+int ETiming::CreateSubTimer(const char *str, unsigned int a1)
 {
     int v11;
     int v5;
 
-    v5 = FindTimer(a0);
+    v5 = FindTimer(str);
     if (v5 == 0) {
         v11 = Func_006aedb0(56, (int)&g_795d30_c);
-        v5 = v11 != 0 ? ((ESubTimer *)v11)->Construct(a0, a1) : 0;
-        ((EListBase *)((int)this + 16))->AddTail_006a5300(v5);
+        v5 = v11 != 0 ? ((ESubTimer *)v11)->Construct(str, a1) : 0;
+        ((EListBase *)((int)this + 16))->AddTail_006a5300((void *)v5);
     }
     return v5;
 }
 
 // ETiming::PauseSubTimer(char const*)
-bool ETiming::PauseSubTimer(int a0)
+bool ETiming::PauseSubTimer(const char *str)
 {
     int v5;
 
-    v5 = FindTimer(a0);
+    v5 = FindTimer(str);
     if (v5 != 0) {
         ((ESubTimer *)v5)->PauseTimer();
         return true;
@@ -207,11 +207,11 @@ bool ETiming::PauseSubTimer(int a0)
 }
 
 // ETiming::StopSubTimer(char const*)
-bool ETiming::StopSubTimer(int a0)
+bool ETiming::StopSubTimer(const char *str)
 {
     int v5;
 
-    v5 = FindTimer(a0);
+    v5 = FindTimer(str);
     if (v5 != 0) {
         ((ESubTimer *)v5)->StopTimer();
         return true;
@@ -258,15 +258,15 @@ void ETiming::RemoveStoppedTimers()
 }
 
 // ESubTimer::ESubTimer(char const*, unsigned int)
-int ESubTimer::Construct(int a0, int a1)
+int ESubTimer::Construct(const char *str, unsigned int a1)
 {
     int v5;
 
-    v5 = strlen((const char *)a0);
+    v5 = strlen((const char *)str);
     if (v5 > g_795d28) {
         g_795d28 = v5;
     }
-    (int)strncpy((char *)((int)this + 24), (const char *)a0, 32);
+    (int)strncpy((char *)((int)this + 24), (const char *)str, 32);
     m_37 = 0;
     m_10 = a1;
     m_8 = 0;

@@ -40,7 +40,7 @@ int Func_00659d00();
 
 class EFileManager : public Unk {
 public:
-    int GetDirectory(int, const char *, int, int);
+    int GetDirectory(EArray<EString> &, const char *, const char *, EFileLoc);
 };
 
 class ELevelPage : public Unk {
@@ -80,7 +80,7 @@ void ELevelPage::RefreshLevelMenu()
     ((Unk *)((int)this + 0x138))->Func_00485280();
     ((V15_i *)this)->Call();
     v21 = *(int *)(g_78bc20 + 0x83a0);
-    ((EFileManager *)g_781d90)->GetDirectory((int)this + 0x138, "Levels", v21, 1);
+    ((EFileManager *)g_781d90)->GetDirectory(*(EArray<EString> *)((int)this + 0x138), "Levels", (const char *)v21, (EFileLoc)1);
     v26 = (unsigned int)m_138 >> 5 & 0x7ffffff;
     qsort((void *)(K(0) * 12 + m_140), v26, 12, (int (__cdecl *)(const void *, const void *))(int)&Func_00659d00);
     v28 = (unsigned int)m_138 >> 5 & 0x7ffffff;

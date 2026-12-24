@@ -82,15 +82,15 @@ int Func_006afba0(int);
 int Func_006afc90(int, int);
 int Func_006afd80(int, int, int);
 int Func_006afff0(int, int);
-int Lua_GetFrameInfo(int);
+int Lua_GetFrameInfo(lua_State *);
 int Lua_LSOToMeshEntity(int, int, int);
 float Lua_ToNumberStrict(int, int, int);
 int Lua_ToStringStrict(int, int, int);
-bool _lh_checkArgs(int, int, int);
+bool _lh_checkArgs(lua_State *, int, int);
 
 class EFileManager : public Unk {
 public:
-    int GetDirectory(int, int, int, int);
+    int GetDirectory(EArray<EString> &, const char *, const char *, EFileLoc);
 };
 
 class EKnapsackEntity : public Unk {
@@ -127,7 +127,7 @@ int Func_005c2a40(int a0)
     int v5;
 
     v5 = Func_006aef20(a0);  // lua_gettop
-    if (!_lh_checkArgs(a0, 2, 3)) {
+    if (!_lh_checkArgs((lua_State *)a0, 2, 3)) {
         return 0;
     }
     v28 = Lua_LSOToMeshEntity(a0, 1, 0);
@@ -159,7 +159,7 @@ int Func_005c2a40(int a0)
         return 1;
     }
     if (!((V27_bii *)v11)->Call(v21, v26) && v21 != 0) {
-        Lua_GetFrameInfo(a0);
+        Lua_GetFrameInfo((lua_State *)a0);
         Func_006af5c0(a0);  // lua_pushnil
         return 1;
     }
@@ -200,7 +200,7 @@ int Func_005c3520(int a0)
     float v5;
 
     v83 = Func_006aef20(a0);  // lua_gettop
-    if (!_lh_checkArgs(a0, 2, 6)) {
+    if (!_lh_checkArgs((lua_State *)a0, 2, 6)) {
         return 0;
     }
     v91 = Lua_LSOToMeshEntity(a0, 1, 0);
@@ -248,7 +248,7 @@ int Func_005c3520(int a0)
     }
     v94 = (unsigned char)v34;
     if (v113 == 0) {
-        Lua_GetFrameInfo(a0);
+        Lua_GetFrameInfo((lua_State *)a0);
         return 0;
     }
     v70 = 0.0f;
@@ -264,7 +264,7 @@ int Func_005c3520(int a0)
         v28 = 1;
     }
     if (!((EMeshEntity *)v91)->LoadAnim(v113, v5, v93, (int)&v70)) {
-        Lua_GetFrameInfo(a0);
+        Lua_GetFrameInfo((lua_State *)a0);
         return 0;
     }
     Func_006af600(a0, 1.0f);  // lua_pushnumber
@@ -296,7 +296,7 @@ int Func_005c3a20(int a0)
     float v5;
 
     v83 = Func_006aef20(a0);  // lua_gettop
-    if (!_lh_checkArgs(a0, 3, 6)) {
+    if (!_lh_checkArgs((lua_State *)a0, 3, 6)) {
         return 0;
     }
     v91 = Lua_LSOToMeshEntity(a0, 1, 0);
@@ -334,7 +334,7 @@ int Func_005c3a20(int a0)
     }
     v94 = (unsigned char)v19;
     if (v113 == 0) {
-        Lua_GetFrameInfo(a0);
+        Lua_GetFrameInfo((lua_State *)a0);
         return 0;
     }
     v70 = 0.0f;
@@ -346,7 +346,7 @@ int Func_005c3a20(int a0)
     v59 = v93;
     v28 = v94;
     if (!((EMeshEntity *)v91)->LoadAnim(v113, v5, v92, (int)&v70)) {
-        Lua_GetFrameInfo(a0);
+        Lua_GetFrameInfo((lua_State *)a0);
         return 0;
     }
     Func_006af600(a0, 1.0f);  // lua_pushnumber
@@ -420,7 +420,7 @@ int Func_005c4fa0(int a0)
     int v5;
 
     v11 = Func_006aef20(a0);  // lua_gettop
-    if (!_lh_checkArgs(a0, 1, 1)) {
+    if (!_lh_checkArgs((lua_State *)a0, 1, 1)) {
         return 0;
     }
     v5 = Lua_ToStringStrict(a0, 1, 0);
@@ -431,7 +431,7 @@ int Func_005c4fa0(int a0)
         ((Unk *)&v21)->Func_00408960(0, 0);
         return v45;
     }
-    ((EFileManager *)g_781d90)->GetDirectory((int)&v21, v5, 0, 1);
+    ((EFileManager *)g_781d90)->GetDirectory(*(EArray<EString> *)&v21, (const char *)v5, 0, (EFileLoc)1);
     Func_006afba0(a0);  // lua_newtable
     v26 = 1;
     v39 = (int)&v21;
@@ -471,7 +471,7 @@ int Func_005c50f0(int a0)
     int v5;
 
     v11 = Func_006aef20(a0);  // lua_gettop
-    if (!_lh_checkArgs(a0, 1, 2)) {
+    if (!_lh_checkArgs((lua_State *)a0, 1, 2)) {
         return 0;
     }
     v5 = Lua_ToStringStrict(a0, 1, 0);
@@ -493,7 +493,7 @@ int Func_005c50f0(int a0)
         ((Unk *)&v26)->Func_00408960(0, 0);
         return v45;
     }
-    ((EFileManager *)g_781d90)->GetDirectory((int)&v26, v5, 0, 1);
+    ((EFileManager *)g_781d90)->GetDirectory(*(EArray<EString> *)&v26, (const char *)v5, 0, (EFileLoc)1);
     v39 = (int)&v26;
     v28 = 0;
     for (; Bool((int)((unsigned int)v28 < ((unsigned int)*(int *)v39 >> 5 & 0x7ffffff))); v28 = v28 + 1) {
@@ -533,7 +533,7 @@ int Func_005c7ec0(int a0)
     int v5;
 
     v5 = Func_006aef20(a0);  // lua_gettop
-    if (!_lh_checkArgs(a0, 7, 7)) {
+    if (!_lh_checkArgs((lua_State *)a0, 7, 7)) {
         return 0;
     }
     v93 = Lua_ToNumberStrict(a0, 1, 0);

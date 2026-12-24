@@ -443,15 +443,14 @@ struct Unk {
     unsigned char Func_00655580();
     unsigned char Func_006555d0();
     int Func_00655ad0();
-    int Func_00655ed0(int);
     int Func_00655f80();
-    int Func_00656400(int);
     int Func_00656970();
+    int Func_00656c50(const char *);
     int Func_00656c80();
+    int Func_00656ce0(const char *);
     int Func_006570d0();
     int Func_00657160();
     int Func_00657190();
-    int Func_00657ab0(int);
     int Func_00658280();
     int Func_0065b990();
     int Func_0065cf80();
@@ -666,7 +665,7 @@ public:
 
 class ECamera : public Unk {
 public:
-    int SetMapCameraType(int);
+    int SetMapCameraType(MAPCAMERATYPE);
 };
 
 class ECameraPage : public Unk {
@@ -676,7 +675,7 @@ public:
     void IncrementMenuSelectionRow();
     void DecrementMenuSelectionRow();
     int RenderMenu();
-    void StartUp(int a0);
+    void StartUp(EMenuPage *menuPage);
     void Activate();
     int AcceptSettings();
     void ReInit();
@@ -720,7 +719,7 @@ public:
     int RenderMenu();
     void IncrementTabSelectionColumn();
     void DecrementTabSelectionColumn();
-    void StartUp(int a0);
+    void StartUp(EMenuPage *menuPage);
     void Activate();
     int AcceptSettings();
     void ReInit();
@@ -751,7 +750,7 @@ public:
 
 class EFileManager : public Unk {
 public:
-    int GetDirectory(int, const char *, const char *, int);
+    int GetDirectory(EArray<EString> &, const char *, const char *, EFileLoc);
 };
 
 class EGameProfile : public Unk {
@@ -761,9 +760,9 @@ public:
 
 class EGameTextureManager : public Unk {
 public:
-    int AddTexture(const char *, int, int);
+    int AddTexture(const char *, unsigned int, EBitmap *);
     int DeleteTexture(int, int);
-    int GetTextureHandle(int, int);
+    int GetTextureHandle(unsigned int, ETexAnimInfo *);
 };
 
 class EInGamePage : public Unk {
@@ -772,7 +771,7 @@ public:
     int Construct();
     int DebugDecrementColumnSelection();
     int DebugIncrementColumnSelection();
-    int OffscreenRender(int);
+    int OffscreenRender(const Input *);
     int ResetAllMenuSelection();
     int SetForceJournal(int);
 };
@@ -788,12 +787,12 @@ public:
     void IncrementMenuSelectionRow();
     void DecrementMenuSelectionRow();
     int RenderMenu();
-    void StartUp(int a0);
+    void StartUp(EMenuPage *menuPage);
     int ReInit();
     void ItemSelected();
     int GoBack();
     int RefreshLevelMenu();
-    int addSpecifiedLevelsToList(int, int);
+    int addSpecifiedLevelsToList(ELevelSeparator *, int &);
     int freeLevelSeparatorMem();
     int setupLastPlayedLevelPrefs();
 
@@ -823,7 +822,7 @@ public:
 
 class EListBase : public Unk {
 public:
-    int AddTail_006a5300(int);
+    int AddTail_006a5300(void *);
     int Construct(int);
     int Destruct();
 };
@@ -836,9 +835,9 @@ public:
 class ELoadSaveGame : public Unk {
 public:
     bool HasSpaceForProfile();
-    bool HasSpaceForSaveGame(int);
-    int ShowHardDriveErrorSaveGame(int);
-    int WriteProfileOptionsToFile(int, int);
+    bool HasSpaceForSaveGame(unsigned int *);
+    int ShowHardDriveErrorSaveGame(unsigned int);
+    int WriteProfileOptionsToFile(int, EGameOptions *);
     int initProfileInfo(int);
 };
 
@@ -850,15 +849,16 @@ public:
     void RefreshLevelMenu();
     void StartGame();
     static bool RendererInputCallback();
-    int LoadBunkhouseUI(int a0);
+    int LoadBunkhouseUI(unsigned int a0);
     void ItemSelected();
-    void SetCurrentPage(int a0);
+    void SetCurrentPage(const char *str);
     void IncrementMenuSelectionRow();
     void DecrementMenuSelectionRow();
     void CancelLogoIntro();
     void IncrementTabSelectionColumn();
     void DecrementTabSelectionColumn();
     int ResetLogoIntro();
+    int SetCurrentPage(int);
 
     int m_0;
     char pad4[0x78];
@@ -908,17 +908,16 @@ public:
     void RenderMenu();
     int GoBack();
     void SaveSettingsUpdate();
-    void ShowSaveWarning(unsigned char a0);
-    void StartUp(int a0);
+    void ShowSaveWarning(bool a0);
+    void StartUp(EMenuPage *menuPage);
     float RenderFlipBubbleBackground(unsigned char a0, float a1, float a2, int a3, int a4, int a5, unsigned char a6, int a7);
     void Activate();
     float GetMenuTextAlpha();
     float RenderBubbleBackground(float a0, float a1, float a2, float a3, int a4, unsigned char a5);
-    void SetPageName(int a0);
-    void SetParentName(int a0);
-    int SetPageName(const char *);
-    int SetParentName(const char *);
+    void SetPageName(const char *str);
+    void SetParentName(const char *str);
     int ShowSaveWarning(int);
+    int StartUp(int);
 
     int m_0;
     char pad4[0x10];
@@ -968,13 +967,13 @@ public:
 class EMeshManager : public Unk {
 public:
     static bool Initialize();
-    int LoadMesh(int, int);
+    int LoadMesh(const char *, DATATYPE);
 };
 
 class EMessageBoxManager : public Unk {
 public:
     int AddMessageBox(int, int, int, int);
-    int DeleteMessageBoxId(int);
+    int DeleteMessageBoxId(unsigned int);
 };
 
 class EOfficialLevelsPage : public Unk {
@@ -984,11 +983,11 @@ public:
     void IncrementMenuSelectionRow();
     void DecrementMenuSelectionRow();
     int RenderMenu();
-    bool GetMainLevelTitle(int a0, int a1, int a2);
-    bool GetDescriptionFromLevel(int a0, int a1, int a2);
-    int AddLevelSeparator(int a0);
-    void AddLevelsToSeparator(int a0, int a1, int a2);
-    void StartUp(int a0);
+    bool GetMainLevelTitle(const char *str, char *a1, int a2);
+    bool GetDescriptionFromLevel(const char *str, char *a1, int a2);
+    int AddLevelSeparator(const char *str);
+    void AddLevelsToSeparator(int a0, const char *str, const char *str2);
+    void StartUp(EMenuPage *menuPage);
     void ReInit();
     void ExpandMenu();
     int ItemSelected();
@@ -1025,7 +1024,7 @@ public:
     void IncrementMenuSelectionRow();
     void DecrementMenuSelectionRow();
     int RenderMenu();
-    void StartUp(int a0);
+    void StartUp(EMenuPage *menuPage);
     void ReInit();
     void ItemSelected();
     int GoBack();
@@ -1067,14 +1066,14 @@ public:
 
 class ERenderer : public Unk {
 public:
-    int GetTextureDimensions(int, int, int);
+    int GetTextureDimensions(unsigned int, unsigned int &, unsigned int &);
 };
 
 class ESaveGamePage : public Unk {
 public:
     int ConfirmDelSavedGame();
     int RefreshSaveGameTabs();
-    int SetSaveGameDesc(int);
+    int SetSaveGameDesc(const char *);
 };
 
 class EScreenFade : public Unk {
@@ -1093,7 +1092,7 @@ public:
     void IncrementMenuSelectionRow();
     void DecrementMenuSelectionRow();
     int RenderMenu();
-    void StartUp(int a0);
+    void StartUp(EMenuPage *menuPage);
     void IncrementMenuSelectionColumn();
     int AcceptSettings();
     void DecrementMenuSelectionColumn();
@@ -1139,7 +1138,7 @@ public:
 
 class ESpriteManager : public Unk {
 public:
-    int AddSprite(int, float, float, int, int, int, int, int, float, int, int, int, int);
+    int AddSprite(unsigned int, float, float, unsigned int, const EBox2 *, const EVec4 *, const EVec2 *, const EVec2 *, float, EVec2 *, unsigned int, unsigned int, EBox2 *);
 };
 
 class ETutorialBoxManager : public Unk {
@@ -1151,24 +1150,24 @@ class EUIMenu : public Unk {
 public:
     void ResetMouseOverSelections();
     bool ProcessXButton();
-    void SaveGame(int a0);
+    void SaveGame(char *a0);
     void ReturnToGame();
     void ExitInGame();
-    void ShowQuickMenu(unsigned char a0);
+    void ShowQuickMenu(bool a0);
     void ResetAttractModeTimer();
     int ResetAllMenuSelection();
     void RefreshLevelMenu();
-    int StartUp(int a0);
-    int FindMenu(int a0);
+    int StartUp(const char *str);
+    int FindMenu(const char *str);
     int ReInit();
     void DebugIncrementColumnSelection();
     void DebugDecrementColumnSelection();
-    void OffScreenRender(int a0);
+    void OffScreenRender(const Input *input);
     void UpdateMouseSelection();
     void ClearMouseSelection();
-    bool ItemSelected(unsigned char a0, unsigned char a1);
+    bool ItemSelected(bool a0, bool a1);
     void ShowMap();
-    void InitMap(int a0);
+    void InitMap(const char *str);
     void ExitMap();
     void AddMapLabel(int a0, int a1, int a2, int a3, int a4, int a5, int a6, int a7, int a8);
     void DrawMenus();
@@ -1180,8 +1179,8 @@ public:
     void DecrementTabSelectionColumn();
     void DecrementMenuSelectionColumn();
     void StartGame();
-    void DrawMouseCursor(int a0);
-    int FindMenu(const char *);
+    void DrawMouseCursor(unsigned int a0);
+    int DrawMouseCursor(int);
     int Shutdown();
     int ToggleInGameMenu();
 
@@ -1231,7 +1230,7 @@ public:
     void DecrementMenuSelectionRow();
     int RenderMenu();
     void DrawMenu();
-    void StartUp(int a0);
+    void StartUp(EMenuPage *menuPage);
     void ReInit();
     void ItemSelected();
     int GoBack();
@@ -1254,7 +1253,6 @@ public:
     static int DisplayText(int, int, int, int, int);
     int KillRumble();
     int LookupLocalizedString(const char *);
-    int LookupLocalizedString(int);
 };
 
 // Menu_bezier(float, EVec2 const&, EVec2 const&, EVec2 const&, EVec2 const&)
@@ -1512,7 +1510,7 @@ bool EUIMenu::ProcessXButton()
 }
 
 // EUIMenu::SaveGame(char*)
-void EUIMenu::SaveGame(int a0)
+void EUIMenu::SaveGame(char *a0)
 {
     int v11;
     int v5;
@@ -1528,7 +1526,7 @@ void EUIMenu::SaveGame(int a0)
         }
         *(int *)(v11 + 0x100) = v5;
         ((ESaveGamePage *)v5)->RefreshSaveGameTabs();
-        ((ESaveGamePage *)v5)->SetSaveGameDesc(a0);
+        ((ESaveGamePage *)v5)->SetSaveGameDesc((const char *)a0);
     }
 }
 
@@ -1600,7 +1598,7 @@ void EUIMenu::ExitInGame()
 }
 
 // EUIMenu::ShowQuickMenu(bool)
-void EUIMenu::ShowQuickMenu(unsigned char a0)
+void EUIMenu::ShowQuickMenu(bool a0)
 {
     m_0 = 2;
     ((GameApp *)g_78bc20)->KillRumble();
@@ -1633,7 +1631,7 @@ void EUIMenu::RefreshLevelMenu()
 }
 
 // EUIMenu::StartUp(char const*)
-int EUIMenu::StartUp(int a0)
+int EUIMenu::StartUp(const char *str)
 {
     int v45;
     int v39;
@@ -1650,22 +1648,22 @@ int EUIMenu::StartUp(int a0)
     v11 = (int)_aligned_malloc(0x220, 16);
     m_1d0 = v11 != 0 ? ((EInGamePage *)v11)->Construct() : 0;
     ((V1_ii *)m_1d0)->Call(0);
-    ((Unk *)m_1cc)->Func_00657ab0(a0);  // EMainPage::SetCurrentPage(char const*)
+    ((EMainPage *)m_1cc)->SetCurrentPage((int)str);
     v21 = (int)_aligned_malloc(0x160, 16);
     m_1c8 = v21 != 0 ? ((EQuickPage *)v21)->Construct() : 0;
     ((V1_ii *)m_1c8)->Call(0);
     m_1d5 = 0;
     v26 = m_1cc;
-    ((EListBase *)((int)this + 0x190))->AddTail_006a5300(v26);
+    ((EListBase *)((int)this + 0x190))->AddTail_006a5300((void *)v26);
     v28 = m_1d0;
-    ((EListBase *)((int)this + 0x190))->AddTail_006a5300(v28);
+    ((EListBase *)((int)this + 0x190))->AddTail_006a5300((void *)v28);
     v39 = m_1c8;
-    ((EListBase *)((int)this + 0x190))->AddTail_006a5300(v39);
+    ((EListBase *)((int)this + 0x190))->AddTail_006a5300((void *)v39);
     m_1b0 = 0.0f;
     m_1dc = 0;
     m_8c = 0;
     m_88 = 0;
-    if (!_stricmp((const char *)a0, "MainMenu") || !_stricmp((const char *)a0, "demo_build")) {
+    if (!_stricmp((const char *)str, "MainMenu") || !_stricmp((const char *)str, "demo_build")) {
     } else {
         (int)strncpy((char *)((int)this + 145), "DebugPage", 255);
     }
@@ -1675,7 +1673,7 @@ int EUIMenu::StartUp(int a0)
 }
 
 // EUIMenu::FindMenu(char const*)
-int EUIMenu::FindMenu(int a0)
+int EUIMenu::FindMenu(const char *str)
 {
     int v26;
     int v21;
@@ -1688,7 +1686,7 @@ int EUIMenu::FindMenu(int a0)
         v26 = v5;
         v5 = *(int *)v5;
         v11 = *(int *)(v26 + 8);
-        if (!_stricmp((const char *)((Unk *)v11)->Func_00655f80(), (const char *)a0)) {
+        if (!_stricmp((const char *)((Unk *)v11)->Func_00655f80(), (const char *)str)) {
             return v11;
         }
     }
@@ -1729,10 +1727,10 @@ void EUIMenu::DebugDecrementColumnSelection()
 }
 
 // EUIMenu::OffScreenRender(Input const*)
-void EUIMenu::OffScreenRender(int a0)
+void EUIMenu::OffScreenRender(const Input *input)
 {
     if (m_0 == 1) {
-        ((EInGamePage *)m_1d0)->OffscreenRender(a0);
+        ((EInGamePage *)m_1d0)->OffscreenRender(input);
     }
 }
 
@@ -1870,7 +1868,7 @@ unsigned char Class_006555d0::Func_006555d0()
 }
 
 // EUIMenu::ItemSelected(bool, bool)
-bool EUIMenu::ItemSelected(unsigned char a0, unsigned char a1)
+bool EUIMenu::ItemSelected(bool a0, bool a1)
 {
     unsigned char v5;
 
@@ -1923,11 +1921,11 @@ void EUIMenu::ShowMap()
         return;
     }
     m_1d5 = 1;
-    ((ECamera *)*(int *)(g_78bc20 + 0x8fa0))->SetMapCameraType(1);
+    ((ECamera *)*(int *)(g_78bc20 + 0x8fa0))->SetMapCameraType((MAPCAMERATYPE)1);
 }
 
 // EUIMenu::InitMap(char const*)
-void EUIMenu::InitMap(int a0)
+void EUIMenu::InitMap(const char *str)
 {
     int v5;
 
@@ -1936,7 +1934,7 @@ void EUIMenu::InitMap(int a0)
             EMeshManager::Initialize();
         }
         v5 = g_783a30;
-        m_1d8 = ((EMeshManager *)v5)->LoadMesh(a0, 4);
+        m_1d8 = ((EMeshManager *)v5)->LoadMesh(str, (DATATYPE)4);
     }
 }
 
@@ -1972,7 +1970,7 @@ void EUIMenu::DrawMenus()
             }
         }
         ((V12_i *)m_1cc)->Call();
-        Func_00655ed0(*(int *)(g_78bc20 + 0x1fc));  // EUIMenu::DrawMouseCursor(unsigned int)
+        DrawMouseCursor(*(int *)(g_78bc20 + 0x1fc));
     }
 }
 
@@ -2104,7 +2102,7 @@ void EUIMenu::StartGame()
 }
 
 // EUIMenu::DrawMouseCursor(unsigned int)
-void EUIMenu::DrawMouseCursor(int a0)
+void EUIMenu::DrawMouseCursor(unsigned int a0)
 {
     float v26;
     float v21;
@@ -2117,7 +2115,7 @@ void EUIMenu::DrawMouseCursor(int a0)
     v26 = -8.0f;
     v21 = -4.0f;
     *(S8 *)&v11 = *(S8 *)((V17_i *)g_78bc20)->Call();
-    ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(a0, (float)(v11 + v26), (float)(v5 + v21), 0x270f, (int)&g_7915fc_c, 0, 0, 0, 0.0f, 0, 0, 0, 0);
+    ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(a0, (float)(v11 + v26), (float)(v5 + v21), 0x270f, (const EBox2 *)&g_7915fc_c, 0, 0, 0, 0.0f, 0, 0, 0, 0);
 }
 
 int Class_00655f80::Func_00655f80()
@@ -2216,7 +2214,7 @@ void EMenuPage::SaveSettingsUpdate()
 }
 
 // EMenuPage::ShowSaveWarning(bool)
-void EMenuPage::ShowSaveWarning(unsigned char a0)
+void EMenuPage::ShowSaveWarning(bool a0)
 {
     int v5;
 
@@ -2247,9 +2245,9 @@ void EMenuPage::ShowSaveWarning(unsigned char a0)
 }
 
 // EMenuPage::StartUp(EMenuPage*)
-void EMenuPage::StartUp(int a0)
+void EMenuPage::StartUp(EMenuPage *menuPage)
 {
-    m_104 = a0;
+    m_104 = (int)menuPage;
 }
 
 // EMenuPage::RenderFlipBubbleBackground(bool, EVec2, EVec2&, EVec2&, unsigned int, bool, unsigned int)
@@ -2285,7 +2283,7 @@ float EMenuPage::RenderFlipBubbleBackground(unsigned char a0, float a1, float a2
     v83 = 1.0f;
     v70 = 1.0f;
     v59 = 1.0f;
-    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetTextureDimensions(v39, (int)&v28, (int)&v26);
+    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetTextureDimensions(v39, *(unsigned int *)&v28, *(unsigned int *)&v26);
     v45 = (float)(unsigned int)v28;
     v21 = (float)(unsigned int)v26;
     v113 = v45 / 2.0f;
@@ -2301,7 +2299,7 @@ float EMenuPage::RenderFlipBubbleBackground(unsigned char a0, float a1, float a2
         *(float *)a3 = *(float *)a3 - v113;
         *(float *)(a3 + 4) = *(float *)(a3 + 4) - v94;
     }
-    ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(v39, *(float *)a3, *(float *)(a3 + 4), a5, (int)&g_7915fc_c, (int)&v91, (int)&v113, (int)&v93, 0.0f, 0, 0, 0, 0);
+    ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(v39, *(float *)a3, *(float *)(a3 + 4), a5, (const EBox2 *)&g_7915fc_c, (const EVec4 *)&v91, (const EVec2 *)&v113, (const EVec2 *)&v93, 0.0f, 0, 0, 0, 0);
     return v11;
 }
 
@@ -2381,7 +2379,7 @@ float EMenuPage::RenderBubbleBackground(float a0, float a1, float a2, float a3, 
     v91 = 1.0f;
     v83 = 1.0f;
     v70 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(*(int *)(g_78bc20 + 0x898c), 0);
-    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetTextureDimensions(v70, (int)&v45, (int)&v39);
+    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetTextureDimensions(v70, *(unsigned int *)&v45, *(unsigned int *)&v39);
     v59 = (float)(unsigned int)v45;
     v28 = (float)(unsigned int)v39;
     v11 = v59 / 2.0f;
@@ -2390,14 +2388,14 @@ float EMenuPage::RenderBubbleBackground(float a0, float a1, float a2, float a3, 
     v94 = KD(a1) / v28;
     v113 = v113 * v21;
     v94 = v94 * v21;
-    ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(v70, a2, a3, a4, (int)&g_7915fc_c, (int)&v93, (int)&v11, (int)&v113, 0.0f, 0, 0, 0, 0);
+    ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(v70, a2, a3, a4, (const EBox2 *)&g_7915fc_c, (const EVec4 *)&v93, (const EVec2 *)&v11, (const EVec2 *)&v113, 0.0f, 0, 0, 0, 0);
     return v26;
 }
 
 // EMenuPage::SetPageName(char const*)
-void EMenuPage::SetPageName(int a0)
+void EMenuPage::SetPageName(const char *str)
 {
-    (int)strncpy((char *)((int)this + 125), (const char *)a0, 50);
+    (int)strncpy((char *)((int)this + 125), (const char *)str, 50);
     m_ae = 0;
 }
 
@@ -2411,9 +2409,9 @@ int Class_00656c80::Func_00656c80()
 }
 
 // EMenuPage::SetParentName(char const*)
-void EMenuPage::SetParentName(int a0)
+void EMenuPage::SetParentName(const char *str)
 {
-    (int)strncpy((char *)((int)this + 175), (const char *)a0, 50);
+    (int)strncpy((char *)((int)this + 175), (const char *)str, 50);
     m_e0 = 0;
 }
 
@@ -2526,7 +2524,7 @@ bool EMainPage::RendererInputCallback()
 }
 
 // EMainPage::LoadBunkhouseUI(unsigned int)
-int EMainPage::LoadBunkhouseUI(int a0)
+int EMainPage::LoadBunkhouseUI(unsigned int a0)
 {
     int v11;
     int v5;
@@ -2548,7 +2546,7 @@ void EMainPage::ItemSelected()
 }
 
 // EMainPage::SetCurrentPage(char const*)
-void EMainPage::SetCurrentPage(int a0)
+void EMainPage::SetCurrentPage(const char *str)
 {
     int v26;
     int v21;
@@ -2561,7 +2559,7 @@ void EMainPage::SetCurrentPage(int a0)
         v26 = v5;
         v5 = *(int *)v5;
         v11 = *(int *)(v26 + 8);
-        if (v11 != 0 && !_stricmp((const char *)a0, (const char *)((Unk *)v11)->Func_00655f80())) {
+        if (v11 != 0 && !_stricmp((const char *)str, (const char *)((Unk *)v11)->Func_00655f80())) {
             m_100 = v11;
             return;
         }
@@ -2740,12 +2738,12 @@ void ELevelPage::sortMenuItemsToLevelSeparator()
         v11 = 0;
         v45 = (int)_aligned_malloc(28, 16);
         v39 = v45 != 0 ? (v91 = v45 + 4, ((EListBase *)v91)->Construct(1), v45) : 0;
-        ((EListBase *)((int)this + 0x270))->AddTail_006a5300(v39);
+        ((EListBase *)((int)this + 0x270))->AddTail_006a5300((void *)v39);
         *(unsigned char *)v39 = 0;
         *(unsigned short *)(v39 + 1) = (*(unsigned short *)&v26);
         *(unsigned char *)(v39 + 3) = 0;
         (int)_strupr((char *)(v39 + 1));
-        addSpecifiedLevelsToList(v39, (int)&v28);
+        addSpecifiedLevelsToList((ELevelSeparator *)v39, *(int *)&v28);
         m_e4 = m_e4 + 1;
     }
 }
@@ -2812,7 +2810,7 @@ int ELevelPage::RenderMenu()
 }
 
 // ELevelPage::StartUp(EMenuPage*)
-void ELevelPage::StartUp(int a0)
+void ELevelPage::StartUp(EMenuPage *menuPage)
 {
     int v11;
     int v5;
@@ -2824,9 +2822,9 @@ void ELevelPage::StartUp(int a0)
     v11 = (int)this + 232;
     *(float *)v11 = 0.0f;
     *(float *)(v11 + 4) = 0.0f;
-    ((EMenuPage *)this)->SetParentName("MainMenu");
-    ((EMenuPage *)this)->SetPageName("LevelMenu");
-    Func_00656400(a0);  // EMenuPage::StartUp(EMenuPage*)
+    Func_00656ce0("MainMenu");  // EMenuPage::SetParentName(char const*)
+    Func_00656c50("LevelMenu");  // EMenuPage::SetPageName(char const*)
+    ((EMenuPage *)this)->StartUp((int)menuPage);
 }
 
 // ELevelPage::ReInit()
@@ -2947,7 +2945,7 @@ int EOfficialLevelsPage::RenderMenu()
 }
 
 // EOfficialLevelsPage::GetMainLevelTitle(char const*, char*, int)
-bool EOfficialLevelsPage::GetMainLevelTitle(int a0, int a1, int a2)
+bool EOfficialLevelsPage::GetMainLevelTitle(const char *str, char *a1, int a2)
 {
     int v39;
     int v28;
@@ -2956,7 +2954,7 @@ bool EOfficialLevelsPage::GetMainLevelTitle(int a0, int a1, int a2)
     int v11;
     int v5;
 
-    if (a0 == 0 || a1 == 0) {
+    if (str == 0 || a1 == 0) {
         return false;
     }
     v5 = 0;
@@ -2966,7 +2964,7 @@ bool EOfficialLevelsPage::GetMainLevelTitle(int a0, int a1, int a2)
         for (; (unsigned int)v21 < ((unsigned int)*(int *)(v11 + 12) >> 5 & 0x7ffffff); v21 = v21 + 1) {
             v26 = v21 * 12 + *(int *)(v11 + 20);
             v28 = *(int *)(v26 + 8);
-            if (!_stricmp((const char *)v28, (const char *)a0)) {
+            if (!_stricmp((const char *)v28, (const char *)str)) {
                 v39 = *(int *)(v11 + 8);
                 (int)strncpy((char *)a1, (const char *)v39, a2);
                 return true;
@@ -2977,7 +2975,7 @@ bool EOfficialLevelsPage::GetMainLevelTitle(int a0, int a1, int a2)
 }
 
 // EOfficialLevelsPage::GetDescriptionFromLevel(char const*, char*, int)
-bool EOfficialLevelsPage::GetDescriptionFromLevel(int a0, int a1, int a2)
+bool EOfficialLevelsPage::GetDescriptionFromLevel(const char *str, char *a1, int a2)
 {
     int v45;
     int v39;
@@ -2987,7 +2985,7 @@ bool EOfficialLevelsPage::GetDescriptionFromLevel(int a0, int a1, int a2)
     int v11;
     int v5;
 
-    if (a0 == 0 || a1 == 0) {
+    if (str == 0 || a1 == 0) {
         return false;
     }
     v5 = 0;
@@ -2997,7 +2995,7 @@ bool EOfficialLevelsPage::GetDescriptionFromLevel(int a0, int a1, int a2)
         for (; (unsigned int)v21 < ((unsigned int)*(int *)(v11 + 12) >> 5 & 0x7ffffff); v21 = v21 + 1) {
             v26 = v21 * 12 + *(int *)(v11 + 20);
             v28 = *(int *)(v26 + 8);
-            if (!_stricmp((const char *)v28, (const char *)a0)) {
+            if (!_stricmp((const char *)v28, (const char *)str)) {
                 v39 = v21 * 12 + *(int *)(v11 + 32);
                 v45 = *(int *)(v39 + 8);
                 (int)strncpy((char *)a1, (const char *)v45, a2);
@@ -3009,7 +3007,7 @@ bool EOfficialLevelsPage::GetDescriptionFromLevel(int a0, int a1, int a2)
 }
 
 // EOfficialLevelsPage::AddLevelSeparator(char const*)
-int EOfficialLevelsPage::AddLevelSeparator(int a0)
+int EOfficialLevelsPage::AddLevelSeparator(const char *str)
 {
     int v113;
     S8 v94;
@@ -3027,7 +3025,7 @@ int EOfficialLevelsPage::AddLevelSeparator(int a0)
     int v11;
     S504 v5;
 
-    (int)strncpy((char *)(int)&v5, (const char *)((GameApp *)g_78bc20)->LookupLocalizedString(a0), 0x1f4);
+    (int)strncpy((char *)(int)&v5, (const char *)((GameApp *)g_78bc20)->LookupLocalizedString(str), 0x1f4);
     *(char *)((char *)&v5 + 499) = 0;
     v21 = 0;
     for (; (unsigned int)v21 < ((unsigned int)m_134 >> 5 & 0x7ffffff); v21 = v21 + 1) {
@@ -3066,7 +3064,7 @@ int Class_0065cf80::Func_0065cf80()
 }
 
 // EOfficialLevelsPage::AddLevelsToSeparator(int, char const*, char const*)
-void EOfficialLevelsPage::AddLevelsToSeparator(int a0, int a1, int a2)
+void EOfficialLevelsPage::AddLevelsToSeparator(int a0, const char *str, const char *str2)
 {
     S28 v45;
     S60 v39;
@@ -3077,22 +3075,22 @@ void EOfficialLevelsPage::AddLevelsToSeparator(int a0, int a1, int a2)
     S504 v5;
 
     v11 = ((int *)m_13c)[a0];
-    (int)strncpy((char *)(int)&v5, (const char *)((GameApp *)g_78bc20)->LookupLocalizedString(a2), 0x1f4);
+    (int)strncpy((char *)(int)&v5, (const char *)((GameApp *)g_78bc20)->LookupLocalizedString(str2), 0x1f4);
     *(char *)((char *)&v5 + 499) = 0;
     v21 = 0;
     for (; (unsigned int)v21 < ((unsigned int)*(int *)(v11 + 12) >> 5 & 0x7ffffff); v21 = v21 + 1) {
         v26 = v21 * 12 + *(int *)(v11 + 20);
         v28 = *(int *)(v26 + 8);
-        if (strcmp((const char *)(v28), (const char *)(a1)) == 0) {
+        if (strcmp((const char *)(v28), (const char *)((int)str)) == 0) {
             return;
         }
     }
-    ((Unk *)(v11 + 12))->Func_00426da0(a1);
+    ((Unk *)(v11 + 12))->Func_00426da0((int)str);
     ((Unk *)(v11 + 24))->Func_00426da0((int)&v5);
 }
 
 // EOfficialLevelsPage::StartUp(EMenuPage*)
-void EOfficialLevelsPage::StartUp(int a0)
+void EOfficialLevelsPage::StartUp(EMenuPage *menuPage)
 {
     int v93;
     S8 v92;
@@ -3111,8 +3109,8 @@ void EOfficialLevelsPage::StartUp(int a0)
     v5 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture("Workresource\\Textures\\MenuUi\\LoadScreen_right.tga", 0, 0);
     m_f4 = v5;
     v21 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(m_f4, 0);
-    ((EMenuPage *)this)->SetParentName("MainMenu");
-    ((EMenuPage *)this)->SetPageName("OfficialLevelMenu");
+    Func_00656ce0("MainMenu");  // EMenuPage::SetParentName(char const*)
+    Func_00656c50("OfficialLevelMenu");  // EMenuPage::SetPageName(char const*)
     m_154 = 0;
     m_e4 = 0;
     v11 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture("Workresource\\Textures\\UI\\arrow.tga", 1, 0);
@@ -3129,7 +3127,7 @@ void EOfficialLevelsPage::StartUp(int a0)
     v91 = *(int *)(v93 + 8) + v83 * 4;
     v91 != 0 ? (*(int *)v91 = v26, v91) : 0;
     m_14c = v26;
-    Func_00656400(a0);  // EMenuPage::StartUp(EMenuPage*)
+    ((EMenuPage *)this)->StartUp((int)menuPage);
 }
 
 // EOfficialLevelsPage::ReInit()
@@ -3227,21 +3225,21 @@ int EPlaybackPage::RenderMenu()
 }
 
 // EPlaybackPage::StartUp(EMenuPage*)
-void EPlaybackPage::StartUp(int a0)
+void EPlaybackPage::StartUp(EMenuPage *menuPage)
 {
     int v11;
     int v5;
 
-    ((EFileManager *)g_781d90)->GetDirectory((int)this + 0x138, "InputRecord", "*.txt", 1);
+    ((EFileManager *)g_781d90)->GetDirectory(*(EArray<EString> *)((int)this + 0x138), "InputRecord", "*.txt", (EFileLoc)1);
     m_134 = (unsigned int)m_138 >> 5 & 0x7ffffff;
     m_134 = m_134 + 1;
     v11 = m_134;
     m_e4 = v11 - 1;
     m_f4 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture("Workresource\\Textures\\MenuUi\\LoadScreen_left.tga", 0, 0);
     v5 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(m_f4, 0);
-    ((EMenuPage *)this)->SetParentName("MainMenu");
-    ((EMenuPage *)this)->SetPageName("PlaybackMenu");
-    Func_00656400(a0);  // EMenuPage::StartUp(EMenuPage*)
+    Func_00656ce0("MainMenu");  // EMenuPage::SetParentName(char const*)
+    Func_00656c50("PlaybackMenu");  // EMenuPage::SetPageName(char const*)
+    ((EMenuPage *)this)->StartUp((int)menuPage);
 }
 
 // EPlaybackPage::ReInit()
@@ -3389,15 +3387,15 @@ int ESoundPage::RenderMenu()
 }
 
 // ESoundPage::StartUp(EMenuPage*)
-void ESoundPage::StartUp(int a0)
+void ESoundPage::StartUp(EMenuPage *menuPage)
 {
     int v26;
     int v21;
     int v11;
     int v5;
 
-    ((EMenuPage *)this)->SetParentName("OptionsMenu");
-    ((EMenuPage *)this)->SetPageName("SoundMenu");
+    Func_00656ce0("OptionsMenu");  // EMenuPage::SetParentName(char const*)
+    Func_00656c50("SoundMenu");  // EMenuPage::SetPageName(char const*)
     v5 = (int)_aligned_malloc(20, 16);
     m_134 = v5 != 0 ? ((EMenuSlider *)v5)->Construct() : 0;
     v11 = (int)_aligned_malloc(20, 16);
@@ -3416,7 +3414,7 @@ void ESoundPage::StartUp(int a0)
     m_154 = 1e+01f;
     m_f8 = 1;
     m_10c = 1;
-    Func_00656400(a0);  // EMenuPage::StartUp(EMenuPage*)
+    ((EMenuPage *)this)->StartUp((int)menuPage);
 }
 
 // ESoundPage::IncrementMenuSelectionColumn()
@@ -3488,7 +3486,7 @@ int ESoundPage::SaveCurrentProfileOptions()
     v11 = *(int *)(g_78bc20 + 0x8c80);
     v5 = (int)&((S5924 *)(v11 + 32))[*(int *)(v11 + 12)];
     v21 = *(int *)(g_78bc20 + 0x8c80);
-    return ((ELoadSaveGame *)v21)->WriteProfileOptionsToFile(*(int *)(v21 + 12), v5);
+    return ((ELoadSaveGame *)v21)->WriteProfileOptionsToFile(*(int *)(v21 + 12), (EGameOptions *)v5);
 }
 
 // ESoundPage::GoBack()
@@ -3581,7 +3579,7 @@ void EVideoPage::DrawMenu()
         m_e8 = 0.0f;
     }
     v59 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(m_f4, 0);
-    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetTextureDimensions(v59, (int)&v45, (int)&v39);
+    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetTextureDimensions(v59, *(unsigned int *)&v45, *(unsigned int *)&v39);
     v21 = 0.0f;
     v11 = 0.0f;
     v8 = 6.4e+02f / (float)(unsigned int)v45;
@@ -3589,7 +3587,7 @@ void EVideoPage::DrawMenu()
     v153 = v8;
     v117 = v157;
     v93 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(m_f4, 0);
-    ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(v93, m_e8, 0.0f, 0, (int)&g_7915fc_c, 0, (int)&v21, (int)&v153, 0.0f, 0, 0, 0, 0);
+    ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(v93, m_e8, 0.0f, 0, (const EBox2 *)&g_7915fc_c, 0, (const EVec2 *)&v21, (const EVec2 *)&v153, 0.0f, 0, 0, 0, 0);
     v26 = v26 + v5;
     GameApp::DisplayText(g_78bc20, *(int *)(g_78bc20 + 0x83ac), v28, v26, "HDTV");
     (int)strncpy((char *)(int)&v113, "on", 255);
@@ -3616,7 +3614,7 @@ void EVideoPage::DrawMenu()
 }
 
 // EVideoPage::StartUp(EMenuPage*)
-void EVideoPage::StartUp(int a0)
+void EVideoPage::StartUp(EMenuPage *menuPage)
 {
     int v11;
     int v5;
@@ -3627,9 +3625,9 @@ void EVideoPage::StartUp(int a0)
     v11 = (int)this + 232;
     *(float *)v11 = 0.0f;
     *(float *)(v11 + 4) = 0.0f;
-    ((EMenuPage *)this)->SetParentName("OptionsMenu");
-    ((EMenuPage *)this)->SetPageName("GraphicsMenu");
-    Func_00656400(a0);  // EMenuPage::StartUp(EMenuPage*)
+    Func_00656ce0("OptionsMenu");  // EMenuPage::SetParentName(char const*)
+    Func_00656c50("GraphicsMenu");  // EMenuPage::SetPageName(char const*)
+    ((EMenuPage *)this)->StartUp((int)menuPage);
 }
 
 // EVideoPage::ReInit()
@@ -3703,7 +3701,7 @@ int ECameraPage::RenderMenu()
 }
 
 // ECameraPage::StartUp(EMenuPage*)
-void ECameraPage::StartUp(int a0)
+void ECameraPage::StartUp(EMenuPage *menuPage)
 {
     int v5;
 
@@ -3711,11 +3709,11 @@ void ECameraPage::StartUp(int a0)
     v5 = (int)this + 232;
     *(float *)v5 = 0.0f;
     *(float *)(v5 + 4) = 0.0f;
-    ((EMenuPage *)this)->SetParentName("OptionsMenu");
-    ((EMenuPage *)this)->SetPageName("ControllerMenu");
+    Func_00656ce0("OptionsMenu");  // EMenuPage::SetParentName(char const*)
+    Func_00656c50("ControllerMenu");  // EMenuPage::SetPageName(char const*)
     m_132 = *(unsigned char *)(g_78bc20 + 173);
     m_133 = *(unsigned char *)(g_78bc20 + 174);
-    Func_00656400(a0);  // EMenuPage::StartUp(EMenuPage*)
+    ((EMenuPage *)this)->StartUp((int)menuPage);
 }
 
 // ECameraPage::Activate()
@@ -3829,7 +3827,7 @@ int ECameraPage::GoBack()
     v11 = *(int *)(g_78bc20 + 0x8c80);
     v5 = (int)&((S5924 *)(v11 + 32))[*(int *)(v11 + 12)];
     v21 = *(int *)(g_78bc20 + 0x8c80);
-    ((ELoadSaveGame *)v21)->WriteProfileOptionsToFile(*(int *)(v21 + 12), v5);
+    ((ELoadSaveGame *)v21)->WriteProfileOptionsToFile(*(int *)(v21 + 12), (EGameOptions *)v5);
     if (!m_fc) {
         m_fc = 1;
         m_120 = 0.0f;
@@ -3902,7 +3900,7 @@ void EControllerPage::DecrementTabSelectionColumn()
 }
 
 // EControllerPage::StartUp(EMenuPage*)
-void EControllerPage::StartUp(int a0)
+void EControllerPage::StartUp(EMenuPage *menuPage)
 {
     int v5;
 
@@ -3910,10 +3908,10 @@ void EControllerPage::StartUp(int a0)
     v5 = (int)this + 232;
     *(float *)v5 = 0.0f;
     *(float *)(v5 + 4) = 0.0f;
-    ((EMenuPage *)this)->SetParentName("OptionsMenu");
-    ((EMenuPage *)this)->SetPageName("ControllerMenu");
+    Func_00656ce0("OptionsMenu");  // EMenuPage::SetParentName(char const*)
+    Func_00656c50("ControllerMenu");  // EMenuPage::SetPageName(char const*)
     m_130 = *(unsigned char *)(g_78bc20 + 185);
-    Func_00656400(a0);  // EMenuPage::StartUp(EMenuPage*)
+    ((EMenuPage *)this)->StartUp((int)menuPage);
 }
 
 // EControllerPage::Activate()
@@ -3984,7 +3982,7 @@ int EControllerPage::GoBack()
     v11 = *(int *)(g_78bc20 + 0x8c80);
     v5 = (int)&((S5924 *)(v11 + 32))[*(int *)(v11 + 12)];
     v21 = *(int *)(g_78bc20 + 0x8c80);
-    ((ELoadSaveGame *)v21)->WriteProfileOptionsToFile(*(int *)(v21 + 12), v5);
+    ((ELoadSaveGame *)v21)->WriteProfileOptionsToFile(*(int *)(v21 + 12), (EGameOptions *)v5);
     if (!m_fc) {
         m_fc = 1;
         m_120 = 0.0f;

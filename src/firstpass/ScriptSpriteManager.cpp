@@ -20,8 +20,8 @@ struct Unk {
 
 class EGameTextureManager : public Unk {
 public:
-    int AddTexture(int, int, int);
-    int GetTextureHandle(int, int);
+    int AddTexture(const char *, unsigned int, EBitmap *);
+    int GetTextureHandle(unsigned int, ETexAnimInfo *);
 };
 
 class EListBase : public Unk {
@@ -45,9 +45,9 @@ public:
     void Shutdown();
     void PurgeSprites();
     void RequestRenderAll();
-    int GetSprite(int a0);
+    int GetSprite(unsigned int a0);
     void AdjustSprite(int a0, int a1, int a2, float a3, float a4, float a5, float a6, float a7, int a8, int a9, int a10, int a11);
-    void SetSpriteEnableFadeForHUD(int a0, unsigned char a1, int a2);
+    void SetSpriteEnableFadeForHUD(unsigned int a0, bool a1, int a2);
     void ColorSprite(int a0, int a1, int a2, int a3, int a4);
     void RemoveSprite(int a0);
     int AddSprite_00558970(int, int, int, float, float, float, float, float, float, int, int, S16);
@@ -66,7 +66,7 @@ public:
 
 class ESpriteManager : public Unk {
 public:
-    int AddSprite(int, float, float, int, int, int, int, int, float, int, int, int, int);
+    int AddSprite(unsigned int, float, float, unsigned int, const EBox2 *, const EVec4 *, const EVec2 *, const EVec2 *, float, EVec2 *, unsigned int, unsigned int, EBox2 *);
 };
 
 // EScriptSpriteManager::EScriptSpriteManager()
@@ -90,7 +90,7 @@ int EScriptSpriteManager::AddSprite_005588e0(int a0, int a1, int a2, float a3, f
 {
     int v5;
 
-    v5 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture(a0, 1, 0);
+    v5 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture((const char *)a0, 1, 0);
     return AddSprite_00558970(v5, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, *(S16 *)&a11);
 }
 
@@ -255,13 +255,13 @@ void EScriptSpriteManager::RequestRenderAll()
         v26 = *(float *)(v70 + 44);
         v227 = *(unsigned char *)(*(int *)(g_78bc20 + 0x88d0) + 0x279);
         if (!v227) {
-            ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(v83, v59, v45, *(int *)(v70 + 68), (int)&g_7915fc_c, (int)&v92, (int)&v39, (int)&v94, v26, v70 + 72, 0, 0, 0);
+            ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(v83, v59, v45, *(int *)(v70 + 68), (const EBox2 *)&g_7915fc_c, (const EVec4 *)&v92, (const EVec2 *)&v39, (const EVec2 *)&v94, v26, (EVec2 *)(v70 + 72), 0, 0, 0);
         }
     }
 }
 
 // EScriptSpriteManager::GetSprite(unsigned int)
-int EScriptSpriteManager::GetSprite(int a0)
+int EScriptSpriteManager::GetSprite(unsigned int a0)
 {
     int v26;
     int v21;
@@ -313,7 +313,7 @@ void EScriptSpriteManager::AdjustSprite(int a0, int a1, int a2, float a3, float 
 }
 
 // EScriptSpriteManager::SetSpriteEnableFadeForHUD(unsigned int, bool, int)
-void EScriptSpriteManager::SetSpriteEnableFadeForHUD(int a0, unsigned char a1, int a2)
+void EScriptSpriteManager::SetSpriteEnableFadeForHUD(unsigned int a0, bool a1, int a2)
 {
     int v26;
     int v21;

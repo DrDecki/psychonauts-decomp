@@ -64,22 +64,22 @@ public:
 class EEntity : public Unk {
 public:
     int CleanupReferences();
-    int Construct(int, int);
+    int Construct(EDomain *, const char *);
     int Destruct();
-    unsigned char GetValue_004217f0(const char *, int);
+    unsigned char GetValue_004217f0(const char *, float &);
     int SetEntityFlag(int, int);
 };
 
 class EInvisibilityEntity : public Unk {
 public:
-    int Construct(int a0, int a1);
+    int Construct(EDomain *domain, const char *str);
     void RequestRender();
     void RunAffectors();
     int Func_005e9920(int a0);
     int Destruct();
     int Init();
-    void AddEntity(int a0, float a1);
-    void RemoveEntity(int a0);
+    void AddEntity(EMeshEntity *meshEntity, float a1);
+    void RemoveEntity(EMeshEntity *meshEntity);
     int EndInvisibility();
     void CleanupReferences();
 
@@ -104,15 +104,15 @@ public:
 
 class EScriptVM : public Unk {
 public:
-    unsigned char GetScriptTableValue_005d2390(int, const char *, int);
+    unsigned char GetScriptTableValue_005d2390(const EScriptObject *, const char *, float &);
 };
 
 // EInvisibilityEntity::EInvisibilityEntity(EDomain*, char const*)
-int EInvisibilityEntity::Construct(int a0, int a1)
+int EInvisibilityEntity::Construct(EDomain *domain, const char *str)
 {
     int v5;
 
-    ((EEntity *)this)->Construct(a0, a1);
+    ((EEntity *)this)->Construct(domain, str);
     m_0 = (int)&g_7130d4_c;
     m_6c = 0;
     ((EEntity *)this)->SetEntityFlag(1, 0);
@@ -156,7 +156,7 @@ int EInvisibilityEntity::Init()
 }
 
 // EInvisibilityEntity::AddEntity(EMeshEntity*, float)
-void EInvisibilityEntity::AddEntity(int a0, float a1)
+void EInvisibilityEntity::AddEntity(EMeshEntity *meshEntity, float a1)
 {
     int v70;
     int v59;
@@ -172,14 +172,14 @@ void EInvisibilityEntity::AddEntity(int a0, float a1)
         a1 = 15.0f;
         v28 = *(int *)(g_78bc20 + 0x818c);
         v39 = *(int *)(v28 + 12);
-        ((EScriptVM *)(g_78bc20 + 0x9a34))->GetScriptTableValue_005d2390(v39, "InvisibilityDuration", (int)&*(int *)&a1);
+        ((EScriptVM *)(g_78bc20 + 0x9a34))->GetScriptTableValue_005d2390((const EScriptObject *)v39, "InvisibilityDuration", *(float *)((int)&*(int *)&a1));
     }
     v11 = 0;
     v5 = 0;
     v5 = *(int *)(m_70 + 24);
     v21 = 0;
     for (; v21 <= *(int *)(m_70 + 20); v21 = v21 + 1, v5 = v5 + 12) {
-        if (Bool((int)(*(int *)v5 != 0)) && *(int *)(v5 + 4) == a0) {
+        if (Bool((int)(*(int *)v5 != 0)) && *(int *)(v5 + 4) == (int)meshEntity) {
             v11 = 1;
             if (a1 < g_7130b8_f) {
                 ((EMeshEntity *)*(int *)(v5 + 4))->SetIdealInvisibility(0.0f);
@@ -198,12 +198,12 @@ void EInvisibilityEntity::AddEntity(int a0, float a1)
         v26 = ((Unk *)m_70)->Func_005ea590();
         v5 = ((Unk *)m_70)->Func_005ea800(v26);
     }
-    *(int *)(v5 + 4) = a0;
+    *(int *)(v5 + 4) = (int)meshEntity;
     *(float *)(v5 + 8) = (float)KD(*(double *)(g_78bc20 + 0x150)) + a1;
 }
 
 // EInvisibilityEntity::RemoveEntity(EMeshEntity*)
-void EInvisibilityEntity::RemoveEntity(int a0)
+void EInvisibilityEntity::RemoveEntity(EMeshEntity *meshEntity)
 {
     int v117;
     int v113;
@@ -226,7 +226,7 @@ void EInvisibilityEntity::RemoveEntity(int a0)
     v5 = *(int *)(m_70 + 24);
     v11 = 0;
     for (; v11 <= *(int *)(m_70 + 20); v11 = v11 + 1, v5 = v5 + 12) {
-        if (Bool((int)(*(int *)v5 != 0)) && *(int *)(v5 + 4) == a0) {
+        if (Bool((int)(*(int *)v5 != 0)) && *(int *)(v5 + 4) == (int)meshEntity) {
             ((EMeshEntity *)*(int *)(v5 + 4))->SetIdealInvisibility(0.0f);
             ((Unk *)m_70)->Func_005ea760(v5);
             v45 = *(int *)(g_78bc20 + 0x818c);
@@ -235,11 +235,11 @@ void EInvisibilityEntity::RemoveEntity(int a0)
                 v28 = 0.0f;
                 v21 = 0.0f;
                 v59 = *(int *)(g_78bc20 + 0x818c);
-                ((EEntity *)v59)->GetValue_004217f0("InvisibilityCoolDown", (int)&v39);
+                ((EEntity *)v59)->GetValue_004217f0("InvisibilityCoolDown", *(float *)&v39);
                 v70 = *(int *)(g_78bc20 + 0x818c);
-                ((EEntity *)v70)->GetValue_004217f0("lastInvisibilityActivation", (int)&v28);
+                ((EEntity *)v70)->GetValue_004217f0("lastInvisibilityActivation", *(float *)&v28);
                 v83 = *(int *)(g_78bc20 + 0x818c);
-                ((EEntity *)v83)->GetValue_004217f0("InvisibilityDuration", (int)&v21);
+                ((EEntity *)v83)->GetValue_004217f0("InvisibilityDuration", *(float *)&v21);
                 v91 = *(double *)(g_78bc20 + 0x150);
                 v26 = KD(v91) - v28;
                 v92 = *(double *)(g_78bc20 + 0x150);

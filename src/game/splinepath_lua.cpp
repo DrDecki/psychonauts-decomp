@@ -1,14 +1,13 @@
 // Script functions, file name made up.
 
 #include "engine.h"
-#include "luafunc.h"
+#include "ScriptAPI.h"
 
 #include "classes.h"
 
 // Reads the waypoints from the table at idx and makes a path of them (or
 // changes the path ref). Returns the reference of the path.
 unsigned int BuildSplinePath(lua_State *L, int idx, bool closed, bool smooth, unsigned int ref);
-void ScriptError(const char *fmt, ...);
 
 extern float *g_gravity;
 
@@ -18,22 +17,22 @@ static const float kMinTime = 0.00001f;
 LUA_FUNCTION(CreateSplinePath)
 {
     int nN = lua_gettop(L);
-    if (!CheckArgs(L, 2, 3))
+    if (!_lh_checkArgs(L, 2, 3))
         return 0;
-    int type = (int)GetNumberArg(L, 1, false);
-    bool smooth = nN >= 3 ? GetNumberArg(L, 3, true) != 0 : false;
+    int type = (int)Lua_ToNumberStrict(L, 1, false);
+    bool smooth = nN >= 3 ? Lua_ToNumberStrict(L, 3, true) != 0 : false;
     unsigned int iRef = BuildSplinePath(L, 2, type == 1, smooth, 0);
-    lua_pushrawnumber(L, iRef);
+    lua_pushid(L, iRef);
     return 1;
 }
 
 LUA_FUNCTION(AdjustSplinePath)
 {
     int nN = lua_gettop(L);
-    if (!CheckArgs(L, 3, 3))
+    if (!_lh_checkArgs(L, 3, 3))
         return 0;
-    unsigned int ref = (unsigned int)lua_torawvalue(L, 1);
-    bool closed = GetNumberArg(L, 2, false) != 0;
+    unsigned int ref = (unsigned int)lua_toid(L, 1);
+    bool closed = Lua_ToNumberStrict(L, 2, false) != 0;
     if (!ref)
         return 0;
     ESplinePath *path = g_game->m_pathManager->getPath(ref);
@@ -47,15 +46,15 @@ LUA_FUNCTION(AdjustSplinePath)
 LUA_FUNCTION(CreateGravitySpline)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 8, 11))
+    if (!_lh_checkArgs(L, 8, 11))
         return 0;
-    int iCount = (int)GetNumberArg(L, 1, false);
-    Vector3 pStartVal(GetNumberArg(L, 2, false), GetNumberArg(L, 3, false), GetNumberArg(L, 4, false));
-    Vector3 end(GetNumberArg(L, 5, false), GetNumberArg(L, 6, false), GetNumberArg(L, 7, false));
-    float time = GetNumberArg(L, 8, false);
-    Vector3 up = n >= 9 ? Vector3(GetNumberArg(L, 9, true), GetNumberArg(L, 10, true), GetNumberArg(L, 11, true)) : Vector3(0, 1, 0);
+    int iCount = (int)Lua_ToNumberStrict(L, 1, false);
+    EVec3 pStartVal(Lua_ToNumberStrict(L, 2, false), Lua_ToNumberStrict(L, 3, false), Lua_ToNumberStrict(L, 4, false));
+    EVec3 end(Lua_ToNumberStrict(L, 5, false), Lua_ToNumberStrict(L, 6, false), Lua_ToNumberStrict(L, 7, false));
+    float time = Lua_ToNumberStrict(L, 8, false);
+    EVec3 up = n >= 9 ? EVec3(Lua_ToNumberStrict(L, 9, true), Lua_ToNumberStrict(L, 10, true), Lua_ToNumberStrict(L, 11, true)) : EVec3(0, 1, 0);
     if (time < kMinTime) {
-        ScriptError("Zero time not allowed in CreateGravitySpline");
+        SingletonDFConsole::AddString("Zero time not allowed in CreateGravitySpline");
         return 0;
     }
     unsigned int myRef = g_game->GetPathManager()->getNewPath();
@@ -63,22 +62,22 @@ LUA_FUNCTION(CreateGravitySpline)
         ESplinePath *path = g_game->GetPathManager()->getPathByReference(myRef);
         path->createGravityPath(iCount, pStartVal, end, time, *g_gravity, up);
     }
-    lua_pushrawnumber(L, myRef);
+    lua_pushid(L, myRef);
     return 1;
 }
 
 LUA_FUNCTION(CreateRelativePath)
 {
     int nN = lua_gettop(L);
-    if (!CheckArgs(L, 4, 4))
+    if (!_lh_checkArgs(L, 4, 4))
         return 0;
-    EEntity *theEnt = GetEntityArg(L, 1, false, 0);
+    EEntity *theEnt = Lua_LSOToEntity(L, 1, false, 0);
     if (!theEnt)
         return 0;
-    float fSecs = GetNumberArg(L, 2, false);
-    int aModeVal = (int)GetNumberArg(L, 3, false);
+    float fSecs = Lua_ToNumberStrict(L, 2, false);
+    int aModeVal = (int)Lua_ToNumberStrict(L, 3, false);
     if (fSecs == 0) {
-        LuaCallSite(L);
+        Lua_GetFrameInfo(L);
         lua_pushnumber(L, 0);
         return 1;
     }
@@ -94,16 +93,16 @@ LUA_FUNCTION(CreateRelativePath)
 
     ctrl->setSplineOrigin(theEnt->GetPosition());
     ctrl->setRelativeSplineFlag(true);
-    lua_pushrawnumber(L, ref);
+    lua_pushid(L, ref);
     return 1;
 }
 
 LUA_FUNCTION(CreateChasePath)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 8, 8))
+    if (!_lh_checkArgs(L, 8, 8))
         return 0;
-    EEntity *newEntVal = GetEntityArg(L, 1, false, 0);
+    EEntity *newEntVal = Lua_LSOToEntity(L, 1, false, 0);
     if (!newEntVal)
         return 0;
     int myTop = lua_gettop(L);
@@ -113,7 +112,7 @@ LUA_FUNCTION(CreateChasePath)
     float fMinVel = lua_tonumber(L, 7);
     float maxVel = lua_tonumber(L, 8);
     if (fSecs == 0) {
-        LuaCallSite(L);
+        Lua_GetFrameInfo(L);
         lua_pushnumber(L, 0);
         return 1;
     }
@@ -129,28 +128,28 @@ LUA_FUNCTION(CreateChasePath)
         ctrl->init(nModeVal, fSecs);
     }
 
-    EEntity *target = GetEntityArg(L, 2, false, 0);
+    EEntity *target = Lua_LSOToEntity(L, 2, false, 0);
     ctrl->setSplineEntity(target);
     ctrl->setSplineOrigin(target->GetPosition());
     ctrl->setSplineChaseDistance(myDistPtr);
     ctrl->setSplineChaseVelocity(fMinVel, maxVel);
     ctrl->setRelativeSplineFlag(true);
-    lua_pushrawnumber(L, myRef);
+    lua_pushid(L, myRef);
     return 1;
 }
 
 LUA_FUNCTION(CreateAbsolutePath)
 {
     int nN = lua_gettop(L);
-    if (!CheckArgs(L, 4, 4))
+    if (!_lh_checkArgs(L, 4, 4))
         return 0;
-    EEntity *theEnt = GetEntityArg(L, 1, false, 0);
+    EEntity *theEnt = Lua_LSOToEntity(L, 1, false, 0);
     if (!theEnt)
         return 0;
-    float fSecs = GetNumberArg(L, 2, false);
-    int aModeVal = (int)GetNumberArg(L, 3, false);
+    float fSecs = Lua_ToNumberStrict(L, 2, false);
+    int aModeVal = (int)Lua_ToNumberStrict(L, 3, false);
     if (fSecs == 0) {
-        LuaCallSite(L);
+        Lua_GetFrameInfo(L);
         lua_pushnumber(L, 0);
         return 1;
     }
@@ -168,22 +167,22 @@ LUA_FUNCTION(CreateAbsolutePath)
     }
 
     ctrl->setRelativeSplineFlag(false);
-    lua_pushrawnumber(L, ref);
+    lua_pushid(L, ref);
     return 1;
 }
 
 LUA_FUNCTION(CreateLocatorPath)
 {
     int nN = lua_gettop(L);
-    if (!CheckArgs(L, 4, 4))
+    if (!_lh_checkArgs(L, 4, 4))
         return 0;
-    EEntity *theEnt = GetEntityArg(L, 1, false, 0);
+    EEntity *theEnt = Lua_LSOToEntity(L, 1, false, 0);
     if (!theEnt)
         return 0;
-    float fSecs = GetNumberArg(L, 2, false);
-    int aModeVal = (int)GetNumberArg(L, 3, false);
+    float fSecs = Lua_ToNumberStrict(L, 2, false);
+    int aModeVal = (int)Lua_ToNumberStrict(L, 3, false);
     if (fSecs == 0) {
-        LuaCallSite(L);
+        Lua_GetFrameInfo(L);
         lua_pushnumber(L, 0);
         return 1;
     }
@@ -205,30 +204,30 @@ LUA_FUNCTION(CreateLocatorPath)
     }
 
     ctrl->setRelativeSplineFlag(false);
-    lua_pushrawnumber(L, ref);
+    lua_pushid(L, ref);
     return 1;
 }
 
 LUA_FUNCTION(UsePath)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 4, 4))
+    if (!_lh_checkArgs(L, 4, 4))
         return 0;
-    unsigned int aRef = (unsigned int)lua_torawvalue(L, 1);
-    EEntity *ent = GetEntityArg(L, 2, false, 0);
+    unsigned int aRef = (unsigned int)lua_toid(L, 1);
+    EEntity *ent = Lua_LSOToEntity(L, 2, false, 0);
     if (!ent)
         return 0;
-    float secsVal = GetNumberArg(L, 3, false);
-    int newMode = (int)GetNumberArg(L, 4, false);
+    float secsVal = Lua_ToNumberStrict(L, 3, false);
+    int newMode = (int)Lua_ToNumberStrict(L, 4, false);
     if (secsVal == 0) {
-        LuaCallSite(L);
+        Lua_GetFrameInfo(L);
         return 0;
     }
     ESplineController *ctrl = ent->getSplineController();
     if (!ctrl)
         return 0;
     if (!aRef) {
-        LuaCallSite(L);
+        Lua_GetFrameInfo(L);
         return 0;
     }
     ESplinePath *path = g_game->m_pathManager->getPath(aRef);
@@ -237,24 +236,24 @@ LUA_FUNCTION(UsePath)
         ctrl->init(newMode, secsVal);
         ctrl->setRelativeSplineFlag(false);
     } else
-        LuaCallSite(L);
+        Lua_GetFrameInfo(L);
     return 0;
 }
 
 LUA_FUNCTION(AttachToSpline)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 4, 4))
+    if (!_lh_checkArgs(L, 4, 4))
         return 0;
     int myTop = lua_gettop(L);
-    EEntity *leaderVal = GetEntityArg(L, 1, false, 0);
+    EEntity *leaderVal = Lua_LSOToEntity(L, 1, false, 0);
     if (!leaderVal)
         return 0;
-    EEntity *theEntVal = GetEntityArg(L, 2, false, 0);
+    EEntity *theEntVal = Lua_LSOToEntity(L, 2, false, 0);
     if (!theEntVal)
         return 0;
-    float secs = GetNumberArg(L, 3, false);
-    int newMode = (int)GetNumberArg(L, 4, false);
+    float secs = Lua_ToNumberStrict(L, 3, false);
+    int newMode = (int)Lua_ToNumberStrict(L, 4, false);
     ESplineController *pFrom = leaderVal->getSplineController();
     ESplineController *ctrl = theEntVal->getSplineController();
     if (!pFrom)
@@ -272,15 +271,15 @@ LUA_FUNCTION(AttachToSpline)
 LUA_FUNCTION(FollowOnSpline)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 3, 3))
+    if (!_lh_checkArgs(L, 3, 3))
         return 0;
-    EEntity *leaderVal = GetEntityArg(L, 1, false, 0);
+    EEntity *leaderVal = Lua_LSOToEntity(L, 1, false, 0);
     if (!leaderVal)
         return 0;
-    EEntity *curEnt = GetEntityArg(L, 2, false, 0);
+    EEntity *curEnt = Lua_LSOToEntity(L, 2, false, 0);
     if (!curEnt)
         return 0;
-    float fOffsetObj = GetNumberArg(L, 3, false);
+    float fOffsetObj = Lua_ToNumberStrict(L, 3, false);
     ESplineController *pFrom = leaderVal->getSplineController();
     ESplineController *ctrl = curEnt->getSplineController();
     if (!pFrom)
@@ -305,19 +304,19 @@ LUA_FUNCTION(FollowOnSpline)
 LUA_FUNCTION(FormationOnSpline)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 6, 6))
+    if (!_lh_checkArgs(L, 6, 6))
         return 0;
     int myTop = lua_gettop(L);
-    EEntity *leaderVal = GetEntityArg(L, 1, false, 0);
+    EEntity *leaderVal = Lua_LSOToEntity(L, 1, false, 0);
     if (!leaderVal)
         return 0;
-    EEntity *theEnt = GetEntityArg(L, 2, false, 0);
+    EEntity *theEnt = Lua_LSOToEntity(L, 2, false, 0);
     if (!theEnt)
         return 0;
-    float fOffsetObj = GetNumberArg(L, 3, false);
-    float x = GetNumberArg(L, 4, false);
-    float newY = GetNumberArg(L, 5, false);
-    float z = GetNumberArg(L, 6, false);
+    float fOffsetObj = Lua_ToNumberStrict(L, 3, false);
+    float x = Lua_ToNumberStrict(L, 4, false);
+    float newY = Lua_ToNumberStrict(L, 5, false);
+    float z = Lua_ToNumberStrict(L, 6, false);
     ESplineController *pFrom = leaderVal->getSplineController();
     ESplineController *aCtrlVal = theEnt->getSplineController();
     if (!pFrom)
@@ -341,13 +340,13 @@ LUA_FUNCTION(FormationOnSpline)
 LUA_FUNCTION(AnimateOnSpline)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 2, 2))
+    if (!_lh_checkArgs(L, 2, 2))
         return 0;
     int top = lua_gettop(L);
-    EEntity *leader = GetEntityArg(L, 1, false, 0);
+    EEntity *leader = Lua_LSOToEntity(L, 1, false, 0);
     if (!leader)
         return 0;
-    EEntity *myEnt = GetEntityArg(L, 2, false, 0);
+    EEntity *myEnt = Lua_LSOToEntity(L, 2, false, 0);
     if (!myEnt)
         return 0;
     ESplineController *pFrom = leader->getSplineController();
@@ -368,9 +367,9 @@ LUA_FUNCTION(AnimateOnSpline)
 LUA_FUNCTION(DetachFromSpline)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
+    if (!_lh_checkArgs(L, 1, 1))
         return 0;
-    EEntity *ent = GetEntityArg(L, 1, false, 0);
+    EEntity *ent = Lua_LSOToEntity(L, 1, false, 0);
     if (!ent)
         return 0;
     ESplineController *aCtrl = ent->getSplineController();
@@ -392,9 +391,9 @@ LUA_FUNCTION(DetachFromSpline)
 LUA_FUNCTION(SplineInfo)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
+    if (!_lh_checkArgs(L, 1, 1))
         return 0;
-    EEntity *theEnt = GetEntityArg(L, 1, false, 0);
+    EEntity *theEnt = Lua_LSOToEntity(L, 1, false, 0);
     if (!theEnt)
         return 0;
     if (!theEnt)
@@ -416,12 +415,12 @@ LUA_FUNCTION(SplineInfo)
 LUA_FUNCTION(SplineCharacter)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 2, 2))
+    if (!_lh_checkArgs(L, 2, 2))
         return 0;
-    EEntity *ent = GetEntityArg(L, 1, false, 0);
+    EEntity *ent = Lua_LSOToEntity(L, 1, false, 0);
     if (!ent)
         return 0;
-    bool on = GetNumberArg(L, 2, false) != 0;
+    bool on = Lua_ToNumberStrict(L, 2, false) != 0;
     ESplineController *pCtrlVal = ent->getSplineController();
     if (!pCtrlVal)
         return 0;
@@ -432,12 +431,12 @@ LUA_FUNCTION(SplineCharacter)
 LUA_FUNCTION(SplineDisplay)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 2, 2))
+    if (!_lh_checkArgs(L, 2, 2))
         return 0;
-    EEntity *ent = GetEntityArg(L, 1, false, 0);
+    EEntity *ent = Lua_LSOToEntity(L, 1, false, 0);
     if (!ent)
         return 0;
-    bool on = GetNumberArg(L, 2, false) != 0;
+    bool on = Lua_ToNumberStrict(L, 2, false) != 0;
     ESplineController *pCtrlVal = ent->getSplineController();
     if (!pCtrlVal)
         return 0;
@@ -448,12 +447,12 @@ LUA_FUNCTION(SplineDisplay)
 LUA_FUNCTION(SplineDisplayUp)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 2, 2))
+    if (!_lh_checkArgs(L, 2, 2))
         return 0;
-    EEntity *ent = GetEntityArg(L, 1, false, 0);
+    EEntity *ent = Lua_LSOToEntity(L, 1, false, 0);
     if (!ent)
         return 0;
-    bool on = GetNumberArg(L, 2, false) != 0;
+    bool on = Lua_ToNumberStrict(L, 2, false) != 0;
     ESplineController *pCtrlVal = ent->getSplineController();
     if (!pCtrlVal)
         return 0;
@@ -464,12 +463,12 @@ LUA_FUNCTION(SplineDisplayUp)
 LUA_FUNCTION(SplineDisplayAxis)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 2, 2))
+    if (!_lh_checkArgs(L, 2, 2))
         return 0;
-    EEntity *ent = GetEntityArg(L, 1, false, 0);
+    EEntity *ent = Lua_LSOToEntity(L, 1, false, 0);
     if (!ent)
         return 0;
-    bool on = GetNumberArg(L, 2, false) != 0;
+    bool on = Lua_ToNumberStrict(L, 2, false) != 0;
     ESplineController *pCtrlVal = ent->getSplineController();
     if (!pCtrlVal)
         return 0;
@@ -480,12 +479,12 @@ LUA_FUNCTION(SplineDisplayAxis)
 LUA_FUNCTION(SplineFwdOnlyFlag)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 2, 2))
+    if (!_lh_checkArgs(L, 2, 2))
         return 0;
-    EEntity *ent = GetEntityArg(L, 1, false, 0);
+    EEntity *ent = Lua_LSOToEntity(L, 1, false, 0);
     if (!ent)
         return 0;
-    bool on = GetNumberArg(L, 2, false) != 0;
+    bool on = Lua_ToNumberStrict(L, 2, false) != 0;
     ESplineController *pCtrlVal = ent->getSplineController();
     if (!pCtrlVal)
         return 0;
@@ -496,12 +495,12 @@ LUA_FUNCTION(SplineFwdOnlyFlag)
 LUA_FUNCTION(SplineOrientationFlag)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 2, 2))
+    if (!_lh_checkArgs(L, 2, 2))
         return 0;
-    EEntity *ent = GetEntityArg(L, 1, false, 0);
+    EEntity *ent = Lua_LSOToEntity(L, 1, false, 0);
     if (!ent)
         return 0;
-    bool on = GetNumberArg(L, 2, false) != 0;
+    bool on = Lua_ToNumberStrict(L, 2, false) != 0;
     ESplineController *pCtrlVal = ent->getSplineController();
     if (!pCtrlVal)
         return 0;
@@ -512,14 +511,14 @@ LUA_FUNCTION(SplineOrientationFlag)
 LUA_FUNCTION(SplinePeriodInSecs)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 2, 2))
+    if (!_lh_checkArgs(L, 2, 2))
         return 0;
-    EEntity *ent = GetEntityArg(L, 1, false, 0);
+    EEntity *ent = Lua_LSOToEntity(L, 1, false, 0);
     if (!ent)
         return 0;
-    float secs = GetNumberArg(L, 2, false);
+    float secs = Lua_ToNumberStrict(L, 2, false);
     if (secs == 0) {
-        LuaCallSite(L);
+        Lua_GetFrameInfo(L);
         return 0;
     }
     ESplineController *pCtrlVal = ent->getSplineController();
@@ -532,12 +531,12 @@ LUA_FUNCTION(SplinePeriodInSecs)
 LUA_FUNCTION(SplineSpeedRel)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 2, 2))
+    if (!_lh_checkArgs(L, 2, 2))
         return 0;
-    EEntity *theEnt = GetEntityArg(L, 1, false, 0);
+    EEntity *theEnt = Lua_LSOToEntity(L, 1, false, 0);
     if (!theEnt)
         return 0;
-    float speedVal = GetNumberArg(L, 2, false);
+    float speedVal = Lua_ToNumberStrict(L, 2, false);
     ESplineController *ctrl = theEnt->getSplineController();
     if (!ctrl)
         return 0;
@@ -548,9 +547,9 @@ LUA_FUNCTION(SplineSpeedRel)
 LUA_FUNCTION(SplineSpeedAbs)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 2, 2))
+    if (!_lh_checkArgs(L, 2, 2))
         return 0;
-    EEntity *theEnt = GetEntityArg(L, 1, false, 0);
+    EEntity *theEnt = Lua_LSOToEntity(L, 1, false, 0);
     if (!theEnt)
         return 0;
     float speedVal = lua_tonumber(L, 2) * 100.0;
@@ -564,12 +563,12 @@ LUA_FUNCTION(SplineSpeedAbs)
 LUA_FUNCTION(SplineOrigin)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 4, 4))
+    if (!_lh_checkArgs(L, 4, 4))
         return 0;
-    EEntity *theEnt = GetEntityArg(L, 1, false, 0);
+    EEntity *theEnt = Lua_LSOToEntity(L, 1, false, 0);
     if (!theEnt)
         return 0;
-    Vector3 origin(GetNumberArg(L, 2, false), GetNumberArg(L, 3, false), GetNumberArg(L, 4, false));
+    EVec3 origin(Lua_ToNumberStrict(L, 2, false), Lua_ToNumberStrict(L, 3, false), Lua_ToNumberStrict(L, 4, false));
     ESplineController *ctrl = theEnt->getSplineController();
     if (!ctrl)
         return 0;
@@ -580,15 +579,15 @@ LUA_FUNCTION(SplineOrigin)
 LUA_FUNCTION(SplineChase)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 5, 5))
+    if (!_lh_checkArgs(L, 5, 5))
         return 0;
-    EEntity *ent = GetEntityArg(L, 1, false, 0);
+    EEntity *ent = Lua_LSOToEntity(L, 1, false, 0);
     if (!ent)
         return 0;
-    EEntity *curTarget = GetEntityArg(L, 2, true, 0);
-    float dist = GetNumberArg(L, 3, false);
-    float curMinVel = GetNumberArg(L, 4, false);
-    float theMaxVel = GetNumberArg(L, 5, false);
+    EEntity *curTarget = Lua_LSOToEntity(L, 2, true, 0);
+    float dist = Lua_ToNumberStrict(L, 3, false);
+    float curMinVel = Lua_ToNumberStrict(L, 4, false);
+    float theMaxVel = Lua_ToNumberStrict(L, 5, false);
     ESplineController *pCtrlVal = ent->getSplineController();
     if (!pCtrlVal)
         return 0;
@@ -601,12 +600,12 @@ LUA_FUNCTION(SplineChase)
 LUA_FUNCTION(SplinePositionParametric)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 2, 2))
+    if (!_lh_checkArgs(L, 2, 2))
         return 0;
-    EEntity *theEnt = GetEntityArg(L, 1, false, 0);
+    EEntity *theEnt = Lua_LSOToEntity(L, 1, false, 0);
     if (!theEnt)
         return 0;
-    float t = GetNumberArg(L, 2, false);
+    float t = Lua_ToNumberStrict(L, 2, false);
     ESplineController *ctrl = theEnt->getSplineController();
     if (!ctrl)
         return 0;
@@ -619,12 +618,12 @@ LUA_FUNCTION(SplinePositionParametric)
 LUA_FUNCTION(SplinePositionAtWaypoint)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 2, 2))
+    if (!_lh_checkArgs(L, 2, 2))
         return 0;
-    EEntity *ent = GetEntityArg(L, 1, false, 0);
+    EEntity *ent = Lua_LSOToEntity(L, 1, false, 0);
     if (!ent)
         return 0;
-    unsigned int index = (unsigned int)GetNumberArg(L, 2, false);
+    unsigned int index = (unsigned int)Lua_ToNumberStrict(L, 2, false);
     ESplineController *pCtrlVal = ent->getSplineController();
     if (!pCtrlVal)
         return 0;
@@ -635,12 +634,12 @@ LUA_FUNCTION(SplinePositionAtWaypoint)
 LUA_FUNCTION(SplinePositionInMeters)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 2, 2))
+    if (!_lh_checkArgs(L, 2, 2))
         return 0;
-    EEntity *ent = GetEntityArg(L, 1, false, 0);
+    EEntity *ent = Lua_LSOToEntity(L, 1, false, 0);
     if (!ent)
         return 0;
-    float meters = GetNumberArg(L, 2, false);
+    float meters = Lua_ToNumberStrict(L, 2, false);
     ESplineController *pCtrlVal = ent->getSplineController();
     if (!pCtrlVal)
         return 0;
@@ -651,12 +650,12 @@ LUA_FUNCTION(SplinePositionInMeters)
 LUA_FUNCTION(SplineDirection)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 2, 2))
+    if (!_lh_checkArgs(L, 2, 2))
         return 0;
-    EEntity *entArg = GetEntityArg(L, 1, false, 0);
+    EEntity *entArg = Lua_LSOToEntity(L, 1, false, 0);
     if (!entArg)
         return 0;
-    float dir = GetNumberArg(L, 2, false);
+    float dir = Lua_ToNumberStrict(L, 2, false);
     if (dir < 0)
         dir = -1.0f;
     else
@@ -671,12 +670,12 @@ LUA_FUNCTION(SplineDirection)
 LUA_FUNCTION(SplineLoopMode)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 2, 2))
+    if (!_lh_checkArgs(L, 2, 2))
         return 0;
-    EEntity *theEnt = GetEntityArg(L, 1, false, 0);
+    EEntity *theEnt = Lua_LSOToEntity(L, 1, false, 0);
     if (!theEnt)
         return 0;
-    unsigned int newMode = (unsigned int)GetNumberArg(L, 2, false);
+    unsigned int newMode = (unsigned int)Lua_ToNumberStrict(L, 2, false);
     ESplineController *ctrl = theEnt->getSplineController();
     if (!ctrl)
         return 0;
@@ -687,12 +686,12 @@ LUA_FUNCTION(SplineLoopMode)
 LUA_FUNCTION(SplineBanking)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 2, 2))
+    if (!_lh_checkArgs(L, 2, 2))
         return 0;
-    EEntity *theEnt = GetEntityArg(L, 1, false, 0);
+    EEntity *theEnt = Lua_LSOToEntity(L, 1, false, 0);
     if (!theEnt)
         return 0;
-    float factor = GetNumberArg(L, 2, false);
+    float factor = Lua_ToNumberStrict(L, 2, false);
     ESplineController *pCtrlVal = theEnt->getSplineController();
     if (!pCtrlVal)
         return 0;
@@ -703,12 +702,12 @@ LUA_FUNCTION(SplineBanking)
 LUA_FUNCTION(SplineUnidirectional)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 2, 2))
+    if (!_lh_checkArgs(L, 2, 2))
         return 0;
-    EEntity *theEnt = GetEntityArg(L, 1, false, 0);
+    EEntity *theEnt = Lua_LSOToEntity(L, 1, false, 0);
     if (!theEnt)
         return 0;
-    float dir = GetNumberArg(L, 2, false);
+    float dir = Lua_ToNumberStrict(L, 2, false);
     ESplineController *ctrl = theEnt->getSplineController();
     if (!ctrl)
         return 0;
@@ -719,12 +718,12 @@ LUA_FUNCTION(SplineUnidirectional)
 LUA_FUNCTION(SplineUniformSubdivision)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 2, 2))
+    if (!_lh_checkArgs(L, 2, 2))
         return 0;
-    EEntity *theEnt = GetEntityArg(L, 1, false, 0);
+    EEntity *theEnt = Lua_LSOToEntity(L, 1, false, 0);
     if (!theEnt)
         return 0;
-    int iCount = (int)GetNumberArg(L, 2, false);
+    int iCount = (int)Lua_ToNumberStrict(L, 2, false);
     ESplineController *ctrl = theEnt->getSplineController();
     if (!ctrl)
         return 0;
@@ -735,13 +734,13 @@ LUA_FUNCTION(SplineUniformSubdivision)
 LUA_FUNCTION(SplineAdaptiveSubdivision)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 3, 3))
+    if (!_lh_checkArgs(L, 3, 3))
         return 0;
-    EEntity *myEnt = GetEntityArg(L, 1, false, 0);
+    EEntity *myEnt = Lua_LSOToEntity(L, 1, false, 0);
     if (!myEnt)
         return 0;
-    int iCount = (int)GetNumberArg(L, 2, false);
-    float theTolerance = GetNumberArg(L, 3, false);
+    int iCount = (int)Lua_ToNumberStrict(L, 2, false);
+    float theTolerance = Lua_ToNumberStrict(L, 3, false);
     ESplineController *ctrl = myEnt->getSplineController();
     if (!ctrl)
         return 0;
@@ -752,12 +751,12 @@ LUA_FUNCTION(SplineAdaptiveSubdivision)
 LUA_FUNCTION(SplineConformJoints)
 {
     int iN = lua_gettop(L);
-    if (!CheckArgs(L, 2, 2))
+    if (!_lh_checkArgs(L, 2, 2))
         return 0;
-    EEntity *theEnt = GetEntityArg(L, 1, false, 0);
+    EEntity *theEnt = Lua_LSOToEntity(L, 1, false, 0);
     if (!theEnt)
         return 0;
-    bool on = GetNumberArg(L, 2, false) != 0;
+    bool on = Lua_ToNumberStrict(L, 2, false) != 0;
     ESplineController *ctrl = theEnt->getSplineController();
     if (!ctrl)
         return 0;
@@ -768,12 +767,12 @@ LUA_FUNCTION(SplineConformJoints)
 LUA_FUNCTION(SplineForceMove)
 {
     int iN = lua_gettop(L);
-    if (!CheckArgs(L, 2, 2))
+    if (!_lh_checkArgs(L, 2, 2))
         return 0;
-    EEntity *theEnt = GetEntityArg(L, 1, false, 0);
+    EEntity *theEnt = Lua_LSOToEntity(L, 1, false, 0);
     if (!theEnt)
         return 0;
-    bool on = GetNumberArg(L, 2, false) != 0;
+    bool on = Lua_ToNumberStrict(L, 2, false) != 0;
     ESplineController *ctrl = theEnt->getSplineController();
     if (!ctrl)
         return 0;
@@ -784,14 +783,14 @@ LUA_FUNCTION(SplineForceMove)
 LUA_FUNCTION(SplineEaseInOut)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 3, 4))
+    if (!_lh_checkArgs(L, 3, 4))
         return 0;
-    EEntity *entArg = GetEntityArg(L, 1, false, 0);
+    EEntity *entArg = Lua_LSOToEntity(L, 1, false, 0);
     if (!entArg)
         return 0;
-    float in = GetNumberArg(L, 2, false);
-    float theOut = GetNumberArg(L, 3, false);
-    bool smooth = n >= 4 ? GetNumberArg(L, 4, true) != 0 : false;
+    float in = Lua_ToNumberStrict(L, 2, false);
+    float theOut = Lua_ToNumberStrict(L, 3, false);
+    bool smooth = n >= 4 ? Lua_ToNumberStrict(L, 4, true) != 0 : false;
     ESplineController *pCtrlVal = entArg->getSplineController();
     if (!pCtrlVal)
         return 0;
@@ -802,12 +801,12 @@ LUA_FUNCTION(SplineEaseInOut)
 LUA_FUNCTION(SplineWorldOffset)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 4, 4))
+    if (!_lh_checkArgs(L, 4, 4))
         return 0;
-    EEntity *theEnt = GetEntityArg(L, 1, false, 0);
+    EEntity *theEnt = Lua_LSOToEntity(L, 1, false, 0);
     if (!theEnt)
         return 0;
-    Vector3 offset(GetNumberArg(L, 2, false), GetNumberArg(L, 3, false), GetNumberArg(L, 4, false));
+    EVec3 offset(Lua_ToNumberStrict(L, 2, false), Lua_ToNumberStrict(L, 3, false), Lua_ToNumberStrict(L, 4, false));
     ESplineController *ctrl = theEnt->getSplineController();
     if (!ctrl)
         return 0;
@@ -818,9 +817,9 @@ LUA_FUNCTION(SplineWorldOffset)
 LUA_FUNCTION(SplineEnd)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
+    if (!_lh_checkArgs(L, 1, 1))
         return 0;
-    EEntity *theEnt = GetEntityArg(L, 1, false, 0);
+    EEntity *theEnt = Lua_LSOToEntity(L, 1, false, 0);
     if (!theEnt)
         return 0;
     ESplineController *ctrl = theEnt->getSplineController();
@@ -836,23 +835,23 @@ LUA_FUNCTION(SplineEnd)
 LUA_FUNCTION(DestroyPath)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
+    if (!_lh_checkArgs(L, 1, 1))
         return 0;
-    unsigned int ref = (unsigned int)lua_torawvalue(L, 1);
+    unsigned int ref = (unsigned int)lua_toid(L, 1);
     if (ref && !g_game->m_pathManager->deletePathByReference(ref))
-        LuaCallSite(L);
+        Lua_GetFrameInfo(L);
     return 0;
 }
 
 LUA_FUNCTION(SplineRelative)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 2, 2))
+    if (!_lh_checkArgs(L, 2, 2))
         return 0;
-    EEntity *theEnt = GetEntityArg(L, 1, false, 0);
+    EEntity *theEnt = Lua_LSOToEntity(L, 1, false, 0);
     if (!theEnt)
         return 0;
-    EEntity *origin = GetEntityArg(L, 2, true, 0);
+    EEntity *origin = Lua_LSOToEntity(L, 2, true, 0);
     ESplineController *ctrl = theEnt->getSplineController();
     if (!ctrl)
         return 0;
@@ -869,12 +868,12 @@ LUA_FUNCTION_TODO(SplineSetValues)
 LUA_FUNCTION(SplineSetListener)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 2, 2))
+    if (!_lh_checkArgs(L, 2, 2))
         return 0;
-    EEntity *ent = GetEntityArg(L, 1, false, 0);
+    EEntity *ent = Lua_LSOToEntity(L, 1, false, 0);
     if (!ent)
         return 0;
-    EScriptObject *listenerVal = GetScriptObjectArg(L, 2, true, false);
+    EScriptObject *listenerVal = Lua_LSOToScriptObject(L, 2, true, false);
     ESplineController *ctrl = ent->getSplineController();
     ctrl->SetListener(listenerVal);
     return 0;
@@ -883,10 +882,10 @@ LUA_FUNCTION(SplineSetListener)
 LUA_FUNCTION(SplineGetNearestPoint)
 {
     int nN = lua_gettop(L);
-    if (!CheckArgs(L, 4, 4))
+    if (!_lh_checkArgs(L, 4, 4))
         return 0;
-    unsigned int ref = (unsigned int)lua_torawvalue(L, 1);
-    Vector3 myPoint(GetNumberArg(L, 2, false), GetNumberArg(L, 3, false), GetNumberArg(L, 4, false));
+    unsigned int ref = (unsigned int)lua_toid(L, 1);
+    EVec3 myPoint(Lua_ToNumberStrict(L, 2, false), Lua_ToNumberStrict(L, 3, false), Lua_ToNumberStrict(L, 4, false));
     if (!ref)
         return 0;
     ESplinePath *path = g_game->m_pathManager->getPath(ref);
@@ -900,9 +899,9 @@ LUA_FUNCTION(SplineGetNearestPoint)
 LUA_FUNCTION(SplineGetNumWaypoints)
 {
     int nN = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
+    if (!_lh_checkArgs(L, 1, 1))
         return 0;
-    unsigned int ref = (unsigned int)lua_torawvalue(L, 1);
+    unsigned int ref = (unsigned int)lua_toid(L, 1);
     if (!ref)
         return 0;
     ESplinePath *path = g_game->m_pathManager->getPath(ref);
@@ -931,9 +930,9 @@ LUA_FUNCTION(SplineRelativePath)
 LUA_FUNCTION(SplineEE)
 {
     int iN = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
+    if (!_lh_checkArgs(L, 1, 1))
         return 0;
-    bool on = GetNumberArg(L, 1, false) != 0;
+    bool on = Lua_ToNumberStrict(L, 1, false) != 0;
     ESplineController::setExplicitEvaluation(on);
     return 0;
 }

@@ -24,7 +24,7 @@ public:
     int Instantiate();
     void DestroyInstance();
     bool Func_00408ec0(int a0);
-    bool Run(int a0, int a1);
+    bool Run(EMesh *mesh, int a1);
     int Func_00408ee0(int a0);
 
     int m_0;
@@ -93,7 +93,7 @@ bool EAffector::Func_00408ec0(int a0)
 }
 
 // EAffector::Run(EMesh*, float)
-bool EAffector::Run(int a0, int a1)
+bool EAffector::Run(EMesh *mesh, int a1)
 {
     return false;
 }

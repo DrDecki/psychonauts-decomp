@@ -58,14 +58,14 @@ public:
 class EMesh : public Unk {
 public:
     int RequestRender();
-    int SetPosition(int);
-    int SetRotation_00439cc0(int);
-    int SetScale(int);
+    int SetPosition(const EVec3 &);
+    int SetRotation_00439cc0(const EEuler &);
+    int SetScale(const EVec3 &);
 };
 
 class EMeshEmitterEntity : public Unk {
 public:
-    int Construct(int a0, int a1);
+    int Construct(EDomain *domain, const char *str);
     bool Func_004a3f20();
     int Func_004a3f30(int a0);
     int Destruct();
@@ -106,7 +106,7 @@ public:
 
 class EMeshEmitterMeshEntity : public Unk {
 public:
-    int Construct(int a0, int a1);
+    int Construct(EDomain *domain, const char *str);
     int Func_004a3d60(int a0);
     int Func_004a3da0(int a0);
 
@@ -115,22 +115,22 @@ public:
 
 class EMeshEntity : public Unk {
 public:
-    int Construct(int, int);
+    int Construct(EDomain *, const char *);
     int Destruct();
 };
 
 class EMeshManager : public Unk {
 public:
     static bool Initialize();
-    int UnloadMesh(int);
+    int UnloadMesh(EMesh *);
 };
 
 class EParticleEmitterEntity : public Unk {
 public:
     bool Func_004a3f00();
     void Render();
-    float CalcVisibility(int);
-    int Construct(int, int);
+    float CalcVisibility(const EBox3 &);
+    int Construct(EDomain *, const char *);
     int Destruct();
     int InitParticleEmitter();
     int ProcessFrame(float);
@@ -149,11 +149,11 @@ public:
 };
 
 // EMeshEmitterMeshEntity::EMeshEmitterMeshEntity(EDomain*, char const*)
-int EMeshEmitterMeshEntity::Construct(int a0, int a1)
+int EMeshEmitterMeshEntity::Construct(EDomain *domain, const char *str)
 {
     S8 v5;
 
-    ((EMeshEntity *)this)->Construct(a0, a1);
+    ((EMeshEntity *)this)->Construct(domain, str);
     m_0 = (int)&g_706f1c_c;
     ((Unk *)((int)this + 0x110))->Func_00413970();
     return (int)this;
@@ -175,7 +175,7 @@ int EMeshEmitterMeshEntity::Func_004a3da0(int a0)
 }
 
 // EMeshEmitterEntity::EMeshEmitterEntity(EDomain*, char const*)
-int EMeshEmitterEntity::Construct(int a0, int a1)
+int EMeshEmitterEntity::Construct(EDomain *domain, const char *str)
 {
     int v28;
     int v26;
@@ -183,14 +183,14 @@ int EMeshEmitterEntity::Construct(int a0, int a1)
     int v11;
     S304 v5;
 
-    ((EParticleEmitterEntity *)this)->Construct(a0, a1);
+    ((EParticleEmitterEntity *)this)->Construct(domain, str);
     m_0 = (int)&g_706fb4_c;
     v11 = m_20;
     _snprintf((char *)(int)&v5, 0x12b, "%s_dummy", v11);
     *(char *)((char *)&v5 + 299) = 0;
-    v26 = ((int (*)(int, int))g_786ca0)(a0, (int)&v5);
+    v26 = ((int (*)(int, int))g_786ca0)((int)domain, (int)&v5);
     *(int *)(v26 + 28) = (int)&g_786c90_c;
-    ((V0_ii *)v26)->Call(a0);
+    ((V0_ii *)v26)->Call((int)domain);
     v21 = v26;
     m_1a0 = v21;
     v28 = m_1a0;
@@ -337,7 +337,7 @@ void EMeshEmitterEntity::ProcessFrame(float a0)
     ((EParticleEmitterEntity *)this)->ProcessFrame(a0);
     v11 = m_a8;
     v5 = m_b0;
-    v21 = ((EParticleEmitterEntity *)this)->CalcVisibility(Func_004a6950((int)&v92));
+    v21 = ((EParticleEmitterEntity *)this)->CalcVisibility(*(const EBox3 *)(Func_004a6950((int)&v92)));
     v26 = 0;
     for (; v26 < v11; v26 = v26 + 1) {
         v45 = v5 + v26;
@@ -357,20 +357,20 @@ void EMeshEmitterEntity::ProcessFrame(float a0)
             }
         }
         if (!(*(int *)(v28 + 20) & 1)) {
-            ((EMesh *)((int *)m_1a4)[v26])->SetPosition(v39);
+            ((EMesh *)((int *)m_1a4)[v26])->SetPosition(*(const EVec3 *)v39);
             v34 = *(float *)(v39 + 16);
             v24 = *(float *)(v39 + 16);
             v19 = *(float *)(v39 + 16);
             v113 = v34;
             v94 = v24;
             v93 = v19;
-            ((EMesh *)((int *)m_1a4)[v26])->SetScale((int)&v113);
+            ((EMesh *)((int *)m_1a4)[v26])->SetScale(*(const EVec3 *)&v113);
             if ((m_120 & 0x800)) {
                 v38 = v39 + 20;
                 v157 = *(float *)v38;
                 v153 = *(float *)(v38 + 4);
                 v117 = *(float *)(v38 + 8);
-                ((EMesh *)((int *)m_1a4)[v26])->SetRotation_00439cc0((int)&v157);
+                ((EMesh *)((int *)m_1a4)[v26])->SetRotation_00439cc0(*(const EEuler *)&v157);
             }
             Func_0041c5c0((int)&v70, *(int *)(v39 + 12));
             v59 = v59 < v21 ? v59 : v21;
@@ -409,7 +409,7 @@ void EMeshEmitterEntity::PurgeMeshes()
             if (g_783a30 == 0) {
                 EMeshManager::Initialize();
             }
-            ((EMeshManager *)g_783a30)->UnloadMesh(((int *)m_1a4)[v5]);
+            ((EMeshManager *)g_783a30)->UnloadMesh((EMesh *)(((int *)m_1a4)[v5]));
             ((int *)m_1a4)[v5] = 0;
         }
         v11 = m_1a4;

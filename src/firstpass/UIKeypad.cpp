@@ -37,9 +37,9 @@ struct Unk {
     int Func_005546f0(int, int);
 };
 
-int Func_0064cd00(int);
 void decrementLastFrametime(int);
 bool keyIsValid(unsigned char);
+int decrementLastFrametime(float &);
 bool keyIsValid(int);
 
 class EControlHandler : public Unk {
@@ -51,14 +51,14 @@ class EFont : public Unk {
 public:
     float DisplayText2(float, float, int, int, int, int, int, int, float, int, int, float, int);
     int GetCharRects(int);
-    float WordWrap(int, float, int, float);
+    float WordWrap(const char *, float, EArray<EString> &, float);
 };
 
 class EGameTextureManager : public Unk {
 public:
-    int AddTexture(const char *, int, int);
+    int AddTexture(const char *, unsigned int, EBitmap *);
     int DeleteTexture(int, int);
-    int GetTextureHandle(int, int);
+    int GetTextureHandle(unsigned int, ETexAnimInfo *);
 };
 
 class EKeyboardUI : public Unk {
@@ -66,9 +66,9 @@ public:
     int Construct();
     int Destruct();
     void DisplayKeyboard();
-    void initErrorMessage(int a0);
-    void InitDisplayText(int a0);
-    int Handle_Controls(int a0);
+    void initErrorMessage(char *a0);
+    void InitDisplayText(const char *str);
+    int Handle_Controls(Input &input);
 
     char pad0[0xfe];
     unsigned char m_fe;
@@ -94,7 +94,7 @@ public:
 
 class EListBase : public Unk {
 public:
-    int FindIndex(int);
+    int FindIndex(unsigned int);
 };
 
 class ENumberedKeypad : public Unk {
@@ -102,11 +102,11 @@ public:
     int Construct();
     void Destruct();
     void Startup();
-    void InitKeypad(int a0, unsigned char a1, int a2);
+    void InitKeypad(const char *str, bool a1, EScriptObject *scriptObject);
     void CleanupReferences();
     void ExitKeypad();
     void ScriptAddNumber(int a0);
-    int UpdateControls(int);
+    int UpdateControls(Input *);
 
     int m_0;
     int m_4;
@@ -141,7 +141,6 @@ public:
 class GameApp : public Unk {
 public:
     int LookupLocalizedString(const char *);
-    int LookupLocalizedString(int);
     int OverrideIngameLoading(int);
 };
 
@@ -168,7 +167,7 @@ void ENumberedKeypad::Startup()
 }
 
 // ENumberedKeypad::InitKeypad(char const*, bool, EScriptObject*)
-void ENumberedKeypad::InitKeypad(int a0, unsigned char a1, int a2)
+void ENumberedKeypad::InitKeypad(const char *str, bool a1, EScriptObject *scriptObject)
 {
     int v5;
 
@@ -192,7 +191,7 @@ void ENumberedKeypad::InitKeypad(int a0, unsigned char a1, int a2)
     m_244 = 0;
     m_248 = 2.5e+02f;
     m_24c = 1;
-    (int)strncpy((char *)((int)this + 0x12f), (const char *)((GameApp *)g_78bc20)->LookupLocalizedString(a0), 255);
+    (int)strncpy((char *)((int)this + 0x12f), (const char *)((GameApp *)g_78bc20)->LookupLocalizedString(str), 255);
     m_22d = 0;
     v5 = (int)this + 0x250;
     *(float *)v5 = 0.0f;
@@ -203,7 +202,7 @@ void ENumberedKeypad::InitKeypad(int a0, unsigned char a1, int a2)
     m_260 = 0.0f;
     m_268 = a1;
     *(unsigned char *)(g_78bc20 + 214) = 1;
-    m_26c = a2;
+    m_26c = (int)scriptObject;
 }
 
 // ENumberedKeypad::CleanupReferences()
@@ -244,7 +243,7 @@ void ENumberedKeypad::ScriptAddNumber(int a0)
     m_240 = a0 - 1;
     ((Unk *)&v5)->Func_004ea720();  // EControlState::EControlState
     *(char *)((char *)&v5 + 28) = 1;
-    UpdateControls((int)&v5);
+    UpdateControls((Input *)&v5);
 }
 
 // EKeyboardUI::EKeyboardUI()
@@ -347,7 +346,7 @@ void EKeyboardUI::DisplayKeyboard()
     v91 = 2e+02f;
     if (m_104 < 8) {
         ((Unk *)&v113)->Func_00484550(0, 0);
-        ((EFont *)v45)->WordWrap(((GameApp *)g_78bc20)->LookupLocalizedString("/GLPC021TO/"), 4.5e+02f, (int)&v113, 1.0f);
+        ((EFont *)v45)->WordWrap((const char *)(((GameApp *)g_78bc20)->LookupLocalizedString("/GLPC021TO/")), 4.5e+02f, *(EArray<EString> *)&v113, 1.0f);
         v117 = 0;
         for (; v117 < (int)((unsigned int)(*(int *)&v113) >> 5 & 0x7ffffff); v117 = v117 + 1) {
             v102 = v117 * 12 + v94;
@@ -367,7 +366,7 @@ void EKeyboardUI::DisplayKeyboard()
 }
 
 // EKeyboardUI::initErrorMessage(char*)
-void EKeyboardUI::initErrorMessage(int a0)
+void EKeyboardUI::initErrorMessage(char *a0)
 {
     (int)strncpy((char *)((int)this + 0x135), (const char *)a0, 255);
     m_233 = 0;
@@ -375,9 +374,9 @@ void EKeyboardUI::initErrorMessage(int a0)
 }
 
 // EKeyboardUI::InitDisplayText(char const*)
-void EKeyboardUI::InitDisplayText(int a0)
+void EKeyboardUI::InitDisplayText(const char *str)
 {
-    (int)strncpy((char *)(int)this, (const char *)a0, 255);
+    (int)strncpy((char *)(int)this, (const char *)str, 255);
     m_fe = 0;
     m_104 = strlen((const char *)(int)this);
 }
@@ -424,13 +423,13 @@ bool keyIsValid(unsigned char a0)
 }
 
 // EKeyboardUI::Handle_Controls(Input&)
-int EKeyboardUI::Handle_Controls(int a0)
+int EKeyboardUI::Handle_Controls(Input &input)
 {
     unsigned char v11;
     unsigned char v5;
 
-    Func_0064cd00((int)this + 0x120);  // decrementLastFrametime(float&)
-    Func_0064cd00((int)this + 0x128);  // decrementLastFrametime(float&)
+    decrementLastFrametime(*(float *)((int)this + 0x120));
+    decrementLastFrametime(*(float *)((int)this + 0x128));
     v11 = *(unsigned char *)(g_78bc20 + 0x200);
     if (!keyIsValid(v11)) {
         return 0;

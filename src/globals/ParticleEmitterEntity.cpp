@@ -28,10 +28,10 @@ EProfileZone g_zParticleUpdate("ParticleUpdate", ZONE_UPDATE, false);
 EProfileZone g_zParticlePreprocess("ParticlePreprocess", ZONE_UPDATE, false);
 EProfileZone g_zParticleRender("ParticleRender", ZONE_RENDER, false);
 
-Color g_emitterDebugColor(0.3f, 0.7f, 0.7f, 1.0f);
+EVec4 g_emitterDebugColor(0.3f, 0.7f, 0.7f, 1.0f);
 
-ZeroVector3 g_emitterZero1;
-ZeroVector3 g_emitterZero2;
+EVec3Zero g_emitterZero1;
+EVec3Zero g_emitterZero2;
 
 EClassInfo g_particleEmitterClass("EntityType_ParticleEmitter", 2, &EParticleEmitterEntity::Create, &g_entityClass);
 

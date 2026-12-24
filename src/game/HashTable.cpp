@@ -1,7 +1,7 @@
-// Resource-cache lookup view; names and complete ownership remain provisional.
+// DFUtil/HashTable.cpp: hash table with strings as keys
 #include "engine.h"
 
-struct ResourceCacheHandle {
+struct EHashLink {
     union {
         unsigned int m_raw;
         struct {
@@ -13,31 +13,29 @@ struct ResourceCacheHandle {
 
 void FreeFileName(char *block, int category, int flags);
 
-struct ResourceCacheEntry {
+struct EHashEntry {
     void operator delete(void *block) { _aligned_free(block); }
-    ~ResourceCacheEntry() { FreeFileName(m_name, 0x1a, 0); m_name = 0; }
+    ~EHashEntry() { FreeFileName(m_name, 0x1a, 0); m_name = 0; }
     char *m_name;
     void *m_value;
     unsigned int m_next;
 };
 
-unsigned int ResourceCacheHash(const unsigned char *name);
-
-// Observed sparse-array storage followed by hash buckets; names are provisional.
-class ResourceCache {
+class EHashBase {
 public:
-    ResourceCacheHandle *Find(const char *name, unsigned int *bucket);
-    void *Lookup(const char *name, void *fallback);
+    static unsigned int HashKey(const unsigned char *name);
+    EHashLink *FindEntry(const char *name, unsigned int *bucket);
+    void *Find(const char *name, void *fallback);
 
-    bool TryGet(const char *name, void **output);
+    bool Contains(const char *name, void **output);
     void *Remove(const char *name, void *fallback);
-    void Unlink(unsigned int handle, unsigned int bucket);
+    void RemoveFromBucket(unsigned int handle, unsigned int bucket);
     void Release(unsigned int handle)
     {
-        ResourceCacheEntry *pEntry;
+        EHashEntry *pEntry;
         unsigned int index = handle & 0x7fffffff;
         pEntry = &m_entries[index];
-        pEntry->~ResourceCacheEntry();
+        pEntry->~EHashEntry();
         *(unsigned int *)pEntry = ((m_freeHead & 0x7fffffff) << 1) | 1;
         m_freeHead = index;
         --m_live;
@@ -47,17 +45,17 @@ public:
     unsigned int m_count : 27;
     unsigned int m_storageFlag : 1;
     unsigned int m_capacity : 31;
-    ResourceCacheEntry *m_entries; // +0x08; 12-byte entries
+    EHashEntry *m_entries;          // 0x08; 12-byte entries
     unsigned int m_live;
     unsigned int m_freeHead;
     unsigned short m_generation;
-    ResourceCacheHandle *m_buckets; // +0x18
+    EHashLink *m_buckets;           // 0x18
     unsigned int m_bucketCount;
 };
 
-void *ResourceCache::Lookup(const char *name, void *fallback)
+void *EHashBase::Find(const char *name, void *fallback)
 {
-    ResourceCacheHandle *handle = Find(name, 0);
+    EHashLink *handle = FindEntry(name, 0);
     if (!handle) {
         return fallback;
     } else {
@@ -65,7 +63,7 @@ void *ResourceCache::Lookup(const char *name, void *fallback)
     }
 }
 
-unsigned int ResourceCacheHash(const unsigned char *name)
+unsigned int EHashBase::HashKey(const unsigned char *name)
 {
     unsigned int hash = 0;
     for (const unsigned char *cursor = name; *cursor; ++cursor)
@@ -73,25 +71,25 @@ unsigned int ResourceCacheHash(const unsigned char *name)
     return hash;
 }
 
-ResourceCacheHandle *ResourceCache::Find(const char *name, unsigned int *bucketOutput)
+EHashLink *EHashBase::FindEntry(const char *name, unsigned int *bucketOutput)
 {
-    ResourceCacheHandle *entryLink;
-    unsigned int hashIndex = ResourceCacheHash((const unsigned char *)name) % m_bucketCount;
+    EHashLink *entryLink;
+    unsigned int hashIndex = EHashBase::HashKey((const unsigned char *)name) % m_bucketCount;
     if (bucketOutput)
         *bucketOutput = hashIndex;
     entryLink = &m_buckets[hashIndex];
     while (entryLink->m_raw != 0xffffffff) {
-        ResourceCacheEntry *entry = &m_entries[entryLink->m_index];
+        EHashEntry *entry = &m_entries[entryLink->m_index];
         if (strcmp(entry->m_name, name) == 0)
             return entryLink;
-        entryLink = (ResourceCacheHandle *)&entry->m_next;
+        entryLink = (EHashLink *)&entry->m_next;
     }
     return 0;
 }
 
-bool ResourceCache::TryGet(const char *name, void **output)
+bool EHashBase::Contains(const char *name, void **output)
 {
-    ResourceCacheHandle *handle = Find(name, 0);
+    EHashLink *handle = FindEntry(name, 0);
     if (!handle) {
         return false;
     } else {
@@ -101,14 +99,14 @@ bool ResourceCache::TryGet(const char *name, void **output)
     }
 }
 
-void *ResourceCache::Remove(const char *name, void *fallback)
+void *EHashBase::Remove(const char *name, void *fallback)
 {
-    ResourceCacheHandle *handle = Find(name, 0);
+    EHashLink *handle = FindEntry(name, 0);
     if (!handle) {
         return fallback;
     } else {
         void *result;
-        ResourceCacheEntry *data;
+        EHashEntry *data;
         unsigned int index = handle->m_raw;
         data = &m_entries[index & 0x7fffffff];
         handle->m_raw = data->m_next;
@@ -118,11 +116,11 @@ void *ResourceCache::Remove(const char *name, void *fallback)
     }
 }
 
-void ResourceCache::Unlink(unsigned int handle, unsigned int bucket)
+void EHashBase::RemoveFromBucket(unsigned int handle, unsigned int bucket)
 {
-    ResourceCacheHandle *link = &m_buckets[bucket];
+    EHashLink *link = &m_buckets[bucket];
     while (link->m_raw != handle)
-        link = (ResourceCacheHandle *)&m_entries[link->m_index].m_next;
+        link = (EHashLink *)&m_entries[link->m_index].m_next;
     link->m_raw = m_entries[handle & 0x7fffffff].m_next;
     Release(handle);
 }

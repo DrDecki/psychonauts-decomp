@@ -84,22 +84,22 @@ public:
 class EEventAnim : public Unk {
 public:
     int Construct();
-    int loadFromMemory(int, int);
+    int loadFromMemory(char *, unsigned int);
 };
 
 class EEventAnimManager : public Unk {
 public:
     int Construct();
     void Destruct();
-    unsigned char CreateBinaryEventFile(int a0, int a1);
-    int LoadEventAnim(int a0);
+    unsigned char CreateBinaryEventFile(const char *str, const char *str2);
+    int LoadEventAnim(const char *str);
 };
 
 class EEventAnimTable : public Unk {
 public:
     int Construct();
     void Destruct();
-    void loadFromMemory(int a0, int a1);
+    void loadFromMemory(EMemFile &memFile, unsigned int a1);
 
     int m_0;
     int m_4;
@@ -113,7 +113,7 @@ public:
 
 class EMemFile : public Unk {
 public:
-    int Read(int, int, int);
+    int Read(void *, int, int);
 };
 
 // EEventAnimManager::EEventAnimManager()
@@ -128,7 +128,7 @@ void EEventAnimManager::Destruct()
 }
 
 // EEventAnimManager::CreateBinaryEventFile(char const*, char const*)
-unsigned char EEventAnimManager::CreateBinaryEventFile(int a0, int a1)
+unsigned char EEventAnimManager::CreateBinaryEventFile(const char *str, const char *str2)
 {
     S16 v236;
     int v232;
@@ -182,8 +182,8 @@ unsigned char EEventAnimManager::CreateBinaryEventFile(int a0, int a1)
     L_5e5e8a:;
     ((Unk *)&v21)->Func_00408d40(v140);
     v5 = 1;
-    v11 = fopen(a0, "r");
-    v26 = fopen(a1, "wb");
+    v11 = fopen((int)str, "r");
+    v26 = fopen((int)str2, "wb");
     if (v11 != 0 && v26 != 0) {
         v83 = 0;
         v8 = 0;
@@ -273,7 +273,7 @@ unsigned char EEventAnimManager::CreateBinaryEventFile(int a0, int a1)
 }
 
 // EEventAnimManager::LoadEventAnim(char const*)
-int EEventAnimManager::LoadEventAnim(int a0)
+int EEventAnimManager::LoadEventAnim(const char *str)
 {
     S16 v113;
     int v94;
@@ -292,7 +292,7 @@ int EEventAnimManager::LoadEventAnim(int a0)
     int v5;
 
     v5 = 0;
-    v11 = ((V0_iiii *)g_781d90)->Call(a0, 0x400, 0);
+    v11 = ((V0_iiii *)g_781d90)->Call((int)str, 0x400, 0);
     if (v11 != 0) {
         v59 = TlsGetValue(g_795868);
         if (v59 != (int)&g_795870_c) {
@@ -322,7 +322,7 @@ int EEventAnimManager::LoadEventAnim(int a0)
             ((V2_iii *)v11)->Call(v21, K(1) * v26);
             v45 = (int)_aligned_malloc(20, 16);
             v5 = v45 != 0 ? ((EEventAnim *)v45)->Construct() : 0;
-            ((EEventAnim *)v5)->loadFromMemory(v21, v26);
+            ((EEventAnim *)v5)->loadFromMemory((char *)v21, v26);
         }
         ((V1_i *)v11)->Call();
         ((Unk *)&v28)->Func_00408db0();
@@ -351,7 +351,7 @@ void EEventAnimTable::Destruct()
 }
 
 // EEventAnimTable::loadFromMemory(EMemFile&, unsigned int)
-void EEventAnimTable::loadFromMemory(int a0, int a1)
+void EEventAnimTable::loadFromMemory(EMemFile &memFile, unsigned int a1)
 {
     S12 v21;
     int v11;
@@ -361,7 +361,7 @@ void EEventAnimTable::loadFromMemory(int a0, int a1)
         v11 = m_0;
         _aligned_free((void *)v11);
     }
-    ((Unk *)a0)->Func_005e6660((int)this);
+    ((Unk *)&memFile)->Func_005e6660((int)this);
     v5 = m_0;
     while (*(char *)v5) {
         if ((a1 == 100 && *(char *)v5 == 32) || (a1 == 101 && *(char *)v5 == 9)) {
@@ -379,11 +379,11 @@ int Class_005e6660::Func_005e6660(int a0)
     int v11;
     unsigned short v5;
 
-    ((EMemFile *)this)->Read((int)&v5, 2, 1);
+    ((EMemFile *)this)->Read((void *)&v5, 2, 1);
     v21 = v5;
     v11 = (int)_aligned_malloc(v21, 16);
     *(int *)a0 = v11;
-    return ((EMemFile *)this)->Read(*(int *)a0, 1, v5);
+    return ((EMemFile *)this)->Read((void *)(*(int *)a0), 1, v5);
 }
 
 int Class_005e66c0::Func_005e66c0()

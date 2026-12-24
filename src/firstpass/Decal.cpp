@@ -27,8 +27,6 @@ struct Unk {
     int Func_00401e20(int, int);
     int Func_00401e80(int, float);
     int Func_00408960(int, int);
-    int Func_00418a10(int, int);
-    int Func_00419600(int, int);
     int Func_0041b5d0();
     void Func_0041b5f0();
     int Func_0041b650(int, int);
@@ -189,15 +187,16 @@ public:
     void Destruct();
     void Clear();
     bool RestoreSize();
-    void AddDecal(int a0, int a1, int a2, int a3, float a4, int a5, int a6, int a7, int a8, float a9);
-    void attachDecalToDomain(int a0, int a1);
-    void RemoveDecal(int a0);
-    void ExpireDecal(int a0);
-    unsigned char RemoveReferences(int a0, int a1);
+    void AddDecal(unsigned int a0, const EVec3 &vec3, const EVec3 &vec3_2, const EVec3 &vec3_3, float a4, unsigned int a5, const EVec4 *vec4, const EVec2 *vec2, int a8, float a9);
+    void attachDecalToDomain(EDecal *decal, EDomain *domain);
+    void RemoveDecal(unsigned int a0);
+    void ExpireDecal(unsigned int a0);
+    unsigned char RemoveReferences(EMesh *mesh, unsigned int a1);
     int GetMemUsage();
-    void generateVertices(int a0, int a1);
+    void generateVertices(VERTEX_1TEX_DIFF *vERTEX_1TEX_DIFF, EDecal *decal);
     void CleanupReferences();
-    int attachDecalToMesh(int, int);
+    int attachDecalToDomain(int, int);
+    int attachDecalToMesh(EDecal *, EMesh *);
 
     int m_0;
     int m_4;
@@ -207,7 +206,12 @@ public:
 
 class ERenderer : public Unk {
 public:
-    int DeleteIndexBuffer(int);
+    int DeleteIndexBuffer(unsigned int);
+};
+
+class EVec3 : public Unk {
+public:
+    int Cross(int, int);
 };
 
 // EDecalManager::EDecalManager()
@@ -249,7 +253,7 @@ bool EDecalManager::RestoreSize()
 }
 
 // EDecalManager::AddDecal(unsigned int, EVec3 const&, EVec3 const&, EVec3 const&, float, unsigned int, EVec4 const*, EVec2 const*, float, float)
-void EDecalManager::AddDecal(int a0, int a1, int a2, int a3, float a4, int a5, int a6, int a7, int a8, float a9)
+void EDecalManager::AddDecal(unsigned int a0, const EVec3 &vec3, const EVec3 &vec3_2, const EVec3 &vec3_3, float a4, unsigned int a5, const EVec4 *vec4, const EVec2 *vec2, int a8, float a9)
 {
     double v59;
     S40 v45;
@@ -270,11 +274,11 @@ void EDecalManager::AddDecal(int a0, int a1, int a2, int a3, float a4, int a5, i
     v11 = ((Unk *)m_0)->Func_0041bdd0(v5);
     *(int *)(v11 + 4) = a0;
     *(int *)(v11 + 8) = a5;
-    *(int *)(v11 + 12) = a6 != 0 ? Func_0041c510(a6) : -1;
-    *(S12 *)(v11 + 16) = *(S12 *)a1;
-    *(S12 *)(v11 + 40) = *(S12 *)((Unk *)a3)->Func_00401e80((int)&v21, a7 != 0 ? *(float *)(a7 + 4) : 1.0f);
-    *(S12 *)(v11 + 28) = *(S12 *)a2;
-    *(S12 *)(v11 + 52) = *(S12 *)((Unk *)((Unk *)a3)->Func_00418a10((int)&v26, a2))->Func_00401e80((int)&v28, a7 != 0 ? *(float *)a7 : 1.0f);
+    *(int *)(v11 + 12) = vec4 != 0 ? Func_0041c510((int)vec4) : -1;
+    *(S12 *)(v11 + 16) = *(S12 *)&vec3;
+    *(S12 *)(v11 + 40) = *(S12 *)((Unk *)&vec3_3)->Func_00401e80((int)&v21, vec2 != 0 ? *(float *)((int)vec2 + 4) : 1.0f);
+    *(S12 *)(v11 + 28) = *(S12 *)&vec3_2;
+    *(S12 *)(v11 + 52) = *(S12 *)((Unk *)((EVec3 *)&vec3_3)->Cross((int)&v26, (int)&vec3_2))->Func_00401e80((int)&v28, vec2 != 0 ? *(float *)vec2 : 1.0f);
     v59 = *(double *)(g_78bc20 + 0x150);
     *(float *)(v11 + 92) = a4 + v59;
     *(float *)(v11 + 104) = a9;
@@ -282,7 +286,7 @@ void EDecalManager::AddDecal(int a0, int a1, int a2, int a3, float a4, int a5, i
 }
 
 // EDecalManager::attachDecalToDomain(EDecal*, EDomain*)
-void EDecalManager::attachDecalToDomain(int a0, int a1)
+void EDecalManager::attachDecalToDomain(EDecal *decal, EDomain *domain)
 {
     unsigned char v70;
     int v59;
@@ -294,17 +298,17 @@ void EDecalManager::attachDecalToDomain(int a0, int a1)
     int v11;
     int v5;
 
-    v28 = *(int *)(a1 + 44);
+    v28 = *(int *)((int)domain + 44);
     v11 = v28;
     while (v11 != 0) {
         v39 = v11;
         v11 = *(int *)v11;
         v21 = *(int *)(v39 + 8);
         if (((Bits8<0, 1> *)&*(unsigned char *)(v21 + 148))->v) {
-            attachDecalToMesh(a0, v21);
+            attachDecalToMesh(decal, (EMesh *)v21);
         }
     }
-    v45 = *(int *)(a1 + 20);
+    v45 = *(int *)((int)domain + 20);
     v5 = v45;
     while (v5 != 0) {
         v59 = v5;
@@ -312,13 +316,13 @@ void EDecalManager::attachDecalToDomain(int a0, int a1)
         v26 = *(int *)(v59 + 8);
         v70 = *(unsigned char *)(v26 + 72);
         if (!v70) {
-            Func_00419600(a0, v26);  // EDecalManager::attachDecalToDomain(EDecal*, EDomain*)
+            attachDecalToDomain((int)decal, v26);
         }
     }
 }
 
 // EDecalManager::RemoveDecal(unsigned int)
-void EDecalManager::RemoveDecal(int a0)
+void EDecalManager::RemoveDecal(unsigned int a0)
 {
     int v5;
 
@@ -331,7 +335,7 @@ void EDecalManager::RemoveDecal(int a0)
 }
 
 // EDecalManager::ExpireDecal(unsigned int)
-void EDecalManager::ExpireDecal(int a0)
+void EDecalManager::ExpireDecal(unsigned int a0)
 {
     int v5;
 
@@ -344,7 +348,7 @@ void EDecalManager::ExpireDecal(int a0)
 }
 
 // EDecalManager::RemoveReferences(EMesh*, unsigned int)
-unsigned char EDecalManager::RemoveReferences(int a0, int a1)
+unsigned char EDecalManager::RemoveReferences(EMesh *mesh, unsigned int a1)
 {
     unsigned char v21;
     int v11;
@@ -354,7 +358,7 @@ unsigned char EDecalManager::RemoveReferences(int a0, int a1)
     v5 = 0;
     v11 = Elem<24, 108>(m_0, v5);
     for (; v5 <= *(int *)(m_0 + 20); v5 = v5 + 1, v11 = v11 + 108) {
-        if (Bool((int)(*(int *)v11 != 0)) && (a0 == 0 || *(int *)(v11 + 68) == a0) && (a1 == 0 || *(int *)(v11 + 4) == a1)) {
+        if (Bool((int)(*(int *)v11 != 0)) && (mesh == 0 || *(int *)(v11 + 68) == (int)mesh) && (a1 == 0 || *(int *)(v11 + 4) == a1)) {
             ((Unk *)m_0)->Func_0041bc00(v11);
             v21 = 1;
         }
@@ -388,7 +392,7 @@ int EDecalManager::GetMemUsage()
 }
 
 // EDecalManager::generateVertices(VERTEX_1TEX_DIFF*, EDecal*)
-void EDecalManager::generateVertices(int a0, int a1)
+void EDecalManager::generateVertices(VERTEX_1TEX_DIFF *vERTEX_1TEX_DIFF, EDecal *decal)
 {
     int v157;
     S24 v153;
@@ -409,35 +413,35 @@ void EDecalManager::generateVertices(int a0, int a1)
     int v11;
     int v5;
 
-    v5 = a0;
+    v5 = (int)vERTEX_1TEX_DIFF;
     v11 = 0;
     for (; v11 < 4; v11 = v11 + 1) {
         switch (v11) {
         case 0:
-            *(S12 *)v5 = *(S12 *)((Unk *)((Unk *)(a1 + 16))->Func_00401e20((int)&v21, a1 + 52))->Func_00401e20((int)&v26, a1 + 40);
+            *(S12 *)v5 = *(S12 *)((Unk *)((Unk *)((int)decal + 16))->Func_00401e20((int)&v21, (int)decal + 52))->Func_00401e20((int)&v26, (int)decal + 40);
             v92 = v5 + 16;
             *(float *)v92 = 0.0f;
             *(float *)(v92 + 4) = 0.0f;
             break;
         case 1:
-            *(S12 *)v5 = *(S12 *)((Unk *)((Unk *)(a1 + 16))->Func_00401dc0((int)&v28, a1 + 52))->Func_00401e20((int)&v39, a1 + 40);
+            *(S12 *)v5 = *(S12 *)((Unk *)((Unk *)((int)decal + 16))->Func_00401dc0((int)&v28, (int)decal + 52))->Func_00401e20((int)&v39, (int)decal + 40);
             v94 = v5 + 16;
             *(float *)v94 = 1.0f;
             *(float *)(v94 + 4) = 0.0f;
             break;
         case 2:
-            *(S12 *)v5 = *(S12 *)((Unk *)((Unk *)(a1 + 16))->Func_00401e20((int)&v45, a1 + 52))->Func_00401dc0((int)&v59, a1 + 40);
+            *(S12 *)v5 = *(S12 *)((Unk *)((Unk *)((int)decal + 16))->Func_00401e20((int)&v45, (int)decal + 52))->Func_00401dc0((int)&v59, (int)decal + 40);
             v117 = v5 + 16;
             *(float *)v117 = 0.0f;
             *(float *)(v117 + 4) = 1.0f;
             break;
         case 3:
-            *(S12 *)v5 = *(S12 *)((Unk *)((Unk *)(a1 + 16))->Func_00401dc0((int)&v70, a1 + 52))->Func_00401dc0((int)&v83, a1 + 40);
+            *(S12 *)v5 = *(S12 *)((Unk *)((Unk *)((int)decal + 16))->Func_00401dc0((int)&v70, (int)decal + 52))->Func_00401dc0((int)&v83, (int)decal + 40);
             v157 = v5 + 16;
             *(float *)v157 = 1.0f;
             *(float *)(v157 + 4) = 1.0f;
         }
-        *(int *)(v5 + 12) = *(int *)(a1 + 12);
+        *(int *)(v5 + 12) = *(int *)((int)decal + 12);
         v5 = v5 + 24;
     }
 }

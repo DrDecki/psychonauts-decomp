@@ -18,8 +18,8 @@ public:
 
 class GameApp {
 public:
-    unsigned char PlayVideo(int a0, int a1, unsigned char a2, float a3, int a4, unsigned char a5);
-    unsigned char PlayVideoFromMemory(int a0, int a1, unsigned char a2, float a3, int a4, unsigned char a5);
+    unsigned char PlayVideo(const char *str, int a1, bool a2, float a3, unsigned int a4, bool a5);
+    unsigned char PlayVideoFromMemory(void *a0, int a1, bool a2, float a3, unsigned int a4, bool a5);
     bool playVideoBink(int, int, int, float, int, int, int);
 
     char pad0[0xe5];
@@ -27,7 +27,7 @@ public:
 };
 
 // GameApp::PlayVideo(char const*, bool (*)(), bool, float, unsigned int, bool)
-unsigned char GameApp::PlayVideo(int a0, int a1, unsigned char a2, float a3, int a4, unsigned char a5)
+unsigned char GameApp::PlayVideo(const char *str, int a1, bool a2, float a3, unsigned int a4, bool a5)
 {
     unsigned char v39;
     unsigned char v28;
@@ -42,7 +42,7 @@ unsigned char GameApp::PlayVideo(int a0, int a1, unsigned char a2, float a3, int
         LeaveCriticalSection((int)&g_791490_c);
         return v26;
     }
-    (int)strncpy((char *)(int)&v5, (const char *)a0, 0x103);
+    (int)strncpy((char *)(int)&v5, (const char *)str, 0x103);
     v11 = strlen((const char *)(int)&v5);
     if (v11 > 4 && ((char *)&v11)[v11] == 46) {
         ((unsigned char *)&v11)[v11] = 0;
@@ -59,7 +59,7 @@ unsigned char GameApp::PlayVideo(int a0, int a1, unsigned char a2, float a3, int
 }
 
 // GameApp::PlayVideoFromMemory(void*, bool (*)(), bool, float, unsigned int, bool)
-unsigned char GameApp::PlayVideoFromMemory(int a0, int a1, unsigned char a2, float a3, int a4, unsigned char a5)
+unsigned char GameApp::PlayVideoFromMemory(void *a0, int a1, bool a2, float a3, unsigned int a4, bool a5)
 {
     unsigned char v21;
     unsigned char v11;
@@ -71,7 +71,7 @@ unsigned char GameApp::PlayVideoFromMemory(int a0, int a1, unsigned char a2, flo
         LeaveCriticalSection((int)&g_791490_c);
         return v11;
     }
-    v21 = playVideoBink(a0, a1, a2, a3, a4, a5, 1);
+    v21 = playVideoBink((int)a0, a1, a2, a3, a4, a5, 1);
     LeaveCriticalSection((int)&g_791490_c);
     return v21;
 }

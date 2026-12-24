@@ -259,14 +259,10 @@ struct Unk {
     int Func_005549f0(int);
     bool Func_0062af90();
     int Func_006349c0();
-    int Func_00635150(int, int, int);
     int Func_00636db0();
-    int Func_00636e50(int, int);
     int Func_00637d50();
     int Func_00638a00();
-    int Func_0063a110(int);
     int Func_0063d180();
-    int Func_0063dd70(int);
     void Func_0063eaa0();
     int Func_0063eaf0();
     int Func_0063ef20();
@@ -565,7 +561,7 @@ public:
 
 class E2DLinesManager : public Unk {
 public:
-    int DrawCurve(int, int, int, float, int, int, int, int);
+    int DrawCurve(EVec3 *, int, int, float, const EVec4 &, unsigned int, const int *, const float *);
     int DrawLine(int, int, int, int, float, int, int);
 };
 
@@ -573,24 +569,24 @@ class ECamera : public Unk {
 public:
     int ResetMapCamera();
     int SetMapCameraBounds(int, int, int, int, int, int, int, int);
-    int SetMapCameraType(int);
+    int SetMapCameraType(MAPCAMERATYPE);
 };
 
 class EFont : public Unk {
 public:
-    int TextLength(int);
-    float WordWrap(int, float, int, float);
+    int TextLength(const char *);
+    float WordWrap(const char *, float, EArray<EString> &, float);
 };
 
 class EGameSheet : public Unk {
 public:
     int Destruct();
     int Construct();
-    void Startup(int a0);
+    void Startup(EInGamePage *inGamePage);
     void Shutdown();
     void DecrementMenuSelectionRow();
     void IncrementMenuSelectionRow();
-    void AddCustomMenu(int a0, int a1);
+    void AddCustomMenu(const char *str, const char *str2);
     void ClearCustomMenu();
     unsigned char DisableSaveMenu();
 
@@ -616,28 +612,29 @@ public:
 
 class EGameTextureManager : public Unk {
 public:
-    int AddTexture(const char *, int, int);
-    int AddTexture(int, int, int);
-    int GetTextureHandle(int, int);
+    int AddTexture(const char *, unsigned int, EBitmap *);
+    int GetTextureHandle(unsigned int, ETexAnimInfo *);
 };
 
 class EGoalSheet : public Unk {
 public:
     int Construct();
     void Destruct();
-    void Startup(int a0);
+    void Startup(EInGamePage *inGamePage);
     void Shutdown();
     int ItemSelected();
-    void expandItemRecurse(int a0, int a1, int a2);
+    void expandItemRecurse(EDataArray<EJournalGoal> *a0, int *a1, int a2);
     void GetAllGoals(int a0);
     int getNumLinesFromGoal(int a0);
     void DecrementMenuSelectionRow();
     void IncrementMenuSelectionRow();
     void JournalGoalCompleted(int a0);
     void JournalClearAllGoals();
-    void clearGoalsRecurse(int a0, int a1);
+    void clearGoalsRecurse(EDataArray<EJournalGoal> *a0, int *a1);
     int GetNumGoals();
-    int JournalAddGoal(int a0, int a1, int a2, int a3);
+    int JournalAddGoal(int a0, int a1, const char *str, GOAL_FLAGS a3);
+    int clearGoalsRecurse(int, int);
+    int expandItemRecurse(int, int, int);
 
     int m_0;
     int m_4;
@@ -680,8 +677,8 @@ public:
     void DecrementTabSelectionColumn();
     void RenderMenu();
     void ResetAnimationVars();
-    void SetForceJournal(unsigned char a0);
-    void OffscreenRender(int a0);
+    void SetForceJournal(bool a0);
+    void OffscreenRender(const Input *input);
     void IncrementMenuSelectionColumn();
     void DecrementMenuSelectionColumn();
     int ResetAllMenuSelection();
@@ -689,7 +686,7 @@ public:
     int DrawGoalBracket(float a0, int a1, float a2, float a3, int a4);
     int DrawCheckmark(float a0, float a1, float a2, float a3, int a4);
     int DrawWaveyLine(float a0, float a1, float a2, float a3, int a4, int a5);
-    void ShowScavengerHuntPage(unsigned char a0);
+    void ShowScavengerHuntPage(bool a0);
     int ReInit();
     bool IsMapAvailable();
     void XButtonSelected();
@@ -779,7 +776,7 @@ public:
     void DecrementMenuSelectionRow();
     void IncrementMenuSelectionColumn();
     void DecrementMenuSelectionColumn();
-    void Startup(int a0);
+    void Startup(EInGamePage *inGamePage);
     void Shutdown();
     void ItemSelected();
     void ReInit();
@@ -787,7 +784,7 @@ public:
 
 class EKidBrain : public Unk {
 public:
-    int Construct(int a0, int a1);
+    int Construct(const char *str, const char *str2);
 
     int m_0;
     int m_4;
@@ -835,8 +832,8 @@ public:
 
 class EListBase : public Unk {
 public:
-    int AddTail_006a5300(int);
-    int FindIndex(int);
+    int AddTail_006a5300(void *);
+    int FindIndex(unsigned int);
 };
 
 class EMapRenderWindow : public Unk {
@@ -845,7 +842,7 @@ public:
     void Func_0063eaa0();
     int Destruct();
     void Shutdown();
-    int Init(int a0, int a1, int a2, int a3);
+    int Init(ECamera *camera, int a1, const EVec2 &vec2, const EVec2 &vec2_2);
     void ReInit();
     int AddTextLabel(int a0, int a1, int a2, int a3, int a4, int a5, int a6, int a7, float a8);
     int drawLabelBackets(int a0, int a1, int a2, int a3, int a4, float a5, int a6, int a7, int a8, int a9, float a10);
@@ -875,13 +872,14 @@ class EMapSheet : public Unk {
 public:
     void Destruct();
     int Construct();
-    int Startup(int a0);
+    int Startup(EInGamePage *inGamePage);
     int ReInit();
     void Shutdown();
-    void OffscreenRender(int a0);
+    void OffscreenRender(const Input *input);
     void DecrementMenuSelectionRow();
     void IncrementMenuSelectionRow();
     void ItemSelected();
+    int OffscreenRender(int);
 
     int m_0;
     char pad4[0x8];
@@ -902,7 +900,7 @@ public:
     int Construct();
     int SetPageName(const char *);
     int SetParentName(const char *);
-    int StartUp(int);
+    int StartUp(EMenuPage *);
 
     char pad0[0xf0];
     int m_f0;
@@ -913,7 +911,7 @@ public:
     int Construct();
     void Activate();
     void ClearMenuItems();
-    void StartUp(int a0);
+    void StartUp(EMenuPage *menuPage);
     void Shutdown();
     void ReInit();
     void DisableInitFade();
@@ -927,7 +925,7 @@ public:
     int GoBack();
     void DebugIncrementColumnSelection();
     void DebugDecrementColumnSelection();
-    void AddMenuItem(int a0, int a1);
+    void AddMenuItem(const char *str, const char *str2);
 
     int m_0;
     char pad4[0xe0];
@@ -950,9 +948,9 @@ class ERenderer : public Unk {
 public:
     int CreateVertexBuffer(int, int, int, const char *);
     int DeleteTexture(int, int);
-    int DeleteVertexBuffer(int);
-    int LockVertexBuffer(int, int, int, int);
-    int UnlockVertexBuffer(int);
+    int DeleteVertexBuffer(unsigned int);
+    int LockVertexBuffer(unsigned int, unsigned int, unsigned int, unsigned int);
+    int UnlockVertexBuffer(unsigned int);
 };
 
 class EScavengerHuntPage : public Unk {
@@ -997,13 +995,14 @@ class EScrapBookPopup : public Unk {
 public:
     int Construct();
     void Startup();
-    void InitMenu(int a0);
-    bool HasVaults(int a0);
+    void InitMenu(EScrapBookEnvelope *scrapBookEnvelope);
+    bool HasVaults(const char *str);
     int IncrementTabSelectionColumn();
     int DecrementTabSelectionColumn();
     void IncrementMenuSelectionRow();
     void DecrementMenuSelectionRow();
     int GoBack();
+    int InitMenu(int);
 
     int m_0;
     char pad4[0xe0];
@@ -1030,12 +1029,12 @@ class EScrapBookSheet : public Unk {
 public:
     int Destruct();
     int Construct();
-    void Startup(int a0);
-    int GetScrapbookEnvelopeFromPrefix(int a0);
-    void RegisterEmoBagItem(int a0, int a1, int a2);
-    int getMovieCountFromPrefix(int a0);
-    void RegisterScrapbookItem(int a0, int a1, int a2);
-    void RegisterEnvelope(int a0, int a1, int a2);
+    void Startup(EInGamePage *inGamePage);
+    int GetScrapbookEnvelopeFromPrefix(const char *str);
+    void RegisterEmoBagItem(const char *str, const char *str2, const char *str3);
+    int getMovieCountFromPrefix(const char *str);
+    void RegisterScrapbookItem(const char *str, const char *str2, const char *str3);
+    void RegisterEnvelope(const char *str, const char *str2, const char *str3);
     int RemoveAllScrapbookItems();
     void Shutdown();
     void IncrementMenuSelectionColumn();
@@ -1087,14 +1086,14 @@ public:
 class EScriptObject : public Unk {
 public:
     unsigned char GetTableValue_005cb440(const char *, int);
-    int SendMessage(const char *, int, int, int);
+    int SendMessage(const char *, EScriptObject *, const char *, EMessagePriority);
 };
 
 class EScriptVM : public Unk {
 public:
     int FindScriptByName(const char *);
     int GetGlobalScriptObject();
-    unsigned char GetScriptTableBitfield(int, int, int);
+    unsigned char GetScriptTableBitfield(const EScriptObject *, const char *, unsigned int);
 };
 
 class EUIMenu : public Unk {
@@ -1106,9 +1105,9 @@ class GameApp : public Unk {
 public:
     int GetControlHandlerType();
     int KillRumble();
-    int LookupLocalizedString(int);
+    int LookupLocalizedString(const char *);
     int OverrideIngameLoading(int);
-    int SetUIControlHandler(int);
+    int SetUIControlHandler(CONTROL_HANDLER_TYPE);
 };
 
 // EMenuPage::ResetMenuSelection()
@@ -1317,7 +1316,7 @@ void EInGamePage::ResetAnimationVars()
 }
 
 // EInGamePage::SetForceJournal(bool)
-void EInGamePage::SetForceJournal(unsigned char a0)
+void EInGamePage::SetForceJournal(bool a0)
 {
     m_196 = a0;
     if (m_196) {
@@ -1328,10 +1327,10 @@ void EInGamePage::SetForceJournal(unsigned char a0)
 }
 
 // EInGamePage::OffscreenRender(Input const*)
-void EInGamePage::OffscreenRender(int a0)
+void EInGamePage::OffscreenRender(const Input *input)
 {
     if (m_19c == 5 && !Bool((int)(m_100 == m_15c))) {
-        ((Unk *)m_190)->Func_0063dd70(a0);  // EMapSheet::OffscreenRender(Input const*)
+        ((EMapSheet *)m_190)->OffscreenRender((int)input);
     }
 }
 
@@ -1398,7 +1397,7 @@ int EInGamePage::GetCollectedFigmentCount()
     for (; v59 < v45; v59 = v59 + 1) {
         _snprintf((char *)(int)&v28, 255, "saved.%s.GIOCollectibles", v39, v59);
         v91 = g_78bc20 + 0x9a34;
-        if (((EScriptVM *)v91)->GetScriptTableBitfield(v11, (int)&v28, v59)) {
+        if (((EScriptVM *)v91)->GetScriptTableBitfield((const EScriptObject *)v11, (const char *)&v28, v59)) {
             v5 = v5 + 1;
         }
     }
@@ -1523,7 +1522,7 @@ int EInGamePage::DrawCheckmark(float a0, float a1, float a2, float a3, int a4)
     *(float *)((char *)&v5 + 8) = 4e+01f;
     *(float *)((char *)&v5 + 12) = 255.0f;
     ((Unk *)&v5)->Func_005061a0(255.0f);
-    ((E2DLinesManager *)*(int *)(g_78bc20 + 0x8c84))->DrawCurve((int)&v39, 4, 20, (float)(v70 * v59), (int)&v5, a4, 0, 0);
+    ((E2DLinesManager *)*(int *)(g_78bc20 + 0x8c84))->DrawCurve((EVec3 *)&v39, 4, 20, (float)(v70 * v59), *(const EVec4 *)&v5, a4, 0, 0);
     v96 = 6;
     v85 = (int)&v153;
     while ((v96 = v96 - 1) >= 0) {
@@ -1556,7 +1555,7 @@ int EInGamePage::DrawCheckmark(float a0, float a1, float a2, float a3, int a4)
     *(float *)v198 = v194;
     *(float *)(v198 + 4) = KD(a1) - v45 + 1.0f;
     *(float *)(v198 + 8) = 0.0f;
-    return ((E2DLinesManager *)*(int *)(g_78bc20 + 0x8c84))->DrawCurve((int)&v153, 6, 20, (float)(v70 * v59), (int)&v5, a4, 0, 0);
+    return ((E2DLinesManager *)*(int *)(g_78bc20 + 0x8c84))->DrawCurve((EVec3 *)&v153, 6, 20, (float)(v70 * v59), *(const EVec4 *)&v5, a4, 0, 0);
 }
 
 // EInGamePage::DrawWaveyLine(EVec2, float, float, unsigned int, EVec4*)
@@ -1618,11 +1617,11 @@ int EInGamePage::DrawWaveyLine(float a0, float a1, float a2, float a3, int a4, i
         a5 = (int)&v28;
     }
     v39 = a3;
-    return ((E2DLinesManager *)*(int *)(g_78bc20 + 0x8c84))->DrawCurve((int)&v5, 7, 20, v39, a5, a4, 0, 0);
+    return ((E2DLinesManager *)*(int *)(g_78bc20 + 0x8c84))->DrawCurve((EVec3 *)&v5, 7, 20, v39, *(const EVec4 *)a5, a4, 0, 0);
 }
 
 // EInGamePage::ShowScavengerHuntPage(bool)
-void EInGamePage::ShowScavengerHuntPage(unsigned char a0)
+void EInGamePage::ShowScavengerHuntPage(bool a0)
 {
     int v21;
     int v11;
@@ -1738,7 +1737,7 @@ void EInGamePage::ItemSelected()
                     }
                     if (v11 > 0) {
                         v21 = ((GameApp *)g_78bc20)->GetControlHandlerType();
-                        ((GameApp *)g_78bc20)->SetUIControlHandler(19);
+                        ((GameApp *)g_78bc20)->SetUIControlHandler((CONTROL_HANDLER_TYPE)19);
                     }
                 }
                 break;
@@ -1868,7 +1867,7 @@ void EJournalPropSheet::DecrementMenuSelectionColumn()
 }
 
 // EJournalPropSheet::Startup(EInGamePage*)
-void EJournalPropSheet::Startup(int a0)
+void EJournalPropSheet::Startup(EInGamePage *inGamePage)
 {
 }
 
@@ -1894,7 +1893,7 @@ void EGoalSheet::Destruct()
 }
 
 // EGoalSheet::Startup(EInGamePage*)
-void EGoalSheet::Startup(int a0)
+void EGoalSheet::Startup(EInGamePage *inGamePage)
 {
     int v11;
     int v5;
@@ -1904,7 +1903,7 @@ void EGoalSheet::Startup(int a0)
     v5 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture("Workresource\\Textures\\UI\\arrow.tga", 1, 0);
     m_198 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(v5, 0);
     Func_006ed06e((int)this + 0x120, 0, 80);  // msvcr90.dll!memset
-    m_c = a0;
+    m_c = (int)inGamePage;
 }
 
 // EGoalSheet::Shutdown()
@@ -1929,13 +1928,13 @@ int EGoalSheet::ItemSelected()
 }
 
 // EGoalSheet::expandItemRecurse(EDataArray<EJournalGoal>*, int*, int)
-void EGoalSheet::expandItemRecurse(int a0, int a1, int a2)
+void EGoalSheet::expandItemRecurse(EDataArray<EJournalGoal> *a0, int *a1, int a2)
 {
     int v21;
     int v11;
     int v5;
 
-    v5 = *(int *)(a0 + 12);
+    v5 = *(int *)((int)a0 + 12);
     v11 = 0;
     for (; v11 < v5; v11 = v11 + 1) {
         v21 = ((Unk *)a0)->Func_0064a870(((int *)a1)[v11]);
@@ -1948,7 +1947,7 @@ void EGoalSheet::expandItemRecurse(int a0, int a1, int a2)
             }
             m_170 = m_170 + 1;
             if (*(int *)(v21 + 4) != 0 && *(int *)(*(int *)(v21 + 4) + 16) > 0 && *(unsigned char *)(v21 + 252) && m_170 <= a2) {
-                Func_00635150(*(int *)(v21 + 4), v21 + 12, a2);  // EGoalSheet::expandItemRecurse(EDataArray<EJournalGoal>*, int*, int)
+                expandItemRecurse(*(int *)(v21 + 4), v21 + 12, a2);
             }
         }
     }
@@ -1968,7 +1967,7 @@ void Func_00635ff0(int a0, int a1, int a2)
     for (; v11 < v5; v11 = v11 + 1) {
         v21 = ((Unk *)a0)->Func_0064a870(((int *)a1)[v11]);
         if (v21 != 0) {
-            ((EListBase *)a2)->AddTail_006a5300(v21);
+            ((EListBase *)a2)->AddTail_006a5300((void *)v21);
             if (*(int *)(v21 + 4) != 0 && *(int *)(*(int *)(v21 + 4) + 16) > 0) {
                 Func_00635ff0(*(int *)(v21 + 4), v21 + 12, a2);
             }
@@ -2052,7 +2051,7 @@ int EGoalSheet::getNumLinesFromGoal(int a0)
     *(char *)((char *)&v91 + 254) = 0;
     v113 = ((EListBase *)(g_78bc20 + 0x20c))->FindIndex(*(int *)(g_78bc20 + 0x83b8) - 1);
     v28 = *(int *)(v113 + 8);
-    v92 = (float)(unsigned int)((EFont *)v28)->TextLength((int)&v91) * g_78d1b0_f;
+    v92 = (float)(unsigned int)((EFont *)v28)->TextLength((const char *)&v91) * g_78d1b0_f;
     v83 = strlen((const char *)(int)&v91);
     v21 = 0;
     v39 = (int)&v91;
@@ -2060,7 +2059,7 @@ int EGoalSheet::getNumLinesFromGoal(int a0)
     v5 = 0.0f;
     v94 = 0;
     ((Unk *)&v45)->Func_00484550(0, 0);
-    ((EFont *)v28)->WordWrap(v39, 3.7e+02f, (int)&v45, g_78d1b0_f);
+    ((EFont *)v28)->WordWrap((const char *)v39, 3.7e+02f, *(EArray<EString> *)&v45, g_78d1b0_f);
     v94 = (unsigned int)(*(int *)&v45) >> 5 & 0x7ffffff;
     v117 = v94;
     ((Unk *)&v45)->Func_00485280();
@@ -2157,7 +2156,7 @@ void EGoalSheet::JournalGoalCompleted(int a0)
 void EGoalSheet::JournalClearAllGoals()
 {
     if (m_118 != 0) {
-        Func_00636e50(m_118, (int)this + 0x120);  // EGoalSheet::clearGoalsRecurse(EDataArray<EJournalGoal>*, int*)
+        clearGoalsRecurse(m_118, (int)this + 0x120);
         ((Unk *)m_118)->Func_0064a7c0();
     }
     Func_006ed06e((int)this + 0x120, 0, 80);  // msvcr90.dll!memset
@@ -2170,18 +2169,18 @@ void EGoalSheet::JournalClearAllGoals()
 }
 
 // EGoalSheet::clearGoalsRecurse(EDataArray<EJournalGoal>*, int*)
-void EGoalSheet::clearGoalsRecurse(int a0, int a1)
+void EGoalSheet::clearGoalsRecurse(EDataArray<EJournalGoal> *a0, int *a1)
 {
     int v21;
     int v11;
     int v5;
 
-    v5 = *(int *)(a0 + 12);
+    v5 = *(int *)((int)a0 + 12);
     v11 = 0;
     for (; v11 < v5; v11 = v11 + 1) {
         v21 = ((Unk *)a0)->Func_0064a870(((int *)a1)[v11]);
         if (v21 != 0) {
-            Func_00636e50(*(int *)(v21 + 4), v21 + 12);  // EGoalSheet::clearGoalsRecurse(EDataArray<EJournalGoal>*, int*)
+            clearGoalsRecurse(*(int *)(v21 + 4), v21 + 12);
             ((Unk *)*(int *)(v21 + 4))->Func_0064a7c0();
             delete (D_0064a530 *)*(int *)(v21 + 4);
             *(int *)(v21 + 4) = 0;
@@ -2217,7 +2216,7 @@ int EGoalSheet::GetNumGoals()
 }
 
 // EGoalSheet::JournalAddGoal(char*, char const*, char const*, GOAL_FLAGS)
-int EGoalSheet::JournalAddGoal(int a0, int a1, int a2, int a3)
+int EGoalSheet::JournalAddGoal(int a0, int a1, const char *str, GOAL_FLAGS a3)
 {
     int v117;
     int v113;
@@ -2239,7 +2238,7 @@ int EGoalSheet::JournalAddGoal(int a0, int a1, int a2, int a3)
     v5 = m_118;
     v28 = (int)this + 0x120;
     v26 = (int)this + 0x11c;
-    a1 = ((GameApp *)g_78bc20)->LookupLocalizedString(a1);
+    a1 = ((GameApp *)g_78bc20)->LookupLocalizedString((const char *)a1);
     if (a0 != 0) {
         a0 = a0 + 2;
         (int)strncpy((char *)(int)&v45, (const char *)a0, 0x1f4);
@@ -2297,7 +2296,7 @@ int EGoalSheet::JournalAddGoal(int a0, int a1, int a2, int a3)
                     _snprintf((char *)((int)this + 20), 255, "%s.%i", a0, v92);
                     m_112 = 0;
                 } else {
-                    v94 = (int)!(a3 & 2);
+                    v94 = (int)!((int)a3 & 2);
                     _snprintf((char *)((int)this + 20), 255, "U:%i.%i", v94, v92);
                     m_112 = 0;
                 }
@@ -2320,7 +2319,7 @@ int EGoalSheet::JournalAddGoal(int a0, int a1, int a2, int a3)
             _snprintf((char *)((int)this + 20), 255, "%s.%i", a0, *(int *)v26);
             m_112 = 0;
         } else {
-            v117 = (int)!(a3 & 2);
+            v117 = (int)!((int)a3 & 2);
             _snprintf((char *)((int)this + 20), 255, "U:%i.%i", v117, *(int *)v26);
             m_112 = 0;
         }
@@ -2332,7 +2331,7 @@ int EGoalSheet::JournalAddGoal(int a0, int a1, int a2, int a3)
         }
         *(unsigned char *)(v11 + 253) = 0;
     }
-    v21 = a3 & 1 ? true : false;
+    v21 = (int)a3 & 1 ? true : false;
     return (int)this + 20;
 }
 
@@ -2391,7 +2390,7 @@ int EScrapBookSheet::Construct()
 }
 
 // EScrapBookSheet::Startup(EInGamePage*)
-void EScrapBookSheet::Startup(int a0)
+void EScrapBookSheet::Startup(EInGamePage *inGamePage)
 {
     int v11;
     int v5;
@@ -2412,11 +2411,11 @@ void EScrapBookSheet::Startup(int a0)
     v11 = (int)this + 160;
     *(float *)v11 = 0.0f;
     *(float *)(v11 + 4) = 0.0f;
-    m_c = a0;
+    m_c = (int)inGamePage;
 }
 
 // EScrapBookSheet::GetScrapbookEnvelopeFromPrefix(char const*)
-int EScrapBookSheet::GetScrapbookEnvelopeFromPrefix(int a0)
+int EScrapBookSheet::GetScrapbookEnvelopeFromPrefix(const char *str)
 {
     int v26;
     int v21;
@@ -2426,15 +2425,15 @@ int EScrapBookSheet::GetScrapbookEnvelopeFromPrefix(int a0)
     v5 = 0;
     for (; (unsigned int)v5 < ((unsigned int)m_20 >> 5 & 0x7ffffff); v5 = v5 + 1) {
         v21 = v5 * 0x230 + m_28;
-        if (!_stricmp((const char *)v21, (const char *)a0)) {
+        if (!_stricmp((const char *)v21, (const char *)str)) {
             return v5 * 0x230 + m_28;
         }
     }
-    RegisterEnvelope("Temp", "raz", a0);
+    RegisterEnvelope("Temp", "raz", (int)str);
     v11 = 0;
     for (; (unsigned int)v11 < ((unsigned int)m_20 >> 5 & 0x7ffffff); v11 = v11 + 1) {
         v26 = v11 * 0x230 + m_28;
-        if (!_stricmp((const char *)v26, (const char *)a0)) {
+        if (!_stricmp((const char *)v26, (const char *)str)) {
             return v11 * 0x230 + m_28;
         }
     }
@@ -2442,7 +2441,7 @@ int EScrapBookSheet::GetScrapbookEnvelopeFromPrefix(int a0)
 }
 
 // EScrapBookSheet::RegisterEmoBagItem(char const*, char const*, char const*)
-void EScrapBookSheet::RegisterEmoBagItem(int a0, int a1, int a2)
+void EScrapBookSheet::RegisterEmoBagItem(const char *str, const char *str2, const char *str3)
 {
     int v96;
     S32 v85;
@@ -2472,14 +2471,14 @@ void EScrapBookSheet::RegisterEmoBagItem(int a0, int a1, int a2)
     int v11;
     int v5;
 
-    v5 = GetScrapbookEnvelopeFromPrefix(a2);
+    v5 = GetScrapbookEnvelopeFromPrefix(str3);
     if (v5 != 0) {
         v92 = 0;
         v34 = 0;
         v21 = 0.0f;
-        (int)strncpy((char *)(int)&v34, (const char *)a0, 255);
+        (int)strncpy((char *)(int)&v34, (const char *)str, 255);
         v93 = 0;
-        (int)strncpy((char *)(int)&v92, (const char *)a1, 255);
+        (int)strncpy((char *)(int)&v92, (const char *)str2, 255);
         v39 = 0;
         v96 = v5 + 0x214;
         v43 = ((Unk *)v96)->Func_00408bc0(0x208, 1, 0);
@@ -2488,52 +2487,52 @@ void EScrapBookSheet::RegisterEmoBagItem(int a0, int a1, int a2)
 }
 
 // EScrapBookSheet::getMovieCountFromPrefix(char const*)
-int EScrapBookSheet::getMovieCountFromPrefix(int a0)
+int EScrapBookSheet::getMovieCountFromPrefix(const char *str)
 {
-    if ((int)strstr((const char *)a0, "CA")) {
+    if ((int)strstr((const char *)str, "CA")) {
         return m_ac;
     }
-    if ((int)strstr((const char *)a0, "BB")) {
+    if ((int)strstr((const char *)str, "BB")) {
         return m_b0;
     }
-    if ((int)strstr((const char *)a0, "NI")) {
+    if ((int)strstr((const char *)str, "NI")) {
         return m_b4;
     }
-    if ((int)strstr((const char *)a0, "SA")) {
+    if ((int)strstr((const char *)str, "SA")) {
         return m_b8;
     }
-    if ((int)strstr((const char *)a0, "LL")) {
+    if ((int)strstr((const char *)str, "LL")) {
         return m_bc;
     }
-    if ((int)strstr((const char *)a0, "LO")) {
+    if ((int)strstr((const char *)str, "LO")) {
         return m_c0;
     }
-    if ((int)strstr((const char *)a0, "MM")) {
+    if ((int)strstr((const char *)str, "MM")) {
         return m_c4;
     }
-    if ((int)strstr((const char *)a0, "TH")) {
+    if ((int)strstr((const char *)str, "TH")) {
         return m_c8;
     }
-    if ((int)strstr((const char *)a0, "WW")) {
+    if ((int)strstr((const char *)str, "WW")) {
         return m_cc;
     }
-    if ((int)strstr((const char *)a0, "AS")) {
+    if ((int)strstr((const char *)str, "AS")) {
         return m_d4;
     }
-    if ((int)strstr((const char *)a0, "MC")) {
+    if ((int)strstr((const char *)str, "MC")) {
         return m_d8;
     }
-    if ((int)strstr((const char *)a0, "MI")) {
+    if ((int)strstr((const char *)str, "MI")) {
         return m_dc;
     }
-    if ((int)strstr((const char *)a0, "BV")) {
+    if ((int)strstr((const char *)str, "BV")) {
         return m_d0;
     }
     return 0;
 }
 
 // EScrapBookSheet::RegisterScrapbookItem(char const*, char const*, char const*)
-void EScrapBookSheet::RegisterScrapbookItem(int a0, int a1, int a2)
+void EScrapBookSheet::RegisterScrapbookItem(const char *str, const char *str2, const char *str3)
 {
     int v96;
     S32 v85;
@@ -2563,17 +2562,17 @@ void EScrapBookSheet::RegisterScrapbookItem(int a0, int a1, int a2)
     int v11;
     int v5;
 
-    if (a0 == 0 || a1 == 0) {
+    if (str == 0 || str2 == 0) {
         return;
     }
-    v5 = GetScrapbookEnvelopeFromPrefix(a2);
+    v5 = GetScrapbookEnvelopeFromPrefix(str3);
     if (v5 != 0) {
         v92 = 0;
         v34 = 0;
         v21 = 0.0f;
-        (int)strncpy((char *)(int)&v34, (const char *)a0, 255);
+        (int)strncpy((char *)(int)&v34, (const char *)str, 255);
         v93 = 0;
-        (int)strncpy((char *)(int)&v92, (const char *)a1, 255);
+        (int)strncpy((char *)(int)&v92, (const char *)str2, 255);
         v39 = 0;
         v96 = v5 + 0x208;
         v43 = ((Unk *)v96)->Func_00408bc0(0x208, 1, 0);
@@ -2582,7 +2581,7 @@ void EScrapBookSheet::RegisterScrapbookItem(int a0, int a1, int a2)
 }
 
 // EScrapBookSheet::RegisterEnvelope(char const*, char const*, char const*)
-void EScrapBookSheet::RegisterEnvelope(int a0, int a1, int a2)
+void EScrapBookSheet::RegisterEnvelope(const char *str, const char *str2, const char *str3)
 {
     S48 v96;
     S60 v85;
@@ -2612,16 +2611,16 @@ void EScrapBookSheet::RegisterEnvelope(int a0, int a1, int a2)
     int v11;
     int v5;
 
-    v5 = a0;
-    if (*(char *)a0 == 47) {
-        v5 = ((GameApp *)g_78bc20)->LookupLocalizedString(a0);
+    v5 = (int)str;
+    if (*(char *)str == 47) {
+        v5 = ((GameApp *)g_78bc20)->LookupLocalizedString(str);
     }
     v80 = 0;
     for (; (unsigned int)v80 < ((unsigned int)m_20 >> 5 & 0x7ffffff); v80 = v80 + 1) {
-        if (strcmp((const char *)(v80 * 0x230 + m_28), (const char *)(a2)) == 0) {
+        if (strcmp((const char *)(v80 * 0x230 + m_28), (const char *)((int)str3)) == 0) {
             (int)strncpy((char *)AtN<560>(m_28 + 10, v80), (const char *)v5, 255);
             *(unsigned char *)(m_28 + v80 * 0x230 + 0x108) = 0;
-            (int)strncpy((char *)AtN<560>(m_28 + 0x109, v80), (const char *)a1, 255);
+            (int)strncpy((char *)AtN<560>(m_28 + 0x109, v80), (const char *)str2, 255);
             *(unsigned char *)(m_28 + v80 * 0x230 + 0x207) = 0;
             return;
         }
@@ -2629,11 +2628,11 @@ void EScrapBookSheet::RegisterEnvelope(int a0, int a1, int a2)
     ((Unk *)&v43)->Func_00638a00();
     (int)strncpy((char *)(int)&v34, (const char *)v5, 255);
     v113 = 0;
-    (int)strncpy((char *)(int)&v94, (const char *)a1, 255);
+    (int)strncpy((char *)(int)&v94, (const char *)str2, 255);
     v113 = 0;
-    (int)strncpy((char *)(int)&v43, (const char *)a2, 10);
+    (int)strncpy((char *)(int)&v43, (const char *)str3, 10);
     v38 = 0;
-    v21 = getMovieCountFromPrefix(a2);
+    v21 = getMovieCountFromPrefix(str3);
     ((Unk *)((int)this + 32))->Func_00649db0((int)&v43);
     ((Unk *)&v26)->Func_00649ce0();
     ((Unk *)&v28)->Func_00649c10();
@@ -2750,7 +2749,7 @@ void EScrapBookSheet::ItemSelected()
     }
     v5 = m_4 * 0x230 + m_28;
     v11 = *(int *)(*(int *)(g_78bc20 + 0x8c64) + 0x1d0);
-    ((Unk *)*(int *)(v11 + 0x170))->Func_0063a110(v5);  // EScrapBookPopup::InitMenu(EScrapBookEnvelope*)
+    ((EScrapBookPopup *)*(int *)(v11 + 0x170))->InitMenu(v5);
     v21 = *(int *)(*(int *)(g_78bc20 + 0x8c64) + 0x1d0);
     v26 = *(int *)(*(int *)(g_78bc20 + 0x8c64) + 0x1d0);
     v28 = *(int *)(v21 + 0x170);
@@ -2815,24 +2814,24 @@ void EScrapBookPopup::Startup()
 }
 
 // EScrapBookPopup::InitMenu(EScrapBookEnvelope*)
-void EScrapBookPopup::InitMenu(int a0)
+void EScrapBookPopup::InitMenu(EScrapBookEnvelope *scrapBookEnvelope)
 {
-    m_130 = a0;
+    m_130 = (int)scrapBookEnvelope;
     m_140 = 0;
     m_144 = 0;
     m_114 = -1;
 }
 
 // EScrapBookPopup::HasVaults(char const*)
-bool EScrapBookPopup::HasVaults(int a0)
+bool EScrapBookPopup::HasVaults(const char *str)
 {
-    if (!_stricmp((const char *)a0, "CA")) {
+    if (!_stricmp((const char *)str, "CA")) {
         return false;
     }
-    if (!_stricmp((const char *)a0, "AS")) {
+    if (!_stricmp((const char *)str, "AS")) {
         return false;
     }
-    if (!_stricmp((const char *)a0, "LL")) {
+    if (!_stricmp((const char *)str, "LL")) {
         return false;
     }
     return true;
@@ -2927,7 +2926,7 @@ int EGameSheet::Construct()
 }
 
 // EGameSheet::Startup(EInGamePage*)
-void EGameSheet::Startup(int a0)
+void EGameSheet::Startup(EInGamePage *inGamePage)
 {
     S36 v21;
     S60 v11;
@@ -2943,7 +2942,7 @@ void EGameSheet::Startup(int a0)
     ((Unk *)((int)this + 16))->Func_00426da0("/GLZD582TO/");
     m_134 = (unsigned int)m_10 >> 5 & 0x7ffffff;
     m_8 = (unsigned int)m_10 >> 5 & 0x7ffffff;
-    m_c = a0;
+    m_c = (int)inGamePage;
     v5 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture("Textures/icons/PsiPowers/basic_braining_patch.tga", 1, 0);
     m_128 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(v5, 0);
     v5 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture("Textures/icons/PsiPowers/Orsman.tga", 1, 0);
@@ -3012,13 +3011,13 @@ void EGameSheet::IncrementMenuSelectionRow()
 }
 
 // EGameSheet::AddCustomMenu(char const*, char const*)
-void EGameSheet::AddCustomMenu(int a0, int a1)
+void EGameSheet::AddCustomMenu(const char *str, const char *str2)
 {
     S28 v5;
 
     Func_0063d180();  // EGameSheet::ClearCustomMenu()
-    ((Unk *)((int)this + 16))->Func_006497d0(0, a0);
-    (int)strncpy((char *)((int)this + 32), (const char *)a1, 255);
+    ((Unk *)((int)this + 16))->Func_006497d0(0, (int)str);
+    (int)strncpy((char *)((int)this + 32), (const char *)str2, 255);
     m_11e = 0;
     m_11f = 1;
     m_8 = (unsigned int)m_10 >> 5 & 0x7ffffff;
@@ -3082,7 +3081,7 @@ int EMapSheet::Construct()
 }
 
 // EMapSheet::Startup(EInGamePage*)
-int EMapSheet::Startup(int a0)
+int EMapSheet::Startup(EInGamePage *inGamePage)
 {
     float v45;
     float v39;
@@ -3092,7 +3091,7 @@ int EMapSheet::Startup(int a0)
     float v11;
     int v5;
 
-    m_c = a0;
+    m_c = (int)inGamePage;
     v5 = (int)_aligned_malloc(120, 16);
     m_1c = v5 != 0 ? ((EMapRenderWindow *)v5)->Construct() : 0;
     v45 = g_78d1a8_f + 2e+02f;
@@ -3108,7 +3107,7 @@ int EMapSheet::Startup(int a0)
 int EMapSheet::ReInit()
 {
     ((Unk *)m_1c)->Func_0063ef20();  // EMapRenderWindow::ReInit()
-    return ((ECamera *)*(int *)(g_78bc20 + 0x8fa0))->SetMapCameraType(2);
+    return ((ECamera *)*(int *)(g_78bc20 + 0x8fa0))->SetMapCameraType((MAPCAMERATYPE)2);
 }
 
 // EMapSheet::Shutdown()
@@ -3118,7 +3117,7 @@ void EMapSheet::Shutdown()
 }
 
 // EMapSheet::OffscreenRender(Input const*)
-void EMapSheet::OffscreenRender(int a0)
+void EMapSheet::OffscreenRender(const Input *input)
 {
     int v11;
     unsigned char v5;
@@ -3128,7 +3127,7 @@ void EMapSheet::OffscreenRender(int a0)
     if (!v5) {
         return;
     }
-    ((V1_iiiiiif *)m_1c)->Call(a0, 1, 0, 0, 0, 0.0f);
+    ((V1_iiiiiif *)m_1c)->Call((int)input, 1, 0, 0, 0, 0.0f);
 }
 
 // EMapSheet::DecrementMenuSelectionRow()
@@ -3233,7 +3232,7 @@ void EMapRenderWindow::Shutdown()
 }
 
 // EMapRenderWindow::Init(ECamera*, EArray<EMesh*>*, EVec2 const&, EVec2 const&)
-int EMapRenderWindow::Init(int a0, int a1, int a2, int a3)
+int EMapRenderWindow::Init(ECamera *camera, int a1, const EVec2 &vec2, const EVec2 &vec2_2)
 {
     S12 v43;
     S60 v38;
@@ -3263,12 +3262,12 @@ int EMapRenderWindow::Init(int a0, int a1, int a2, int a3)
     if (m_58 != 0 || m_5c != 0) {
         Func_0063eaf0();  // EMapRenderWindow::Shutdown()
     }
-    m_14 = *(S8 *)a2;
+    m_14 = *(S8 *)&vec2;
     v21 = (unsigned int)(*(float *)&m_14);
     v11 = (unsigned int)F(float, 0x18);
     m_58 = ((Unk *)*(int *)(g_78bc20 + 0x194))->Func_006846c0(0, v21, v11, 1, 12, 0);
     m_5c = ((Unk *)*(int *)(g_78bc20 + 0x194))->Func_00684bb0(v21, v11, 32);
-    m_24 = *(S8 *)a3;
+    m_24 = *(S8 *)&vec2_2;
     m_10 = 1;
     m_c = 0;
     m_68 = ((ERenderer *)*(int *)(g_78bc20 + 0x194))->CreateVertexBuffer(1, 3, 0, "Map Pos Tri VB");
@@ -3297,7 +3296,7 @@ int EMapRenderWindow::Init(int a0, int a1, int a2, int a3)
     m_64 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(v5, 0);
     ((Unk *)((int)this + 108))->Func_00649b20();
     m_50 = a1;
-    m_4 = a0;
+    m_4 = (int)camera;
     v83 = 16811.64f;
     v70 = 20376.344f;
     v92 = -25585.523f;
@@ -3467,7 +3466,7 @@ void EQuickPage::ClearMenuItems()
 }
 
 // EQuickPage::StartUp(EMenuPage*)
-void EQuickPage::StartUp(int a0)
+void EQuickPage::StartUp(EMenuPage *menuPage)
 {
     int v21;
     int v11;
@@ -3483,7 +3482,7 @@ void EQuickPage::StartUp(int a0)
     v5 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture("Workresource\\Textures\\UI\\arrow.tga", 1, 0);
     m_138 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(v5, 0);
     m_154 = *(int *)(g_78bc20 + 0x83ac);
-    ((EMenuPage *)this)->StartUp(a0);
+    ((EMenuPage *)this)->StartUp(menuPage);
 }
 
 // EQuickPage::Shutdown()
@@ -3589,7 +3588,7 @@ void EQuickPage::ItemSelected()
         v11 = g_78bc20 + 0x9a34;
         v5 = ((EScriptVM *)v11)->FindScriptByName("Debug");
         if (v5 != 0) {
-            ((EScriptObject *)v5)->SendMessage("QuickMenu", 0, m_13c + 0x103, 0);
+            ((EScriptObject *)v5)->SendMessage("QuickMenu", 0, (const char *)(m_13c + 0x103), (EMessagePriority)0);
         }
     }
 }
@@ -3611,7 +3610,7 @@ void EQuickPage::DebugDecrementColumnSelection()
 }
 
 // EQuickPage::AddMenuItem(char const*, char const*)
-void EQuickPage::AddMenuItem(int a0, int a1)
+void EQuickPage::AddMenuItem(const char *str, const char *str2)
 {
     int v11;
     int v5;
@@ -3621,8 +3620,8 @@ void EQuickPage::AddMenuItem(int a0, int a1)
         return;
     }
     v11 = ((Unk *)m_130)->Func_0064ad10(v5);
-    (int)strncpy((char *)(v11 + 0x103), (const char *)a1, 255);
-    (int)strncpy((char *)(v11 + 4), (const char *)a0, 255);
+    (int)strncpy((char *)(v11 + 0x103), (const char *)str2, 255);
+    (int)strncpy((char *)(v11 + 4), (const char *)str, 255);
     ((int *)m_134)[*(int *)(m_130 + 20)] = v5;
     m_e4 = m_e4 + 1;
 }
@@ -3892,24 +3891,24 @@ int EKidBrainPage::GoBack()
 }
 
 // EKidBrain::EKidBrain(char const*, char const*)
-int EKidBrain::Construct(int a0, int a1)
+int EKidBrain::Construct(const char *str, const char *str2)
 {
     S496 v26;
     unsigned char v21;
     S8 v11;
     int v5;
 
-    (int)strncpy((char *)((int)this + 0x107), (const char *)a0, 255);
+    (int)strncpy((char *)((int)this + 0x107), (const char *)str, 255);
     m_205 = 0;
-    _snprintf((char *)(int)&v26, 0x1f4, "WorkResource/Textures/UI/Sayline Heads/%s.tga", a0);
+    _snprintf((char *)(int)&v26, 0x1f4, "WorkResource/Textures/UI/Sayline Heads/%s.tga", (int)str);
     v21 = 0;
-    v5 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture((int)&v26, 1, 0);
+    v5 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture((const char *)&v26, 1, 0);
     m_0 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(v5, 0);
-    _snprintf((char *)(int)&v26, 0x1f4, "WorkResource/Textures/icons/InventoryItems/CO_brainPolaroid%s.tga", a0);
+    _snprintf((char *)(int)&v26, 0x1f4, "WorkResource/Textures/icons/InventoryItems/CO_brainPolaroid%s.tga", (int)str);
     v21 = 0;
-    v5 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture((int)&v26, 1, 0);
+    v5 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture((const char *)&v26, 1, 0);
     m_4 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(v5, 0);
-    (int)strncpy((char *)((int)this + 8), (const char *)((GameApp *)g_78bc20)->LookupLocalizedString(a1), 255);
+    (int)strncpy((char *)((int)this + 8), (const char *)((GameApp *)g_78bc20)->LookupLocalizedString(str2), 255);
     m_106 = 0;
     return (int)this;
 }

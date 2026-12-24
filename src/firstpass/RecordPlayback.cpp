@@ -43,21 +43,11 @@ struct Unk {
     int Func_0054d3c0();
     void Func_0054d820(unsigned char);
     unsigned char Func_0054d8a0();
-    void Func_0054d910();
-    void Func_0054d930();
+    int Func_0054d910();
+    int Func_0054d930();
 };
 
 int Func_0054d620(int, int);
-
-class Class_0054bec0 : public Unk {
-public:
-    void Func_0054d910();
-    void Func_0054d930();
-
-    char pad0[0x14];
-    unsigned char m_14;
-    unsigned char m_15;
-};
 
 class Class_0054d820 : public Unk {
 public:
@@ -87,7 +77,7 @@ public:
 
 class ELoadSaveGame : public Unk {
 public:
-    unsigned char AttractModeLoadTable(int);
+    unsigned char AttractModeLoadTable(const char *);
 };
 
 class EPsiBlastManager : public Unk {
@@ -97,26 +87,28 @@ public:
 
 class ERand : public Unk {
 public:
-    int Seed(int);
+    int Seed(unsigned int);
 };
 
 class ERecordPlayback : public Unk {
 public:
-    int AttractModeRecord(int a0);
+    int AttractModeRecord(const char *str);
     int OverrideAttractMode();
     int reset();
-    void initRandomInterfaceLogs(int a0, unsigned char a1);
-    void AttractModePlaybackUseSavedGame(int a0);
-    int AttractModePlayback(int a0);
+    void initRandomInterfaceLogs(const char *str, bool a1);
+    void AttractModePlaybackUseSavedGame(const char *str);
+    int AttractModePlayback(const char *str);
     bool resetDartTable();
-    void InitPlayback(int a0, unsigned char a1);
+    void InitPlayback(const char *str, bool a1);
     void Close();
-    void RecordArbitrary(int a0, int a1);
-    void PlaybackArbitrary(int a0, int a1);
-    void xtraRecord(int a0, int a1);
-    void xtraPlayback(int a0, int a1);
-    int initPlaybackAttractMode(int);
-    int initRecordAttractMode(int);
+    void RecordArbitrary(unsigned char *a0, int a1);
+    void PlaybackArbitrary(unsigned char *a0, int a1);
+    void StopRecording();
+    void StopPlayback();
+    void xtraRecord(unsigned char *a0, int a1);
+    void xtraPlayback(unsigned char *a0, int a1);
+    int initPlaybackAttractMode(const char *);
+    int initRecordAttractMode(const char *);
 
     int m_0;
     char pad4[0x1];
@@ -125,7 +117,10 @@ public:
     int m_8;
     char padc[0x5];
     unsigned char m_11;
-    char pad12[0x5];
+    char pad12[0x2];
+    unsigned char m_14;
+    unsigned char m_15;
+    char pad16[0x1];
     unsigned char m_17;
     char pad18[0x1];
     unsigned char m_19;
@@ -141,9 +136,9 @@ public:
 
 class EScriptVM : public Unk {
 public:
-    unsigned char CheckOrCreateTable(int, const char *);
+    unsigned char CheckOrCreateTable(EScriptObject *, const char *);
     int FindScriptByName(const char *);
-    bool RunLuaCommands(int, int, int, int);
+    bool RunLuaCommands(const char *, EScriptObject *, float *, unsigned int);
 };
 
 class EUIMenu : public Unk {
@@ -163,17 +158,17 @@ public:
 };
 
 // ERecordPlayback::AttractModeRecord(char const*)
-int ERecordPlayback::AttractModeRecord(int a0)
+int ERecordPlayback::AttractModeRecord(const char *str)
 {
-    initRecordAttractMode(a0);
+    initRecordAttractMode(str);
     m_5 = 1;
-    return ((Unk *)g_78bc20)->Func_004ffa40(a0, 0);
+    return ((Unk *)g_78bc20)->Func_004ffa40((int)str, 0);
 }
 
 // ERecordPlayback::OverrideAttractMode()
 int ERecordPlayback::OverrideAttractMode()
 {
-    Func_0054d930();
+    Func_0054d930();  // ERecordPlayback::StopPlayback()
     return ((GameApp *)g_78bc20)->ReturnToStartMenu();
 }
 
@@ -207,7 +202,7 @@ int ERecordPlayback::reset()
 }
 
 // ERecordPlayback::initRandomInterfaceLogs(char const*, bool)
-void ERecordPlayback::initRandomInterfaceLogs(int a0, unsigned char a1)
+void ERecordPlayback::initRandomInterfaceLogs(const char *str, bool a1)
 {
     int v70;
     int v59;
@@ -219,11 +214,11 @@ void ERecordPlayback::initRandomInterfaceLogs(int a0, unsigned char a1)
     S256 v11;
     S256 v5;
 
-    _snprintf((char *)(int)&v11, 255, "d:\\workresource\\InputRecord\\%s_RlsSimRand.txt", a0);
+    _snprintf((char *)(int)&v11, 255, "d:\\workresource\\InputRecord\\%s_RlsSimRand.txt", (int)str);
     *(char *)((char *)&v11 + 254) = 0;
-    _snprintf((char *)(int)&v21, 255, "d:\\workresource\\InputRecord\\%s_RlsScriptRand.txt", a0);
+    _snprintf((char *)(int)&v21, 255, "d:\\workresource\\InputRecord\\%s_RlsScriptRand.txt", (int)str);
     *(char *)((char *)&v21 + 254) = 0;
-    _snprintf((char *)(int)&v5, 255, "d:\\workresource\\InputRecord\\%s_RlsRenderRand.txt", a0);
+    _snprintf((char *)(int)&v5, 255, "d:\\workresource\\InputRecord\\%s_RlsRenderRand.txt", (int)str);
     *(char *)((char *)&v5 + 254) = 0;
     if (a1) {
         v26 = ((V0_iiii *)g_781d90)->Call((int)&v11, 0x400, 9);
@@ -243,18 +238,18 @@ void ERecordPlayback::initRandomInterfaceLogs(int a0, unsigned char a1)
 }
 
 // ERecordPlayback::AttractModePlaybackUseSavedGame(char const*)
-void ERecordPlayback::AttractModePlaybackUseSavedGame(int a0)
+void ERecordPlayback::AttractModePlaybackUseSavedGame(const char *str)
 {
     int v26;
     S256 v21;
     int v11;
     int v5;
 
-    v5 = (int)strrchr((const char *)a0, 47);
+    v5 = (int)strrchr((const char *)str, 47);
     if (v5 != 0) {
         v5 = v5 + 1;
     } else {
-        v5 = a0;
+        v5 = (int)str;
     }
     (int)strncpy((char *)(int)&v21, (const char *)v5, 255);
     *(char *)((char *)&v21 + 254) = 0;
@@ -262,16 +257,16 @@ void ERecordPlayback::AttractModePlaybackUseSavedGame(int a0)
     if (v26 != 0) {
         *(unsigned char *)v26 = 0;
     }
-    initPlaybackAttractMode((int)&v21);
-    ((ELoadSaveGame *)*(int *)(g_78bc20 + 0x8c80))->AttractModeLoadTable(a0);
+    initPlaybackAttractMode((const char *)&v21);
+    ((ELoadSaveGame *)*(int *)(g_78bc20 + 0x8c80))->AttractModeLoadTable(str);
 }
 
 // ERecordPlayback::AttractModePlayback(char const*)
-int ERecordPlayback::AttractModePlayback(int a0)
+int ERecordPlayback::AttractModePlayback(const char *str)
 {
-    initPlaybackAttractMode(a0);
+    initPlaybackAttractMode(str);
     m_5 = 1;
-    return ((Unk *)g_78bc20)->Func_004ffa40(a0, 0);
+    return ((Unk *)g_78bc20)->Func_004ffa40((int)str, 0);
 }
 
 // ERecordPlayback::resetDartTable()
@@ -291,64 +286,64 @@ bool ERecordPlayback::resetDartTable()
     (int)strncpy((char *)(int)&v39, "self.saved = { }", 255);
     v26 = 0;
     v59 = g_78bc20 + 0x9a34;
-    if (!((EScriptVM *)v59)->CheckOrCreateTable(v5, "saved")) {
-        ((EScriptVM *)(g_78bc20 + 0x9a34))->RunLuaCommands((int)&v39, v5, 0, 0);
+    if (!((EScriptVM *)v59)->CheckOrCreateTable((EScriptObject *)v5, "saved")) {
+        ((EScriptVM *)(g_78bc20 + 0x9a34))->RunLuaCommands((const char *)&v39, (EScriptObject *)v5, 0, 0);
     }
     (int)strncpy((char *)(int)&v39, "self.saved.MM = { }", 255);
     v26 = 0;
-    ((EScriptVM *)(g_78bc20 + 0x9a34))->RunLuaCommands((int)&v39, v5, 0, 0);
+    ((EScriptVM *)(g_78bc20 + 0x9a34))->RunLuaCommands((const char *)&v39, (EScriptObject *)v5, 0, 0);
     (int)strncpy((char *)(int)&v39, "self.saved.NI = { }", 255);
     v26 = 0;
-    ((EScriptVM *)(g_78bc20 + 0x9a34))->RunLuaCommands((int)&v39, v5, 0, 0);
+    ((EScriptVM *)(g_78bc20 + 0x9a34))->RunLuaCommands((const char *)&v39, (EScriptObject *)v5, 0, 0);
     (int)strncpy((char *)(int)&v39, "self.saved.AS = { }", 255);
     v26 = 0;
-    ((EScriptVM *)(g_78bc20 + 0x9a34))->RunLuaCommands((int)&v39, v5, 0, 0);
+    ((EScriptVM *)(g_78bc20 + 0x9a34))->RunLuaCommands((const char *)&v39, (EScriptObject *)v5, 0, 0);
     (int)strncpy((char *)(int)&v39, "self.saved.BB = { }", 255);
     v26 = 0;
-    ((EScriptVM *)(g_78bc20 + 0x9a34))->RunLuaCommands((int)&v39, v5, 0, 0);
+    ((EScriptVM *)(g_78bc20 + 0x9a34))->RunLuaCommands((const char *)&v39, (EScriptObject *)v5, 0, 0);
     (int)strncpy((char *)(int)&v39, "self.saved.MI = { }", 255);
     v26 = 0;
-    ((EScriptVM *)(g_78bc20 + 0x9a34))->RunLuaCommands((int)&v39, v5, 0, 0);
+    ((EScriptVM *)(g_78bc20 + 0x9a34))->RunLuaCommands((const char *)&v39, (EScriptObject *)v5, 0, 0);
     (int)strncpy((char *)(int)&v39, "self.saved.MC = { }", 255);
     v26 = 0;
-    ((EScriptVM *)(g_78bc20 + 0x9a34))->RunLuaCommands((int)&v39, v5, 0, 0);
+    ((EScriptVM *)(g_78bc20 + 0x9a34))->RunLuaCommands((const char *)&v39, (EScriptObject *)v5, 0, 0);
     (int)strncpy((char *)(int)&v39, "self.saved.TH = { }", 255);
     v26 = 0;
-    ((EScriptVM *)(g_78bc20 + 0x9a34))->RunLuaCommands((int)&v39, v5, 0, 0);
+    ((EScriptVM *)(g_78bc20 + 0x9a34))->RunLuaCommands((const char *)&v39, (EScriptObject *)v5, 0, 0);
     (int)strncpy((char *)(int)&v39, "self.saved.CA = { }", 255);
     v26 = 0;
-    ((EScriptVM *)(g_78bc20 + 0x9a34))->RunLuaCommands((int)&v39, v5, 0, 0);
+    ((EScriptVM *)(g_78bc20 + 0x9a34))->RunLuaCommands((const char *)&v39, (EScriptObject *)v5, 0, 0);
     (int)strncpy((char *)(int)&v39, "self.saved.SA = { }", 255);
     v26 = 0;
-    ((EScriptVM *)(g_78bc20 + 0x9a34))->RunLuaCommands((int)&v39, v5, 0, 0);
+    ((EScriptVM *)(g_78bc20 + 0x9a34))->RunLuaCommands((const char *)&v39, (EScriptObject *)v5, 0, 0);
     (int)strncpy((char *)(int)&v39, "self.saved.SACU = { }", 255);
     v26 = 0;
-    ((EScriptVM *)(g_78bc20 + 0x9a34))->RunLuaCommands((int)&v39, v5, 0, 0);
+    ((EScriptVM *)(g_78bc20 + 0x9a34))->RunLuaCommands((const char *)&v39, (EScriptObject *)v5, 0, 0);
     (int)strncpy((char *)(int)&v39, "self.saved.BV = { }", 255);
     v26 = 0;
-    ((EScriptVM *)(g_78bc20 + 0x9a34))->RunLuaCommands((int)&v39, v5, 0, 0);
+    ((EScriptVM *)(g_78bc20 + 0x9a34))->RunLuaCommands((const char *)&v39, (EScriptObject *)v5, 0, 0);
     (int)strncpy((char *)(int)&v39, "self.saved.BVRB = { }", 255);
     v26 = 0;
-    ((EScriptVM *)(g_78bc20 + 0x9a34))->RunLuaCommands((int)&v39, v5, 0, 0);
+    ((EScriptVM *)(g_78bc20 + 0x9a34))->RunLuaCommands((const char *)&v39, (EScriptObject *)v5, 0, 0);
     (int)strncpy((char *)(int)&v39, "self.saved.BVINSeen = 0", 255);
     v26 = 0;
-    ((EScriptVM *)(g_78bc20 + 0x9a34))->RunLuaCommands((int)&v39, v5, 0, 0);
+    ((EScriptVM *)(g_78bc20 + 0x9a34))->RunLuaCommands((const char *)&v39, (EScriptObject *)v5, 0, 0);
     (int)strncpy((char *)(int)&v39, "self.saved.Global = { }", 255);
     v26 = 0;
-    ((EScriptVM *)(g_78bc20 + 0x9a34))->RunLuaCommands((int)&v39, v5, 0, 0);
+    ((EScriptVM *)(g_78bc20 + 0x9a34))->RunLuaCommands((const char *)&v39, (EScriptObject *)v5, 0, 0);
     (int)strncpy((char *)(int)&v39, "self.saved.powers = { }", 255);
     v26 = 0;
-    ((EScriptVM *)(g_78bc20 + 0x9a34))->RunLuaCommands((int)&v39, v5, 0, 0);
+    ((EScriptVM *)(g_78bc20 + 0x9a34))->RunLuaCommands((const char *)&v39, (EScriptObject *)v5, 0, 0);
     (int)strncpy((char *)(int)&v39, "self.saved.Inventory = { }", 255);
     v26 = 0;
-    ((EScriptVM *)(g_78bc20 + 0x9a34))->RunLuaCommands((int)&v39, v5, 0, 0);
+    ((EScriptVM *)(g_78bc20 + 0x9a34))->RunLuaCommands((const char *)&v39, (EScriptObject *)v5, 0, 0);
     (int)strncpy((char *)(int)&v39, "self.player.stats = { }", 255);
     v26 = 0;
-    return ((EScriptVM *)(g_78bc20 + 0x9a34))->RunLuaCommands((int)&v39, v5, 0, 0);
+    return ((EScriptVM *)(g_78bc20 + 0x9a34))->RunLuaCommands((const char *)&v39, (EScriptObject *)v5, 0, 0);
 }
 
 // ERecordPlayback::InitPlayback(char const*, bool)
-void ERecordPlayback::InitPlayback(int a0, unsigned char a1)
+void ERecordPlayback::InitPlayback(const char *str, bool a1)
 {
     int v113;
     int v94;
@@ -368,16 +363,16 @@ void ERecordPlayback::InitPlayback(int a0, unsigned char a1)
 
     m_11 = a1;
     m_8 = m_8 + 1;
-    (int)strncpy((char *)((int)this + 27), (const char *)a0, 255);
+    (int)strncpy((char *)((int)this + 27), (const char *)str, 255);
     if (m_19 == 1) {
-        Func_0054d910();
+        Func_0054d910();  // ERecordPlayback::StopRecording()
     }
     Func_0054d3c0();  // ERecordPlayback::Close()
-    _snprintf((char *)(int)&v70, 255, "d:\\%s", a0);
+    _snprintf((char *)(int)&v70, 255, "d:\\%s", (int)str);
     v45 = 0;
     m_120 = ((V0_iiii *)g_781d90)->Call((int)&v70, 0x400, 9);
     if (m_120 == 0) {
-        _snprintf((char *)(int)&v70, 255, "d:\\workresource\\InputRecord\\%s_Build_%04i.paf", a0, g_70a810);
+        _snprintf((char *)(int)&v70, 255, "d:\\workresource\\InputRecord\\%s_Build_%04i.paf", (int)str, g_70a810);
         v45 = 0;
         m_120 = ((V0_iiii *)g_781d90)->Call((int)&v70, 0x400, 9);
     }
@@ -423,7 +418,7 @@ void ERecordPlayback::Close()
 }
 
 // ERecordPlayback::RecordArbitrary(unsigned char*, int)
-void ERecordPlayback::RecordArbitrary(int a0, int a1)
+void ERecordPlayback::RecordArbitrary(unsigned char *a0, int a1)
 {
     int v5;
 
@@ -432,12 +427,12 @@ void ERecordPlayback::RecordArbitrary(int a0, int a1)
     }
     if (m_120 != 0) {
         v5 = m_120;
-        ((V3_iii *)v5)->Call(a0, a1);
+        ((V3_iii *)v5)->Call((int)a0, a1);
     }
 }
 
 // ERecordPlayback::PlaybackArbitrary(unsigned char*, int)
-void ERecordPlayback::PlaybackArbitrary(int a0, int a1)
+void ERecordPlayback::PlaybackArbitrary(unsigned char *a0, int a1)
 {
     int v5;
 
@@ -446,7 +441,7 @@ void ERecordPlayback::PlaybackArbitrary(int a0, int a1)
     }
     if (m_120 != 0) {
         v5 = m_120;
-        ((V2_iii *)v5)->Call(a0, a1);
+        ((V2_iii *)v5)->Call((int)a0, a1);
     }
 }
 
@@ -496,18 +491,20 @@ unsigned char Class_0054d8a0::Func_0054d8a0()
     return v11;
 }
 
-void Class_0054bec0::Func_0054d910()
+// ERecordPlayback::StopRecording()
+void ERecordPlayback::StopRecording()
 {
     m_14 = 1;
 }
 
-void Class_0054bec0::Func_0054d930()
+// ERecordPlayback::StopPlayback()
+void ERecordPlayback::StopPlayback()
 {
     m_15 = 1;
 }
 
 // ERecordPlayback::xtraRecord(unsigned char*, int)
-void ERecordPlayback::xtraRecord(int a0, int a1)
+void ERecordPlayback::xtraRecord(unsigned char *a0, int a1)
 {
     int v5;
 
@@ -515,11 +512,11 @@ void ERecordPlayback::xtraRecord(int a0, int a1)
         return;
     }
     v5 = m_120;
-    ((V3_iii *)v5)->Call(a0, K(1) * a1);
+    ((V3_iii *)v5)->Call((int)a0, K(1) * a1);
 }
 
 // ERecordPlayback::xtraPlayback(unsigned char*, int)
-void ERecordPlayback::xtraPlayback(int a0, int a1)
+void ERecordPlayback::xtraPlayback(unsigned char *a0, int a1)
 {
     int v5;
 
@@ -527,5 +524,5 @@ void ERecordPlayback::xtraPlayback(int a0, int a1)
         return;
     }
     v5 = m_120;
-    ((V2_iii *)v5)->Call(a0, K(1) * a1);
+    ((V2_iii *)v5)->Call((int)a0, K(1) * a1);
 }

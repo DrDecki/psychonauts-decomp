@@ -35,7 +35,6 @@ struct Unk {
     float Func_00413570();
     int Func_004136d0(int, int);
     int Func_00414770(int, int);
-    int Func_00418a10(int, int);
     int Func_00433c40(int, float);
     int Func_00433e00(int);
     int Func_00433e50(int, int);
@@ -63,7 +62,7 @@ int Func_006aef20(int);
 int Func_006af650(int, int);
 int Lua_LSOToEntity(int, int, int, int);
 float Lua_ToNumberStrict(int, int, int);
-bool _lh_checkArgs(int, int, int);
+bool _lh_checkArgs(lua_State *, int, int);
 
 class Class_005ecc00 : public Unk {
 public:
@@ -98,23 +97,23 @@ public:
 
 class EEntity : public Unk {
 public:
-    bool SetPhysics(int);
-    int onSupporting(int);
+    bool SetPhysics(EPhysics *);
+    int onSupporting(EEntity *);
 };
 
 class EMeshEntity : public Unk {
 public:
-    int Construct(int, int);
+    int Construct(EDomain *, const char *);
     int Destruct();
 };
 
 class EMoverEntity : public Unk {
 public:
-    int Construct(int a0, int a1);
+    int Construct(EDomain *domain, const char *str);
     int Func_005ec6c0(int a0);
     void ResetPhysics();
-    int onSupporting(int a0);
-    void ApplyImpulse(int a0, int a1);
+    int onSupporting(EEntity *entity);
+    void ApplyImpulse(const EVec3 &vec3, const EVec3 &vec3_2);
 
     int m_0;
     char pad4[0xc];
@@ -125,13 +124,13 @@ public:
 
 class EMoverPhysics : public Unk {
 public:
-    int Construct(int a0);
+    int Construct(EMoverEntity *moverEntity);
     int Func_005ec890(int a0);
     int SetMass(float a0);
     int CalculateMassDistribution(int a0);
     void ResetBody();
     void SetAnchorSpring(int a0);
-    int Move(int a0, float a1);
+    int Move(EMat4 &mat4, float a1);
 
     int m_0;
     char pad4[0x4c];
@@ -148,7 +147,7 @@ public:
 
 class EPhysics : public Unk {
 public:
-    int Construct(int);
+    int Construct(EEntity *);
     int Destruct();
     unsigned char SetAbsPosition(int, int);
     int SetFlag(int, int);
@@ -156,24 +155,29 @@ public:
 
 class ERBSpring : public Unk {
 public:
-    int Construct(float, float, int, int);
+    int Construct(float, float, const EVec3 *, const EVec3 *);
 };
 
 class ERBWaterSpring : public Unk {
 public:
-    int Construct(float, float, float, float, int);
+    int Construct(float, float, float, float, const EVec3 &);
 };
 
 class ERigidBody : public Unk {
 public:
-    int AddAffector(int);
-    int ApplyImpulse(int, int);
+    int AddAffector(ERBAffector *);
+    int ApplyImpulse(const EVec3 &, const EVec3 &);
     int ClearAffectors();
-    int Construct(int);
+    int Construct(EEntity *);
     int Destruct();
     int GetState(float);
     int SetMass(float);
-    int SetMassDistribution(int);
+    int SetMassDistribution(const EVec3 &);
+};
+
+class EVec3 : public Unk {
+public:
+    int Cross(int, int);
 };
 
 // ForceLink_Mover()
@@ -182,9 +186,9 @@ void ForceLink_Mover()
 }
 
 // EMoverEntity::EMoverEntity(EDomain*, char const*)
-int EMoverEntity::Construct(int a0, int a1)
+int EMoverEntity::Construct(EDomain *domain, const char *str)
 {
-    ((EMeshEntity *)this)->Construct(a0, a1);
+    ((EMeshEntity *)this)->Construct(domain, str);
     m_0 = (int)&g_713364_c;
     m_110 = 0;
     return (int)this;
@@ -206,48 +210,48 @@ void EMoverEntity::ResetPhysics()
 
     if (!m_110) {
         v5 = (int)_aligned_malloc(0x2c0, 16);
-        ((EEntity *)this)->SetPhysics(v5 != 0 ? ((EMoverPhysics *)v5)->Construct((int)this) : 0);
+        ((EEntity *)this)->SetPhysics((EPhysics *)(v5 != 0 ? ((EMoverPhysics *)v5)->Construct((EMoverEntity *)this) : 0));
     }
     m_110 = 1;
 }
 
 // EMoverEntity::onSupporting(EEntity*)
-int EMoverEntity::onSupporting(int a0)
+int EMoverEntity::onSupporting(EEntity *entity)
 {
     int v11;
     int v5;
 
-    v5 = *(int *)(a0 + 16);
+    v5 = *(int *)((int)entity + 16);
     v11 = m_10;
     ((Unk *)v11)->Func_005ed550(v5);
-    return ((EEntity *)this)->onSupporting(a0);
+    return ((EEntity *)this)->onSupporting(entity);
 }
 
 // EMoverEntity::ApplyImpulse(EVec3 const&, EVec3 const&)
-void EMoverEntity::ApplyImpulse(int a0, int a1)
+void EMoverEntity::ApplyImpulse(const EVec3 &vec3, const EVec3 &vec3_2)
 {
     int v5;
 
     v5 = m_10;
-    ((ERigidBody *)(v5 + 0x18c))->ApplyImpulse(a0, a1);
+    ((ERigidBody *)(v5 + 0x18c))->ApplyImpulse(vec3, vec3_2);
 }
 
 // EMoverPhysics::EMoverPhysics(EMoverEntity*)
-int EMoverPhysics::Construct(int a0)
+int EMoverPhysics::Construct(EMoverEntity *moverEntity)
 {
     int v26;
     int v21;
     int v11;
     int v5;
 
-    ((EPhysics *)this)->Construct(a0);
+    ((EPhysics *)this)->Construct((EEntity *)moverEntity);
     m_0 = (int)&g_7133ec_c;
     v5 = (int)this + 0x180;
     *(float *)(v5 + 8) = 0.0f;
     *(float *)(v5 + 4) = 0.0f;
     *(float *)v5 = 0.0f;
     v11 = m_50;
-    ((ERigidBody *)((int)this + 0x18c))->Construct(v11);
+    ((ERigidBody *)((int)this + 0x18c))->Construct((EEntity *)v11);
     m_22c = -1;
     m_230 = 0;
     v21 = (int)this + 0x240;
@@ -334,7 +338,7 @@ int EMoverPhysics::CalculateMassDistribution(int a0)
             *(S12 *)&v5 = *(S12 *)&v157;
         }
     }
-    return ((ERigidBody *)((int)this + 0x18c))->SetMassDistribution((int)&v5);
+    return ((ERigidBody *)((int)this + 0x18c))->SetMassDistribution(*(const EVec3 *)&v5);
 }
 
 int Class_005ecc00::Func_005ecc00()
@@ -389,7 +393,7 @@ void EMoverPhysics::SetAnchorSpring(int a0)
 }
 
 // EMoverPhysics::Move(EMat4&, float)
-int EMoverPhysics::Move(int a0, float a1)
+int EMoverPhysics::Move(EMat4 &mat4, float a1)
 {
     A64 v83;
     A64 v70;
@@ -435,14 +439,14 @@ int EMoverPhysics::Move(int a0, float a1)
         *(float *)((char *)&v39 + 56) = *(float *)(v28 + 8);
         memcpy((void *)&v45, (void *)&v39, 64);
         ((Unk *)&v45)->Func_00433e50((int)&v59, (int)this + 0x280);
-        memcpy((void *)a0, (void *)&v59, 64);
+        memcpy((void *)&mat4, (void *)&v59, 64);
     } else {
         ((Unk *)(v28 + 24))->Func_0069f3b0((int)&v70);
         *(float *)((char *)&v70 + 48) = *(float *)v28;
         *(float *)((char *)&v70 + 52) = *(float *)(v28 + 4);
         *(float *)((char *)&v70 + 56) = *(float *)(v28 + 8);
         memcpy((void *)&v83, (void *)&v70, 64);
-        memcpy((void *)a0, (void *)&v83, 64);
+        memcpy((void *)&mat4, (void *)&v83, 64);
     }
     *(S12 *)((int)this + 104) = *(S12 *)(v28 + 12);
     return 7;
@@ -480,7 +484,7 @@ void Class_005ed550::Func_005ed550(int a0)
     ((Unk *)(a0 + 104))->Func_00401dc0((int)&v11, a0 + 116);
     ((Unk *)((Unk *)&v11)->Func_00401e20((int)&v26, (int)&v21))->Func_00401e80((int)&v5, v39);
     *(S12 *)&v28 = *(S12 *)(a0 + 64);
-    ((ERigidBody *)((int)this + 0x18c))->ApplyImpulse((int)&v5, (int)&v28);
+    ((ERigidBody *)((int)this + 0x18c))->ApplyImpulse(*(const EVec3 *)&v5, *(const EVec3 *)&v28);
 }
 
 float Class_005ed5f0::Func_005ed5f0()
@@ -492,7 +496,7 @@ float Class_005ed5f0::Func_005ed5f0()
 
     ((Unk *)((int)this + 12))->Func_00401e20((int)&v21, (int)this);
     ((Unk *)((int)this + 24))->Func_00401e20((int)&v11, (int)this);
-    ((Unk *)&v11)->Func_00418a10((int)&v5, (int)&v21);
+    ((EVec3 *)&v11)->Cross((int)&v5, (int)&v21);
     return ((Unk *)&v5)->Func_00413570() * 0.5f;
 }
 
@@ -535,7 +539,7 @@ int Func_005ed9d0(int a0)
     int v5;
 
     v5 = Func_006aef20(a0);  // lua_gettop
-    if (!_lh_checkArgs(a0, 3, 9)) {
+    if (!_lh_checkArgs((lua_State *)a0, 3, 9)) {
         return 0;
     }
     v11 = Lua_LSOToEntity(a0, 1, 0, (int)&g_78ce94_c);
@@ -589,17 +593,17 @@ int Func_005ed9d0(int a0)
     }
     if ((unsigned char)v190) {
         v102 = *(int *)(v11 + 16);
-        ((Unk *)(v102 + 0x280))->Func_004136d0((int)&v8, (int)&v92);  // EMatrix::TransformPoint
+        ((Unk *)(v102 + 0x280))->Func_004136d0((int)&v8, (int)&v92);  // EMat4::TransformPoint
         *(S12 *)&v92 = *(S12 *)&v8;
     }
     v19 = (int)_aligned_malloc(36, 16);
     if (v19 != 0) {
-        v194 = ((ERBSpring *)v19)->Construct(v39, v26, (int)&v92, v59);
+        v194 = ((ERBSpring *)v19)->Construct(v39, v26, (const EVec3 *)&v92, (const EVec3 *)v59);
     } else {
         v194 = 0;
     }
     v45 = v194;
-    v21 = ((ERigidBody *)v70)->AddAffector(v45);
+    v21 = ((ERigidBody *)v70)->AddAffector((ERBAffector *)v45);
     Func_006af650(a0, v21);  // lua_pushint
     v140 = *(int *)(v11 + 16);
     ((Unk *)v140)->Func_005ed180(v21);  // EMoverPhysics::SetAnchorSpring(int)
@@ -631,7 +635,7 @@ int Func_005ee6d0(int a0)
     int v5;
 
     v5 = Func_006aef20(a0);  // lua_gettop
-    if (!_lh_checkArgs(a0, 8, 8)) {
+    if (!_lh_checkArgs((lua_State *)a0, 8, 8)) {
         return 0;
     }
     v11 = Lua_LSOToEntity(a0, 1, 0, (int)&g_78ce94_c);
@@ -651,15 +655,15 @@ int Func_005ee6d0(int a0)
     v153 = *(int *)(v11 + 16);
     v59 = v153 + 0x18c;
     v157 = *(int *)(v11 + 16);
-    ((Unk *)(v157 + 0x280))->Func_004136d0((int)&v92, (int)&v91);  // EMatrix::TransformPoint
+    ((Unk *)(v157 + 0x280))->Func_004136d0((int)&v92, (int)&v91);  // EMat4::TransformPoint
     *(S12 *)&v91 = *(S12 *)&v92;
     v93 = (int)_aligned_malloc(40, 16);
     if (v93 != 0) {
-        v19 = ((ERBWaterSpring *)v93)->Construct(v45, v39, v28, v26, (int)&v91);
+        v19 = ((ERBWaterSpring *)v93)->Construct(v45, v39, v28, v26, *(const EVec3 *)&v91);
     } else {
         v19 = 0;
     }
-    v21 = ((ERigidBody *)v59)->AddAffector(v19);
+    v21 = ((ERigidBody *)v59)->AddAffector((ERBAffector *)v19);
     Func_006af650(a0, v21);  // lua_pushint
     return 1;
 }
@@ -684,7 +688,7 @@ int Func_005ee8e0()
     }
     *(S12 *)&v26 = *(S12 *)(v11 + 64);
     v39 = ((Unk *)(v21 + 16))->Func_006927c0((int)&v28);
-    ((Unk *)v39)->Func_004136d0((int)&v45, (int)&v26);  // EMatrix::TransformPoint
+    ((Unk *)v39)->Func_004136d0((int)&v45, (int)&v26);  // EMat4::TransformPoint
     v59 = *(int *)(v21 + 80);
     return 0;
 }

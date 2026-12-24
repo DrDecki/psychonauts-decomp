@@ -20,7 +20,6 @@ extern int g_78bc20;
 
 // member functions of any class
 struct Unk {
-    float Func_00401900(int);
     int Func_00401e20(int, int);
     int Func_00408ca0(int, int);
     int Func_004136d0(int, int);
@@ -31,7 +30,6 @@ struct Unk {
     int Func_00612450(int);
     void Func_00613600(int);
     int Func_00613680(int);
-    void Func_00614180(int);
     int Func_00614250(int);
     int Func_00614320(int, int);
 };
@@ -66,10 +64,6 @@ public:
 class Class_00613600 : public Unk {
 public:
     void Func_00613600(int a0);
-    void Func_00614180(int a0);
-
-    char pad0[0x110];
-    int m_110;
 };
 
 class Class_00613680 : public Unk {
@@ -99,18 +93,18 @@ public:
 
 class EEntity : public Unk {
 public:
-    unsigned char GetValue_004217f0(int, int);
-    unsigned char GetValue_00421840(int, int);
+    unsigned char GetValue_004217f0(const char *, float &);
+    unsigned char GetValue_00421840(const char *, const char **);
 };
 
 class EGameTextureManager : public Unk {
 public:
-    int AddTexture(int, int, int);
+    int AddTexture(const char *, unsigned int, EBitmap *);
 };
 
 class EMeshEntity : public Unk {
 public:
-    int Construct(int, int);
+    int Construct(EDomain *, const char *);
     int Destruct();
     static bool InActions(int, int, int, int);
     int ProcessFrame(float);
@@ -124,18 +118,20 @@ public:
 
 class EScriptVM : public Unk {
 public:
-    unsigned char GetScriptTableValueFromId(int, const char *, int);
+    unsigned char GetScriptTableValueFromId(const EScriptObject *, const char *, int &);
 };
 
 class ETrampolineEntity : public Unk {
 public:
-    int Construct(int a0, int a1);
+    int Construct(EDomain *domain, const char *str);
     int Func_00612450(int a0);
     int Destruct();
     void ProcessFrame(float a0);
     void onBeginLevel();
+    void SetBouncer(EMeshEntity *meshEntity);
     int CalculateCenter();
     int DoBounce();
+    int SetBouncer(int);
 
     int m_0;
     char pad4[0x8];
@@ -153,7 +149,12 @@ public:
 
 class ETriggerBase : public Unk {
 public:
-    static int Get(int);
+    static int Get(unsigned int);
+};
+
+class EVec3 : public Unk {
+public:
+    float Dot(const EVec3 &);
 };
 
 class GameApp : public Unk {
@@ -241,7 +242,7 @@ int Func_006122a0(int a0, int a1, float a2)
 }
 
 // ETrampolineEntity::ETrampolineEntity(EDomain*, char const*)
-int ETrampolineEntity::Construct(int a0, int a1)
+int ETrampolineEntity::Construct(EDomain *domain, const char *str)
 {
     float v70;
     float v59;
@@ -253,7 +254,7 @@ int ETrampolineEntity::Construct(int a0, int a1)
     int v11;
     int v5;
 
-    ((EMeshEntity *)this)->Construct(a0, a1);
+    ((EMeshEntity *)this)->Construct(domain, str);
     m_0 = (int)&g_71422c_c;
     m_110 = 0;
     m_114 = 0;
@@ -348,11 +349,11 @@ void ETrampolineEntity::onBeginLevel()
         m_114 = Func_006a6e50(m_114, 26);  // StrDup
     }
     if (m_114 != 0) {
-        m_118 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture(m_114, 8, 0);
+        m_118 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture((const char *)(m_114), 8, 0);
     }
     v5 = -1;
     v59 = m_c;
-    ((EScriptVM *)(g_78bc20 + 0x9a34))->GetScriptTableValueFromId(v59, "hTrig", (int)&v5);
+    ((EScriptVM *)(g_78bc20 + 0x9a34))->GetScriptTableValueFromId((const EScriptObject *)v59, "hTrig", *(int *)&v5);
     m_11c = v5;
     v21 = ETriggerBase::Get(m_11c);
     v11 = v21;
@@ -399,7 +400,7 @@ void Class_00613600::Func_00613600(int a0)
             ((EMeshEntity *)a0)->SetNewActionEx_00440b30(g_77e930, 0, 1, 0);
         }
     }
-    Func_00614180(a0);
+    ((ETrampolineEntity *)this)->SetBouncer(a0);
 }
 
 int Class_00613680::Func_00613680(int a0)
@@ -416,11 +417,12 @@ int Class_00613680::Func_00613680(int a0)
     v26 = 0.0f;
     v21 = v28;
     v11 = 0.0f;
-    ((Unk *)(v5 + 16))->Func_004136d0(a0, (int)&v26);  // EMatrix::TransformPoint
+    ((Unk *)(v5 + 16))->Func_004136d0(a0, (int)&v26);  // EMat4::TransformPoint
     return a0;
 }
 
-void Class_00613600::Func_00614180(int a0)
+// ETrampolineEntity::SetBouncer(EMeshEntity*)
+void ETrampolineEntity::SetBouncer(EMeshEntity *meshEntity)
 {
     int v59;
     int v45;
@@ -438,7 +440,7 @@ void Class_00613600::Func_00614180(int a0)
         v11 = 1 << (K(32) & 31);
         ((int *)v26)[v21] = ~v11 & ((int *)v26)[v21];
     }
-    m_110 = a0;
+    m_110 = (int)meshEntity;
     if (m_110 != 0) {
         v28 = *(int *)(m_110 + 16);
         v59 = v28 + 148;
@@ -469,7 +471,7 @@ int Func_006142c0(int a0, int a1, int a2)
     int v5;
 
     v5 = a2;
-    ((EEntity *)a0)->GetValue_00421840(a1, (int)&v5);
+    ((EEntity *)a0)->GetValue_00421840((const char *)a1, (const char **)&v5);
     return v5;
 }
 
@@ -478,7 +480,7 @@ float Func_006142f0(int a0, int a1, float a2)
     float v5;
 
     v5 = a2;
-    ((EEntity *)a0)->GetValue_004217f0(a1, (int)&v5);
+    ((EEntity *)a0)->GetValue_004217f0((const char *)a1, *(float *)&v5);
     return v5;
 }
 
@@ -488,7 +490,7 @@ int Class_00614320::Func_00614320(int a0, int a1)
     float v11;
     S12 v5;
 
-    v11 = ((Unk *)a1)->Func_00401900((int)this) + m_c;
+    v11 = ((EVec3 *)a1)->Dot(*(const EVec3 *)this) + m_c;
     ((Unk *)a1)->Func_00401e20(a0, Func_004135c0((int)&v5, v11, (int)this));
     return a0;
 }

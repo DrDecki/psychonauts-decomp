@@ -148,7 +148,6 @@ struct Unk {
     void Func_0049aea0(unsigned char);
     int Func_0049aec0(int);
     bool Func_0049b4b0(int, int);
-    int Func_0049bbf0(int, int, int, float, float);
     unsigned char Func_004a13e0();
     int Func_004a1400();
     int Func_004a1430(int);
@@ -193,7 +192,7 @@ class ELineParticleEntity : public Unk {
 public:
     float fakeRandFloat_0049ac30(float a0, float a1, float a2);
     float fakeRandFloat_0049acf0(float a0, float a1);
-    int Construct(int a0, int a1);
+    int Construct(EDomain *domain, const char *str);
     bool Func_0049ae40();
     bool Func_0049ae50();
     void Func_0049ae60();
@@ -207,12 +206,13 @@ public:
     void Render();
     int Update(float a0);
     void AttractModeReset();
-    void DrawLine(int a0, int a1, int a2);
-    void DrawCurve(int a0, int a1, int a2, int a3, int a4, int a5);
-    void DrawCurveSeg(int a0, int a1, int a2, float a3, float a4);
+    void DrawLine(EVec3 *vec3, int a1, const EVec4 &vec4);
+    void DrawCurve(EVec3 *vec3, int a1, int a2, const EVec4 &vec4, const int *a4, const float *a5);
+    void DrawCurveSeg(EPositionCurveSegment &positionCurveSegment, int a1, const EVec4 &vec4, float a3, float a4);
     void BufferSizeSanityCheck();
     int DebugDumpInfo();
-    void DrawWaveyLineShape(int a0, int a1, int a2, int a3, int a4, int a5);
+    void DrawWaveyLineShape(const EMat4 &mat4, const EVec3 &vec3, const EVec3 &vec3_2, int a3, int a4, const EVec4 *vec4);
+    int DrawCurveSeg(int, int, int, float, float);
 
     int m_0;
     char pad4[0x1c];
@@ -247,7 +247,7 @@ public:
 class EParticleEmitterEntity : public Unk {
 public:
     void RunAffectors();
-    int Construct(int, int);
+    int Construct(EDomain *, const char *);
     int Destruct();
     int RequestRender();
     int Update(float);
@@ -256,8 +256,8 @@ public:
 
 class EPositionCurveSegment : public Unk {
 public:
-    int InitCatmullRom(int);
-    int InitKochanekBartels(int, float, float, float);
+    int InitCatmullRom(const EVec3 *);
+    int InitKochanekBartels(const EVec3 *, float, float, float);
 };
 
 class ERand : public Unk {
@@ -267,18 +267,18 @@ public:
 
 class ESoftLineParticleEntity : public Unk {
 public:
-    int Construct(int a0, int a1);
+    int Construct(EDomain *domain, const char *str);
     unsigned char Func_004a13e0();
     int Func_004a1400();
     int Func_004a1430(int a0);
     int Destruct();
     void AttractModeReset();
-    int UpdateShape(int a0, int a1);
-    void DrawWaveyEllipse(int a0, int a1, int a2, int a3);
-    void DrawWaveyHelix(int a0, int a1, int a2, int a3, int a4, int a5);
-    void SetActiveWaveyShape(int a0);
+    int UpdateShape(EWaveyShape *waveyShape, int a1);
+    void DrawWaveyEllipse(const EMat4 &mat4, int a1, int a2, const EVec4 &vec4);
+    void DrawWaveyHelix(const EMat4 &mat4, EMat4 &mat4_2, int a2, int a3, int a4, const EVec4 &vec4);
+    void SetActiveWaveyShape(unsigned int a0);
     int AddWaveyLineShape(int a0);
-    int SetWaveyCircleShape(int a0, int a1, int a2);
+    int SetWaveyCircleShape(EMat4 &mat4, int a1, EVec4 &vec4);
 
     int m_0;
     char pad4[0x19c];
@@ -322,9 +322,9 @@ float ELineParticleEntity::fakeRandFloat_0049acf0(float a0, float a1)
 }
 
 // ELineParticleEntity::ELineParticleEntity(EDomain*, char const*)
-int ELineParticleEntity::Construct(int a0, int a1)
+int ELineParticleEntity::Construct(EDomain *domain, const char *str)
 {
-    ((EParticleEmitterEntity *)this)->Construct(a0, a1);
+    ((EParticleEmitterEntity *)this)->Construct(domain, str);
     m_0 = (int)&g_706c9c_c;
     m_1a8 = 0.016666668f;
     m_1a0 = 0.016666668f;
@@ -452,19 +452,19 @@ bool Class_0049b4b0::Func_0049b4b0(int a0, int a1)
 }
 
 // ELineParticleEntity::DrawLine(EVec3*, int, EVec4 const&)
-void ELineParticleEntity::DrawLine(int a0, int a1, int a2)
+void ELineParticleEntity::DrawLine(EVec3 *vec3, int a1, const EVec4 &vec4)
 {
     int v5;
 
     v5 = 0;
     for (; v5 < a1 - 1; v5 = v5 + 1) {
-        ((V35_iiifi *)this)->Call(v5 * 12 + a0, (v5 + 1) * 12 + a0, m_d8, a2);
+        ((V35_iiifi *)this)->Call(v5 * 12 + (int)vec3, (v5 + 1) * 12 + (int)vec3, m_d8, (int)&vec4);
     }
     ((Bits8<0, 1> *)&m_124)->v = 1;
 }
 
 // ELineParticleEntity::DrawCurve(EVec3*, int, int, EVec4 const&, int const*, float const*)
-void ELineParticleEntity::DrawCurve(int a0, int a1, int a2, int a3, int a4, int a5)
+void ELineParticleEntity::DrawCurve(EVec3 *vec3, int a1, int a2, const EVec4 &vec4, const int *a4, const float *a5)
 {
     S60 v19;
     S60 v8;
@@ -504,18 +504,18 @@ void ELineParticleEntity::DrawCurve(int a0, int a1, int a2, int a3, int a4, int 
         v5 = 1;
         for (; v5 < a1 - 2; v5 = v5 + 1) {
             if (((int *)a4)[v45] == 0) {
-                v91 = ((int *)a4)[v5] == 1 ? v5 * 12 + a0 : v83 * 12 + a0;
+                v91 = ((int *)a4)[v5] == 1 ? v5 * 12 + (int)vec3 : v83 * 12 + (int)vec3;
                 *(S12 *)&v39 = *(S12 *)v91;
-                *(S12 *)&v28 = *(S12 *)(v5 * 12 + a0);
-                *(S12 *)&v26 = *(S12 *)(v45 * 12 + a0);
-                v92 = ((int *)a4)[v59] == 1 ? v45 * 12 + a0 : v59 * 12 + a0;
+                *(S12 *)&v28 = *(S12 *)(v5 * 12 + (int)vec3);
+                *(S12 *)&v26 = *(S12 *)(v45 * 12 + (int)vec3);
+                v92 = ((int *)a4)[v59] == 1 ? v45 * 12 + (int)vec3 : v59 * 12 + (int)vec3;
                 *(S12 *)&v21 = *(S12 *)v92;
                 if (((Unk *)((Unk *)&v26)->Func_00401e20((int)&v93, (int)&v28))->Func_00422a10() > (float)(g_706c88_f * g_706c88_f)) {
-                    ((EPositionCurveSegment *)&v70)->InitKochanekBartels((int)&v39, ((int *)a4)[v5] != 0 ? -1.0f : 0.0f, 0.0f, 0.0f);
+                    ((EPositionCurveSegment *)&v70)->InitKochanekBartels((const EVec3 *)&v39, ((int *)a4)[v5] != 0 ? -1.0f : 0.0f, 0.0f, 0.0f);
                     if (a5 != 0) {
-                        Func_0049bbf0((int)&v70, a2, a3, ((float *)a5)[v5], ((float *)a5)[v45]);  // ELineParticleEntity::DrawCurveSeg(EPositionCurveSegment&, int, EVec4 const&, float, float)
+                        DrawCurveSeg((int)&v70, a2, (int)&vec4, ((float *)a5)[v5], ((float *)a5)[v45]);
                     } else {
-                        Func_0049bbf0((int)&v70, a2, a3, m_d8, m_d8);  // ELineParticleEntity::DrawCurveSeg(EPositionCurveSegment&, int, EVec4 const&, float, float)
+                        DrawCurveSeg((int)&v70, a2, (int)&vec4, m_d8, m_d8);
                     }
                 }
             }
@@ -532,12 +532,12 @@ void ELineParticleEntity::DrawCurve(int a0, int a1, int a2, int a3, int a4, int 
     } else {
         v5 = 1;
         for (; v5 < a1 - 2; v5 = v5 + 1) {
-            *(S12 *)&v39 = *(S12 *)(v83 * 12 + a0);
-            *(S12 *)&v28 = *(S12 *)(v5 * 12 + a0);
-            *(S12 *)&v26 = *(S12 *)(v45 * 12 + a0);
-            *(S12 *)&v21 = *(S12 *)(v59 * 12 + a0);
-            ((EPositionCurveSegment *)&v70)->InitCatmullRom((int)&v39);
-            Func_0049bbf0((int)&v70, a2, a3, m_d8, m_d8);  // ELineParticleEntity::DrawCurveSeg(EPositionCurveSegment&, int, EVec4 const&, float, float)
+            *(S12 *)&v39 = *(S12 *)(v83 * 12 + (int)vec3);
+            *(S12 *)&v28 = *(S12 *)(v5 * 12 + (int)vec3);
+            *(S12 *)&v26 = *(S12 *)(v45 * 12 + (int)vec3);
+            *(S12 *)&v21 = *(S12 *)(v59 * 12 + (int)vec3);
+            ((EPositionCurveSegment *)&v70)->InitCatmullRom((const EVec3 *)&v39);
+            DrawCurveSeg((int)&v70, a2, (int)&vec4, m_d8, m_d8);
             if (v5 != 0) {
                 v83 = v83 + 1;
             }
@@ -552,7 +552,7 @@ void ELineParticleEntity::DrawCurve(int a0, int a1, int a2, int a3, int a4, int 
 }
 
 // ELineParticleEntity::DrawCurveSeg(EPositionCurveSegment&, int, EVec4 const&, float, float)
-void ELineParticleEntity::DrawCurveSeg(int a0, int a1, int a2, float a3, float a4)
+void ELineParticleEntity::DrawCurveSeg(EPositionCurveSegment &positionCurveSegment, int a1, const EVec4 &vec4, float a3, float a4)
 {
     S12 v93;
     int v92;
@@ -568,9 +568,9 @@ void ELineParticleEntity::DrawCurveSeg(int a0, int a1, int a2, float a3, float a
     S12 v11;
     float v5;
 
-    *(S16 *)&v45 = *(S16 *)a2;
+    *(S16 *)&v45 = *(S16 *)&vec4;
     v26 = v39;
-    ((Unk *)a0)->Func_006a0bc0((int)&v11, 0.0f);
+    ((Unk *)&positionCurveSegment)->Func_006a0bc0((int)&v11, 0.0f);
     v59 = 0.0f;
     v70 = 0.0f;
     v83 = 0.0f;
@@ -580,7 +580,7 @@ void ELineParticleEntity::DrawCurveSeg(int a0, int a1, int a2, float a3, float a
     v5 = a3;
     v92 = 0;
     for (; v92 < a1; v92 = v92 + 1) {
-        *(S12 *)&v83 = *(S12 *)((Unk *)a0)->Func_006a0bc0((int)&v93, v21);
+        *(S12 *)&v83 = *(S12 *)((Unk *)&positionCurveSegment)->Func_006a0bc0((int)&v93, v21);
         ((V34_iiiffi *)this)->Call((int)&v11, (int)&v83, v5, (float)(v5 + v91), (int)&v45);
         v21 = v21 + v28;
         v5 = v5 + v91;
@@ -604,11 +604,11 @@ int ELineParticleEntity::DebugDumpInfo()
 }
 
 // ESoftLineParticleEntity::ESoftLineParticleEntity(EDomain*, char const*)
-int ESoftLineParticleEntity::Construct(int a0, int a1)
+int ESoftLineParticleEntity::Construct(EDomain *domain, const char *str)
 {
     int v5;
 
-    ((ELineParticleEntity *)this)->Construct(a0, a1);
+    ((ELineParticleEntity *)this)->Construct(domain, str);
     m_0 = (int)&g_706dcc_c;
     v5 = (int)this + 0x1e0;
     memcpy((void *)v5, (void *)&g_7933e0_c, 64);
@@ -669,28 +669,28 @@ void ESoftLineParticleEntity::AttractModeReset()
 }
 
 // ESoftLineParticleEntity::UpdateShape(EWaveyShape*, float)
-int ESoftLineParticleEntity::UpdateShape(int a0, int a1)
+int ESoftLineParticleEntity::UpdateShape(EWaveyShape *waveyShape, int a1)
 {
     return ((V28_i *)this)->Call();
 }
 
 // ESoftLineParticleEntity::DrawWaveyEllipse(EMat4 const&, float, float, EVec4 const&)
-void ESoftLineParticleEntity::DrawWaveyEllipse(int a0, int a1, int a2, int a3)
+void ESoftLineParticleEntity::DrawWaveyEllipse(const EMat4 &mat4, int a1, int a2, const EVec4 &vec4)
 {
 }
 
 // ESoftLineParticleEntity::DrawWaveyHelix(EMat4 const&, EMat4&, float, float, int, EVec4 const&)
-void ESoftLineParticleEntity::DrawWaveyHelix(int a0, int a1, int a2, int a3, int a4, int a5)
+void ESoftLineParticleEntity::DrawWaveyHelix(const EMat4 &mat4, EMat4 &mat4_2, int a2, int a3, int a4, const EVec4 &vec4)
 {
 }
 
 // ELineParticleEntity::DrawWaveyLineShape(EMat4 const&, EVec3 const&, EVec3 const&, int, float, EVec4 const*)
-void ELineParticleEntity::DrawWaveyLineShape(int a0, int a1, int a2, int a3, int a4, int a5)
+void ELineParticleEntity::DrawWaveyLineShape(const EMat4 &mat4, const EVec3 &vec3, const EVec3 &vec3_2, int a3, int a4, const EVec4 *vec4)
 {
 }
 
 // ESoftLineParticleEntity::SetActiveWaveyShape(unsigned int)
-void ESoftLineParticleEntity::SetActiveWaveyShape(int a0)
+void ESoftLineParticleEntity::SetActiveWaveyShape(unsigned int a0)
 {
     if ((unsigned int)a0 < 0) {
         m_1c4 = -1;
@@ -710,7 +710,7 @@ int ESoftLineParticleEntity::AddWaveyLineShape(int a0)
 }
 
 // ESoftLineParticleEntity::SetWaveyCircleShape(EMat4&, float, EVec4&)
-int ESoftLineParticleEntity::SetWaveyCircleShape(int a0, int a1, int a2)
+int ESoftLineParticleEntity::SetWaveyCircleShape(EMat4 &mat4, int a1, EVec4 &vec4)
 {
     return 0;
 }

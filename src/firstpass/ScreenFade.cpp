@@ -22,14 +22,14 @@ public:
 
 class EGameTextureManager : public Unk {
 public:
-    int AddTexture(int, int, int);
+    int AddTexture(const char *, unsigned int, EBitmap *);
 };
 
 class EScreenFade : public Unk {
 public:
     int Construct();
     bool FadeIsTransparent();
-    void InitScreenFade(int a0, int a1, int a2, int a3, float a4, unsigned char a5, int a6);
+    void InitScreenFade(const EVec4 &vec4, const char *str, const EVec4 &vec4_2, const char *str2, float a4, bool a5, unsigned int a6);
     void Shutdown();
 
     S16 m_0;
@@ -143,22 +143,22 @@ bool EScreenFade::FadeIsTransparent()
 }
 
 // EScreenFade::InitScreenFade(EVec4 const&, char const*, EVec4 const&, char const*, float, bool, unsigned int)
-void EScreenFade::InitScreenFade(int a0, int a1, int a2, int a3, float a4, unsigned char a5, int a6)
+void EScreenFade::InitScreenFade(const EVec4 &vec4, const char *str, const EVec4 &vec4_2, const char *str2, float a4, bool a5, unsigned int a6)
 {
     m_190 = a6;
     m_144 = a5;
     m_18c = 0;
     m_188 = 0;
-    *(S16 *)((int)this + 0x178) = *(S16 *)a0;
-    *(S16 *)((int)this + 0x168) = *(S16 *)a2;
-    if (strcmp((const char *)(a1), (const char *)("")) != 0) {
-        m_18c = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture(a1, 8, 0);
+    *(S16 *)((int)this + 0x178) = *(S16 *)&vec4;
+    *(S16 *)((int)this + 0x168) = *(S16 *)&vec4_2;
+    if (strcmp((const char *)((int)str), (const char *)("")) != 0) {
+        m_18c = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture(str, 8, 0);
         m_178 = 1.0f;
         m_17c = 1.0f;
         m_180 = 1.0f;
     }
-    if (strcmp((const char *)(a3), (const char *)("")) != 0) {
-        m_188 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture(a3, 8, 0);
+    if (strcmp((const char *)((int)str2), (const char *)("")) != 0) {
+        m_188 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture(str2, 8, 0);
         m_168 = 1.0f;
         m_16c = 1.0f;
         m_170 = 1.0f;
@@ -169,9 +169,9 @@ void EScreenFade::InitScreenFade(int a0, int a1, int a2, int a3, float a4, unsig
     m_146 = 0;
     m_14c = 0.0f;
     m_148 = 0.0f;
-    m_0 = *(S16 *)a2;
-    F(float, 0xc) = *(float *)(a0 + 12);
-    (int)strncpy((char *)((int)this + 16), (const char *)a3, 0x12c);
+    m_0 = *(S16 *)&vec4_2;
+    F(float, 0xc) = *(float *)((int)&vec4 + 12);
+    (int)strncpy((char *)((int)this + 16), (const char *)str2, 0x12c);
     m_13b = 0;
     if (m_174 > m_184) {
         m_140 = 1;
@@ -179,7 +179,7 @@ void EScreenFade::InitScreenFade(int a0, int a1, int a2, int a3, float a4, unsig
         m_140 = 2;
     }
     if (a4 == 0.0f) {
-        F(float, 0xc) = *(float *)(a2 + 12);
+        F(float, 0xc) = *(float *)((int)&vec4_2 + 12);
     }
     m_13c = 0.0f;
 }

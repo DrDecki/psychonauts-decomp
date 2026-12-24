@@ -73,19 +73,17 @@ struct Unk {
     int Func_004130b0(int);
     float Func_00413310();
     float Func_00413570();
-    int Func_00418a10(int, int);
     int Func_00430130();
     int Func_00433e50(int, int);
-    int Func_00438b70(int);
     int Func_00438e00(int, const char *);
     int Func_00492b70(int);
-    int Func_004bc230(int);
     int Func_004e5d90();
     int Func_005f8b10(int);
     int Func_00600950(int, int, int, float);
     int Func_00600c30();
     int Func_00608190(int);
     void Func_00608270();
+    float Func_00608d00(int);
     int Func_00608d70();
     int Func_006a0bc0(int, float);
 };
@@ -118,6 +116,18 @@ public:
     int m_128;
 };
 
+class Class_00608d00 : public Unk {
+public:
+    float Func_00608d00(int a0);
+
+    float m_0;
+    float m_4;
+    float m_8;
+    float m_c;
+    float m_10;
+    float m_14;
+};
+
 class Class_00608d70 : public Unk {
 public:
     int Func_00608d70();
@@ -138,36 +148,46 @@ public:
 
 class EEntity : public Unk {
 public:
-    unsigned char GetValue_004217f0(const char *, int);
-    unsigned char GetValue_00421840(const char *, int);
+    unsigned char GetValue_004217f0(const char *, float &);
+    unsigned char GetValue_00421840(const char *, const char **);
     int InternalDelayedDelete();
     int SetEntityFlag(int, int);
 };
 
 class EGameTextureManager : public Unk {
 public:
-    int AddTexture(const char *, int, int);
-    int GetTextureHandle(int, int);
+    int AddTexture(const char *, unsigned int, EBitmap *);
+    int GetTextureHandle(unsigned int, ETexAnimInfo *);
 };
 
 class ELightManager : public Unk {
 public:
     int AddLight();
-    int DeleteLight(int);
-    int RegisterLight(int);
-    int UnregisterLight(int);
+    int DeleteLight(ELight *);
+    int RegisterLight(ELight *);
+    int UnregisterLight(ELight *);
 };
 
 class EListBase : public Unk {
 public:
-    int AddTail_006a5300(int);
+    int AddTail_006a5300(void *);
     int RemoveTail();
+};
+
+class EMat4 : public Unk {
+public:
+    int GetRotation(int);
+};
+
+class EMesh : public Unk {
+public:
+    int FindJoint(const char *);
 };
 
 class EMeshEntity : public Unk {
 public:
     int CleanupReferences();
-    int Construct(int, int);
+    int Construct(EDomain *, const char *);
     int Destruct();
     int LoadAnim(const char *, float, int, int);
     int SetAlpha(float, float);
@@ -183,21 +203,21 @@ public:
 
 class EPositionCurveSegment : public Unk {
 public:
-    int InitCatmullRom(int);
+    int InitCatmullRom(const EVec3 *);
 };
 
 class EScriptVM : public Unk {
 public:
-    unsigned char GetScriptTableValueFromFloat(int, const char *, int);
+    unsigned char GetScriptTableValueFromFloat(const EScriptObject *, const char *, int &);
 };
 
 class ETelekinesisEntity : public Unk {
 public:
-    int Construct(int a0, int a1);
+    int Construct(EDomain *domain, const char *str);
     int Func_005f8b10(int a0);
     int InternalDelayedDelete();
-    void UnloadMeshes(int a0);
-    void LoadMeshes(int a0);
+    void UnloadMeshes(const char *str);
+    void LoadMeshes(const char *str);
     void AttractModeReset();
     int Destruct();
     void RequestRender();
@@ -209,18 +229,18 @@ public:
     void AddLight();
     void DeleteLight();
     void DimLight();
-    unsigned char MoveToward(int a0, float a1);
-    void SetSnapEntityType(int a0);
+    unsigned char MoveToward(EVec3 &vec3, float a1);
+    void SetSnapEntityType(const char *str);
     bool AllowedToDrop();
-    bool TargetRemoved(int a0, unsigned char a1);
+    bool TargetRemoved(EEntity *entity, bool a1);
     void CleanupReferences();
-    void AdjustCameraTarget(float a0, int a1);
-    void BoundTargetDistance(int a0, int a1, int a2);
-    int AdjustPosition(float, int, float, float);
+    void AdjustCameraTarget(float a0, const EVec3 &vec3);
+    void BoundTargetDistance(int a0, const EVec3 &vec3, int a2);
+    int AdjustPosition(float, EVec3 &, float, float);
     int CalculateArc(int, int, int, int, int);
     int ReleaseTarget(int);
-    bool RotateClaw(int, float);
-    bool SetState(int);
+    bool RotateClaw(EVec3 &, float);
+    bool SetState(TKState);
     bool TargetRemoved(int, int);
 
     int m_0;
@@ -263,16 +283,21 @@ public:
     unsigned char m_37b;
 };
 
+class EVec3 : public Unk {
+public:
+    int Cross(int, int);
+};
+
 class GameApp : public Unk {
 public:
-    int DelayedDelete_004fa190(int);
+    int DelayedDelete_004fa190(EEntity *);
     int GetControlHandlerType();
     int GetCurrentCamera();
-    unsigned char SetControlHandler(int, int);
+    unsigned char SetControlHandler(CONTROL_HANDLER_TYPE, void *);
 };
 
 // ETelekinesisEntity::ETelekinesisEntity(EDomain*, char const*)
-int ETelekinesisEntity::Construct(int a0, int a1)
+int ETelekinesisEntity::Construct(EDomain *domain, const char *str)
 {
     int v157;
     int v153;
@@ -293,7 +318,7 @@ int ETelekinesisEntity::Construct(int a0, int a1)
     int v11;
     int v5;
 
-    ((EMeshEntity *)this)->Construct(a0, a1);
+    ((EMeshEntity *)this)->Construct(domain, str);
     m_0 = (int)&g_7139d4_c;
     m_114 = 0;
     m_11c = 0;
@@ -396,14 +421,14 @@ int ETelekinesisEntity::Func_005f8b10(int a0)
 int ETelekinesisEntity::InternalDelayedDelete()
 {
     ((EEntity *)this)->InternalDelayedDelete();
-    ((GameApp *)g_78bc20)->DelayedDelete_004fa190(m_128);
-    ((GameApp *)g_78bc20)->DelayedDelete_004fa190(m_120);
-    ((GameApp *)g_78bc20)->DelayedDelete_004fa190(m_124);
-    return ((GameApp *)g_78bc20)->DelayedDelete_004fa190(m_118);
+    ((GameApp *)g_78bc20)->DelayedDelete_004fa190((EEntity *)(m_128));
+    ((GameApp *)g_78bc20)->DelayedDelete_004fa190((EEntity *)(m_120));
+    ((GameApp *)g_78bc20)->DelayedDelete_004fa190((EEntity *)(m_124));
+    return ((GameApp *)g_78bc20)->DelayedDelete_004fa190((EEntity *)(m_118));
 }
 
 // ETelekinesisEntity::UnloadMeshes(char const*)
-void ETelekinesisEntity::UnloadMeshes(int a0)
+void ETelekinesisEntity::UnloadMeshes(const char *str)
 {
     int v117;
     float v113;
@@ -454,7 +479,7 @@ void ETelekinesisEntity::UnloadMeshes(int a0)
 }
 
 // ETelekinesisEntity::LoadMeshes(char const*)
-void ETelekinesisEntity::LoadMeshes(int a0)
+void ETelekinesisEntity::LoadMeshes(const char *str)
 {
     int v117;
     float v113;
@@ -473,7 +498,7 @@ void ETelekinesisEntity::LoadMeshes(int a0)
     int v11;
     int v5;
 
-    if (!strncmp((const char *)a0, "BV", 2)) {
+    if (!strncmp((const char *)str, "BV", 2)) {
         v5 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture("Textures/FXTextures/TK_ReticleBV.tga", 0, 0);
         m_160 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(v5, 0);
         ((V27_isi *)m_128)->Call("characters/CharacterProps/Raz_MeleeArmRt_2BV.plb", 3);
@@ -527,10 +552,10 @@ unsigned char Func_005fd150(int a0, int a1, int a2)
 
     v21 = *(int *)(a0 + 16);
     *(S12 *)(v21 + 236) = *(S12 *)a1;
-    ((Unk *)a2)->Func_00418a10((int)&v11, a1);
-    ((Unk *)&v11)->Func_00413310();  // Vector3::Normalize
-    ((Unk *)a1)->Func_00418a10((int)&v5, (int)&v11);
-    ((Unk *)&v5)->Func_00413310();  // Vector3::Normalize
+    ((EVec3 *)a2)->Cross((int)&v11, a1);
+    ((Unk *)&v11)->Func_00413310();  // EVec3::Normalize
+    ((EVec3 *)a1)->Cross((int)&v5, (int)&v11);
+    ((Unk *)&v5)->Func_00413310();  // EVec3::Normalize
     v39 = *(int *)(a0 + 16);
     return ((EPhysics *)v39)->SetAbsRotation_0046f2d0((int)&v11, (int)&v5, a1, 0);
 }
@@ -552,11 +577,11 @@ void ETelekinesisEntity::PunchBalloon()
     float v11;
     float v5;
 
-    SetState(2);
+    SetState((TKState)2);
     v21 = 0.0f;
     v11 = 0.0f;
     v5 = 0.0f;
-    RotateClaw((int)&v21, 0.0f);
+    RotateClaw(*(EVec3 *)&v21, 0.0f);
     if (((GameApp *)g_78bc20)->GetControlHandlerType() == 8) {
         ((ECamera *)((GameApp *)g_78bc20)->GetCurrentCamera())->SetSecondaryTarget(m_120, 2, 1);
     }
@@ -587,25 +612,25 @@ void ETelekinesisEntity::FormClaw()
     float v5;
 
     if (g_78c990_b) {
-        SetState(1);
+        SetState((TKState)1);
         m_15d = 0;
         m_314 = 0.0f;
         v21 = 0.0f;
         v11 = 0.0f;
         v5 = 0.0f;
-        RotateClaw((int)&v21, 0.0f);
+        RotateClaw(*(EVec3 *)&v21, 0.0f);
         v70 = *(int *)(g_78bc20 + 0x8190);
         v83 = *(int *)(v70 + 168);
         *(S12 *)((int)this + 0x2b0) = *(S12 *)((Unk *)v83)->Func_00438e00((int)&v26, "bubbleJA_1");
         return;
     }
-    SetState(4);
+    SetState((TKState)4);
     m_15d = 0;
     m_314 = 0.0f;
     v45 = 0.0f;
     v39 = 0.0f;
     v28 = 0.0f;
-    RotateClaw((int)&v45, 0.0f);
+    RotateClaw(*(EVec3 *)&v45, 0.0f);
     if (m_11c != 0) {
         v92 = m_11c;
         v91 = *(int *)(v92 + 16);
@@ -634,7 +659,7 @@ bool ETelekinesisEntity::OpenClaw()
             m_15d = 1;
         }
         m_138 = 1e-07f;
-        return SetState(2);
+        return SetState((TKState)2);
     }
     if (m_11c != 0) {
         v45 = m_11c;
@@ -695,7 +720,7 @@ int Class_00600950::Func_00600950(int a0, int a1, int a2, float a3)
     ((ETelekinesisEntity *)this)->CalculateArc((int)&v5, 3, a1, a2, 0);
     v11 = (int)(a3 * 4.0f * 0.9999);
     ((Unk *)&v26)->Func_00430130();
-    ((EPositionCurveSegment *)&v26)->InitCatmullRom((int)&v5 + v11 * 12);
+    ((EPositionCurveSegment *)&v26)->InitCatmullRom((const EVec3 *)((int)&v5 + v11 * 12));
     a3 = a3 * 4.0f;
     while (a3 > 1.0f) {
         a3 = a3 - 1.0f;
@@ -751,8 +776,8 @@ void ETelekinesisEntity::AddLight()
         *(float *)(v5 + 84) = 1e+03f;
         *(float *)(v5 + 32) = 1.0f;
         v93 = m_a8 + 96;
-        ((EListBase *)v93)->AddTail_006a5300(v5);
-        ((ELightManager *)*(int *)(g_78bc20 + 0x1b8))->RegisterLight(v5);
+        ((EListBase *)v93)->AddTail_006a5300((void *)v5);
+        ((ELightManager *)*(int *)(g_78bc20 + 0x1b8))->RegisterLight((ELight *)v5);
     }
 }
 
@@ -769,8 +794,8 @@ void ETelekinesisEntity::DeleteLight()
     while (v11 = *(int *)(m_a8 + 96), v11 != 0) {
         v21 = m_a8 + 96;
         v5 = ((EListBase *)v21)->RemoveTail();
-        ((ELightManager *)*(int *)(g_78bc20 + 0x1b8))->UnregisterLight(v5);
-        ((ELightManager *)*(int *)(g_78bc20 + 0x1b8))->DeleteLight(v5);
+        ((ELightManager *)*(int *)(g_78bc20 + 0x1b8))->UnregisterLight((ELight *)v5);
+        ((ELightManager *)*(int *)(g_78bc20 + 0x1b8))->DeleteLight((ELight *)v5);
     }
 }
 
@@ -810,15 +835,15 @@ void ETelekinesisEntity::DimLight()
                 v26 = *(int *)(v70 + 8);
                 v83 = m_a8 + 96;
                 ((EListBase *)v83)->RemoveTail();
-                ((ELightManager *)*(int *)(g_78bc20 + 0x1b8))->UnregisterLight(v26);
-                ((ELightManager *)*(int *)(g_78bc20 + 0x1b8))->DeleteLight(v26);
+                ((ELightManager *)*(int *)(g_78bc20 + 0x1b8))->UnregisterLight((ELight *)v26);
+                ((ELightManager *)*(int *)(g_78bc20 + 0x1b8))->DeleteLight((ELight *)v26);
             }
         }
     }
 }
 
 // ETelekinesisEntity::MoveToward(EVec3&, float)
-unsigned char ETelekinesisEntity::MoveToward(int a0, float a1)
+unsigned char ETelekinesisEntity::MoveToward(EVec3 &vec3, float a1)
 {
     int v83;
     S32 v70;
@@ -833,8 +858,8 @@ unsigned char ETelekinesisEntity::MoveToward(int a0, float a1)
 
     v59 = m_10;
     *(S12 *)&v45 = *(S12 *)(v59 + 64);
-    ((Unk *)a0)->Func_00401e20((int)&v21, (int)&v45);
-    v11 = ((Unk *)&v21)->Func_00413310();  // Vector3::Normalize
+    ((Unk *)&vec3)->Func_00401e20((int)&v21, (int)&v45);
+    v11 = ((Unk *)&v21)->Func_00413310();  // EVec3::Normalize
     v28 = *(float *)(g_78bc20 + 0x148);
     v39 = 1.0f;
     v26 = 0;
@@ -844,19 +869,19 @@ unsigned char ETelekinesisEntity::MoveToward(int a0, float a1)
         v39 = v11 / (v5 * v28);
         v26 = 1;
     }
-    AdjustPosition(v39, (int)&v21, 0.0f, a1);
+    AdjustPosition(v39, *(EVec3 *)&v21, 0.0f, a1);
     return v26;
 }
 
 // ETelekinesisEntity::SetSnapEntityType(char const*)
-void ETelekinesisEntity::SetSnapEntityType(int a0)
+void ETelekinesisEntity::SetSnapEntityType(const char *str)
 {
-    if (a0 == 0 || !*(char *)a0) {
+    if (str == 0 || !*(char *)str) {
         m_15f = 0;
         return;
     }
     m_15f = 1;
-    (int)strncpy((char *)((int)this + 0x318), (const char *)a0, 99);
+    (int)strncpy((char *)((int)this + 0x318), (const char *)str, 99);
     m_37b = 0;
 }
 
@@ -875,7 +900,7 @@ bool ETelekinesisEntity::AllowedToDrop()
         if (v5 != 0) {
             v21 = g_78bc20 + 0x9a34;
             v11 = 0;
-            ((EScriptVM *)v21)->GetScriptTableValueFromFloat(v5, "TKDontDropMe", (int)&v11);
+            ((EScriptVM *)v21)->GetScriptTableValueFromFloat((const EScriptObject *)v5, "TKDontDropMe", *(int *)&v11);
             if (v11 != 0) {
                 return false;
             }
@@ -885,13 +910,13 @@ bool ETelekinesisEntity::AllowedToDrop()
 }
 
 // ETelekinesisEntity::TargetRemoved(EEntity*, bool)
-bool ETelekinesisEntity::TargetRemoved(int a0, unsigned char a1)
+bool ETelekinesisEntity::TargetRemoved(EEntity *entity, bool a1)
 {
     int v21;
     unsigned char v11;
     int v5;
 
-    if (m_11c == a0) {
+    if (m_11c == (int)entity) {
         v11 = m_2a0;
         if (v11) {
             if (a1) {
@@ -900,12 +925,12 @@ bool ETelekinesisEntity::TargetRemoved(int a0, unsigned char a1)
             v5 = *(int *)(g_78bc20 + 0x8238);
             if (v5 != 0 && ((V7_i *)v5)->Call() == 8) {
                 v21 = *(int *)(v5 + 0x170);
-                ((GameApp *)g_78bc20)->SetControlHandler(v21, 0);
+                ((GameApp *)g_78bc20)->SetControlHandler((CONTROL_HANDLER_TYPE)v21, 0);
                 ((EMeshEntity *)((Unk *)v5)->Func_004e5d90())->SetNewActionEx_00440b30(g_77e9ec, 0, 1, 0);
             }
-            return SetState(7);
+            return SetState((TKState)7);
         }
-        SetState(7);
+        SetState((TKState)7);
     }
 }
 
@@ -939,7 +964,7 @@ void ETelekinesisEntity::CleanupReferences()
 }
 
 // ETelekinesisEntity::AdjustCameraTarget(float, EVec3 const&)
-void ETelekinesisEntity::AdjustCameraTarget(float a0, int a1)
+void ETelekinesisEntity::AdjustCameraTarget(float a0, const EVec3 &vec3)
 {
     int v70;
     int v59;
@@ -957,8 +982,8 @@ void ETelekinesisEntity::AdjustCameraTarget(float a0, int a1)
     v39 = m_120;
     v28 = *(int *)(v39 + 16);
     *(S12 *)&v11 = *(S12 *)(v28 + 64);
-    ((Unk *)a1)->Func_00401e20((int)&v5, (int)&v11);
-    v21 = ((Unk *)&v5)->Func_00413310();  // Vector3::Normalize
+    ((Unk *)&vec3)->Func_00401e20((int)&v5, (int)&v11);
+    v21 = ((Unk *)&v5)->Func_00413310();  // EVec3::Normalize
     if (v21 / a0 > g_713998_f) {
         v21 = g_713998_f * a0;
     }
@@ -969,7 +994,7 @@ void ETelekinesisEntity::AdjustCameraTarget(float a0, int a1)
 }
 
 // ETelekinesisEntity::BoundTargetDistance(float, EVec3 const&, EVec3&)
-void ETelekinesisEntity::BoundTargetDistance(int a0, int a1, int a2)
+void ETelekinesisEntity::BoundTargetDistance(int a0, const EVec3 &vec3, int a2)
 {
     int v39;
     S60 v28;
@@ -978,12 +1003,12 @@ void ETelekinesisEntity::BoundTargetDistance(int a0, int a1, int a2)
     float v11;
     S12 v5;
 
-    ((Unk *)a2)->Func_00401e20((int)&v5, a1);
+    ((Unk *)a2)->Func_00401e20((int)&v5, (int)&vec3);
     v11 = ((Unk *)&v5)->Func_00413570();
     if (v11 > m_16c) {
-        ((Unk *)&v5)->Func_00413310();  // Vector3::Normalize
+        ((Unk *)&v5)->Func_00413310();  // EVec3::Normalize
         *(S12 *)&v5 = *(S12 *)((Unk *)&v5)->Func_00401e80((int)&v21, m_16c);
-        *(S12 *)a2 = *(S12 *)((Unk *)a1)->Func_00401dc0((int)&v26, (int)&v5);
+        *(S12 *)a2 = *(S12 *)((Unk *)&vec3)->Func_00401dc0((int)&v26, (int)&v5);
     }
 }
 
@@ -996,7 +1021,7 @@ int Class_00608190::Func_00608190(int a0)
     v5 = 0.0f;
     v11 = 0.0f;
     v21 = 0.0f;
-    if (m_11c != 0 && Slot(*(int *)(m_11c + 12)) != 0 && ((EEntity *)m_11c)->GetValue_004217f0("TKDesiredX", (int)&v21) && ((EEntity *)m_11c)->GetValue_004217f0("TKDesiredY", (int)&v11) && ((EEntity *)m_11c)->GetValue_004217f0("TKDesiredZ", (int)&v5)) {
+    if (m_11c != 0 && Slot(*(int *)(m_11c + 12)) != 0 && ((EEntity *)m_11c)->GetValue_004217f0("TKDesiredX", *(float *)&v21) && ((EEntity *)m_11c)->GetValue_004217f0("TKDesiredY", *(float *)&v11) && ((EEntity *)m_11c)->GetValue_004217f0("TKDesiredZ", *(float *)&v5)) {
         *(S12 *)a0 = *(S12 *)&v21;
         return a0;
     }
@@ -1020,12 +1045,12 @@ void Class_00608270::Func_00608270()
     int v5;
 
     v5 = (int)"meleeArmRtRootJ_1";
-    ((EEntity *)m_11c)->GetValue_00421840("TKAttachJoint", (int)&v5);
+    ((EEntity *)m_11c)->GetValue_00421840("TKAttachJoint", (const char **)&v5);
     v11 = *(int *)(m_128 + 16);
-    ((Unk *)(v11 + 16))->Func_004bc230((int)&v21);
+    ((EMat4 *)(v11 + 16))->GetRotation((int)&v21);
     if (v5 != 0) {
         v26 = *(int *)(m_128 + 168);
-        v28 = ((Unk *)v26)->Func_00438b70(v5);  // ETriggerA8::FindBone
+        v28 = ((EMesh *)v26)->FindJoint((const char *)v5);
         if (v28 != 0) {
             v45 = ((Unk *)v28)->Func_00492b70((int)&v39);
             if (g_793520_b) {
@@ -1047,6 +1072,19 @@ void Class_00608270::Func_00608270()
 
 void Func_00608cf0()
 {
+}
+
+float Class_00608d00::Func_00608d00(int a0)
+{
+    if (a0 == 1) {
+        return (float)((m_c - m_0) * 0.5f);
+    } else {
+        if (a0 == 2) {
+            return (float)((m_10 - m_4) * 0.5f);
+        } else {
+            return (m_14 - m_8) * 0.5f;
+        }
+    }
 }
 
 int Class_00608d70::Func_00608d70()

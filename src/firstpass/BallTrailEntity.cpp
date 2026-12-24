@@ -98,15 +98,15 @@ public:
 
 class EBallTrailEntity : public Unk {
 public:
-    int Construct(int a0, int a1);
+    int Construct(EDomain *domain, const char *str);
     int Func_005e8600(int a0);
     int Destruct();
-    int InitEntity(int a0);
+    int InitEntity(EDomain *domain);
     int SetupDefaultCollision();
     void RequestRender();
-    void SetTrailTexture(int a0);
-    void SetEnabled(unsigned char a0);
-    void SetOwner(int a0);
+    void SetTrailTexture(unsigned int a0);
+    void SetEnabled(bool a0);
+    void SetOwner(EThoughtBubbleEntity *thoughtBubbleEntity);
     int SetNumMeshes(int);
 
     int m_0;
@@ -131,20 +131,20 @@ public:
     int RequestRender();
     int SetBaseTexture(int, int, int);
     int SetMaterialFlagRecursive(int, int, int);
-    int SetScale(int);
+    int SetScale(const EVec3 &);
 };
 
 class EMeshEntity : public Unk {
 public:
-    int Construct(int, int);
+    int Construct(EDomain *, const char *);
     int Destruct();
-    int InitEntity(int);
+    int InitEntity(EDomain *);
 };
 
 class EMeshManager : public Unk {
 public:
     static bool Initialize();
-    int UnloadMesh(int);
+    int UnloadMesh(EMesh *);
 };
 
 class EPhysics : public Unk {
@@ -154,14 +154,14 @@ public:
 
 class MiniBall : public Unk {
 public:
-    int Construct(int a0, float a1);
+    int Construct(EBallTrailEntity *ballTrailEntity, float a1);
     void Destruct();
 
     S28 m_0;
 };
 
 // MiniBall::MiniBall(EBallTrailEntity*, float)
-int MiniBall::Construct(int a0, float a1)
+int MiniBall::Construct(EBallTrailEntity *ballTrailEntity, float a1)
 {
     int v26;
     float v21;
@@ -175,13 +175,13 @@ int MiniBall::Construct(int a0, float a1)
     *(float *)v26 = 0.0f;
     memset(&m_0, 0, 28);
     (*(float *)&m_0) = 45.0f;
-    F(int, 0x18) = a0;
+    F(int, 0x18) = (int)ballTrailEntity;
     F(int, 0x14) = ((V1_i *)(int)Enum(*(int *)(F(int, 0x18) + 168)))->Call();
     *(int *)(F(int, 0x14) + 20) = F(int, 0x18);
     v21 = a1;
     v11 = a1;
     v5 = a1;
-    ((EMesh *)F(int, 0x14))->SetScale((int)&v21);
+    ((EMesh *)F(int, 0x14))->SetScale(*(const EVec3 *)&v21);
     ((EMesh *)F(int, 0x14))->SetMaterialFlagRecursive(0x200, 1, 0);
     ((EMesh *)F(int, 0x14))->SetMaterialFlagRecursive(0x2000, 1, 0);
     ((EMesh *)F(int, 0x14))->SetMaterialFlagRecursive(16, 0, 0);
@@ -195,16 +195,16 @@ void MiniBall::Destruct()
     if (g_783a30 == 0) {
         EMeshManager::Initialize();
     }
-    ((EMeshManager *)g_783a30)->UnloadMesh(F(int, 0x14));
+    ((EMeshManager *)g_783a30)->UnloadMesh((EMesh *)(F(int, 0x14)));
     F(int, 0x14) = 0;
 }
 
 // EBallTrailEntity::EBallTrailEntity(EDomain*, char const*)
-int EBallTrailEntity::Construct(int a0, int a1)
+int EBallTrailEntity::Construct(EDomain *domain, const char *str)
 {
     int v5;
 
-    ((EMeshEntity *)this)->Construct(a0, a1);
+    ((EMeshEntity *)this)->Construct(domain, str);
     m_0 = (int)&g_712f54_c;
     v5 = (int)this + 0x118;
     *(float *)(v5 + 8) = 0.0f;
@@ -238,11 +238,11 @@ int EBallTrailEntity::Destruct()
 }
 
 // EBallTrailEntity::InitEntity(EDomain*)
-int EBallTrailEntity::InitEntity(int a0)
+int EBallTrailEntity::InitEntity(EDomain *domain)
 {
     int v5;
 
-    ((EMeshEntity *)this)->InitEntity(a0);
+    ((EMeshEntity *)this)->InitEntity(domain);
     m_110 = 0;
     m_114 = 0;
     m_13c = 0.3f;
@@ -282,7 +282,7 @@ void EBallTrailEntity::RequestRender()
 }
 
 // EBallTrailEntity::SetTrailTexture(unsigned int)
-void EBallTrailEntity::SetTrailTexture(int a0)
+void EBallTrailEntity::SetTrailTexture(unsigned int a0)
 {
     int v21;
     int v11;
@@ -298,7 +298,7 @@ void EBallTrailEntity::SetTrailTexture(int a0)
 }
 
 // EBallTrailEntity::SetEnabled(bool)
-void EBallTrailEntity::SetEnabled(unsigned char a0)
+void EBallTrailEntity::SetEnabled(bool a0)
 {
     int v26;
     S12 v21;
@@ -320,9 +320,9 @@ void EBallTrailEntity::SetEnabled(unsigned char a0)
 }
 
 // EBallTrailEntity::SetOwner(EThoughtBubbleEntity*)
-void EBallTrailEntity::SetOwner(int a0)
+void EBallTrailEntity::SetOwner(EThoughtBubbleEntity *thoughtBubbleEntity)
 {
-    m_110 = a0;
+    m_110 = (int)thoughtBubbleEntity;
 }
 
 int Class_005e8870::Func_005e8940(int a0)

@@ -1,7 +1,7 @@
 // Script functions, file name made up.
 
-#include "engine.h"
-#include "luafunc.h"
+#include "classes.h"
+#include "ScriptAPI.h"
 
 enum {
     TRIGGER_OBB = 1,
@@ -9,14 +9,16 @@ enum {
     TRIGGER_MESH = 4
 };
 
-class ETriggerVolume {
+class ETriggerBase {
 public:
-    virtual ~ETriggerVolume();                          // 0x00
+    static ETriggerBase *Get(void *handle);
+
+    virtual ~ETriggerBase();                          // 0x00
     virtual bool AddListener(EScriptObject *listener);  // 0x04
     virtual void Vf08();
     virtual void Vf0c();
     virtual void Vf10();
-    virtual void GetAABB(EAABB *box);                   // 0x14
+    virtual void GetAABB(EBox3 *box);                   // 0x14
     virtual void Vf18();
     virtual void Vf1c();
     virtual void Vf20();
@@ -26,40 +28,41 @@ public:
     virtual const char *GetName();                      // 0x30
 
     bool ContainsEntity(EEntity *ent);
-    bool RemoveListener(EScriptObject *listener);
+    bool UnregisterListener(EScriptObject *listener);
     int GetType() { return m_type; }
     int GetHandle() { return m_handle; }
 
     char pad4[0x10 - 4];
-    TArray<EScriptObject *> m_listeners;    // 0x10
+    EArray<EScriptObject *> m_listeners; // 0x10
     int m_type;                     // 0x1c
     int m_handle;                   // 0x20
 };
 
 struct ESphere {
     ESphere() {}
-    ESphere(const Vector3 &c, float r) : center(c) { radius = r; }
-    Vector3 center;
+    ESphere(const EVec3 &c, float r) : center(c) { radius = r; }
+    EVec3 center;
     float radius;
 };
 
-class ETriggerSphere : public ETriggerVolume {
+class ETriggerSphere : public ETriggerBase {
 public:
+    static ETriggerSphere *Create(const ESphere &sphere, EEntity *owner);
     void SetSphere(const ESphere &sphere);
     float GetRadius() { return m_radius; }
 
     char pad24[0x34 - 0x24];
-    Vector3 m_center;               // 0x34
+    EVec3 m_center;                 // 0x34
     char pad40[0x4c - 0x40];
     float m_radius;                 // 0x4c
 };
 
 struct EOBBShape {
     char pad0[4];
-    EAABB box;                      // 0x04
+    EBox3 box;                      // 0x04
 };
 
-class ETriggerOBB : public ETriggerVolume {
+class ETriggerOBB : public ETriggerBase {
 public:
     char pad24[0x38 - 0x24];
     EOBBShape *m_shape;             // 0x38
@@ -67,71 +70,59 @@ public:
     unsigned int m_pointCheck : 1;  // 0x80
 };
 
-class ETriggerA8 {
-public:
-    ETriggerOBB *FindOBB(const char *name);
-};
-
-class EOBBManager {
-public:
-    ETriggerOBB *FindOBB(const char *name);
-};
-
-ETriggerVolume *LookupTriggerVolume(void *handle);
-ETriggerSphere *CreateTriggerSphere(const ESphere &sphere, EEntity *owner);
 void DeleteTriggerSphere(ETriggerSphere *sphere);
 void DumpTriggerOBBList();
 
-static ETriggerVolume *GetTriggerVolumeArg(lua_State *L, int idx, bool optional)
+static ETriggerBase *GetTriggerVolumeArg(lua_State *L, int idx, bool optional)
 {
-    void *handle = lua_torawvalue(L, idx);
-    ETriggerVolume *t = LookupTriggerVolume(handle);
-    ETriggerVolume *result = 0;
+    void *handle = lua_toid(L, idx);
+    ETriggerBase *t = ETriggerBase::Get(handle);
+    ETriggerBase *result = 0;
     if (t) {
         int type = t->m_type;
         if (type == TRIGGER_OBB || type == TRIGGER_SPHERE || type == TRIGGER_MESH)
             result = t;
     }
     if (!result && !optional)
-        LuaCallSite(L);
+        Lua_GetFrameInfo(L);
     return result;
 }
 
 static void PushTriggerSphere(lua_State *L, ETriggerSphere *sphere)
 {
-    lua_pushrawnumber(L, (int)sphere);
+    lua_pushid(L, (int)sphere);
 }
 
 static ETriggerSphere *GetTriggerSphereArg(lua_State *L, int idx, bool optional)
 {
-    ETriggerVolume *t = GetTriggerVolumeArg(L, idx, optional);
+    ETriggerBase *t = GetTriggerVolumeArg(L, idx, optional);
     if (t && t->GetType() == TRIGGER_SPHERE) {
         return (ETriggerSphere *)t;
     } else {
         if (!optional)
-            LuaCallSite(L);
+            Lua_GetFrameInfo(L);
         return 0;
     }
 }
 
-class ETriggerMesh : public ETriggerVolume {
+class ETriggerMesh : public ETriggerBase {
 };
 
 static ETriggerMesh *GetTriggerMeshArg(lua_State *L, int idx, bool optional);
 
 static void PushTriggerOBB(lua_State *L, ETriggerOBB *obb)
 {
-    lua_pushrawnumber(L, obb->GetHandle());
+    lua_pushid(L, obb->GetHandle());
 }
 
 static ETriggerOBB *GetTriggerOBBArg(lua_State *L, int idx, bool optional)
 {
-    ETriggerVolume *t = GetTriggerVolumeArg(L, idx, optional);
+    ETriggerBase *t = GetTriggerVolumeArg(L, idx, optional);
     if (t && t->GetType() == TRIGGER_OBB) {
         return (ETriggerOBB *)t;
     } else {
         if (!optional)
-            LuaCallSite(L);
+            Lua_GetFrameInfo(L);
         return 0;
     }
 }
@@ -140,12 +131,12 @@ static ETriggerOBB *GetTriggerOBBArg(lua_State *L, int idx, bool optional)
 LUA_FUNCTION(Trigger_ContainsEntity)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 2, 2))
+    if (!_lh_checkArgs(L, 2, 2))
         return 0;
-    ETriggerVolume *t = GetTriggerVolumeArg(L, 1, false);
+    ETriggerBase *t = GetTriggerVolumeArg(L, 1, false);
     if (!t)
         return 0;
-    EEntity *ent = GetEntityArg(L, 2, false, 0);
+    EEntity *ent = Lua_LSOToEntity(L, 2, false, 0);
     if (!ent)
         return 0;
     bool inside = t->ContainsEntity(ent);
@@ -156,18 +147,18 @@ LUA_FUNCTION(Trigger_ContainsEntity)
 LUA_FUNCTION(Trigger_RegisterListener)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 2, 3))
+    if (!_lh_checkArgs(L, 2, 3))
         return 0;
-    ETriggerVolume *t = GetTriggerVolumeArg(L, 1, false);
+    ETriggerBase *t = GetTriggerVolumeArg(L, 1, false);
     if (!t)
         return 0;
-    EScriptObject *obj = GetScriptObjectArg(L, 2, false, false);
+    EScriptObject *obj = Lua_LSOToScriptObject(L, 2, false, false);
     if (!obj)
         return 0;
-    bool quiet = n >= 3 ? GetNumberArg(L, 3, true) != 0 : false;
+    bool quiet = n >= 3 ? Lua_ToNumberStrict(L, 3, true) != 0 : false;
     if (!t->AddListener(obj)) {
         if (!quiet) {
-            LuaCallSite(L);
+            Lua_GetFrameInfo(L);
             DebugPrintf("trigger %x: could not add %s", t ? t->GetHandle() : 0xdead00, obj ? obj->GetName() : "a NULL object");
         }
         return 0;
@@ -178,18 +169,18 @@ LUA_FUNCTION(Trigger_RegisterListener)
 LUA_FUNCTION(Trigger_UnregisterListener)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 2, 3))
+    if (!_lh_checkArgs(L, 2, 3))
         return 0;
-    ETriggerVolume *t = GetTriggerVolumeArg(L, 1, false);
+    ETriggerBase *t = GetTriggerVolumeArg(L, 1, false);
     if (!t)
         return 0;
-    EScriptObject *obj = GetScriptObjectArg(L, 2, false, false);
+    EScriptObject *obj = Lua_LSOToScriptObject(L, 2, false, false);
     if (!obj)
         return 0;
-    bool quiet = n >= 3 ? GetNumberArg(L, 3, true) != 0 : false;
-    if (!t->RemoveListener(obj)) {
+    bool quiet = n >= 3 ? Lua_ToNumberStrict(L, 3, true) != 0 : false;
+    if (!t->UnregisterListener(obj)) {
         if (!quiet) {
-            LuaCallSite(L);
+            Lua_GetFrameInfo(L);
             obj->GetName();
         }
         return 0;
@@ -202,13 +193,13 @@ LUA_FUNCTION_TODO(Trigger_GetListeners)
 LUA_FUNCTION(TriggerSphere_New)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 4, 5))
+    if (!_lh_checkArgs(L, 4, 5))
         return 0;
-    Vector3 pCenter2(GetNumberArg(L, 1, false), GetNumberArg(L, 2, false), GetNumberArg(L, 3, false));
-    float fRadius = GetNumberArg(L, 4, false);
-    EEntity *owner = n >= 5 ? GetEntityArg(L, 5, true, 0) : 0;
+    EVec3 pCenter2(Lua_ToNumberStrict(L, 1, false), Lua_ToNumberStrict(L, 2, false), Lua_ToNumberStrict(L, 3, false));
+    float fRadius = Lua_ToNumberStrict(L, 4, false);
+    EEntity *owner = n >= 5 ? Lua_LSOToEntity(L, 5, true, 0) : 0;
     ESphere sphere(pCenter2, fRadius);
-    ETriggerSphere *t = CreateTriggerSphere(sphere, owner);
+    ETriggerSphere *t = ETriggerSphere::Create(sphere, owner);
     PushTriggerSphere(L, t);
     return 1;
 }
@@ -216,7 +207,7 @@ LUA_FUNCTION(TriggerSphere_New)
 LUA_FUNCTION(TriggerSphere_Delete)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
+    if (!_lh_checkArgs(L, 1, 1))
         return 0;
     ETriggerSphere *t = GetTriggerSphereArg(L, 1, false);
     if (!t)
@@ -228,13 +219,13 @@ LUA_FUNCTION(TriggerSphere_Delete)
 LUA_FUNCTION(TriggerSphere_SetSphere)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 5, 5))
+    if (!_lh_checkArgs(L, 5, 5))
         return 0;
     ETriggerSphere *t = GetTriggerSphereArg(L, 1, false);
     if (!t)
         return 0;
-    Vector3 pCenter2(GetNumberArg(L, 2, false), GetNumberArg(L, 3, false), GetNumberArg(L, 4, false));
-    float fRadius = GetNumberArg(L, 5, false);
+    EVec3 pCenter2(Lua_ToNumberStrict(L, 2, false), Lua_ToNumberStrict(L, 3, false), Lua_ToNumberStrict(L, 4, false));
+    float fRadius = Lua_ToNumberStrict(L, 5, false);
     ESphere sphere(pCenter2, fRadius);
     t->SetSphere(sphere);
     return 0;
@@ -243,12 +234,12 @@ LUA_FUNCTION(TriggerSphere_SetSphere)
 LUA_FUNCTION(TriggerSphere_SetPosition)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 4, 4))
+    if (!_lh_checkArgs(L, 4, 4))
         return 0;
     ETriggerSphere *t = GetTriggerSphereArg(L, 1, false);
     if (!t)
         return 0;
-    Vector3 pCenter2(GetNumberArg(L, 2, false), GetNumberArg(L, 3, false), GetNumberArg(L, 4, false));
+    EVec3 pCenter2(Lua_ToNumberStrict(L, 2, false), Lua_ToNumberStrict(L, 3, false), Lua_ToNumberStrict(L, 4, false));
     ESphere sphere(pCenter2, t->GetRadius());
     t->SetSphere(sphere);
     return 0;
@@ -257,12 +248,12 @@ LUA_FUNCTION(TriggerSphere_SetPosition)
 LUA_FUNCTION(TriggerSphere_SetRadius)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 2, 2))
+    if (!_lh_checkArgs(L, 2, 2))
         return 0;
     ETriggerSphere *t = GetTriggerSphereArg(L, 1, false);
     if (!t)
         return 0;
-    float fRadius = GetNumberArg(L, 2, false);
+    float fRadius = Lua_ToNumberStrict(L, 2, false);
     ESphere sphere(t->m_center, fRadius);
     t->SetSphere(sphere);
     return 0;
@@ -271,12 +262,12 @@ LUA_FUNCTION(TriggerSphere_SetRadius)
 LUA_FUNCTION(TriggerSphere_GetSphere)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
+    if (!_lh_checkArgs(L, 1, 1))
         return 0;
     ETriggerSphere *t = GetTriggerSphereArg(L, 1, false);
     if (!t)
         return 0;
-    PushVector(L, t->m_center);
+    Lua_PushVector(L, t->m_center);
     lua_pushnumber(L, t->GetRadius());
     return 4;
 }
@@ -284,19 +275,19 @@ LUA_FUNCTION(TriggerSphere_GetSphere)
 LUA_FUNCTION(TriggerOBB_Lookup)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 2, 2))
+    if (!_lh_checkArgs(L, 2, 2))
         return 0;
-    const char *name = GetStringArg(L, 2, false);
+    const char *name = Lua_ToStringStrict(L, 2, false);
     if (!name)
         return 0;
     ETriggerOBB *pObb1 = 0;
     if (lua_type(L, 1) == LUA_TNIL) {
-        pObb1 = ((EOBBManager *)g_game->m_mainDomain)->FindOBB(name);
+        pObb1 = ((EDomain *)g_game->m_mainDomain)->FindTrigger(name);
     } else {
-        ETriggerA8 *owner = (ETriggerA8 *)GetTriggerA8Arg(L, 1, false);
+        EMesh *owner = (EMesh *)Lua_LSOToMesh(L, 1, false);
         if (!owner)
             return 0;
-        pObb1 = owner->FindOBB(name);
+        pObb1 = owner->FindTrigger(name);
     }
     if (!pObb1)
         return 0;
@@ -307,7 +298,7 @@ LUA_FUNCTION(TriggerOBB_Lookup)
 LUA_FUNCTION(TriggerOBB_GetName)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
+    if (!_lh_checkArgs(L, 1, 1))
         return 0;
     ETriggerOBB *pObb = GetTriggerOBBArg(L, 1, false);
     if (!pObb)
@@ -323,12 +314,12 @@ LUA_FUNCTION(TriggerOBB_GetName)
 LUA_FUNCTION(TriggerOBB_SetPointCheck)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 2, 2))
+    if (!_lh_checkArgs(L, 2, 2))
         return 0;
     ETriggerOBB *pObb = GetTriggerOBBArg(L, 1, false);
     if (!pObb)
         return 0;
-    bool bCheck = GetNumberArg(L, 2, false) != 0;
+    bool bCheck = Lua_ToNumberStrict(L, 2, false) != 0;
     pObb->m_pointCheck = bCheck;
     return 0;
 }
@@ -336,29 +327,29 @@ LUA_FUNCTION(TriggerOBB_SetPointCheck)
 LUA_FUNCTION(TriggerOBB_GetAABB)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
+    if (!_lh_checkArgs(L, 1, 1))
         return 0;
     ETriggerOBB *pTrig = GetTriggerOBBArg(L, 1, false);
     if (!pTrig)
         return 0;
-    EAABB box;
+    EBox3 box;
     pTrig->GetAABB(&box);
-    PushVector(L, box.GetCenter());
-    PushVector(L, box.GetExtent());
+    Lua_PushVector(L, box.GetCenter());
+    Lua_PushVector(L, box.GetExtent());
     return 6;
 }
 
 LUA_FUNCTION(TriggerOBB_GetExtent)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
+    if (!_lh_checkArgs(L, 1, 1))
         return 0;
     ETriggerOBB *pObb = GetTriggerOBBArg(L, 1, false);
     if (!pObb)
         return 0;
-    EAABB *pBox2 = &pObb->m_shape->box;
-    Vector3 pExtent = pBox2->GetExtent();
-    PushVector(L, pExtent);
+    EBox3 *pBox2 = &pObb->m_shape->box;
+    EVec3 pExtent = pBox2->GetExtent();
+    Lua_PushVector(L, pExtent);
     return 3;
 }
 
@@ -369,7 +360,7 @@ LUA_FUNCTION_TODO(TriggerMesh_New)
 LUA_FUNCTION(TriggerMesh_Delete)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
+    if (!_lh_checkArgs(L, 1, 1))
         return 0;
     ETriggerMesh *pMesh = GetTriggerMeshArg(L, 1, false);
     if (!pMesh)
@@ -380,12 +371,12 @@ LUA_FUNCTION(TriggerMesh_Delete)
 
 static ETriggerMesh *GetTriggerMeshArg(lua_State *L, int idx, bool optional)
 {
-    ETriggerVolume *t = GetTriggerVolumeArg(L, idx, optional);
+    ETriggerBase *t = GetTriggerVolumeArg(L, idx, optional);
     if (t && t->GetType() == TRIGGER_MESH) {
         return (ETriggerMesh *)t;
     } else {
         if (!optional)
-            LuaCallSite(L);
+            Lua_GetFrameInfo(L);
         return 0;
     }
 }
@@ -398,9 +389,9 @@ LUA_FUNCTION_TODO(UnregisterTriggerVolume)
 
 LUA_FUNCTION(GetTriggerVolumeOrientation)
 {
-    LuaCallSite(L);
-    Vector3 angles(0.0f, 0.0f, 0.0f);
-    PushVector(L, angles);
+    Lua_GetFrameInfo(L);
+    EVec3 angles(0.0f, 0.0f, 0.0f);
+    Lua_PushVector(L, angles);
     return 3;
 }
 

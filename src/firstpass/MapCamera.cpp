@@ -25,7 +25,6 @@ struct Unk {
     int Func_0040bb00();
     int Func_004ea8a0(int, int);
     int Func_00507a50(int);
-    int Func_00533510(int);
     int Func_00534ab0();
     int Func_0067fb50();
     int Func_0067fb60();
@@ -37,7 +36,7 @@ bool Func_005347c0(int, int);
 unsigned char Func_00534840(int);
 int Func_005545f0(int, int);
 unsigned char PCGameApp_IsSteamEnabled();
-bool PCGameApp_GetNativePath(int, int);
+bool PCGameApp_GetNativePath(const char *, EString &);
 
 class Class_00534ab0 : public Unk {
 public:
@@ -49,10 +48,11 @@ public:
 class ECamera : public Unk {
 public:
     void InitMapCamera();
-    void SetMapCameraType(int a0);
+    void SetMapCameraType(MAPCAMERATYPE a0);
     void ResetMapCamera();
     void SetMapCameraBounds(int a0, int a1, int a2, int a3, int a4, int a5, int a6, int a7);
     int SetFieldOfView(float, float, float, float);
+    int SetMapCameraType(int);
 
     int m_0;
     char pad4[0x8];
@@ -91,7 +91,7 @@ void ECamera::InitMapCamera()
     int v5;
 
     m_0 = 4;
-    Func_00533510(2);  // ECamera::SetMapCameraType(MAPCAMERATYPE)
+    SetMapCameraType(2);
     m_a60 = 0.0f;
     m_a64 = 0.0f;
     m_a68 = 3e+04f;
@@ -110,7 +110,7 @@ void ECamera::InitMapCamera()
 }
 
 // ECamera::SetMapCameraType(MAPCAMERATYPE)
-void ECamera::SetMapCameraType(int a0)
+void ECamera::SetMapCameraType(MAPCAMERATYPE a0)
 {
     int v59;
     int v45;
@@ -121,7 +121,7 @@ void ECamera::SetMapCameraType(int a0)
     int v11;
     int v5;
 
-    m_a5c = a0;
+    m_a5c = (int)a0;
     if (m_a5c == 2) {
         SetFieldOfView(0.0f, 0.0f, 0.0f, 0.0f);
         m_a9c = 0x7b16;
@@ -286,7 +286,7 @@ unsigned char Func_00534840(int a0)
     ((Unk *)&v5)->Func_0040af40(26, 0);
     ((Unk *)&v5)->Func_0040ba30(".app", -1);
     while (K(1)) {
-        v45 = PCGameApp_GetNativePath((int)&v21, (int)&v5);
+        v45 = PCGameApp_GetNativePath((const char *)&v21, *(EString *)&v5);
         v113 = Func_005545f0((int)&v83, (int)&v21);
         ((Unk *)&v21)->Func_00507a50(v113);
         ((Unk *)&v83)->Func_0040afb0();

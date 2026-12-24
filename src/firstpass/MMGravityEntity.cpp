@@ -25,7 +25,6 @@ struct Unk {
     int Func_00413100(int);
     float Func_00413310();
     int Func_00413410(int);
-    int Func_00432d30(int, float, int);
     int Func_0046df70(int, int);
     int Func_0046e040();
     int Func_005eba80(int);
@@ -55,40 +54,43 @@ public:
 
 class ECollisionManager : public Unk {
 public:
-    int CheckSplines(int, int);
+    int CheckSplines(const ESphere &, EEntity *);
 };
 
 class EEntity : public Unk {
 public:
-    unsigned char GetValue_00421890(const char *, int);
+    unsigned char GetValue_00421890(const char *, EScriptObject **);
 };
 
 class ELineCollision : public Unk {
 public:
-    float GetT_00430690(int, float);
+    int GetSmoothedNormal(int, float, int);
+    float GetT_00430690(unsigned int, float);
 };
 
 class EMMGravityEntity : public Unk {
 public:
-    int Construct(int a0, int a1);
+    int Construct(EDomain *domain, const char *str);
     int Func_005eba80(int a0);
-    void DoBetterWork(int a0);
-    bool GetCoarseVolumetricGravity(int a0, int a1);
-    unsigned char GetSplineGravity(int a0, int a1);
-    bool GetSmoothedSurfaceGravity(int, int);
+    void DoBetterWork(EEntity *entity);
+    bool GetCoarseVolumetricGravity(EPhysics *physics, int a1);
+    unsigned char GetSplineGravity(EPhysics *physics, int a1);
+    bool GetCoarseVolumetricGravity(EPhysics *, EVec3 &);
+    bool GetSmoothedSurfaceGravity(EPhysics *, EVec3 &);
+    unsigned char GetSplineGravity(EPhysics *, EVec3 &);
 
     int m_0;
 };
 
 class EMeshEntity : public Unk {
 public:
-    int Construct(int, int);
+    int Construct(EDomain *, const char *);
     int Destruct();
 };
 
 class EScriptObject : public Unk {
 public:
-    unsigned char GetTableValue_005cb410(const char *, int);
+    unsigned char GetTableValue_005cb410(const char *, float &);
 };
 
 // ForceLink_MMGravityEntity()
@@ -97,9 +99,9 @@ void ForceLink_MMGravityEntity()
 }
 
 // EMMGravityEntity::EMMGravityEntity(EDomain*, char const*)
-int EMMGravityEntity::Construct(int a0, int a1)
+int EMMGravityEntity::Construct(EDomain *domain, const char *str)
 {
-    ((EMeshEntity *)this)->Construct(a0, a1);
+    ((EMeshEntity *)this)->Construct(domain, str);
     m_0 = (int)&g_71327c_c;
     ((Unk *)((int)this + 0x110))->Func_0046df70(0, 0);
     return (int)this;
@@ -118,26 +120,26 @@ int EMMGravityEntity::Func_005eba80(int a0)
 }
 
 // EMMGravityEntity::DoBetterWork(EEntity*)
-void EMMGravityEntity::DoBetterWork(int a0)
+void EMMGravityEntity::DoBetterWork(EEntity *entity)
 {
     int v26;
     float v21;
     float v11;
     float v5;
 
-    v26 = *(int *)(a0 + 16);
+    v26 = *(int *)((int)entity + 16);
     v5 = 0.0f;
     v11 = 0.0f;
     v21 = 0.0f;
-    if (GetSplineGravity(v26, (int)&v21)) {
+    if (GetSplineGravity((EPhysics *)v26, *(EVec3 *)&v21)) {
         *(S12 *)(v26 + 236) = *(S12 *)&v21;
         return;
     }
-    if (GetSmoothedSurfaceGravity(v26, (int)&v21)) {
+    if (GetSmoothedSurfaceGravity((EPhysics *)v26, *(EVec3 *)&v21)) {
         *(S12 *)(v26 + 236) = *(S12 *)&v21;
         return;
     }
-    if (GetCoarseVolumetricGravity(v26, (int)&v21)) {
+    if (GetCoarseVolumetricGravity((EPhysics *)v26, *(EVec3 *)&v21)) {
         *(S12 *)(v26 + 236) = *(S12 *)&v21;
     }
 }
@@ -157,7 +159,7 @@ unsigned char Func_005ebfe0(int a0)
 }
 
 // EMMGravityEntity::GetCoarseVolumetricGravity(EPhysics*, EVec3&)
-bool EMMGravityEntity::GetCoarseVolumetricGravity(int a0, int a1)
+bool EMMGravityEntity::GetCoarseVolumetricGravity(EPhysics *physics, int a1)
 {
     S44 v45;
     int v39;
@@ -168,24 +170,24 @@ bool EMMGravityEntity::GetCoarseVolumetricGravity(int a0, int a1)
     float v5;
 
     v26 = 0;
-    v39 = *(int *)(a0 + 80);
-    ((EEntity *)v39)->GetValue_00421890("current_gravity_volume", (int)&v26);
+    v39 = *(int *)((int)physics + 80);
+    ((EEntity *)v39)->GetValue_00421890("current_gravity_volume", (EScriptObject **)&v26);
     if (v26 == 0) {
         return false;
     }
     v21 = 0.0f;
     v11 = 0.0f;
     v5 = 0.0f;
-    if (!((EScriptObject *)v26)->GetTableValue_005cb410("up_x", (int)&v21) || !((EScriptObject *)v26)->GetTableValue_005cb410("up_y", (int)&v11) || !((EScriptObject *)v26)->GetTableValue_005cb410("up_z", (int)&v5)) {
+    if (!((EScriptObject *)v26)->GetTableValue_005cb410("up_x", *(float *)&v21) || !((EScriptObject *)v26)->GetTableValue_005cb410("up_y", *(float *)&v11) || !((EScriptObject *)v26)->GetTableValue_005cb410("up_z", *(float *)&v5)) {
         return false;
     }
-    ((Unk *)&v21)->Func_00413310();  // Vector3::Normalize
+    ((Unk *)&v21)->Func_00413310();  // EVec3::Normalize
     *(S12 *)a1 = *(S12 *)((Unk *)&v21)->Func_00413410((int)&v28);
     return true;
 }
 
 // EMMGravityEntity::GetSplineGravity(EPhysics*, EVec3&)
-unsigned char EMMGravityEntity::GetSplineGravity(int a0, int a1)
+unsigned char EMMGravityEntity::GetSplineGravity(EPhysics *physics, int a1)
 {
     S16 v34;
     int v24;
@@ -213,10 +215,10 @@ unsigned char EMMGravityEntity::GetSplineGravity(int a0, int a1)
     v21 = 0.0f;
     v26 = 0.0f;
     v28 = 0.0f;
-    *(S12 *)&v70 = *(S12 *)(a0 + 64);
+    *(S12 *)&v70 = *(S12 *)((int)physics + 64);
     *(S12 *)&v28 = *(S12 *)&v70;
-    v94 = *(float *)(a0 + 0x130);
-    ((Unk *)&v28)->Func_00413100(Func_004135c0((int)&v83, v94 < g_703fb8_f ? v94 : 3e+02f, a0 + 224));
+    v94 = *(float *)((int)physics + 0x130);
+    ((Unk *)&v28)->Func_00413100(Func_004135c0((int)&v83, v94 < g_703fb8_f ? v94 : 3e+02f, (int)physics + 224));
     v11 = 5e+01f;
     v117 = TlsGetValue(g_795868);
     if (v117 != (int)&g_795870_c) {
@@ -229,14 +231,14 @@ unsigned char EMMGravityEntity::GetSplineGravity(int a0, int a1)
     v157 = (int)&g_795870_c;
     L_5ec1d5:;
     ((Unk *)&v39)->Func_00408d40(v157);
-    v19 = *(int *)(a0 + 88);
-    v5 = ((ECollisionManager *)v19)->CheckSplines((int)&v28, 0);
+    v19 = *(int *)((int)physics + 88);
+    v5 = ((ECollisionManager *)v19)->CheckSplines(*(const ESphere *)&v28, 0);
     for (; v5 != 0; v5 = *(int *)(v5 + 36)) {
         if (*(int *)*(int *)(v5 + 4) != 0) {
             v24 = *(int *)(*(int *)*(int *)(v5 + 4) + 32);
             if (!strncmp((const char *)v24, "splGrav", 7)) {
                 v45 = ((ELineCollision *)*(int *)(v5 + 4))->GetT_00430690(*(unsigned short *)(v5 + 18), *(float *)(v5 + 12));
-                *(S12 *)a1 = *(S12 *)((Unk *)*(int *)(v5 + 4))->Func_00432d30((int)&v91, v45, 0);
+                *(S12 *)a1 = *(S12 *)((ELineCollision *)*(int *)(v5 + 4))->GetSmoothedNormal((int)&v91, v45, 0);
                 v92 = 1;
                 ((Unk *)&v39)->Func_00408db0();
                 return v92;

@@ -12,7 +12,7 @@ public:
 
     char m_data[0x1e0];
 
-    static EClassInfo s_class;
+    static EClassInfo sm_ClassInfo;
 };
 
 class ESoftLineParticleEntity {
@@ -23,7 +23,7 @@ public:
 
     char m_data[0x250];
 
-    static EClassInfo s_class;
+    static EClassInfo sm_ClassInfo;
 };
 
 extern float fX1Amplitude;
@@ -34,8 +34,8 @@ static const float PI_F = 3.14159265f;
 
 float fXInvSumAmplitude = 1.0f / (fX1Amplitude + fX2Amplitude + fX3Amplitude);
 
-EClassInfo ELineParticleEntity::s_class("ELineParticleEntity", -2, &ELineParticleEntity::Create, &g_particleEmitterClass);
+EClassInfo ELineParticleEntity::sm_ClassInfo("ELineParticleEntity", -2, &ELineParticleEntity::Create, &g_particleEmitterClass);
 
 float g_softLineAngle = (PI_F / 6.0f + PI_F / 1.6f) * 0.5f;
 
-EClassInfo ESoftLineParticleEntity::s_class("ESoftLineParticleEntity", -2, &ESoftLineParticleEntity::Create, &ELineParticleEntity::s_class);
+EClassInfo ESoftLineParticleEntity::sm_ClassInfo("ESoftLineParticleEntity", -2, &ESoftLineParticleEntity::Create, &ELineParticleEntity::sm_ClassInfo);

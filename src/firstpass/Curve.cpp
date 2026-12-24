@@ -32,13 +32,10 @@ struct Unk {
     int Func_00401e80(int, float);
     float Func_00413310();
     float Func_004134e0();
-    int Func_00418a10(int, int);
     float Func_00422a10();
     int Func_00430130();
     int Func_0046dd20(int, int, int);
     int Func_0069f380(int);
-    int Func_0069f530(int);
-    int Func_006a09d0(int, float, float, float);
     int Func_006a0bc0(int, float);
     int Func_006a0cf0(int, float);
     int Func_006a1280(int, float);
@@ -101,26 +98,34 @@ public:
 
 class EPositionCurveSegment : public Unk {
 public:
-    void InitCatmullRom(int a0);
-    void InitKochanekBartels(int a0, float a1, float a2, float a3);
+    void InitCatmullRom(const EVec3 *vec3);
+    void InitKochanekBartels(const EVec3 *vec3, float a1, float a2, float a3);
+    int InitKochanekBartels(int, float, float, float);
 
     S12 m_0;
+};
+
+class EQuat : public Unk {
+public:
+    int ToEuler(int);
 };
 
 class ESplinePath : public Unk {
 public:
     void InitialiseParametricValues();
-    int ImplicitEvaluationIncludingUpVector(int a0, float a1, float a2, int a3, int a4, int a5);
+    int ImplicitEvaluationIncludingUpVector(unsigned int *a0, float a1, float a2, int a3, int a4, int a5);
     int ExplicitEvaluationIncludingUpVector(int a0, float a1, float a2, int a3, int a4, int a5);
-    float getWayPointParametricValue(int a0);
-    float getKeyParametricValue(int a0);
-    int getWaypoint(int a0);
-    int getKey(int a0, float a1);
+    float getWayPointParametricValue(unsigned int a0);
+    float getKeyParametricValue(unsigned int a0);
+    int getWaypoint(unsigned int a0);
+    int getKey(unsigned int a0, float a1);
     int createAdaptivePath(int a0, int a1);
-    int divideAndConquer(int a0, int a1, float a2, float a3, int a4, int a5, int a6);
+    int divideAndConquer(int a0, int a1, float a2, float a3, const EPositionCurveSegment &positionCurveSegment, const EVec3 &vec3, const EVec3 &vec3_2);
     void InitialiseLinearValues();
-    float getNearestPoint(int a0);
+    float getNearestPoint(const EVec3 &vec3);
     int GetMemUsage();
+    int ExplicitEvaluationIncludingUpVector(unsigned int *, float, float, EVec3 *, EVec3 *, EVec3 *);
+    int ImplicitEvaluationIncludingUpVector(unsigned int *, float, float, EVec3 *, EVec3 *, EVec3 *);
 
     int m_0;
     int m_4;
@@ -131,11 +136,16 @@ public:
 
 class ESplinePathControlPoint : public Unk {
 public:
-    void Init(int a0, int a1, float a2, float a3, float a4);
+    void Init(const EVec3 *vec3, const EVec3 *vec3_2, float a2, float a3, float a4);
+};
+
+class EVec3 : public Unk {
+public:
+    int Cross(int, int);
 };
 
 // EPositionCurveSegment::InitCatmullRom(EVec3 const*)
-void EPositionCurveSegment::InitCatmullRom(int a0)
+void EPositionCurveSegment::InitCatmullRom(const EVec3 *vec3)
 {
     S36 v91;
     S60 v83;
@@ -149,15 +159,15 @@ void EPositionCurveSegment::InitCatmullRom(int a0)
     S12 v11;
     float v5;
 
-    m_0 = *(S12 *)(a0 + 12);
-    *(S12 *)((int)this + 12) = *(S12 *)(a0 + 24);
+    m_0 = *(S12 *)((int)vec3 + 12);
+    *(S12 *)((int)this + 12) = *(S12 *)((int)vec3 + 24);
     v5 = 0.5f;
-    *(S12 *)((int)this + 36) = *(S12 *)Func_004135c0((int)&v28, v5, ((Unk *)((Unk *)(a0 + 36))->Func_00401e20((int)&v11, a0 + 24))->Func_00401dc0((int)&v26, ((Unk *)(a0 + 24))->Func_00401e20((int)&v21, a0 + 12)));
-    *(S12 *)((int)this + 24) = *(S12 *)Func_004135c0((int)&v70, v5, ((Unk *)((Unk *)(a0 + 24))->Func_00401e20((int)&v39, a0 + 12))->Func_00401dc0((int)&v59, ((Unk *)(a0 + 12))->Func_00401e20((int)&v45, a0)));
+    *(S12 *)((int)this + 36) = *(S12 *)Func_004135c0((int)&v28, v5, ((Unk *)((Unk *)((int)vec3 + 36))->Func_00401e20((int)&v11, (int)vec3 + 24))->Func_00401dc0((int)&v26, ((Unk *)((int)vec3 + 24))->Func_00401e20((int)&v21, (int)vec3 + 12)));
+    *(S12 *)((int)this + 24) = *(S12 *)Func_004135c0((int)&v70, v5, ((Unk *)((Unk *)((int)vec3 + 24))->Func_00401e20((int)&v39, (int)vec3 + 12))->Func_00401dc0((int)&v59, ((Unk *)((int)vec3 + 12))->Func_00401e20((int)&v45, (int)vec3)));
 }
 
 // EPositionCurveSegment::InitKochanekBartels(EVec3 const*, float, float, float)
-void EPositionCurveSegment::InitKochanekBartels(int a0, float a1, float a2, float a3)
+void EPositionCurveSegment::InitKochanekBartels(const EVec3 *vec3, float a1, float a2, float a3)
 {
     S24 v117;
     S60 v113;
@@ -176,11 +186,11 @@ void EPositionCurveSegment::InitKochanekBartels(int a0, float a1, float a2, floa
     S12 v11;
     float v5;
 
-    m_0 = *(S12 *)(a0 + 12);
-    *(S12 *)((int)this + 12) = *(S12 *)(a0 + 24);
+    m_0 = *(S12 *)((int)vec3 + 12);
+    *(S12 *)((int)this + 12) = *(S12 *)((int)vec3 + 24);
     v5 = (1.0f - a1) * 0.5f;
-    *(S12 *)((int)this + 36) = *(S12 *)Func_004135c0((int)&v45, v5, ((Unk *)Func_004135c0((int)&v21, (float)((1.0f + a2) * (1.0f - a3)), ((Unk *)(a0 + 36))->Func_00401e20((int)&v11, a0 + 24)))->Func_00401dc0((int)&v39, Func_004135c0((int)&v28, (float)((1.0f - a2) * (1.0f + a3)), ((Unk *)(a0 + 24))->Func_00401e20((int)&v26, a0 + 12))));
-    *(S12 *)((int)this + 24) = *(S12 *)Func_004135c0((int)&v93, v5, ((Unk *)Func_004135c0((int)&v70, (float)((1.0f - a2) * (1.0f - a3)), ((Unk *)(a0 + 24))->Func_00401e20((int)&v59, a0 + 12)))->Func_00401dc0((int)&v92, Func_004135c0((int)&v91, (float)((1.0f + a2) * (1.0f + a3)), ((Unk *)(a0 + 12))->Func_00401e20((int)&v83, a0))));
+    *(S12 *)((int)this + 36) = *(S12 *)Func_004135c0((int)&v45, v5, ((Unk *)Func_004135c0((int)&v21, (float)((1.0f + a2) * (1.0f - a3)), ((Unk *)((int)vec3 + 36))->Func_00401e20((int)&v11, (int)vec3 + 24)))->Func_00401dc0((int)&v39, Func_004135c0((int)&v28, (float)((1.0f - a2) * (1.0f + a3)), ((Unk *)((int)vec3 + 24))->Func_00401e20((int)&v26, (int)vec3 + 12))));
+    *(S12 *)((int)this + 24) = *(S12 *)Func_004135c0((int)&v93, v5, ((Unk *)Func_004135c0((int)&v70, (float)((1.0f - a2) * (1.0f - a3)), ((Unk *)((int)vec3 + 24))->Func_00401e20((int)&v59, (int)vec3 + 12)))->Func_00401dc0((int)&v92, Func_004135c0((int)&v91, (float)((1.0f + a2) * (1.0f + a3)), ((Unk *)((int)vec3 + 12))->Func_00401e20((int)&v83, (int)vec3))));
 }
 
 int Class_006a0cf0::Func_006a0cf0(int a0, float a1)
@@ -205,7 +215,7 @@ int Class_006a1280::Func_006a1280(int a0, float a1)
     S16 v5;
 
     Func_0069fd00((int)&v5, (int)this, (int)this + 32, (int)this + 48, (int)this + 16, a1);
-    ((Unk *)&v5)->Func_0069f530(a0);
+    ((EQuat *)&v5)->ToEuler(a0);
     return a0;
 }
 
@@ -258,7 +268,7 @@ float EInterpolator::GetPosition(float a0)
 }
 
 // ESplinePathControlPoint::Init(EVec3 const*, EVec3 const*, float, float, float)
-void ESplinePathControlPoint::Init(int a0, int a1, float a2, float a3, float a4)
+void ESplinePathControlPoint::Init(const EVec3 *vec3, const EVec3 *vec3_2, float a2, float a3, float a4)
 {
     int v93;
     int v92;
@@ -274,28 +284,28 @@ void ESplinePathControlPoint::Init(int a0, int a1, float a2, float a3, float a4)
     S12 v11;
     S12 v5;
 
-    ((Unk *)((int)this + 12))->Func_006a09d0(a0, a2, a3, a4);  // EPositionCurveSegment::InitKochanekBartels(EVec3 const*, float, float, float)
-    if (a1 != 0) {
-        *(S12 *)((int)this + 76) = *(S12 *)(a1 + 12);
-        ((Unk *)((int)this + 76))->Func_00413310();  // Vector3::Normalize
+    ((EPositionCurveSegment *)((int)this + 12))->InitKochanekBartels((int)vec3, a2, a3, a4);
+    if (vec3_2 != 0) {
+        *(S12 *)((int)this + 76) = *(S12 *)((int)vec3_2 + 12);
+        ((Unk *)((int)this + 76))->Func_00413310();  // EVec3::Normalize
         *(float *)((int)&v5 + 8) = 0.0f;
         *(float *)((int)&v5 + 4) = 0.0f;
         (*(float *)&v5) = 0.0f;
         *(float *)((int)&v11 + 8) = 0.0f;
         *(float *)((int)&v11 + 4) = 0.0f;
         (*(float *)&v11) = 0.0f;
-        v21 = a0 + 12;
-        if (*(float *)a0 == *(float *)v21 && *(float *)(a0 + 4) == *(float *)(v21 + 4) && *(float *)(a0 + 8) == *(float *)(v21 + 8)) {
+        v21 = (int)vec3 + 12;
+        if (*(float *)vec3 == *(float *)v21 && *(float *)((int)vec3 + 4) == *(float *)(v21 + 4) && *(float *)((int)vec3 + 8) == *(float *)(v21 + 8)) {
             *(int *)((int)&v26 + 12) = 0;
         } else {
             *(int *)((int)&v26 + 12) = 1;
         }
         if ((unsigned char)*(int *)((int)&v26 + 12)) {
-            *(S12 *)&v5 = *(S12 *)a0;
-            *(S12 *)&v11 = *(S12 *)(a0 + 12);
+            *(S12 *)&v5 = *(S12 *)vec3;
+            *(S12 *)&v11 = *(S12 *)((int)vec3 + 12);
         } else {
-            *(S12 *)&v5 = *(S12 *)(a0 + 12);
-            *(S12 *)&v11 = *(S12 *)(a0 + 24);
+            *(S12 *)&v5 = *(S12 *)((int)vec3 + 12);
+            *(S12 *)&v11 = *(S12 *)((int)vec3 + 24);
         }
         *(float *)((int)&v26 + 8) = 0.0f;
         *(float *)((int)&v26 + 4) = 0.0f;
@@ -307,9 +317,9 @@ void ESplinePathControlPoint::Init(int a0, int a1, float a2, float a3, float a4)
         *(float *)((int)&v39 + 4) = 0.0f;
         (*(float *)&v39) = 0.0f;
         *(S12 *)&v39 = *(S12 *)((Unk *)&v11)->Func_00401e20((int)&v45, (int)&v5);
-        ((Unk *)&v39)->Func_00413310();  // Vector3::Normalize
+        ((Unk *)&v39)->Func_00413310();  // EVec3::Normalize
         *(S12 *)&v28 = *(S12 *)((int)this + 76);
-        *(S12 *)&v26 = *(S12 *)((Unk *)&v28)->Func_00418a10((int)&v59, (int)&v39);
+        *(S12 *)&v26 = *(S12 *)((EVec3 *)&v28)->Cross((int)&v59, (int)&v39);
         memcpy((void *)&v70, (void *)&g_7933e0_c, 64);
         ((Unk *)&v70)->Func_0046dd20((int)&v26, (int)&v28, (int)&v39);
         ((Unk *)&v83)->Func_0069f380((int)&v70);
@@ -345,7 +355,7 @@ void ESplinePath::InitialiseParametricValues()
     v21 = 0;
     for (; (unsigned int)v21 < m_0; v21 = v21 + 1) {
         ((Unk *)(m_4 + v21 * 88 + 24))->Func_00401e20((int)&v26, m_4 + v21 * 88 + 12);
-        *(float *)(v21 * 88 + m_4) = ((Unk *)&v26)->Func_004134e0();  // Vector3::Length
+        *(float *)(v21 * 88 + m_4) = ((Unk *)&v26)->Func_004134e0();  // EVec3::Length
         v11 = v11 + *(float *)(m_4 + v21 * 88);
     }
     v5 = 0.0f;
@@ -363,7 +373,7 @@ void ESplinePath::InitialiseParametricValues()
 }
 
 // ESplinePath::ImplicitEvaluationIncludingUpVector(unsigned int*, float, float, EVec3*, EVec3*, EVec3*)
-int ESplinePath::ImplicitEvaluationIncludingUpVector(int a0, float a1, float a2, int a3, int a4, int a5)
+int ESplinePath::ImplicitEvaluationIncludingUpVector(unsigned int *a0, float a1, float a2, int a3, int a4, int a5)
 {
     int v80;
     S40 v43;
@@ -393,7 +403,7 @@ int ESplinePath::ImplicitEvaluationIncludingUpVector(int a0, float a1, float a2,
 
     if (m_4 == 0) {
         if (m_c != 0) {
-            return ExplicitEvaluationIncludingUpVector(a0, a1, a2, a3, a4, a5);
+            return ExplicitEvaluationIncludingUpVector(a0, a1, a2, (EVec3 *)a3, (EVec3 *)a4, (EVec3 *)a5);
         } else {
             return -1;
         }
@@ -409,7 +419,7 @@ int ESplinePath::ImplicitEvaluationIncludingUpVector(int a0, float a1, float a2,
     v26 = 0.0f;
     v5 = 0.0f;
     v28 = 0.0f;
-    v39 = a0;
+    v39 = (int)a0;
     if (*(int *)v39 == -1) {
         *(int *)v39 = 0;
     }
@@ -440,8 +450,8 @@ int ESplinePath::ImplicitEvaluationIncludingUpVector(int a0, float a1, float a2,
             v38 = *(int *)v39 * 88 + m_4;
             ((Unk *)(v38 + 12))->Func_006a0cf0((int)&v117, v70);
             *(S12 *)a4 = *(S12 *)&v117;
-            ((Unk *)a5)->Func_00413310();  // Vector3::Normalize
-            ((Unk *)a4)->Func_00413310();  // Vector3::Normalize
+            ((Unk *)a5)->Func_00413310();  // EVec3::Normalize
+            ((Unk *)a4)->Func_00413310();  // EVec3::Normalize
             *(S12 *)a3 = *(S12 *)&v83;
             return *(int *)v39;
         }
@@ -478,9 +488,9 @@ int Class_006a1f20::Func_006a22b0(int a0, float a1)
     v21 = 0.0f;
     v26 = -1;
     if (m_c == 0) {
-        ((ESplinePath *)this)->ImplicitEvaluationIncludingUpVector((int)&v26, a1, 1.0f, (int)&v45, (int)&v83, (int)&v21);
+        ((ESplinePath *)this)->ImplicitEvaluationIncludingUpVector((unsigned int *)&v26, a1, 1.0f, (EVec3 *)&v45, (EVec3 *)&v83, (EVec3 *)&v21);
     } else {
-        ((ESplinePath *)this)->ExplicitEvaluationIncludingUpVector((int)&v26, a1, 1.0f, (int)&v45, (int)&v83, (int)&v21);
+        ((ESplinePath *)this)->ExplicitEvaluationIncludingUpVector((unsigned int *)&v26, a1, 1.0f, (EVec3 *)&v45, (EVec3 *)&v83, (EVec3 *)&v21);
     }
     *(S12 *)a0 = *(S12 *)&v45;
     return a0;
@@ -523,7 +533,7 @@ int ESplinePath::ExplicitEvaluationIncludingUpVector(int a0, float a1, float a2,
     float v5;
 
     if (m_c == 0) {
-        return ImplicitEvaluationIncludingUpVector(a0, a1, a2, a3, a4, a5);
+        return ImplicitEvaluationIncludingUpVector((unsigned int *)a0, a1, a2, (EVec3 *)a3, (EVec3 *)a4, (EVec3 *)a5);
     }
     if (*(int *)a0 == -1) {
         v94 = 0;
@@ -614,13 +624,13 @@ int ESplinePath::ExplicitEvaluationIncludingUpVector(int a0, float a1, float a2,
         *(S12 *)a4 = *(S12 *)((Unk *)&v45)->Func_00401e20((int)&v43, (int)&v28);
     }
     *(S12 *)a5 = *(S12 *)((Unk *)&v26)->Func_00401dc0((int)&v96, ((Unk *)((Unk *)&v83)->Func_00401e20((int)&v80, (int)&v26))->Func_00401e80((int)&v85, v59));
-    ((Unk *)a5)->Func_00413310();  // Vector3::Normalize
-    ((Unk *)a4)->Func_00413310();  // Vector3::Normalize
+    ((Unk *)a5)->Func_00413310();  // EVec3::Normalize
+    ((Unk *)a4)->Func_00413310();  // EVec3::Normalize
     return *(int *)(m_10 + (v21 << 5) + 28);
 }
 
 // ESplinePath::getWayPointParametricValue(unsigned int)
-float ESplinePath::getWayPointParametricValue(int a0)
+float ESplinePath::getWayPointParametricValue(unsigned int a0)
 {
     int v5;
 
@@ -641,7 +651,7 @@ float ESplinePath::getWayPointParametricValue(int a0)
 }
 
 // ESplinePath::getKeyParametricValue(unsigned int)
-float ESplinePath::getKeyParametricValue(int a0)
+float ESplinePath::getKeyParametricValue(unsigned int a0)
 {
     if ((unsigned int)m_c <= 0) {
         if ((unsigned int)a0 > 0 && (unsigned int)a0 < m_0) {
@@ -658,7 +668,7 @@ float ESplinePath::getKeyParametricValue(int a0)
 }
 
 // ESplinePath::getWaypoint(unsigned int)
-int ESplinePath::getWaypoint(int a0)
+int ESplinePath::getWaypoint(unsigned int a0)
 {
     if ((unsigned int)m_c <= 0) {
         return a0;
@@ -671,7 +681,7 @@ int ESplinePath::getWaypoint(int a0)
 }
 
 // ESplinePath::getKey(unsigned int, float)
-int ESplinePath::getKey(int a0, float a1)
+int ESplinePath::getKey(unsigned int a0, float a1)
 {
     int v21;
     int v11;
@@ -724,11 +734,11 @@ int ESplinePath::createAdaptivePath(int a0, int a1)
     v26 = 0.0f;
     v28 = 0.0f;
     v39 = 0.0f;
-    return divideAndConquer(0, a0, 0.25f, 0.5f, (int)&v45, (int)&v21, (int)&v39);
+    return divideAndConquer(0, a0, 0.25f, 0.5f, *(const EPositionCurveSegment *)&v45, *(const EVec3 *)&v21, *(const EVec3 *)&v39);
 }
 
 // ESplinePath::divideAndConquer(int, int, float, float, EPositionCurveSegment const&, EVec3 const&, EVec3 const&)
-int ESplinePath::divideAndConquer(int a0, int a1, float a2, float a3, int a4, int a5, int a6)
+int ESplinePath::divideAndConquer(int a0, int a1, float a2, float a3, const EPositionCurveSegment &positionCurveSegment, const EVec3 &vec3, const EVec3 &vec3_2)
 {
     S24 v28;
     S12 v26;
@@ -741,9 +751,9 @@ int ESplinePath::divideAndConquer(int a0, int a1, float a2, float a3, int a4, in
     if (a0 > v5) {
         return _snprintf((char *)(int)&v21, 128, "%i = (%.3f,%.3f)", a0, a3 - a2 * 2.0f, a2 * 2.0f + a3);
     }
-    ((Unk *)((Unk *)a5)->Func_00401dc0((int)&v26, a6))->Func_00401e80((int)&v11, 0.5f);
-    divideAndConquer(a0, v5, (float)(a2 * 0.5f), (float)(a3 - a2), a4, a5, (int)&v11);
-    return divideAndConquer(a0, v5, (float)(a2 * 0.5f), (float)(a3 + a2), a4, (int)&v11, a6);
+    ((Unk *)((Unk *)&vec3)->Func_00401dc0((int)&v26, (int)&vec3_2))->Func_00401e80((int)&v11, 0.5f);
+    divideAndConquer(a0, v5, (float)(a2 * 0.5f), (float)(a3 - a2), positionCurveSegment, vec3, *(const EVec3 *)&v11);
+    return divideAndConquer(a0, v5, (float)(a2 * 0.5f), (float)(a3 + a2), positionCurveSegment, *(const EVec3 *)&v11, vec3_2);
 }
 
 // ESplinePath::InitialiseLinearValues()
@@ -766,7 +776,7 @@ void ESplinePath::InitialiseLinearValues()
     for (; (unsigned int)v11 < m_c - 1; v11 = v11 + 1) {
         v26 = (unsigned int)(v11 + 1) % (unsigned int)m_c;
         ((Unk *)((v11 << 5) + m_10))->Func_00401e20((int)&v21, (v26 << 5) + m_10);
-        m_8 = ((Unk *)&v21)->Func_004134e0() + m_8;  // Vector3::Length
+        m_8 = ((Unk *)&v21)->Func_004134e0() + m_8;  // EVec3::Length
     }
     v5 = 0.0f;
     *(float *)(m_10 + 24) = 0.0f;
@@ -774,7 +784,7 @@ void ESplinePath::InitialiseLinearValues()
     for (; (unsigned int)v28 < m_c; v28 = v28 + 1) {
         v70 = (unsigned int)(v28 - 1) % (unsigned int)m_c;
         ((Unk *)((v28 << 5) + m_10))->Func_00401e20((int)&v59, (v70 << 5) + m_10);
-        v45 = ((Unk *)&v59)->Func_004134e0();  // Vector3::Length
+        v45 = ((Unk *)&v59)->Func_004134e0();  // EVec3::Length
         v39 = v45 / m_8 + v5;
         if (v39 > 1.0f) {
             v39 = 1.0f;
@@ -798,7 +808,7 @@ void ESplinePath::InitialiseLinearValues()
 }
 
 // ESplinePath::getNearestPoint(EVec3 const&)
-float ESplinePath::getNearestPoint(int a0)
+float ESplinePath::getNearestPoint(const EVec3 &vec3)
 {
     S24 v45;
     S12 v39;
@@ -810,10 +820,10 @@ float ESplinePath::getNearestPoint(int a0)
 
     if (m_c != 0) {
         v5 = 0;
-        v11 = ((Unk *)((Unk *)a0)->Func_00401e20((int)&v28, m_10))->Func_00422a10();
+        v11 = ((Unk *)((Unk *)&vec3)->Func_00401e20((int)&v28, m_10))->Func_00422a10();
         v21 = 1;
         for (; (unsigned int)v21 < m_c; v21 = v21 + 1) {
-            v26 = ((Unk *)((Unk *)a0)->Func_00401e20((int)&v39, (v21 << 5) + m_10))->Func_00422a10();
+            v26 = ((Unk *)((Unk *)&vec3)->Func_00401e20((int)&v39, (v21 << 5) + m_10))->Func_00422a10();
             if (v26 < v11) {
                 v5 = v21;
                 v11 = v26;

@@ -66,7 +66,7 @@ class EHaloManager : public Unk {
 public:
     void Init();
     void Shutdown();
-    void DeleteHalo(int a0);
+    void DeleteHalo(unsigned int a0);
     void PreprocessAll();
     void DrawAll();
     void TestVisibilityAll();
@@ -106,7 +106,7 @@ void EHaloManager::Shutdown()
 }
 
 // EHaloManager::DeleteHalo(unsigned int)
-void EHaloManager::DeleteHalo(int a0)
+void EHaloManager::DeleteHalo(unsigned int a0)
 {
     ((Unk *)m_0)->Func_00429b50(a0);
 }

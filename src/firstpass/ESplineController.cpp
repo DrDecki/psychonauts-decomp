@@ -13,7 +13,7 @@ struct Unk {
     int Func_005e21a0(int, float);
     void Func_005e2330(int, float);
     int Func_005e5020(float);
-    void Func_005e5140(float);
+    bool Func_005e5250(int);
 };
 
 void Func_005e4d00(int, int, int);
@@ -26,23 +26,26 @@ public:
     int m_98;
 };
 
-class Class_005e5020 : public Unk {
+class Class_005e5250 : public Unk {
 public:
-    void Func_005e5140(float a0);
+    bool Func_005e5250(int a0);
 
-    char pad0[0x98];
-    int m_98;
+    int m_0;
+    char pad4[0x4];
+    int m_8;
+    int m_c;
+    int m_10;
 };
 
 class ESplineController : public Unk {
 public:
-    void createSplinePath(float a0, int a1, int a2, int a3, int a4);
+    void createSplinePath(float a0, unsigned int a1, unsigned int a2, EVec3 *vec3, int a4);
     void init(int a0, float a1);
     void CleanupReferences();
     void createUniformPath(int a0);
-    void SplineCollided(int a0);
+    void SplineCollided(EEntity *entity);
     void setSplineTraversalPosition(float a0);
-    bool setSplineTraversalPositionInMeters(int a0);
+    void setSplineTraversalPositionInMeters(float a0);
 
     int m_0;
     unsigned char m_4;
@@ -70,20 +73,20 @@ public:
 
 class ESplinePath : public Unk {
 public:
-    int ExplicitEvaluationIncludingUpVector(int, float, float, int, int, int);
+    int ExplicitEvaluationIncludingUpVector(unsigned int *, float, float, EVec3 *, EVec3 *, EVec3 *);
     int createAdaptivePath(int, float);
-    int createUniformPath(int);
+    int createUniformPath(unsigned int);
     int setPath(bool, int, int, int, int);
 };
 
 // ESplineController::createSplinePath(float, unsigned int, unsigned int, EVec3*, EVec3*)
-void ESplineController::createSplinePath(float a0, int a1, int a2, int a3, int a4)
+void ESplineController::createSplinePath(float a0, unsigned int a1, unsigned int a2, EVec3 *vec3, int a4)
 {
     if (m_98 == 0) {
         return;
     }
     a4 = 0;
-    ((ESplinePath *)m_98)->setPath(a1 == 1, a2, a3, a4, 1);
+    ((ESplinePath *)m_98)->setPath(a1 == 1, a2, (int)vec3, a4, 1);
     Func_005e21a0(a1, a0);  // ESplineController::init(int, float)
 }
 
@@ -193,7 +196,7 @@ void Func_005e4d00(int a0, int a1, int a2)
 }
 
 // ESplineController::SplineCollided(EEntity*)
-void ESplineController::SplineCollided(int a0)
+void ESplineController::SplineCollided(EEntity *entity)
 {
     int v91;
     S20 v83;
@@ -208,13 +211,13 @@ void ESplineController::SplineCollided(int a0)
     float v5;
 
     if (!((Bits8<4, 1> *)&m_5)->v) {
-        v11 = ((Unk *)((Unk *)((int)this + 132))->Func_00401e20((int)&v21, (int)this + 120))->Func_004134e0();  // Vector3::Length
-        v70 = *(int *)(a0 + 16);
+        v11 = ((Unk *)((Unk *)((int)this + 132))->Func_00401e20((int)&v21, (int)this + 120))->Func_004134e0();  // EVec3::Length
+        v70 = *(int *)((int)entity + 16);
         *(S12 *)&v26 = *(S12 *)(v70 + 64);
-        v5 = ((Unk *)((Unk *)&v26)->Func_00401e20((int)&v28, (int)this + 120))->Func_004134e0();  // Vector3::Length
+        v5 = ((Unk *)((Unk *)&v26)->Func_00401e20((int)&v28, (int)this + 120))->Func_004134e0();  // EVec3::Length
         if (v11 > 0.0f) {
             m_94 = v5 / v11 * (m_94 - m_90) + m_90;
-            v91 = *(int *)(a0 + 16);
+            v91 = *(int *)((int)entity + 16);
             *(S12 *)&v45 = *(S12 *)(v91 + 64);
             *(S12 *)((int)this + 132) = *(S12 *)&v45;
         }
@@ -253,14 +256,15 @@ void ESplineController::setSplineTraversalPosition(float a0)
     m_90 = m_18;
     m_94 = m_18;
     if (m_28 != 0.0f) {
-        m_c = ((ESplinePath *)m_98)->ExplicitEvaluationIncludingUpVector((int)this + 16, m_18, m_28, (int)&v92, (int)&v70, (int)&v21);
+        m_c = ((ESplinePath *)m_98)->ExplicitEvaluationIncludingUpVector((unsigned int *)((int)this + 16), m_18, m_28, (EVec3 *)&v92, (EVec3 *)&v70, (EVec3 *)&v21);
     } else {
-        m_c = ((ESplinePath *)m_98)->ExplicitEvaluationIncludingUpVector((int)this + 16, m_18, m_20, (int)&v92, (int)&v70, (int)&v21);
+        m_c = ((ESplinePath *)m_98)->ExplicitEvaluationIncludingUpVector((unsigned int *)((int)this + 16), m_18, m_20, (EVec3 *)&v92, (EVec3 *)&v70, (EVec3 *)&v21);
     }
     *(S12 *)((int)this + 120) = *(S12 *)&v92;
 }
 
-void Class_005e5020::Func_005e5140(float a0)
+// ESplineController::setSplineTraversalPositionInMeters(float)
+void ESplineController::setSplineTraversalPositionInMeters(float a0)
 {
     float v11;
     float v5;
@@ -274,8 +278,7 @@ void Class_005e5020::Func_005e5140(float a0)
     }
 }
 
-// ESplineController::setSplineTraversalPositionInMeters(float)
-bool ESplineController::setSplineTraversalPositionInMeters(int a0)
+bool Class_005e5250::Func_005e5250(int a0)
 {
     int v11;
     int v5;

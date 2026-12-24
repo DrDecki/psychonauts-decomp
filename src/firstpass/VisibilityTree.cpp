@@ -35,7 +35,6 @@ struct V0_ii {
 
 // member functions of any class
 struct Unk {
-    float Func_00401900(int);
     int Func_00402040(int);
     int Func_00413970();
     int Func_00418ca0(int, int, int, int);
@@ -170,7 +169,7 @@ public:
 class EGameTextureManager : public Unk {
 public:
     int DeleteTexture(int, int);
-    int GetTextureHandle(int, int);
+    int GetTextureHandle(unsigned int, ETexAnimInfo *);
 };
 
 class EOctree : public Unk {
@@ -180,14 +179,19 @@ public:
 
 class ERenderer : public Unk {
 public:
-    int DeleteIndexBuffer(int);
-    int DeleteVertexBuffer(int);
+    int DeleteIndexBuffer(unsigned int);
+    int DeleteVertexBuffer(unsigned int);
+};
+
+class EVec3 : public Unk {
+public:
+    float Dot(const EVec3 &);
 };
 
 class EVisibilityCache : public Unk {
 public:
     int Construct();
-    bool StoreResult(int a0, int a1);
+    bool StoreResult(unsigned int a0, int a1);
     int Clear();
 
     float m_0;
@@ -210,7 +214,7 @@ class EVisibilityTree : public Unk {
 public:
     int Construct();
     void Destruct();
-    int TestLeafVisible(int);
+    int TestLeafVisible(unsigned int);
 
     int m_0;
     int m_4;
@@ -262,7 +266,7 @@ void Class_00489bb0::Func_00489bb0(int a0, unsigned char a1)
 }
 
 // EVisibilityCache::StoreResult(unsigned int, bool)
-bool EVisibilityCache::StoreResult(int a0, int a1)
+bool EVisibilityCache::StoreResult(unsigned int a0, int a1)
 {
     int v5;
 
@@ -453,7 +457,7 @@ bool Class_00401900::Func_0048bb40(int a0)
     float v11;
     float v5;
 
-    v5 = Func_00401900(a0);
+    v5 = ((EVec3 *)this)->Dot(*(const EVec3 *)a0);
     *(int *)&v5 = *(int *)&v5 & 0x7fffffff;
     v11 = v5;
     v21 = v11 - 1.0f;

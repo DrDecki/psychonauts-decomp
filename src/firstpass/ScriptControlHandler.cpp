@@ -41,9 +41,9 @@ class ECamera : public Unk {
 public:
     float InitScriptCamera();
     void MoveScriptCameraToIdeal();
-    void SetScriptCameraPath(int a0, int a1);
+    void SetScriptCameraPath(unsigned int a0, const EMat4 *mat4);
     bool ClearScriptCameraPath();
-    int CartesianToQuaternion(int);
+    int CartesianToQuaternion(const EVec3 &);
     int SetPrimaryTarget(int, int);
     int SetSecondaryTarget(int, int, int);
 
@@ -67,21 +67,21 @@ public:
 
 class EControlHandler : public Unk {
 public:
-    bool Activate(int);
+    bool Activate(void *);
     int CleanupReferences();
-    int Construct(int);
+    int Construct(GameApp *);
     bool Deactivate();
 };
 
 class EScriptControlHandler : public Unk {
 public:
-    int Construct(int a0);
+    int Construct(GameApp *gameApp);
     int Func_00558370();
     int Func_00558380();
     int Func_00558390(int a0);
     int Destruct();
-    bool Activate(int a0);
-    void SetControllingScript(int a0);
+    bool Activate(void *a0);
+    void SetControllingScript(EScriptObject *scriptObject);
     bool Deactivate();
     void CleanupReferences();
 
@@ -94,12 +94,12 @@ public:
 
 class EScriptVM : public Unk {
 public:
-    int QueueScriptMessage_005cff50(const char *, const char *, int, int, int);
+    int QueueScriptMessage_005cff50(const char *, const char *, EScriptObject *, EScriptObject *, EMessagePriority);
 };
 
 class GameApp : public Unk {
 public:
-    unsigned char SetControlHandler(int, int);
+    unsigned char SetControlHandler(CONTROL_HANDLER_TYPE, void *);
 };
 
 class SingletonDFConsole : public Unk {
@@ -135,12 +135,12 @@ void ECamera::MoveScriptCameraToIdeal()
     S12 v5;
 
     if (m_47c != 0 || m_480 != 0 || ((Bits8<1, 1> *)&m_4a8)->v) {
-        CartesianToQuaternion(Func_004cf990((int)&v5, 1));
+        CartesianToQuaternion(*(const EVec3 *)(Func_004cf990((int)&v5, 1)));
     }
 }
 
 // ECamera::SetScriptCameraPath(unsigned int, EMat4 const*)
-void ECamera::SetScriptCameraPath(int a0, int a1)
+void ECamera::SetScriptCameraPath(unsigned int a0, const EMat4 *mat4)
 {
     int v28;
     int v26;
@@ -162,10 +162,10 @@ void ECamera::SetScriptCameraPath(int a0, int a1)
         if (v11 != 0.0f) {
             ((Bits8<0, 1> *)&m_310)->v = 1;
         }
-        if (a1 != 0) {
+        if (mat4 != 0) {
             ((Bits8<0, 1> *)&m_544)->v = 1;
             v28 = (int)this + 0x550;
-            memcpy((void *)v28, (void *)a1, 64);
+            memcpy((void *)v28, (void *)mat4, 64);
             return;
         }
         ((Bits8<0, 1> *)&m_544)->v = 0;
@@ -184,9 +184,9 @@ bool ECamera::ClearScriptCameraPath()
 }
 
 // EScriptControlHandler::EScriptControlHandler(GameApp*)
-int EScriptControlHandler::Construct(int a0)
+int EScriptControlHandler::Construct(GameApp *gameApp)
 {
-    ((EControlHandler *)this)->Construct(a0);
+    ((EControlHandler *)this)->Construct(gameApp);
     m_0 = (int)&g_70ee5c_c;
     m_230 = 0;
     return (int)this;
@@ -219,27 +219,27 @@ int EScriptControlHandler::Destruct()
 }
 
 // EScriptControlHandler::Activate(void*)
-bool EScriptControlHandler::Activate(int a0)
+bool EScriptControlHandler::Activate(void *a0)
 {
     if (m_230 == 0) {
         SingletonDFConsole::AddString("ScriptControlHandler ERROR: There is no controlling script set up for the script control handler");
         return false;
     }
-    ((EScriptVM *)(m_18 + 0x9a34))->QueueScriptMessage_005cff50("ActivateScriptController", "", m_230, 0, 1);
+    ((EScriptVM *)(m_18 + 0x9a34))->QueueScriptMessage_005cff50("ActivateScriptController", "", (EScriptObject *)(m_230), 0, (EMessagePriority)1);
     return ((EControlHandler *)this)->Activate(a0);
 }
 
 // EScriptControlHandler::SetControllingScript(EScriptObject*)
-void EScriptControlHandler::SetControllingScript(int a0)
+void EScriptControlHandler::SetControllingScript(EScriptObject *scriptObject)
 {
-    m_230 = a0;
+    m_230 = (int)scriptObject;
 }
 
 // EScriptControlHandler::Deactivate()
 bool EScriptControlHandler::Deactivate()
 {
     if (m_230 != 0) {
-        ((EScriptVM *)(m_18 + 0x9a34))->QueueScriptMessage_005cff50("DeactivateScriptController", "", m_230, 0, 1);
+        ((EScriptVM *)(m_18 + 0x9a34))->QueueScriptMessage_005cff50("DeactivateScriptController", "", (EScriptObject *)(m_230), 0, (EMessagePriority)1);
     }
     m_230 = 0;
     return ((EControlHandler *)this)->Deactivate();
@@ -251,6 +251,6 @@ void EScriptControlHandler::CleanupReferences()
     ((EControlHandler *)this)->CleanupReferences();
     if (m_230 != 0 && Bool((int)(*(unsigned char *)(m_230 + 30) != 0))) {
         m_230 = 0;
-        ((GameApp *)g_78bc20)->SetControlHandler(0, 0);
+        ((GameApp *)g_78bc20)->SetControlHandler((CONTROL_HANDLER_TYPE)0, 0);
     }
 }

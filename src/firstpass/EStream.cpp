@@ -34,10 +34,10 @@ int Func_006ed156(int, int, int);
 
 class EMemReader : public Unk {
 public:
-    int Construct_006a5e70(int a0, int a1, int a2);
+    int Construct_006a5e70(const void *a0, unsigned int a1, EMemFileBufferDisposition a2);
     int Func_006a5ed0(int a0);
-    int Construct_006a5f00(int a0);
-    int Construct_006a5f60(int a0);
+    int Construct_006a5f00(const EMemFile &memFile);
+    int Construct_006a5f60(const EAltMemFile &altMemFile);
     void Destruct();
     void Func_006a6070(int a0, int a1);
     void Func_006a60e0(int a0, int a1);
@@ -56,7 +56,7 @@ public:
 class EStream : public Unk {
 public:
     int StreamString_1b(int a0, int a1);
-    int StreamStringPooled_4b(int a0);
+    int StreamStringPooled_4b(EMemType a0);
 
     int m_0;
     int m_4;
@@ -225,7 +225,7 @@ int EStream::StreamString_1b(int a0, int a1)
 }
 
 // EStream::StreamStringPooled_4b(EMemType)
-int EStream::StreamStringPooled_4b(int a0)
+int EStream::StreamStringPooled_4b(EMemType a0)
 {
     int v39;
     int v28;
@@ -250,16 +250,16 @@ int EStream::StreamStringPooled_4b(int a0)
 }
 
 // EMemReader::EMemReader(void const*, unsigned int, EMemFileBufferDisposition)
-int EMemReader::Construct_006a5e70(int a0, int a1, int a2)
+int EMemReader::Construct_006a5e70(const void *a0, unsigned int a1, EMemFileBufferDisposition a2)
 {
     m_0 = (int)&g_703650_c;
     m_4 = 0;
     m_c = 0;
     m_0 = (int)&g_71d808_c;
-    m_10 = a0;
+    m_10 = (int)a0;
     m_14 = a1;
     m_18 = 0;
-    m_1c = (int)(a2 == 1);
+    m_1c = (int)((int)a2 == 1);
     return (int)this;
 }
 
@@ -273,28 +273,28 @@ int EMemReader::Func_006a5ed0(int a0)
 }
 
 // EMemReader::EMemReader(EMemFile const&)
-int EMemReader::Construct_006a5f00(int a0)
+int EMemReader::Construct_006a5f00(const EMemFile &memFile)
 {
     m_0 = (int)&g_703650_c;
     m_4 = 0;
     m_c = 0;
     m_0 = (int)&g_71d808_c;
-    m_10 = *(int *)(a0 + 4);
-    m_14 = *(int *)(a0 + 8);
+    m_10 = *(int *)((int)&memFile + 4);
+    m_14 = *(int *)((int)&memFile + 8);
     m_18 = 0;
     m_1c = 0;
     return (int)this;
 }
 
 // EMemReader::EMemReader(EAltMemFile const&)
-int EMemReader::Construct_006a5f60(int a0)
+int EMemReader::Construct_006a5f60(const EAltMemFile &altMemFile)
 {
     m_0 = (int)&g_703650_c;
     m_4 = 0;
     m_c = 0;
     m_0 = (int)&g_71d808_c;
-    m_10 = *(int *)(a0 + 8);
-    m_14 = *(int *)(a0 + 12);
+    m_10 = *(int *)((int)&altMemFile + 8);
+    m_14 = *(int *)((int)&altMemFile + 12);
     m_18 = 0;
     m_1c = 0;
     return (int)this;

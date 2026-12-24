@@ -285,12 +285,8 @@ struct Unk {
     int Func_00401dc0(int, int);
     int Func_004130b0(int);
     int Func_00433e50(int, int);
-    int Func_00438b70(const char *);
     int Func_00438e00(int, const char *);
-    int Func_004451e0(int);
     int Func_0049d8f0(int, float, float, int, float, float, float, float, float, float);
-    int Func_004a8440(float, float);
-    int Func_004bc230(int);
     int Func_00608f20(int);
     int Func_0060f550(int);
     int Func_0060f590(int);
@@ -334,40 +330,46 @@ public:
 class EBallTrailEntity : public Unk {
 public:
     int SetEnabled(int);
-    int SetOwner(int);
+    int SetOwner(EThoughtBubbleEntity *);
 };
 
 class EEntity : public Unk {
 public:
     bool AttachScript(const char *, int, int, int, int, int);
-    int AttachToParent(int, int, int);
+    int AttachToParent(EEntity *, const EMat4 *, const char *);
     int InternalDelayedDelete();
     int SetEntityFlag(int, int);
 };
 
 class EGameTextureManager : public Unk {
 public:
-    int AddTexture(const char *, int, int);
+    int AddTexture(const char *, unsigned int, EBitmap *);
 };
 
 class ELightManager : public Unk {
 public:
     int AddLight();
-    int RegisterLight(int);
+    int RegisterLight(ELight *);
 };
 
 class ELineParticleEntity : public Unk {
 public:
-    int DrawCurve(int, int, int, int, int, int);
+    int DrawCurve(EVec3 *, int, int, const EVec4 &, const int *, const float *);
 };
 
 class EListBase : public Unk {
 public:
-    int AddTail_006a5300(int);
+    int AddTail_006a5300(void *);
+};
+
+class EMat4 : public Unk {
+public:
+    int GetRotation(int);
 };
 
 class EMesh : public Unk {
 public:
+    int FindJoint(const char *);
     int GetInclusiveTrans();
     int SetMaterialFlagRecursive(int, int, int);
 };
@@ -375,19 +377,21 @@ public:
 class EMeshEntity : public Unk {
 public:
     int CleanupReferences();
-    int Construct(int, int);
+    int Construct(EDomain *, const char *);
     int Destruct();
     bool InAction(int);
-    int InitEntity(int);
+    int InitEntity(EDomain *);
     int RequestRender();
     unsigned char SetActionTable(const char *, int, int);
     int SetGlare(float, float);
     bool SetNewActionEx_00440b30(int, int, int, int);
+    int SetTexCoordTransVel(const EVec2 &);
 };
 
 class EParticleEmitterEntity : public Unk {
 public:
     int SetActive(int);
+    int SetConeAngle(float, float);
     int SetMaxStartOffset(float);
     int SetParticleStartSize(float, float);
     int SetStartColor(float, float, float, float);
@@ -396,26 +400,26 @@ public:
 
 class EPhysics : public Unk {
 public:
-    int SetCollision(int, int);
+    int SetCollision(const ESphere *, int);
     int SetFlag(int, int);
 };
 
 class EScriptVM : public Unk {
 public:
-    unsigned char SetScriptTableValueAsId(int, const char *, int);
+    unsigned char SetScriptTableValueAsId(const EScriptObject *, const char *, int);
 };
 
 class EThoughtBubbleEntity : public Unk {
 public:
-    int Construct(int a0, int a1);
+    int Construct(EDomain *domain, const char *str);
     int Func_00608f20(int a0);
     int SetupDefaultCollision();
-    bool InitEntity(int a0);
+    bool InitEntity(EDomain *domain);
     int InternalDelayedDelete();
     void CleanupReferences();
     bool ResetThoughtBubble();
-    void SetTrail(int a0);
-    void EnableTrail(unsigned char a0);
+    void SetTrail(EBallTrailEntity *ballTrailEntity);
+    void EnableTrail(bool a0);
     int CreateRollEmitter();
     int CreateSpiroEmitter();
     int CreateSubcloudEmitter(int a0);
@@ -467,12 +471,12 @@ public:
 
 class GameApp : public Unk {
 public:
-    int DelayedDelete_004fa190(int);
+    int DelayedDelete_004fa190(EEntity *);
     int GetControlHandlerType();
 };
 
 // EThoughtBubbleEntity::EThoughtBubbleEntity(EDomain*, char const*)
-int EThoughtBubbleEntity::Construct(int a0, int a1)
+int EThoughtBubbleEntity::Construct(EDomain *domain, const char *str)
 {
     int v39;
     int v28;
@@ -481,7 +485,7 @@ int EThoughtBubbleEntity::Construct(int a0, int a1)
     int v11;
     int v5;
 
-    ((EMeshEntity *)this)->Construct(a0, a1);
+    ((EMeshEntity *)this)->Construct(domain, str);
     m_0 = (int)&g_713ee4_c;
     m_128 = 0;
     v5 = (int)this + 0x12c;
@@ -546,11 +550,11 @@ int EThoughtBubbleEntity::SetupDefaultCollision()
     v70 = m_10;
     ((EPhysics *)v70)->SetFlag(2, 0);
     v83 = m_10;
-    return ((EPhysics *)v83)->SetCollision((int)&v11, 1);
+    return ((EPhysics *)v83)->SetCollision((const ESphere *)&v11, 1);
 }
 
 // EThoughtBubbleEntity::InitEntity(EDomain*)
-bool EThoughtBubbleEntity::InitEntity(int a0)
+bool EThoughtBubbleEntity::InitEntity(EDomain *domain)
 {
     int v91;
     double v83;
@@ -564,7 +568,7 @@ bool EThoughtBubbleEntity::InitEntity(int a0)
     int v11;
     int v5;
 
-    ((EMeshEntity *)this)->InitEntity(a0);
+    ((EMeshEntity *)this)->InitEntity(domain);
     m_154 = 1.0f;
     m_158 = 1.0f;
     m_15c = 0.0f;
@@ -586,23 +590,23 @@ bool EThoughtBubbleEntity::InitEntity(int a0)
     v21 = 5e+01f;
     *(S16 *)(m_10 + (K(0) << 4) + 0x140) = *(S16 *)&v28;
     m_110 = CreateRollEmitter();
-    ((EEntity *)m_110)->AttachToParent((int)this, 0, 0);
+    ((EEntity *)m_110)->AttachToParent((EEntity *)this, 0, 0);
     m_114 = CreateSpiroEmitter();
-    ((EEntity *)m_114)->AttachToParent((int)this, 0, 0);
+    ((EEntity *)m_114)->AttachToParent((EEntity *)this, 0, 0);
     v11 = 0;
     for (; v11 < 3; v11 = v11 + 1) {
         ((int *)((int)this + 0x118))[v11] = CreateSubcloudEmitter(v11);
-        ((EEntity *)((int *)((int)this + 0x118))[v11])->AttachToParent((int)this, 0, 0);
+        ((EEntity *)((int *)((int)this + 0x118))[v11])->AttachToParent((EEntity *)this, 0, 0);
     }
     m_124 = CreateJumpEmitter();
-    ((EEntity *)m_124)->AttachToParent((int)this, 0, 0);
+    ((EEntity *)m_124)->AttachToParent((EEntity *)this, 0, 0);
     v5 = m_c;
-    ((EScriptVM *)(g_78bc20 + 0x9a34))->SetScriptTableValueAsId(v5, "rollEmitter", m_110);
-    ((EScriptVM *)(g_78bc20 + 0x9a34))->SetScriptTableValueAsId(v5, "jumpEmitter", m_124);
-    ((EScriptVM *)(g_78bc20 + 0x9a34))->SetScriptTableValueAsId(v5, "spiroEmitter", m_114);
-    ((EScriptVM *)(g_78bc20 + 0x9a34))->SetScriptTableValueAsId(v5, "subEmitter0", m_118);
-    ((EScriptVM *)(g_78bc20 + 0x9a34))->SetScriptTableValueAsId(v5, "subEmitter1", m_11c);
-    ((EScriptVM *)(g_78bc20 + 0x9a34))->SetScriptTableValueAsId(v5, "subEmitter2", m_120);
+    ((EScriptVM *)(g_78bc20 + 0x9a34))->SetScriptTableValueAsId((const EScriptObject *)v5, "rollEmitter", m_110);
+    ((EScriptVM *)(g_78bc20 + 0x9a34))->SetScriptTableValueAsId((const EScriptObject *)v5, "jumpEmitter", m_124);
+    ((EScriptVM *)(g_78bc20 + 0x9a34))->SetScriptTableValueAsId((const EScriptObject *)v5, "spiroEmitter", m_114);
+    ((EScriptVM *)(g_78bc20 + 0x9a34))->SetScriptTableValueAsId((const EScriptObject *)v5, "subEmitter0", m_118);
+    ((EScriptVM *)(g_78bc20 + 0x9a34))->SetScriptTableValueAsId((const EScriptObject *)v5, "subEmitter1", m_11c);
+    ((EScriptVM *)(g_78bc20 + 0x9a34))->SetScriptTableValueAsId((const EScriptObject *)v5, "subEmitter2", m_120);
     m_190 = 9e+01f;
     m_17c = 0;
     m_17d = 0;
@@ -621,13 +625,13 @@ int EThoughtBubbleEntity::InternalDelayedDelete()
     int v5;
 
     ((EEntity *)this)->InternalDelayedDelete();
-    ((GameApp *)g_78bc20)->DelayedDelete_004fa190(m_110);
-    ((GameApp *)g_78bc20)->DelayedDelete_004fa190(m_114);
+    ((GameApp *)g_78bc20)->DelayedDelete_004fa190((EEntity *)(m_110));
+    ((GameApp *)g_78bc20)->DelayedDelete_004fa190((EEntity *)(m_114));
     v5 = 0;
     for (; (unsigned int)v5 < 3; v5 = v5 + 1) {
-        ((GameApp *)g_78bc20)->DelayedDelete_004fa190(((int *)((int)this + 0x118))[v5]);
+        ((GameApp *)g_78bc20)->DelayedDelete_004fa190((EEntity *)(((int *)((int)this + 0x118))[v5]));
     }
-    return ((GameApp *)g_78bc20)->DelayedDelete_004fa190(m_124);
+    return ((GameApp *)g_78bc20)->DelayedDelete_004fa190((EEntity *)(m_124));
 }
 
 // EThoughtBubbleEntity::CleanupReferences()
@@ -667,22 +671,22 @@ bool EThoughtBubbleEntity::ResetThoughtBubble()
     v11 = m_a8;
     ((EMesh *)v11)->SetMaterialFlagRecursive(16, 0, 0);
     ((EMeshEntity *)this)->SetGlare(0.4f, 0.0f);
-    Func_004451e0((int)&g_7952b0_c);
+    ((EMeshEntity *)this)->SetTexCoordTransVel(*(const EVec2 *)&g_7952b0_c);
     ((EEntity *)this)->SetEntityFlag(1, 0);
     return ((EMeshEntity *)this)->SetNewActionEx_00440b30(g_77ea68, 0, 1, 0);
 }
 
 // EThoughtBubbleEntity::SetTrail(EBallTrailEntity*)
-void EThoughtBubbleEntity::SetTrail(int a0)
+void EThoughtBubbleEntity::SetTrail(EBallTrailEntity *ballTrailEntity)
 {
-    m_128 = a0;
+    m_128 = (int)ballTrailEntity;
     if (m_128 != 0) {
-        ((EBallTrailEntity *)m_128)->SetOwner((int)this);
+        ((EBallTrailEntity *)m_128)->SetOwner((EThoughtBubbleEntity *)this);
     }
 }
 
 // EThoughtBubbleEntity::EnableTrail(bool)
-void EThoughtBubbleEntity::EnableTrail(unsigned char a0)
+void EThoughtBubbleEntity::EnableTrail(bool a0)
 {
     if (m_128 != 0) {
         ((EBallTrailEntity *)m_128)->SetEnabled(a0);
@@ -707,7 +711,7 @@ int EThoughtBubbleEntity::CreateRollEmitter()
     v5 = v21;
     ((V26_ii *)v5)->Call(0x1194);
     ((V27_i *)v5)->Call();
-    ((Unk *)v5)->Func_004a8440(0.0f, 0.0f);
+    ((EParticleEmitterEntity *)v5)->SetConeAngle(0.0f, 0.0f);
     *(float *)(v5 + 208) = 0.0f;
     *(float *)(v5 + 212) = 0.0f;
     ((EParticleEmitterEntity *)v5)->SetParticleStartSize(25.0f, 25.0f);
@@ -757,7 +761,7 @@ int EThoughtBubbleEntity::CreateSpiroEmitter()
     *(float *)(v5 + 0x1a4) = 0.01f;
     ((V26_ii *)v5)->Call(0x960);
     ((V27_i *)v5)->Call();
-    ((Unk *)v5)->Func_004a8440((float)(g_713ec8_f / 4.0f), (float)(g_713ec8_f * 3.0f / 4.0f));
+    ((EParticleEmitterEntity *)v5)->SetConeAngle((float)(g_713ec8_f / 4.0f), (float)(g_713ec8_f * 3.0f / 4.0f));
     *(float *)(v5 + 208) = 1.0f;
     *(float *)(v5 + 212) = 1e+01f;
     ((EParticleEmitterEntity *)v5)->SetParticleStartSize(6e+01f, 6e+01f);
@@ -808,7 +812,7 @@ int EThoughtBubbleEntity::CreateSubcloudEmitter(int a0)
     *(float *)(v5 + 0x1a4) = 1.0f;
     ((V26_ii *)v5)->Call(100);
     ((V27_i *)v5)->Call();
-    ((Unk *)v5)->Func_004a8440((float)(g_713ec8_f / 4.0f), (float)(g_713ec8_f * 3.0f / 4.0f));
+    ((EParticleEmitterEntity *)v5)->SetConeAngle((float)(g_713ec8_f / 4.0f), (float)(g_713ec8_f * 3.0f / 4.0f));
     *(float *)(v5 + 208) = 1.0f;
     *(float *)(v5 + 212) = 1e+01f;
     ((EParticleEmitterEntity *)v5)->SetParticleStartSize(45.0f, 45.0f);
@@ -852,7 +856,7 @@ int EThoughtBubbleEntity::CreateJumpEmitter()
     v5 = v21;
     ((V26_ii *)v5)->Call(0x7d0);
     ((V27_i *)v5)->Call();
-    ((Unk *)v5)->Func_004a8440((float)(g_713ec8_f / 4.0f), (float)(g_713ec8_f * 3.0f / 4.0f));
+    ((EParticleEmitterEntity *)v5)->SetConeAngle((float)(g_713ec8_f / 4.0f), (float)(g_713ec8_f * 3.0f / 4.0f));
     *(float *)(v5 + 208) = 1.0f;
     *(float *)(v5 + 212) = 1e+01f;
     ((EParticleEmitterEntity *)v5)->SetParticleStartSize(2e+01f, 2e+01f);
@@ -913,7 +917,7 @@ void EThoughtBubbleEntity::RenderDoubleJump(float a0)
     *(float *)((int)&v5 + 12) = 0.25f;
     Func_00691e00((int)&v21, ((Unk *)m_a8)->Func_00438e00((int)&v11, "bubbleJA_1"));
     v26 = m_10;
-    ((Unk *)(v26 + 16))->Func_004bc230((int)&v28);
+    ((EMat4 *)(v26 + 16))->GetRotation((int)&v28);
     ((Unk *)&v21)->Func_00433e50((int)&v39, (int)&v28);
     if (g_703d14_f != 0.0f) {
         v70 = ((Unk *)&v39)->Func_00433e50((int)&v59, Func_00692060((int)&v45, 9e+01f));
@@ -958,15 +962,15 @@ int EThoughtBubbleEntity::RenderAlignedRings(float a0)
     *(float *)((int)&v5 + 8) = 1.0f;
     *(float *)((int)&v5 + 12) = 0.25f;
     ((EParticleEmitterEntity *)m_110)->SetParticleStartSize(15.0f, 15.0f);
-    ((Unk *)((EMesh *)m_a8)->GetInclusiveTrans())->Func_00433e50((int)&v11, ((Unk *)m_a8)->Func_00438b70("bubbleJA_1"));  // ETriggerA8::FindBone
+    ((Unk *)((EMesh *)m_a8)->GetInclusiveTrans())->Func_00433e50((int)&v11, ((EMesh *)m_a8)->FindJoint("bubbleJA_1"));
     ((Unk *)m_110)->Func_0049d8f0((int)&v11, a0, a0, (int)&v5, 0.25f, 0.9f, 0.95f, 5.0f, 5.0f, 0.0f);
-    v26 = ((Unk *)((EMesh *)m_a8)->GetInclusiveTrans())->Func_00433e50((int)&v21, ((Unk *)m_a8)->Func_00438b70("bubbleJB_1"));  // ETriggerA8::FindBone
+    v26 = ((Unk *)((EMesh *)m_a8)->GetInclusiveTrans())->Func_00433e50((int)&v21, ((EMesh *)m_a8)->FindJoint("bubbleJB_1"));
     memcpy((void *)&v11, (void *)v26, 64);
     ((V38_iifi *)m_110)->Call((int)&v11, 15.0f, (int)&v5);
-    v39 = ((Unk *)((EMesh *)m_a8)->GetInclusiveTrans())->Func_00433e50((int)&v28, ((Unk *)m_a8)->Func_00438b70("bubbleJC_1"));  // ETriggerA8::FindBone
+    v39 = ((Unk *)((EMesh *)m_a8)->GetInclusiveTrans())->Func_00433e50((int)&v28, ((EMesh *)m_a8)->FindJoint("bubbleJC_1"));
     memcpy((void *)&v11, (void *)v39, 64);
     ((V38_iifi *)m_110)->Call((int)&v11, 1e+01f, (int)&v5);
-    v59 = ((Unk *)((EMesh *)m_a8)->GetInclusiveTrans())->Func_00433e50((int)&v45, ((Unk *)m_a8)->Func_00438b70("bubbleJD_1"));  // ETriggerA8::FindBone
+    v59 = ((Unk *)((EMesh *)m_a8)->GetInclusiveTrans())->Func_00433e50((int)&v45, ((EMesh *)m_a8)->FindJoint("bubbleJD_1"));
     memcpy((void *)&v11, (void *)v59, 64);
     return ((V38_iifi *)m_110)->Call((int)&v11, 5.0f, (int)&v5);
 }
@@ -1015,7 +1019,7 @@ int EThoughtBubbleEntity::RenderWhip()
     *(S12 *)&v94 = *(S12 *)((Unk *)m_a8)->Func_00438e00((int)&v8, "bubbleJD_1");
     *(S12 *)&v113 = *(S12 *)&v94;
     ((V28_i *)m_110)->Call();
-    return ((ELineParticleEntity *)m_110)->DrawCurve((int)&v113, 6, 10, (int)&v26, 0, 0);
+    return ((ELineParticleEntity *)m_110)->DrawCurve((EVec3 *)&v113, 6, 10, *(const EVec4 *)&v26, 0, 0);
 }
 
 // EThoughtBubbleEntity::EnableLight()
@@ -1065,7 +1069,7 @@ void EThoughtBubbleEntity::EnableLight()
     if (v5 != 0) {
         return;
     }
-    v11 = ((Unk *)m_a8)->Func_00438b70("bubbleJA_1");  // ETriggerA8::FindBone
+    v11 = ((EMesh *)m_a8)->FindJoint("bubbleJA_1");
     if (v11 != 0) {
         *(S12 *)&v39 = *(S12 *)(v11 + 48);
     } else {
@@ -1090,8 +1094,8 @@ void EThoughtBubbleEntity::EnableLight()
         *(float *)(v21 + 84) = 1e+03f;
         *(float *)(v21 + 32) = 1.0f;
         v19 = m_a8 + 96;
-        ((EListBase *)v19)->AddTail_006a5300(v21);
-        ((ELightManager *)*(int *)(g_78bc20 + 0x1b8))->RegisterLight(v21);
+        ((EListBase *)v19)->AddTail_006a5300((void *)v21);
+        ((ELightManager *)*(int *)(g_78bc20 + 0x1b8))->RegisterLight((ELight *)v21);
     }
 }
 
@@ -1141,7 +1145,7 @@ void EThoughtBubbleEntity::ProcessFrame_MoveLight()
         v21 = 0.0f;
         v26 = 0.0f;
         v28 = 0.0f;
-        v5 = ((Unk *)m_a8)->Func_00438b70("bubbleJA_1");  // ETriggerA8::FindBone
+        v5 = ((EMesh *)m_a8)->FindJoint("bubbleJA_1");
         if (v5 != 0) {
             *(S12 *)&v28 = *(S12 *)(v5 + 48);
         } else {

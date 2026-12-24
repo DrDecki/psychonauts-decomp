@@ -1,15 +1,15 @@
-// Versioned animation input; class/field names are provisional.
+// RTEngine/SkelAnimShared.cpp: the part of an animation that all of its users share.
 #include "engine.h"
-#include "diagnostic.h"
+#include "EFile.h"
 #include <new>
 
 class EFileReader {
 public:
     void ReadBytes(void *data, unsigned int size);
     void ReadString2b(char *data, int capacity);
-    DiagnosticFile *GetFile() { return m_file; }
+    EFile *GetFile() { return m_file; }
     char unknown0[0x10];
-    DiagnosticFile *m_file;
+    EFile *m_file;
 };
 
 struct AnimationHeader {
@@ -49,12 +49,12 @@ struct AnimationTrackSet {
     unsigned int unknown4[3];
 };
 
-template <class T> class AnimationArray : public TArray<T> {
+template <class T> class EGrowArray : public EArray<T> {
 public:
     void Resize(unsigned int count, bool exact);
 };
 
-template <class T> void AnimationArray<T>::Resize(unsigned int count, bool exact)
+template <class T> void EGrowArray<T>::Resize(unsigned int count, bool exact)
 {
     if (!__is_class(T)) {
         if (exact || count > this->m_capacity)
@@ -77,26 +77,26 @@ template <class T> void AnimationArray<T>::Resize(unsigned int count, bool exact
 
 char *CopyFileName(const char *name, int category);
 
-class AnimationStub {
+class ESkelAnimShared {
 public:
     void ReadHeader(EFileReader *reader);
-    void RecalculateBytes();
+    void CalculateMemUsage();
     AnimationHeader m_header;
     char *m_name;
     char *m_sourceName;
     unsigned int m_bytes;
     unsigned short m_field24, m_field26;
     char unknown28[0xc];
-    AnimationArray<AnimationTrackSet> m_sets;
-    AnimationArray<AnimationTrack> m_tracks;
-    AnimationArray<unsigned char> m_payload;
+    EGrowArray<AnimationTrackSet> m_sets;
+    EGrowArray<AnimationTrack> m_tracks;
+    EGrowArray<unsigned char> m_payload;
     void *m_events;
     void *m_blend;
     unsigned int m_field60, m_field64;
     unsigned char m_flags68;
 };
 
-void AnimationStub::ReadHeader(EFileReader *reader)
+void ESkelAnimShared::ReadHeader(EFileReader *reader)
 {
     unsigned int magic, formatVersion;
     unsigned int filePosition = reader->GetFile()->Seek(0, 1);
@@ -134,7 +134,7 @@ void AnimationStub::ReadHeader(EFileReader *reader)
     }
 }
 
-void AnimationStub::RecalculateBytes()
+void ESkelAnimShared::CalculateMemUsage()
 {
     m_bytes = 0;
     m_bytes += m_sets.m_capacity * sizeof(AnimationTrackSet);
@@ -143,6 +143,6 @@ void AnimationStub::RecalculateBytes()
     m_bytes += 0x6c;
 }
 
-template void AnimationArray<AnimationTrackSet>::Resize(unsigned int, bool);
-template void AnimationArray<AnimationTrack>::Resize(unsigned int, bool);
-template void AnimationArray<unsigned char>::Resize(unsigned int, bool);
+template void EGrowArray<AnimationTrackSet>::Resize(unsigned int, bool);
+template void EGrowArray<AnimationTrack>::Resize(unsigned int, bool);
+template void EGrowArray<unsigned char>::Resize(unsigned int, bool);

@@ -170,62 +170,61 @@ public:
 
 class EControlHandler : public Unk {
 public:
-    bool Activate(int);
-    int Construct(int);
+    bool Activate(void *);
+    int Construct(GameApp *);
     bool Deactivate();
 };
 
 class EFileManager : public Unk {
 public:
-    bool Exists(int, int);
+    bool Exists(const char *, EFileLoc);
 };
 
 class EFont : public Unk {
 public:
     float DisplayText2(float, float, int, int, int, int, int, int, float, int, int, float, int);
-    float WordWrap(int, float, int, float);
+    float WordWrap(const char *, float, EArray<EString> &, float);
 };
 
 class EGameTextureManager : public Unk {
 public:
-    int AddTexture(const char *, int, int);
-    int AddTexture(int, int, int);
+    int AddTexture(const char *, unsigned int, EBitmap *);
     int DeleteTexture(int, int);
-    int GetTextureHandle(int, int);
+    int GetTextureHandle(unsigned int, ETexAnimInfo *);
 };
 
 class EListBase : public Unk {
 public:
-    int FindIndex(int);
+    int FindIndex(unsigned int);
 };
 
 class ERenderer : public Unk {
 public:
     int ClearRenderTarget(int, int, int, int, float);
     int DeleteTexture(int, int);
-    int GetTextureDimensions(int, int, int);
+    int GetTextureDimensions(unsigned int, unsigned int &, unsigned int &);
     int RestoreRenderTarget();
-    int SetRenderState(int);
-    int SetRenderTarget(int, int, int);
+    int SetRenderState(ERenderState *);
+    int SetRenderTarget(unsigned int, unsigned int, CUBEMAPFACE);
 };
 
 class ESlideshowControlHandler : public Unk {
 public:
-    int Construct(int a0);
+    int Construct(GameApp *gameApp);
     int Func_0055b3c0();
     int Func_0055b3d0(int a0);
     int Destruct();
     void Shutdown();
-    bool Activate(int a0);
+    bool Activate(void *a0);
     void resetSlides();
     void Startup();
-    void HandleControls_Internal(int a0);
+    void HandleControls_Internal(Input &input);
     void RequestRender();
     void UnloadAssets();
-    int LoadVaultTexture(int a0);
+    int LoadVaultTexture(const char *str);
     bool Deactivate();
     void SetupAssets();
-    void InitSlides(int a0, int a1, int a2);
+    void InitSlides(const char *str, int a1, const char *str2);
     void springUpdate(int a0);
     int GetCurrentSlide();
     int GetNextSlide();
@@ -285,29 +284,28 @@ public:
 
 class ESpriteManager : public Unk {
 public:
-    int AddSprite(int, float, float, int, int, int, int, int, float, int, int, int, int);
+    int AddSprite(unsigned int, float, float, unsigned int, const EBox2 *, const EVec4 *, const EVec2 *, const EVec2 *, float, EVec2 *, unsigned int, unsigned int, EBox2 *);
 };
 
 class GameApp : public Unk {
 public:
     int BlitTexture(int, int, int, int, int, int, float, int, int);
-    int BlitTextureFiltered(int, int, int, int, int, int, int, int);
+    int BlitTextureFiltered(unsigned int, unsigned int, BLENDMODE, FILTERTYPE, const EVec2 *, const EVec2 *, const EVec4 *, ERect *);
     int LookupLocalizedString(const char *);
-    int LookupLocalizedString(int);
     int OverrideIngameLoading(int);
     int RenderUnitScreenTri();
     int SetShaderAlphaCombineBlit(int, int, int, int, int, int, int, int, int);
-    int SetUIControlHandler(int);
+    int SetUIControlHandler(CONTROL_HANDLER_TYPE);
 };
 
 // ESlideshowControlHandler::ESlideshowControlHandler(GameApp*)
-int ESlideshowControlHandler::Construct(int a0)
+int ESlideshowControlHandler::Construct(GameApp *gameApp)
 {
     int v21;
     int v11;
     int v5;
 
-    ((EControlHandler *)this)->Construct(a0);
+    ((EControlHandler *)this)->Construct(gameApp);
     m_0 = (int)&g_70f05c_c;
     v11 = 20;
     v5 = (int)this + 0x248;
@@ -381,7 +379,7 @@ void ESlideshowControlHandler::Shutdown()
     float v5;
 
     if (m_428 != 0) {
-        ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetRenderTarget(m_428, *(int *)(g_78bc20 + 0x811c), 0);
+        ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetRenderTarget(m_428, *(int *)(g_78bc20 + 0x811c), (CUBEMAPFACE)0);
         v26 = 0.0f;
         v21 = 0.0f;
         v11 = 0.0f;
@@ -390,7 +388,7 @@ void ESlideshowControlHandler::Shutdown()
         ((ERenderer *)*(int *)(g_78bc20 + 0x194))->RestoreRenderTarget();
     }
     if (m_42c != 0) {
-        ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetRenderTarget(m_42c, *(int *)(g_78bc20 + 0x811c), 0);
+        ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetRenderTarget(m_42c, *(int *)(g_78bc20 + 0x811c), (CUBEMAPFACE)0);
         v59 = 0.0f;
         v45 = 0.0f;
         v39 = 0.0f;
@@ -437,7 +435,7 @@ void ESlideshowControlHandler::Shutdown()
 }
 
 // ESlideshowControlHandler::Activate(void*)
-bool ESlideshowControlHandler::Activate(int a0)
+bool ESlideshowControlHandler::Activate(void *a0)
 {
     int v11;
     int v5;
@@ -485,7 +483,7 @@ void ESlideshowControlHandler::Startup()
 }
 
 // ESlideshowControlHandler::HandleControls_Internal(Input&)
-void ESlideshowControlHandler::HandleControls_Internal(int a0)
+void ESlideshowControlHandler::HandleControls_Internal(Input &input)
 {
     int v232;
     S32 v227;
@@ -527,21 +525,21 @@ void ESlideshowControlHandler::HandleControls_Internal(int a0)
     int v5;
 
     v83 = 5;
-    if (m_40c == 0 && *(unsigned char *)(a0 + 28)) {
-        *(int *)(a0 + 12) = -6;
-        *(unsigned char *)(a0 + 28) = 0;
+    if (m_40c == 0 && *(unsigned char *)((int)&input + 28)) {
+        *(int *)((int)&input + 12) = -6;
+        *(unsigned char *)((int)&input + 28) = 0;
     } else {
-        if (m_40c == 1 && *(unsigned char *)(a0 + 28)) {
-            *(int *)(a0 + 12) = 6;
-            *(unsigned char *)(a0 + 28) = 0;
+        if (m_40c == 1 && *(unsigned char *)((int)&input + 28)) {
+            *(int *)((int)&input + 12) = 6;
+            *(unsigned char *)((int)&input + 28) = 0;
         } else {
-            if (m_40c == 2 && *(unsigned char *)(a0 + 28)) {
-                *(unsigned char *)(a0 + 29) = 1;
-                *(unsigned char *)(a0 + 28) = 0;
+            if (m_40c == 2 && *(unsigned char *)((int)&input + 28)) {
+                *(unsigned char *)((int)&input + 29) = 1;
+                *(unsigned char *)((int)&input + 28) = 0;
             }
         }
     }
-    if (*(int *)(a0 + 12) > 5 && m_2e8 >= 1.0f) {
+    if (*(int *)((int)&input + 12) > 5 && m_2e8 >= 1.0f) {
         m_2ec = 0.0f;
         if (m_23c < m_244 - 1) {
             m_240 = m_240 + 1;
@@ -554,11 +552,11 @@ void ESlideshowControlHandler::HandleControls_Internal(int a0)
             m_40b = 1;
         }
     } else {
-        if (*(unsigned char *)(a0 + 29)) {
-            ((GameApp *)g_78bc20)->SetUIControlHandler(-1);
+        if (*(unsigned char *)((int)&input + 29)) {
+            ((GameApp *)g_78bc20)->SetUIControlHandler((CONTROL_HANDLER_TYPE)(-1));
             ((V11_iiii *)*(int *)(g_78bc20 + 0x198))->Call(m_308, 0, 0);
         } else {
-            if (*(int *)(a0 + 12) < -5 && m_2e8 >= 1.0f) {
+            if (*(int *)((int)&input + 12) < -5 && m_2e8 >= 1.0f) {
                 m_2ec = 0.0f;
                 if (m_23c > 0) {
                     m_240 = m_240 - 1;
@@ -602,7 +600,7 @@ void ESlideshowControlHandler::HandleControls_Internal(int a0)
     *(float *)((char *)&v38 + 4) = 1.0f;
     (*(float *)&v43) = 0.0f;
     *(float *)((char *)&v43 + 4) = 0.0f;
-    ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(m_414, 5e+01f, 2.8e+02f, 74, (int)&g_7915fc_c, (int)&v94, (int)&v43, (int)&v38, 0.0f, 0, 0, 0, (int)&v59);
+    ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(m_414, 5e+01f, 2.8e+02f, 74, (const EBox2 *)&g_7915fc_c, (const EVec4 *)&v94, (const EVec2 *)&v43, (const EVec2 *)&v38, 0.0f, 0, 0, 0, (EBox2 *)&v59);
     v140 = *(int *)(g_78bc20 + 0x8c64) + 124;
     v96 = ((Unk *)v140)->Func_00408bc0(32, 1, 0);
     (v102 = (v96 << 5) + *(int *)(v140 + 8)) ? (memcpy((void *)v102, (void *)&v59, 32), v102) : 0;
@@ -623,7 +621,7 @@ void ESlideshowControlHandler::HandleControls_Internal(int a0)
     *(float *)((char *)&v80 + 4) = 1.0f;
     (*(float *)&v85) = 0.0f;
     *(float *)((char *)&v85 + 4) = 0.0f;
-    ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(m_414, 595.0f, 344.0f, 74, (int)&g_7915fc_c, (int)&v94, (int)&v85, (int)&v80, 1.8e+02f, 0, 0, 0, (int)&v59);
+    ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(m_414, 595.0f, 344.0f, 74, (const EBox2 *)&g_7915fc_c, (const EVec4 *)&v94, (const EVec2 *)&v85, (const EVec2 *)&v80, 1.8e+02f, 0, 0, 0, (EBox2 *)&v59);
     v194 = *(int *)(g_78bc20 + 0x8c64) + 124;
     v144 = ((Unk *)v194)->Func_00408bc0(32, 1, 0);
     (v148 = (v144 << 5) + *(int *)(v194 + 8)) ? (memcpy((void *)v148, (void *)&v59, 32), v148) : 0;
@@ -646,8 +644,8 @@ void ESlideshowControlHandler::HandleControls_Internal(int a0)
     (v223 = (v198 << 5) + *(int *)(v232 + 8)) ? (memcpy((void *)v223, (void *)&v59, 32), v223) : 0;
     v34 = 0;
     for (; v34 < 12; v34 = v34 + 1) {
-        if (*(unsigned char *)(a0 + v34 + 28)) {
-            *(unsigned char *)(a0 + v34 + 28) = 0;
+        if (*(unsigned char *)((int)&input + v34 + 28)) {
+            *(unsigned char *)((int)&input + v34 + 28) = 0;
         }
     }
 }
@@ -677,27 +675,27 @@ void ESlideshowControlHandler::UnloadAssets()
 }
 
 // ESlideshowControlHandler::LoadVaultTexture(char const*)
-int ESlideshowControlHandler::LoadVaultTexture(int a0)
+int ESlideshowControlHandler::LoadVaultTexture(const char *str)
 {
     int v26;
     S264 v21;
     int v11;
     int v5;
 
-    v5 = a0;
+    v5 = (int)str;
     switch ((int)Enum(*(int *)(g_78bc20 + 0x9570))) {
     case 1:
     case 2:
-        (int)strncpy((char *)(int)&v21, (const char *)a0, 0x104);
+        (int)strncpy((char *)(int)&v21, (const char *)str, 0x104);
         v26 = (int)strstr((const char *)(int)&v21, ".");
         if (v26 != 0) {
             sprintf_safe(v26, 0x104, "_%s.dds", g_78bc20 + 0x9554);
-            if (((EFileManager *)g_781d90)->Exists((int)&v21, 3)) {
+            if (((EFileManager *)g_781d90)->Exists((const char *)&v21, (EFileLoc)3)) {
                 v5 = (int)&v21;
             }
         }
     }
-    return ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture(v5, 8, 0);
+    return ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture((const char *)v5, 8, 0);
 }
 
 // ESlideshowControlHandler::Deactivate()
@@ -744,7 +742,7 @@ void ESlideshowControlHandler::SetupAssets()
         *(int *)((int)this + v28 * 8 + 0x24c) = *(int *)(g_78bc20 + 0x80b8);
     }
     m_24c = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture("WorkResource\\Textures\\vaults\\title.tga", 8, 0);
-    m_254 = LoadVaultTexture(m_234);
+    m_254 = LoadVaultTexture((const char *)(m_234));
     (int)strncpy((char *)(int)&v21, (const char *)m_234, 255);
     v26 = (int)strchr((const char *)(int)&v21, 46);
     if (v26 != 0) {
@@ -756,7 +754,7 @@ void ESlideshowControlHandler::SetupAssets()
         v45 = v39 - 1;
         _snprintf((char *)(int)&v59, 255, "%s%d.tga", (int)&v21, v39);
         *(char *)((char *)&v59 + 254) = 0;
-        *(int *)((int)this + v39 * 8 + 0x24c) = LoadVaultTexture((int)&v59);
+        *(int *)((int)this + v39 * 8 + 0x24c) = LoadVaultTexture((const char *)&v59);
     }
     v5 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture("Workresource/Textures/UI/arrow.tga", 8, 0);
     m_414 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(v5, 0);
@@ -766,17 +764,17 @@ void ESlideshowControlHandler::SetupAssets()
 }
 
 // ESlideshowControlHandler::InitSlides(char const*, int, char const*)
-void ESlideshowControlHandler::InitSlides(int a0, int a1, int a2)
+void ESlideshowControlHandler::InitSlides(const char *str, int a1, const char *str2)
 {
     int v11;
     S256 v5;
 
     m_230 = 1;
-    m_234 = a0;
+    m_234 = (int)str;
     m_244 = a1 + 1;
     m_30c = 0;
-    if (a2 != 0) {
-        (int)strncpy((char *)((int)this + 0x30c), (const char *)((GameApp *)g_78bc20)->LookupLocalizedString(a2), 255);
+    if (str2 != 0) {
+        (int)strncpy((char *)((int)this + 0x30c), (const char *)((GameApp *)g_78bc20)->LookupLocalizedString(str2), 255);
         m_40a = 0;
     }
     m_40b = 0;
@@ -896,15 +894,15 @@ void ESlideshowControlHandler::OffscreenBlurr()
     v113 = 0;
     v94 = 0;
     v157 = 2;
-    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetRenderState((int)&v8);
+    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetRenderState((ERenderState *)&v8);
     v26 = 0;
     v39 = 0;
-    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetTextureDimensions(v24, (int)&v26, (int)&v39);
+    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetTextureDimensions(v24, *(unsigned int *)&v26, *(unsigned int *)&v39);
     v223 = (float)(unsigned int)v26;
     v198 = (float)(unsigned int)v39;
     v59 = v223;
     v45 = v198;
-    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetTextureDimensions(m_440, (int)&v26, (int)&v39);
+    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetTextureDimensions(m_440, *(unsigned int *)&v26, *(unsigned int *)&v39);
     v232 = (float)(unsigned int)v26;
     v227 = (float)(unsigned int)v39;
     v21 = v232;
@@ -914,11 +912,11 @@ void ESlideshowControlHandler::OffscreenBlurr()
     ((GameApp *)g_78bc20)->BlitTexture(v24, m_440, 2, 0, 0, 0, 0.0f, 0, 0);
     v43 = 0;
     for (; v43 < v5; v43 = v43 + 1) {
-        ((GameApp *)g_78bc20)->BlitTextureFiltered(m_440, m_444, 2, 4, 0, 0, 0, 0);
-        ((GameApp *)g_78bc20)->BlitTextureFiltered(m_444, m_440, 2, 4, 0, 0, 0, 0);
+        ((GameApp *)g_78bc20)->BlitTextureFiltered(m_440, m_444, (BLENDMODE)2, (FILTERTYPE)4, 0, 0, 0, 0);
+        ((GameApp *)g_78bc20)->BlitTextureFiltered(m_444, m_440, (BLENDMODE)2, (FILTERTYPE)4, 0, 0, 0, 0);
     }
     ((GameApp *)g_78bc20)->BlitTexture(m_440, m_444, 2, 0, 0, 0, 1.0f, 0, 0);
-    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetRenderTarget(m_428, *(int *)(g_78bc20 + 0x811c), 0);
+    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetRenderTarget(m_428, *(int *)(g_78bc20 + 0x811c), (CUBEMAPFACE)0);
     v140 = 0.0f;
     v106 = 0.0f;
     v102 = 0.0f;
@@ -929,11 +927,11 @@ void ESlideshowControlHandler::OffscreenBlurr()
     ((GameApp *)g_78bc20)->BlitTexture(v28, m_440, 2, 0, 0, 0, 0.0f, 0, 0);
     v80 = 0;
     for (; v80 < v5; v80 = v80 + 1) {
-        ((GameApp *)g_78bc20)->BlitTextureFiltered(m_440, m_444, 2, 4, 0, 0, 0, 0);
-        ((GameApp *)g_78bc20)->BlitTextureFiltered(m_444, m_440, 2, 4, 0, 0, 0, 0);
+        ((GameApp *)g_78bc20)->BlitTextureFiltered(m_440, m_444, (BLENDMODE)2, (FILTERTYPE)4, 0, 0, 0, 0);
+        ((GameApp *)g_78bc20)->BlitTextureFiltered(m_444, m_440, (BLENDMODE)2, (FILTERTYPE)4, 0, 0, 0, 0);
     }
     ((GameApp *)g_78bc20)->BlitTexture(m_440, m_444, 2, 0, 0, 0, 1.0f, 0, 0);
-    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetRenderTarget(m_42c, *(int *)(g_78bc20 + 0x811c), 0);
+    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetRenderTarget(m_42c, *(int *)(g_78bc20 + 0x811c), (CUBEMAPFACE)0);
     v194 = 0.0f;
     v190 = 0.0f;
     v148 = 0.0f;
@@ -944,8 +942,8 @@ void ESlideshowControlHandler::OffscreenBlurr()
     ((GameApp *)g_78bc20)->BlitTexture(m_2f4, m_440, 2, 0, 0, 0, 0.0f, 0, 0);
     v85 = 0;
     for (; v85 < v5; v85 = v85 + 1) {
-        ((GameApp *)g_78bc20)->BlitTextureFiltered(m_440, m_444, 2, 4, 0, 0, 0, 0);
-        ((GameApp *)g_78bc20)->BlitTextureFiltered(m_444, m_440, 2, 4, 0, 0, 0, 0);
+        ((GameApp *)g_78bc20)->BlitTextureFiltered(m_440, m_444, (BLENDMODE)2, (FILTERTYPE)4, 0, 0, 0, 0);
+        ((GameApp *)g_78bc20)->BlitTextureFiltered(m_444, m_440, (BLENDMODE)2, (FILTERTYPE)4, 0, 0, 0, 0);
     }
     ((GameApp *)g_78bc20)->BlitTexture(m_440, m_430, 2, 0, 0, 0, 1.0f, 0, 0);
 }
@@ -968,7 +966,7 @@ int ESlideshowControlHandler::displayTitleText(int a0, int a1, float a2, int a3,
     v26 = 1.3f;
     ((Unk *)*(int *)(g_78bc20 + 0x1e0))->Func_0052ab50((int)&v28);
     ((Unk *)*(int *)(g_78bc20 + 0x1e0))->Func_0052abd0((int)&v11);
-    ((EFont *)a1)->WordWrap(a0, 2.2e+02f, (int)&v21, (*(float *)&v28));
+    ((EFont *)a1)->WordWrap((const char *)a0, 2.2e+02f, *(EArray<EString> *)&v21, (*(float *)&v28));
     v45 = (int)&v21;
     v39 = 0;
     for (; Bool((int)((unsigned int)v39 < ((unsigned int)*(int *)v45 >> 5 & 0x7ffffff))); v39 = v39 + 1) {

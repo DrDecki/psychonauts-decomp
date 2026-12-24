@@ -14,11 +14,8 @@ extern unsigned char g_793520_b;
 // member functions of any class
 struct Unk {
     int Func_00433e50(int, int);
-    int Func_004378b0();
     int Func_0047e110(float, float, float);
-    int Func_00491ab0(int);
     int Func_00491cb0();
-    int Func_004923d0(int);
     int Func_00492720();
     int Func_00492bc0(int);
     int Func_00492ce0(int);
@@ -75,9 +72,11 @@ public:
 class EJoint : public Unk {
 public:
     void Destruct();
-    void InitFrom(int a0, int a1);
-    void InitTransforms(int a0);
+    void InitFrom(const EJoint &joint, ESkeleton *skeleton);
+    void InitTransforms(const EMat4 *mat4);
     int Construct();
+    int GetSibling();
+    int InitTransforms(int);
 
     char pad0[0xa8];
     int m_a8;
@@ -90,7 +89,8 @@ public:
 class EModelJoint : public Unk {
 public:
     void Destruct();
-    void SetName(int a0);
+    void SetName(const char *str);
+    int SetName(int);
 
     char pad0[0x5c];
     int m_5c;
@@ -99,18 +99,18 @@ public:
 // EModelJoint::~EModelJoint()
 void EModelJoint::Destruct()
 {
-    Func_00491ab0(0);  // EModelJoint::SetName(char const*)
+    SetName(0);
 }
 
 // EModelJoint::SetName(char const*)
-void EModelJoint::SetName(int a0)
+void EModelJoint::SetName(const char *str)
 {
     if (m_5c != 0) {
         Func_006a6e30(m_5c, 8, 1);  // FreeFileName
         m_5c = 0;
     }
-    if (a0 != 0) {
-        m_5c = Func_006a6e10(a0, 8);  // CopyFileName
+    if (str != 0) {
+        m_5c = Func_006a6e10((int)str, 8);  // CopyFileName
     }
 }
 
@@ -120,7 +120,7 @@ void EJoint::Destruct()
 }
 
 // EJoint::InitFrom(EJoint const&, ESkeleton*)
-void EJoint::InitFrom(int a0, int a1)
+void EJoint::InitFrom(const EJoint &joint, ESkeleton *skeleton)
 {
     int v70;
     int v59;
@@ -138,21 +138,21 @@ void EJoint::InitFrom(int a0, int a1)
         ((EJoint *)v21)->Construct();
         v21 = v21 + 176;
     }
-    m_a8 = a1;
-    memcpy(this, (void *)a0, 64);
+    m_a8 = (int)skeleton;
+    memcpy(this, (void *)&joint, 64);
     v26 = (int)this + 64;
-    *(S64 *)v26 = *(S64 *)(a0 + 64);
-    m_ac = *(unsigned char *)(a0 + 172);
-    m_ad = *(unsigned char *)(a0 + 173);
-    m_ae = *(unsigned char *)(a0 + 174);
+    *(S64 *)v26 = *(S64 *)((int)&joint + 64);
+    m_ac = *(unsigned char *)((int)&joint + 172);
+    m_ad = *(unsigned char *)((int)&joint + 173);
+    m_ae = *(unsigned char *)((int)&joint + 174);
     ((Bits8<0, 1> *)&m_af)->v = 1;
-    ((Bits8<1, 1> *)&m_af)->v = ((Bits8<1, 1> *)&*(unsigned char *)(a0 + 175))->v;
-    ((Bits8<2, 1> *)&m_af)->v = ((Bits8<2, 1> *)&*(unsigned char *)(a0 + 175))->v;
-    ((Bits8<3, 1> *)&m_af)->v = ((Bits8<3, 1> *)&*(unsigned char *)(a0 + 175))->v;
-    ((Bits8<4, 1> *)&m_af)->v = ((Bits8<4, 1> *)&*(unsigned char *)(a0 + 175))->v;
-    ((Bits8<5, 1> *)&m_af)->v = ((Bits8<5, 1> *)&*(unsigned char *)(a0 + 175))->v;
-    ((Bits8<6, 1> *)&m_af)->v = ((Bits8<6, 1> *)&*(unsigned char *)(a0 + 175))->v;
-    ((Bits8<7, 1> *)&m_af)->v = ((Bits8<7, 1> *)&*(unsigned char *)(a0 + 175))->v;
+    ((Bits8<1, 1> *)&m_af)->v = ((Bits8<1, 1> *)&*(unsigned char *)((int)&joint + 175))->v;
+    ((Bits8<2, 1> *)&m_af)->v = ((Bits8<2, 1> *)&*(unsigned char *)((int)&joint + 175))->v;
+    ((Bits8<3, 1> *)&m_af)->v = ((Bits8<3, 1> *)&*(unsigned char *)((int)&joint + 175))->v;
+    ((Bits8<4, 1> *)&m_af)->v = ((Bits8<4, 1> *)&*(unsigned char *)((int)&joint + 175))->v;
+    ((Bits8<5, 1> *)&m_af)->v = ((Bits8<5, 1> *)&*(unsigned char *)((int)&joint + 175))->v;
+    ((Bits8<6, 1> *)&m_af)->v = ((Bits8<6, 1> *)&*(unsigned char *)((int)&joint + 175))->v;
+    ((Bits8<7, 1> *)&m_af)->v = ((Bits8<7, 1> *)&*(unsigned char *)((int)&joint + 175))->v;
     v28 = Elem<4, 96>(m_a8, m_ac);
     *(S12 *)((int)this + 156) = *(S12 *)(v28 + 64);
     v39 = v28 + 76;
@@ -171,7 +171,7 @@ void EJoint::InitFrom(int a0, int a1)
 }
 
 // EJoint::InitTransforms(EMat4 const*)
-void EJoint::InitTransforms(int a0)
+void EJoint::InitTransforms(const EMat4 *mat4)
 {
     int v94;
     int v93;
@@ -189,7 +189,7 @@ void EJoint::InitTransforms(int a0)
     int v5;
 
     v5 = Elem<4, 96>(m_a8, m_ac);
-    *(S64 *)&v11 = *(S64 *)a0;
+    *(S64 *)&v11 = *(S64 *)mat4;
     v21 = (int)this + 156;
     ((Unk *)&v11)->Func_0047e110(*(float *)v21, *(float *)(v21 + 4), *(float *)(v21 + 8));
     if (!((Bits8<3, 1> *)&m_af)->v) {
@@ -215,8 +215,8 @@ void EJoint::InitTransforms(int a0)
         v93 = 0;
     }
     v94 = v93;
-    for (; v94 != 0; v94 = ((Unk *)v94)->Func_004378b0()) {  // EBone::GetNext
-        ((Unk *)v94)->Func_004923d0((int)&v11);  // EJoint::InitTransforms(EMat4 const*)
+    for (; v94 != 0; v94 = ((EJoint *)v94)->GetSibling()) {
+        ((EJoint *)v94)->InitTransforms((int)&v11);
     }
 }
 

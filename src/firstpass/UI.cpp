@@ -251,12 +251,10 @@ struct Unk {
     int Func_006232a0();
     int Func_00623320();
     int Func_006233a0();
-    int Func_00623680(int);
     int Func_00623830();
     int Func_00623980();
     int Func_00623a10();
     int Func_00623a80();
-    int Func_00623dd0(int);
     int Func_00623ef0(const char *);
     int Func_00623ef0(int);
     int Func_00623f30(int);
@@ -294,8 +292,8 @@ struct Unk {
 };
 
 bool Func_00405db0(int);
-int Func_00615f10(int, float, int, int, int, int);
 void ProcessHit();
+int bezier(int, float, int, int, int, int);
 
 class Class_00407c90 : public Unk {
 public:
@@ -532,7 +530,8 @@ public:
     void phaseFadeText();
     void ClearGoal();
     void Render();
-    void AddGoal(int a0);
+    void AddGoal(const char *str);
+    int AddGoal(int);
     int phaseSlideOnScreen();
 
     float m_0;
@@ -559,22 +558,21 @@ public:
 class EFont : public Unk {
 public:
     float DisplayText2(float, float, int, int, int, int, int, int, float, int, int, float, int);
-    int TextLength(int);
-    float WordWrap(int, float, int, float);
+    int TextLength(const char *);
+    float WordWrap(const char *, float, EArray<EString> &, float);
 };
 
 class EGameTextureManager : public Unk {
 public:
-    int AddTexture(const char *, int, int);
-    int AddTexture(int, int, int);
+    int AddTexture(const char *, unsigned int, EBitmap *);
     int DeleteTexture(int, int);
-    int GetTextureHandle(int, int);
+    int GetTextureHandle(unsigned int, ETexAnimInfo *);
     int PurgeTextures(int);
 };
 
 class EHUDCounter : public Unk {
 public:
-    void SetTexture(int a0);
+    void SetTexture(char *a0);
     void SetPosition(int a0, int a1);
     int Construct();
     void frameMove();
@@ -617,11 +615,9 @@ public:
     void UnloadLevel();
     void SetupAssets();
     int _AddTransgaming();
-    void Init(unsigned char a0);
-    void HandleControls(int a0);
+    void Init(bool a0);
+    void HandleControls(Input &input);
     int AddCredits(const char *, const char *);
-    int AddCredits(const char *, int);
-    int AddCredits(int, const char *);
 
     unsigned char m_0;
     char pad1[0x3];
@@ -678,21 +674,21 @@ public:
 
 class EListBase : public Unk {
 public:
-    int FindIndex(int);
+    int FindIndex(unsigned int);
 };
 
 class ELoadSaveGame : public Unk {
 public:
     bool CanSaveGameInSlot(int, int, int);
-    bool CreateCurrentProfile(int, int);
-    bool DeleteSavedGame(int);
+    bool CreateCurrentProfile(int, const char *);
+    bool DeleteSavedGame(ESavedGameInfo *);
     int Save(int, int, int);
 };
 
 class EMessageBoxManager : public Unk {
 public:
     int AddMessageBox(int, int, int, int);
-    int DeleteMessageBoxId(int);
+    int DeleteMessageBoxId(unsigned int);
 };
 
 class ENewGoalDisplay : public Unk {
@@ -705,7 +701,8 @@ public:
     void phaseHideJournal();
     void ClearGoal();
     void Render();
-    void AddGoal(int a0);
+    void AddGoal(const char *str);
+    int AddGoal(int);
     int phaseSlideOnScreen();
     int phaseSlideToJournal();
 
@@ -853,8 +850,8 @@ public:
 
 class ERenderer : public Unk {
 public:
-    int GetRenderTargetDimensions(int, int);
-    int GetTextureDimensions(int, int, int);
+    int GetRenderTargetDimensions(unsigned int &, unsigned int &);
+    int GetTextureDimensions(unsigned int, unsigned int &, unsigned int &);
 };
 
 class EScreenFade : public Unk {
@@ -864,9 +861,9 @@ public:
 
 class EScriptObject : public Unk {
 public:
-    unsigned char GetTableValue_005cb410(const char *, int);
+    unsigned char GetTableValue_005cb410(const char *, float &);
     unsigned char GetTableValue_005cb440(const char *, int);
-    int SendMessage(const char *, int, int, int);
+    int SendMessage(const char *, EScriptObject *, const char *, EMessagePriority);
 };
 
 class EScriptVM : public Unk {
@@ -876,12 +873,12 @@ public:
 
 class ESpriteManager : public Unk {
 public:
-    int AddSprite(int, float, float, int, int, int, int, int, float, int, int, int, int);
+    int AddSprite(unsigned int, float, float, unsigned int, const EBox2 *, const EVec4 *, const EVec2 *, const EVec2 *, float, EVec2 *, unsigned int, unsigned int, EBox2 *);
 };
 
 class EUIMenu : public Unk {
 public:
-    int DrawMouseCursor(int);
+    int DrawMouseCursor(unsigned int);
     int UpdateMouseSelection();
 };
 
@@ -891,23 +888,23 @@ public:
     int Setup();
     void CleanupReferences();
     void ResetGoalsVariables();
-    void EnableEndDemoTexture(unsigned char a0, unsigned char a1);
+    void EnableEndDemoTexture(bool a0, bool a1);
     int ShowDemoEndTexture();
     void InitLevel();
     void UnloadLevel();
     int UnloadHUDTextures();
     int DisplayGoalIndicator();
-    int AddGoalDisplay(int a0);
-    int AddCompletedGoalDisplay(int a0);
+    int AddGoalDisplay(const char *str);
+    int AddCompletedGoalDisplay(const char *str);
     unsigned char IsNewGoalDisplayDone();
     unsigned char IsCompletedGoalDisplayDone();
     void HideHudForCutscene();
     void ForceHideInventory();
     void ResetProgrammableButtons();
     void PauseModeFrame();
-    void SavePointOfNoReturnGame(int a0);
-    void SaveAutosave(int a0);
-    void SaveProfile(int a0, int a1);
+    void SavePointOfNoReturnGame(const char *str);
+    void SaveAutosave(const char *str);
+    void SaveProfile(int a0, const char *str);
     void ProcessKeys(int a0);
     void GetNumberTexture(int a0, int a1, int a2, int a3, int a4);
     int EnableEndDemoTexture(int, int);
@@ -992,10 +989,10 @@ public:
     void SetVarsCollectibleCollected(int a0);
     void InitLevel();
     void UnloadLevel();
-    void ScriptShowCollectable(unsigned char a0);
+    void ScriptShowCollectable(bool a0);
     void DisplayInventory(float a0);
     void initAnimation();
-    void AddCollectible(int a0, int a1, unsigned char a2);
+    void AddCollectible(int a0, EMeshEntity *meshEntity, bool a2);
     void Render();
     void Func_00626ef0();
     int frameMove();
@@ -1041,7 +1038,6 @@ class GameApp : public Unk {
 public:
     int KillRumble();
     int LookupLocalizedString(const char *);
-    int LookupLocalizedString(int);
     int OverrideIngameLoading(int);
     int ReturnToStartMenu();
 };
@@ -1105,7 +1101,7 @@ bool EPulsingHalo::Render()
     v94 = 1.0f + v83 * v28;
     v153 = 32.0f;
     v117 = 32.0f;
-    ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(*(int *)(g_78bc20 + 0x8980), m_8, m_c, 0, (int)&g_7915fc_c, (int)&v70, (int)&v153, (int)&v113, 0.0f, 0, 0, 0, 0);
+    ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(*(int *)(g_78bc20 + 0x8980), m_8, m_c, 0, (const EBox2 *)&g_7915fc_c, (const EVec4 *)&v70, (const EVec2 *)&v153, (const EVec2 *)&v113, 0.0f, 0, 0, 0, 0);
     v92 = 0.0f;
     if (v83 == 1.0f) {
         v92 = m_4 / 3.4e+02f;
@@ -1122,7 +1118,7 @@ bool EPulsingHalo::Render()
         v157 = v92 * v5 + (v28 + 0.2f);
         v24 = 32.0f;
         v19 = 32.0f;
-        ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(*(int *)(g_78bc20 + 0x8980), m_8, m_c, 0, (int)&g_7915fc_c, (int)&v70, (int)&v24, (int)&v8, 0.0f, 0, 0, 0, 0);
+        ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(*(int *)(g_78bc20 + 0x8980), m_8, m_c, 0, (const EBox2 *)&g_7915fc_c, (const EVec4 *)&v70, (const EVec2 *)&v24, (const EVec2 *)&v8, 0.0f, 0, 0, 0, 0);
     }
     if (v26 == 1.0f) {
         v26 = 1.0f;
@@ -1133,7 +1129,8 @@ bool EPulsingHalo::Render()
     return false;
 }
 
-int Func_00615f10(int a0, float a1, int a2, int a3, int a4, int a5)
+// bezier(float, EVec2 const&, EVec2 const&, EVec2 const&, EVec2 const&)
+int bezier(int a0, float a1, int a2, int a3, int a4, int a5)
 {
     float v91;
     float v83;
@@ -1257,7 +1254,7 @@ void EHealthBar::ResetHealth()
 
     v11 = *(int *)(g_78bc20 + 0x818c);
     v5 = *(int *)(v11 + 12);
-    ((EScriptObject *)v5)->GetTableValue_005cb410("stats.psiHealth", (int)this + 28);
+    ((EScriptObject *)v5)->GetTableValue_005cb410("stats.psiHealth", *(float *)((int)this + 28));
     m_20 = m_1c;
 }
 
@@ -1445,7 +1442,7 @@ void EUserItems::UnloadLevel()
 }
 
 // EUserItems::ScriptShowCollectable(bool)
-void EUserItems::ScriptShowCollectable(unsigned char a0)
+void EUserItems::ScriptShowCollectable(bool a0)
 {
     m_20 = a0;
     if (!a0) {
@@ -1486,7 +1483,7 @@ void EUserItems::initAnimation()
 }
 
 // EUserItems::AddCollectible(int, EMeshEntity*, bool)
-void EUserItems::AddCollectible(int a0, int a1, unsigned char a2)
+void EUserItems::AddCollectible(int a0, EMeshEntity *meshEntity, bool a2)
 {
     int v45;
     int v39;
@@ -1509,8 +1506,8 @@ void EUserItems::AddCollectible(int a0, int a1, unsigned char a2)
         m_1a = 0;
         return;
     }
-    if (a1 != 0) {
-        *(int *)((int)this + m_8 * 52 + 0x110) = a1;
+    if (meshEntity != 0) {
+        *(int *)((int)this + m_8 * 52 + 0x110) = (int)meshEntity;
         v45 = *(int *)((int)this + m_8 * 52 + 0x110);
         v39 = *(int *)(v45 + 16);
         *(S12 *)&v28 = *(S12 *)(v39 + 64);
@@ -1640,7 +1637,7 @@ void ERankCounter::frameMove()
         v28 = g_78bc20 + 0x9a34;
         v26 = ((EScriptVM *)v28)->FindScriptByName("RankBling");
         if (v26 != 0) {
-            ((EScriptObject *)v26)->SendMessage("Go", 0, 0, 0);
+            ((EScriptObject *)v26)->SendMessage("Go", 0, 0, (EMessagePriority)0);
         }
     }
     if (*(int *)(m_220 + 16) == 0 && m_208 != v5) {
@@ -1761,7 +1758,7 @@ int ERankCounter::updateRankup()
     }
     v8 = 0.0f;
     v157 = 0.0f;
-    return ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(*(int *)(g_78bc20 + 0x89cc), v83, v70, 0, (int)&g_7915fc_c, (int)&v59, (int)&v8, (int)&v92, 0.0f, 0, 0, 0, 0);
+    return ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(*(int *)(g_78bc20 + 0x89cc), v83, v70, 0, (const EBox2 *)&g_7915fc_c, (const EVec4 *)&v59, (const EVec2 *)&v8, (const EVec2 *)&v92, 0.0f, 0, 0, 0, 0);
 }
 
 // EUserInterfaceManager::EUserInterfaceManager()
@@ -1889,7 +1886,7 @@ void EUserInterfaceManager::ResetGoalsVariables()
 }
 
 // EUserInterfaceManager::EnableEndDemoTexture(bool, bool)
-void EUserInterfaceManager::EnableEndDemoTexture(unsigned char a0, unsigned char a1)
+void EUserInterfaceManager::EnableEndDemoTexture(bool a0, bool a1)
 {
     m_328 = a0;
     m_329 = a1;
@@ -1973,14 +1970,14 @@ int EUserInterfaceManager::ShowDemoEndTexture()
         }
     }
     v94 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(v11, 0);
-    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetTextureDimensions(v94, (int)&v93, (int)&v92);
+    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetTextureDimensions(v94, *(unsigned int *)&v93, *(unsigned int *)&v92);
     v236 = 6.4e+02f / (float)(unsigned int)v93;
     v232 = 4.8e+02f / (float)(unsigned int)v92;
     v34 = v236;
     v24 = v232;
     v43 = 0.0f;
     v38 = 0.0f;
-    ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(v94, 0.0f, 0.0f, 97, (int)&g_7915fc_c, 0, (int)&v43, (int)&v34, 0.0f, 0, 0, 0, 0);
+    ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(v94, 0.0f, 0.0f, 97, (const EBox2 *)&g_7915fc_c, 0, (const EVec2 *)&v43, (const EVec2 *)&v34, 0.0f, 0, 0, 0, 0);
     v19 = ((EListBase *)(g_78bc20 + 0x20c))->FindIndex(*(int *)(g_78bc20 + 0x83ac) - 1);
     v91 = *(int *)(v19 + 8);
     v157 = 1.0f;
@@ -2143,15 +2140,15 @@ int EUserInterfaceManager::DisplayGoalIndicator()
 }
 
 // EUserInterfaceManager::AddGoalDisplay(char const*)
-int EUserInterfaceManager::AddGoalDisplay(int a0)
+int EUserInterfaceManager::AddGoalDisplay(const char *str)
 {
-    return ((Unk *)m_24)->Func_00623680(a0);  // ENewGoalDisplay::AddGoal(char const*)
+    return ((ENewGoalDisplay *)m_24)->AddGoal((int)str);
 }
 
 // EUserInterfaceManager::AddCompletedGoalDisplay(char const*)
-int EUserInterfaceManager::AddCompletedGoalDisplay(int a0)
+int EUserInterfaceManager::AddCompletedGoalDisplay(const char *str)
 {
-    return ((Unk *)m_28)->Func_00623dd0(a0);  // ECompletedGoalDisplay::AddGoal(char const*)
+    return ((ECompletedGoalDisplay *)m_28)->AddGoal((int)str);
 }
 
 // EUserInterfaceManager::IsNewGoalDisplayDone()
@@ -2253,7 +2250,7 @@ void EUserInterfaceManager::PauseModeFrame()
     if (m_1d8 && m_c8 == 0.0f) {
         v11 = g_78bc20 + 0x989a;
         if (!_stricmp((const char *)v11, "cabu")) {
-            ((ELoadSaveGame *)*(int *)(g_78bc20 + 0x8c80))->CreateCurrentProfile(m_1d4, (int)this + 0x1d9);
+            ((ELoadSaveGame *)*(int *)(g_78bc20 + 0x8c80))->CreateCurrentProfile(m_1d4, (const char *)((int)this + 0x1d9));
             ((EProfileControlHandler *)*(int *)(g_78bc20 + 0x88c4))->sendBunkhouseMessage_00546df0("ProfileCreated", 0);
         }
         m_1d8 = 0;
@@ -2262,7 +2259,7 @@ void EUserInterfaceManager::PauseModeFrame()
             v21 = *(int *)(g_78bc20 + 0x8c80);
             v5 = AtN<756>((int)&((S5924 *)(v21 + 20))[*(int *)(v21 + 12)] + 0x231, m_c0);
             if (v5 != 0 && *(unsigned char *)v5) {
-                ((ELoadSaveGame *)*(int *)(g_78bc20 + 0x8c80))->DeleteSavedGame(v5);
+                ((ELoadSaveGame *)*(int *)(g_78bc20 + 0x8c80))->DeleteSavedGame((ESavedGameInfo *)v5);
             }
             ((ELoadSaveGame *)*(int *)(g_78bc20 + 0x8c80))->Save((int)this + 212, m_c0, 1);
             m_c6 = 0;
@@ -2276,7 +2273,7 @@ void EUserInterfaceManager::PauseModeFrame()
 }
 
 // EUserInterfaceManager::SavePointOfNoReturnGame(char const*)
-void EUserInterfaceManager::SavePointOfNoReturnGame(int a0)
+void EUserInterfaceManager::SavePointOfNoReturnGame(const char *str)
 {
     int v5;
 
@@ -2284,7 +2281,7 @@ void EUserInterfaceManager::SavePointOfNoReturnGame(int a0)
     if (*(unsigned char *)(v5 + *(int *)(v5 + 12) * 0x1724 + 0x244)) {
         return;
     }
-    (int)strncpy((char *)((int)this + 212), (const char *)((GameApp *)g_78bc20)->LookupLocalizedString(a0), 255);
+    (int)strncpy((char *)((int)this + 212), (const char *)((GameApp *)g_78bc20)->LookupLocalizedString(str), 255);
     m_1d2 = 0;
     m_c0 = 6;
     if (!((ELoadSaveGame *)*(int *)(g_78bc20 + 0x8c80))->CanSaveGameInSlot(m_c0, (int)this + 212, 1)) {
@@ -2298,7 +2295,7 @@ void EUserInterfaceManager::SavePointOfNoReturnGame(int a0)
 }
 
 // EUserInterfaceManager::SaveAutosave(char const*)
-void EUserInterfaceManager::SaveAutosave(int a0)
+void EUserInterfaceManager::SaveAutosave(const char *str)
 {
     int v5;
 
@@ -2306,7 +2303,7 @@ void EUserInterfaceManager::SaveAutosave(int a0)
     if (*(unsigned char *)(v5 + *(int *)(v5 + 12) * 0x1724 + 0x244)) {
         return;
     }
-    (int)strncpy((char *)((int)this + 212), (const char *)a0, 255);
+    (int)strncpy((char *)((int)this + 212), (const char *)str, 255);
     m_1d2 = 0;
     m_c0 = 0;
     if (!((ELoadSaveGame *)*(int *)(g_78bc20 + 0x8c80))->CanSaveGameInSlot(m_c0, (int)this + 212, 1)) {
@@ -2320,7 +2317,7 @@ void EUserInterfaceManager::SaveAutosave(int a0)
 }
 
 // EUserInterfaceManager::SaveProfile(int, char const*)
-void EUserInterfaceManager::SaveProfile(int a0, int a1)
+void EUserInterfaceManager::SaveProfile(int a0, const char *str)
 {
     int v5;
 
@@ -2329,10 +2326,10 @@ void EUserInterfaceManager::SaveProfile(int a0, int a1)
         return;
     }
     m_1d4 = a0;
-    (int)strncpy((char *)((int)this + 0x1d9), (const char *)a1, 255);
+    (int)strncpy((char *)((int)this + 0x1d9), (const char *)str, 255);
     m_2d7 = 0;
     if (*(unsigned char *)(*(int *)(g_78bc20 + 0x88c4) + 0x238)) {
-        ((ELoadSaveGame *)*(int *)(g_78bc20 + 0x8c80))->CreateCurrentProfile(m_1d4, (int)this + 0x1d9);
+        ((ELoadSaveGame *)*(int *)(g_78bc20 + 0x8c80))->CreateCurrentProfile(m_1d4, (const char *)((int)this + 0x1d9));
         ((EProfileControlHandler *)*(int *)(g_78bc20 + 0x88c4))->sendBunkhouseMessage_00546df0("ProfileCreated", 0);
         return;
     }
@@ -2474,7 +2471,7 @@ void EPersistentHUD::drawPowerCounterText(float a0, float a1, int a2, int a3, un
     *(S8 *)&v11 = *(S8 *)(g_78bc20 + 0x8c08);
     if (a4) {
         if (*(int *)a2 != 0) {
-            ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetTextureDimensions(*(int *)a2, (int)&v39, (int)&v28);
+            ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetTextureDimensions(*(int *)a2, *(unsigned int *)&v39, *(unsigned int *)&v28);
             v24 = 28.0f / (float)(unsigned int)v39;
             v19 = 24.0f / (float)(unsigned int)v28;
             v26 = v24;
@@ -2488,7 +2485,7 @@ void EPersistentHUD::drawPowerCounterText(float a0, float a1, int a2, int a3, un
             v92 = 1.0f;
             v91 = 1.0f;
             v83 = v43;
-            ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(*(int *)a2, (float)(a0 - 22.0f), a1, 3, (int)&g_7915fc_c, (int)&v93, (int)&v70, (int)&v26, 0.0f, 0, 0, 0, 0);
+            ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(*(int *)a2, (float)(a0 - 22.0f), a1, 3, (const EBox2 *)&g_7915fc_c, (const EVec4 *)&v93, (const EVec2 *)&v70, (const EVec2 *)&v26, 0.0f, 0, 0, 0, 0);
         }
         return;
     }
@@ -2504,7 +2501,7 @@ void EPersistentHUD::drawPowerCounterText(float a0, float a1, int a2, int a3, un
             v157 = 1.0f;
             v153 = 1.0f;
             v117 = v96;
-            ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(((int *)a2)[v45], a0, a1, 1, (int)&g_7915fc_c, (int)&v8, (int)&v113, (int)&v26, 0.0f, 0, 0, 0, 0);
+            ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(((int *)a2)[v45], a0, a1, 1, (const EBox2 *)&g_7915fc_c, (const EVec4 *)&v8, (const EVec2 *)&v113, (const EVec2 *)&v26, 0.0f, 0, 0, 0, 0);
             a0 = a0 - v11 / 2.0f * v26;
         }
     }
@@ -2604,7 +2601,7 @@ void EPersistentHUD::animateButtons()
 }
 
 // EHUDCounter::SetTexture(char*)
-void EHUDCounter::SetTexture(int a0)
+void EHUDCounter::SetTexture(char *a0)
 {
 }
 
@@ -2734,7 +2731,7 @@ void EJournalDisplay::Render()
     v59 = 1.0f;
     v45 = 1.0f;
     v39 = v26;
-    ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(*(int *)(g_78bc20 + 0x89d4), m_134, m_138, 1, (int)&g_7915fc_c, (int)&v70, (int)&v21, (int)&v91, 0.0f, 0, 0, 0, 0);
+    ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(*(int *)(g_78bc20 + 0x89d4), m_134, m_138, 1, (const EBox2 *)&g_7915fc_c, (const EVec4 *)&v70, (const EVec2 *)&v21, (const EVec2 *)&v91, 0.0f, 0, 0, 0, 0);
 }
 
 // EJournalDisplay::ShowJournalIcon(float, float)
@@ -2762,7 +2759,7 @@ void EJournalDisplay::AddCollectible(int a0, int a1, int a2, int a3, int a4, int
     m_24 = a6;
     m_28 = 1;
     m_2c = 0.0f;
-    (int)strncpy((char *)((int)this + 48), (const char *)((GameApp *)g_78bc20)->LookupLocalizedString(a0), 255);
+    (int)strncpy((char *)((int)this + 48), (const char *)((GameApp *)g_78bc20)->LookupLocalizedString((const char *)a0), 255);
     m_130 = (int)this + 48;
     m_140 = 0.0f;
 }
@@ -2941,7 +2938,7 @@ void ENewGoalDisplay::Render()
     for (; Bool((int)((unsigned int)v39 < ((unsigned int)*(int *)v45 >> 5 & 0x7ffffff))); v39 = v39 + 1) {
         v153 = v39 * 12 + *(int *)(v45 + 8);
         v157 = *(int *)(v153 + 8);
-        v59 = (float)(unsigned int)((EFont *)v11)->TextLength(v157) * m_4c * m_58;
+        v59 = (float)(unsigned int)((EFont *)v11)->TextLength((const char *)v157) * m_4c * m_58;
         if (v59 < 0.0f) {
             v59 = 1e-05f;
         }
@@ -2960,7 +2957,7 @@ void ENewGoalDisplay::Render()
         v113 = 1.0f;
         v94 = 1.0f;
         v93 = v24;
-        ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(*(int *)(g_78bc20 + 0x89d4), 5e+02f, 7e+01f, 2, (int)&g_7915fc_c, (int)&v117, (int)&v92, (int)&v83, 0.0f, 0, 0, 0, 0);
+        ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(*(int *)(g_78bc20 + 0x89d4), 5e+02f, 7e+01f, 2, (const EBox2 *)&g_7915fc_c, (const EVec4 *)&v117, (const EVec2 *)&v92, (const EVec2 *)&v83, 0.0f, 0, 0, 0, 0);
     }
     if (m_20) {
         Func_006233a0();  // ENewGoalDisplay::ClearGoal()
@@ -2968,7 +2965,7 @@ void ENewGoalDisplay::Render()
 }
 
 // ENewGoalDisplay::AddGoal(char const*)
-void ENewGoalDisplay::AddGoal(int a0)
+void ENewGoalDisplay::AddGoal(const char *str)
 {
     int v11;
     int v5;
@@ -2976,7 +2973,7 @@ void ENewGoalDisplay::AddGoal(int a0)
     Func_006233a0();  // ENewGoalDisplay::ClearGoal()
     v11 = ((EListBase *)(g_78bc20 + 0x20c))->FindIndex(*(int *)(g_78bc20 + 0x83ac) - 1);
     v5 = *(int *)(v11 + 8);
-    m_3c = ((EFont *)v5)->WordWrap(((GameApp *)g_78bc20)->LookupLocalizedString(a0), 3.2e+02f, (int)this + 64, m_4c);
+    m_3c = ((EFont *)v5)->WordWrap((const char *)(((GameApp *)g_78bc20)->LookupLocalizedString(str)), 3.2e+02f, *(EArray<EString> *)((int)this + 64), m_4c);
     m_20 = 0;
     m_38 = 1.0f;
     m_66 = 1;
@@ -3135,7 +3132,7 @@ void ECompletedGoalDisplay::Render()
     for (; Bool((int)((unsigned int)v83 < ((unsigned int)*(int *)v91 >> 5 & 0x7ffffff))); v83 = v83 + 1) {
         v34 = v83 * 12 + *(int *)(v91 + 8);
         v38 = *(int *)(v34 + 8);
-        v153 = (float)(unsigned int)((EFont *)v11)->TextLength(v38) * m_48;
+        v153 = (float)(unsigned int)((EFont *)v11)->TextLength((const char *)v38) * m_48;
         v43 = v83 * 12 + *(int *)(v91 + 8);
         v80 = *(int *)(v43 + 8);
         ((EFont *)v11)->DisplayText2(v45, v39, v80, 8, (int)this + 40, 0, (int)this + 72, 0, 0.0f, 0, 0, 0.0f, 0);
@@ -3173,7 +3170,7 @@ void ECompletedGoalDisplay::Render()
 }
 
 // ECompletedGoalDisplay::AddGoal(char const*)
-void ECompletedGoalDisplay::AddGoal(int a0)
+void ECompletedGoalDisplay::AddGoal(const char *str)
 {
     int v11;
     int v5;
@@ -3181,7 +3178,7 @@ void ECompletedGoalDisplay::AddGoal(int a0)
     Func_00623a80();  // ECompletedGoalDisplay::ClearGoal()
     v11 = ((EListBase *)(g_78bc20 + 0x20c))->FindIndex(*(int *)(g_78bc20 + 0x83ac) - 1);
     v5 = *(int *)(v11 + 8);
-    m_38 = ((EFont *)v5)->WordWrap(((GameApp *)g_78bc20)->LookupLocalizedString(a0), 3.2e+02f, (int)this + 60, m_48);
+    m_38 = ((EFont *)v5)->WordWrap((const char *)(((GameApp *)g_78bc20)->LookupLocalizedString(str)), 3.2e+02f, *(EArray<EString> *)((int)this + 60), m_48);
     m_1c = 0;
     m_34 = 1.0f;
     m_50 = 1e-05f;
@@ -3209,7 +3206,7 @@ int EIngameCreditsInterface::Construct()
 int Class_00623ef0::Func_00623ef0(int a0)
 {
     m_0 = 0;
-    m_0 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture(a0, 8, 0);
+    m_0 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture((const char *)a0, 8, 0);
     return (int)this;
 }
 
@@ -3335,7 +3332,7 @@ int EIngameCreditsInterface::AddCredits(int a0, int a1)
     v21 = strlen((const char *)a0);
     v26 = a0;
     if (*(char *)a0 == 47) {
-        v26 = ((GameApp *)g_78bc20)->LookupLocalizedString(a0);
+        v26 = ((GameApp *)g_78bc20)->LookupLocalizedString((const char *)a0);
     }
     ((Unk *)&v39)->Func_0042b7d0(26, 0);
     v28 = 0;
@@ -3442,7 +3439,7 @@ int EIngameCreditsInterface::_AddTransgaming()
 }
 
 // EIngameCreditsInterface::Init(bool)
-void EIngameCreditsInterface::Init(unsigned char a0)
+void EIngameCreditsInterface::Init(bool a0)
 {
     int v8;
     int v157;
@@ -3480,7 +3477,7 @@ void EIngameCreditsInterface::Init(unsigned char a0)
     v83 = 0.0f;
     ((EScreenFade *)*(int *)(g_78bc20 + 0x8c68))->InitScreenFade((int)&v93, "", (int)&v70, "", v21, 1, 99);
     if (K(1)) {
-        ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetRenderTargetDimensions((int)&v28, (int)&v26);
+        ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetRenderTargetDimensions(*(unsigned int *)&v28, *(unsigned int *)&v26);
         v11 = (float)(unsigned int)v28;
         v5 = (float)(unsigned int)v26;
     }
@@ -3559,16 +3556,16 @@ void EIngameCreditsInterface::Init(unsigned char a0)
             AddCredits("Raz", "Donald Reignoux");
             AddCredits("Lili Zanotto/Milla Vodello/Maloof Canola", "Nathalie Homs");
             AddCredits("Sacha Nein", "Luc Bernard");
-            AddCredits((int)&g_716d08_c, "Lorenzo Pancino");
-            AddCredits((int)&g_716cd0_c, "Martial Le Minoux");
-            AddCredits((int)&g_716c94_c, "Claire Guyot");
+            AddCredits((const char *)&g_716d08_c, "Lorenzo Pancino");
+            AddCredits((const char *)&g_716cd0_c, "Martial Le Minoux");
+            AddCredits((const char *)&g_716c94_c, "Claire Guyot");
             AddCredits("Ford Cruller", "Jean-Claude Donda");
             AddCredits("Bobby Zilch/J.T. Hoofburger/Vernon Tripe/Clem Foote/Baby Oly", "Emmanuel Garijo");
-            AddCredits((int)&g_716bd4_c, "Emmanuel Rausenberger");
+            AddCredits((const char *)&g_716bd4_c, "Emmanuel Rausenberger");
             AddCredits("Crystal Flowers Snagrash/Lampita/Cheftaine", "Laurence Breheret");
             AddCredits("Kitty Bubai/Phoebe Love/Arc-en-fiel", "Caroline Pascal");
             AddCredits("Mikhail Bulgakov/Habitant enfant/Habitant adulte", "Bernard Louvrier");
-            AddCredits((int)&g_716aec_c, "Sabrina Leurquin");
+            AddCredits((const char *)&g_716aec_c, "Sabrina Leurquin");
             AddCredits("Chops Sweetwind/Fred", "Damien Laquet");
             AddCredits("Elton Fir/Gloria Von Gouton", "Laurence Dumortier");
             AddCredits("Franke Athens", "Muriel Biville");
@@ -3579,55 +3576,55 @@ void EIngameCreditsInterface::Init(unsigned char a0)
             AddCredits("Crispin Whytehead/Matador/Dingo Inflagrante/Charpentier", "Xavier Fagnon");
             AddCredits("St. Bernard", "Michel Barbey");
             AddCredits("Nils Lutefisk/Habitante adulte/Habitante enfant", "Magali Barney");
-            AddCredits((int)&g_716920_c, (int)&g_716940_c);
-            AddCredits((int)&g_7168e4_c, "Patrick Borg");
-            AddCredits((int)&g_7168b0_c, (int)&g_7168d4_c);
-            AddCredits((int)&g_716880_c, "Pierre-Alain De Garrigues");
+            AddCredits((const char *)&g_716920_c, (const char *)&g_716940_c);
+            AddCredits((const char *)&g_7168e4_c, "Patrick Borg");
+            AddCredits((const char *)&g_7168b0_c, (const char *)&g_7168d4_c);
+            AddCredits((const char *)&g_716880_c, "Pierre-Alain De Garrigues");
             AddCredits("Fleur grenouille/Chardon grenouille", "Brigitte Guedj");
-            AddCredits((int)&g_71681c_c, "Xavier Lefebvre");
-            AddCredits((int)&g_7167d4_c, (int)&g_71680c_c);
+            AddCredits((const char *)&g_71681c_c, "Xavier Lefebvre");
+            AddCredits((const char *)&g_7167d4_c, (const char *)&g_71680c_c);
             AddCredits("Dr. Loboto", "Gilbert Levy");
-            AddCredits("Dalmatien/Soldat/Danseur", (int)&g_7167a8_c);
+            AddCredits("Dalmatien/Soldat/Danseur", (const char *)&g_7167a8_c);
             AddCredits("Chevalier/Bouledogue/Boucher/Dragon", "Christian Pelissier");
-            AddCredits((int)&g_71672c_c, "Marc Saez");
+            AddCredits((const char *)&g_71672c_c, "Marc Saez");
             AddCredits("Arc-en-fiel 2/Betty", "Villeval Danielle");
         } else {
             v117 = *(int *)(g_78bc20 + 0x9570);
             if (v117 == 2) {
                 AddCredits("Raz", "Sandra Schwittau");
-                AddCredits((int)&g_7166b0_c, "Songard Dressler");
+                AddCredits((const char *)&g_7166b0_c, "Songard Dressler");
                 AddCredits("Benny \"Die Nase\" Fideleo\nBossblume/ -distel", "Linus Kraus");
-                AddCredits("Bobby Zilch\nJ.T. Hoofburger\nSascha Nain", (int)&g_716668_c);
-                AddCredits((int)&g_7165fc_c, "Christian Jungwirth");
-                AddCredits((int)&g_7165dc_c, "Erik Borner");
+                AddCredits("Bobby Zilch\nJ.T. Hoofburger\nSascha Nain", (const char *)&g_716668_c);
+                AddCredits((const char *)&g_7165fc_c, "Christian Jungwirth");
+                AddCredits((const char *)&g_7165dc_c, "Erik Borner");
                 AddCredits("Coach Oleander\nUltra-Coach", "Michael Deckner");
-                AddCredits((int)&g_716574_c, "Peter Heusch");
-                AddCredits((int)&g_716540_c, "Susanne Hauf");
+                AddCredits((const char *)&g_716574_c, "Peter Heusch");
+                AddCredits((const char *)&g_716540_c, "Susanne Hauf");
                 AddCredits("Hausmutter\nLili Zanotto\nBetty", "Gisa Bergmann");
                 AddCredits("Matador\nDingo Inflagrante\nChops Sweetwind", "Mario Belon");
-                AddCredits("Dogen Boole\nElton Fir\nFroschblume/ -distel\nRegenbogenzwerg 4", (int)&g_7164cc_c);
+                AddCredits("Dogen Boole\nElton Fir\nFroschblume/ -distel\nRegenbogenzwerg 4", (const char *)&g_7164cc_c);
                 AddCredits("Edgar Teglee\nZimmermann", "Martin Schaefer");
-                AddCredits((int)&g_716434_c, "Annika Wichmann");
+                AddCredits((const char *)&g_716434_c, "Annika Wichmann");
                 AddCredits("Ford Cruller\nRitter\nDr. Loboto", "Renier Baaken");
                 AddCredits("Fred und Napoleon Bonaparte", "Stephane Bittoun");
                 AddCredits("Lungenfischdame\nGloria van Gouten", "Sybille Nicolai");
                 AddCredits("G-Man\nTiger", "Achim Barrenstein");
-                AddCredits((int)&g_716344_c, "Mario Hassert");
-                AddCredits((int)&g_716300_c, "Valeska Morgenstern");
+                AddCredits((const char *)&g_716344_c, "Mario Hassert");
+                AddCredits((const char *)&g_716300_c, "Valeska Morgenstern");
                 AddCredits("Mikhail Bulgakov\nFanatiker 1\nDrache", "Gero Wachholz");
                 AddCredits("Milla Vodello\nKitty Bubai", "Susan Zeller");
                 AddCredits("Nils Lutefisk\nBaby Oly\nChloe Barge", "Sia Steiner");
                 AddCredits("Phoebe Love\nRegenbogenzwerg 1\nSchnecke 2", "Pirko Cremer");
-                AddCredits((int)&g_716200_c, "Michael Lucke");
+                AddCredits((const char *)&g_716200_c, "Michael Lucke");
                 AddCredits("Quentin Hedgemouse\nRegenbogenzwerg 2", "Kathrin Laksberg");
                 AddCredits("Sheegor\nMilka Phage", "Renate Wicke");
-                AddCredits("Clem Foote", (int)&g_716190_c);
-                AddCredits((int)&g_716148_c, "Sebastian Walch");
+                AddCredits("Clem Foote", (const char *)&g_716190_c);
+                AddCredits((const char *)&g_716148_c, "Sebastian Walch");
                 AddCredits("Bauer 1\nSoldat\nFanatiker 2\nAdler", "Aart Vedder");
                 AddCredits("Dalmatiner\nBauer 3\nMetzger", "Peter Wenke");
                 AddCredits("Lungenfisch\nBulldogge\nBauer 2", "Nick Benjamin");
                 AddCredits("Collie\nFanatiker 4", "Uwe Koschel");
-                AddCredits((int)&g_716078_c, "Olaf Bison");
+                AddCredits((const char *)&g_716078_c, "Olaf Bison");
                 AddCredits("Quietschblume/ -distel", "Berenice Weichert");
                 AddCredits("Bonita Soleil", "Marco Schmidt");
             }
@@ -3683,7 +3680,7 @@ void EIngameCreditsInterface::Init(unsigned char a0)
     AddCredits(" ", " ");
     AddCredits(" ", " ");
     AddCredits(" ", " ");
-    AddCredits("/GLZD590TO/", (int)&g_715708_c);
+    AddCredits("/GLZD590TO/", (const char *)&g_715708_c);
     AddCredits(" ", " ");
     AddCredits(" ", " ");
     AddCredits(" ", " ");
@@ -3692,7 +3689,7 @@ void EIngameCreditsInterface::Init(unsigned char a0)
     AddCredits(" ", "Jon Grande\nTeddy Greer\nSusan Harby\nBjorn Haugen\nAlan Haus\nTyler Hurd's Mom and Dad\nKatherine Isbister\nCybelle Jacobs\nChris Johnson\nSam Kazerooni\nLisa Kim\nSam and Lydia Kipnis\nDan Kitchen\nEng Kuan Koo\nSomaiah Kumbera\nMissook Lee");
     AddCredits(" ", "Lost Legacy\nKerra Leinen\nMark M.\nMatt Maddin\nOliver Mains\nJoan Collins-Marotte\nRon and Julia Marotte\nVatche Mavlian\nJohn Menzies\nChristopher Meyer\nWendy Miller\nGreg Morantz\nThe Muir Family\nK.C. Murphy\nFinnegan Murphy");
     AddCredits(" ", "Prascilla Park (Sweet-P)\nMom and Marcello Pedersen\nLynn Pique, and her two cats\nTed Price\nJimmy Psycho\nThom Reinhard\nChris Remo\nJake Rodkin\nBill Roper\nBonnie Ross\nHoward and Janet Russell\nEdmundo Sanchez\nRachael Sbuttoni\nJohn and Gwen Schafer\nMichelle Schlachta\nScott Selfon");
-    AddCredits(" ", (int)&g_715210_c);
+    AddCredits(" ", (const char *)&g_715210_c);
     AddCredits(" ", "The Selmans\nLarry Shapiro\nNate Simmons\nCorissa Soulis\nJames Spafford\nBrenda Stone\nErin Stone\nAlison Stroll\nJeremiah, Robert and Alicia Stuckey\nPeter Tsacle\nPaul Warne\nRuth Williams\nPeter Winckles\nBeatrice Wong\nAlan Yu\nAnisa-jaan Zahir\nStevan Zivadinovic\n...and the volunteer tester army!");
     AddCredits(" ", " ");
     AddCredits(" ", " ");
@@ -3703,16 +3700,16 @@ void EIngameCreditsInterface::Init(unsigned char a0)
     } else {
         v157 = *(int *)(g_78bc20 + 0x9570);
         if (v157 == 1) {
-            AddCredits((int)&g_715020_c, " ");
+            AddCredits((const char *)&g_715020_c, " ");
         } else {
             v8 = *(int *)(g_78bc20 + 0x9570);
             if (v8 == 2) {
-                AddCredits((int)&g_714fc0_c, " ");
+                AddCredits((const char *)&g_714fc0_c, " ");
             }
         }
     }
     AddCredits("/GLZD571TO/", "Steven Dengler\nSeamus Blackley\nEd Fries\nWill Wright");
-    AddCredits(" ", (int)&g_714f20_c);
+    AddCredits(" ", (const char *)&g_714f20_c);
     AddCredits(" ", "All rights reserved.");
     m_40 = 0.0f;
     if (m_31) {
@@ -3727,7 +3724,7 @@ void EIngameCreditsInterface::Init(unsigned char a0)
 }
 
 // EIngameCreditsInterface::HandleControls(Input&)
-void EIngameCreditsInterface::HandleControls(int a0)
+void EIngameCreditsInterface::HandleControls(Input &input)
 {
     float v28;
     float v26;
@@ -3735,27 +3732,27 @@ void EIngameCreditsInterface::HandleControls(int a0)
     float v11;
     float v5;
 
-    if (*(unsigned char *)(a0 + 29)) {
+    if (*(unsigned char *)((int)&input + 29)) {
         Func_00623fe0();  // EIngameCreditsInterface::EndCredits()
-        *(unsigned char *)(a0 + 29) = 0;
+        *(unsigned char *)((int)&input + 29) = 0;
     }
     v11 = 1.0f;
     v5 = 1e+01f;
     v21 = 8.0f;
     v26 = 0.0f;
-    if ((float)abs(*(int *)a0) > v5) {
-        v26 = (float)*(int *)a0 / 1e+02f;
+    if ((float)abs(*(int *)&input) > v5) {
+        v26 = (float)*(int *)&input / 1e+02f;
         v26 = v26 * v21;
         v11 = v11 * v26;
     }
-    if (!*(unsigned char *)(a0 + 16)) {
+    if (!*(unsigned char *)((int)&input + 16)) {
         v28 = *(float *)(g_78bc20 + 0x14c);
         m_4 = v28 * 55.0f;
         m_4 = m_4 * v11;
     } else {
         m_4 = 0.0f;
         if ((float)(float)fabs(v26) > 0.0f) {
-            m_4 = (float)*(int *)a0 / 1e+02f * 1e+01f + m_4;
+            m_4 = (float)*(int *)&input / 1e+02f * 1e+01f + m_4;
         }
     }
     if (m_48 > 0.0f) {

@@ -12,11 +12,11 @@ public:
 
     char m_data[0x78];
 
-    static EClassInfo s_class;
+    static EClassInfo sm_ClassInfo;
 };
 
 static const float CONST_500 = 500.0f;
 
 float g_f78ce38 = 1.0f / CONST_500;
 
-EClassInfo EFirestartingEntity::s_class("EntityType_Firestarting", 9, &EFirestartingEntity::Create, &g_entityClass);
+EClassInfo EFirestartingEntity::sm_ClassInfo("EntityType_Firestarting", 9, &EFirestartingEntity::Create, &g_entityClass);

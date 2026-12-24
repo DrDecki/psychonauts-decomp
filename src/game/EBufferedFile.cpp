@@ -1,13 +1,13 @@
-// Buffered files; RTTI confirms the classes and their EFile base.
+// DFUtil/EBufferedFile.cpp
 #include "engine.h"
-#include "diagnostic.h"
+#include "EFile.h"
 #include <string.h>
 
 char *CopyFileName(const char *s, int category);
 void FreeFileName(char *block, int category, int flags);
 
-struct EReadBufferedFile : DiagnosticFile {
-    EReadBufferedFile(DiagnosticFile *file, unsigned int capacity);
+struct EReadBufferedFile : EFile {
+    EReadBufferedFile(EFile *file, unsigned int capacity);
     ~EReadBufferedFile()
     {
         if (m_file)
@@ -19,21 +19,21 @@ struct EReadBufferedFile : DiagnosticFile {
         if (m_name)
             FreeFileName(m_name, 0x18, 1);
     }
-    DiagnosticFile *m_file;       // +0x08
-    void *m_buffer;               // +0x0c
-    unsigned int m_capacity;      // +0x10
-    unsigned int m_valid;         // +0x14
-    unsigned int m_position;      // +0x18
+    EFile *m_file;                  // 0x08
+    void *m_buffer;                 // 0x0c
+    unsigned int m_capacity;        // 0x10
+    unsigned int m_valid;           // 0x14
+    unsigned int m_position;        // 0x18
 
     unsigned int Read(void *data, unsigned int size);
     void Refill();
-    unsigned int Size();
+    unsigned int GetFilesize();
     unsigned int Write(const void *data, unsigned int size) { return 0; }
     unsigned int Seek(int offset, int origin) { return 0; }
-    __int64 Vf18();
+    __int64 GetFiletime();
 };
 
-EReadBufferedFile::EReadBufferedFile(DiagnosticFile *file, unsigned int capacity)
+EReadBufferedFile::EReadBufferedFile(EFile *file, unsigned int capacity)
     : m_file(file), m_capacity(capacity)
 {
     const char *sourceName = file->m_name;
@@ -83,22 +83,21 @@ void EReadBufferedFile::Refill()
     m_position = 0;
 }
 
-unsigned int EReadBufferedFile::Size()
+unsigned int EReadBufferedFile::GetFilesize()
 {
-    return m_file->Size();
+    return m_file->GetFilesize();
 }
 
-__int64 EReadBufferedFile::Vf18()
+__int64 EReadBufferedFile::GetFiletime()
 {
-    return m_file->Vf18();
+    return m_file->GetFiletime();
 }
 
 // Separate layout from EReadBufferedFile: the buffer is at +0x18 here.
-// RTTI confirms EWriteBufferedFile; this is still an opaque partial view.
-// In-class Flush is deliberately retained: RTM declines to inline its body
-// but reserves its temporary stack space in Write/Seek, as in the executable.
-struct EWriteBufferedFile : DiagnosticFile {
-    EWriteBufferedFile(DiagnosticFile *file, unsigned int capacity);
+// Flush has to stay in the class. The compiler does not inline it, but Write and
+// Seek reserve stack space for it like in the original.
+struct EWriteBufferedFile : EFile {
+    EWriteBufferedFile(EFile *file, unsigned int capacity);
     ~EWriteBufferedFile()
     {
         Flush();
@@ -111,7 +110,7 @@ struct EWriteBufferedFile : DiagnosticFile {
         if (m_name)
             FreeFileName(m_name, 0x18, 1);
     }
-    DiagnosticFile *m_file;
+    EFile *m_file;
     unsigned int m_capacity, m_pending, m_start;
     void *m_buffer;
     unsigned int Write(const void *data, unsigned int size);
@@ -125,11 +124,11 @@ struct EWriteBufferedFile : DiagnosticFile {
     }
     unsigned int Seek(int offset, int origin);
     unsigned int Read(void *data, unsigned int size);
-    unsigned int Size();
-    __int64 Vf18();
+    unsigned int GetFilesize();
+    __int64 GetFiletime();
 };
 
-EWriteBufferedFile::EWriteBufferedFile(DiagnosticFile *file, unsigned int capacity)
+EWriteBufferedFile::EWriteBufferedFile(EFile *file, unsigned int capacity)
     : m_file(file), m_capacity(capacity)
 {
     const char *sourceName = file->m_name;
@@ -169,14 +168,14 @@ unsigned int EWriteBufferedFile::Seek(int offset, int origin)
     return m_file->Seek(offset, origin);
 }
 
-unsigned int EWriteBufferedFile::Size()
+unsigned int EWriteBufferedFile::GetFilesize()
 {
     Flush();
-    return m_file->Size();
+    return m_file->GetFilesize();
 }
 
-__int64 EWriteBufferedFile::Vf18()
+__int64 EWriteBufferedFile::GetFiletime()
 {
     Flush();
-    return m_file->Vf18();
+    return m_file->GetFiletime();
 }

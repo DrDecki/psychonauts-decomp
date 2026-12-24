@@ -1,7 +1,7 @@
 // Script functions, file name made up.
 
 #include "engine.h"
-#include "luafunc.h"
+#include "ScriptAPI.h"
 
 extern bool g_superJump;
 

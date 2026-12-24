@@ -28,7 +28,6 @@ struct Unk {
     int Func_00408ca0(int, int);
     int Func_00408d40(int);
     int Func_00408db0();
-    int Func_0040a150(int);
     int Func_0040a980(int, int);
     int Func_0040a980(int, unsigned char);
     int Func_0040a9f0();
@@ -84,19 +83,20 @@ class EAnimManager : public Unk {
 public:
     static bool Create(int a0);
     static bool Destroy();
-    int Construct(int a0);
+    int Construct(unsigned int a0);
     int Destruct();
     void onEndLevel();
-    int SetCacheSize(int a0);
-    int LoadEventAnim(int a0, int a1);
-    int Preload(int a0, float a1, int a2);
-    void Release(int a0);
-    void PurgeOneAnim(int a0);
-    int SqueezeCache(unsigned char a0);
+    int SetCacheSize(unsigned int a0);
+    int LoadEventAnim(EFileReader &fileReader, unsigned int a1);
+    int Preload(const char *str, float a1, unsigned int a2);
+    void Release(const ESkelAnimShared *skelAnimShared);
+    void PurgeOneAnim(const char *str);
+    int SqueezeCache(bool a0);
     bool RemoveBestItem();
     void Get_0040a9f0();
     int AdjustMemoryUsage(int);
-    int Get_00409a40(int, float, int);
+    int Get_00409a40(const char *, float, unsigned int);
+    int Release(int);
 
     int m_0;
     char pad4[0x28];
@@ -107,7 +107,7 @@ public:
 class EEventAnim : public Unk {
 public:
     int Construct();
-    int loadFromMemory(int, int);
+    int loadFromMemory(char *, unsigned int);
 };
 
 class EFileReader : public Unk {
@@ -123,10 +123,10 @@ public:
 
 class EHashBase : public Unk {
 public:
-    int Construct(int);
+    int Construct(EMemType);
     int Destruct();
-    int Remove(int, int);
-    int RemoveFromBucket(int, int);
+    int Remove(const char *, void *);
+    int RemoveFromBucket(unsigned int, unsigned int);
 };
 
 class ESkelAnimShared : public Unk {
@@ -193,13 +193,13 @@ bool EAnimManager::Destroy()
 }
 
 // EAnimManager::EAnimManager(unsigned int)
-int EAnimManager::Construct(int a0)
+int EAnimManager::Construct(unsigned int a0)
 {
     int v5;
 
     Func_0040a980(0, 0);
     v5 = (int)this + 12;
-    ((EHashBase *)v5)->Construct(9);
+    ((EHashBase *)v5)->Construct((EMemType)9);
     m_2c = 0;
     m_30 = a0;
     return (int)this;
@@ -283,14 +283,14 @@ void EAnimManager::onEndLevel()
 }
 
 // EAnimManager::SetCacheSize(unsigned int)
-int EAnimManager::SetCacheSize(int a0)
+int EAnimManager::SetCacheSize(unsigned int a0)
 {
     m_30 = a0;
     return AdjustMemoryUsage(0);
 }
 
 // EAnimManager::LoadEventAnim(EFileReader&, unsigned int)
-int EAnimManager::LoadEventAnim(int a0, int a1)
+int EAnimManager::LoadEventAnim(EFileReader &fileReader, unsigned int a1)
 {
     S16 v94;
     int v93;
@@ -330,43 +330,43 @@ int EAnimManager::LoadEventAnim(int a0, int a1)
     L_40a091:;
     v26 = ((Unk *)v93)->Func_00408ca0(a1, 0);
     v5 = v26;
-    ((Unk *)a0)->Func_0040aeb0(v5, a1);  // EFileReader::ReadBytes
+    ((Unk *)&fileReader)->Func_0040aeb0(v5, a1);  // EFileReader::ReadBytes
     v28 = (int)_aligned_malloc(20, 16);
     v11 = v28 != 0 ? ((EEventAnim *)v28)->Construct() : 0;
-    ((EEventAnim *)v11)->loadFromMemory(v5, a1);
+    ((EEventAnim *)v11)->loadFromMemory((char *)v5, a1);
     v39 = v11;
     ((Unk *)&v21)->Func_00408db0();
     return v39;
 }
 
 // EAnimManager::Preload(char const*, float, unsigned int)
-int EAnimManager::Preload(int a0, float a1, int a2)
+int EAnimManager::Preload(const char *str, float a1, unsigned int a2)
 {
     int v5;
 
-    v5 = Get_00409a40(a0, a1, a2);
+    v5 = Get_00409a40(str, a1, a2);
     if (v5 != 0) {
-        Func_0040a150(v5);  // EAnimManager::Release(ESkelAnimShared const*)
+        Release(v5);
     }
     return v5;
 }
 
 // EAnimManager::Release(ESkelAnimShared const*)
-void EAnimManager::Release(int a0)
+void EAnimManager::Release(const ESkelAnimShared *skelAnimShared)
 {
     int v5;
 
-    v5 = a0;
+    v5 = (int)skelAnimShared;
     *(int *)(v5 + 48) = *(int *)(v5 + 48) - 1;
     *(int *)(v5 + 44) = (unsigned int)KD(*(double *)(g_78bc20 + 0x150));
 }
 
 // EAnimManager::PurgeOneAnim(char const*)
-void EAnimManager::PurgeOneAnim(int a0)
+void EAnimManager::PurgeOneAnim(const char *str)
 {
     int v5;
 
-    v5 = ((EHashBase *)((int)this + 12))->Remove(a0, 0);
+    v5 = ((EHashBase *)((int)this + 12))->Remove(str, 0);
     if (v5 == 0) {
         return;
     }
@@ -377,7 +377,7 @@ void EAnimManager::PurgeOneAnim(int a0)
 }
 
 // EAnimManager::SqueezeCache(bool)
-int EAnimManager::SqueezeCache(unsigned char a0)
+int EAnimManager::SqueezeCache(bool a0)
 {
     int v92;
     int v91;

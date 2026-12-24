@@ -11,6 +11,7 @@ struct S28 { int m[7]; };
 struct S48 { int m[12]; };
 struct S60 { int m[15]; };
 struct S64 { int m[16]; };
+struct S256 { int m[64]; };
 
 __declspec(align(16)) struct A64 { int m[16]; };
 
@@ -22,6 +23,7 @@ extern char g_703e2c_c;
 extern char g_7832d0_c;
 extern char g_7933e0_c;
 extern float g_783380_f;
+extern int g_782f24;
 extern int g_7832c0;
 extern int g_78bc20;
 
@@ -58,26 +60,23 @@ struct Unk {
     int Func_00436ee0(int);
     int Func_00436f80(int);
     int Func_00437020(int);
-    int Func_004370f0(int, int);
-    int Func_004378b0();
     int Func_00437bd0();
     int Func_00437ca0();
     int Func_00438830(int);
     int Func_00438900(int);
-    int Func_00438b70(int);
-    int Func_00438ca0(int);
     int Func_00438d80(int, int);
     int Func_00438e00(int, int);
     int Func_00439f10();
     int Func_00439fb0();
+    int Func_00439fd0(bool);
     int Func_0043a1c0();
     int Func_0043a360(int);
     int Func_0043a8c0(int);
     int Func_0043a960(int);
-    void Func_0043b360(int, float);
     int Func_0043b710(int, int);
     int Func_0043b710(int, unsigned char);
     int Func_0043b780();
+    void Func_0043b7e0(int, unsigned char);
     int Func_0043b980(int, int);
     int Func_0043b980(int, unsigned char);
     int Func_0043b9f0();
@@ -89,7 +88,6 @@ struct Unk {
     void Func_0043be60();
     int Func_0043bec0(int);
     void Func_0043c020(float, float, float);
-    int Func_004452b0();
     int Func_004462c0(int);
     int Func_0044d800(int);
     bool Func_0044d8f0();
@@ -104,16 +102,18 @@ struct Unk {
     int Func_0069a980(int, int);
 };
 
-float Func_0042e090(float);
 int Func_0043b5d0(int, int, int);
 void Func_0043b5d0(int, int, unsigned char);
+int Func_004946b0(int, int, int, float, int);
 int Func_00691e00(int, int);
 int Func_00692300(int, int);
+float NormalizeAngle(float);
 unsigned char SphereLineCollision(int, int, float);
 
 class Class_00407c90 : public Unk {
 public:
     int Func_0043b780();
+    void Func_0043b7e0(int a0, unsigned char a1);
     int Func_0043b9f0();
     void Func_0043ba50(int a0, unsigned char a1);
     int Func_0043bc60();
@@ -156,18 +156,6 @@ public:
     int m_18;
 };
 
-class Class_00438ca0 : public Unk {
-public:
-    int Func_00438ca0(int a0);
-
-    char pad0[0x18];
-    int m_18;
-    char pad1c[0x2c];
-    int m_48;
-    char pad4c[0x4];
-    int m_50;
-};
-
 class Class_00438d80 : public Unk {
 public:
     int Func_00438d80(int a0, int a1);
@@ -177,16 +165,6 @@ public:
 class Class_0043a8c0 : public Unk {
 public:
     int Func_0043a8c0(int a0);
-};
-
-class Class_0043b360 : public Unk {
-public:
-    void Func_0043b360(int a0, float a1);
-
-    char pad0[0x3c];
-    int m_3c;
-    char pad40[0x4];
-    int m_44;
 };
 
 class Class_0043b710 : public Unk {
@@ -258,17 +236,22 @@ public:
 
 class DFMath : public Unk {
 public:
-    static float Distance_00694520(int, int);
-    static bool TestIntersection_00696690(int, int);
+    static float Distance_00694520(const EVec3 &, const EBox3 &);
+    static bool TestIntersection_00696690(const EBox3 &, const EFrustum &);
+};
+
+class EAnimManager : public Unk {
+public:
+    int Get_00409a40(const char *, float, unsigned int);
 };
 
 class EBlendAnimController : public Unk {
 public:
     int getBlendWeights();
     bool loadBlendAnim(int, int, int, int, float, int, int);
-    int stopBlendAnim(int, float);
-    int unloadBlendAnim(int);
-    int unloadBlendAnimRef(int);
+    int stopBlendAnim(const char *, float);
+    int unloadBlendAnim(const char *);
+    int unloadBlendAnimRef(EDynamicCacheFile *);
     int update(float);
 };
 
@@ -279,12 +262,17 @@ public:
 
 class ECollisionManager : public Unk {
 public:
-    int Update_0040c530(int);
+    int Update_0040c530(ETriggerBase *);
 };
 
 class ECollisionTree : public Unk {
 public:
     unsigned char CheckForContainment(int, int);
+};
+
+class EJoint : public Unk {
+public:
+    int GetSibling();
 };
 
 class EJointAnimAffector : public Unk {
@@ -310,63 +298,67 @@ class EMesh : public Unk {
 public:
     int Construct_00435480();
     int Func_00435600(int a0);
-    int Construct_00435630(int a0);
+    int Construct_00435630(EMesh &mesh);
     void Init();
-    void onDomainSleep(unsigned char a0);
-    void onDomainChange(int a0, int a1);
+    void onDomainSleep(bool a0);
+    void onDomainChange(EDomain *domain, EDomain *domain2);
+    int ReadSkelAnim(const char *str, float a1, bool a2, const ELoadAnimArgs &loadAnimArgs);
     bool IsSkelAnimDone();
     void ForceLODValue(unsigned char a0);
-    void SetOwnerDomain(int a0);
+    void SetOwnerDomain(EDomain *domain);
     void RequestRender();
     int GetInvInclusiveTrans();
     int GetLightToModelTrans();
     unsigned char InclusiveTransIsIdentity();
     void UpdateDynamicBoundingBox();
-    void GetJointWorldTrans(unsigned short a0, int a1, unsigned char a2);
+    int FindMesh(const char *str);
+    void GetJointWorldTrans(unsigned short a0, EMat4 &mat4, bool a2);
     int GetJointFromID(unsigned short a0);
     unsigned char RunAffectors(float a0);
     bool HasCollision();
-    unsigned char CheckForContainment(int a0, unsigned char a1);
-    void StartAnimation(int a0, unsigned char a1);
-    void StopAnimation(unsigned char a0);
+    unsigned char CheckForContainment(const EVec3 &vec3, bool a1);
+    void StartAnimation(int a0, bool a1);
+    void StopAnimation(bool a0);
     bool IsMeshAnimDone();
     void SetMeshFragFlagRecursive(int a0, unsigned char a1, int a2);
-    void SetPosition(int a0);
-    int SetRotation_00439cc0(int a0);
-    int SetRotationRad(int a0);
-    void SetScale(int a0);
+    void SetPosition(const EVec3 &vec3);
+    int SetRotation_00439cc0(const EEuler &euler);
+    int SetRotationRad(const EEuler &euler);
+    void SetScale(const EVec3 &vec3);
     void InvalidateCachedLights();
     void InvalidateCachedData();
-    void EnableLights(unsigned char a0);
-    bool loadBlendAnim(int a0, unsigned char a1, unsigned char a2, int a3, float a4, unsigned char a5, unsigned char a6);
-    void unloadBlendAnim(int a0);
-    void unloadBlendAnimRef(int a0);
-    void stopBlendAnim(int a0, float a1);
+    void EnableLights(bool a0);
+    bool loadBlendAnim(const char *str, bool a1, bool a2, ESkelAnim *skelAnim, float a4, bool a5, bool a6);
+    void unloadBlendAnim(const char *str);
+    void unloadBlendAnimRef(EDynamicCacheFile *dynamicCacheFile);
+    void stopBlendAnim(const char *str, float a1);
     void updateBlendAnim(float a0);
     void getBlendWeights(int a0);
     void UpdateTriggers();
     void CreateBlendShapeController();
-    void SetBaseTexture(int a0, int a1, unsigned char a2);
+    void SetBaseTexture(unsigned int a0, unsigned int a1, bool a2);
     int GetBaseTexture();
-    void SetTexturePlayMode(int a0, int a1, float a2, int a3);
-    int GetTexturePlayMode(int a0);
-    float GetTextureFrame(int a0);
-    void SetTextureFrame(int a0, float a1);
-    float GetTextureFramerate(int a0);
-    bool SetMonitorChannel(int a0, unsigned char a1);
-    void CopyStaticPose(int a0, unsigned char a1);
+    void SetTexturePlayMode(unsigned int a0, ANIMTEXMODE a1, float a2, int a3);
+    int GetTexturePlayMode(unsigned int a0);
+    float GetTextureFrame(unsigned int a0);
+    void SetTextureFrame(unsigned int a0, float a1);
+    float GetTextureFramerate(unsigned int a0);
+    void SetTextureFramerate(unsigned int a0, float a1);
+    bool CopyStaticPose(EMesh *mesh, bool a1);
     int Destruct();
-    int EnableLights(bool);
     int EnableLights(int);
+    int FindJoint(const char *);
     int ForceLODValue(int);
     int GetInclusiveTrans();
     int GetJointFromID(int);
-    unsigned char GetLODForCamera(int);
+    unsigned char GetLODForCamera(ECamera *);
     int InvalidateCachedPositions();
     int SetMeshFragFlagRecursive(int, int, int);
-    int SetRotation_00439c10(int);
+    int SetRotation_00439c10(const EMat4 &);
     int StartAnimation(int, int);
     int StopAnimation(int);
+    bool loadBlendAnim(int, int, int, int, float, int, int);
+    int onDomainChange(int, int);
 
     int m_0;
     int m_4;
@@ -409,6 +401,7 @@ public:
 
 class EMeshEntity : public Unk {
 public:
+    int GetShadowCamera();
     int InvalidateCachedLights();
 };
 
@@ -418,13 +411,13 @@ public:
     int InvalidateCachedLights();
     bool IsAdditiveBlended();
     int SetBaseTexture(int, int, int);
-    int SetTexturePlayMode(int, float, int);
+    int SetTexturePlayMode(ANIMTEXMODE, float, int);
     int updateDynamicBoundingBox();
 };
 
 class EMeshManager : public Unk {
 public:
-    static bool IsTheEmptyMesh(int);
+    static bool IsTheEmptyMesh(EMesh *);
 };
 
 class EModelTriggerOBB : public Unk {
@@ -437,9 +430,15 @@ public:
     int GetOwnerME();
 };
 
+class ESkelAnim : public Unk {
+public:
+    int HACK_SetAnimCompletionName(const char *);
+    bool LoadEventAnim(int, int, int);
+};
+
 class ETriggerBase : public Unk {
 public:
-    int SetCollisionManager(int);
+    int SetCollisionManager(ECollisionManager *);
     int SetSleeping(int);
 };
 
@@ -519,7 +518,7 @@ int EMesh::Func_00435600(int a0)
 }
 
 // EMesh::EMesh(EMesh&)
-int EMesh::Construct_00435630(int a0)
+int EMesh::Construct_00435630(EMesh &mesh)
 {
     int v157;
     int v153;
@@ -577,7 +576,7 @@ int EMesh::Construct_00435630(int a0)
     ((Unk *)((int)this + 0x1dc))->Func_00413970();
     ((EVisibilityCache *)((int)this + 0x1f4))->Construct();
     Func_00435850();  // EMesh::Init()
-    Func_0043a960(a0);  // EMesh::operator=(EMesh&)
+    Func_0043a960((int)&mesh);  // EMesh::operator=(EMesh&)
     v117 = (int)this + 156;
     *(float *)v117 = 0.0f;
     *(float *)(v117 + 4) = 0.0f;
@@ -721,12 +720,12 @@ int EJointAnimAffector::Func_00437020(int a0)
 }
 
 // EMesh::onDomainSleep(bool)
-void EMesh::onDomainSleep(unsigned char a0)
+void EMesh::onDomainSleep(bool a0)
 {
     int v11;
     int v5;
 
-    EnableLights(!a0);
+    Func_00439fd0(!a0);  // EMesh::EnableLights(bool)
     if (*(int *)(m_18 + 160) != 0) {
         v5 = *(int *)Func_00437bd0();
         v11 = 0;
@@ -737,7 +736,7 @@ void EMesh::onDomainSleep(unsigned char a0)
 }
 
 // EMesh::onDomainChange(EDomain*, EDomain*)
-void EMesh::onDomainChange(int a0, int a1)
+void EMesh::onDomainChange(EDomain *domain, EDomain *domain2)
 {
     int v39;
     int v28;
@@ -748,9 +747,9 @@ void EMesh::onDomainChange(int a0, int a1)
 
     v5 = 1;
     v11 = 0;
-    if (a1 != 0) {
-        v5 = *(unsigned char *)(a1 + 72);
-        v11 = *(int *)a1;
+    if (domain2 != 0) {
+        v5 = *(unsigned char *)((int)domain2 + 72);
+        v11 = *(int *)domain2;
     }
     v28 = (int)this;
     while (*(int *)(v28 + 16) != 0) {
@@ -758,26 +757,70 @@ void EMesh::onDomainChange(int a0, int a1)
     }
     v39 = *(int *)(v28 + 20);
     if (v39 == 0) {
-        if (EMeshManager::IsTheEmptyMesh((int)this)) {
+        if (EMeshManager::IsTheEmptyMesh((EMesh *)this)) {
             return;
         }
-        m_1d0 = a1;
+        m_1d0 = (int)domain2;
     }
-    EnableLights(!v5);
+    Func_00439fd0(!v5);  // EMesh::EnableLights(bool)
     v21 = 0;
     for (; (unsigned int)v21 < *(int *)(m_18 + 160); v21 = v21 + 1) {
         if (v5) {
             ((ETriggerBase *)(v21 * 144 + m_98))->SetSleeping(1);
-            ((ETriggerBase *)(v21 * 144 + m_98))->SetCollisionManager(v11);
+            ((ETriggerBase *)(v21 * 144 + m_98))->SetCollisionManager((ECollisionManager *)v11);
         } else {
-            ((ETriggerBase *)(v21 * 144 + m_98))->SetCollisionManager(v11);
+            ((ETriggerBase *)(v21 * 144 + m_98))->SetCollisionManager((ECollisionManager *)v11);
             ((ETriggerBase *)(v21 * 144 + m_98))->SetSleeping(0);
         }
     }
     v26 = 0;
     for (; (unsigned int)v26 < ((unsigned int)m_48 >> 5 & 0x7ffffff); v26 = v26 + 1) {
-        ((Unk *)((int *)m_50)[v26])->Func_004370f0(0, a1);  // EMesh::onDomainChange(EDomain*, EDomain*)
+        ((EMesh *)((int *)m_50)[v26])->onDomainChange(0, (int)domain2);
     }
+}
+
+// EMesh::ReadSkelAnim(char const*, float, bool, ELoadAnimArgs const&)
+int EMesh::ReadSkelAnim(const char *str, float a1, bool a2, const ELoadAnimArgs &loadAnimArgs)
+{
+    int v70;
+    int v59;
+    unsigned char v45;
+    int v39;
+    S256 v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    if (!((unsigned int)m_54 >> 5 & 0x7ffffff)) {
+        return 0;
+    }
+    v11 = 0;
+    if (*(unsigned char *)((int)&loadAnimArgs + 12)) {
+        v11 = v11 | 2;
+    }
+    v39 = g_782f24;
+    v5 = ((EAnimManager *)v39)->Get_00409a40(str, *(float *)&loadAnimArgs, v11);
+    if (v5 == 0) {
+        return 0;
+    }
+    v21 = Func_004946b0(v5, (int)this, *(int *)((int)&loadAnimArgs + 4), a1, a2);
+    if (v21 == 0) {
+        return 0;
+    }
+    ((ESkelAnim *)v21)->HACK_SetAnimCompletionName(str);
+    ((ESkelAnim *)v21)->LoadEventAnim(a2, *(int *)(v21 + 64), m_14);
+    v45 = *(unsigned char *)(m_18 + 120);
+    if (v45) {
+        v59 = *(int *)(v5 + 92);
+        if (v59 != 0) {
+            v70 = *(int *)(*(int *)(v21 + 4) + 24);
+            _snprintf((char *)(int)&v28, 255, "%s", v70);
+            _snprintf((char *)((int)&v39 + strlen((const char *)(int)&v28)), 4, ".pba");
+            loadBlendAnim((int)&v28, a2, 0, v21, a1, 0, 0);
+        }
+    }
+    return v21;
 }
 
 // EMesh::IsSkelAnimDone()
@@ -829,9 +872,9 @@ void EMesh::ForceLODValue(unsigned char a0)
 }
 
 // EMesh::SetOwnerDomain(EDomain*)
-void EMesh::SetOwnerDomain(int a0)
+void EMesh::SetOwnerDomain(EDomain *domain)
 {
-    Func_004370f0(m_1d0, a0);  // EMesh::onDomainChange(EDomain*, EDomain*)
+    onDomainChange(m_1d0, (int)domain);
 }
 
 int Class_00437060::Func_00437bd0()
@@ -894,7 +937,7 @@ void EMesh::RequestRender()
     v26 = *(int *)v34;
     v21 = m_10 != 0 ? *(int *)(m_10 + 20) : m_14;
     v11 = (int)(*(int *)(g_78bc20 + 0x230) == 1);
-    v5 = v21 != 0 ? (int)(((Unk *)v21)->Func_004452b0() != 0) : 0;
+    v5 = v21 != 0 ? (int)(((EMeshEntity *)v21)->GetShadowCamera() != 0) : 0;
     if (!((Bits8<0, 1> *)&m_94)->v) {
         return;
     }
@@ -915,7 +958,7 @@ void EMesh::RequestRender()
             continue;
         }
         v45 = *(unsigned char *)(*(int *)(v59 + 16) + 89);
-        if (v45 && v45 != *(unsigned char *)(*(int *)(*(int *)(v59 + 20) + 24) + 121) && ((EMesh *)*(int *)(v59 + 20))->GetLODForCamera(((GameApp *)g_78bc20)->GetRenderCamera()) != v45) {
+        if (v45 && v45 != *(unsigned char *)(*(int *)(*(int *)(v59 + 20) + 24) + 121) && ((EMesh *)*(int *)(v59 + 20))->GetLODForCamera((ECamera *)(((GameApp *)g_78bc20)->GetRenderCamera())) != v45) {
             continue;
         }
         if (*(int *)(v59 + 64) == 0) {
@@ -963,7 +1006,7 @@ void EMesh::RequestRender()
                 v80 = ((GameApp *)g_78bc20)->GetRenderCamera();
                 *(S12 *)&v157 = *(S12 *)(v80 + 8);
                 v96 = *(float *)(v91 + 20);
-                v85 = DFMath::Distance_00694520((int)&v157, ((Unk *)v59)->Func_0044d800((int)&v153));
+                v85 = DFMath::Distance_00694520(*(const EVec3 *)&v157, *(const EBox3 *)(((Unk *)v59)->Func_0044d800((int)&v153)));
                 *(float *)(v91 + 20) = v96 < v85 ? v96 : v85;
                 *(unsigned char *)(g_78bc20 + 0x234) = 1;
             }
@@ -974,13 +1017,13 @@ void EMesh::RequestRender()
                 v106 = v83;
                 v83 = *(int *)v83;
                 v92 = *(int *)(v106 + 8);
-                if (*(short *)(*(int *)(v92 + 120) + 28) != -1 && ((ELight *)v92)->IsVisible() && DFMath::TestIntersection_00696690(((Unk *)v59)->Func_0044d800((int)&v8), ((Unk *)v92)->Func_0042b500())) {
+                if (*(short *)(*(int *)(v92 + 120) + 28) != -1 && ((ELight *)v92)->IsVisible() && DFMath::TestIntersection_00696690(*(const EBox3 *)(((Unk *)v59)->Func_0044d800((int)&v8)), *(const EFrustum *)(((Unk *)v92)->Func_0042b500()))) {
                     v93 = ((Unk *)g_78bc20)->Func_004fa580(*(short *)(*(int *)(v92 + 120) + 28));
                     *(int *)(v93 + 4) = *(int *)(v93 + 4) | 1;
                     v144 = ((GameApp *)g_78bc20)->GetRenderCamera();
                     *(S12 *)&v24 = *(S12 *)(v144 + 8);
                     v190 = *(float *)(v93 + 20);
-                    v148 = DFMath::Distance_00694520((int)&v24, ((Unk *)v59)->Func_0044d800((int)&v19));
+                    v148 = DFMath::Distance_00694520(*(const EVec3 *)&v24, *(const EBox3 *)(((Unk *)v59)->Func_0044d800((int)&v19)));
                     *(float *)(v93 + 20) = v190 < v148 ? v190 : v148;
                     *(unsigned char *)(g_78bc20 + 0x234) = 1;
                 }
@@ -1129,7 +1172,8 @@ void EMesh::UpdateDynamicBoundingBox()
     }
 }
 
-int Class_00438ca0::Func_00438ca0(int a0)
+// EMesh::FindMesh(char const*)
+int EMesh::FindMesh(const char *str)
 {
     int v28;
     int v26;
@@ -1139,13 +1183,13 @@ int Class_00438ca0::Func_00438ca0(int a0)
 
     v26 = m_18;
     v28 = *(int *)v26;
-    if (strcmp((const char *)(a0), (const char *)(v28)) == 0) {
+    if (strcmp((const char *)((int)str), (const char *)(v28)) == 0) {
         return (int)this;
     }
     v11 = 0;
     for (; (unsigned int)v11 < ((unsigned int)m_48 >> 5 & 0x7ffffff); v11 = v11 + 1) {
         v21 = ((int *)m_50)[v11];
-        v5 = ((Unk *)v21)->Func_00438ca0(a0);
+        v5 = ((EMesh *)v21)->FindMesh(str);
         if (v5 != 0) {
             return v5;
         }
@@ -1165,18 +1209,18 @@ int Class_00438d80::Func_00438d80(int a0, int a1)
     }
     v11 = ((Unk *)a1)->Func_00492b70((int)&v5);
     v21 = ((EMesh *)this)->GetInclusiveTrans();
-    ((Unk *)v21)->Func_004136d0(a0, v11 + 48);  // EMatrix::TransformPoint
+    ((Unk *)v21)->Func_004136d0(a0, v11 + 48);  // EMat4::TransformPoint
     return a0;
 }
 
 int Class_00438d80::Func_00438e00(int a0, int a1)
 {
-    Func_00438d80(a0, Func_00438b70(a1));  // ETriggerA8::FindBone
+    Func_00438d80(a0, ((EMesh *)this)->FindJoint((const char *)a1));
     return a0;
 }
 
 // EMesh::GetJointWorldTrans(unsigned short, EMat4&, bool)
-void EMesh::GetJointWorldTrans(unsigned short a0, int a1, unsigned char a2)
+void EMesh::GetJointWorldTrans(unsigned short a0, EMat4 &mat4, bool a2)
 {
     A64 v70;
     int v59;
@@ -1190,20 +1234,20 @@ void EMesh::GetJointWorldTrans(unsigned short a0, int a1, unsigned char a2)
 
     v5 = GetJointFromID(a0);
     if (v5 == 0) {
-        memcpy((void *)a1, (void *)&g_7933e0_c, 64);
+        memcpy((void *)&mat4, (void *)&g_7933e0_c, 64);
         return;
     }
     if (a2) {
         v21 = ((Unk *)v5)->Func_00492bc0((int)&v11);
         v26 = GetInclusiveTrans();
         ((Unk *)v26)->Func_00433e50((int)&v28, v21);
-        memcpy((void *)a1, (void *)&v28, 64);
+        memcpy((void *)&mat4, (void *)&v28, 64);
         return;
     }
     v45 = ((Unk *)v5)->Func_00492b70((int)&v39);
     v59 = GetInclusiveTrans();
     ((Unk *)v59)->Func_00433e50((int)&v70, v45);
-    memcpy((void *)a1, (void *)&v70, 64);
+    memcpy((void *)&mat4, (void *)&v70, 64);
 }
 
 // EMesh::GetJointFromID(unsigned short) const
@@ -1278,7 +1322,7 @@ bool EMesh::HasCollision()
 }
 
 // EMesh::CheckForContainment(EVec3 const&, bool)
-unsigned char EMesh::CheckForContainment(int a0, unsigned char a1)
+unsigned char EMesh::CheckForContainment(const EVec3 &vec3, bool a1)
 {
     int v21;
     S28 v11;
@@ -1288,12 +1332,12 @@ unsigned char EMesh::CheckForContainment(int a0, unsigned char a1)
         return 0;
     }
     v21 = GetInvInclusiveTrans();
-    ((Unk *)v21)->Func_004136d0((int)&v5, a0);  // EMatrix::TransformPoint
+    ((Unk *)v21)->Func_004136d0((int)&v5, (int)&vec3);  // EMat4::TransformPoint
     return ((ECollisionTree *)*(int *)(m_18 + 128))->CheckForContainment((int)&v5, a1);
 }
 
 // EMesh::StartAnimation(int, bool)
-void EMesh::StartAnimation(int a0, unsigned char a1)
+void EMesh::StartAnimation(int a0, bool a1)
 {
     int v45;
     int v39;
@@ -1325,7 +1369,7 @@ void EMesh::StartAnimation(int a0, unsigned char a1)
 }
 
 // EMesh::StopAnimation(bool)
-void EMesh::StopAnimation(unsigned char a0)
+void EMesh::StopAnimation(bool a0)
 {
     int v59;
     int v45;
@@ -1408,45 +1452,45 @@ void EMesh::SetMeshFragFlagRecursive(int a0, unsigned char a1, int a2)
 }
 
 // EMesh::SetPosition(EVec3 const&)
-void EMesh::SetPosition(int a0)
+void EMesh::SetPosition(const EVec3 &vec3)
 {
     S12 v5;
 
-    if (!SphereLineCollision((int)this + 156, a0, 1e-05f)) {
+    if (!SphereLineCollision((int)this + 156, (int)&vec3, 1e-05f)) {
         Func_00439fb0();  // EMesh::InvalidateCachedData()
     }
-    *(S12 *)((int)this + 156) = *(S12 *)a0;
+    *(S12 *)((int)this + 156) = *(S12 *)&vec3;
 }
 
 // EMesh::SetRotation(EEuler const&)
-int EMesh::SetRotation_00439cc0(int a0)
+int EMesh::SetRotation_00439cc0(const EEuler &euler)
 {
     A64 v11;
     S12 v5;
 
-    *(S12 *)&v5 = *(S12 *)a0;
+    *(S12 *)&v5 = *(S12 *)&euler;
     ((Unk *)&v5)->Func_0043be60();
-    return SetRotation_00439c10(Func_00692300((int)&v11, (int)&v5));
+    return SetRotation_00439c10(*(const EMat4 *)(Func_00692300((int)&v11, (int)&v5)));
 }
 
 // EMesh::SetRotationRad(EEuler const&)
-int EMesh::SetRotationRad(int a0)
+int EMesh::SetRotationRad(const EEuler &euler)
 {
     S12 v11;
     S12 v5;
 
-    return SetRotation_00439cc0(((Unk *)a0)->Func_0043bec0((int)&v5));
+    return SetRotation_00439cc0(*(const EEuler *)(((Unk *)&euler)->Func_0043bec0((int)&v5)));
 }
 
 // EMesh::SetScale(EVec3 const&)
-void EMesh::SetScale(int a0)
+void EMesh::SetScale(const EVec3 &vec3)
 {
     S12 v5;
 
-    if (!SphereLineCollision((int)this + 0x1b0, a0, 1e-05f)) {
+    if (!SphereLineCollision((int)this + 0x1b0, (int)&vec3, 1e-05f)) {
         Func_00439fb0();  // EMesh::InvalidateCachedData()
     }
-    *(S12 *)((int)this + 0x1b0) = *(S12 *)a0;
+    *(S12 *)((int)this + 0x1b0) = *(S12 *)&vec3;
 }
 
 // EMesh::InvalidateCachedLights()
@@ -1476,7 +1520,7 @@ void EMesh::InvalidateCachedData()
 }
 
 // EMesh::EnableLights(bool)
-void EMesh::EnableLights(unsigned char a0)
+void EMesh::EnableLights(bool a0)
 {
     int v28;
     int v26;
@@ -1499,36 +1543,36 @@ void EMesh::EnableLights(unsigned char a0)
 }
 
 // EMesh::loadBlendAnim(char const*, bool, bool, ESkelAnim*, float, bool, bool)
-bool EMesh::loadBlendAnim(int a0, unsigned char a1, unsigned char a2, int a3, float a4, unsigned char a5, unsigned char a6)
+bool EMesh::loadBlendAnim(const char *str, bool a1, bool a2, ESkelAnim *skelAnim, float a4, bool a5, bool a6)
 {
     if (m_1d4 != 0) {
-        return ((EBlendAnimController *)m_1d4)->loadBlendAnim(a0, a1, a2, a3, a4, a5, a6);
+        return ((EBlendAnimController *)m_1d4)->loadBlendAnim((int)str, a1, a2, (int)skelAnim, a4, a5, a6);
     } else {
         return false;
     }
 }
 
 // EMesh::unloadBlendAnim(char const*)
-void EMesh::unloadBlendAnim(int a0)
+void EMesh::unloadBlendAnim(const char *str)
 {
     if (m_1d4 != 0) {
-        ((EBlendAnimController *)m_1d4)->unloadBlendAnim(a0);
+        ((EBlendAnimController *)m_1d4)->unloadBlendAnim(str);
     }
 }
 
 // EMesh::unloadBlendAnimRef(EDynamicCacheFile*)
-void EMesh::unloadBlendAnimRef(int a0)
+void EMesh::unloadBlendAnimRef(EDynamicCacheFile *dynamicCacheFile)
 {
     if (m_1d4 != 0) {
-        ((EBlendAnimController *)m_1d4)->unloadBlendAnimRef(a0);
+        ((EBlendAnimController *)m_1d4)->unloadBlendAnimRef(dynamicCacheFile);
     }
 }
 
 // EMesh::stopBlendAnim(char const*, float)
-void EMesh::stopBlendAnim(int a0, float a1)
+void EMesh::stopBlendAnim(const char *str, float a1)
 {
     if (m_1d4 != 0) {
-        ((EBlendAnimController *)m_1d4)->stopBlendAnim(a0, a1);
+        ((EBlendAnimController *)m_1d4)->stopBlendAnim(str, a1);
     }
 }
 
@@ -1560,7 +1604,7 @@ void EMesh::UpdateTriggers()
         v5 = *(int *)Func_00437bd0();
         v11 = 0;
         for (; (unsigned int)v11 < *(int *)(m_18 + 160); v11 = v11 + 1) {
-            ((ECollisionManager *)v5)->Update_0040c530(v11 * 144 + m_98);
+            ((ECollisionManager *)v5)->Update_0040c530((ETriggerBase *)(v11 * 144 + m_98));
         }
     }
 }
@@ -1623,7 +1667,7 @@ void EMesh::CreateBlendShapeController()
 }
 
 // EMesh::SetBaseTexture(unsigned int, unsigned int, bool)
-void EMesh::SetBaseTexture(int a0, int a1, unsigned char a2)
+void EMesh::SetBaseTexture(unsigned int a0, unsigned int a1, bool a2)
 {
     int v11;
     int v5;
@@ -1648,7 +1692,7 @@ int EMesh::GetBaseTexture()
 }
 
 // EMesh::SetTexturePlayMode(unsigned int, ANIMTEXMODE, float, int)
-void EMesh::SetTexturePlayMode(int a0, int a1, float a2, int a3)
+void EMesh::SetTexturePlayMode(unsigned int a0, ANIMTEXMODE a1, float a2, int a3)
 {
     int v11;
     int v5;
@@ -1663,7 +1707,7 @@ void EMesh::SetTexturePlayMode(int a0, int a1, float a2, int a3)
 }
 
 // EMesh::GetTexturePlayMode(unsigned int)
-int EMesh::GetTexturePlayMode(int a0)
+int EMesh::GetTexturePlayMode(unsigned int a0)
 {
     int v11;
     int v5;
@@ -1679,7 +1723,7 @@ int EMesh::GetTexturePlayMode(int a0)
 }
 
 // EMesh::GetTextureFrame(unsigned int)
-float EMesh::GetTextureFrame(int a0)
+float EMesh::GetTextureFrame(unsigned int a0)
 {
     int v11;
     int v5;
@@ -1695,7 +1739,7 @@ float EMesh::GetTextureFrame(int a0)
 }
 
 // EMesh::SetTextureFrame(unsigned int, float)
-void EMesh::SetTextureFrame(int a0, float a1)
+void EMesh::SetTextureFrame(unsigned int a0, float a1)
 {
     int v11;
     int v5;
@@ -1710,7 +1754,7 @@ void EMesh::SetTextureFrame(int a0, float a1)
 }
 
 // EMesh::GetTextureFramerate(unsigned int)
-float EMesh::GetTextureFramerate(int a0)
+float EMesh::GetTextureFramerate(unsigned int a0)
 {
     int v11;
     int v5;
@@ -1725,7 +1769,8 @@ float EMesh::GetTextureFramerate(int a0)
     return 0.0f;
 }
 
-void Class_0043b360::Func_0043b360(int a0, float a1)
+// EMesh::SetTextureFramerate(unsigned int, float)
+void EMesh::SetTextureFramerate(unsigned int a0, float a1)
 {
     int v11;
     int v5;
@@ -1739,8 +1784,8 @@ void Class_0043b360::Func_0043b360(int a0, float a1)
     }
 }
 
-// EMesh::SetMonitorChannel(int, unsigned int)
-bool EMesh::SetMonitorChannel(int a0, unsigned char a1)
+// EMesh::CopyStaticPose(EMesh*, bool)
+bool EMesh::CopyStaticPose(EMesh *mesh, bool a1)
 {
     float v94;
     int v93;
@@ -1758,8 +1803,8 @@ bool EMesh::SetMonitorChannel(int a0, unsigned char a1)
     int v5;
 
     v5 = 0;
-    for (; (unsigned int)v5 < ((unsigned int)*(int *)(a0 + 84) >> 5 & 0x7ffffff) && (unsigned int)v5 < ((unsigned int)m_54 >> 5 & 0x7ffffff); v5 = v5 + 1) {
-        v21 = ((int *)*(int *)(a0 + 92))[v5];
+    for (; (unsigned int)v5 < ((unsigned int)*(int *)((int)mesh + 84) >> 5 & 0x7ffffff) && (unsigned int)v5 < ((unsigned int)m_54 >> 5 & 0x7ffffff); v5 = v5 + 1) {
+        v21 = ((int *)*(int *)((int)mesh + 92))[v5];
         v11 = ((int *)m_5c)[v5];
         if (!a1) {
             v26 = *(int *)(v21 + 8);
@@ -1822,8 +1867,8 @@ void Func_0043b5d0(int a0, int a1, unsigned char a2)
     v11 = v39;
     while (v5 != 0 && v11 != 0) {
         Func_0043b5d0(v5, v11, 0);
-        v5 = ((Unk *)v5)->Func_004378b0();  // EBone::GetNext
-        v11 = ((Unk *)v11)->Func_004378b0();  // EBone::GetNext
+        v5 = ((EJoint *)v5)->GetSibling();
+        v11 = ((EJoint *)v11)->GetSibling();
     }
 }
 
@@ -1851,8 +1896,7 @@ int Class_00407c90::Func_0043b780()
     return Func_00408960(0, 0);
 }
 
-// EMesh::CopyStaticPose(EMesh*, bool)
-void EMesh::CopyStaticPose(int a0, unsigned char a1)
+void Class_00407c90::Func_0043b7e0(int a0, unsigned char a1)
 {
     S12 v28;
     S60 v26;
@@ -2015,9 +2059,9 @@ void Class_0043be60::Func_0043be60()
 {
     S12 v5;
 
-    m_0 = Func_0042e090(m_0);
-    m_4 = Func_0042e090(m_4);
-    m_8 = Func_0042e090(m_8);
+    m_0 = NormalizeAngle(m_0);
+    m_4 = NormalizeAngle(m_4);
+    m_8 = NormalizeAngle(m_8);
 }
 
 int Class_0043bec0::Func_0043bec0(int a0)

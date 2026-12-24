@@ -1,7 +1,7 @@
 // Script functions, file name made up.
 
 #include "engine.h"
-#include "luafunc.h"
+#include "ScriptAPI.h"
 
 // Constants the original gets from shared headers. Every file that includes them
 // has its own copy, set up by a dynamic initializer at startup.
@@ -23,7 +23,7 @@ static const float FRAMES_PER_MS = FRAMES_PER_SEC / MS_PER_SEC;
 class EAnimManager {
 public:
     void SetCacheSize(unsigned int bytes);
-    void PurgeCache(bool all);
+    void SafePurgeCache(bool all);
     void SqueezeCache(bool all);
 };
 
@@ -33,9 +33,9 @@ extern EAnimManager *g_animManager;
 LUA_FUNCTION(AnimManager_SqueezeCache)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 0, 1))
+    if (!_lh_checkArgs(L, 0, 1))
         return 0;
-    bool all = n >= 1 ? GetNumberArg(L, 1, true) != 0 : false;
+    bool all = n >= 1 ? Lua_ToNumberStrict(L, 1, true) != 0 : false;
     g_animManager->SqueezeCache(all);
     return 0;
 }
@@ -43,19 +43,19 @@ LUA_FUNCTION(AnimManager_SqueezeCache)
 LUA_FUNCTION(AnimManager_PurgeCache)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 0, 1))
+    if (!_lh_checkArgs(L, 0, 1))
         return 0;
-    bool all = n >= 1 ? GetNumberArg(L, 1, true) != 0 : false;
-    g_animManager->PurgeCache(all);
+    bool all = n >= 1 ? Lua_ToNumberStrict(L, 1, true) != 0 : false;
+    g_animManager->SafePurgeCache(all);
     return 0;
 }
 
 LUA_FUNCTION(AnimManager_SetCacheSize)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
+    if (!_lh_checkArgs(L, 1, 1))
         return 0;
-    unsigned int kb = GetNumberArg(L, 1, false);
+    unsigned int kb = Lua_ToNumberStrict(L, 1, false);
     if (kb > 128 && kb < 65536)
         g_animManager->SetCacheSize(kb * 1024);
     return 0;

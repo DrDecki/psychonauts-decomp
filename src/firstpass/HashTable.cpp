@@ -87,19 +87,20 @@ public:
 
 class EFileManager : public Unk {
 public:
-    bool Exists(int, int);
+    bool Exists(const char *, EFileLoc);
 };
 
 class EHashBase : public Unk {
 public:
-    int Construct(int a0);
+    int Construct(EMemType a0);
     int Destruct();
     int GetMemUsage();
     int RemoveAll();
-    int Remove(int a0, int a1);
-    int FindEntry(int a0, int a1);
-    static int HashKey(int);
-    int Rehash(int);
+    int Remove(const char *str, void *a1);
+    int FindEntry(const char *str, int a1);
+    int FindEntry(const char *, unsigned int *);
+    static int HashKey(const char *);
+    int Rehash(unsigned int);
 
     char pad0[0x4];
     int m_4;
@@ -110,9 +111,9 @@ public:
 };
 
 // EHashBase::EHashBase(EMemType)
-int EHashBase::Construct(int a0)
+int EHashBase::Construct(EMemType a0)
 {
-    Func_006a67d0(a0);
+    Func_006a67d0((int)a0);
     m_18 = 0;
     m_1c = 0;
     Rehash(0);
@@ -152,7 +153,7 @@ int EHashBase::RemoveAll()
 }
 
 // EHashBase::Remove(char const*, void*)
-int EHashBase::Remove(int a0, int a1)
+int EHashBase::Remove(const char *str, void *a1)
 {
     S8 v28;
     int v26;
@@ -160,34 +161,34 @@ int EHashBase::Remove(int a0, int a1)
     int v11;
     int v5;
 
-    v5 = FindEntry(a0, 0);
+    v5 = FindEntry(str, 0);
     if (v5 == 0) {
-        return a1;
+        return (int)a1;
     } else {
         v26 = *(int *)v5;
         v21 = (v26 & 0x7fffffff) * 12 + m_8;
         *(int *)v5 = *(int *)(v21 + 8);
         v11 = *(int *)(v21 + 4);
-        Func_006a6850(v26);  // ResourceCache::Release
+        Func_006a6850(v26);  // EHashBase::Release
         return v11;
     }
 }
 
 // EHashBase::FindEntry(char const*, unsigned int*)
-int EHashBase::FindEntry(int a0, int a1)
+int EHashBase::FindEntry(const char *str, int a1)
 {
     int v21;
     int v11;
     int v5;
 
-    v11 = (unsigned int)EHashBase::HashKey(a0) % (unsigned int)m_1c;
+    v11 = (unsigned int)EHashBase::HashKey(str) % (unsigned int)m_1c;
     if (a1 != 0) {
         *(int *)a1 = v11;
     }
     v5 = m_18 + v11 * 4;
     while (*(int *)v5 != -1) {
         v21 = (*(int *)v5 & 0x7fffffff) * 12 + m_8;
-        if (strcmp((const char *)(*(int *)v21), (const char *)(a0)) == 0) {
+        if (strcmp((const char *)(*(int *)v21), (const char *)((int)str)) == 0) {
             return v5;
         }
         v5 = v21 + 8;
@@ -428,7 +429,7 @@ int Class_006a70c0::Func_006a70c0(int a0, int a1, int a2)
     v5 = 1;
     while (K(1)) {
         sprintf((char *)(int)&g_795908_c, "%s_%i.%s", a0, v5, a1);
-        if (((EFileManager *)this)->Exists((int)&g_795908_c, a2)) {
+        if (((EFileManager *)this)->Exists((const char *)&g_795908_c, (EFileLoc)a2)) {
             v5 = v5 + 1;
             continue;
         }

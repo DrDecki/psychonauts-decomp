@@ -72,12 +72,12 @@ public:
 
 class DFMath : public Unk {
 public:
-    static bool FindIntersection_00694ea0(int, int, float, int, int, int);
+    static bool FindIntersection_00694ea0(const EVec3 &, const EVec3 &, float, const EBox3 &, float &, float &);
 };
 
 class EOctree : public Unk {
 public:
-    int Construct(int a0);
+    int Construct(EMemType a0);
     int Destruct();
     void DeleteOldFormat();
 
@@ -104,14 +104,14 @@ public:
 };
 
 // EOctree::EOctree(EMemType)
-int EOctree::Construct(int a0)
+int EOctree::Construct(EMemType a0)
 {
     F(float, 0x8) = 0.0f;
     F(float, 0x4) = 0.0f;
     (*(float *)&m_0) = 0.0f;
     m_0 = g_7952b8_v3;
     m_c = 0.0f;
-    m_10 = a0;
+    m_10 = (int)a0;
     m_14 = 0;
     m_18 = 0;
     m_1c = 0;
@@ -261,7 +261,7 @@ bool Func_0069f020(int a0, int a1, int a2, int a3, int a4)
     unsigned char v5;
 
     v21 = a1;
-    v5 = DFMath::FindIntersection_00694ea0(v21 + 44, v21 + 56, 1.0f, ((Unk *)&v39)->Func_00402040(a0), (int)&v11, (int)&v26);
+    v5 = DFMath::FindIntersection_00694ea0(*(const EVec3 *)(v21 + 44), *(const EVec3 *)(v21 + 56), 1.0f, *(const EBox3 *)(((Unk *)&v39)->Func_00402040(a0)), *(float *)&v11, *(float *)&v26);
     if (v5) {
         v83 = *(int *)(v21 + 4);
         v70 = ((Unk *)*(int *)(v21 + 8))->Func_00408ca0(K(1) << 5, 1);

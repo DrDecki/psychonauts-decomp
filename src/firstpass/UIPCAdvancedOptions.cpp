@@ -195,8 +195,8 @@ public:
     int Construct();
     int Func_006641f0(int a0);
     int Destruct();
-    int OnClicked(int a0);
-    void OnDragged(int a0);
+    int OnClicked(EWidget *widget);
+    void OnDragged(EWidget *widget);
     int Open();
     int CommitSettings();
     void Func_006644f0();
@@ -214,7 +214,7 @@ public:
 
 class EBitmapButton : public Unk {
 public:
-    int Construct(int);
+    int Construct(unsigned int);
 };
 
 class EGameSettingsList : public Unk {
@@ -224,13 +224,13 @@ public:
 
 class EGameTextureManager : public Unk {
 public:
-    int AddTexture(const char *, int, int);
-    int GetTextureHandle(int, int);
+    int AddTexture(const char *, unsigned int, EBitmap *);
+    int GetTextureHandle(unsigned int, ETexAnimInfo *);
 };
 
 class ELoadSaveGame : public Unk {
 public:
-    int WriteProfileOptionsToFile(int, int);
+    int WriteProfileOptionsToFile(int, EGameOptions *);
 };
 
 class ESlider : public Unk {
@@ -240,15 +240,15 @@ public:
 
 class ETextButton : public Unk {
 public:
-    int Construct(int);
+    int Construct(const char *);
     int SetSizeFromString();
 };
 
 class EWidget : public Unk {
 public:
-    int AddChild(int);
-    int SetPos(int);
-    int SetSize(int);
+    int AddChild(EWidget *);
+    int SetPos(const EVec2 &);
+    int SetSize(const EVec2 &);
 };
 
 class EWidgetMenu : public Unk {
@@ -304,12 +304,12 @@ int EAdvancedOptionsWidget::Construct()
     v102 = 4e+02f;
     (*(float *)&v26) = v106;
     *(float *)((char *)&v26 + 4) = v102;
-    ((EWidget *)this)->SetSize((int)&v26);
+    ((EWidget *)this)->SetSize(*(const EVec2 *)&v26);
     v144 = (6.4e+02f - g_71b3d0_f) * 0.5f;
     v140 = (4.8e+02f - g_71b3d4_f) * 0.5f;
     (*(float *)&v28) = v144;
     *(float *)((char *)&v28 + 4) = v140;
-    ((EWidget *)this)->SetPos((int)&v28);
+    ((EWidget *)this)->SetPos(*(const EVec2 *)&v28);
     v39 = (int)_aligned_malloc(152, 16);
     v11 = v39 != 0 ? ((ETextButton *)v39)->Construct(0) : 0;
     ((V19_is *)v11)->Call("/GLPC063TO/");
@@ -319,7 +319,7 @@ int EAdvancedOptionsWidget::Construct()
     *(unsigned char *)(v11 + 148) = 0;
     *(S16 *)(v11 + 60) = g_78d318_v4;
     ((ETextButton *)v11)->SetSizeFromString();
-    ((EWidget *)this)->AddChild(v11);
+    ((EWidget *)this)->AddChild((EWidget *)v11);
     v5 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture("WorkResource/textures/MenuUI/Journal/Options_MouseIcon.dds", 1, 0);
     v59 = (int)_aligned_malloc(152, 16);
     v21 = v59 != 0 ? ((EBitmapButton *)v59)->Construct(((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(v5, 0)) : 0;
@@ -327,7 +327,7 @@ int EAdvancedOptionsWidget::Construct()
     *(float *)((char *)&v70 + 4) = 100.65f;
     ((V11_ii *)v21)->Call((int)&v70);
     ((V19_i *)v21)->Call();
-    ((EWidget *)this)->AddChild(v21);
+    ((EWidget *)this)->AddChild((EWidget *)v21);
     v83 = (int)_aligned_malloc(152, 16);
     v11 = v83 != 0 ? ((ETextButton *)v83)->Construct(0) : 0;
     ((V19_is *)v11)->Call("/GLPC038TO/");
@@ -337,7 +337,7 @@ int EAdvancedOptionsWidget::Construct()
     *(S16 *)(v11 + 60) = g_78d318_v4;
     *(unsigned char *)(v11 + 148) = 0;
     ((ETextButton *)v11)->SetSizeFromString();
-    ((EWidget *)this)->AddChild(v11);
+    ((EWidget *)this)->AddChild((EWidget *)v11);
     v92 = (int)_aligned_malloc(144, 16);
     m_9c = v92 != 0 ? ((ESlider *)v92)->Construct() : 0;
     (*(float *)&v93) = 112.11f;
@@ -346,7 +346,7 @@ int EAdvancedOptionsWidget::Construct()
     (*(float *)&v94) = 2.5e+02f;
     *(float *)((char *)&v94 + 4) = 2e+01f;
     ((V12_ii *)m_9c)->Call((int)&v94);
-    ((EWidget *)this)->AddChild(m_9c);
+    ((EWidget *)this)->AddChild((EWidget *)(m_9c));
     v5 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture("WorkResource/textures/MenuUI/Journal/Options_ControllerIconPC.dds", 1, 0);
     v113 = (int)_aligned_malloc(152, 16);
     v21 = v113 != 0 ? ((EBitmapButton *)v113)->Construct(((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(v5, 0)) : 0;
@@ -354,7 +354,7 @@ int EAdvancedOptionsWidget::Construct()
     *(float *)((char *)&v117 + 4) = 233.3f;
     ((V11_ii *)v21)->Call((int)&v117);
     ((V19_i *)v21)->Call();
-    ((EWidget *)this)->AddChild(v21);
+    ((EWidget *)this)->AddChild((EWidget *)v21);
     v153 = (int)_aligned_malloc(152, 16);
     v11 = v153 != 0 ? ((ETextButton *)v153)->Construct(0) : 0;
     ((V19_is *)v11)->Call("/GLPC039TO/");
@@ -364,7 +364,7 @@ int EAdvancedOptionsWidget::Construct()
     *(S16 *)(v11 + 60) = g_78d318_v4;
     *(unsigned char *)(v11 + 148) = 0;
     ((ETextButton *)v11)->SetSizeFromString();
-    ((EWidget *)this)->AddChild(v11);
+    ((EWidget *)this)->AddChild((EWidget *)v11);
     v8 = (int)_aligned_malloc(144, 16);
     m_a0 = v8 != 0 ? ((ESlider *)v8)->Construct() : 0;
     (*(float *)&v19) = 115.25f;
@@ -373,7 +373,7 @@ int EAdvancedOptionsWidget::Construct()
     (*(float *)&v24) = 2.5e+02f;
     *(float *)((char *)&v24 + 4) = 2e+01f;
     ((V12_ii *)m_a0)->Call((int)&v24);
-    ((EWidget *)this)->AddChild(m_a0);
+    ((EWidget *)this)->AddChild((EWidget *)(m_a0));
     v34 = (int)_aligned_malloc(152, 16);
     v11 = v34 != 0 ? ((ETextButton *)v34)->Construct(0) : 0;
     ((V19_is *)v11)->Call("/GLPC028TO/");
@@ -382,7 +382,7 @@ int EAdvancedOptionsWidget::Construct()
     ((V11_ii *)v11)->Call((int)&v38);
     *(unsigned char *)(v11 + 148) = 0;
     ((ETextButton *)v11)->SetSizeFromString();
-    ((EWidget *)this)->AddChild(v11);
+    ((EWidget *)this)->AddChild((EWidget *)v11);
     m_98 = v11;
     v43 = (int)_aligned_malloc(152, 16);
     v11 = v43 != 0 ? ((ETextButton *)v43)->Construct(0) : 0;
@@ -392,7 +392,7 @@ int EAdvancedOptionsWidget::Construct()
     ((V11_ii *)v11)->Call((int)&v80);
     *(unsigned char *)(v11 + 148) = 0;
     ((ETextButton *)v11)->SetSizeFromString();
-    ((EWidget *)this)->AddChild(v11);
+    ((EWidget *)this)->AddChild((EWidget *)v11);
     m_90 = v11;
     v85 = (int)_aligned_malloc(152, 16);
     v11 = v85 != 0 ? ((ETextButton *)v85)->Construct(0) : 0;
@@ -402,7 +402,7 @@ int EAdvancedOptionsWidget::Construct()
     ((V11_ii *)v11)->Call((int)&v96);
     *(unsigned char *)(v11 + 148) = 0;
     ((ETextButton *)v11)->SetSizeFromString();
-    ((EWidget *)this)->AddChild(v11);
+    ((EWidget *)this)->AddChild((EWidget *)v11);
     m_94 = v11;
     return (int)this;
 }
@@ -424,34 +424,34 @@ int EAdvancedOptionsWidget::Destruct()
 }
 
 // EAdvancedOptionsWidget::OnClicked(EWidget*)
-int EAdvancedOptionsWidget::OnClicked(int a0)
+int EAdvancedOptionsWidget::OnClicked(EWidget *widget)
 {
-    if (a0 == m_90) {
+    if ((int)widget == m_90) {
         CommitSettings();
         return ((V20_ii *)this)->Call(1);
     }
-    if (a0 == m_94) {
+    if ((int)widget == m_94) {
         Func_006644f0();
         return ((V20_ii *)this)->Call(1);
     }
-    if (a0 == m_98) {
+    if ((int)widget == m_98) {
         return Func_006645f0();
     }
-    if (a0 == m_9c) {
+    if ((int)widget == m_9c) {
         return Func_004053e0(((V20_f *)m_9c)->Call());
     }
-    if (a0 == m_a0) {
+    if ((int)widget == m_a0) {
         Func_00403600(((V20_f *)m_a0)->Call());
     }
 }
 
 // EAdvancedOptionsWidget::OnDragged(EWidget*)
-void EAdvancedOptionsWidget::OnDragged(int a0)
+void EAdvancedOptionsWidget::OnDragged(EWidget *widget)
 {
-    if (a0 == m_9c) {
+    if ((int)widget == m_9c) {
         Func_004053e0(((V20_f *)m_9c)->Call());
     }
-    if (a0 == m_a0) {
+    if ((int)widget == m_a0) {
         Func_00403600(((V20_f *)m_a0)->Call());
     }
 }

@@ -22,7 +22,7 @@ public:
     int Construct();
     int Func_004b6560(int a0);
     void Destruct();
-    void GetParticles(int a0, int a1);
+    void GetParticles(PARTICLE *particle, int a1);
     void InitFrame(int a0, int a1);
 
     int m_0;
@@ -70,7 +70,7 @@ void EVolumeDistribution::Destruct()
 }
 
 // EVolumeDistribution::GetParticles(PARTICLE*, int)
-void EVolumeDistribution::GetParticles(int a0, int a1)
+void EVolumeDistribution::GetParticles(PARTICLE *particle, int a1)
 {
 }
 

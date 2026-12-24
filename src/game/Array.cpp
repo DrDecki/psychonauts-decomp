@@ -1,4 +1,4 @@
-// Storage transfer used by resource dispatch; names remain provisional.
+// DFUtil/Array.h, name of the function made up
 #include "engine.h"
 
 void SwapResourceArrays(EArrayBase *first, EArrayBase *second)

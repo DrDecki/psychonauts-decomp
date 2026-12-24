@@ -136,17 +136,17 @@ public:
 class EBlendAnimManager : public Unk {
 public:
     int Construct();
-    int getBlendAnimCacheRef(int a0);
-    int getBlendAnim(int a0);
-    bool purgeBlendAnim(int a0);
+    int getBlendAnimCacheRef(const char *str);
+    int getBlendAnim(const char *str);
+    bool purgeBlendAnim(const char *str);
     void GetMemUsage();
     int StartAsyncRequest();
-    void AbortAsyncRequest_0048f7a0(int a0);
-    void AbortAsyncRequest_0048f7e0(int a0);
-    bool HasPendingAsyncRequest(int a0);
+    void AbortAsyncRequest_0048f7a0(BlendAnimRequest *blendAnimRequest);
+    void AbortAsyncRequest_0048f7e0(EBlendAnimShared *blendAnimShared);
+    bool HasPendingAsyncRequest(EBlendAnimShared *blendAnimShared);
     void DoWork(int a0);
     void FinishAsyncRequests();
-    int loadBlendAnim(int);
+    int loadBlendAnim(const char *);
 
     char pad0[0x4];
     int m_4;
@@ -158,8 +158,8 @@ public:
 class EBlendAnimShared : public Unk {
 public:
     int Construct();
-    bool loadFromMemoryFixup(int, int);
-    int loadFromMemory_0048bd90(int);
+    bool loadFromMemoryFixup(char *, unsigned int);
+    int loadFromMemory_0048bd90(EDynamicCacheFile *);
 };
 
 class EFileManager : public Unk {
@@ -169,7 +169,7 @@ public:
 
 class EHashBase : public Unk {
 public:
-    int Construct(int);
+    int Construct(EMemType);
 };
 
 class EQueuedReloadAnim : public Unk {
@@ -200,18 +200,18 @@ int EBlendAnimManager::Construct()
 }
 
 // EBlendAnimManager::getBlendAnimCacheRef(char const*)
-int EBlendAnimManager::getBlendAnimCacheRef(int a0)
+int EBlendAnimManager::getBlendAnimCacheRef(const char *str)
 {
     S28 v11;
     S264 v5;
 
-    (int)strncpy((char *)(int)&v5, (const char *)((EFileManager *)g_781d90)->GetFullPath(a0, 9, 0, 0), 0x103);
+    (int)strncpy((char *)(int)&v5, (const char *)((EFileManager *)g_781d90)->GetFullPath((int)str, 9, 0, 0), 0x103);
     *(char *)((char *)&v5 + 259) = 0;
     return ((Unk *)((int)this + 24))->Func_00490100((int)&v5);
 }
 
 // EBlendAnimManager::getBlendAnim(char const*)
-int EBlendAnimManager::getBlendAnim(int a0)
+int EBlendAnimManager::getBlendAnim(const char *str)
 {
     int v45;
     int v39;
@@ -221,9 +221,9 @@ int EBlendAnimManager::getBlendAnim(int a0)
     int v11;
     int v5;
 
-    v5 = loadBlendAnim(a0);
+    v5 = loadBlendAnim(str);
     if (v5 == 0) {
-        SingletonDFConsole::AddStringf("Can't find cached file for blend anim '%s'\n", a0);
+        SingletonDFConsole::AddStringf("Can't find cached file for blend anim '%s'\n", (int)str);
     }
     v11 = 0;
     if (v5 != 0) {
@@ -234,10 +234,10 @@ int EBlendAnimManager::getBlendAnim(int a0)
             v28 = (int)_aligned_malloc(36, 16);
             v21 = v28 != 0 ? ((EBlendAnimShared *)v28)->Construct() : 0;
             if (v11 == 0) {
-                SingletonDFConsole::AddStringf("Can't create blend anim '%s' - out of memory?\n", a0);
+                SingletonDFConsole::AddStringf("Can't create blend anim '%s' - out of memory?\n", (int)str);
                 return 0;
             }
-            ((EBlendAnimShared *)v21)->loadFromMemory_0048bd90(v5);
+            ((EBlendAnimShared *)v21)->loadFromMemory_0048bd90((EDynamicCacheFile *)v5);
             *(int *)v11 = v21;
             *(unsigned char *)(v11 + 0x110) = 1;
             Func_0048ee50(v11);
@@ -247,13 +247,13 @@ int EBlendAnimManager::getBlendAnim(int a0)
 }
 
 // EBlendAnimManager::purgeBlendAnim(char const*)
-bool EBlendAnimManager::purgeBlendAnim(int a0)
+bool EBlendAnimManager::purgeBlendAnim(const char *str)
 {
     int v11;
     S60 v5;
 
-    if (((Unk *)((int)this + 24))->Func_00490070(a0)) {
-        ((Unk *)((int)this + 24))->Func_004901a0(a0);
+    if (((Unk *)((int)this + 24))->Func_00490070((int)str)) {
+        ((Unk *)((int)this + 24))->Func_004901a0((int)str);
     } else {
         return false;
     }
@@ -288,15 +288,15 @@ int EBlendAnimManager::StartAsyncRequest()
 }
 
 // EBlendAnimManager::AbortAsyncRequest(BlendAnimRequest*)
-void EBlendAnimManager::AbortAsyncRequest_0048f7a0(int a0)
+void EBlendAnimManager::AbortAsyncRequest_0048f7a0(BlendAnimRequest *blendAnimRequest)
 {
-    if (a0 != 0 && Bool((int)(*(int *)a0 != 0))) {
-        ((Unk *)m_5c)->Func_0048fd80(a0);
+    if (blendAnimRequest != 0 && Bool((int)(*(int *)blendAnimRequest != 0))) {
+        ((Unk *)m_5c)->Func_0048fd80((int)blendAnimRequest);
     }
 }
 
 // EBlendAnimManager::AbortAsyncRequest(EBlendAnimShared*)
-void EBlendAnimManager::AbortAsyncRequest_0048f7e0(int a0)
+void EBlendAnimManager::AbortAsyncRequest_0048f7e0(EBlendAnimShared *blendAnimShared)
 {
     int v26;
     int v21;
@@ -309,10 +309,10 @@ void EBlendAnimManager::AbortAsyncRequest_0048f7e0(int a0)
         if (!Bool((int)(*(int *)v11 != 0))) {
             continue;
         }
-        if (*(int *)(v11 + 4) == a0) {
-            *(int *)(a0 + 28) = 0;
+        if (*(int *)(v11 + 4) == (int)blendAnimShared) {
+            *(int *)((int)blendAnimShared + 28) = 0;
             if (*(int *)(v11 + 76) != 0) {
-                v26 = *(int *)(a0 + 20);
+                v26 = *(int *)((int)blendAnimShared + 20);
                 if (*(int *)(v11 + 76) != v26) {
                     v21 = *(int *)(v11 + 76);
                     _aligned_free((void *)v21);
@@ -325,7 +325,7 @@ void EBlendAnimManager::AbortAsyncRequest_0048f7e0(int a0)
 }
 
 // EBlendAnimManager::HasPendingAsyncRequest(EBlendAnimShared*)
-bool EBlendAnimManager::HasPendingAsyncRequest(int a0)
+bool EBlendAnimManager::HasPendingAsyncRequest(EBlendAnimShared *blendAnimShared)
 {
     int v11;
     int v5;
@@ -336,7 +336,7 @@ bool EBlendAnimManager::HasPendingAsyncRequest(int a0)
         if (!Bool((int)(*(int *)v11 != 0))) {
             continue;
         }
-        if (*(int *)(v11 + 4) == a0) {
+        if (*(int *)(v11 + 4) == (int)blendAnimShared) {
             return true;
         }
     }
@@ -365,7 +365,7 @@ void EBlendAnimManager::DoWork(int a0)
                 v26 = *(int *)(v11 + 36);
                 Func_006ed156(*(int *)(v11 + 76), ((EQueuedReloadAnim *)(v11 + 8))->GetData(), v26);  // msvcr90.dll!memcpy
                 v28 = *(int *)(v11 + 36);
-                ((EBlendAnimShared *)*(int *)(v11 + 4))->loadFromMemoryFixup(*(int *)(v11 + 76), v28);
+                ((EBlendAnimShared *)*(int *)(v11 + 4))->loadFromMemoryFixup((char *)(*(int *)(v11 + 76)), v28);
             }
             ((Unk *)m_5c)->Func_0048fd80(v11);
         }
@@ -390,7 +390,7 @@ void EBlendAnimManager::FinishAsyncRequests()
         v21 = *(int *)(v11 + 36);
         Func_006ed156(*(int *)(v11 + 76), ((EQueuedReloadAnim *)(v11 + 8))->GetData(), v21);  // msvcr90.dll!memcpy
         v26 = *(int *)(v11 + 36);
-        ((EBlendAnimShared *)*(int *)(v11 + 4))->loadFromMemoryFixup(*(int *)(v11 + 76), v26);
+        ((EBlendAnimShared *)*(int *)(v11 + 4))->loadFromMemoryFixup((char *)(*(int *)(v11 + 76)), v26);
         ((EQueuedReloadAnim *)(v11 + 8))->Close();
         ((Unk *)m_5c)->Func_0048fd80(v11);
     }
@@ -456,7 +456,7 @@ int Class_0048fea0::Func_0048fea0(int a0, int a1, int a2)
     *(int *)(v11 + 8) = 0;
     ((Unk *)v11)->Func_004902b0(a0, 0x200);
     v21 = (int)this + 36;
-    ((EHashBase *)v21)->Construct(a0);
+    ((EHashBase *)v21)->Construct((EMemType)a0);
     m_0 = 0;
     m_4 = 0;
     m_8 = a2;

@@ -76,7 +76,6 @@ int Func_005abec0(int);
 int Func_005adf50(int);
 int Func_005ae200(int);
 int Func_005aee20(int);
-int Func_005b06a0(int, int);
 int Func_00691e00(int, int);
 int Func_006aef20(int);
 int Func_006aef40(int, int);
@@ -93,14 +92,15 @@ int Func_006af700(int, int);
 int Func_006af7b0(int, int);
 int Func_006afa10(int, int, int);
 int Func_006b0180(int, int);
-int Lua_GetFrameInfo(int);
+int FindTexture(lua_State *, int);
+int Lua_GetFrameInfo(lua_State *);
 int Lua_LSOToEntity(int, int, int, int);
 int Lua_LSOToMesh(int, int, int);
 int Lua_LSOToMeshEntity(int, int, int);
 int Lua_LSOToScriptObject(int, int, int, int);
 float Lua_ToNumberStrict(int, int, int);
 int Lua_ToStringStrict(int, int, int);
-bool _lh_checkArgs(int, int, int);
+bool _lh_checkArgs(lua_State *, int, int);
 
 class E2DLinesManager : public Unk {
 public:
@@ -109,7 +109,7 @@ public:
 
 class EDialogChoiceControlHandler : public Unk {
 public:
-    int AddDisplayTexture(int);
+    int AddDisplayTexture(const char *);
 };
 
 class EDialogManager : public Unk {
@@ -120,12 +120,12 @@ public:
 
 class EFont : public Unk {
 public:
-    int Display3dText(int, int, float, float, int, int, int);
+    int Display3dText(const EVec3 &, const char *, float, float, const EVec4 &, const EVec2 &, unsigned int);
 };
 
 class EGoalSheet : public Unk {
 public:
-    int JournalAddGoal(int, int, int, int);
+    int JournalAddGoal(char *, const char *, const char *, GOAL_FLAGS);
 };
 
 class EJournalDisplay : public Unk {
@@ -135,7 +135,7 @@ public:
 
 class EListBase : public Unk {
 public:
-    int FindIndex(int);
+    int FindIndex(unsigned int);
 };
 
 class EMenuControlHandler : public Unk {
@@ -156,19 +156,18 @@ public:
 
 class ERecordPlayback : public Unk {
 public:
-    int InitRecord(const char *, int);
-    int InitRecord(int, int);
+    int InitRecord(const char *, const char *);
 };
 
 class EScrapBookSheet : public Unk {
 public:
-    int RegisterMovieToScrapbook(int, int);
+    int RegisterMovieToScrapbook(const char *, const char *);
 };
 
 class EScriptObject : public Unk {
 public:
     int GetName();
-    unsigned char GetTableValue_005cb470(const char *, int);
+    unsigned char GetTableValue_005cb470(const char *, const char **);
 };
 
 class EScriptSpriteManager : public Unk {
@@ -178,32 +177,32 @@ public:
 
 class EScriptTextManager : public Unk {
 public:
-    int GetLine3(int);
+    int GetLine3(unsigned int);
 };
 
 class EScriptVM : public Unk {
 public:
-    unsigned char CheckOrCreateTable(int, int);
-    unsigned char GetScriptTableBitfield(int, int, int);
-    unsigned char GetScriptTableValueFromFloat(int, const char *, int);
-    unsigned char GetScriptTableValue_005d25e0(int, const char *, int);
-    unsigned char GetTableArray_005d3780(int, int, int);
-    unsigned char SetScriptTableArrayValue_005d1ad0(int, int, int, int);
-    unsigned char SetScriptTableArrayValue_005d1b70(int, int, int, int);
+    unsigned char CheckOrCreateTable(EScriptObject *, const char *);
+    unsigned char GetScriptTableBitfield(const EScriptObject *, const char *, unsigned int);
+    unsigned char GetScriptTableValueFromFloat(const EScriptObject *, const char *, int &);
+    unsigned char GetScriptTableValue_005d25e0(const EScriptObject *, const char *, const char **);
+    unsigned char GetTableArray_005d3780(EScriptObject *, const char *, EArray<EString> *);
+    unsigned char SetScriptTableArrayValue_005d1ad0(const EScriptObject *, const char *, int, const char *);
+    unsigned char SetScriptTableArrayValue_005d1b70(const EScriptObject *, const char *, int, int);
     unsigned char SetScriptTableBitfield(int, int, int, int);
-    unsigned char SetScriptTableValueAsFloat(int, const char *, int);
-    bool YieldThread(int);
+    unsigned char SetScriptTableValueAsFloat(const EScriptObject *, const char *, int);
+    bool YieldThread(lua_State *);
 };
 
 class ETriggerBase : public Unk {
 public:
-    bool UnregisterListener(int);
+    bool UnregisterListener(EScriptObject *);
 };
 
 class ETriggerMesh : public Unk {
 public:
-    int Construct_00488140(int, int);
-    int Construct_004881b0(int, int);
+    int Construct_00488140(const char *, const EMat4 &);
+    int Construct_004881b0(const char *, EEntity *);
 };
 
 class EUIMenu : public Unk {
@@ -215,7 +214,7 @@ public:
 class GameApp : public Unk {
 public:
     int AddProceduralTextOnMeshEntity(int, int, S16, int, int, float, float);
-    int LookupLocalizedString(int);
+    int LookupLocalizedString(const char *);
 };
 
 class SingletonDFConsole : public Unk {
@@ -246,7 +245,7 @@ int Func_005a1090(int a0)
     int v5;
 
     v5 = Func_006aef20(a0);  // lua_gettop
-    if (!_lh_checkArgs(a0, 2, 4)) {
+    if (!_lh_checkArgs((lua_State *)a0, 2, 4)) {
         return 0;
     }
     v11 = Lua_ToStringStrict(a0, 1, 0);
@@ -258,7 +257,7 @@ int Func_005a1090(int a0)
         }
         v28 = (int)_aligned_malloc(56, 16);
         if (v28 != 0) {
-            v39 = ((ETriggerMesh *)v28)->Construct_004881b0(v11, v26);
+            v39 = ((ETriggerMesh *)v28)->Construct_004881b0((const char *)v11, (EEntity *)v26);
         } else {
             v39 = 0;
         }
@@ -280,13 +279,13 @@ int Func_005a1090(int a0)
             *(S12 *)&v92 = *(S12 *)v91;
             v93 = (int)_aligned_malloc(56, 16);
             if (v93 != 0) {
-                v113 = ((ETriggerMesh *)v93)->Construct_00488140(v11, Func_00691e00((int)&v94, (int)&v92));
+                v113 = ((ETriggerMesh *)v93)->Construct_00488140((const char *)v11, *(const EMat4 *)(Func_00691e00((int)&v94, (int)&v92)));
             } else {
                 v113 = 0;
             }
             v21 = v113;
         } else {
-            Lua_GetFrameInfo(a0);
+            Lua_GetFrameInfo((lua_State *)a0);
             return 0;
         }
     }
@@ -301,7 +300,7 @@ int Func_005a1090(int a0)
         v21 = 0;
     }
     if (v21 == 0) {
-        Lua_GetFrameInfo(a0);
+        Lua_GetFrameInfo((lua_State *)a0);
         return 0;
     }
     Func_005a0920(a0, v21);  // PushTriggerOBB
@@ -322,7 +321,7 @@ int Func_005a1860(int a0)
     int v5;
 
     v5 = Func_006aef20(a0);  // lua_gettop
-    if (!_lh_checkArgs(a0, 2, 4)) {
+    if (!_lh_checkArgs((lua_State *)a0, 2, 4)) {
         return 0;
     }
     v26 = Lua_LSOToScriptObject(a0, 1, 0, 0);
@@ -352,7 +351,7 @@ int Func_005a1860(int a0)
     }
     v28 = Func_005a1640(v39, v11, v26, 0);
     if (v28 == 0) {
-        Lua_GetFrameInfo(a0);
+        Lua_GetFrameInfo((lua_State *)a0);
         return 0;
     }
     ((V1_ii *)v28)->Call(v26);
@@ -372,7 +371,7 @@ int Func_005a1a10(int a0)
     int v5;
 
     v5 = Func_006aef20(a0);  // lua_gettop
-    if (!_lh_checkArgs(a0, 2, 3)) {
+    if (!_lh_checkArgs((lua_State *)a0, 2, 3)) {
         return 0;
     }
     v21 = Lua_LSOToScriptObject(a0, 1, 0, 0);
@@ -401,7 +400,7 @@ int Func_005a1a10(int a0)
         }
         return 0;
     }
-    if (!((ETriggerBase *)v26)->UnregisterListener(v21)) {
+    if (!((ETriggerBase *)v26)->UnregisterListener((EScriptObject *)v21)) {
         if (!v11) {
             ((EScriptObject *)v21)->GetName();
         }
@@ -621,7 +620,7 @@ int Func_005a34d0(int a0)
                 while (v38) {
                     v38 = ((Unk *)*(int *)(g_78bc20 + 0x8c6c))->Func_0054d8a0();
                     if (v38) {
-                        ((EScriptVM *)v43)->YieldThread(a0);
+                        ((EScriptVM *)v43)->YieldThread((lua_State *)a0);
                     }
                 }
                 return 0;
@@ -634,7 +633,7 @@ int Func_005a34d0(int a0)
                     ((Unk *)*(int *)(g_78bc20 + 0x8c6c))->Func_0054d820(1);
                 }
             }
-            ((EScriptVM *)v43)->YieldThread(a0);
+            ((EScriptVM *)v43)->YieldThread((lua_State *)a0);
         }
         if (*(int *)(g_78bc20 + 0x8c6c) != 0) {
             v140 = *(unsigned char *)(*(int *)(g_78bc20 + 0x8c6c) + 25);
@@ -663,10 +662,10 @@ int Func_005a4730(int a0)
     int v5;
 
     v11 = Func_006aef20(a0);  // lua_gettop
-    if (!_lh_checkArgs(a0, 5, 5)) {
+    if (!_lh_checkArgs((lua_State *)a0, 5, 5)) {
         return 0;
     }
-    v5 = Func_006af3d0(a0, 1);  // lua_torawvalue
+    v5 = Func_006af3d0(a0, 1);  // lua_toid
     v91 = Lua_ToNumberStrict(a0, 2, 0);
     v39 = Lua_ToNumberStrict(a0, 3, 0);
     v28 = Lua_ToNumberStrict(a0, 4, 0);
@@ -706,7 +705,7 @@ int Func_005a4c90(int a0)
     unsigned char v5;
 
     v11 = Func_006aef20(a0);  // lua_gettop
-    if (!_lh_checkArgs(a0, 4, 7)) {
+    if (!_lh_checkArgs((lua_State *)a0, 4, 7)) {
         return 0;
     }
     v92 = Lua_ToNumberStrict(a0, 1, 0);
@@ -742,9 +741,9 @@ int Func_005a4c90(int a0)
     v93 = ((EListBase *)(g_78bc20 + 0x20c))->FindIndex(2);
     v39 = *(int *)(v93 + 8);
     if (v5) {
-        v59 = ((GameApp *)g_78bc20)->LookupLocalizedString(v59);
+        v59 = ((GameApp *)g_78bc20)->LookupLocalizedString((const char *)v59);
     }
-    ((EFont *)v39)->Display3dText((int)&v28, v59, v45, v70, (int)&g_791508_c, (int)&g_7952b0_c, 1);
+    ((EFont *)v39)->Display3dText(*(const EVec3 *)&v28, (const char *)v59, v45, v70, *(const EVec4 *)&g_791508_c, *(const EVec2 *)&g_7952b0_c, 1);
     return 0;
 }
 
@@ -763,7 +762,7 @@ int Func_005a6350(int a0)
     int v5;
 
     v5 = Func_006aef20(a0);  // lua_gettop
-    if (!_lh_checkArgs(a0, 1, 1)) {
+    if (!_lh_checkArgs((lua_State *)a0, 1, 1)) {
         return 0;
     }
     v21 = Lua_LSOToScriptObject(a0, 1, 0, 0);
@@ -776,7 +775,7 @@ int Func_005a6350(int a0)
     (int)strncpy((char *)(int)&v39, "saved.", 0x12c);
     (int)strncat((char *)(int)&v39, (const char *)(g_78bc20 + 0x989a), 50);
     v28 = 0;
-    if (((EScriptVM *)v45)->GetScriptTableValueFromFloat(v21, "GIOColNum", (int)&v11)) {
+    if (((EScriptVM *)v45)->GetScriptTableValueFromFloat((const EScriptObject *)v21, "GIOColNum", *(int *)&v11)) {
         if (v11 == -1) {
             _snprintf((char *)(int)&v70, 0x400, "GIO Collectible '%s' has not had it's collectible number set", ((EScriptObject *)v21)->GetName());
             *(char *)((char *)&v70 + 1023) = 0;
@@ -786,7 +785,7 @@ int Func_005a6350(int a0)
         (int)strncat((char *)(int)&v39, ".GIOCollectibles", 50);
         v28 = 0;
     } else {
-        if (((EScriptVM *)v45)->GetScriptTableValueFromFloat(v21, "RegCollectibleNumber", (int)&v11)) {
+        if (((EScriptVM *)v45)->GetScriptTableValueFromFloat((const EScriptObject *)v21, "RegCollectibleNumber", *(int *)&v11)) {
             (int)strncat((char *)(int)&v39, ".Collectibles", 50);
             v28 = 0;
         } else {
@@ -795,7 +794,7 @@ int Func_005a6350(int a0)
         }
     }
     if (!((EScriptVM *)v45)->SetScriptTableBitfield(v59, (int)&v39, v11, 1)) {
-        ((EScriptVM *)v45)->CheckOrCreateTable(v59, (int)&v39);
+        ((EScriptVM *)v45)->CheckOrCreateTable((EScriptObject *)v59, (const char *)&v39);
         ((EScriptVM *)v45)->SetScriptTableBitfield(v59, (int)&v39, v11, 1);
     }
     return 0;
@@ -825,13 +824,13 @@ void Func_005a6560(int a0, int a1, int a2, int a3)
     _snprintf((char *)(int)&v39, 0x104, "%s.figmentTextures", a3);
     *(char *)((char *)&v39 + 259) = 0;
     v70 = g_78bc20 + 0x9a34;
-    if (!((EScriptVM *)v70)->GetScriptTableValue_005d25e0(a1, "textureName", (int)&v59)) {
+    if (!((EScriptVM *)v70)->GetScriptTableValue_005d25e0((const EScriptObject *)a1, "textureName", (const char **)&v59)) {
         return;
     }
     ((Unk *)&v26)->Func_00484550(0, 0);
     v45 = -1;
     v5 = 0;
-    if (((EScriptVM *)v70)->GetTableArray_005d3780(v83, (int)&v39, (int)&v26)) {
+    if (((EScriptVM *)v70)->GetTableArray_005d3780((EScriptObject *)v83, (const char *)&v39, (EArray<EString> *)&v26)) {
         v92 = (int)&v26;
         v91 = 0;
         for (; Bool((int)((unsigned int)v91 < ((unsigned int)*(int *)v92 >> 5 & 0x7ffffff))); v91 = v91 + 1) {
@@ -845,14 +844,14 @@ void Func_005a6560(int a0, int a1, int a2, int a3)
         }
     }
     if (v45 == -1) {
-        ((EScriptVM *)v70)->CheckOrCreateTable(v83, (int)&v39);
-        ((EScriptVM *)v70)->SetScriptTableArrayValue_005d1ad0(v83, (int)&v39, v5, v59);
+        ((EScriptVM *)v70)->CheckOrCreateTable((EScriptObject *)v83, (const char *)&v39);
+        ((EScriptVM *)v70)->SetScriptTableArrayValue_005d1ad0((const EScriptObject *)v83, (const char *)&v39, v5, (const char *)v59);
         v45 = v5;
     }
     _snprintf((char *)(int)&v21, 0x104, "%s.figmentTextureLookup", a3);
     *(char *)((char *)&v21 + 259) = 0;
-    ((EScriptVM *)v70)->CheckOrCreateTable(v83, (int)&v21);
-    ((EScriptVM *)v70)->SetScriptTableArrayValue_005d1b70(v83, (int)&v21, a2, v45);
+    ((EScriptVM *)v70)->CheckOrCreateTable((EScriptObject *)v83, (const char *)&v21);
+    ((EScriptVM *)v70)->SetScriptTableArrayValue_005d1b70((const EScriptObject *)v83, (const char *)&v21, a2, v45);
     ((Unk *)&v26)->Func_00485280();
     ((Unk *)&v26)->Func_00408960(0, 0);
 }
@@ -882,10 +881,10 @@ int Func_005a6af0(int a0)
     int v5;
 
     v5 = Func_006aef20(a0);  // lua_gettop
-    if (!_lh_checkArgs(a0, 7, 7)) {
+    if (!_lh_checkArgs((lua_State *)a0, 7, 7)) {
         return 0;
     }
-    v28 = Func_005b06a0(a0, 1);  // GetResourceArg
+    v28 = FindTexture((lua_State *)a0, 1);
     v26 = Lua_ToNumberStrict(a0, 2, 0);
     v59 = Lua_ToNumberStrict(a0, 3, 0);
     v39 = Lua_ToNumberStrict(a0, 4, 0);
@@ -920,7 +919,7 @@ int Func_005a6dc0(int a0)
     int v5;
 
     v5 = Func_006aef20(a0);  // lua_gettop
-    if (!_lh_checkArgs(a0, 0, 2)) {
+    if (!_lh_checkArgs((lua_State *)a0, 0, 2)) {
         return 0;
     }
     if (v5 >= 1) {
@@ -930,7 +929,7 @@ int Func_005a6dc0(int a0)
     }
     v11 = v28;
     if (v5 == 1) {
-        ((ERecordPlayback *)*(int *)(g_78bc20 + 0x8c6c))->InitRecord(v11, 0);
+        ((ERecordPlayback *)*(int *)(g_78bc20 + 0x8c6c))->InitRecord((const char *)v11, 0);
     } else {
         if (v5 == 2) {
             if (v5 >= 2) {
@@ -945,7 +944,7 @@ int Func_005a6dc0(int a0)
                 (int)strncat((char *)(int)&v21, ".plb", 50);
             }
             *(char *)((char *)&v21 + 254) = 0;
-            ((ERecordPlayback *)*(int *)(g_78bc20 + 0x8c6c))->InitRecord(v11, (int)&v21);
+            ((ERecordPlayback *)*(int *)(g_78bc20 + 0x8c6c))->InitRecord((const char *)v11, (const char *)&v21);
         } else {
             ((ERecordPlayback *)*(int *)(g_78bc20 + 0x8c6c))->InitRecord("demo", 0);
         }
@@ -979,7 +978,7 @@ int Func_005a7ac0(int a0)
     int v5;
 
     v5 = Func_006aef20(a0);  // lua_gettop
-    if (!_lh_checkArgs(a0, 7, 9)) {
+    if (!_lh_checkArgs((lua_State *)a0, 7, 9)) {
         return 0;
     }
     v94 = Lua_ToNumberStrict(a0, 1, 0);
@@ -1034,10 +1033,10 @@ int Func_005a7cb0(int a0)
     float v5;
 
     v21 = Func_006aef20(a0);  // lua_gettop
-    if (!_lh_checkArgs(a0, 3, 7)) {
+    if (!_lh_checkArgs((lua_State *)a0, 3, 7)) {
         return 0;
     }
-    v26 = Func_005b06a0(a0, 1);  // GetResourceArg
+    v26 = FindTexture((lua_State *)a0, 1);
     v70 = Lua_ToNumberStrict(a0, 2, 0);
     v45 = Lua_ToNumberStrict(a0, 3, 0);
     if (v21 >= 4) {
@@ -1067,7 +1066,7 @@ int Func_005a7cb0(int a0)
     v91 = v70;
     v83 = v45;
     v11 = ((EScriptSpriteManager *)*(int *)(g_78bc20 + 0x8c7c))->AddSprite_00558970(*(int *)v26, *(int *)&v91, *(int *)&v83, v5, v28, v39, v59, 1.0f, 1.0f, 0, 1, g_791508_v4);
-    Func_006af700(a0, v11);  // lua_pushrawnumber
+    Func_006af700(a0, v11);  // lua_pushid
     return 1;
 }
 
@@ -1085,7 +1084,7 @@ int Func_005a8e20(int a0)
     int v5;
 
     v5 = Func_006aef20(a0);  // lua_gettop
-    if (!_lh_checkArgs(a0, 1, 1)) {
+    if (!_lh_checkArgs((lua_State *)a0, 1, 1)) {
         return 0;
     }
     v21 = Lua_LSOToScriptObject(a0, 1, 0, 0);
@@ -1098,7 +1097,7 @@ int Func_005a8e20(int a0)
     (int)strncpy((char *)(int)&v28, "saved.", 0x12c);
     (int)strncat((char *)(int)&v28, (const char *)(g_78bc20 + 0x989a), 50);
     *(char *)((char *)&v28 + 299) = 0;
-    if (((EScriptVM *)v39)->GetScriptTableValueFromFloat(v21, "GIOColNum", (int)&v11)) {
+    if (((EScriptVM *)v39)->GetScriptTableValueFromFloat((const EScriptObject *)v21, "GIOColNum", *(int *)&v11)) {
         if (v11 == -1) {
             _snprintf((char *)(int)&v59, 0x400, "GIO Collectible '%s' has not had it's collectible number set", ((EScriptObject *)v21)->GetName());
             Func_006af650(a0, 0);  // lua_pushint
@@ -1108,10 +1107,10 @@ int Func_005a8e20(int a0)
     } else {
         v11 = *(int *)(g_78bc20 + 0x83a4);
         *(int *)(g_78bc20 + 0x83a4) = *(int *)(g_78bc20 + 0x83a4) + 1;
-        ((EScriptVM *)v39)->SetScriptTableValueAsFloat(v21, "RegCollectibleNumber", v11);
+        ((EScriptVM *)v39)->SetScriptTableValueAsFloat((const EScriptObject *)v21, "RegCollectibleNumber", v11);
         (int)strncat((char *)(int)&v28, ".Collectibles", 50);
     }
-    if (!((EScriptVM *)v39)->GetScriptTableBitfield(v45, (int)&v28, v11)) {
+    if (!((EScriptVM *)v39)->GetScriptTableBitfield((const EScriptObject *)v45, (const char *)&v28, v11)) {
         Func_006af650(a0, 1);  // lua_pushint
     } else {
         Func_006af650(a0, 0);  // lua_pushint
@@ -1132,7 +1131,7 @@ int Func_005a9070(int a0)
     int v5;
 
     v11 = Func_006aef20(a0);  // lua_gettop
-    if (!_lh_checkArgs(a0, 1, 1)) {
+    if (!_lh_checkArgs((lua_State *)a0, 1, 1)) {
         return 0;
     }
     if (Func_006af080(a0, 1) != 4) {  // lua_type
@@ -1152,7 +1151,7 @@ int Func_005a9070(int a0)
         if (Func_006af080(a0, -1) != 1) {  // lua_type
             v59 = Func_006af410(a0, -1);  // lua_tostring
             if (v59 != 0) {
-                ((EDialogChoiceControlHandler *)*(int *)(g_78bc20 + 0x88d0))->AddDisplayTexture(v59);
+                ((EDialogChoiceControlHandler *)*(int *)(g_78bc20 + 0x88d0))->AddDisplayTexture((const char *)v59);
             }
         }
         Func_006aef40(a0, -3);  // lua_settop
@@ -1172,7 +1171,7 @@ int Func_005a96a0(int a0)
     int v5;
 
     v5 = Func_006aef20(a0);  // lua_gettop
-    if (!_lh_checkArgs(a0, 4, 4)) {
+    if (!_lh_checkArgs((lua_State *)a0, 4, 4)) {
         return 0;
     }
     v26 = (int)Lua_ToNumberStrict(a0, 1, 0);
@@ -1228,7 +1227,7 @@ int Func_005a9a70(int a0)
     float v5;
 
     v11 = Func_006aef20(a0);  // lua_gettop
-    if (!_lh_checkArgs(a0, 3, 6)) {
+    if (!_lh_checkArgs((lua_State *)a0, 3, 6)) {
         return 0;
     }
     v113 = Lua_ToNumberStrict(a0, 1, 0);
@@ -1289,7 +1288,7 @@ int Func_005a9dd0(int a0)
     int v5;
 
     v11 = Func_006aef20(a0);  // lua_gettop
-    if (!_lh_checkArgs(a0, 1, 5)) {
+    if (!_lh_checkArgs((lua_State *)a0, 1, 5)) {
         return 0;
     }
     v59 = Lua_ToStringStrict(a0, 1, 0);
@@ -1325,7 +1324,7 @@ int Func_005a9dd0(int a0)
     v21 = ((EUIMenu *)*(int *)(g_78bc20 + 0x8c64))->FindMenu("InGameMenu");
     if (v21 != 0) {
         v83 = *(int *)(v21 + 0x184);
-        v70 = ((EGoalSheet *)v83)->JournalAddGoal(v26, v59, v28, v45);
+        v70 = ((EGoalSheet *)v83)->JournalAddGoal((char *)v26, (const char *)v59, (const char *)v28, (GOAL_FLAGS)v45);
         Func_006af7b0(a0, v70);  // lua_pushstring
         return 1;
     } else {
@@ -1346,7 +1345,7 @@ int Func_005aa3d0(int a0)
     int v5;
 
     v11 = Func_006aef20(a0);  // lua_gettop
-    if (!_lh_checkArgs(a0, 1, 1)) {
+    if (!_lh_checkArgs((lua_State *)a0, 1, 1)) {
         return 0;
     }
     v21 = Lua_ToStringStrict(a0, 1, 0);
@@ -1376,7 +1375,7 @@ int Func_005aa3d0(int a0)
             (int)_strupr((char *)(int)&v45);
         }
         if (v39 != 0) {
-            ((EScrapBookSheet *)v39)->RegisterMovieToScrapbook(v21, (int)&v45);
+            ((EScrapBookSheet *)v39)->RegisterMovieToScrapbook((const char *)v21, (const char *)&v45);
         }
     }
     return 0;
@@ -1398,7 +1397,7 @@ int Func_005ab660(int a0)
     int v5;
 
     v5 = Func_006aef20(a0);  // lua_gettop
-    if (!_lh_checkArgs(a0, 3, 3)) {
+    if (!_lh_checkArgs((lua_State *)a0, 3, 3)) {
         return 0;
     }
     v11 = ((EUIMenu *)*(int *)(g_78bc20 + 0x8c64))->FindMenu("QuickMenu");
@@ -1448,7 +1447,7 @@ int Func_005abc20(int a0)
     int v5;
 
     v5 = Func_006aef20(a0);  // lua_gettop
-    if (!_lh_checkArgs(a0, 1, 6)) {
+    if (!_lh_checkArgs((lua_State *)a0, 1, 6)) {
         return 0;
     }
     if (v5 >= 2) {
@@ -1495,7 +1494,7 @@ int Func_005abc20(int a0)
         v8 = *(int *)(v19 + 16);
         *(S12 *)&v94 = *(S12 *)(v8 + 64);
         *(S12 *)&v26 = *(S12 *)&v94;
-        ((EScriptObject *)v70)->GetTableValue_005cb470("label", (int)&v92);
+        ((EScriptObject *)v70)->GetTableValue_005cb470("label", (const char **)&v92);
     } else {
         return 0;
     }
@@ -1530,10 +1529,10 @@ int Func_005abec0(int a0)
     int v5;
 
     v5 = Func_006aef20(a0);  // lua_gettop
-    if (!_lh_checkArgs(a0, 6, 6)) {
+    if (!_lh_checkArgs((lua_State *)a0, 6, 6)) {
         return 0;
     }
-    v11 = Func_005b06a0(a0, 1);  // GetResourceArg
+    v11 = FindTexture((lua_State *)a0, 1);
     v39 = Lua_ToStringStrict(a0, 2, 0);
     v28 = Lua_ToNumberStrict(a0, 3, 0);
     v45 = Lua_ToNumberStrict(a0, 4, 0);
@@ -1585,7 +1584,7 @@ int Func_005adf50(int a0)
     float v5;
 
     v26 = Func_006aef20(a0);  // lua_gettop
-    if (!_lh_checkArgs(a0, 2, 11)) {
+    if (!_lh_checkArgs((lua_State *)a0, 2, 11)) {
         return 0;
     }
     v70 = Lua_ToStringStrict(a0, 1, 0);
@@ -1686,7 +1685,7 @@ int Func_005ae200(int a0)
     float v5;
 
     v26 = Func_006aef20(a0);  // lua_gettop
-    if (!_lh_checkArgs(a0, 3, 11)) {
+    if (!_lh_checkArgs((lua_State *)a0, 3, 11)) {
         return 0;
     }
     v59 = Lua_ToStringStrict(a0, 1, 0);
@@ -1778,7 +1777,7 @@ int Func_005aee20(int a0)
     float v5;
 
     v11 = Func_006aef20(a0);  // lua_gettop
-    if (!_lh_checkArgs(a0, 2, 9)) {
+    if (!_lh_checkArgs((lua_State *)a0, 2, 9)) {
         return 0;
     }
     v26 = Lua_LSOToMeshEntity(a0, 1, 0);

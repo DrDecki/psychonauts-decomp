@@ -96,8 +96,6 @@ struct Unk {
     int Func_00408960(int, int);
     int Func_00408bc0(int, int, int);
     float Func_004134e0();
-    int Func_00438b70(const char *);
-    int Func_00438be0(const char *);
     int Func_004b4ab0(int, int);
     int Func_004b4c50(int, int);
     int Func_004b4cc0();
@@ -684,7 +682,7 @@ public:
 class EDomain : public Unk {
 public:
     int Clear();
-    int CreateChildDomain(const char *, int);
+    int CreateChildDomain(const char *, ECollisionManager *);
 };
 
 class EEntity : public Unk {
@@ -700,7 +698,7 @@ public:
 
 class ELanguageInfo : public Unk {
 public:
-    float GetFontIconSpacing(unsigned char a0);
+    float GetFontIconSpacing(bool a0);
     int GetFontKerningLength();
     float GetSaylineHeightOffset();
 };
@@ -713,19 +711,18 @@ public:
     static bool DestroyLoadingScreen();
     static void HideLoadingScreen();
     static void TriggerAutosaveMessage();
-    static int __stdcall ThreadMain(int a0);
+    static int __stdcall ThreadMain(void *a0);
     int DeinitRun();
     void updateMessageBoxes(float a0);
     void updateCALevelLoadScreen(int a0);
     void updateLLLevelLoadScreen(int a0);
     void updateASLevelLoadScreen(int a0);
     void updateCAJALevelLoadScreen(int a0);
-    int loadMesh(int a0, int a1, int a2, int a3);
+    int loadMesh(const char *str, const char *str2, const char *str3, const EVec3 &vec3);
     void initMentalLevelLoadScreen();
     static void DisplayLoadingTextOneshot();
     int RunLoadingScreenMentalWorld();
     int RunLoadingScreenRealWorld();
-    int loadMesh(const char *, const char *, const char *, int);
     int updateLoadingText(float);
 
     int m_0;
@@ -752,20 +749,22 @@ public:
 
 class EMesh : public Unk {
 public:
-    int SetRotation_00439cc0(int);
+    int FindJoint(const char *);
+    int FindSkeleton(const char *);
+    int SetRotation_00439cc0(const EEuler &);
 };
 
 class EMeshEntity : public Unk {
 public:
     int LoadAnim(const char *, float, int, int);
     int LoadAnim(int, float, int, int);
-    int SetAmbientLightColor(int);
+    int SetAmbientLightColor(const EVec3 &);
 };
 
 class EMessageBoxManager : public Unk {
 public:
     int AddMessageBox(int, int, int, int);
-    int DeleteMessageBoxId(int);
+    int DeleteMessageBoxId(unsigned int);
     int RenderAll();
 };
 
@@ -782,7 +781,7 @@ public:
 
 class EScene : public Unk {
 public:
-    int SetMotionBlurState(int, float);
+    int SetMotionBlurState(MOTIONBLURSTATE, float);
 };
 
 class ESceneManager : public Unk {
@@ -792,12 +791,12 @@ public:
 
 class ESkeleton : public Unk {
 public:
-    bool Constrain(int);
+    bool Constrain(EJoint *);
 };
 
 class ESpriteManager : public Unk {
 public:
-    int DrawAll(int, int);
+    int DrawAll(const EVec2 *, const EVec2 *);
     int PreprocessAll();
     int ResetFrame();
 };
@@ -2315,7 +2314,7 @@ int Class_0052cb70::Func_0052cb70(int a0)
 }
 
 // ELanguageInfo::GetFontIconSpacing(bool)
-float ELanguageInfo::GetFontIconSpacing(unsigned char a0)
+float ELanguageInfo::GetFontIconSpacing(bool a0)
 {
     float v5;
 
@@ -2624,7 +2623,7 @@ void ELoadingScreen::TriggerAutosaveMessage()
 }
 
 // ELoadingScreen::ThreadMain(void*)
-int __stdcall ELoadingScreen::ThreadMain(int a0)
+int __stdcall ELoadingScreen::ThreadMain(void *a0)
 {
     int v39;
     int v28;
@@ -2681,7 +2680,7 @@ int ELoadingScreen::DeinitRun()
     g_78c7f4_b = 0;
     v28 = *(int *)(g_78bc20 + 0x1cc);
     v5 = *(int *)v28;
-    ((EScene *)v5)->SetMotionBlurState(0, 0.0f);
+    ((EScene *)v5)->SetMotionBlurState((MOTIONBLURSTATE)0, 0.0f);
     v21 = 0;
     for (; v21 < (int)((unsigned int)m_0 >> 5 & 0x7ffffff); v21 = v21 + 1) {
         v39 = m_8 + v21 * 4;
@@ -2763,7 +2762,7 @@ void ELoadingScreen::updateCAJALevelLoadScreen(int a0)
 }
 
 // ELoadingScreen::loadMesh(char const*, char const*, char const*, EVec3 const&)
-int ELoadingScreen::loadMesh(int a0, int a1, int a2, int a3)
+int ELoadingScreen::loadMesh(const char *str, const char *str2, const char *str3, const EVec3 &vec3)
 {
     S32 v157;
     int v153;
@@ -2785,13 +2784,13 @@ int ELoadingScreen::loadMesh(int a0, int a1, int a2, int a3)
     int v5;
 
     v91 = m_58;
-    v83 = ((int (*)(int, int))g_7834c4)(v91, a2);
+    v83 = ((int (*)(int, int))g_7834c4)(v91, (int)str3);
     *(int *)(v83 + 28) = (int)&g_7834b4_c;
     ((V0_ii *)v83)->Call(v91);
     v70 = v83;
     v92 = *(int *)(v70 + 16);
     ((EPhysics *)v92)->SetFlag(1, 0);
-    ((V27_iii *)v70)->Call(a0, 0);
+    ((V27_iii *)v70)->Call((int)str, 0);
     v59 = 0.0f;
     v45 = 0;
     v39 = -1;
@@ -2799,7 +2798,7 @@ int ELoadingScreen::loadMesh(int a0, int a1, int a2, int a3)
     v26 = 0;
     v5 = 0;
     v28 = 1;
-    ((EMeshEntity *)v70)->LoadAnim(a1, 0.0f, 1, (int)&v59);
+    ((EMeshEntity *)v70)->LoadAnim((int)str2, 0.0f, 1, (int)&v59);
     v93 = *(int *)(v70 + 16);
     ((EPhysics *)v93)->SetFlag(4, 0);
     v94 = *(int *)(v70 + 16);
@@ -2807,7 +2806,7 @@ int ELoadingScreen::loadMesh(int a0, int a1, int a2, int a3)
     v113 = *(int *)(v70 + 16);
     ((EPhysics *)v113)->SetFlag(2, 0);
     ((EEntity *)v70)->SetEntityFlag(0x200000, 1);
-    ((EMeshEntity *)v70)->SetAmbientLightColor(a3);
+    ((EMeshEntity *)v70)->SetAmbientLightColor(vec3);
     v117 = Func_00408bc0(4, 1, 0);
     v153 = m_8 + v117 * 4;
     v153 != 0 ? (*(int *)v153 = v70, v153) : 0;
@@ -2854,7 +2853,7 @@ void ELoadingScreen::initMentalLevelLoadScreen()
     v21 = 0.3f;
     v11 = 0.3f;
     v5 = 0.3f;
-    m_54 = loadMesh("characters/dartnew.plb", "anims/dartnew/loadingflail.jan", "LoadingRaz", (int)&v21);
+    m_54 = loadMesh("characters/dartnew.plb", "anims/dartnew/loadingflail.jan", "LoadingRaz", *(const EVec3 *)&v21);
     v8 = m_54;
     v157 = 0.0f;
     v153 = 0;
@@ -2864,10 +2863,10 @@ void ELoadingScreen::initMentalLevelLoadScreen()
     v91 = 0;
     ((EMeshEntity *)v8)->LoadAnim("anims/dartnew/helmet/darthelmetdn.jan", 0.0f, 0, (int)&v157);
     v19 = m_54;
-    v45 = ((Unk *)*(int *)(v19 + 168))->Func_00438be0("hatRoot_1");  // ETriggerA8::FindJoint
+    v45 = ((EMesh *)*(int *)(v19 + 168))->FindSkeleton("hatRoot_1");
     v24 = *(int *)(m_54 + 168);
-    v39 = ((Unk *)v24)->Func_00438b70("headJEnd_1");  // ETriggerA8::FindBone
-    ((ESkeleton *)v45)->Constrain(v39);
+    v39 = ((EMesh *)v24)->FindJoint("headJEnd_1");
+    ((ESkeleton *)v45)->Constrain((EJoint *)v39);
     v140 = m_54;
     v106 = 0.0f;
     v102 = 0;
@@ -2877,18 +2876,18 @@ void ELoadingScreen::initMentalLevelLoadScreen()
     v34 = 0;
     ((EMeshEntity *)v140)->LoadAnim("anims/dartNew/Helmet/DartHelmetDefPose.jan", 0.0f, 0, (int)&v106);
     v144 = m_54;
-    v28 = ((Unk *)*(int *)(v144 + 168))->Func_00438be0("PackRootJ_1");  // ETriggerA8::FindJoint
+    v28 = ((EMesh *)*(int *)(v144 + 168))->FindSkeleton("PackRootJ_1");
     v148 = *(int *)(m_54 + 168);
-    v26 = ((Unk *)v148)->Func_00438b70("spineJC_1");  // ETriggerA8::FindBone
+    v26 = ((EMesh *)v148)->FindJoint("spineJC_1");
     if (v28 == 0 || v26 == 0) {
         return;
     }
-    ((ESkeleton *)v28)->Constrain(v26);
+    ((ESkeleton *)v28)->Constrain((EJoint *)v26);
     v83 = 0.0f;
     v70 = 1.8e+02f;
     v59 = 0.0f;
     v190 = *(int *)(m_54 + 168);
-    ((EMesh *)v190)->SetRotation_00439cc0((int)&v83);
+    ((EMesh *)v190)->SetRotation_00439cc0(*(const EEuler *)&v83);
     m_18 = -1.1e+02f;
 }
 
@@ -2969,7 +2968,7 @@ void Class_00531af0::Func_00531af0(int a0, int a1, unsigned char a2)
     } else {
         m_120 = m_120 & -0x2001;
     }
-    if (((Unk *)a0)->Func_004134e0() < g_70d44c_f && ((Unk *)a1)->Func_004134e0() < g_70d44c_f && a2) {  // Vector3::Length
+    if (((Unk *)a0)->Func_004134e0() < g_70d44c_f && ((Unk *)a1)->Func_004134e0() < g_70d44c_f && a2) {  // EVec3::Length
         if ((m_120 & 0x800)) {
             m_120 = m_120 & -0x801;
             if (!((Bits8<1, 1> *)&m_124)->v) {

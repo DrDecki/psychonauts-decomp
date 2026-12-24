@@ -21,7 +21,6 @@ struct Unk {
     int Func_0040af40(int, int);
     int Func_0040ba30(int, int);
     int Func_00423220(int);
-    int Func_00424340(int, int);
     int Func_00426da0(int);
     void Func_00426e00(int);
     void Func_00426fa0();
@@ -30,7 +29,7 @@ struct Unk {
 
 int Func_00426ee0(int);
 int Func_006ed156(int, int, int);
-unsigned char IsLongIcon(int);
+unsigned char IsLongIcon(const char *);
 int get_line_count(int);
 
 class Class_00407c90 : public Unk {
@@ -60,16 +59,17 @@ class EFont : public Unk {
 public:
     int Construct();
     void Destruct();
-    float GetStringHeight(int a0, int a1, int a2);
+    float GetStringHeight(const char *str, int a1, int a2);
     int GetCharRects(unsigned char a0);
     int GetBaseline(unsigned char a0);
-    bool FindIconInString(int a0);
-    void Display3dText(int a0, int a1, float a2, float a3, int a4, int a5, int a6);
+    bool FindIconInString(const char *str);
+    void Display3dText(const EVec3 &vec3, const char *str, float a2, float a3, const EVec4 &vec4, const EVec2 &vec2, unsigned int a6);
     void GetIconDimensions(int a0, int a1);
     void SetUV(char a0, int a1, int a2, int a3, int a4, int a5, int a6);
-    unsigned char isStringInIconList(int a0);
+    unsigned char isStringInIconList(const char *str);
     float DisplayText2(float, float, int, int, int, int, int, int, float, int, int, float, int);
     int GetCharRects(int);
+    int GetIconDimensions(float &, float &);
 
     int m_0;
     char pad4[0x100];
@@ -87,8 +87,8 @@ public:
 
 class EGameTextureManager : public Unk {
 public:
-    int AddTexture(int, int, int);
-    int GetTextureHandle(int, int);
+    int AddTexture(const char *, unsigned int, EBitmap *);
+    int GetTextureHandle(unsigned int, ETexAnimInfo *);
 };
 
 class ELanguageInfo : public Unk {
@@ -99,12 +99,12 @@ public:
 
 class ERenderer : public Unk {
 public:
-    int GetTextureDimensions(int, int, int);
+    int GetTextureDimensions(unsigned int, unsigned int &, unsigned int &);
 };
 
 class EUIIcon : public Unk {
 public:
-    int Load(int a0, int a1);
+    int Load(const char *str, const char *str2);
 
     char pad0[0xfe];
     unsigned char m_fe;
@@ -118,15 +118,15 @@ public:
 };
 
 // EUIIcon::Load(char const*, char const*)
-int EUIIcon::Load(int a0, int a1)
+int EUIIcon::Load(const char *str, const char *str2)
 {
     int v5;
 
-    (int)strncpy((char *)(int)this, (const char *)a0, 255);
+    (int)strncpy((char *)(int)this, (const char *)str, 255);
     m_fe = 0;
-    m_100 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture(a1, 1, 0);
+    m_100 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture(str2, 1, 0);
     v5 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(m_100, 0);
-    return ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetTextureDimensions(v5, (int)this + 0x104, (int)this + 0x108);
+    return ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetTextureDimensions(v5, *(unsigned int *)((int)this + 0x104), *(unsigned int *)((int)this + 0x108));
 }
 
 // EFont::EFont()
@@ -218,7 +218,7 @@ int get_line_count(int a0)
 }
 
 // EFont::GetStringHeight(char const*, int&, int&)
-float EFont::GetStringHeight(int a0, int a1, int a2)
+float EFont::GetStringHeight(const char *str, int a1, int a2)
 {
     int v91;
     unsigned char v83;
@@ -232,16 +232,16 @@ float EFont::GetStringHeight(int a0, int a1, int a2)
     int v11;
     int v5;
 
-    v26 = strlen((const char *)a0);
+    v26 = strlen((const char *)str);
     v5 = 0;
     v11 = 0;
     v28 = 0;
     for (; v28 < v26; v28 = v28 + 1) {
-        v83 = *(unsigned char *)(a0 + v28);
+        v83 = *(unsigned char *)((int)str + v28);
         if (v83 > 128) {
             v83 = 66;
         }
-        if (v83 == 47 && FindIconInString(a0 + v28)) {
+        if (v83 == 47 && FindIconInString((const char *)((int)str + v28))) {
             continue;
         }
         v45 = *(unsigned char *)((int)this + v83 + 4);
@@ -283,7 +283,7 @@ int EFont::GetBaseline(unsigned char a0)
 }
 
 // EFont::FindIconInString(char const*) const
-bool EFont::FindIconInString(int a0)
+bool EFont::FindIconInString(const char *str)
 {
     int v45;
     int v39;
@@ -293,10 +293,10 @@ bool EFont::FindIconInString(int a0)
     int v11;
     S104 v5;
 
-    if (a0 == 0) {
+    if (str == 0) {
         return false;
     }
-    v26 = a0;
+    v26 = (int)str;
     if (*(char *)v26 != 47) {
         v26 = (int)strchr((const char *)v26, 47);
     }
@@ -328,7 +328,7 @@ bool EFont::FindIconInString(int a0)
 }
 
 // EFont::Display3dText(EVec3 const&, char const*, float, float, EVec4 const&, EVec2 const&, unsigned int)
-void EFont::Display3dText(int a0, int a1, float a2, float a3, int a4, int a5, int a6)
+void EFont::Display3dText(const EVec3 &vec3, const char *str, float a2, float a3, const EVec4 &vec4, const EVec2 &vec2, unsigned int a6)
 {
     float v91;
     float v83;
@@ -342,10 +342,10 @@ void EFont::Display3dText(int a0, int a1, float a2, float a3, int a4, int a5, in
     float v11;
     float v5;
 
-    if (a1 == 0) {
+    if (str == 0) {
         return;
     }
-    ((Unk *)((GameApp *)g_78bc20)->GetCurrentCamera())->Func_004cfe20((int)&v59, a0, 0);
+    ((Unk *)((GameApp *)g_78bc20)->GetCurrentCamera())->Func_004cfe20((int)&v59, (int)&vec3, 0);
     v28 = v39;
     if (v28 <= 0.0f || v28 > a3) {
         return;
@@ -364,11 +364,11 @@ void EFont::Display3dText(int a0, int a1, float a2, float a3, int a4, int a5, in
     v26 = a2 > 0.0f ? a2 * 1e+03f / v28 : 1.0f;
     v83 = v26;
     v70 = v26;
-    v59 = *(float *)a5 * v26 + v59;
-    v45 = *(float *)(a5 + 4) * v26 + v45;
-    *(S16 *)&v21 = *(S16 *)a4;
+    v59 = *(float *)&vec2 * v26 + v59;
+    v45 = *(float *)((int)&vec2 + 4) * v26 + v45;
+    *(S16 *)&v21 = *(S16 *)&vec4;
     v11 = a2 > 0.0f ? v5 : 1.0f;
-    DisplayText2(v59, v45, a1, 8, (int)&v21, 0, (int)&v83, a6, 0.0f, 0, 0, 0.0f, 0);
+    DisplayText2(v59, v45, (int)str, 8, (int)&v21, 0, (int)&v83, a6, 0.0f, 0, 0, 0.0f, 0);
 }
 
 // EFont::GetIconDimensions(float&, float&) const
@@ -396,16 +396,16 @@ void EFont::GetIconDimensions(int a0, int a1)
 }
 
 // IsLongIcon(char const*)
-unsigned char IsLongIcon(int a0)
+unsigned char IsLongIcon(const char *str)
 {
     unsigned char v5;
 
-    v5 = (int)((int)strstr((const char *)a0, "MapHighlightMark") != 0);
+    v5 = (int)((int)strstr((const char *)str, "MapHighlightMark") != 0);
     if (!v5) {
-        v5 = (int)((int)strstr((const char *)a0, "OneUp") != 0);
+        v5 = (int)((int)strstr((const char *)str, "OneUp") != 0);
     }
     if (!v5) {
-        v5 = (int)((int)strstr((const char *)a0, "MaxLivesUp") != 0);
+        v5 = (int)((int)strstr((const char *)str, "MaxLivesUp") != 0);
     }
     return v5;
 }
@@ -436,7 +436,7 @@ void EFont::SetUV(char a0, int a1, int a2, int a3, int a4, int a5, int a6)
 }
 
 // EFont::isStringInIconList(char const*)
-unsigned char EFont::isStringInIconList(int a0)
+unsigned char EFont::isStringInIconList(const char *str)
 {
     int v39;
     float v28;
@@ -449,8 +449,8 @@ unsigned char EFont::isStringInIconList(int a0)
     v5 = 0.0f;
     v21 = 0;
     for (; (unsigned int)v21 < m_124; v21 = v21 + 1) {
-        if (!_stricmp((const char *)a0, (const char *)(v21 * 0x10c + m_120))) {
-            Func_00424340((int)&v26, (int)&v39);  // EFont::GetIconDimensions(float&, float&) const
+        if (!_stricmp((const char *)str, (const char *)(v21 * 0x10c + m_120))) {
+            GetIconDimensions(*(float *)&v26, *(float *)&v39);
             v28 = 1.0f - (1.0f - v26 / g_703a04_f);
             v5 = (float)(unsigned int)((unsigned int)(v26 * v28) + (unsigned int)((ELanguageInfo *)*(int *)(g_78bc20 + 0x1e0))->GetFontIconSpacing(0)) + v5;
             v11 = 1;

@@ -469,15 +469,12 @@ struct Unk {
     int Func_00418770(int, int);
     int Func_00418840(int, int);
     int Func_00420210();
-    int Func_004203a0(int);
-    int Func_00420400(int);
     int Func_00420760(int, int, int, int);
     bool Func_00420920(int);
     int Func_00420af0(int);
     int Func_00420b60();
     int Func_00420ce0();
     int Func_00420e40();
-    int Func_00421070(int);
     int Func_00421ba0();
     void Func_00421e00();
     int Func_00421e20();
@@ -490,7 +487,6 @@ struct Unk {
     int Func_00422a50();
     int Func_00422cc0();
     bool Func_00422de0();
-    void Func_00422e20(int, int);
     void Func_00422e40(int);
     int Func_00422e70(int);
     int Func_00422eb0(int);
@@ -610,53 +606,54 @@ public:
 
 class EEntity : public Unk {
 public:
-    int Construct(int a0, int a1);
+    int Construct(EDomain *domain, const char *str);
     int Func_00420af0(int a0);
-    int InitEntity(int a0);
+    int InitEntity(EDomain *domain);
     void Destruct();
     int InternalDelayedDelete();
     void CleanupReferences();
     void UpdateEntityManager();
     void SetSimulationCullDistance(float a0);
     int IsSimulationCulled();
-    bool ShouldBeSimulationCulled(int a0, int a1);
+    bool ShouldBeSimulationCulled(const EVec3 &vec3, const EVec3 &vec3_2);
     int getSplineController();
-    void SetOwnerDomain(int a0);
-    void SetDomainIsSleeping(unsigned char a0);
+    void SetOwnerDomain(EDomain *domain);
+    void SetDomainIsSleeping(bool a0);
     int onDomainSleep();
-    int PlaySoundCue(int a0, unsigned char a1, unsigned char a2);
-    bool AttachScript(int a0, int a1, int a2, unsigned char a3, unsigned char a4, unsigned char a5);
+    int PlaySoundCue(unsigned int a0, bool a1, bool a2);
+    void PlaySoundCueWithBabble(int a0, unsigned char a1);
+    bool AttachScript(const char *str, const char *str2, const char *str3, bool a3, bool a4, bool a5);
     void DetachScript();
-    void ReadInitData(int a0);
-    unsigned char GetValue_004217f0(int a0, int a1);
-    unsigned char GetValue_00421840(int a0, int a1);
-    unsigned char GetValue_00421890(int a0, int a1);
-    unsigned char GetValue_004218e0(int a0, int a1);
+    void ReadInitData(const EEntityInitData &entityInitData);
+    unsigned char GetValue_004217f0(const char *str, float &a1);
+    unsigned char GetValue_00421840(const char *str, const char **a1);
+    unsigned char GetValue_00421890(const char *str, EScriptObject **scriptObject);
+    unsigned char GetValue_004218e0(const char *str, int &a1);
     void ProcessFrame(float a0);
     void ProcessSoundSource();
-    bool EventHandler(int a0);
-    int AttachToParent(int a0, int a1, int a2);
+    bool EventHandler(const EEventAnimDesc &eventAnimDesc);
+    int AttachToParent(EEntity *entity, const EMat4 *mat4, const char *str);
     void Func_00421e00();
     int GetLookTargetOffset(int a0);
     int GetLookTargetOffset_Local(int a0);
-    void SetEntityFlag(int a0, unsigned char a1);
+    void SetEntityFlag(ENTITYFLAG a0, bool a1);
     bool ResetPhysics();
     int SetupDefaultCollision();
-    int CheckForIntersection_00422280(int a0, int a1);
-    void onCollide(int a0, int a1, int a2, int a3, unsigned char a4);
-    void onSupporting(int a0);
-    void onSupportingExit(int a0);
-    void onGroundChange(int a0, int a1, unsigned char a2);
+    int CheckForIntersection_00422280(const ESphere &sphere, int a1);
+    void onCollide(EEntity *entity, const EVec3 &vec3, int a2, unsigned int a3, bool a4);
+    void onSupporting(EEntity *entity);
+    void onSupportingExit(EEntity *entity);
+    void onGroundChange(EEntity *entity, EEntity *entity2, bool a2);
     bool Func_00422de0();
     void AttractModeReset();
     void onActionChanged();
-    void onSoundCallback(int a0);
-    void Func_00422e20(int a0, int a1);
-    bool CheckForCollision(int a0);
-    unsigned char GetValue_004218e0(const char *, int);
+    void onSoundCallback(unsigned int a0);
+    void ApplyAnimTranslation(const EVec3 &vec3, ESkelAnim *skelAnim);
+    bool CheckForCollision(ECollide &collide);
     int PlaySoundCue(int, int, int);
     int SetEntityFlag(int, int);
-    bool SetPhysics(int);
+    int SetOwnerDomain(int);
+    bool SetPhysics(EPhysics *);
 
     int m_0;
     int m_4;
@@ -685,7 +682,7 @@ public:
 
 class EEntityIter : public Unk {
 public:
-    int Construct(int a0, unsigned char a1, unsigned char a2);
+    int Construct(EDomain *domain, bool a1, bool a2);
     int Destruct();
     int RecurseMarkDomain(int, int);
 
@@ -698,10 +695,12 @@ public:
 
 class EEntityManager : public Unk {
 public:
-    void Register(int a0);
-    void Unregister(int a0);
+    void Register(EEntity *entity);
+    void Unregister(EEntity *entity);
     unsigned short GetFreeIndex();
     int AddFreeIndex(int);
+    int Register(int);
+    int Unregister(int);
 
     char pad0[0x8];
     int m_8;
@@ -710,21 +709,21 @@ public:
 
 class ELineCollision : public Unk {
 public:
-    int CheckForIntersection_00430dd0(int, int);
-    int Construct(int);
+    int CheckForIntersection_00430dd0(const ESphere &, EHitResult *);
+    int Construct(EEntity *);
     int Init(int, int, int, int, bool);
     int Init(int, int, int, int, int);
 };
 
 class EMemReader : public Unk {
 public:
-    int Construct_006a5fc0(int);
+    int Construct_006a5fc0(const EArray<unsigned char> &);
     int Destruct();
 };
 
 class EMesh : public Unk {
 public:
-    int unloadBlendAnimRef(int);
+    int unloadBlendAnimRef(EDynamicCacheFile *);
 };
 
 class EMeshEntity : public Unk {
@@ -734,40 +733,40 @@ public:
 
 class EPhysics : public Unk {
 public:
-    int AttachToParent(int, int, int);
+    int AttachToParent(EPhysics *, const EMat4 *, const char *);
     int DetachFromParent();
 };
 
 class EPhysicsFactory : public Unk {
 public:
-    static int CreatePhysics(int);
+    static int CreatePhysics(EEntity *);
 };
 
 class EScriptObject : public Unk {
 public:
-    bool CanHandleMessage(int);
+    bool CanHandleMessage(const char *);
     unsigned char IsA(const char *);
 };
 
 class EScriptVM : public Unk {
 public:
     int CreateScriptObject(int, int, int, int, int, int, int, int);
-    unsigned char GetScriptTableValueFromFloat(int, int, int);
-    unsigned char GetScriptTableValue_005d22a0(int, int, int);
-    unsigned char GetScriptTableValue_005d2390(int, int, int);
-    unsigned char GetScriptTableValue_005d25e0(int, int, int);
-    int QueueScriptMessage_005cff50(int, int, int, int, int);
+    unsigned char GetScriptTableValueFromFloat(const EScriptObject *, const char *, int &);
+    unsigned char GetScriptTableValue_005d22a0(const EScriptObject *, const char *, EScriptObject **);
+    unsigned char GetScriptTableValue_005d2390(const EScriptObject *, const char *, float &);
+    unsigned char GetScriptTableValue_005d25e0(const EScriptObject *, const char *, const char **);
+    int QueueScriptMessage_005cff50(const char *, const char *, EScriptObject *, EScriptObject *, EMessagePriority);
     int RemoveScript(int, int);
 };
 
 class ESplineController : public Unk {
 public:
     int CleanupReferences();
-    int followSpline(int, float);
+    int followSpline(EEntity *, float);
 };
 
 // EEntityManager::Register(EEntity*)
-void EEntityManager::Register(int a0)
+void EEntityManager::Register(EEntity *entity)
 {
     int v11;
     int v5;
@@ -775,18 +774,18 @@ void EEntityManager::Register(int a0)
     v5 = GetFreeIndex();
     v11 = m_8 + v5 * 8;
     ((Bits8<0, 1> *)&*(unsigned char *)v11)->v = 0;
-    *(int *)v11 = a0;
-    *(unsigned short *)(a0 + 36) = (unsigned short)v5;
-    ((Unk *)a0)->Func_00420e40();  // EEntity::UpdateEntityManager()
+    *(int *)v11 = (int)entity;
+    *(unsigned short *)((int)entity + 36) = (unsigned short)v5;
+    ((Unk *)entity)->Func_00420e40();  // EEntity::UpdateEntityManager()
 }
 
 // EEntityManager::Unregister(EEntity*)
-void EEntityManager::Unregister(int a0)
+void EEntityManager::Unregister(EEntity *entity)
 {
     int v5;
 
-    v5 = *(unsigned short *)(a0 + 36);
-    *(unsigned short *)(a0 + 36) = 0xffff;
+    v5 = *(unsigned short *)((int)entity + 36);
+    *(unsigned short *)((int)entity + 36) = 0xffff;
     AddFreeIndex((unsigned short)v5);
 }
 
@@ -816,11 +815,11 @@ unsigned short EEntityManager::GetFreeIndex()
 }
 
 // EEntityIter::EEntityIter(EDomain*, bool, bool)
-int EEntityIter::Construct(int a0, unsigned char a1, unsigned char a2)
+int EEntityIter::Construct(EDomain *domain, bool a1, bool a2)
 {
     S12 v5;
 
-    m_0 = a0;
+    m_0 = (int)domain;
     m_4 = (int)&g_7831f8_c;
     m_8 = -1;
     m_c = a1;
@@ -890,7 +889,7 @@ bool Class_00420920::Func_00420920(int a0)
 }
 
 // EEntity::EEntity(EDomain*, char const*)
-int EEntity::Construct(int a0, int a1)
+int EEntity::Construct(EDomain *domain, const char *str)
 {
     int v11;
     int v5;
@@ -929,7 +928,7 @@ int EEntity::Construct(int a0, int a1)
     m_64 = m_64 & -17;
     m_64 = m_64 & -33;
     m_68 = 0;
-    m_20 = Func_006a6e10(a1, 6);  // CopyFileName
+    m_20 = Func_006a6e10((int)str, 6);  // CopyFileName
     return (int)this;
 }
 
@@ -943,10 +942,10 @@ int EEntity::Func_00420af0(int a0)
 }
 
 // EEntity::InitEntity(EDomain*)
-int EEntity::InitEntity(int a0)
+int EEntity::InitEntity(EDomain *domain)
 {
-    Func_00421070(a0);  // EEntity::SetOwnerDomain(EDomain*)
-    ((Unk *)&g_7831f8_c)->Func_004203a0((int)this);  // EEntityManager::Register(EEntity*)
+    SetOwnerDomain((int)domain);
+    ((EEntityManager *)&g_7831f8_c)->Register((int)this);
     return ((V15_i *)this)->Call();
 }
 
@@ -982,9 +981,9 @@ int EEntity::InternalDelayedDelete()
         ((EScriptVM *)(g_78bc20 + 0x9a34))->RemoveScript(m_c, 0);
     }
     ((V3_i *)(int)Enum(m_10))->Call();
-    ((Unk *)&g_7831f8_c)->Func_00420400((int)this);  // EEntityManager::Unregister(EEntity*)
+    ((EEntityManager *)&g_7831f8_c)->Unregister((int)this);
     ((Bits32<0, 2> *)&m_64)->v = 1;
-    return Func_00421070(0);  // EEntity::SetOwnerDomain(EDomain*)
+    return SetOwnerDomain(0);
 }
 
 // EEntity::CleanupReferences()
@@ -1030,7 +1029,7 @@ int EEntity::IsSimulationCulled()
 }
 
 // EEntity::ShouldBeSimulationCulled(EVec3 const&, EVec3 const&) const
-bool EEntity::ShouldBeSimulationCulled(int a0, int a1)
+bool EEntity::ShouldBeSimulationCulled(const EVec3 &vec3, const EVec3 &vec3_2)
 {
     float v45;
     float v39;
@@ -1049,8 +1048,8 @@ bool EEntity::ShouldBeSimulationCulled(int a0, int a1)
     if (Bool((int)((m_4 & 0x40000) != 0))) {
         v26 = m_10;
         v5 = v26 + 64;
-        v45 = ((Unk *)((Unk *)v5)->Func_00401e20((int)&v21, a0))->Func_00422a10();
-        v39 = ((Unk *)((Unk *)v5)->Func_00401e20((int)&v11, a1))->Func_00422a10();
+        v45 = ((Unk *)((Unk *)v5)->Func_00401e20((int)&v21, (int)&vec3))->Func_00422a10();
+        v39 = ((Unk *)((Unk *)v5)->Func_00401e20((int)&v11, (int)&vec3_2))->Func_00422a10();
         if ((v45 < v39 ? v45 : v39) > m_14) {
             return true;
         }
@@ -1077,30 +1076,30 @@ int EEntity::getSplineController()
 }
 
 // EEntity::SetOwnerDomain(EDomain*)
-void EEntity::SetOwnerDomain(int a0)
+void EEntity::SetOwnerDomain(EDomain *domain)
 {
     int v11;
     int v5;
 
     v11 = m_10;
-    if (v11 != 0 && a0 != 0 && Bool((int)((K(1) & *(int *)(v11 + 84)) != 0)) && !Bool((int)((K(0x400) & *(int *)(v11 + 84)) != 0)) && *(int *)(v11 + 0x110) == 4) {
-        strncmp((const char *)Slot(*(int *)(a0 + 68)), "Inv", 3);
+    if (v11 != 0 && domain != 0 && Bool((int)((K(1) & *(int *)(v11 + 84)) != 0)) && !Bool((int)((K(0x400) & *(int *)(v11 + 84)) != 0)) && *(int *)(v11 + 0x110) == 4) {
+        strncmp((const char *)Slot(*(int *)((int)domain + 68)), "Inv", 3);
     }
     v5 = m_34;
-    if (a0 != 0) {
-        ((Bits32<5, 1> *)&m_64)->v = SlotB(*(unsigned char *)(a0 + 72));
+    if (domain != 0) {
+        ((Bits32<5, 1> *)&m_64)->v = SlotB(*(unsigned char *)((int)domain + 72));
     } else {
         m_64 = m_64 | 32;
     }
-    m_34 = a0;
+    m_34 = (int)domain;
     Func_00420e40();  // EEntity::UpdateEntityManager()
-    if (v5 != a0) {
+    if (v5 != (int)domain) {
         ((V3_ii *)this)->Call(v5);
     }
 }
 
 // EEntity::SetDomainIsSleeping(bool)
-void EEntity::SetDomainIsSleeping(unsigned char a0)
+void EEntity::SetDomainIsSleeping(bool a0)
 {
     unsigned char v5;
 
@@ -1119,7 +1118,7 @@ int EEntity::onDomainSleep()
 }
 
 // EEntity::PlaySoundCue(unsigned int, bool, bool)
-int EEntity::PlaySoundCue(int a0, unsigned char a1, unsigned char a2)
+int EEntity::PlaySoundCue(unsigned int a0, bool a1, bool a2)
 {
     int v26;
     int v21;
@@ -1155,13 +1154,22 @@ int EEntity::PlaySoundCue(int a0, unsigned char a1, unsigned char a2)
     }
 }
 
+// EEntity::PlaySoundCueWithBabble(unsigned int, bool)
+void EEntity::PlaySoundCueWithBabble(int a0, unsigned char a1)
+{
+    m_64 = m_64 | 8;
+    ((Bits32<4, 1> *)&m_64)->v = a1;
+    m_2c = a0;
+    PlaySoundCue(a0, a1, 1);
+}
+
 // EEntity::AttachScript(char const*, char const*, char const*, bool, bool, bool)
-bool EEntity::AttachScript(int a0, int a1, int a2, unsigned char a3, unsigned char a4, unsigned char a5)
+bool EEntity::AttachScript(const char *str, const char *str2, const char *str3, bool a3, bool a4, bool a5)
 {
     int v5;
 
     v5 = g_78bc20 + 0x9a34;
-    m_c = ((EScriptVM *)v5)->CreateScriptObject(a0, a1, (int)this, a2, a3, a4, 0, a5);
+    m_c = ((EScriptVM *)v5)->CreateScriptObject((int)str, (int)str2, (int)this, (int)str3, a3, a4, 0, a5);
     if (m_c == 0) {
         return false;
     }
@@ -1178,7 +1186,7 @@ void EEntity::DetachScript()
 }
 
 // EEntity::ReadInitData(EEntityInitData const&)
-void EEntity::ReadInitData(int a0)
+void EEntity::ReadInitData(const EEntityInitData &entityInitData)
 {
     S20 v91;
     S60 v83;
@@ -1192,11 +1200,11 @@ void EEntity::ReadInitData(int a0)
     S12 v11;
     S12 v5;
 
-    if (*(int *)a0 == 0x53504c4e) {
+    if (*(int *)&entityInitData == 0x53504c4e) {
         v59 = (int)_aligned_malloc(0x100, 16);
-        m_68 = v59 != 0 ? ((ELineCollision *)v59)->Construct((int)this) : 0;
+        m_68 = v59 != 0 ? ((ELineCollision *)v59)->Construct((EEntity *)this) : 0;
         *(float *)(m_68 + 4) = 7e+01f;
-        ((EMemReader *)&v26)->Construct_006a5fc0(a0 + 4);
+        ((EMemReader *)&v26)->Construct_006a5fc0(*(const EArray<unsigned char> *)((int)&entityInitData + 4));
         ((Unk *)&v26)->Func_006a6070((int)&v21, 4);
         ((Unk *)&v11)->Func_00418770(0, 0);
         Func_00422970((int)&v26, (int)&v11);
@@ -1211,7 +1219,7 @@ void EEntity::ReadInitData(int a0)
         v70 = m_c;
         if (((EScriptObject *)v70)->IsA("global.props.Railslide")) {
             v45 = 0;
-            GetValue_004218e0("bLooping", (int)&v45);
+            GetValue_004218e0("bLooping", *(int *)&v45);
             ((ELineCollision *)m_68)->Init((int)&v11, (int)&v5, 3, 0, v45 != 0);
         } else {
             ((ELineCollision *)m_68)->Init((int)&v11, (int)&v5, 2, 0, 0);
@@ -1226,7 +1234,7 @@ void EEntity::ReadInitData(int a0)
 }
 
 // EEntity::GetValue(char const*, float&) const
-unsigned char EEntity::GetValue_004217f0(int a0, int a1)
+unsigned char EEntity::GetValue_004217f0(const char *str, float &a1)
 {
     int v5;
 
@@ -1234,11 +1242,11 @@ unsigned char EEntity::GetValue_004217f0(int a0, int a1)
         return 0;
     }
     v5 = g_78bc20 + 0x9a34;
-    return ((EScriptVM *)v5)->GetScriptTableValue_005d2390(m_c, a0, a1);
+    return ((EScriptVM *)v5)->GetScriptTableValue_005d2390((const EScriptObject *)(m_c), str, a1);
 }
 
 // EEntity::GetValue(char const*, char const*&) const
-unsigned char EEntity::GetValue_00421840(int a0, int a1)
+unsigned char EEntity::GetValue_00421840(const char *str, const char **a1)
 {
     int v5;
 
@@ -1246,11 +1254,11 @@ unsigned char EEntity::GetValue_00421840(int a0, int a1)
         return 0;
     }
     v5 = g_78bc20 + 0x9a34;
-    return ((EScriptVM *)v5)->GetScriptTableValue_005d25e0(m_c, a0, a1);
+    return ((EScriptVM *)v5)->GetScriptTableValue_005d25e0((const EScriptObject *)(m_c), str, a1);
 }
 
 // EEntity::GetValue(char const*, EScriptObject*&) const
-unsigned char EEntity::GetValue_00421890(int a0, int a1)
+unsigned char EEntity::GetValue_00421890(const char *str, EScriptObject **scriptObject)
 {
     int v5;
 
@@ -1258,11 +1266,11 @@ unsigned char EEntity::GetValue_00421890(int a0, int a1)
         return 0;
     }
     v5 = g_78bc20 + 0x9a34;
-    return ((EScriptVM *)v5)->GetScriptTableValue_005d22a0(m_c, a0, a1);
+    return ((EScriptVM *)v5)->GetScriptTableValue_005d22a0((const EScriptObject *)(m_c), str, scriptObject);
 }
 
 // EEntity::GetValue(char const*, int&) const
-unsigned char EEntity::GetValue_004218e0(int a0, int a1)
+unsigned char EEntity::GetValue_004218e0(const char *str, int &a1)
 {
     int v5;
 
@@ -1270,7 +1278,7 @@ unsigned char EEntity::GetValue_004218e0(int a0, int a1)
         return 0;
     }
     v5 = g_78bc20 + 0x9a34;
-    return ((EScriptVM *)v5)->GetScriptTableValueFromFloat(m_c, a0, a1);
+    return ((EScriptVM *)v5)->GetScriptTableValueFromFloat((const EScriptObject *)(m_c), str, a1);
 }
 
 // EEntity::ProcessFrame(float)
@@ -1305,7 +1313,7 @@ void EEntity::ProcessFrame(float a0)
     }
     *(int *)(g_78bc20 + 0x901c) = (int)this;
     if (m_3c != 0 && ((Bits8<0, 1> *)&*(unsigned char *)(m_3c + 4))->v) {
-        ((ESplineController *)m_3c)->followSpline((int)this, v21);
+        ((ESplineController *)m_3c)->followSpline((EEntity *)this, v21);
     }
     Func_00421ba0();  // EEntity::ProcessSoundSource()
     if (((unsigned int)m_64 >> 3 & 1) && !((V13_bi *)*(int *)(g_78bc20 + 0x198))->Call(m_2c)) {
@@ -1314,7 +1322,7 @@ void EEntity::ProcessFrame(float a0)
             v59 = (int)this;
             v70 = *(int *)(v59 + 168);
             if (v70 != 0 && m_30 != 0) {
-                ((EMesh *)v70)->unloadBlendAnimRef(m_30);
+                ((EMesh *)v70)->unloadBlendAnimRef((EDynamicCacheFile *)(m_30));
                 m_30 = 0;
             }
         }
@@ -1337,7 +1345,7 @@ void EEntity::ProcessSoundSource()
 }
 
 // EEntity::EventHandler(EEventAnimDesc const&)
-bool EEntity::EventHandler(int a0)
+bool EEntity::EventHandler(const EEventAnimDesc &eventAnimDesc)
 {
     S256 v70;
     int v59;
@@ -1349,10 +1357,10 @@ bool EEntity::EventHandler(int a0)
     int v11;
     int v5;
 
-    v5 = *(int *)(a0 + 12);
-    v26 = *(int *)a0;
-    v11 = *(int *)(a0 + 4);
-    v21 = *(float *)(a0 + 8);
+    v5 = *(int *)((int)&eventAnimDesc + 12);
+    v26 = *(int *)&eventAnimDesc;
+    v11 = *(int *)((int)&eventAnimDesc + 4);
+    v21 = *(float *)((int)&eventAnimDesc + 8);
     if ((unsigned int)v26 < 8) {
         switch (v26) {
         case 0:
@@ -1374,9 +1382,9 @@ bool EEntity::EventHandler(int a0)
             while (v45 != 0 && *(char *)v45 && *(char *)v45 == 32) {
                 v45 = v45 + 1;
             }
-            if (!((EScriptObject *)m_c)->CanHandleMessage((int)&v70)) {
+            if (!((EScriptObject *)m_c)->CanHandleMessage((const char *)&v70)) {
             } else {
-                ((EScriptVM *)(g_78bc20 + 0x9a34))->QueueScriptMessage_005cff50((int)&v70, v45, m_c, 0, 0);
+                ((EScriptVM *)(g_78bc20 + 0x9a34))->QueueScriptMessage_005cff50((const char *)&v70, (const char *)v45, (EScriptObject *)(m_c), 0, (EMessagePriority)0);
             }
         }
     }
@@ -1384,9 +1392,9 @@ bool EEntity::EventHandler(int a0)
 }
 
 // EEntity::AttachToParent(EEntity*, EMat4 const*, char const*)
-int EEntity::AttachToParent(int a0, int a1, int a2)
+int EEntity::AttachToParent(EEntity *entity, const EMat4 *mat4, const char *str)
 {
-    return ((EPhysics *)m_10)->AttachToParent(*(int *)(a0 + 16), a1, a2);
+    return ((EPhysics *)m_10)->AttachToParent((EPhysics *)(*(int *)((int)entity + 16)), mat4, str);
 }
 
 void EEntity::Func_00421e00()
@@ -1422,14 +1430,14 @@ int EEntity::GetLookTargetOffset_Local(int a0)
 }
 
 // EEntity::SetEntityFlag(ENTITYFLAG, bool)
-void EEntity::SetEntityFlag(int a0, unsigned char a1)
+void EEntity::SetEntityFlag(ENTITYFLAG a0, bool a1)
 {
     if (a1) {
-        m_4 = m_4 | a0;
+        m_4 = m_4 | (int)a0;
     } else {
-        m_4 = ~a0 & m_4;
+        m_4 = ~(int)a0 & m_4;
     }
-    if ((a0 & 0x2000) && !a1 && ((V4_b *)this)->Call()) {
+    if (((int)a0 & 0x2000) && !a1 && ((V4_b *)this)->Call()) {
         ((EMeshEntity *)this)->SetDetailCullingAlpha(1.0f);
     }
 }
@@ -1437,7 +1445,7 @@ void EEntity::SetEntityFlag(int a0, unsigned char a1)
 // EEntity::ResetPhysics()
 bool EEntity::ResetPhysics()
 {
-    return SetPhysics(EPhysicsFactory::CreatePhysics((int)this));
+    return SetPhysics((EPhysics *)(EPhysicsFactory::CreatePhysics((EEntity *)this)));
 }
 
 // EEntity::SetupDefaultCollision()
@@ -1447,7 +1455,7 @@ int EEntity::SetupDefaultCollision()
 }
 
 // EEntity::CheckForIntersection(ESphere const&, EHitResult*)
-int EEntity::CheckForIntersection_00422280(int a0, int a1)
+int EEntity::CheckForIntersection_00422280(const ESphere &sphere, int a1)
 {
     S12 v26;
     A64 v21;
@@ -1459,10 +1467,10 @@ int EEntity::CheckForIntersection_00422280(int a0, int a1)
     (*(float *)&v5) = 0.0f;
     v11 = m_10;
     ((Unk *)(v11 + 16))->Func_006927c0((int)&v21);
-    ((Unk *)&v21)->Func_004136d0((int)&v26, a0);  // EMatrix::TransformPoint
+    ((Unk *)&v21)->Func_004136d0((int)&v26, (int)&sphere);  // EMat4::TransformPoint
     *(S12 *)&v5 = *(S12 *)&v26;
-    *(float *)((int)&v5 + 12) = *(float *)(a0 + 12);
-    a1 = ((ELineCollision *)m_68)->CheckForIntersection_00430dd0((int)&v5, a1);
+    *(float *)((int)&v5 + 12) = *(float *)((int)&sphere + 12);
+    a1 = ((ELineCollision *)m_68)->CheckForIntersection_00430dd0(*(const ESphere *)&v5, (EHitResult *)a1);
     if (a1 == 0) {
         return 0;
     }
@@ -1482,7 +1490,7 @@ void Class_004223f0::Func_004223f0()
 }
 
 // EEntity::onCollide(EEntity*, EVec3 const&, int, unsigned int, bool)
-void EEntity::onCollide(int a0, int a1, int a2, int a3, unsigned char a4)
+void EEntity::onCollide(EEntity *entity, const EVec3 &vec3, int a2, unsigned int a3, bool a4)
 {
     int v45;
     S12 v39;
@@ -1496,11 +1504,11 @@ void EEntity::onCollide(int a0, int a1, int a2, int a3, unsigned char a4)
     if (v5 == 0) {
         return;
     }
-    if (a0 == 0) {
+    if (entity == 0) {
         return;
     }
-    ((Unk *)a1)->Func_00401e80((int)&v28, a4 ? -1.0f : 1.0f);
-    v11 = *(int *)(a0 + 12);
+    ((Unk *)&vec3)->Func_00401e80((int)&v28, a4 ? -1.0f : 1.0f);
+    v11 = *(int *)((int)entity + 12);
     if (v11 == 0) {
         v45 = *(int *)(g_78bc20 + 0x8188);
         v11 = *(int *)(v45 + 12);
@@ -1509,41 +1517,41 @@ void EEntity::onCollide(int a0, int a1, int a2, int a3, unsigned char a4)
 }
 
 // EEntity::onSupporting(EEntity*)
-void EEntity::onSupporting(int a0)
+void EEntity::onSupporting(EEntity *entity)
 {
     int v11;
     int v5;
 
     v5 = m_c;
-    v11 = *(int *)(a0 + 12);
+    v11 = *(int *)((int)entity + 12);
     if (v5 != 0 && v11 != 0) {
         Func_005cfee0(v5, "Supporting", v11, 0, 0);
     }
 }
 
 // EEntity::onSupportingExit(EEntity*)
-void EEntity::onSupportingExit(int a0)
+void EEntity::onSupportingExit(EEntity *entity)
 {
     int v11;
     int v5;
 
     v5 = m_c;
-    v11 = *(int *)(a0 + 12);
+    v11 = *(int *)((int)entity + 12);
     if (v5 != 0 && v11 != 0) {
         Func_005cfee0(v5, "SupportingExit", v11, 0, 0);
     }
 }
 
 // EEntity::onGroundChange(EEntity*, EEntity*, bool)
-void EEntity::onGroundChange(int a0, int a1, unsigned char a2)
+void EEntity::onGroundChange(EEntity *entity, EEntity *entity2, bool a2)
 {
     int v21;
     int v11;
     int v5;
 
     v5 = m_c;
-    v21 = a0 != 0 ? (int)Enum(*(int *)(a0 + 12)) : 0;
-    v11 = a1 != 0 ? (int)Enum(*(int *)(a1 + 12)) : 0;
+    v21 = entity != 0 ? (int)Enum(*(int *)((int)entity + 12)) : 0;
+    v11 = entity2 != 0 ? (int)Enum(*(int *)((int)entity2 + 12)) : 0;
     if (!a2) {
         if (v5 != 0 && v11 != 0) {
             Func_005cfee0(v5, "NewGroundCollide", v11, 0, 0);
@@ -1745,16 +1753,17 @@ void EEntity::onActionChanged()
 }
 
 // EEntity::onSoundCallback(unsigned int)
-void EEntity::onSoundCallback(int a0)
+void EEntity::onSoundCallback(unsigned int a0)
 {
 }
 
-void EEntity::Func_00422e20(int a0, int a1)
+// EEntity::ApplyAnimTranslation(EVec3 const&, ESkelAnim*)
+void EEntity::ApplyAnimTranslation(const EVec3 &vec3, ESkelAnim *skelAnim)
 {
 }
 
 // EEntity::CheckForCollision(ECollide&)
-bool EEntity::CheckForCollision(int a0)
+bool EEntity::CheckForCollision(ECollide &collide)
 {
     return false;
 }

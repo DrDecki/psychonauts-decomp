@@ -40,8 +40,6 @@ struct Unk {
     int Func_0040ba30(int, int);
     int Func_0040bb00();
     int Func_00427080();
-    int Func_004270a0(int);
-    void Func_004271b0();
     void Func_00428050(int, int);
     int Func_00428080(int);
     int Func_00428100(int);
@@ -87,14 +85,6 @@ public:
     unsigned short m_c;
     unsigned short m_e;
     unsigned short m_10;
-};
-
-class Class_004271b0 : public Unk {
-public:
-    void Func_004271b0();
-
-    char pad0[0x40];
-    unsigned char m_40;
 };
 
 class Class_00427a20 : public Unk {
@@ -145,18 +135,19 @@ public:
 
 class EEntity : public Unk {
 public:
-    int SetOwnerDomain(int);
+    int SetOwnerDomain(EDomain *);
 };
 
 class EFreezeManager : public Unk {
 public:
     int Construct();
-    void MoveEntitiesToDomain(int a0, int a1);
+    void SetInstaThaw();
+    void MoveEntitiesToDomain(EDomain *domain, EDomain *domain2);
     void CleanupReferences();
     void LevelReset();
-    unsigned short AddEntity(int a0, int a1, int a2, int a3, int a4);
+    unsigned short AddEntity(const char *str, int a1, EDomain *domain, const EVec3 &vec3, const EQuat &quat);
     void Thaw(unsigned short a0);
-    unsigned short GetClassInfo(int a0);
+    unsigned short GetClassInfo(const char *str);
     int CreateEntity(unsigned short a0);
     int CreateEntity(int);
 
@@ -178,34 +169,34 @@ public:
 
 class EHashBase : public Unk {
 public:
-    int Construct(int);
-    int Find(int, int);
+    int Construct(EMemType);
+    int Find(const char *, void *);
     int RemoveAll();
-    int Set(int, int);
+    int Set(const char *, void *);
 };
 
 class EPhysics : public Unk {
 public:
-    unsigned char SetAbsTrans(int, int);
+    unsigned char SetAbsTrans(const EMat4 &, unsigned int);
     bool SetRelPosition(int, int);
 };
 
 class EScriptObject : public Unk {
 public:
-    bool AttachToEntity(int);
+    bool AttachToEntity(EEntity *);
     static unsigned char CallMethodf(int, const char *, const char *, int, int, int);
     int GetEntityClass();
 };
 
 class EScriptVM : public Unk {
 public:
-    int CreateScriptObject1(int, int, int, int, int);
-    int PreloadLuaClass(int);
+    int CreateScriptObject1(const char *, const char *, unsigned int, const char *, EEntity *);
+    int PreloadLuaClass(const char *);
 };
 
 class FFrozenClass : public Unk {
 public:
-    int Construct(int a0);
+    int Construct(const char *str);
 
     char pad0[0xc];
     unsigned short m_c;
@@ -213,10 +204,11 @@ public:
 
 class FFrozenEntity : public Unk {
 public:
-    int Construct(unsigned short a0, int a1);
+    int Construct(unsigned short a0, EDomain *domain);
     void Destruct();
-    void SetState(int a0);
+    void SetState(FreezeState a0);
     int Construct(int, int);
+    int SetState(int);
 
     char pad0[0x2];
     unsigned short m_2;
@@ -231,11 +223,11 @@ public:
 
 class GameApp : public Unk {
 public:
-    int DelayedDelete_004fa190(int);
+    int DelayedDelete_004fa190(EEntity *);
 };
 
 // FFrozenEntity::FFrozenEntity(unsigned short, EDomain*)
-int FFrozenEntity::Construct(unsigned short a0, int a1)
+int FFrozenEntity::Construct(unsigned short a0, EDomain *domain)
 {
     int v11;
     int v5;
@@ -246,7 +238,7 @@ int FFrozenEntity::Construct(unsigned short a0, int a1)
     *(float *)(v5 + 8) = 0.0f;
     *(float *)(v5 + 4) = 0.0f;
     *(float *)v5 = 0.0f;
-    m_14 = a1;
+    m_14 = (int)domain;
     v11 = (int)this + 24;
     *(float *)v11 = 0.0f;
     *(float *)(v11 + 4) = 0.0f;
@@ -260,25 +252,25 @@ int FFrozenEntity::Construct(unsigned short a0, int a1)
 // FFrozenEntity::~FFrozenEntity()
 void FFrozenEntity::Destruct()
 {
-    Func_004270a0(0);  // FFrozenEntity::SetState(FreezeState)
+    SetState(0);
 }
 
 // FFrozenEntity::SetState(FreezeState)
-void FFrozenEntity::SetState(int a0)
+void FFrozenEntity::SetState(FreezeState a0)
 {
     if (m_30 == 1) {
         Func_006a6e30(m_4, 26, 1);  // FreeFileName
     }
-    m_30 = a0;
+    m_30 = (int)a0;
 }
 
 // FFrozenClass::FFrozenClass(char const*)
-int FFrozenClass::Construct(int a0)
+int FFrozenClass::Construct(const char *str)
 {
     S40 v5;
 
     Func_0040af40(26, 0);
-    Func_0040ba30(a0, -1);
+    Func_0040ba30((int)str, -1);
     m_c = 0;
     return (int)this;
 }
@@ -291,7 +283,7 @@ int EFreezeManager::Construct()
     Func_00428080(6);
     ((Unk *)((int)this + 20))->Func_00428230(6, 0);
     v5 = (int)this + 32;
-    ((EHashBase *)v5)->Construct(0);
+    ((EHashBase *)v5)->Construct((EMemType)0);
     m_40 = 0;
     m_44 = g_783230_f * g_783230_f;
     m_48 = g_783230_f * g_783230_f;
@@ -301,13 +293,14 @@ int EFreezeManager::Construct()
     return (int)this;
 }
 
-void Class_004271b0::Func_004271b0()
+// EFreezeManager::SetInstaThaw()
+void EFreezeManager::SetInstaThaw()
 {
     m_40 = 1;
 }
 
 // EFreezeManager::MoveEntitiesToDomain(EDomain*, EDomain*)
-void EFreezeManager::MoveEntitiesToDomain(int a0, int a1)
+void EFreezeManager::MoveEntitiesToDomain(EDomain *domain, EDomain *domain2)
 {
     S16 v45;
     int v39;
@@ -321,21 +314,21 @@ void EFreezeManager::MoveEntitiesToDomain(int a0, int a1)
     v5 = -1;
     v26 = ((Unk *)&v11)->Func_00428320();
     while (Bool((int)((unsigned int)v5 < ((unsigned int)*(int *)v11 >> 5 & 0x7ffffff)))) {
-        if (*(int *)(*(int *)(v11 + 8) + v5 * 52 + 20) == a1) {
+        if (*(int *)(*(int *)(v11 + 8) + v5 * 52 + 20) == (int)domain2) {
             v21 = 0;
             v28 = v5 * 52 + *(int *)(v11 + 8);
             v39 = *(int *)(v28 + 48);
             if (v39 == 3) {
                 v21 = *(int *)(*(int *)(v11 + 8) + v5 * 52 + 4);
             }
-            if (a0 != 0) {
+            if (domain != 0) {
                 if (v21 != 0) {
-                    ((EEntity *)v21)->SetOwnerDomain(a0);
+                    ((EEntity *)v21)->SetOwnerDomain(domain);
                 }
-                *(int *)(*(int *)(v11 + 8) + v5 * 52 + 20) = a0;
+                *(int *)(*(int *)(v11 + 8) + v5 * 52 + 20) = (int)domain;
                 ((Unk *)&v11)->Func_00428320();
             } else {
-                ((GameApp *)g_78bc20)->DelayedDelete_004fa190(v21);
+                ((GameApp *)g_78bc20)->DelayedDelete_004fa190((EEntity *)v21);
                 ((Unk *)&v11)->Func_004283a0();
             }
         } else {
@@ -377,7 +370,7 @@ void EFreezeManager::LevelReset()
 }
 
 // EFreezeManager::AddEntity(char const*, char const*&, EDomain*, EVec3 const&, EQuat const&)
-unsigned short EFreezeManager::AddEntity(int a0, int a1, int a2, int a3, int a4)
+unsigned short EFreezeManager::AddEntity(const char *str, int a1, EDomain *domain, const EVec3 &vec3, const EQuat &quat)
 {
     int v39;
     int v28;
@@ -386,22 +379,22 @@ unsigned short EFreezeManager::AddEntity(int a0, int a1, int a2, int a3, int a4)
     int v11;
     unsigned short v5;
 
-    v5 = GetClassInfo(a0);
+    v5 = GetClassInfo(str);
     v26 = (v5 << 4) + m_1c;
     v28 = Func_00428470(52, (int)this, (int)&v21);
-    v11 = v28 != 0 ? ((FFrozenEntity *)v28)->Construct(v5, a2) : 0;
-    ((Unk *)v11)->Func_004270a0(1);  // FFrozenEntity::SetState(FreezeState)
+    v11 = v28 != 0 ? ((FFrozenEntity *)v28)->Construct(v5, (int)domain) : 0;
+    ((FFrozenEntity *)v11)->SetState(1);
     *(int *)(v11 + 4) = *(int *)a1;
     *(int *)a1 = 0;
-    *(S12 *)(v11 + 8) = *(S12 *)a3;
+    *(S12 *)(v11 + 8) = *(S12 *)&vec3;
     v39 = v11 + 24;
-    *(float *)v39 = *(float *)a4;
-    *(float *)(v39 + 4) = *(float *)(a4 + 4);
-    *(float *)(v39 + 8) = *(float *)(a4 + 8);
-    *(float *)(v39 + 12) = *(float *)(a4 + 12);
+    *(float *)v39 = *(float *)&quat;
+    *(float *)(v39 + 4) = *(float *)((int)&quat + 4);
+    *(float *)(v39 + 8) = *(float *)((int)&quat + 8);
+    *(float *)(v39 + 12) = *(float *)((int)&quat + 12);
     *(unsigned short *)(v11 + 44) = *(unsigned short *)(v26 + 12);
     (*(unsigned short *)(v26 + 12))++;
-    ((EScriptVM *)(g_78bc20 + 0x9a34))->PreloadLuaClass(a0);
+    ((EScriptVM *)(g_78bc20 + 0x9a34))->PreloadLuaClass(str);
     return v21;
 }
 
@@ -425,7 +418,7 @@ void EFreezeManager::Thaw(unsigned short a0)
         return;
     }
     v5 = *(int *)(v11 + 4);
-    ((Unk *)v11)->Func_004270a0(3);  // FFrozenEntity::SetState(FreezeState)
+    ((FFrozenEntity *)v11)->SetState(3);
     m_4c = m_4c + 1;
     *(int *)(v11 + 4) = v26;
     v28 = *(int *)(*(int *)(v11 + 4) + 12);
@@ -441,17 +434,17 @@ void EFreezeManager::Thaw(unsigned short a0)
 }
 
 // EFreezeManager::GetClassInfo(char const*)
-unsigned short EFreezeManager::GetClassInfo(int a0)
+unsigned short EFreezeManager::GetClassInfo(const char *str)
 {
     int v11;
     int v5;
 
-    v5 = ((EHashBase *)((int)this + 32))->Find(a0, -1);
+    v5 = ((EHashBase *)((int)this + 32))->Find(str, (void *)(-1));
     if (v5 == -1) {
         v5 = (unsigned int)m_14 >> 5 & 0x7ffffff;
         v11 = Func_00428490(16, (int)this + 20, 0);
-        v11 != 0 ? ((FFrozenClass *)v11)->Construct(a0) : 0;
-        ((EHashBase *)((int)this + 32))->Set(a0, v5);
+        v11 != 0 ? ((FFrozenClass *)v11)->Construct(str) : 0;
+        ((EHashBase *)((int)this + 32))->Set(str, (void *)v5);
     }
     return (unsigned short)v5;
 }
@@ -495,17 +488,17 @@ int EFreezeManager::CreateEntity(unsigned short a0)
         v45 = *(int *)(v5 + 4);
     }
     v70 = g_78bc20 + 0x9a34;
-    v83 = ((EScriptVM *)v70)->CreateScriptObject1(v21, (int)&v39, 8, v45, 0);
+    v83 = ((EScriptVM *)v70)->CreateScriptObject1((const char *)v21, (const char *)&v39, 8, (const char *)v45, 0);
     v91 = ((EScriptObject *)v83)->GetEntityClass();
     v92 = *(int *)(v5 + 20);
     v93 = ((int (*)(int, int))*(int *)(v91 + 16))(v92, (int)&v39);
     *(int *)(v93 + 28) = v91;
     ((V0_ii *)v93)->Call(v92);
     v94 = v93;
-    ((EScriptObject *)v83)->AttachToEntity(v94);
+    ((EScriptObject *)v83)->AttachToEntity((EEntity *)v94);
     v113 = *(int *)(v94 + 16);
     v117 = (unsigned short)(a0 & 0x7fff) * 52 + m_8;
-    ((EPhysics *)v113)->SetAbsTrans(((Unk *)(v117 + 24))->Func_0069f3b0((int)&v153), 11);
+    ((EPhysics *)v113)->SetAbsTrans(*(const EMat4 *)(((Unk *)(v117 + 24))->Func_0069f3b0((int)&v153)), 11);
     v157 = m_8 + (unsigned short)(a0 & 0x7fff) * 52 + 8;
     ((EPhysics *)v113)->SetRelPosition(v157, 1);
     *(S12 *)(v113 + 236) = *(S12 *)(v113 + 224);

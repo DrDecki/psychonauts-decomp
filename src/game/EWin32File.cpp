@@ -1,28 +1,30 @@
-// Win32 file implementation; class names are confirmed by RTTI.
+// DFUtil/EWin32File.cpp: files on the hard drive
 #include "engine.h"
-#include "diagnostic.h"
+#include "EFile.h"
 #include "win32.h"
 
 char *CopyFileName(const char *s, int category);
 void FreeFileName(char *block, int category, int flags);
 extern unsigned int g_win32FileCount; // 0x00795a30; retain original storage
 
-void DiagnosticFile::Close()
+void EFile::Close()
 {
     delete this;
 }
 
-class EWin32File : public DiagnosticFile {
+class EWin32File : public EFile {
 public:
+    static EFile *Open(const char *name, unsigned int options);
+
     void *operator new(size_t size) { return _aligned_malloc(size, 16); }
     EWin32File(HANDLE handle, const char *name);
     ~EWin32File();
     unsigned int Read(void *data, unsigned int size);
     unsigned int Write(const void *data, unsigned int size);
     unsigned int Seek(int offset, int origin);
-    unsigned int Size();
-    __int64 Vf18();
-    bool Vf1c(unsigned int low, unsigned int high);
+    unsigned int GetFilesize();
+    __int64 GetFiletime();
+    bool SetWriteFiletime(unsigned int low, unsigned int high);
 
     HANDLE m_handle; // +8
 };
@@ -33,19 +35,19 @@ public:
     ~EWin32StreamingFile();
     unsigned int Read(void *data, unsigned int size);
     unsigned int Write(const void *data, unsigned int size);
-    virtual void Vf20();
-    virtual void Vf24();
+    virtual void ThreadReader();
+    virtual void StartStream();
 
-    HANDLE m_thread;                 // +0x0c; see Vf24
-    CRITICAL_SECTION m_lock;         // +0x10
-    int m_blockSize;                 // +0x28
-    int m_blockCount;                // +0x2c
-    void *m_buffer;                  // +0x30
-    int m_capacity;                  // +0x34
-    int m_writePosition;             // +0x38
-    int m_readPosition;              // +0x3c
-    int m_available;                 // +0x40
-    bool m_stop;                     // +0x44
+    HANDLE m_thread;                // 0x0c; see Vf24
+    CRITICAL_SECTION m_lock;        // 0x10
+    int m_blockSize;                // 0x28
+    int m_blockCount;               // 0x2c
+    void *m_buffer;                 // 0x30
+    int m_capacity;                 // 0x34
+    int m_writePosition;            // 0x38
+    int m_readPosition;             // 0x3c
+    int m_available;                // 0x40
+    bool m_stop;                    // 0x44
 };
 
 unsigned int EWin32StreamingFile::Read(void *data, unsigned int size)
@@ -88,17 +90,17 @@ unsigned int EWin32StreamingFile::Read(void *data, unsigned int size)
 DWORD WINAPI NativeStreamingThread(void *parameter)
 {
     EWin32StreamingFile *file = (EWin32StreamingFile *)parameter;
-    file->Vf20();
+    file->ThreadReader();
     return 0;
 }
 
-void EWin32StreamingFile::Vf24()
+void EWin32StreamingFile::StartStream()
 {
     // The original stores the thread ID here and discards the returned handle.
     CreateThread(0, 0, NativeStreamingThread, this, 0, (DWORD *)&m_thread);
 }
 
-void EWin32StreamingFile::Vf20()
+void EWin32StreamingFile::ThreadReader()
 {
     while (true) {
         if (m_stop)
@@ -211,7 +213,7 @@ unsigned int EWin32File::Seek(int offset, int origin)
     return result == 0xffffffff ? 0xffffffff : result;
 }
 
-unsigned int EWin32File::Size()
+unsigned int EWin32File::GetFilesize()
 {
     unsigned int position = Seek(0, 1);
     unsigned int size = Seek(0, 2);
@@ -219,7 +221,7 @@ unsigned int EWin32File::Size()
     return size;
 }
 
-__int64 EWin32File::Vf18()
+__int64 EWin32File::GetFiletime()
 {
     __int64 time;
     int result = GetFileTime(m_handle, 0, 0, (FILETIME *)&time);
@@ -228,7 +230,7 @@ __int64 EWin32File::Vf18()
     return time;
 }
 
-bool EWin32File::Vf1c(unsigned int low, unsigned int high)
+bool EWin32File::SetWriteFiletime(unsigned int low, unsigned int high)
 {
     FILETIME time;
     time.dwLowDateTime = low;
@@ -249,7 +251,7 @@ void CreateParentDirectories(char *path, bool skipLast)
         CreateDirectoryA(path, 0);
 }
 
-DiagnosticFile *OpenNativeFile(const char *name, unsigned int options)
+EFile *EWin32File::Open(const char *name, unsigned int options)
 {
     HANDLE nativeHandle;
     DWORD openAccess = 0;
@@ -290,7 +292,7 @@ retryOpen:
     } else {
         if (options & 0x1000) {
             EWin32StreamingFile *file = new EWin32StreamingFile(nativeHandle, name, 0x8000, 12);
-            file->Vf24();
+            file->StartStream();
             return file;
         } else {
             return new EWin32File(nativeHandle, name);

@@ -22,14 +22,14 @@ struct Unk {
 
 class ECanoeControlHandler : public Unk {
 public:
-    int Construct(int a0);
+    int Construct(GameApp *gameApp);
     int Func_004d51e0();
     int Func_004d51f0();
     int Func_004d5200(int a0);
     void Destruct();
-    bool Activate(int a0);
+    bool Activate(void *a0);
     bool Deactivate();
-    void DrawForce(int a0, int a1, int a2);
+    void DrawForce(const EVec3 &vec3, const EVec4 &vec4, int a2);
 
     int m_0;
     char pad4[0x22c];
@@ -42,14 +42,14 @@ public:
 
 class EControlHandler : public Unk {
 public:
-    bool Activate(int);
-    int Construct(int);
+    bool Activate(void *);
+    int Construct(GameApp *);
     bool Deactivate();
 };
 
 class EEntity : public Unk {
 public:
-    unsigned char GetValue_004217f0(const char *, int);
+    unsigned char GetValue_004217f0(const char *, float &);
 };
 
 class EMeshEntity : public Unk {
@@ -59,18 +59,18 @@ public:
 
 class EPlayerPhysics : public Unk {
 public:
-    int GetTriangleTop(int);
+    int GetTriangleTop(const ETri3 &);
 };
 
 class EScriptObject : public Unk {
 public:
-    int SendMessage(const char *, int, int, int);
+    int SendMessage(const char *, EScriptObject *, const char *, EMessagePriority);
 };
 
 // ECanoeControlHandler::ECanoeControlHandler(GameApp*)
-int ECanoeControlHandler::Construct(int a0)
+int ECanoeControlHandler::Construct(GameApp *gameApp)
 {
-    ((EControlHandler *)this)->Construct(a0);
+    ((EControlHandler *)this)->Construct(gameApp);
     m_0 = (int)&g_708434_c;
     m_230 = 0;
     m_234 = 275.0f;
@@ -107,7 +107,7 @@ void ECanoeControlHandler::Destruct()
 }
 
 // ECanoeControlHandler::Activate(void*)
-bool ECanoeControlHandler::Activate(int a0)
+bool ECanoeControlHandler::Activate(void *a0)
 {
     int v28;
     int v26;
@@ -119,15 +119,15 @@ bool ECanoeControlHandler::Activate(int a0)
         return false;
     }
     ((EControlHandler *)this)->Activate(a0);
-    m_230 = a0;
-    ((EEntity *)m_230)->GetValue_004217f0("fWaterLine", (int)this + 0x234);
+    m_230 = (int)a0;
+    ((EEntity *)m_230)->GetValue_004217f0("fWaterLine", *(float *)((int)this + 0x234));
     v5 = Func_004e5d90();
     v11 = *(int *)(v5 + 16);
     v28 = v11 + 148;
     v26 = K(50) >> 5;
     v21 = 1 << (K(50) & 31);
     ((int *)v28)[v26] = ((int *)v28)[v26] | v21;
-    ((EPlayerPhysics *)v11)->GetTriangleTop(1);
+    ((EPlayerPhysics *)v11)->GetTriangleTop(*(const ETri3 *)1);
     ((EMeshEntity *)v5)->SetNewActionEx_00440b30(g_77e9ec, 0, 1, 0);
     ((EMeshEntity *)v5)->SetNewActionEx_00440b30(g_77e918, 0, 1, 0);
     return true;
@@ -145,15 +145,15 @@ bool ECanoeControlHandler::Deactivate()
     ((EControlHandler *)this)->Deactivate();
     v5 = Func_004e5d90();
     v11 = *(int *)(v5 + 16);
-    ((EPlayerPhysics *)v11)->GetTriangleTop(0);
+    ((EPlayerPhysics *)v11)->GetTriangleTop(*(const ETri3 *)0);
     ((Unk *)v5)->Func_00445e40(50);
     v26 = *(int *)(v5 + 12);
-    ((EScriptObject *)v26)->SendMessage("ExitCanoeControlHandler", 0, 0, 0);
+    ((EScriptObject *)v26)->SendMessage("ExitCanoeControlHandler", 0, 0, (EMessagePriority)0);
     ((Unk *)v5)->Func_00445e40(49);
     return true;
 }
 
 // ECanoeControlHandler::DrawForce(EVec3 const&, EVec4 const&, float)
-void ECanoeControlHandler::DrawForce(int a0, int a1, int a2)
+void ECanoeControlHandler::DrawForce(const EVec3 &vec3, const EVec4 &vec4, int a2)
 {
 }

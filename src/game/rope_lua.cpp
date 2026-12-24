@@ -2,23 +2,23 @@
 
 #include <malloc.h>
 #include "engine.h"
-#include "luafunc.h"
+#include "ScriptAPI.h"
 
 class ERopeEntity {
 public:
     ERopeEntity(class EDomain *domain, const char *name);
     void *operator new(size_t size) { return _aligned_malloc(size, 16); }
     static EEntity *Create(class EDomain *domain, const char *name) { return (EEntity *)new ERopeEntity(domain, name); }
-    void SetPoint(Vector3 *dst, Vector3 *src);
+    void SetEndpoints(EVec3 *dst, EVec3 *src);
 
     char pad0[0x13c];
-    Vector3 m_end;                  // 0x13c
-    Vector3 m_start;                // 0x148
+    EVec3 m_end;                    // 0x13c
+    EVec3 m_start;                  // 0x148
     float m_k;                      // 0x154
     float m_m;                      // 0x158
     float m_damp;                   // 0x15c
 
-    static EClassInfo s_class;
+    static EClassInfo sm_ClassInfo;
 };
 
 
@@ -32,39 +32,39 @@ static const float RAD_TO_DEG_F = (float)RAD_TO_DEG;
 static const double PI2 = 3.14159265358979323846;
 static const double DEG_TO_RAD2 = PI2 / 180.0;
 
-EClassInfo ERopeEntity::s_class("ERopeEntity", -2, &ERopeEntity::Create, &g_meshEntityClass);
+EClassInfo ERopeEntity::sm_ClassInfo("ERopeEntity", -2, &ERopeEntity::Create, &g_meshEntityClass);
 
 LUA_FUNCTION(RopeSetStart)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 4, 4))
+    if (!_lh_checkArgs(L, 4, 4))
         return 0;
-    ERopeEntity *rope = (ERopeEntity *)GetEntityArg(L, 1, false, &ERopeEntity::s_class);
-    Vector3 vPos(GetNumberArg(L, 2, false), GetNumberArg(L, 3, false), GetNumberArg(L, 4, false));
+    ERopeEntity *rope = (ERopeEntity *)Lua_LSOToEntity(L, 1, false, &ERopeEntity::sm_ClassInfo);
+    EVec3 vPos(Lua_ToNumberStrict(L, 2, false), Lua_ToNumberStrict(L, 3, false), Lua_ToNumberStrict(L, 4, false));
     if (rope)
-        rope->SetPoint(&vPos, &rope->m_start);
+        rope->SetEndpoints(&vPos, &rope->m_start);
     return 0;
 }
 
 LUA_FUNCTION(RopeSetEnd)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 4, 4))
+    if (!_lh_checkArgs(L, 4, 4))
         return 0;
-    ERopeEntity *rope = (ERopeEntity *)GetEntityArg(L, 1, false, &ERopeEntity::s_class);
-    Vector3 endPos(GetNumberArg(L, 2, false), GetNumberArg(L, 3, false), GetNumberArg(L, 4, false));
+    ERopeEntity *rope = (ERopeEntity *)Lua_LSOToEntity(L, 1, false, &ERopeEntity::sm_ClassInfo);
+    EVec3 endPos(Lua_ToNumberStrict(L, 2, false), Lua_ToNumberStrict(L, 3, false), Lua_ToNumberStrict(L, 4, false));
     if (rope)
-        rope->SetPoint(&rope->m_end, &endPos);
+        rope->SetEndpoints(&rope->m_end, &endPos);
     return 0;
 }
 
 LUA_FUNCTION(RopeSetK)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 2, 2))
+    if (!_lh_checkArgs(L, 2, 2))
         return 0;
-    ERopeEntity *rope = (ERopeEntity *)GetEntityArg(L, 1, false, &ERopeEntity::s_class);
-    float k = GetNumberArg(L, 2, false);
+    ERopeEntity *rope = (ERopeEntity *)Lua_LSOToEntity(L, 1, false, &ERopeEntity::sm_ClassInfo);
+    float k = Lua_ToNumberStrict(L, 2, false);
     if (rope)
         rope->m_k = k;
     return 0;
@@ -73,10 +73,10 @@ LUA_FUNCTION(RopeSetK)
 LUA_FUNCTION(RopeSetM)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 2, 2))
+    if (!_lh_checkArgs(L, 2, 2))
         return 0;
-    ERopeEntity *rope = (ERopeEntity *)GetEntityArg(L, 1, false, &ERopeEntity::s_class);
-    float m = GetNumberArg(L, 2, false);
+    ERopeEntity *rope = (ERopeEntity *)Lua_LSOToEntity(L, 1, false, &ERopeEntity::sm_ClassInfo);
+    float m = Lua_ToNumberStrict(L, 2, false);
     if (rope)
         rope->m_m = m;
     return 0;
@@ -85,10 +85,10 @@ LUA_FUNCTION(RopeSetM)
 LUA_FUNCTION(RopeSetDamp)
 {
     int n = lua_gettop(L);
-    if (!CheckArgs(L, 2, 2))
+    if (!_lh_checkArgs(L, 2, 2))
         return 0;
-    ERopeEntity *rope = (ERopeEntity *)GetEntityArg(L, 1, false, &ERopeEntity::s_class);
-    float damp = GetNumberArg(L, 2, false);
+    ERopeEntity *rope = (ERopeEntity *)Lua_LSOToEntity(L, 1, false, &ERopeEntity::sm_ClassInfo);
+    float damp = Lua_ToNumberStrict(L, 2, false);
     if (rope)
         rope->m_damp = damp;
     return 0;
