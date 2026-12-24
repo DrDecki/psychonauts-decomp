@@ -1,0 +1,936 @@
+// First pass, PlayerEntity.cpp.
+
+#include "firstpass.h"
+
+struct S4 { int m[1]; };
+struct S8 { int m[2]; };
+struct S12 { int m[3]; };
+struct S32 { int m[8]; };
+struct S36 { int m[9]; };
+struct S56 { int m[14]; };
+struct S60 { int m[15]; };
+struct S192 { int m[48]; };
+
+// globals, named after their address
+extern char g_71345c_c;
+extern char g_7878d0_c;
+extern char g_78ce64_c;
+extern char g_78ceb0_c;
+extern char g_78cfdc_c;
+extern char g_7933e0_c;
+extern int g_77e8d8;
+extern int g_77e8e4;
+extern int g_77e8e8;
+extern int g_77e958;
+extern int g_77e9ec;
+extern int g_77eccc;
+extern int g_78bc20;
+extern int g_78ce74;
+extern int g_78cfec;
+extern unsigned char g_78ceff_b;
+
+// virtual functions of classes that are not known yet, the number is the slot in the vtable
+struct V0_ii {
+    virtual int Call(int);
+};
+struct V4_b {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual bool Call();
+};
+struct V11_iii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual int Call(int, int);
+};
+struct V15_i {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual int Call();
+};
+
+// member functions of any class
+struct Unk {
+    float Func_00401900(int);
+    int Func_00401dc0(int, int);
+    int Func_00401e20(int, int);
+    int Func_00401e80(int, float);
+    int Func_00408960(int, int);
+    int Func_0040afb0();
+    int Func_00413100(int);
+    float Func_00413310();
+    int Func_004156d0(int);
+    bool Func_00420920(int);
+    int Func_00426da0(int);
+    int Func_0042b7d0(int, int);
+    int Func_00484550(int, int);
+    int Func_00485280();
+    int Func_004ea8a0(const char *, int);
+    int Func_004ea8a0(int, int);
+    int Func_005eec80(int);
+    int Func_005eecb0();
+    int Func_005ef1b0();
+    int Func_005ef2e0();
+    void Func_005f1c00();
+    void Func_005f25c0(int, float);
+};
+
+int Func_004135c0(int, float, int);
+int Func_0041f450(int, int);
+int Func_005cfee0(int, const char *, int, int, const char *, int, int);
+int Func_005f1e00(int);
+
+class Class_00444a00 : public Unk {
+public:
+    void Func_005f1c00();
+
+    char pad0[0x144];
+    unsigned char m_144;
+    unsigned char m_145;
+};
+
+class Class_005f25c0 : public Unk {
+public:
+    void Func_005f25c0(int a0, float a1);
+
+    char pad0[0x130];
+    int m_130;
+    float m_134;
+};
+
+class EBlendAnimController : public Unk {
+public:
+    bool PlayDefaultAnim(const char *);
+};
+
+class EDomain : public Unk {
+public:
+    bool LineCheck(int, int, int, int, float);
+};
+
+class EEntity : public Unk {
+public:
+    bool AttachScript(const char *, const char *, int, int, int, int);
+    int AttachToParent(int, int, int);
+    int InternalDelayedDelete();
+    int SetEntityFlag(int, bool);
+    int SetEntityFlag(int, int);
+    int SetOwnerDomain(int);
+    bool SetPhysics(int);
+};
+
+class EMesh : public Unk {
+public:
+    int unloadBlendAnimRef(int);
+};
+
+class EMeshEntity : public Unk {
+public:
+    int CleanupReferences();
+    int Construct(int, int);
+    int Destruct();
+    int FadeInAura(float);
+    int FadeOutAura(float);
+    int InitEntity(int);
+    int SetAlpha(float, float);
+    int SetLookTarget(int, int, int);
+    bool SetNewActionEx_00440b30(int, int, int, int);
+};
+
+class EParticleEmitterEntity : public Unk {
+public:
+    int SetActive(int);
+};
+
+class EPhysics : public Unk {
+public:
+    int GetTriCache(int);
+    bool SafeSetNumCollideSpheres(int);
+    int SetFlag(int, int);
+    bool SetRelPosition(int, int);
+};
+
+class EPhysicsFactory : public Unk {
+public:
+    static int CreatePlayerPhysics(int);
+};
+
+class EPlayerEntity : public Unk {
+public:
+    int Construct(int a0, int a1);
+    int Func_005eec80(int a0);
+    int Func_005eecb0();
+    void InitEntity(int a0);
+    int InternalDelayedDelete();
+    int ResetPhysics();
+    int CleanupReferences();
+    void Reset();
+    void CreateEmitters();
+    void SetupEmitters();
+    void SetTiltParams(float a0, float a1);
+    void ProcessFrame_DefaultBlendAnim();
+    bool MaybeFallOffBall(int a0);
+    void SetLookTarget(int a0, unsigned char a1, unsigned char a2);
+    bool CanHoldLookTarget(int a0);
+    bool HasHeldItem();
+    void OnUnloadLevel();
+    void AddCustomIdle(int a0, unsigned char a1, unsigned char a2);
+    void onSoundCallback(int a0);
+    unsigned char GetAlternateAnim(int a0, int a1, int a2);
+    void onActionChanged();
+    unsigned char SetZLock(int);
+
+    int m_0;
+    char pad4[0x8];
+    int m_c;
+    int m_10;
+    char pad14[0x1c];
+    int m_30;
+    int m_34;
+    char pad38[0x2c];
+    int m_64;
+    char pad68[0x18];
+    int m_80;
+    char pad84[0x14];
+    float m_98;
+    char pad9c[0xc];
+    int m_a8;
+    char padac[0x4];
+    int m_b0;
+    int m_b4;
+    char padb8[0x58];
+    int m_110;
+    int m_114;
+    int m_118;
+    float m_11c;
+    float m_120;
+    unsigned char m_124;
+    unsigned char m_125;
+    char pad126[0x2];
+    int m_128;
+    int m_12c;
+    int m_130;
+    float m_134;
+    char pad138[0xc];
+    unsigned char m_144;
+    unsigned char m_145;
+    unsigned char m_146;
+    char pad147[0x1];
+    int m_148;
+    int m_14c;
+    char pad150[0x28];
+    float m_178;
+    float m_17c;
+    float m_180;
+    unsigned char m_184;
+    unsigned char m_185;
+    unsigned char m_186;
+    unsigned char m_187;
+    float m_188;
+    float m_18c;
+};
+
+class EScriptObject : public Unk {
+public:
+    static unsigned char CallMethodf(int, const char *, const char *, int, int);
+    int GetName();
+    unsigned char GetTableValue_005cb440(const char *, int);
+    unsigned char GetTableValue_005cb470(const char *, int);
+};
+
+class EScriptVM : public Unk {
+public:
+    int GetLevelScriptObject();
+};
+
+class EThoughtBubbleEntity : public Unk {
+public:
+    bool ResetThoughtBubble();
+};
+
+class GameApp : public Unk {
+public:
+    int DelayedDelete_004fa190(int);
+    unsigned char SetControlHandler(int, int);
+};
+
+// EPlayerEntity::EPlayerEntity(EDomain*, char const*)
+int EPlayerEntity::Construct(int a0, int a1)
+{
+    int v21;
+    int v11;
+    int v5;
+
+    ((EMeshEntity *)this)->Construct(a0, a1);
+    m_0 = (int)&g_71345c_c;
+    m_110 = 0;
+    m_114 = 0;
+    m_118 = 0;
+    m_11c = 1e+03f;
+    m_120 = 1.0f;
+    m_124 = 0;
+    m_125 = 0;
+    m_128 = 0;
+    m_12c = -1;
+    m_130 = 0;
+    m_134 = 0.0f;
+    ((Unk *)((int)this + 0x138))->Func_00484550(0, 0);
+    m_144 = 0;
+    m_145 = 0;
+    m_146 = 0;
+    m_148 = 0;
+    m_14c = 0;
+    v5 = (int)this + 0x154;
+    *(float *)v5 = 0.0f;
+    *(float *)(v5 + 4) = 0.0f;
+    *(float *)(v5 + 8) = 0.0f;
+    v11 = (int)this + 0x160;
+    *(float *)v11 = 0.0f;
+    *(float *)(v11 + 4) = 0.0f;
+    *(float *)(v11 + 8) = 0.0f;
+    v21 = (int)this + 0x16c;
+    *(float *)v21 = 0.0f;
+    *(float *)(v21 + 4) = 0.0f;
+    *(float *)(v21 + 8) = 0.0f;
+    m_178 = 3.0f;
+    m_17c = 3.0f;
+    m_180 = 0.0f;
+    m_184 = 0;
+    m_185 = 0;
+    m_186 = 1;
+    ((Bits8<0, 1> *)&m_187)->v = 0;
+    ((Bits8<1, 1> *)&m_187)->v = 0;
+    ((Bits8<2, 1> *)&m_187)->v = 0;
+    m_188 = 2.5e+02f;
+    m_18c = 7e+02f;
+    return (int)this;
+}
+
+int EPlayerEntity::Func_005eec80(int a0)
+{
+    S36 v5;
+
+    Func_005eecb0();
+    if ((a0 & 1)) {
+        _aligned_free((void *)(int)this);
+    }
+    return (int)this;
+}
+
+int EPlayerEntity::Func_005eecb0()
+{
+    int v11;
+    S56 v5;
+
+    v11 = (int)this + 0x138;
+    ((Unk *)v11)->Func_00485280();
+    ((Unk *)v11)->Func_00408960(0, 0);
+    return ((EMeshEntity *)this)->Destruct();
+}
+
+// EPlayerEntity::InitEntity(EDomain*)
+void EPlayerEntity::InitEntity(int a0)
+{
+    int v91;
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    float v21;
+    float v11;
+    float v5;
+
+    ((EMeshEntity *)this)->InitEntity(a0);
+    ((EEntity *)this)->SetEntityFlag(32, 1);
+    ((EEntity *)this)->SetEntityFlag(0x10000, 1);
+    ((EEntity *)this)->SetEntityFlag(0x200000, 1);
+    v26 = m_10;
+    ((EPhysics *)v26)->SetFlag(128, 1);
+    v21 = 0.0f;
+    v11 = 2.0f;
+    v5 = 1.0f;
+    v28 = m_10;
+    ((EPhysics *)v28)->SetRelPosition((int)&v21, 1);
+    ((EEntity *)this)->AttachScript("Dart", "Dart", 0, 0, 1, 1);
+    Func_005ef1b0();  // EPlayerEntity::CreateEmitters()
+    Func_005ef2e0();  // EPlayerEntity::SetupEmitters()
+    v59 = *(int *)(g_78bc20 + 0x81a8);
+    v45 = ((int (*)(int, const char *))g_78cfec)(v59, "ThoughtBubble");
+    *(int *)(v45 + 28) = (int)&g_78cfdc_c;
+    ((V0_ii *)v45)->Call(v59);
+    v39 = v45;
+    m_118 = v39;
+    v91 = *(int *)(g_78bc20 + 0x81a8);
+    v83 = ((int (*)(int, const char *))g_78ce74)(v91, "Knapsack");
+    *(int *)(v83 + 28) = (int)&g_78ce64_c;
+    ((V0_ii *)v83)->Call(v91);
+    v70 = v83;
+    m_128 = v70;
+    m_98 = 3e+01f;
+}
+
+// EPlayerEntity::InternalDelayedDelete()
+int EPlayerEntity::InternalDelayedDelete()
+{
+    ((EEntity *)this)->InternalDelayedDelete();
+    ((GameApp *)g_78bc20)->DelayedDelete_004fa190(m_110);
+    ((GameApp *)g_78bc20)->DelayedDelete_004fa190(m_114);
+    ((GameApp *)g_78bc20)->DelayedDelete_004fa190(m_118);
+    return ((GameApp *)g_78bc20)->DelayedDelete_004fa190(m_128);
+}
+
+// EPlayerEntity::ResetPhysics()
+int EPlayerEntity::ResetPhysics()
+{
+    int v5;
+
+    ((EEntity *)this)->SetPhysics(EPhysicsFactory::CreatePlayerPhysics((int)this));
+    v5 = m_10;
+    return ((EPhysics *)v5)->GetTriCache(1);
+}
+
+// EPlayerEntity::CleanupReferences()
+int EPlayerEntity::CleanupReferences()
+{
+    if (m_130 != 0 && Bool((int)((*(int *)(m_130 + 100) & 3) != 0))) {
+        m_130 = 0;
+    }
+    if (m_118 != 0 && Bool((int)((*(int *)(m_118 + 100) & 3) != 0))) {
+        m_118 = 0;
+    }
+    if (m_128 != 0 && Bool((int)((*(int *)(m_128 + 100) & 3) != 0))) {
+        m_128 = 0;
+    }
+    if (m_110 != 0 && Bool((int)((*(int *)(m_110 + 100) & 3) != 0))) {
+        m_110 = 0;
+    }
+    if (m_114 != 0 && Bool((int)((*(int *)(m_114 + 100) & 3) != 0))) {
+        m_114 = 0;
+    }
+    if (m_118 != 0 && Bool((int)((*(int *)(m_118 + 100) & 3) != 0))) {
+        m_80 = 0;
+        SetZLock(0);
+    }
+    return ((EMeshEntity *)this)->CleanupReferences();
+}
+
+// EPlayerEntity::Reset()
+void EPlayerEntity::Reset()
+{
+    int v92;
+    int v91;
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    float v39;
+    float v28;
+    float v26;
+    float v21;
+    float v11;
+    float v5;
+
+    m_134 = 0.0f;
+    ((V15_i *)this)->Call();
+    ((EMeshEntity *)this)->SetNewActionEx_00440b30(g_77e9ec, 0, 1, 0);
+    ((GameApp *)g_78bc20)->SetControlHandler(0, 0);
+    Func_005ef2e0();  // EPlayerEntity::SetupEmitters()
+    v21 = 0.0f;
+    v11 = 2.0f;
+    v5 = 1.0f;
+    v45 = m_10;
+    ((EPhysics *)v45)->SetRelPosition((int)&v21, 1);
+    v39 = 0.0f;
+    v28 = 0.0f;
+    v26 = 0.0f;
+    v59 = m_10;
+    *(S12 *)(v59 + 104) = *(S12 *)&v39;
+    v70 = m_10;
+    v92 = v70 + 148;
+    v91 = K(0) >> 5;
+    v83 = 1 << (K(0) & 31);
+    ((int *)v92)[v91] = ~v83 & ((int *)v92)[v91];
+    ((EEntity *)this)->SetEntityFlag(64, 1);
+    ((EEntity *)this)->SetEntityFlag(1, 1);
+    ((EMeshEntity *)this)->SetAlpha(1.0f, 0.0f);
+    ((EThoughtBubbleEntity *)m_118)->ResetThoughtBubble();
+    m_185 = 0;
+    m_186 = 1;
+    Func_005f1c00();
+}
+
+// EPlayerEntity::CreateEmitters()
+void EPlayerEntity::CreateEmitters()
+{
+    int v93;
+    unsigned char v92;
+    int v91;
+    int v83;
+    int v70;
+    int v59;
+    unsigned char v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v11 = 0;
+    v5 = 0;
+    v21 = m_c;
+    EScriptObject::CallMethodf(v21, "createEmitters", "/II", (int)&v11, (int)&v5);
+    if (v11 != 0) {
+        v39 = v11;
+        v26 = *(int *)(v39 + 28);
+        if (v26 == (int)&g_7878d0_c) {
+            v45 = 1;
+        } else {
+            if (K(0)) {
+                v45 = 0;
+            } else {
+                v28 = *(int *)(v39 + 28);
+                v45 = ((Unk *)v28)->Func_00420920((int)&g_7878d0_c);  // EEntity::EClassInfo::IsSubclassOf(EEntity::EClassInfo const*) const
+            }
+        }
+        if (v45) {
+            m_110 = v11;
+            v59 = m_34;
+            ((EEntity *)m_110)->SetOwnerDomain(v59);
+        }
+    }
+    if (v5 != 0) {
+        v91 = v5;
+        v70 = *(int *)(v91 + 28);
+        if (v70 == (int)&g_7878d0_c) {
+            v92 = 1;
+        } else {
+            if (K(0)) {
+                v92 = 0;
+            } else {
+                v83 = *(int *)(v91 + 28);
+                v92 = ((Unk *)v83)->Func_00420920((int)&g_7878d0_c);  // EEntity::EClassInfo::IsSubclassOf(EEntity::EClassInfo const*) const
+            }
+        }
+        if (v92) {
+            m_114 = v5;
+            v93 = m_34;
+            ((EEntity *)m_114)->SetOwnerDomain(v93);
+        }
+    }
+}
+
+// EPlayerEntity::SetupEmitters()
+void EPlayerEntity::SetupEmitters()
+{
+    int v5;
+
+    v5 = m_c;
+    EScriptObject::CallMethodf(v5, "initEmitters", "II", m_110, m_114);
+    if (m_110 != 0) {
+        ((EParticleEmitterEntity *)m_110)->SetActive(0);
+        ((EEntity *)m_110)->AttachToParent((int)this, (int)&g_7933e0_c, 0);
+    }
+    if (m_114 != 0) {
+        ((EParticleEmitterEntity *)m_114)->SetActive(0);
+        ((EEntity *)m_114)->AttachToParent((int)this, (int)&g_7933e0_c, 0);
+    }
+}
+
+// EPlayerEntity::SetTiltParams(float, float)
+void EPlayerEntity::SetTiltParams(float a0, float a1)
+{
+    float v39;
+    float v28;
+    float v26;
+    float v21;
+    float v11;
+    float v5;
+
+    m_178 = a0;
+    m_17c = a1;
+    v21 = 0.0f;
+    v11 = 0.0f;
+    v5 = 0.0f;
+    *(S12 *)((int)this + 0x160) = *(S12 *)&v21;
+    v39 = 0.0f;
+    v28 = 0.0f;
+    v26 = 0.0f;
+    *(S12 *)((int)this + 0x16c) = *(S12 *)&v39;
+}
+
+// EPlayerEntity::ProcessFrame_DefaultBlendAnim()
+void EPlayerEntity::ProcessFrame_DefaultBlendAnim()
+{
+    int v5;
+
+    v5 = *(int *)(m_a8 + 0x1d4);
+    if (v5 != 0) {
+        ((EBlendAnimController *)v5)->PlayDefaultAnim("Anims/DartNew/GeneralFacial/Default.pba");
+    }
+}
+
+// EPlayerEntity::MaybeFallOffBall(EPhysics::ECollideEx&)
+bool EPlayerEntity::MaybeFallOffBall(int a0)
+{
+    int v223;
+    int v198;
+    int v194;
+    int v190;
+    int v148;
+    S8 v144;
+    S60 v140;
+    int v106;
+    S12 v102;
+    float v96;
+    float v85;
+    float v80;
+    float v43;
+    S32 v38;
+    int v34;
+    int v24;
+    S12 v19;
+    S12 v8;
+    S12 v157;
+    S12 v153;
+    S12 v117;
+    S12 v113;
+    S12 v94;
+    S12 v93;
+    S12 v92;
+    S192 v91;
+    int v83;
+    unsigned char v70;
+    float v59;
+    int v45;
+    S12 v39;
+    float v28;
+    float v26;
+    float v21;
+    float v11;
+    float v5;
+
+    if (m_124) {
+        return false;
+    }
+    if (*(int *)(a0 + 128) != 2) {
+        return false;
+    }
+    if (*(int *)(a0 + 124) == 1) {
+        return false;
+    }
+    v45 = m_10;
+    v21 = 0.0f;
+    v26 = 0.0f;
+    v28 = 0.0f;
+    *(S12 *)&v93 = *(S12 *)(v45 + 104);
+    *(S12 *)&v28 = *(S12 *)((Unk *)(a0 + 196))->Func_00401e20((int)&v94, (int)&v93);
+    v24 = m_10;
+    v59 = ((Unk *)&v28)->Func_00401900(v24 + 224);
+    if (v59 > 0.0f) {
+        v34 = m_10;
+        ((Unk *)&v28)->Func_00413100(Func_004135c0((int)&v113, v59, v34 + 224));
+    }
+    *(S12 *)&v39 = *(S12 *)(v45 + 104);
+    v11 = ((Unk *)&v39)->Func_00413310();  // Vector3::Normalize
+    v5 = ((Unk *)&v28)->Func_00401900((int)&v39);
+    if (v5 > 0.0f) {
+        return false;
+    }
+    v43 = v5;
+    *(int *)&v43 = *(int *)&v43 & 0x7fffffff;
+    v80 = v43;
+    v85 = *(float *)g_77eccc;
+    *(int *)&v85 = *(int *)&v85 & 0x7fffffff;
+    if (v80 > v85) {
+        v96 = KD(v5) / v11;
+        *(int *)&v96 = *(int *)&v96 & 0x7fffffff;
+        if (v96 > 0.25f) {
+            v106 = *(int *)(v45 + 184) != 0 ? *(int *)(v45 + 184) : v45 + 16;
+            *(S12 *)&v117 = *(S12 *)(v106 + 48);
+            ((Unk *)&v117)->Func_00401dc0((int)&v92, ((Unk *)(v45 + 224))->Func_00401e80((int)&v153, 1e+01f));
+            ((Unk *)&v91)->Func_004156d0(0);
+            v148 = m_34;
+            v70 = ((EDomain *)v148)->LineCheck((int)&v92, ((Unk *)&v92)->Func_00401dc0((int)&v8, ((Unk *)&v39)->Func_00401e80((int)&v157, 1.5e+02f)), (int)&v91, (int)this, 0.0f);
+            if (v70) {
+                return false;
+            }
+            if (*(float *)g_77eccc < 0.0f) {
+                return false;
+            }
+            v198 = v45 + 148;
+            v194 = K(9) >> 5;
+            v190 = 1 << (K(9) & 31);
+            ((int *)v198)[v194] = ((int *)v198)[v194] | v190;
+            *(int *)(v45 + 0x170) = 2;
+            *(int *)(a0 + 120) = 2;
+            v223 = *(int *)(m_118 + 16);
+            ((EPhysics *)v223)->SetFlag(1, 1);
+            return true;
+        }
+    }
+    return false;
+}
+
+// EPlayerEntity::SetLookTarget(EEntity*, bool, bool)
+void EPlayerEntity::SetLookTarget(int a0, unsigned char a1, unsigned char a2)
+{
+    int v83;
+    int v70;
+    unsigned char v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v11 = m_80;
+    v59 = m_184;
+    if (v59) {
+        ((EEntity *)this)->SetEntityFlag(64, a0 != 0);
+    }
+    ((EMeshEntity *)this)->SetLookTarget(a0, a1, a2);
+    v5 = (int)"";
+    v21 = (int)"";
+    if (v11 != 0 && ((V4_b *)v11)->Call()) {
+        v28 = v11;
+        if (!Bool((int)((*(int *)(v28 + 4) & -0x80000000) != 0))) {
+            ((EMeshEntity *)v28)->FadeOutAura(0.5f);
+        }
+        v26 = *(int *)(v28 + 12);
+        if (v26 != 0) {
+            v21 = ((EScriptObject *)v26)->GetName();
+        }
+    }
+    if (m_80 != 0 && ((V4_b *)m_80)->Call()) {
+        v39 = m_80;
+        if (!Bool((int)((*(int *)(m_80 + 4) & -0x80000000) != 0))) {
+            ((EMeshEntity *)v39)->FadeInAura(0.5f);
+        }
+        v45 = *(int *)(v39 + 12);
+        if (v45 != 0) {
+            v5 = ((EScriptObject *)v45)->GetName();
+        }
+    }
+    if (v11 != m_80) {
+        v70 = m_c;
+        v83 = m_c;
+        Func_005cfee0(v83, "LookTargetChanged", v70, 0, "ss", v5, v21);
+    }
+}
+
+// EPlayerEntity::CanHoldLookTarget(EEntity*)
+bool EPlayerEntity::CanHoldLookTarget(int a0)
+{
+    unsigned char v83;
+    float v70;
+    int v59;
+    S12 v45;
+    int v39;
+    int v28;
+    S12 v26;
+    S12 v21;
+    float v11;
+    S12 v5;
+
+    v28 = m_10;
+    *(S12 *)&v26 = *(S12 *)(v28 + 64);
+    v39 = *(int *)(a0 + 16);
+    *(S12 *)&v21 = *(S12 *)(v39 + 64);
+    ((Unk *)&v21)->Func_00401e20((int)&v5, (int)&v26);
+    v59 = m_10;
+    v11 = ((Unk *)&v5)->Func_00401900(v59 + 224);
+    v70 = v11;
+    *(int *)&v70 = *(int *)&v70 & 0x7fffffff;
+    if (v70 > 2e+03f) {
+        return false;
+    }
+    v83 = m_184;
+    if (v83 && !Bool((int)((*(int *)(a0 + 4) & 0x400000) != 0)) && !Bool((int)((*(int *)(a0 + 4) & 0x800) != 0))) {
+        return false;
+    }
+    return true;
+}
+
+// EPlayerEntity::HasHeldItem() const
+bool EPlayerEntity::HasHeldItem()
+{
+    int v11;
+    int v5;
+
+    v5 = 0;
+    v11 = m_c;
+    ((EScriptObject *)v11)->GetTableValue_005cb470("HeldItem", (int)&v5);
+    if (v5 == 0 || !*(char *)v5) {
+        return false;
+    }
+    return true;
+}
+
+// EPlayerEntity::OnUnloadLevel()
+void EPlayerEntity::OnUnloadLevel()
+{
+    Func_005f1c00();
+    if (((unsigned int)m_64 >> 3 & 1)) {
+        m_64 = m_64 & -9;
+        if (m_a8 != 0 && m_30 != 0) {
+            ((EMesh *)m_a8)->unloadBlendAnimRef(m_30);
+            m_30 = 0;
+        }
+    }
+    m_186 = 1;
+}
+
+// EPlayerEntity::AddCustomIdle(char const*, bool, bool)
+void EPlayerEntity::AddCustomIdle(int a0, unsigned char a1, unsigned char a2)
+{
+    S8 v11;
+    S60 v5;
+
+    ((Unk *)((int)this + 0x138))->Func_00426da0(a0);
+    m_144 = a1;
+    m_145 = a2;
+}
+
+void Class_00444a00::Func_005f1c00()
+{
+    S36 v5;
+
+    ((Unk *)((int)this + 0x138))->Func_00485280();
+    m_144 = 0;
+    m_145 = 0;
+}
+
+int Func_005f1e00(int a0)
+{
+    _snprintf((char *)(int)&g_78ceb0_c, 80, "anims/dartnew/%s.jan", a0);
+    g_78ceff_b = 0;
+    return (int)&g_78ceb0_c;
+}
+
+// EPlayerEntity::onSoundCallback(unsigned int)
+void EPlayerEntity::onSoundCallback(int a0)
+{
+    ((Bits8<2, 1> *)&m_187)->v = 1;
+}
+
+// EPlayerEntity::GetAlternateAnim(char const*, EString&, float&)
+unsigned char EPlayerEntity::GetAlternateAnim(int a0, int a1, int a2)
+{
+    S12 v94;
+    S60 v93;
+    int v92;
+    int v91;
+    unsigned char v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    S4 v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    (int)strncpy((char *)(int)&v28, (const char *)(g_78bc20 + 0x989a), 2);
+    *(char *)((char *)&v28 + 2) = 0;
+    v91 = g_78bc20 + 0x9a34;
+    v26 = ((EScriptVM *)v91)->GetLevelScriptObject();
+    if (v26 != 0) {
+        v70 = 0;
+        ((EScriptObject *)v26)->GetTableValue_005cb440("bUseLOAnims", (int)&v70);
+        if (v70 != 1) {
+            return 0;
+        }
+        v59 = 0;
+        ((EScriptObject *)v26)->GetTableValue_005cb470("sLOAnimsCustomDir", (int)&v59);
+        if (v59 != 0) {
+            (int)strncpy((char *)(int)&v28, (const char *)v59, 2);
+        }
+    } else {
+        return 0;
+    }
+    v39 = a0;
+    v45 = 0;
+    while (*(char *)v39) {
+        if (*(char *)v39 == 47 || *(char *)v39 == 92) {
+            v45 = v39;
+        }
+        v39 = v39 + 1;
+    }
+    if (v45 == 0) {
+        return 0;
+    }
+    ((Unk *)&v21)->Func_0042b7d0(26, 0);
+    v5 = 0;
+    v92 = strlen((const char *)a0) + strlen((const char *)(int)&v28) + 1;
+    if (((unsigned int)v11 >> 1 & 0x7fffffff) < v92) {
+        ((Unk *)&v21)->Func_00408960(1, v92);
+    }
+    ((Unk *)&v21)->Func_004ea8a0(a0, v45 - a0);
+    ((Unk *)&v21)->Func_004ea8a0("\\", -1);
+    ((Unk *)&v21)->Func_004ea8a0((int)&v28, -1);
+    ((Unk *)&v21)->Func_004ea8a0(v45, -1);
+    Func_0041f450(a1, (int)&v21);
+    v83 = 1;
+    ((Unk *)&v21)->Func_0040afb0();
+    ((Unk *)&v21)->Func_00408960(0, 0);
+    return v83;
+}
+
+// EPlayerEntity::onActionChanged()
+void EPlayerEntity::onActionChanged()
+{
+    int v11;
+    int v5;
+
+    v5 = *(int *)(g_78bc20 + 0x8238);
+    if (v5 != 0) {
+        ((V11_iii *)v5)->Call(m_b4, m_b0);
+    }
+    if ((m_b4 == g_77e8e8 || m_b4 == g_77e8e4) && m_b0 == g_77e8d8) {
+        v11 = m_10;
+        ((EPhysics *)v11)->SafeSetNumCollideSpheres(3);
+    }
+    if (m_b4 == g_77e958) {
+        m_148 = 0;
+    }
+}
+
+void Class_005f25c0::Func_005f25c0(int a0, float a1)
+{
+    double v5;
+
+    m_130 = a0;
+    v5 = *(double *)(g_78bc20 + 0x150);
+    m_134 = (float)v5 + a1;
+}

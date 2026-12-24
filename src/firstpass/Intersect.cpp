@@ -1,0 +1,1166 @@
+// First pass, Intersect.cpp.
+
+#include "firstpass.h"
+
+struct S8 { int m[2]; };
+struct S12 { int m[3]; };
+struct S20 { int m[5]; };
+struct S24 { int m[6]; };
+struct S36 { int m[9]; };
+struct S40 { int m[10]; };
+struct S48 { int m[12]; };
+struct S56 { int m[14]; };
+struct S60 { int m[15]; };
+
+// globals, named after their address
+extern double g_703698_d;
+extern float g_71d63c_f;
+
+// member functions of any class
+struct Unk {
+    float Func_00401900(int);
+    int Func_00401dc0(int, int);
+    int Func_00401e20(int, int);
+    int Func_00401e80(int, float);
+    int Func_004130b0(int);
+    int Func_00413100(int);
+    float Func_00413530();
+    int Func_00413970();
+    int Func_00413e20(int, float);
+    int Func_00418a10(int, int);
+    float Func_00422a10();
+    int Func_0042e5c0(int, int);
+    float Func_004c6650();
+    int Func_006970c0(int);
+    int Func_006971f0(int, float);
+    int Func_006976d0(int, int);
+};
+
+float Func_00401640(float, float);
+float Func_00401850(int, int);
+bool Func_00401b30(int, int, int);
+bool Func_00401d00(int, int);
+int Func_004135c0(int, float, int);
+float Func_00693960(int, int, int, int);
+float Func_00696cc0(int, int);
+float Func_00696d00(int);
+unsigned char SphereLineCollision(int, int, float);
+
+class Class_006970c0 : public Unk {
+public:
+    int Func_006970c0(int a0);
+
+    float m_0;
+    float m_4;
+    char pad8[0x8];
+    float m_10;
+};
+
+class Class_006971f0 : public Unk {
+public:
+    int Func_006971f0(int a0, float a1);
+};
+
+class Class_006976d0 : public Unk {
+public:
+    int Func_006976d0(int a0, int a1);
+};
+
+class DFMath : public Unk {
+public:
+    static float Distance_00693430(int a0, int a1, int a2);
+    static float Distance_00693500(int a0, int a1, int a2);
+    static float SqrDistance_00693680(int a0, int a1, int a2);
+    static float Distance_00693710(int a0, int a1, int a2);
+    static float SqrDistance_00693750(int a0, int a1, int a2);
+    static float Distance_00693820(int a0, int a1, int a2);
+    static float SqrDistance_00693860(int a0, int a1, int a2);
+    static float Distance_00693920(int a0, int a1, int a2);
+    static float SqrDistance_00694020(int a0, int a1, int a2, int a3);
+    static float Distance_006941c0(int a0, int a1, int a2, int a3);
+    static float SqrDistance_00694200(int a0, int a1, int a2, int a3);
+    static float SqrDistance_006944f0(int a0, int a1);
+    static float Distance_00694520(int a0, int a1);
+    static float Distance_00694690(int a0, int a1);
+    static bool TestIntersection_006946c0(int a0, float a1, int a2);
+    static bool FindIntersection_00694730(int a0, float a1, int a2, int a3);
+    static bool TestIntersection_00694790(int a0, int a1, float a2, float a3, int a4);
+    static int FindIntersection_00694980(int a0, int a1, float a2, int a3, int a4, int a5);
+    static int FindIntersectionCullBackfacing_00694b30(int a0, int a1, float a2, int a3, int a4, int a5);
+    static bool TestIntersection_00694ca0(int a0, int a1);
+    static bool FindIntersection_00694cc0(int a0, int a1, int a2);
+    static bool FindIntersectionCullBackfacing_00694db0(int a0, int a1, int a2);
+    static int FindIntersection_00695400(int a0, int a1, int a2, int a3, int a4);
+    static bool TestIntersection_00695fe0(int a0, int a1);
+    static bool TestIntersection_00696190(int a0, int a1);
+    static bool TestIntersection_00696240(int a0, int a1);
+    static bool TestIntersection_00696300(int a0, int a1);
+    static bool FindIntersection_006963a0(int a0, int a1, int a2);
+    static bool TestIntersection_00696520(int a0, int a1);
+    static bool TestIntersection_00696690(int a0, int a1);
+    static bool TestIntersection_006967b0(int a0, int a1);
+    static bool FindIntersection_00694ea0(int, int, float, int, int, int);
+    static float SqrDistance_00694550(int, int);
+};
+
+class ECamera : public Unk {
+public:
+    float InitScriptCamera();
+};
+
+class ETri3 : public Unk {
+public:
+    void CalculateProjection(int a0, int a1, int a2);
+};
+
+// DFMath::Distance(EVec2 const&, ELine2 const&, float*)
+float DFMath::Distance_00693430(int a0, int a1, int a2)
+{
+    float v113;
+    float v94;
+    float v93;
+    float v92;
+    float v91;
+    S20 v83;
+    int v70;
+    float v59;
+    float v45;
+    float v39;
+    float v28;
+    float v26;
+    float v21;
+    float v11;
+    float v5;
+
+    v70 = a1 + 8;
+    v59 = KD(*(float *)v70) - *(float *)a1;
+    v45 = KD(*(float *)(v70 + 4)) - *(float *)(a1 + 4);
+    v39 = v59;
+    v28 = v45;
+    v26 = ((Unk *)&v39)->Func_004c6650();
+    v92 = KD(*(float *)a0) - *(float *)a1;
+    v91 = KD(*(float *)(a0 + 4)) - *(float *)(a1 + 4);
+    v21 = v92;
+    v11 = v91;
+    v93 = v39 * v21 + v28 * v11;
+    v5 = Func_00401640(v93, v26);
+    if (a2 != 0) {
+        *(float *)a2 = v5;
+    }
+    v94 = v21 * v28 - v11 * v39;
+    v113 = v94;
+    *(int *)&v113 = *(int *)&v113 & 0x7fffffff;
+    return v113;
+}
+
+// DFMath::Distance(EVec2 const&, ESeg2 const&, float*)
+float DFMath::Distance_00693500(int a0, int a1, int a2)
+{
+    float v34;
+    float v24;
+    int v19;
+    S8 v8;
+    int v157;
+    float v153;
+    float v117;
+    S40 v113;
+    float v94;
+    float v93;
+    float v92;
+    int v91;
+    float v83;
+    float v70;
+    float v59;
+    float v45;
+    S8 v39;
+    float v28;
+    float v26;
+    float v21;
+    float v11;
+    float v5;
+
+    v83 = KD(*(float *)a0) - *(float *)a1;
+    v70 = KD(*(float *)(a0 + 4)) - *(float *)(a1 + 4);
+    v11 = v83;
+    v5 = v70;
+    v91 = a1 + 8;
+    v92 = *(float *)v91 * v11 + *(float *)(v91 + 4) * v5;
+    v21 = Func_00401640(v92, *(float *)(a1 + 16));
+    if (v21 < g_71d63c_f) {
+        if (a2 != 0) {
+            *(float *)a2 = 0.0f;
+        }
+        v94 = KD(*(float *)a1) - *(float *)a0;
+        v93 = KD(*(float *)(a1 + 4)) - *(float *)(a0 + 4);
+        v28 = v94;
+        v26 = v93;
+        return ((ECamera *)&v28)->InitScriptCamera();
+    } else {
+        if (1.0f - g_71d63c_f < v21) {
+            if (a2 != 0) {
+                *(float *)a2 = 1.0f;
+            }
+            v157 = ((Unk *)a1)->Func_006970c0((int)&v39);
+            v153 = KD(*(float *)v157) - *(float *)a0;
+            v117 = KD(*(float *)(v157 + 4)) - *(float *)(a0 + 4);
+            v59 = v153;
+            v45 = v117;
+            return ((ECamera *)&v59)->InitScriptCamera();
+        } else {
+            if (a2 != 0) {
+                *(float *)a2 = v21;
+            }
+            v19 = a1 + 8;
+            v24 = v11 * *(float *)(v19 + 4) - v5 * *(float *)v19;
+            v34 = v24;
+            *(int *)&v34 = *(int *)&v34 & 0x7fffffff;
+            return v34;
+        }
+    }
+}
+
+// DFMath::SqrDistance(EVec3 const&, ELine3 const&, float*)
+float DFMath::SqrDistance_00693680(int a0, int a1, int a2)
+{
+    S36 v39;
+    S12 v28;
+    float v26;
+    S12 v21;
+    S12 v11;
+    float v5;
+
+    ((Unk *)a0)->Func_00401e20((int)&v21, a1);
+    ((Unk *)(a1 + 12))->Func_00401e20((int)&v11, a1);
+    v5 = ((Unk *)&v11)->Func_00413530();
+    v26 = Func_00401640(((Unk *)&v21)->Func_00401900((int)&v11), v5);
+    ((Unk *)&v21)->Func_00413100(Func_004135c0((int)&v28, v26, (int)&v11));
+    if (a2 != 0) {
+        *(float *)a2 = v26;
+    }
+    return ((Unk *)&v21)->Func_00422a10();
+}
+
+// DFMath::Distance(EVec3 const&, ELine3 const&, float*)
+float DFMath::Distance_00693710(int a0, int a1, int a2)
+{
+    float v11;
+    float v5;
+
+    v5 = DFMath::SqrDistance_00693680(a0, a1, a2);
+    __asm { fld v5
+    fsqrt
+    fstp v5 }
+    v11 = v5;
+    return v11;
+}
+
+// DFMath::SqrDistance(EVec3 const&, ESeg3 const&, float*)
+float DFMath::SqrDistance_00693750(int a0, int a1, int a2)
+{
+    S36 v39;
+    S12 v28;
+    float v26;
+    S12 v21;
+    float v11;
+    S12 v5;
+
+    ((Unk *)a0)->Func_00401e20((int)&v5, a1);
+    ((Unk *)(a1 + 12))->Func_00401e20((int)&v21, a1);
+    v11 = ((Unk *)&v5)->Func_00401900((int)&v21);
+    if (v11 <= 0.0f) {
+        v11 = 0.0f;
+    } else {
+        v26 = *(float *)(a1 + 36) * *(float *)(a1 + 36);
+        if (v11 >= v26) {
+            v11 = 1.0f;
+            ((Unk *)&v5)->Func_00413100((int)&v21);
+        } else {
+            v11 = v11 / v26;
+            ((Unk *)&v5)->Func_00413100(Func_004135c0((int)&v28, v11, (int)&v21));
+        }
+    }
+    if (a2 != 0) {
+        *(float *)a2 = v11;
+    }
+    return ((Unk *)&v5)->Func_00422a10();
+}
+
+// DFMath::Distance(EVec3 const&, ESeg3 const&, float*)
+float DFMath::Distance_00693820(int a0, int a1, int a2)
+{
+    float v11;
+    float v5;
+
+    v5 = DFMath::SqrDistance_00693750(a0, a1, a2);
+    __asm { fld v5
+    fsqrt
+    fstp v5 }
+    v11 = v5;
+    return v11;
+}
+
+// DFMath::SqrDistance(EVec3 const&, EFastSeg3 const&, float*)
+float DFMath::SqrDistance_00693860(int a0, int a1, int a2)
+{
+    S36 v39;
+    S12 v28;
+    float v26;
+    S12 v21;
+    float v11;
+    S12 v5;
+
+    ((Unk *)a0)->Func_00401e20((int)&v5, a1);
+    ((Unk *)(a1 + 12))->Func_00401e20((int)&v21, a1);
+    v11 = ((Unk *)&v5)->Func_00401900((int)&v21);
+    if (v11 <= 0.0f) {
+        v11 = 0.0f;
+    } else {
+        v26 = ((Unk *)&v21)->Func_00422a10();
+        if (v11 >= v26) {
+            v11 = 1.0f;
+            ((Unk *)&v5)->Func_00413100((int)&v21);
+        } else {
+            v11 = v11 / v26;
+            ((Unk *)&v5)->Func_00413100(Func_004135c0((int)&v28, v11, (int)&v21));
+        }
+    }
+    if (a2 != 0) {
+        *(float *)a2 = v11;
+    }
+    return ((Unk *)&v5)->Func_00422a10();
+}
+
+// DFMath::Distance(EVec3 const&, EFastSeg3 const&, float*)
+float DFMath::Distance_00693920(int a0, int a1, int a2)
+{
+    float v11;
+    float v5;
+
+    v5 = DFMath::SqrDistance_00693860(a0, a1, a2);
+    __asm { fld v5
+    fsqrt
+    fstp v5 }
+    v11 = v5;
+    return v11;
+}
+
+// DFMath::SqrDistance(ELine3 const&, ELine3 const&, float*, float*)
+float DFMath::SqrDistance_00694020(int a0, int a1, int a2, int a3)
+{
+    float v117;
+    S36 v113;
+    float v94;
+    float v93;
+    float v92;
+    float v91;
+    float v83;
+    float v70;
+    float v59;
+    float v45;
+    S12 v39;
+    S12 v28;
+    float v26;
+    S12 v21;
+    float v11;
+    float v5;
+
+    ((Unk *)a0)->Func_00401e20((int)&v28, a1);
+    ((Unk *)(a0 + 12))->Func_00401e20((int)&v39, a0);
+    ((Unk *)(a1 + 12))->Func_00401e20((int)&v21, a1);
+    v59 = ((Unk *)&v39)->Func_00422a10();
+    v92 = -((Unk *)&v39)->Func_00401900((int)&v21);
+    v83 = ((Unk *)&v21)->Func_00422a10();
+    v91 = ((Unk *)&v28)->Func_00401900((int)&v39);
+    v26 = ((Unk *)&v28)->Func_00422a10();
+    v117 = KD(v59 * v83) - v92 * v92;
+    *(int *)&v117 = *(int *)&v117 & 0x7fffffff;
+    v45 = v117;
+    if (v45 >= g_71d63c_f) {
+        v70 = -((Unk *)&v28)->Func_00401900((int)&v21);
+        v94 = 1.0f / v45;
+        v11 = (v92 * v70 - v83 * v91) * v94;
+        v93 = (v92 * v91 - v59 * v70) * v94;
+        v5 = (v59 * v11 + v92 * v93 + v91 * g_703698_d) * v11 + (v92 * v11 + v83 * v93 + v70 * g_703698_d) * v93 + v26;
+    } else {
+        v11 = Func_00401640(-v91, v59);
+        v93 = 0.0f;
+        v5 = v91 * v11 + v26;
+    }
+    if (a2 != 0) {
+        *(float *)a2 = v11;
+    }
+    if (a3 != 0) {
+        *(float *)a3 = v93;
+    }
+    *(int *)&v5 = *(int *)&v5 & 0x7fffffff;
+    return v5;
+}
+
+// DFMath::Distance(ELine3 const&, ELine3 const&, float*, float*)
+float DFMath::Distance_006941c0(int a0, int a1, int a2, int a3)
+{
+    float v11;
+    float v5;
+
+    v5 = DFMath::SqrDistance_00694020(a0, a1, a2, a3);
+    __asm { fld v5
+    fsqrt
+    fstp v5 }
+    v11 = v5;
+    return v11;
+}
+
+// DFMath::SqrDistance(ELine3 const&, EFastSeg3 const&, float*, float*)
+float DFMath::SqrDistance_00694200(int a0, int a1, int a2, int a3)
+{
+    S36 v24;
+    float v19;
+    S12 v8;
+    S12 v157;
+    S12 v153;
+    S12 v117;
+    float v113;
+    float v94;
+    float v93;
+    float v92;
+    float v91;
+    float v83;
+    float v70;
+    float v59;
+    float v45;
+    S12 v39;
+    S12 v28;
+    float v26;
+    S12 v21;
+    float v11;
+    float v5;
+
+    ((Unk *)a0)->Func_00401e20((int)&v28, a1);
+    ((Unk *)(a0 + 12))->Func_00401e20((int)&v39, a0);
+    ((Unk *)(a1 + 12))->Func_00401e20((int)&v21, a1);
+    v59 = ((Unk *)&v39)->Func_00422a10();
+    v92 = -((Unk *)&v39)->Func_00401900((int)&v21);
+    v83 = ((Unk *)&v21)->Func_00422a10();
+    v91 = ((Unk *)&v28)->Func_00401900((int)&v39);
+    v26 = ((Unk *)&v28)->Func_00422a10();
+    v19 = KD(v59 * v83) - v92 * v92;
+    *(int *)&v19 = *(int *)&v19 & 0x7fffffff;
+    v45 = v19;
+    if (v45 >= g_71d63c_f) {
+        v70 = -((Unk *)&v28)->Func_00401900((int)&v21);
+        v94 = 1.0f / v45;
+        v93 = (v92 * v91 - v59 * v70) * v94;
+        if (v93 < 0.0f) {
+            v93 = 0.0f;
+            v11 = -Func_00401640(v91, v59);
+            ((Unk *)&v28)->Func_004130b0(Func_004135c0((int)&v153, v11, (int)&v39));
+            v5 = ((Unk *)&v28)->Func_00422a10();
+        } else {
+            if (v93 > 1.0f) {
+                v93 = 1.0f;
+                ((Unk *)&v28)->Func_00401e20((int)&v117, (int)&v21);
+                v113 = v91 + v92;
+                v11 = -Func_00401640(v113, v59);
+                ((Unk *)&v117)->Func_004130b0(Func_004135c0((int)&v157, v11, (int)&v39));
+                v5 = ((Unk *)&v117)->Func_00422a10();
+            } else {
+                v11 = (v92 * v70 - v83 * v91) * v94;
+                v5 = (v59 * v11 + v92 * v93 + v91 * g_703698_d) * v11 + (v92 * v11 + v83 * v93 + v70 * g_703698_d) * v93 + v26;
+            }
+        }
+    } else {
+        v11 = Func_00401640(-v91, v59);
+        v93 = 0.0f;
+        v5 = v91 * v11 + v26;
+    }
+    if (a2 != 0) {
+        *(float *)a2 = v11;
+    }
+    if (a3 != 0) {
+        *(float *)a3 = v93;
+    }
+    *(int *)&v5 = *(int *)&v5 & 0x7fffffff;
+    return v5;
+}
+
+// DFMath::SqrDistance(EVec3 const&, EBox3 const&)
+float DFMath::SqrDistance_006944f0(int a0, int a1)
+{
+    S24 v21;
+    S12 v11;
+    S12 v5;
+
+    return ((Unk *)((Unk *)((Unk *)a1)->Func_0042e5c0((int)&v5, a0))->Func_00401e20((int)&v11, a0))->Func_00422a10();
+}
+
+// DFMath::Distance(EVec3 const&, EBox3 const&)
+float DFMath::Distance_00694520(int a0, int a1)
+{
+    float v11;
+    float v5;
+
+    v5 = DFMath::SqrDistance_006944f0(a0, a1);
+    __asm { fld v5
+    fsqrt
+    fstp v5 }
+    v11 = v5;
+    return v11;
+}
+
+// DFMath::Distance(EBox3 const&, EBox3 const&)
+float DFMath::Distance_00694690(int a0, int a1)
+{
+    float v11;
+    float v5;
+
+    v5 = DFMath::SqrDistance_00694550(a0, a1);
+    __asm { fld v5
+    fsqrt
+    fstp v5 }
+    v11 = v5;
+    return v11;
+}
+
+// DFMath::TestIntersection(EFastSeg3 const&, float, EBox3 const&)
+bool DFMath::TestIntersection_006946c0(int a0, float a1, int a2)
+{
+    S56 v83;
+    S60 v70;
+    S60 v59;
+    S60 v45;
+    float v39;
+    float v28;
+    float v26;
+    float v21;
+    float v11;
+    float v5;
+
+    ((Unk *)&v39)->Func_00413970();
+    v39 = *(float *)a2 - a1;
+    v28 = *(float *)(a2 + 4) - a1;
+    v26 = *(float *)(a2 + 8) - a1;
+    v21 = *(float *)(a2 + 12) + a1;
+    v11 = *(float *)(a2 + 16) + a1;
+    v5 = *(float *)(a2 + 20) + a1;
+    return Func_00401d00(a0, (int)&v39);
+}
+
+// DFMath::FindIntersection(EFastSeg3 const&, float, EBox3 const&, float&)
+bool DFMath::FindIntersection_00694730(int a0, float a1, int a2, int a3)
+{
+    S12 v39;
+    S12 v28;
+    int v26;
+    S12 v21;
+    S60 v11;
+    S24 v5;
+
+    ((Unk *)a2)->Func_00413e20((int)&v5, a1);
+    ((Unk *)(a0 + 12))->Func_00401e20((int)&v28, a0);
+    return DFMath::FindIntersection_00694ea0(a0, (int)&v28, 1.0f, (int)&v5, a3, (int)&v26);
+}
+
+// DFMath::TestIntersection(EVec3 const&, EVec3 const&, float, float, ESSECube const&)
+bool DFMath::TestIntersection_00694790(int a0, int a1, float a2, float a3, int a4)
+{
+    S12 v70;
+    S60 v59;
+    S12 v45;
+    float v39;
+    float v28;
+    float v26;
+    float v21;
+    S12 v11;
+    S12 v5;
+
+    v21 = a3 * 0.5f + *(float *)(a4 + 12);
+    v39 = v21;
+    v28 = v21;
+    v26 = v21;
+    ((Unk *)a1)->Func_00401e80((int)&v11, (float)(a2 * 0.5f));
+    ((Unk *)((Unk *)a0)->Func_00401dc0((int)&v45, (int)&v11))->Func_00401e20((int)&v5, a4);
+    return Func_00401b30((int)&v39, (int)&v11, (int)&v5);
+}
+
+// DFMath::FindIntersection(EVec3 const&, EVec3 const&, float, ETri3 const&, float&, EVec2*)
+int DFMath::FindIntersection_00694980(int a0, int a1, float a2, int a3, int a4, int a5)
+{
+    int v94;
+    S24 v93;
+    float v92;
+    S36 v91;
+    float v83;
+    S12 v70;
+    S12 v59;
+    float v45;
+    S12 v39;
+    float v28;
+    S12 v26;
+    S12 v21;
+    float v11;
+    float v5;
+
+    ((Unk *)(a3 + 12))->Func_00401e20((int)&v70, a3);
+    ((Unk *)(a3 + 24))->Func_00401e20((int)&v39, a3);
+    ((Unk *)a1)->Func_00418a10((int)&v26, (int)&v70);
+    v28 = ((Unk *)&v39)->Func_00401900((int)&v26);
+    v92 = v28;
+    *(int *)&v92 = *(int *)&v92 & 0x7fffffff;
+    if (v92 < g_71d63c_f) {
+        return 0;
+    }
+    ((Unk *)a0)->Func_00401e20((int)&v59, a3);
+    v5 = 1.0f / v28;
+    v11 = ((Unk *)&v59)->Func_00401900((int)&v26) * v5;
+    if (v11 < 0.0f || v11 > 1.0f) {
+        return 0;
+    }
+    ((Unk *)&v59)->Func_00418a10((int)&v21, (int)&v39);
+    v45 = ((Unk *)a1)->Func_00401900((int)&v21) * v5;
+    if (v45 < 0.0f || v45 + v11 > 1.0f) {
+        return 0;
+    }
+    v83 = ((Unk *)&v70)->Func_00401900((int)&v21) * v5;
+    if (v83 >= 0.0f && v83 <= a2) {
+        if (a5 != 0) {
+            *(float *)a5 = v45;
+            *(float *)(a5 + 4) = v11;
+        }
+        *(float *)a4 = v83;
+        if (v28 < 0.0f) {
+            v94 = 1;
+        } else {
+            v94 = 0;
+        }
+        return v94 | 0x3000;
+    }
+    return 0;
+}
+
+// DFMath::FindIntersectionCullBackfacing(EVec3 const&, EVec3 const&, float, ETri3 const&, float&, EVec2*)
+int DFMath::FindIntersectionCullBackfacing_00694b30(int a0, int a1, float a2, int a3, int a4, int a5)
+{
+    S60 v91;
+    float v83;
+    float v70;
+    S12 v59;
+    S12 v45;
+    float v39;
+    S12 v28;
+    float v26;
+    S12 v21;
+    S12 v11;
+    float v5;
+
+    ((Unk *)(a3 + 12))->Func_00401e20((int)&v59, a3);
+    ((Unk *)(a3 + 24))->Func_00401e20((int)&v28, a3);
+    ((Unk *)a1)->Func_00418a10((int)&v21, (int)&v59);
+    v26 = ((Unk *)&v28)->Func_00401900((int)&v21);
+    if (v26 < g_71d63c_f) {
+        return 0;
+    }
+    ((Unk *)a0)->Func_00401e20((int)&v45, a3);
+    v5 = ((Unk *)&v45)->Func_00401900((int)&v21);
+    if (v5 < 0.0f || v5 > v26) {
+        return 0;
+    }
+    ((Unk *)&v45)->Func_00418a10((int)&v11, (int)&v28);
+    v39 = ((Unk *)a1)->Func_00401900((int)&v11);
+    if (v39 < 0.0f || v39 + v5 > v26) {
+        return 0;
+    }
+    v70 = ((Unk *)&v59)->Func_00401900((int)&v11);
+    if (v70 >= 0.0f) {
+        v70 = v70 / v26;
+        if (v70 <= a2) {
+            if (a5 != 0) {
+                v83 = 1.0f / v26;
+                *(float *)a5 = v83 * v39;
+                *(float *)(a5 + 4) = v83 * v5;
+            }
+            *(float *)a4 = v70;
+            return 0x3000;
+        }
+    }
+    return 0;
+}
+
+// DFMath::TestIntersection(ESeg3 const&, ESphere const&)
+bool DFMath::TestIntersection_00694ca0(int a0, int a1)
+{
+    int v5;
+
+    return DFMath::FindIntersection_00694cc0(a0, a1, (int)&v5);
+}
+
+// DFMath::FindIntersection(ESeg3 const&, ESphere const&, float&)
+bool DFMath::FindIntersection_00694cc0(int a0, int a1, int a2)
+{
+    float v59;
+    S12 v45;
+    float v39;
+    S12 v28;
+    float v26;
+    float v21;
+    float v11;
+    float v5;
+
+    ((Unk *)a1)->Func_00401e20((int)&v28, a0);
+    v26 = ((Unk *)&v28)->Func_00401900((int)&v28);
+    v21 = *(float *)(a1 + 12) * *(float *)(a1 + 12);
+    if (v26 <= v21) {
+        *(float *)a2 = 0.0f;
+        return true;
+    }
+    v11 = ((Unk *)&v28)->Func_00401900(a0 + 24);
+    if (v11 < 0.0f) {
+        return false;
+    }
+    v39 = v26 - v11 * v11;
+    if (v39 > v21) {
+        return false;
+    }
+    v59 = KD(v21) - v39;
+    __asm { fld v59
+    fsqrt
+    fstp v59 }
+    v5 = v59;
+    *(float *)a2 = v11 - v5;
+    return *(float *)a2 < *(float *)(a0 + 36);
+}
+
+// DFMath::FindIntersectionCullBackfacing(ESeg3 const&, ESphere const&, float&)
+bool DFMath::FindIntersectionCullBackfacing_00694db0(int a0, int a1, int a2)
+{
+    float v59;
+    S12 v45;
+    float v39;
+    S12 v28;
+    float v26;
+    float v21;
+    float v11;
+    float v5;
+
+    ((Unk *)a1)->Func_00401e20((int)&v28, a0);
+    v21 = ((Unk *)&v28)->Func_00401900(a0 + 24);
+    if (v21 < 0.0f) {
+        return false;
+    }
+    v26 = ((Unk *)&v28)->Func_00401900((int)&v28);
+    v11 = *(float *)(a1 + 12) * *(float *)(a1 + 12);
+    if (v26 <= v11) {
+        *(float *)a2 = 0.0f;
+        return true;
+    }
+    v39 = v26 - v21 * v21;
+    if (v39 > v11) {
+        return false;
+    }
+    v59 = KD(v11) - v39;
+    __asm { fld v59
+    fsqrt
+    fstp v59 }
+    v5 = v59;
+    *(float *)a2 = v21 - v5;
+    return *(float *)a2 < *(float *)(a0 + 36);
+}
+
+// DFMath::FindIntersection(ETri3 const&, ESphere const&, float*, float*, float*)
+int DFMath::FindIntersection_00695400(int a0, int a1, int a2, int a3, int a4)
+{
+    float v26;
+    float v21;
+    int v11;
+    float v5;
+
+    v21 = Func_00693960(a1, a0, (int)&v5, (int)&v26);
+    if (*(float *)(a1 + 12) * *(float *)(a1 + 12) < v21) {
+        return 0;
+    }
+    if (v5 == 0.0f) {
+        if (v26 == 0.0f) {
+            v11 = 0x1000;
+        } else {
+            if (v26 < 1.0f) {
+                v11 = 0x2002;
+            } else {
+                v11 = 0x1002;
+            }
+        }
+    } else {
+        if (v5 < 1.0f) {
+            if (v26 == 0.0f) {
+                v11 = 0x2000;
+            } else {
+                if (v5 + v26 - g_71d63c_f < 1.0f) {
+                    v11 = 0x3000;
+                } else {
+                    v11 = 0x2001;
+                }
+            }
+        } else {
+            v11 = 0x1001;
+        }
+    }
+    if (a2 != 0) {
+        *(float *)a2 = v21;
+    }
+    if (a3 != 0) {
+        *(float *)a3 = v5;
+    }
+    if (a4 != 0) {
+        *(float *)a4 = v26;
+    }
+    return v11;
+}
+
+// ETri3::CalculateProjection(EVec3 const&, float&, float&) const
+void ETri3::CalculateProjection(int a0, int a1, int a2)
+{
+    float v21;
+    float v11;
+    float v5;
+
+    v21 = ((Unk *)a0)->Func_00401900((int)this);
+    v11 = ((Unk *)a0)->Func_00401900((int)this + 12);
+    v5 = ((Unk *)a0)->Func_00401900((int)this + 24);
+    *(float *)a1 = v21;
+    *(float *)a2 = *(float *)a1;
+    if (v11 < *(float *)a1) {
+        *(float *)a1 = v11;
+    } else {
+        if (v11 > *(float *)a2) {
+            *(float *)a2 = v11;
+        }
+    }
+    if (v5 < *(float *)a1) {
+        *(float *)a1 = v5;
+        return;
+    }
+    if (v5 > *(float *)a2) {
+        *(float *)a2 = v5;
+    }
+}
+
+// DFMath::TestIntersection(ESphere const&, EBox3 const&)
+bool DFMath::TestIntersection_00695fe0(int a0, int a1)
+{
+    float v59;
+    float v45;
+    float v39;
+    float v28;
+    float v26;
+    float v21;
+    float v11;
+    float v5;
+
+    v11 = 0.0f;
+    v5 = *(float *)(a0 + 12) * *(float *)(a0 + 12);
+    if (*(float *)a0 < *(float *)a1) {
+        v21 = KD(*(float *)a0) - *(float *)a1;
+        v11 = v11 + RetF(v21 * v21);
+    } else {
+        if (*(float *)a0 > *(float *)(a1 + 12)) {
+            v26 = KD(*(float *)a0) - *(float *)(a1 + 12);
+            v11 = v11 + RetF(v26 * v26);
+        }
+    }
+    if (v11 > v5) {
+        return false;
+    }
+    if (*(float *)(a0 + 4) < *(float *)(a1 + 4)) {
+        v28 = KD(*(float *)(a0 + 4)) - *(float *)(a1 + 4);
+        v11 = v11 + RetF(v28 * v28);
+    } else {
+        if (*(float *)(a0 + 4) > *(float *)(a1 + 16)) {
+            v39 = KD(*(float *)(a0 + 4)) - *(float *)(a1 + 16);
+            v11 = v11 + RetF(v39 * v39);
+        }
+    }
+    if (v11 > v5) {
+        return false;
+    }
+    if (*(float *)(a0 + 8) < *(float *)(a1 + 8)) {
+        v45 = KD(*(float *)(a0 + 8)) - *(float *)(a1 + 8);
+        v11 = v11 + RetF(v45 * v45);
+    } else {
+        if (*(float *)(a0 + 8) > *(float *)(a1 + 20)) {
+            v59 = KD(*(float *)(a0 + 8)) - *(float *)(a1 + 20);
+            v11 = v11 + RetF(v59 * v59);
+        }
+    }
+    if (v11 > v5) {
+        return false;
+    }
+    return true;
+}
+
+// DFMath::TestIntersection(EBox3 const&, ECube const&)
+bool DFMath::TestIntersection_00696190(int a0, int a1)
+{
+    return *(float *)(a0 + 12) >= *(float *)a1 && *(float *)a1 + *(float *)(a1 + 12) >= *(float *)a0 && *(float *)(a0 + 16) >= *(float *)(a1 + 4) && *(float *)(a1 + 4) + *(float *)(a1 + 12) >= *(float *)(a0 + 4) && *(float *)(a0 + 20) >= *(float *)(a1 + 8) && *(float *)(a1 + 8) + *(float *)(a1 + 12) >= *(float *)(a0 + 8);
+}
+
+// DFMath::TestIntersection(EBox3 const&, ESSECube const&)
+bool DFMath::TestIntersection_00696240(int a0, int a1)
+{
+    return *(float *)a1 - *(float *)(a1 + 12) <= *(float *)(a0 + 12) && *(float *)(a1 + 4) - *(float *)(a1 + 12) <= *(float *)(a0 + 16) && *(float *)(a1 + 8) - *(float *)(a1 + 12) <= *(float *)(a0 + 20) && *(float *)a1 + *(float *)(a1 + 12) >= *(float *)a0 && *(float *)(a1 + 4) + *(float *)(a1 + 12) >= *(float *)(a0 + 4) && *(float *)(a1 + 8) + *(float *)(a1 + 12) >= *(float *)(a0 + 8);
+}
+
+// DFMath::TestIntersection(EBox3 const&, EBox3 const&)
+bool DFMath::TestIntersection_00696300(int a0, int a1)
+{
+    return *(float *)(a0 + 12) >= *(float *)a1 && *(float *)a0 <= *(float *)(a1 + 12) && *(float *)(a0 + 16) >= *(float *)(a1 + 4) && *(float *)(a0 + 4) <= *(float *)(a1 + 16) && *(float *)(a0 + 20) >= *(float *)(a1 + 8) && *(float *)(a0 + 8) <= *(float *)(a1 + 20);
+}
+
+// DFMath::FindIntersection(EBox3 const&, EBox3 const&, EBox3&)
+bool DFMath::FindIntersection_006963a0(int a0, int a1, int a2)
+{
+    float v157;
+    float v153;
+    float v117;
+    float v113;
+    float v94;
+    float v93;
+    float v92;
+    float v91;
+    float v83;
+    float v70;
+    float v59;
+    float v45;
+    float v39;
+    float v28;
+    float v26;
+    float v21;
+    float v11;
+    float v5;
+
+    if (!DFMath::TestIntersection_00696300(a0, a1)) {
+        return false;
+    }
+    v11 = *(float *)a0;
+    v5 = *(float *)a1;
+    if (v11 > v5) {
+        v93 = v11;
+    } else {
+        v93 = v5;
+    }
+    *(float *)a2 = v93;
+    v26 = *(float *)(a0 + 4);
+    v21 = *(float *)(a1 + 4);
+    if (v26 > v21) {
+        v94 = v26;
+    } else {
+        v94 = v21;
+    }
+    *(float *)(a2 + 4) = v94;
+    v39 = *(float *)(a0 + 8);
+    v28 = *(float *)(a1 + 8);
+    if (v39 > v28) {
+        v113 = v39;
+    } else {
+        v113 = v28;
+    }
+    *(float *)(a2 + 8) = v113;
+    v59 = *(float *)(a0 + 12);
+    v45 = *(float *)(a1 + 12);
+    if (v59 < v45) {
+        v117 = v59;
+    } else {
+        v117 = v45;
+    }
+    *(float *)(a2 + 12) = v117;
+    v83 = *(float *)(a0 + 16);
+    v70 = *(float *)(a1 + 16);
+    if (v83 < v70) {
+        v153 = v83;
+    } else {
+        v153 = v70;
+    }
+    *(float *)(a2 + 16) = v153;
+    v92 = *(float *)(a0 + 20);
+    v91 = *(float *)(a1 + 20);
+    if (v92 < v91) {
+        v157 = v92;
+    } else {
+        v157 = v91;
+    }
+    *(float *)(a2 + 20) = v157;
+    return true;
+}
+
+// DFMath::TestIntersection(EBox3 const&, ECylinder const&)
+bool DFMath::TestIntersection_00696520(int a0, int a1)
+{
+    float v59;
+    float v45;
+    float v39;
+    float v28;
+    float v26;
+    float v21;
+    float v11;
+    float v5;
+
+    if (*(float *)(a1 + 4) > *(float *)(a0 + 16) || *(float *)(a1 + 4) + *(float *)(a1 + 16) < *(float *)(a0 + 4)) {
+        return false;
+    }
+    v21 = (*(float *)a0 + *(float *)(a0 + 12)) * 0.5f;
+    v28 = (*(float *)(a0 + 8) + *(float *)(a0 + 20)) * 0.5f;
+    v5 = (*(float *)(a0 + 12) - *(float *)a0) * 0.5f;
+    v11 = (*(float *)(a0 + 20) - *(float *)(a0 + 8)) * 0.5f;
+    v45 = KD(*(float *)a1) - v21;
+    *(int *)&v45 = *(int *)&v45 & 0x7fffffff;
+    v39 = v45;
+    v59 = KD(*(float *)(a1 + 8)) - v28;
+    *(int *)&v59 = *(int *)&v59 & 0x7fffffff;
+    v26 = v59;
+    if (v5 + *(float *)(a1 + 12) < v39 || v11 + *(float *)(a1 + 12) < v26) {
+        return false;
+    }
+    v39 = v39 - v5;
+    v26 = v26 - v11;
+    if (v39 < 0.0f || v26 < 0.0f) {
+        return true;
+    }
+    if (v39 * v39 + v26 * v26 > RetF(*(float *)(a1 + 12) * *(float *)(a1 + 12))) {
+        return false;
+    }
+    return true;
+}
+
+// DFMath::TestIntersection(EBox3 const&, EFrustum const&)
+bool DFMath::TestIntersection_00696690(int a0, int a1)
+{
+    float v59;
+    float v45;
+    float v39;
+    int v28;
+    float v26;
+    float v21;
+    float v11;
+    int v5;
+
+    if (!*(unsigned char *)a1) {
+        return false;
+    }
+    if (!DFMath::TestIntersection_00696300(a0, a1 + 196)) {
+        return false;
+    }
+    v5 = 0;
+    for (; v5 < 6; v5 = v5 + 1) {
+        v28 = a1 + (v5 << 4) + 4;
+        if (*(float *)(v28 + 8) >= 0.0f) {
+            v39 = *(float *)(a0 + 8);
+        } else {
+            v39 = *(float *)(a0 + 20);
+        }
+        if (*(float *)(v28 + 4) >= 0.0f) {
+            v45 = *(float *)(a0 + 4);
+        } else {
+            v45 = *(float *)(a0 + 16);
+        }
+        if (*(float *)v28 >= 0.0f) {
+            v59 = *(float *)a0;
+        } else {
+            v59 = *(float *)(a0 + 12);
+        }
+        v26 = v59;
+        v21 = v45;
+        v11 = v39;
+        if (((Unk *)v28)->Func_00401900((int)&v26) + *(float *)(v28 + 12) > 0.0f) {
+            return false;
+        }
+    }
+    return true;
+}
+
+// DFMath::TestIntersection(ECylinder const&, ECylinder const&)
+bool DFMath::TestIntersection_006967b0(int a0, int a1)
+{
+    float v5;
+
+    v5 = *(float *)(a0 + 12) + *(float *)(a1 + 12);
+    if (Func_00401850(a0, a1) > v5 * v5) {
+        return false;
+    }
+    if (*(float *)(a1 + 4) + *(float *)(a1 + 16) < *(float *)(a0 + 4) || *(float *)(a0 + 4) + *(float *)(a0 + 16) < *(float *)(a1 + 4)) {
+        return false;
+    }
+    return true;
+}
+
+float Func_00696cc0(int a0, int a1)
+{
+    float v5;
+
+    v5 = *(float *)a0 * *(float *)a1 + *(float *)(a0 + 4) * *(float *)(a1 + 4) + *(float *)(a0 + 8) * *(float *)(a1 + 8);
+    return v5;
+}
+
+float Func_00696d00(int a0)
+{
+    float v5;
+
+    v5 = *(float *)a0 * *(float *)a0 + *(float *)(a0 + 4) * *(float *)(a0 + 4) + *(float *)(a0 + 8) * *(float *)(a0 + 8);
+    return v5;
+}
+
+int Class_006970c0::Func_006970c0(int a0)
+{
+    float v59;
+    float v45;
+    float v39;
+    int v28;
+    float v26;
+    float v21;
+    float v11;
+    float v5;
+
+    v39 = m_10;
+    v28 = (int)this + 8;
+    v26 = v39 * *(float *)v28;
+    v21 = v39 * *(float *)(v28 + 4);
+    v11 = v26;
+    v5 = v21;
+    v59 = v11 + m_0;
+    v45 = v5 + m_4;
+    *(float *)a0 = v59;
+    *(float *)(a0 + 4) = v45;
+    return a0;
+}
+
+int Class_006971f0::Func_006971f0(int a0, float a1)
+{
+    S48 v11;
+    S60 v5;
+
+    return (!SphereLineCollision((int)this, a0, a1) && !SphereLineCollision((int)this, a0 + 12, a1) && !SphereLineCollision((int)this, a0 + 24, a1) ? 0 : 1) + (!SphereLineCollision((int)this + 12, a0, a1) && !SphereLineCollision((int)this + 12, a0 + 12, a1) && !SphereLineCollision((int)this + 12, a0 + 24, a1) ? 0 : 1) + (!SphereLineCollision((int)this + 24, a0, a1) && !SphereLineCollision((int)this + 24, a0 + 12, a1) && !SphereLineCollision((int)this + 24, a0 + 24, a1) ? 0 : 1);
+}
+
+int Class_006976d0::Func_006976d0(int a0, int a1)
+{
+    S12 v91;
+    S60 v83;
+    float v70;
+    S12 v59;
+    S12 v45;
+    float v39;
+    S12 v28;
+    S12 v26;
+    S12 v21;
+    float v11;
+    S12 v5;
+
+    ((Unk *)((int)this + 12))->Func_00401e20((int)&v28, (int)this);
+    ((Unk *)a1)->Func_00401e20((int)&v21, (int)this);
+    ((Unk *)((int)this + 24))->Func_00401e20((int)&v26, (int)this);
+    ((Unk *)&v28)->Func_00418a10((int)&v59, (int)&v26);
+    ((Unk *)&v28)->Func_00418a10((int)&v5, (int)&v21);
+    ((Unk *)&v21)->Func_00418a10((int)&v45, (int)&v26);
+    v11 = 1.0f / ((Unk *)&v59)->Func_00401900((int)&v59);
+    v70 = ((Unk *)&v45)->Func_00401900((int)&v59) * v11;
+    v39 = ((Unk *)&v5)->Func_00401900((int)&v59) * v11;
+    *(float *)a0 = v70;
+    *(float *)(a0 + 4) = v39;
+    return a0;
+}

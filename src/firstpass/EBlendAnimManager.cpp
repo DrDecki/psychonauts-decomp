@@ -1,0 +1,530 @@
+// First pass, EBlendAnimManager.cpp.
+
+#include "firstpass.h"
+
+struct S8 { int m[2]; };
+struct S28 { int m[7]; };
+struct S60 { int m[15]; };
+struct S260 { int m[65]; };
+struct S264 { int m[66]; };
+
+// globals, named after their address
+extern int g_781d90;
+
+// member functions of any class
+struct Unk {
+    bool Func_0040b9a0();
+    bool Func_0040b9f0();
+    bool Func_0048ee50(int);
+    int Func_0048efe0(int, int);
+    int Func_0048f730();
+    int Func_0048fae0(const char *, int, int, int);
+    int Func_0048fae0(int, int, int, int);
+    int Func_0048fbb0();
+    int Func_0048fd80(int);
+    int Func_0048fe30(int);
+    int Func_0048fe60(int);
+    int Func_0048fea0(int, int, int);
+    void Func_00490000();
+    bool Func_00490070(int);
+    int Func_00490100(int);
+    bool Func_004901a0(int);
+    int Func_004902b0(int, int);
+    void Func_00490370();
+    void Func_004903c0();
+    int Func_00490430();
+    void Func_00490460();
+};
+
+int Func_006a6e10(int, int);
+int Func_006a6e30(int, int, int);
+int Func_006ed156(int, int, int);
+
+class Class_0048f730 : public Unk {
+public:
+    int Func_0048f730();
+};
+
+class Class_0048fae0 : public Unk {
+public:
+    int Func_0048fae0(int a0, int a1, int a2, int a3);
+
+    char pad0[0xb];
+    unsigned char m_b;
+    int m_c;
+    int m_10;
+    int m_14;
+    int m_18;
+    int m_1c;
+    int m_20;
+    int m_24;
+    int m_28;
+    int m_2c;
+};
+
+class Class_0048fe30 : public Unk {
+public:
+    int Func_0048fe30(int a0);
+    int Func_0048fe60(int a0);
+
+    char pad0[0x18];
+    int m_18;
+};
+
+class Class_0048fea0 : public Unk {
+public:
+    int Func_0048fea0(int a0, int a1, int a2);
+
+    int m_0;
+    int m_4;
+    int m_8;
+    char padc[0x14];
+    int m_20;
+};
+
+class Class_00490000 : public Unk {
+public:
+    void Func_00490000();
+
+    int m_0;
+    char pad4[0x8];
+    int m_c;
+};
+
+class Class_00490370 : public Unk {
+public:
+    void Func_00490370();
+
+    char pad0[0x4];
+    int m_4;
+    int m_8;
+};
+
+class Class_004903c0 : public Unk {
+public:
+    void Func_004903c0();
+
+    int m_0;
+    int m_4;
+    int m_8;
+    int m_c;
+    int m_10;
+    int m_14;
+};
+
+class Class_00490430 : public Unk {
+public:
+    int Func_00490430();
+
+    int m_0;
+    int m_4;
+};
+
+class Class_00490460 : public Unk {
+public:
+    void Func_00490460();
+
+    char pad0[0x4];
+    int m_4;
+};
+
+class EBlendAnim : public Unk {
+public:
+    int Construct();
+};
+
+class EBlendAnimManager : public Unk {
+public:
+    int Construct();
+    int getBlendAnimCacheRef(int a0);
+    int getBlendAnim(int a0);
+    bool purgeBlendAnim(int a0);
+    void GetMemUsage();
+    int StartAsyncRequest();
+    void AbortAsyncRequest_0048f7a0(int a0);
+    void AbortAsyncRequest_0048f7e0(int a0);
+    bool HasPendingAsyncRequest(int a0);
+    void DoWork(int a0);
+    void FinishAsyncRequests();
+    int loadBlendAnim(int);
+
+    char pad0[0x4];
+    int m_4;
+    int m_8;
+    char padc[0x50];
+    int m_5c;
+};
+
+class EBlendAnimShared : public Unk {
+public:
+    int Construct();
+    bool loadFromMemoryFixup(int, int);
+    int loadFromMemory_0048bd90(int);
+};
+
+class EFileManager : public Unk {
+public:
+    int GetFullPath(int, int, int, int);
+};
+
+class EHashBase : public Unk {
+public:
+    int Construct(int);
+};
+
+class EQueuedReloadAnim : public Unk {
+public:
+    bool Close();
+    int GetData();
+};
+
+class SingletonDFConsole : public Unk {
+public:
+    static int AddStringf(const char *, int);
+};
+
+// EBlendAnimManager::EBlendAnimManager()
+int EBlendAnimManager::Construct()
+{
+    S8 v21;
+    S60 v11;
+    int v5;
+
+    m_4 = 0;
+    m_8 = 0;
+    Func_0048efe0(11, 0x400);
+    ((Unk *)((int)this + 24))->Func_0048fea0(11, 0x400, 0x20000);
+    v5 = (int)_aligned_malloc(48, 16);
+    m_5c = v5 != 0 ? ((Unk *)v5)->Func_0048fae0("BlendAnim Requests", 20, 0, 11) : 0;
+    return (int)this;
+}
+
+// EBlendAnimManager::getBlendAnimCacheRef(char const*)
+int EBlendAnimManager::getBlendAnimCacheRef(int a0)
+{
+    S28 v11;
+    S264 v5;
+
+    (int)strncpy((char *)(int)&v5, (const char *)((EFileManager *)g_781d90)->GetFullPath(a0, 9, 0, 0), 0x103);
+    *(char *)((char *)&v5 + 259) = 0;
+    return ((Unk *)((int)this + 24))->Func_00490100((int)&v5);
+}
+
+// EBlendAnimManager::getBlendAnim(char const*)
+int EBlendAnimManager::getBlendAnim(int a0)
+{
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v5 = loadBlendAnim(a0);
+    if (v5 == 0) {
+        SingletonDFConsole::AddStringf("Can't find cached file for blend anim '%s'\n", a0);
+    }
+    v11 = 0;
+    if (v5 != 0) {
+        v39 = *(int *)(v5 + 12);
+        if (v39 != 0) {
+            v26 = (int)_aligned_malloc(0x124, 16);
+            v11 = v26 != 0 ? ((EBlendAnim *)v26)->Construct() : 0;
+            v28 = (int)_aligned_malloc(36, 16);
+            v21 = v28 != 0 ? ((EBlendAnimShared *)v28)->Construct() : 0;
+            if (v11 == 0) {
+                SingletonDFConsole::AddStringf("Can't create blend anim '%s' - out of memory?\n", a0);
+                return 0;
+            }
+            ((EBlendAnimShared *)v21)->loadFromMemory_0048bd90(v5);
+            *(int *)v11 = v21;
+            *(unsigned char *)(v11 + 0x110) = 1;
+            Func_0048ee50(v11);
+        }
+    }
+    return v11;
+}
+
+// EBlendAnimManager::purgeBlendAnim(char const*)
+bool EBlendAnimManager::purgeBlendAnim(int a0)
+{
+    int v11;
+    S60 v5;
+
+    if (((Unk *)((int)this + 24))->Func_00490070(a0)) {
+        ((Unk *)((int)this + 24))->Func_004901a0(a0);
+    } else {
+        return false;
+    }
+    return true;
+}
+
+int Class_0048f730::Func_0048f730()
+{
+    int v5;
+
+    v5 = 0;
+    return v5;
+}
+
+// EBlendAnimManager::GetMemUsage()
+void EBlendAnimManager::GetMemUsage()
+{
+}
+
+// EBlendAnimManager::StartAsyncRequest()
+int EBlendAnimManager::StartAsyncRequest()
+{
+    int v11;
+    int v5;
+
+    v5 = ((Unk *)m_5c)->Func_0048fbb0();
+    if (v5 == 0) {
+        return 0;
+    }
+    v11 = ((Unk *)m_5c)->Func_0048fe30(v5);
+    return v11;
+}
+
+// EBlendAnimManager::AbortAsyncRequest(BlendAnimRequest*)
+void EBlendAnimManager::AbortAsyncRequest_0048f7a0(int a0)
+{
+    if (a0 != 0 && Bool((int)(*(int *)a0 != 0))) {
+        ((Unk *)m_5c)->Func_0048fd80(a0);
+    }
+}
+
+// EBlendAnimManager::AbortAsyncRequest(EBlendAnimShared*)
+void EBlendAnimManager::AbortAsyncRequest_0048f7e0(int a0)
+{
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v5 = 0;
+    v11 = *(int *)(m_5c + 24);
+    for (; v5 <= *(int *)(m_5c + 20); v5 = v5 + 1, v11 = v11 + 80) {
+        if (!Bool((int)(*(int *)v11 != 0))) {
+            continue;
+        }
+        if (*(int *)(v11 + 4) == a0) {
+            *(int *)(a0 + 28) = 0;
+            if (*(int *)(v11 + 76) != 0) {
+                v26 = *(int *)(a0 + 20);
+                if (*(int *)(v11 + 76) != v26) {
+                    v21 = *(int *)(v11 + 76);
+                    _aligned_free((void *)v21);
+                }
+            }
+            *(int *)(v11 + 4) = 0;
+            *(int *)(v11 + 76) = 0;
+        }
+    }
+}
+
+// EBlendAnimManager::HasPendingAsyncRequest(EBlendAnimShared*)
+bool EBlendAnimManager::HasPendingAsyncRequest(int a0)
+{
+    int v11;
+    int v5;
+
+    v5 = 0;
+    v11 = *(int *)(m_5c + 24);
+    for (; v5 <= *(int *)(m_5c + 20); v5 = v5 + 1, v11 = v11 + 80) {
+        if (!Bool((int)(*(int *)v11 != 0))) {
+            continue;
+        }
+        if (*(int *)(v11 + 4) == a0) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// EBlendAnimManager::DoWork(float)
+void EBlendAnimManager::DoWork(int a0)
+{
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v5 = 0;
+    v11 = *(int *)(m_5c + 24);
+    for (; v5 <= *(int *)(m_5c + 20); v5 = v5 + 1, v11 = v11 + 80) {
+        if (!Bool((int)(*(int *)v11 != 0))) {
+            continue;
+        }
+        *(int *)(v11 + 40) = *(int *)(v11 + 40) + 1;
+        if (((Unk *)(v11 + 8))->Func_0040b9f0()) {
+            if (*(int *)(v11 + 4) != 0 && *(int *)(v11 + 76) != 0) {
+                v21 = *(int *)((EQueuedReloadAnim *)(v11 + 8))->GetData();
+                v26 = *(int *)(v11 + 36);
+                Func_006ed156(*(int *)(v11 + 76), ((EQueuedReloadAnim *)(v11 + 8))->GetData(), v26);  // msvcr90.dll!memcpy
+                v28 = *(int *)(v11 + 36);
+                ((EBlendAnimShared *)*(int *)(v11 + 4))->loadFromMemoryFixup(*(int *)(v11 + 76), v28);
+            }
+            ((Unk *)m_5c)->Func_0048fd80(v11);
+        }
+    }
+}
+
+// EBlendAnimManager::FinishAsyncRequests()
+void EBlendAnimManager::FinishAsyncRequests()
+{
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v5 = 0;
+    v11 = *(int *)(m_5c + 24);
+    for (; v5 <= *(int *)(m_5c + 20); v5 = v5 + 1, v11 = v11 + 80) {
+        if (!Bool((int)(*(int *)v11 != 0))) {
+            continue;
+        }
+        ((Unk *)(v11 + 8))->Func_0040b9a0();
+        v21 = *(int *)(v11 + 36);
+        Func_006ed156(*(int *)(v11 + 76), ((EQueuedReloadAnim *)(v11 + 8))->GetData(), v21);  // msvcr90.dll!memcpy
+        v26 = *(int *)(v11 + 36);
+        ((EBlendAnimShared *)*(int *)(v11 + 4))->loadFromMemoryFixup(*(int *)(v11 + 76), v26);
+        ((EQueuedReloadAnim *)(v11 + 8))->Close();
+        ((Unk *)m_5c)->Func_0048fd80(v11);
+    }
+}
+
+int Class_0048fae0::Func_0048fae0(int a0, int a1, int a2, int a3)
+{
+    int v11;
+    int v5;
+
+    v11 = (int)_aligned_malloc(a1 * 80, 16);
+    m_18 = v11;
+    (int)strncpy((char *)(int)this, (const char *)a0, 12);
+    m_b = 0;
+    m_1c = a1;
+    m_c = a1;
+    m_28 = a3;
+    m_2c = a2;
+    v5 = 0;
+    for (; v5 < a1; v5 = v5 + 1) {
+        *(int *)(v5 * 80 + m_18) = 0;
+    }
+    m_14 = -1;
+    m_10 = 0;
+    m_20 = 0;
+    m_24 = -0x8000;
+    return (int)this;
+}
+
+int Class_0048fe30::Func_0048fe30(int a0)
+{
+    int v5;
+
+    v5 = Func_0048fe60(a0);
+    return v5;
+}
+
+int Class_0048fe30::Func_0048fe60(int a0)
+{
+    int v11;
+    int v5;
+
+    if (a0 != 0) {
+        v5 = a0 & 0xffff;
+        v11 = v5 * 80 + m_18;
+        if (*(int *)v11 == a0) {
+            return v11;
+        }
+    }
+    return 0;
+}
+
+int Class_0048fea0::Func_0048fea0(int a0, int a1, int a2)
+{
+    S28 v28;
+    int v26;
+    int v21;
+    int v11;
+    S28 v5;
+
+    v11 = (int)this + 12;
+    *(int *)(v11 + 4) = 0;
+    *(int *)(v11 + 8) = 0;
+    ((Unk *)v11)->Func_004902b0(a0, 0x200);
+    v21 = (int)this + 36;
+    ((EHashBase *)v21)->Construct(a0);
+    m_0 = 0;
+    m_4 = 0;
+    m_8 = a2;
+    v26 = m_20;
+    if (a1 != v26) {
+        ((Unk *)((int)this + 12))->Func_004902b0(a0, a1);
+    }
+    return (int)this;
+}
+
+void Class_00490000::Func_00490000()
+{
+    int v5;
+
+    if (m_0 != 0) {
+        Func_006a6e30(m_0, 11, 1);  // FreeFileName
+        m_0 = 0;
+    }
+    if (K(0)) {
+        m_0 = Func_006a6e10(0, 11);  // CopyFileName
+    }
+    if (m_c != 0) {
+        v5 = m_c;
+        _aligned_free((void *)v5);
+    }
+}
+
+void Class_00490370::Func_00490370()
+{
+    int v11;
+    int v5;
+
+    if (m_4 != 0) {
+        v5 = m_4;
+        _aligned_free((void *)v5);
+    }
+    if (m_8 != 0) {
+        v11 = m_8;
+        _aligned_free((void *)v11);
+    }
+}
+
+void Class_004903c0::Func_004903c0()
+{
+    int v5;
+
+    m_0 = 0;
+    m_c = 0;
+    m_10 = m_14;
+    v5 = 0;
+    for (; (unsigned int)v5 < m_14; v5 = v5 + 1) {
+        ((int *)m_8)[v5] = m_4 + v5 * 8;
+    }
+}
+
+int Class_00490430::Func_00490430()
+{
+    m_0 = 0;
+    m_4 = 0;
+    return (int)this;
+}
+
+void Class_00490460::Func_00490460()
+{
+    int v5;
+
+    if (m_4 != 0) {
+        v5 = m_4;
+        _aligned_free((void *)v5);
+    }
+}

@@ -1,0 +1,620 @@
+// First pass, SayLineDisplayManager.cpp.
+
+#include "firstpass.h"
+
+struct S4 { int m[1]; };
+struct S8 { int m[2]; };
+struct S24 { int m[6]; };
+struct S32 { int m[8]; };
+struct S48 { int m[12]; };
+struct S60 { int m[15]; };
+struct S256 { int m[64]; };
+
+// globals, named after their address
+extern double g_703698_d;
+extern int g_78bc20;
+
+// virtual functions of classes that are not known yet, the number is the slot in the vtable
+struct V16_ii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual int Call(int);
+};
+
+// member functions of any class
+struct Unk {
+    int Func_00408960(int, int);
+    int Func_0045a480(int, int);
+    int Func_0045a4f0();
+    int Func_00484550(int, int);
+    int Func_00485280();
+    int Func_005dc220(int);
+    void Func_005e0130(int, int);
+    int Func_005e1e00(int, int);
+    int Func_005e1e00(int, unsigned char);
+    int Func_005e1e70();
+    int Func_005e1ed0(int, int);
+    int Func_005e1ed0(int, unsigned char);
+    int Func_005e1f40();
+    int Func_005e20c0();
+    int Func_006a3b70();
+};
+
+int Func_005ddf30(int, float, float, float, float, float, float, float);
+int Func_005e2000(int);
+int Func_006ed06e(int, int, int);
+
+class Class_00407c90 : public Unk {
+public:
+    int Func_005e1e70();
+    int Func_005e1f40();
+
+    int m_0;
+};
+
+class Class_005dbdd0 : public Unk {
+public:
+    int Func_005e1e00(int a0, unsigned char a1);
+
+    int m_0;
+    int m_4;
+    int m_8;
+};
+
+class Class_005e0130 : public Unk {
+public:
+    void Func_005e0130(int a0, int a1);
+
+    char pad0[0x2];
+    unsigned char m_2;
+    char pad3[0xfe];
+    unsigned char m_101;
+};
+
+class Class_005e1ed0 : public Unk {
+public:
+    int Func_005e1ed0(int a0, unsigned char a1);
+
+    int m_0;
+    int m_4;
+    int m_8;
+};
+
+class Class_005e20c0 : public Unk {
+public:
+    int Func_005e20c0();
+
+    int m_0;
+};
+
+class EFont : public Unk {
+public:
+    float WordWrap(int, float, int, float);
+};
+
+class EGameTextureManager : public Unk {
+public:
+    int AddTexture(int, int, int);
+    int DeleteTexture(int, int);
+};
+
+class EListBase : public Unk {
+public:
+    int FindIndex(int);
+};
+
+class ESayLineDisplayManager : public Unk {
+public:
+    int Construct();
+    unsigned char LevelPurge();
+    int Destruct();
+    unsigned char DeleteAllDialog(unsigned char a0);
+    void CleanupPrerender();
+    int GetCurrentSaylineScriptObject();
+    void SetCurrentSaylineTexture(int a0);
+    unsigned char IsDialogDone_005dd940(unsigned short a0);
+    unsigned char IsDialogDone_005dd990(int a0);
+    void AttractModeReset();
+    void SetCurrentSaylineLineTime(float a0);
+    unsigned char DeleteAllDialog(int);
+    bool Remove(int);
+    int Startup();
+
+    char pad0[0xd];
+    unsigned char m_d;
+    char pade[0x2];
+    int m_10;
+    char pad14[0x1c];
+    int m_30;
+    char pad34[0x4];
+    int m_38;
+    int m_3c;
+    int m_40;
+    char pad44[0x40];
+    float m_84;
+    float m_88;
+    float m_8c;
+    float m_90;
+    int m_94;
+    int m_98;
+    char pad9c[0x4];
+    unsigned char m_a0;
+    char pada1[0x3];
+    float m_a4;
+    float m_a8;
+    unsigned char m_ac;
+    char padad[0x3];
+    float m_b0;
+    float m_b4;
+    int m_b8;
+};
+
+class ESayLineEntity : public Unk {
+public:
+    int Construct();
+    void SetEntity(int a0);
+    void ProcessFrame();
+    void SetText(int a0, int a1, float a2, int a3, int a4);
+
+    char pad0[0x4];
+    float m_4;
+    float m_8;
+    int m_c;
+    char pad10[0x8];
+    unsigned char m_18;
+    char pad19[0x3];
+    int m_1c;
+    int m_20;
+    int m_24;
+    char pad28[0x8];
+    float m_30;
+    char pad34[0x24];
+    int m_58;
+    int m_5c;
+    unsigned char m_60;
+    char pad61[0x3];
+    float m_64;
+};
+
+class EScriptObject : public Unk {
+public:
+    unsigned char GetTableValue_005cb470(const char *, int);
+};
+
+class GameApp : public Unk {
+public:
+    int LoadLocalizedTextBank(int);
+};
+
+// ESayLineDisplayManager::ESayLineDisplayManager()
+int ESayLineDisplayManager::Construct()
+{
+    Func_005e1e00(0, 0);
+    ((Unk *)((int)this + 36))->Func_005e1ed0(0, 0);
+    ((Unk *)((int)this + 48))->Func_0045a480(0, 0);
+    ((ESayLineEntity *)((int)this + 188))->Construct();
+    Func_006ed06e((int)this + 68, 0, 60);  // msvcr90.dll!memset
+    m_3c = 0;
+    m_40 = 0;
+    m_84 = 0.0f;
+    m_8c = 0.0f;
+    m_90 = 0.0f;
+    m_94 = 0;
+    m_88 = 0.0f;
+    m_98 = 0;
+    m_a0 = 0;
+    m_a4 = 0.0f;
+    m_ac = 0;
+    m_10 = 0;
+    Startup();
+    m_d = 0;
+    return (int)this;
+}
+
+// ESayLineDisplayManager::LevelPurge()
+unsigned char ESayLineDisplayManager::LevelPurge()
+{
+    return DeleteAllDialog(1);
+}
+
+// ESayLineDisplayManager::~ESayLineDisplayManager()
+int ESayLineDisplayManager::Destruct()
+{
+    S48 v26;
+    S60 v21;
+    int v11;
+    S8 v5;
+
+    DeleteAllDialog(1);
+    v11 = (int)this + 200;
+    ((Unk *)v11)->Func_00485280();
+    ((Unk *)v11)->Func_00408960(0, 0);
+    ((Unk *)((int)this + 48))->Func_0045a4f0();
+    ((Unk *)((int)this + 36))->Func_005e1f40();
+    return Func_005e1e70();
+}
+
+// ESayLineDisplayManager::DeleteAllDialog(bool)
+unsigned char ESayLineDisplayManager::DeleteAllDialog(unsigned char a0)
+{
+    unsigned char v5;
+
+    v5 = 0;
+    if (m_3c != 0 && (a0 || !SlotB(*(unsigned char *)(m_3c + 96)))) {
+        v5 = 1;
+        Remove(Slot(*(int *)(m_3c + 88)));
+    }
+    if (m_40 != 0 && (a0 || !SlotB(*(unsigned char *)(m_40 + 96)))) {
+        Remove(Slot(*(int *)(m_40 + 88)));
+        v5 = 1;
+    }
+    return v5;
+}
+
+// ESayLineDisplayManager::CleanupPrerender()
+void ESayLineDisplayManager::CleanupPrerender()
+{
+    S32 v45;
+    int v39;
+    S24 v28;
+    int v26;
+    int v21;
+    int v11;
+    S4 v5;
+
+    v11 = 0;
+    for (; (unsigned int)v11 < ((unsigned int)m_30 >> 5 & 0x7ffffff); v11 = v11 + 1) {
+        ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->DeleteTexture(((int *)m_38)[v11], 1);
+    }
+    v39 = (int)this + 48;
+    if (K(0)) {
+        v26 = 0;
+        for (; (unsigned int)v26 < ((unsigned int)*(int *)v39 >> 5 & 0x7ffffff); v26 = v26 + 1) {
+        }
+    }
+    ((Unk *)v39)->Func_00408960(4, 0);
+    (int)strncpy((char *)(int)&v5, (const char *)(g_78bc20 + 0x98cc), 2);
+    *(char *)((char *)&v5 + 2) = 0;
+    ((GameApp *)g_78bc20)->LoadLocalizedTextBank((int)&v5);
+    if (m_ac) {
+        if (m_3c == 0) {
+            v21 = (int)_aligned_malloc(104, 16);
+            m_3c = v21 != 0 ? ((ESayLineEntity *)v21)->Construct() : 0;
+        }
+        ((Unk *)m_3c)->Func_005dc220((int)this + 188);
+        m_84 = m_a8;
+        m_8c = m_b0;
+        m_90 = m_b4;
+        m_94 = m_b8;
+    }
+    m_ac = 0;
+    m_a0 = 0;
+    m_d = 1;
+}
+
+// ESayLineDisplayManager::GetCurrentSaylineScriptObject()
+int ESayLineDisplayManager::GetCurrentSaylineScriptObject()
+{
+    int v21;
+    int v11;
+    int v5;
+
+    if (m_3c != 0) {
+        v5 = *(int *)(m_3c + 88);
+        if (v5 != 0) {
+            v11 = *(int *)(m_3c + 88);
+            if (!Bool((int)(*(unsigned char *)(v11 + 30) != 0))) {
+                v21 = *(int *)(m_3c + 88);
+                return v21;
+            }
+        }
+    }
+    return 0;
+}
+
+// ESayLineDisplayManager::SetCurrentSaylineTexture(unsigned int)
+void ESayLineDisplayManager::SetCurrentSaylineTexture(int a0)
+{
+    if (m_3c != 0) {
+        *(int *)(m_3c + 32) = a0;
+    }
+}
+
+// ESayLineDisplayManager::IsDialogDone(unsigned short)
+unsigned char ESayLineDisplayManager::IsDialogDone_005dd940(unsigned short a0)
+{
+    unsigned char v11;
+    int v5;
+
+    if (a0 < 0 || a0 > 1) {
+        return 1;
+    }
+    v5 = ((int *)((int)this + 60))[a0];
+    if (v5 == 0) {
+        return 1;
+    }
+    v11 = *(unsigned char *)(v5 + 24);
+    return v11;
+}
+
+// ESayLineDisplayManager::IsDialogDone(EScriptObject*)
+unsigned char ESayLineDisplayManager::IsDialogDone_005dd990(int a0)
+{
+    unsigned char v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v5 = 0;
+    for (; v5 < 1; v5 = v5 + 1) {
+        v11 = ((int *)((int)this + 60))[v5];
+        if (v11 == 0) {
+            continue;
+        }
+        v21 = *(int *)(v11 + 88);
+        if (v21 == a0) {
+            v26 = *(unsigned char *)(v11 + 24);
+            return v26;
+        }
+    }
+    return 1;
+}
+
+int Func_005ddf30(int a0, float a1, float a2, float a3, float a4, float a5, float a6, float a7)
+{
+    float v28;
+    float v26;
+    float v21;
+    float v11;
+    float v5;
+
+    v28 = a1 * a1;
+    v26 = 1.0f - a1;
+    v21 = v26 * v26;
+    v11 = a2 * v21 + a4 * g_703698_d * v26 * a1 + a6 * v28;
+    v5 = a3 * v21 + a5 * g_703698_d * v26 * a1 + a7 * v28;
+    *(S8 *)a0 = *(S8 *)&v11;
+    return a0;
+}
+
+void Class_005e0130::Func_005e0130(int a0, int a1)
+{
+    (int)strncpy((char *)(int)this, (const char *)a0, 3);
+    m_2 = 0;
+    (int)strncpy((char *)((int)this + 3), (const char *)a1, 255);
+    m_101 = 0;
+}
+
+// ESayLineDisplayManager::AttractModeReset()
+void ESayLineDisplayManager::AttractModeReset()
+{
+}
+
+// ESayLineDisplayManager::SetCurrentSaylineLineTime(float)
+void ESayLineDisplayManager::SetCurrentSaylineLineTime(float a0)
+{
+    int v5;
+
+    if (m_3c == 0) {
+        return;
+    }
+    v5 = (unsigned int)*(int *)(m_3c + 12) >> 5 & 0x7ffffff;
+    *(float *)(m_3c + 4) = a0;
+    *(float *)(m_3c + 8) = a0 / (float)v5;
+}
+
+// ESayLineEntity::ESayLineEntity()
+int ESayLineEntity::Construct()
+{
+    ((Unk *)((int)this + 12))->Func_00484550(0, 0);
+    m_58 = 0;
+    m_4 = 0.0f;
+    m_60 = 0;
+    m_18 = 1;
+    m_1c = 0;
+    m_20 = 0;
+    m_24 = 0;
+    return (int)this;
+}
+
+// ESayLineEntity::SetEntity(EScriptObject*)
+void ESayLineEntity::SetEntity(int a0)
+{
+    S256 v70;
+    int v59;
+    int v45;
+    S256 v39;
+    int v28;
+    int v26;
+    S256 v21;
+    int v11;
+    unsigned char v5;
+
+    if (a0 == 0) {
+        return;
+    }
+    m_58 = a0;
+    m_20 = 0;
+    m_24 = 0;
+    v11 = (int)"";
+    v5 = ((EScriptObject *)m_58)->GetTableValue_005cb470("charName", (int)&v11);
+    if (v5) {
+        if (strlen((const char *)v11) > 1) {
+            (int)strncpy((char *)(int)&v21, (const char *)v11, 255);
+            v26 = (int)strchr((const char *)(int)&v21, 46);
+            if (v26 != 0) {
+                *(unsigned char *)v26 = 0;
+            }
+            _snprintf((char *)(int)&v39, 255, "workresource\\Textures\\UI\\Sayline Heads\\%s.dds", (int)&v21);
+            *(char *)((char *)&v39 + 254) = 0;
+            m_20 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture((int)&v39, 8, 0);
+        }
+    }
+    v11 = 0;
+    v5 = ((EScriptObject *)m_58)->GetTableValue_005cb470("charName2", (int)&v11);
+    if (v5) {
+        if (strlen((const char *)v11) > 1) {
+            (int)strncpy((char *)(int)&v21, (const char *)v11, 255);
+            v45 = (int)strchr((const char *)(int)&v21, 46);
+            if (v45 != 0) {
+                *(unsigned char *)v45 = 0;
+            }
+            _snprintf((char *)(int)&v70, 255, "workresource\\Textures\\UI\\Sayline Heads\\%s.dds", (int)&v21);
+            *(char *)((char *)&v70 + 254) = 0;
+            m_24 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture((int)&v70, 8, 0);
+        }
+    }
+}
+
+// ESayLineEntity::ProcessFrame()
+void ESayLineEntity::ProcessFrame()
+{
+}
+
+// ESayLineEntity::SetText(char const*, unsigned long, float, int, bool)
+void ESayLineEntity::SetText(int a0, int a1, float a2, int a3, int a4)
+{
+    S32 v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    m_18 = 0;
+    v21 = 0;
+    v26 = strlen((const char *)a0);
+    v39 = 0;
+    for (; v39 < v26; v39 = v39 + 1) {
+        if (*(char *)(a0 + v39) == 32) {
+            v21 = v21 + 1;
+        }
+    }
+    m_4 = 0.0f;
+    if (a3 != 0) {
+        m_4 = (float)(unsigned int)((V16_ii *)*(int *)(g_78bc20 + 0x198))->Call(a3);
+    }
+    if (m_4 <= 0.0f) {
+        m_4 = (float)v21 * a2;
+        if (m_4 < 1.5e+03f) {
+            m_4 = 1.5e+03f;
+        }
+    }
+    m_5c = a1;
+    v28 = ((EListBase *)(g_78bc20 + 0x20c))->FindIndex(m_5c - 1);
+    v11 = *(int *)(v28 + 8);
+    ((Unk *)((int)this + 12))->Func_00485280();
+    if (m_60) {
+        m_64 = ((EFont *)v11)->WordWrap(a0, 263.0f, (int)this + 12, m_30);
+    } else {
+        m_64 = ((EFont *)v11)->WordWrap(a0, 3.7e+02f, (int)this + 12, m_30);
+    }
+    v5 = (unsigned int)m_c >> 5 & 0x7ffffff;
+    m_8 = m_4 / (float)v5;
+}
+
+int Class_005dbdd0::Func_005e1e00(int a0, unsigned char a1)
+{
+    ((Bits32<0, 5> *)&m_0)->v = a0;
+    m_0 = m_0 & 31;
+    ((Bits32<0, 1> *)&m_4)->v = a1;
+    m_4 = m_4 & 1;
+    m_8 = 0;
+    return (int)this;
+}
+
+int Class_00407c90::Func_005e1e70()
+{
+    S48 v11;
+    int v5;
+
+    if (K(1)) {
+        v5 = 0;
+        for (; (unsigned int)v5 < ((unsigned int)m_0 >> 5 & 0x7ffffff); v5 = v5 + 1) {
+        }
+    }
+    Func_00408960(0x10c, 0);
+    return Func_00408960(0, 0);
+}
+
+int Class_005e1ed0::Func_005e1ed0(int a0, unsigned char a1)
+{
+    ((Bits32<0, 5> *)&m_0)->v = a0;
+    m_0 = m_0 & 31;
+    ((Bits32<0, 1> *)&m_4)->v = a1;
+    m_4 = m_4 & 1;
+    m_8 = 0;
+    return (int)this;
+}
+
+int Class_00407c90::Func_005e1f40()
+{
+    S48 v11;
+    int v5;
+
+    if (K(1)) {
+        v5 = 0;
+        for (; (unsigned int)v5 < ((unsigned int)m_0 >> 5 & 0x7ffffff); v5 = v5 + 1) {
+        }
+    }
+    Func_00408960(0x102, 0);
+    return Func_00408960(0, 0);
+}
+
+int Func_005e2000(int a0)
+{
+    int v5;
+
+    if (*(int *)a0 == 0) {
+        return 0;
+    }
+    while (*(char *)*(int *)a0 == 10 || *(char *)*(int *)a0 == 13) {
+        *(int *)a0 = *(int *)a0 + 1;
+    }
+    if (!*(char *)*(int *)a0) {
+        return 0;
+    }
+    v5 = *(int *)a0;
+    while (*(char *)*(int *)a0 && *(char *)*(int *)a0 != 10 && *(char *)*(int *)a0 != 13) {
+        *(int *)a0 = *(int *)a0 + 1;
+    }
+    if (*(char *)*(int *)a0) {
+        *(unsigned char *)*(int *)a0 = 0;
+        *(int *)a0 = *(int *)a0 + 1;
+    }
+    return v5;
+}
+
+int Class_005e20c0::Func_005e20c0()
+{
+    int v21;
+    int v11;
+    int v5;
+
+    v5 = 0;
+    v11 = 0;
+    for (; v11 <= *(int *)(m_0 + 20); v11 = v11 + 1) {
+        v21 = Elem<24, 36>(m_0, v11);
+        if (!Bool((int)(*(int *)v21 != 0))) {
+            continue;
+        }
+        v5 = ((Unk *)(v21 + 4))->Func_006a3b70() + v5;
+    }
+    v5 = *(int *)(m_0 + 12) * 60 + v5;
+    return v5;
+}

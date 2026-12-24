@@ -1,0 +1,583 @@
+// First pass, AnimManager.cpp.
+
+#include "firstpass.h"
+
+struct S12 { int m[3]; };
+struct S16 { int m[4]; };
+struct S24 { int m[6]; };
+struct S48 { int m[12]; };
+struct S52 { int m[13]; };
+
+// globals, named after their address
+extern char g_703650_c;
+extern char g_795870_c;
+extern int g_782f24;
+extern int g_78bc20;
+extern int g_795868;
+
+struct D_00496050 {
+    ~D_00496050();
+    void operator delete(void *p) { _aligned_free(p); }
+};
+
+extern "C" __declspec(dllimport) int __stdcall TlsGetValue(int);
+
+// member functions of any class
+struct Unk {
+    int Func_00408960(int, int);
+    int Func_00408ca0(int, int);
+    int Func_00408d40(int);
+    int Func_00408db0();
+    int Func_0040a150(int);
+    int Func_0040a980(int, int);
+    int Func_0040a980(int, unsigned char);
+    int Func_0040a9f0();
+    int Func_0040aa50();
+    int Func_0040ab00();
+    int Func_0040ab10(int);
+    int Func_0040ab40();
+    void Func_0040ac00(int, int, int);
+    void Func_0040acc0(int, int, int);
+    int Func_0040ad50(int);
+    int Func_0040ae60(int);
+    int Func_0040aeb0(int, int);
+    int Func_0040af10(int);
+    int Func_0040af40(int, int);
+    void Func_0040afb0();
+    int Func_006a6ad0(int, int);
+};
+
+void Func_004097e0(int, int);
+int Func_0040a7c0(int, int, int, int);
+int Func_006a6ed0(int, int);
+
+class Class_00407c90 : public Unk {
+public:
+    void Func_0040ac00(int a0, int a1, int a2);
+    void Func_0040acc0(int a0, int a1, int a2);
+    void Func_0040afb0();
+
+    int m_0;
+    char pad4[0x4];
+    int m_8;
+};
+
+class Class_00409440 : public Unk {
+public:
+    int Func_0040a980(int a0, unsigned char a1);
+
+    int m_0;
+    int m_4;
+    int m_8;
+};
+
+class Class_0040ab40 : public Unk {
+public:
+    int Func_0040ab40();
+
+    int m_0;
+    int m_4;
+    int m_8;
+};
+
+class EAnimManager : public Unk {
+public:
+    static bool Create(int a0);
+    static bool Destroy();
+    int Construct(int a0);
+    int Destruct();
+    void onEndLevel();
+    int SetCacheSize(int a0);
+    int LoadEventAnim(int a0, int a1);
+    int Preload(int a0, float a1, int a2);
+    void Release(int a0);
+    void PurgeOneAnim(int a0);
+    int SqueezeCache(unsigned char a0);
+    bool RemoveBestItem();
+    void Get_0040a9f0();
+    int AdjustMemoryUsage(int);
+    int Get_00409a40(int, float, int);
+
+    int m_0;
+    char pad4[0x28];
+    int m_2c;
+    int m_30;
+};
+
+class EEventAnim : public Unk {
+public:
+    int Construct();
+    int loadFromMemory(int, int);
+};
+
+class EFileReader : public Unk {
+public:
+    int Func_0040af10(int a0);
+};
+
+class EFileStream : public Unk {
+public:
+    int Func_0040ae60(int a0);
+    int Destruct();
+};
+
+class EHashBase : public Unk {
+public:
+    int Construct(int);
+    int Destruct();
+    int Remove(int, int);
+    int RemoveFromBucket(int, int);
+};
+
+class ESkelAnimShared : public Unk {
+public:
+    int Destruct();
+    int DiscardData();
+    int GetRefCount();
+};
+
+class EStream : public Unk {
+public:
+    int Func_0040ab00();
+    int Func_0040ab10(int a0);
+
+    int m_0;
+};
+
+// EAnimManager::Create(unsigned int)
+bool EAnimManager::Create(int a0)
+{
+    int v11;
+    int v5;
+
+    if (a0 == 0) {
+        a0 = 0x480000;
+    }
+    if (g_782f24 == 0) {
+        v5 = (int)_aligned_malloc(52, 16);
+        if (v5 != 0) {
+            v11 = ((EAnimManager *)v5)->Construct(a0);
+        } else {
+            v11 = 0;
+        }
+        g_782f24 = v11;
+        return true;
+    }
+    return false;
+}
+
+// EAnimManager::Destroy()
+bool EAnimManager::Destroy()
+{
+    int v21;
+    int v11;
+    int v5;
+
+    if (g_782f24 != 0) {
+        v11 = g_782f24;
+        v5 = v11;
+        if (v5 != 0) {
+            ((EAnimManager *)v5)->Destruct();
+            if ((K(1) & 1)) {
+                _aligned_free((void *)v5);
+            }
+            v21 = v5;
+        } else {
+            v21 = 0;
+        }
+        g_782f24 = 0;
+        return true;
+    } else {
+        return false;
+    }
+}
+
+// EAnimManager::EAnimManager(unsigned int)
+int EAnimManager::Construct(int a0)
+{
+    int v5;
+
+    Func_0040a980(0, 0);
+    v5 = (int)this + 12;
+    ((EHashBase *)v5)->Construct(9);
+    m_2c = 0;
+    m_30 = a0;
+    return (int)this;
+}
+
+// EAnimManager::~EAnimManager()
+int EAnimManager::Destruct()
+{
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v26 = (int)this + 12;
+    v21 = 0;
+    v11 = -1;
+    v5 = 0;
+    ((Unk *)&v26)->Func_0040aa50();
+    for (; Bool((int)(v5 != 2)); ((Unk *)&v26)->Func_0040aa50()) {
+        delete (D_00496050 *)*(int *)(*(int *)(v26 + 8) + (v11 & 0x7fffffff) * 12 + 4);
+    }
+    ((EHashBase *)((int)this + 12))->Destruct();
+    Space<52>();
+    return Func_0040a9f0();  // EAnimManager::Get()
+}
+
+void Func_004097e0(int a0, int a1)
+{
+    int v21;
+    int v11;
+    int v5;
+
+    Func_006a6ed0(a0, a1);
+    v5 = (int)strstr((const char *)a0, "workresource");
+    if (v5 != 0) {
+        v5 = v5 + 12;
+        while (*(char *)v5 == 47 || *(char *)v5 == 92) {
+            v5 = v5 + 1;
+        }
+        (int)memmove((void *)a0, (const void *)v5, strlen((const char *)v5) + 1);
+    }
+    v11 = a0;
+    for (; *(char *)v11; v11 = v11 + 1) {
+        if (*(char *)v11 == 47) {
+            *(unsigned char *)v11 = 92;
+        }
+    }
+    if (*(char *)a0 == 92 || *(char *)a0 == 47) {
+        v21 = a0;
+        while (*(char *)v21 == 92 || *(char *)v21 == 47) {
+            v21 = v21 + 1;
+        }
+        (int)memmove((void *)a0, (const void *)v21, strlen((const char *)v21) + 1);
+    }
+}
+
+// EAnimManager::onEndLevel()
+void EAnimManager::onEndLevel()
+{
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v26 = (int)this + 12;
+    v21 = 0;
+    v11 = -1;
+    v5 = 0;
+    ((Unk *)&v26)->Func_0040aa50();
+    while (Bool((int)(v5 != 2))) {
+        v28 = *(int *)(*(int *)(v26 + 8) + (v11 & 0x7fffffff) * 12 + 4);
+        if (!((ESkelAnimShared *)v28)->GetRefCount() && !((Bits8<0, 1> *)&*(unsigned char *)(v28 + 104))->v) {
+            AdjustMemoryUsage(-Slot(*(int *)(v28 + 32)));
+            delete (D_00496050 *)((Unk *)&v26)->Func_0040ab40();
+        } else {
+            ((Unk *)&v26)->Func_0040aa50();
+        }
+    }
+    Space<12>();
+}
+
+// EAnimManager::SetCacheSize(unsigned int)
+int EAnimManager::SetCacheSize(int a0)
+{
+    m_30 = a0;
+    return AdjustMemoryUsage(0);
+}
+
+// EAnimManager::LoadEventAnim(EFileReader&, unsigned int)
+int EAnimManager::LoadEventAnim(int a0, int a1)
+{
+    S16 v94;
+    int v93;
+    int v92;
+    int v91;
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    S12 v21;
+    int v11;
+    int v5;
+
+    v45 = TlsGetValue(g_795868);
+    if (v45 != (int)&g_795870_c) {
+        v59 = 0;
+    }
+    if (v45 != 0) {
+        v70 = v45;
+        goto L_40a04f;
+    }
+    v70 = (int)&g_795870_c;
+    L_40a04f:;
+    ((Unk *)&v21)->Func_00408d40(v70);
+    v91 = TlsGetValue(g_795868);
+    if (v91 != (int)&g_795870_c) {
+        v92 = 0;
+    }
+    if (v91 != 0) {
+        v93 = v91;
+        goto L_40a091;
+    }
+    v93 = (int)&g_795870_c;
+    L_40a091:;
+    v26 = ((Unk *)v93)->Func_00408ca0(a1, 0);
+    v5 = v26;
+    ((Unk *)a0)->Func_0040aeb0(v5, a1);  // EFileReader::ReadBytes
+    v28 = (int)_aligned_malloc(20, 16);
+    v11 = v28 != 0 ? ((EEventAnim *)v28)->Construct() : 0;
+    ((EEventAnim *)v11)->loadFromMemory(v5, a1);
+    v39 = v11;
+    ((Unk *)&v21)->Func_00408db0();
+    return v39;
+}
+
+// EAnimManager::Preload(char const*, float, unsigned int)
+int EAnimManager::Preload(int a0, float a1, int a2)
+{
+    int v5;
+
+    v5 = Get_00409a40(a0, a1, a2);
+    if (v5 != 0) {
+        Func_0040a150(v5);  // EAnimManager::Release(ESkelAnimShared const*)
+    }
+    return v5;
+}
+
+// EAnimManager::Release(ESkelAnimShared const*)
+void EAnimManager::Release(int a0)
+{
+    int v5;
+
+    v5 = a0;
+    *(int *)(v5 + 48) = *(int *)(v5 + 48) - 1;
+    *(int *)(v5 + 44) = (unsigned int)KD(*(double *)(g_78bc20 + 0x150));
+}
+
+// EAnimManager::PurgeOneAnim(char const*)
+void EAnimManager::PurgeOneAnim(int a0)
+{
+    int v5;
+
+    v5 = ((EHashBase *)((int)this + 12))->Remove(a0, 0);
+    if (v5 == 0) {
+        return;
+    }
+    AdjustMemoryUsage(-Slot(*(int *)(v5 + 32)));
+    if (!((ESkelAnimShared *)v5)->GetRefCount()) {
+        delete (D_00496050 *)v5;
+    }
+}
+
+// EAnimManager::SqueezeCache(bool)
+int EAnimManager::SqueezeCache(unsigned char a0)
+{
+    int v92;
+    int v91;
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v5 = 0;
+    v28 = (int)this + 12;
+    v26 = 0;
+    v21 = -1;
+    v11 = 0;
+    ((Unk *)&v28)->Func_0040aa50();
+    for (; Bool((int)(v11 != 2)); ((Unk *)&v28)->Func_0040aa50()) {
+        v39 = *(int *)(*(int *)(v28 + 8) + (v21 & 0x7fffffff) * 12 + 4);
+        if (!((Bits8<1, 1> *)&*(unsigned char *)(v39 + 104))->v) {
+            v45 = *(int *)(v39 + 48);
+            if ((v45 == 0 || a0) && !((Bits8<1, 1> *)&*(unsigned char *)(v39 + 104))->v) {
+                v59 = *(int *)(*(int *)(v28 + 8) + (v21 & 0x7fffffff) * 12 + 4);
+                v70 = *(int *)(v59 + 32);
+                v5 = v5 - v70;
+                v83 = *(int *)(*(int *)(v28 + 8) + (v21 & 0x7fffffff) * 12 + 4);
+                ((ESkelAnimShared *)v83)->DiscardData();
+                v91 = *(int *)(*(int *)(v28 + 8) + (v21 & 0x7fffffff) * 12 + 4);
+                v92 = *(int *)(v91 + 32);
+                v5 = v5 + v92;
+            }
+        }
+    }
+    return AdjustMemoryUsage(v5);
+}
+
+// EAnimManager::RemoveBestItem()
+bool EAnimManager::RemoveBestItem()
+{
+    int v70;
+    float v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    float v11;
+    int v5;
+
+    v5 = (unsigned int)KD(*(double *)(g_78bc20 + 0x150));
+    v21 = 0;
+    v11 = 0.0f;
+    v45 = (int)this + 12;
+    v39 = 0;
+    v28 = -1;
+    v26 = 0;
+    ((Unk *)&v45)->Func_0040aa50();
+    for (; Bool((int)(v26 != 2)); ((Unk *)&v45)->Func_0040aa50()) {
+        v70 = *(int *)(*(int *)(v45 + 8) + (v28 & 0x7fffffff) * 12 + 4);
+        if (((Bits8<1, 1> *)&*(unsigned char *)(v70 + 104))->v) {
+            continue;
+        }
+        if (Slot(*(int *)(v70 + 48)) > 0) {
+            continue;
+        }
+        v59 = (float)(unsigned int)(v5 - *(int *)(v70 + 44) + ((unsigned int)Slot(*(int *)(v70 + 32)) >> 10)) / *(float *)(v70 + 40);
+        if (v59 > v11) {
+            v11 = v59;
+            v21 = v70;
+        }
+    }
+    if (v21 != 0) {
+        m_2c = m_2c - Slot(*(int *)(v21 + 32));
+        ((ESkelAnimShared *)v21)->DiscardData();
+        m_2c = m_2c + Slot(*(int *)(v21 + 32));
+        return true;
+    } else {
+        return false;
+    }
+}
+
+int Func_0040a7c0(int a0, int a1, int a2, int a3)
+{
+    int v5;
+
+    ((Unk *)a0)->Func_0040af40(26, 0);
+    v5 = (int)&a3;
+    ((Unk *)a0)->Func_006a6ad0(a2, v5);
+    return a0;
+}
+
+int Class_00409440::Func_0040a980(int a0, unsigned char a1)
+{
+    ((Bits32<0, 5> *)&m_0)->v = a0;
+    m_0 = m_0 & 31;
+    ((Bits32<0, 1> *)&m_4)->v = a1;
+    m_4 = m_4 & 1;
+    m_8 = 0;
+    return (int)this;
+}
+
+// EAnimManager::Get()
+void EAnimManager::Get_0040a9f0()
+{
+    S48 v11;
+    int v5;
+
+    if (K(1)) {
+        v5 = 0;
+        for (; (unsigned int)v5 < ((unsigned int)m_0 >> 5 & 0x7ffffff); v5 = v5 + 1) {
+        }
+    }
+    Func_00408960(4, 0);
+    Func_00408960(0, 0);
+}
+
+int EStream::Func_0040ab00()
+{
+    return 0;
+}
+
+int EStream::Func_0040ab10(int a0)
+{
+    m_0 = (int)&g_703650_c;
+    if ((a0 & 1)) {
+        _aligned_free((void *)(int)this);
+    }
+    return (int)this;
+}
+
+int Class_0040ab40::Func_0040ab40()
+{
+    int v21;
+    int v11;
+    int v5;
+
+    v11 = m_4;
+    v21 = *(int *)(*(int *)(m_0 + 8) + (m_8 & 0x7fffffff) * 12 + 4);
+    v5 = m_8;
+    Func_0040aa50();
+    ((EHashBase *)m_0)->RemoveFromBucket(v5, v11);
+    return v21;
+}
+
+void Class_00407c90::Func_0040ac00(int a0, int a1, int a2)
+{
+    S52 v11;
+    int v5;
+
+    if (((unsigned int)m_0 >> 5 & 0x7ffffff) - (a1 + a2) < a2) {
+        Func_0040acc0(a0, a1, a2);
+        return;
+    }
+    v5 = m_8;
+    (int)memmove((void *)(a0 * a1 + v5), (const void *)((((unsigned int)m_0 >> 5 & 0x7ffffff) - a2) * a0 + v5), a0 * a2);
+    ((Bits32<5, 27> *)&m_0)->v = ((unsigned int)m_0 >> 5 & 0x7ffffff) - a2;
+    Func_0040ad50(a0);
+}
+
+void Class_00407c90::Func_0040acc0(int a0, int a1, int a2)
+{
+    S24 v11;
+    int v5;
+
+    v5 = m_8;
+    (int)memmove((void *)(a0 * a1 + v5), (const void *)((a1 + a2) * a0 + v5), (((unsigned int)m_0 >> 5 & 0x7ffffff) - (a1 + a2)) * a0);
+    ((Bits32<5, 27> *)&m_0)->v = ((unsigned int)m_0 >> 5 & 0x7ffffff) - a2;
+    Func_0040ad50(a0);
+}
+
+int EFileStream::Func_0040ae60(int a0)
+{
+    Destruct();
+    if ((a0 & 1)) {
+        _aligned_free((void *)(int)this);
+    }
+    return (int)this;
+}
+
+int EFileReader::Func_0040af10(int a0)
+{
+    ((EFileStream *)this)->Destruct();
+    if ((a0 & 1)) {
+        _aligned_free((void *)(int)this);
+    }
+    return (int)this;
+}
+
+void Class_00407c90::Func_0040afb0()
+{
+    S24 v11;
+    int v5;
+
+    if (K(0)) {
+        v5 = 0;
+        for (; (unsigned int)v5 < ((unsigned int)m_0 >> 5 & 0x7ffffff); v5 = v5 + 1) {
+        }
+    }
+    Func_00408960(1, 0);
+}

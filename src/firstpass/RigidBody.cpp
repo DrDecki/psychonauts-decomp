@@ -1,0 +1,495 @@
+// First pass, RigidBody.cpp.
+
+#include "firstpass.h"
+
+struct S8 { int m[2]; };
+struct S12 { int m[3]; };
+struct S16 { int m[4]; };
+struct S24 { int m[6]; };
+struct S28 { int m[7]; };
+struct S32 { int m[8]; };
+struct S44 { int m[11]; };
+struct S48 { int m[12]; };
+struct S52 { int m[13]; };
+struct S60 { int m[15]; };
+
+// globals, named after their address
+extern S12 g_7952b8_v3;
+extern char g_713434_c;
+extern char g_7138c8_c;
+extern char g_7138d0_c;
+extern float g_7138a8_f;
+extern float g_78cf30_f;
+extern float g_78cf34_f;
+extern float g_795318_f;
+extern float g_79531c_f;
+extern float g_795320_f;
+extern float g_795324_f;
+extern int g_77ecfc;
+
+// member functions of any class
+struct Unk {
+    int Func_00401e80(int, float);
+    int Func_00408960(int, int);
+    int Func_00408bc0(int, int, int);
+    int Func_00413050(int, int);
+    int Func_004130b0(int);
+    int Func_00445b80(int);
+    int Func_004942e0(int, int);
+    int Func_005f56d0();
+    int Func_005f5fc0(int);
+    int Func_005f6360();
+    int Func_005f6750(float);
+    int Func_005f6790(float);
+    int Func_005f6920(int);
+    int Func_005f6fd0(int, int);
+    int Func_005f6fd0(int, unsigned char);
+    int Func_005f7040();
+    int Func_0069bd70(int);
+    int Func_0069f320(int, int);
+    int Func_0069f590(int);
+};
+
+int Func_004135c0(int, float, int);
+float Func_0042e090(float);
+
+class Class_00407c90 : public Unk {
+public:
+    int Func_005f7040();
+
+    int m_0;
+};
+
+class Class_004130b0 : public Unk {
+public:
+    int Func_005f6920(int a0);
+};
+
+class Class_005f56d0 : public Unk {
+public:
+    int Func_005f56d0();
+
+    float m_0;
+    float m_4;
+    float m_8;
+};
+
+class Class_005f5fc0 : public Unk {
+public:
+    int Func_005f5fc0(int a0);
+
+    S12 m_0;
+};
+
+class Class_005f6360 : public Unk {
+public:
+    int Func_005f6360();
+
+    float m_0;
+    float m_4;
+    float m_8;
+};
+
+class Class_005f6fd0 : public Unk {
+public:
+    int Func_005f6fd0(int a0, unsigned char a1);
+
+    int m_0;
+    int m_4;
+    int m_8;
+};
+
+class ERBTorqueSpring : public Unk {
+public:
+    int Construct(float a0, float a1, float a2, float a3, float a4, float a5);
+    void SetK(float a0);
+    void SetB(float a0);
+    int Apply(int a0, int a1, int a2);
+
+    int m_0;
+    float m_4;
+    float m_8;
+};
+
+class ERBWaterSpring : public Unk {
+public:
+    int Construct(float a0, float a1, float a2, float a3, int a4);
+
+    int m_0;
+    float m_4;
+    float m_8;
+    float m_c;
+};
+
+class ERigidBody : public Unk {
+public:
+    int Construct(int a0);
+    int Destruct();
+    int AddAffector(int a0);
+    void SetMass(float a0);
+    void SetMassDistribution(int a0);
+    void ApplyImpulse(int a0, int a1);
+    void ApplyForces(int a0, float a1, int a2, int a3);
+    int ClearAffectors();
+    int RecalculateTensor();
+
+    int m_0;
+    char pad4[0x40];
+    float m_44;
+    char pad48[0x50];
+    int m_98;
+    unsigned char m_9c;
+};
+
+// ERigidBody::ERigidBody(EEntity*)
+int ERigidBody::Construct(int a0)
+{
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    S16 v5;
+
+    m_0 = a0;
+    ((Unk *)((int)this + 4))->Func_005f56d0();
+    m_44 = 1.0f;
+    v11 = (int)this + 72;
+    *(float *)v11 = 1.0f;
+    *(float *)(v11 + 4) = 1.0f;
+    *(float *)(v11 + 8) = 1.0f;
+    v21 = (int)this + 84;
+    *(float *)v21 = 1.0f;
+    *(float *)(v21 + 4) = 1.0f;
+    *(float *)(v21 + 8) = 1.0f;
+    v26 = (int)this + 96;
+    *(float *)v26 = 1.0f;
+    *(float *)(v26 + 4) = 1.0f;
+    *(float *)(v26 + 8) = 1.0f;
+    v28 = (int)this + 108;
+    *(float *)v28 = 1.0f;
+    *(float *)(v28 + 4) = 1.0f;
+    *(float *)(v28 + 8) = 1.0f;
+    v39 = (int)this + 120;
+    *(float *)v39 = 0.0f;
+    *(float *)(v39 + 4) = 0.0f;
+    *(float *)(v39 + 8) = 0.0f;
+    v45 = (int)this + 132;
+    *(float *)v45 = 0.0f;
+    *(float *)(v45 + 4) = 0.0f;
+    *(float *)(v45 + 8) = 0.0f;
+    ((Unk *)((int)this + 144))->Func_005f6fd0(0, 0);
+    m_9c = 0;
+    *(S12 *)((int)this + 4) = g_7952b8_v3;
+    *(S12 *)((int)this + 16) = g_7952b8_v3;
+    v59 = (int)this + 28;
+    *(float *)v59 = g_795318_f;
+    *(float *)(v59 + 4) = g_79531c_f;
+    *(float *)(v59 + 8) = g_795320_f;
+    *(float *)(v59 + 12) = g_795324_f;
+    *(S12 *)((int)this + 44) = g_7952b8_v3;
+    *(S12 *)((int)this + 56) = g_7952b8_v3;
+    return (int)this;
+}
+
+int Class_005f56d0::Func_005f56d0()
+{
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    m_8 = 0.0f;
+    m_4 = 0.0f;
+    m_0 = 0.0f;
+    v5 = (int)this + 12;
+    *(float *)(v5 + 8) = 0.0f;
+    *(float *)(v5 + 4) = 0.0f;
+    *(float *)v5 = 0.0f;
+    v11 = (int)this + 24;
+    *(float *)v11 = 0.0f;
+    *(float *)(v11 + 4) = 0.0f;
+    *(float *)(v11 + 8) = 0.0f;
+    *(float *)(v11 + 12) = 1.0f;
+    v21 = (int)this + 40;
+    *(float *)(v21 + 8) = 0.0f;
+    *(float *)(v21 + 4) = 0.0f;
+    *(float *)v21 = 0.0f;
+    v26 = (int)this + 52;
+    *(float *)(v26 + 8) = 0.0f;
+    *(float *)(v26 + 4) = 0.0f;
+    *(float *)v26 = 0.0f;
+    return (int)this;
+}
+
+// ERigidBody::~ERigidBody()
+int ERigidBody::Destruct()
+{
+    S52 v5;
+
+    ClearAffectors();
+    return ((Unk *)((int)this + 144))->Func_005f7040();
+}
+
+// ERigidBody::AddAffector(ERBAffector*)
+int ERigidBody::AddAffector(int a0)
+{
+    int v39;
+    S8 v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v39 = (int)this + 144;
+    v11 = ((Unk *)v39)->Func_00408bc0(4, 1, 0);
+    if (K(1)) {
+        v21 = v11;
+        for (; v21 < v11 + 1; v21 = v21 + 1) {
+            v26 = *(int *)(v39 + 8) + v21 * 4;
+        }
+    }
+    v5 = v11;
+    ((int *)m_98)[v5] = a0;
+    return v5;
+}
+
+// ERigidBody::SetMass(float)
+void ERigidBody::SetMass(float a0)
+{
+    m_44 = a0 * g_7138a8_f;
+    if (m_44 <= 0.0f) {
+        m_44 = 1e+01f;
+    }
+    RecalculateTensor();
+}
+
+// ERigidBody::SetMassDistribution(EVec3 const&)
+void ERigidBody::SetMassDistribution(int a0)
+{
+    *(S12 *)((int)this + 108) = *(S12 *)a0;
+    RecalculateTensor();
+}
+
+// ERigidBody::ApplyImpulse(EVec3 const&, EVec3 const&)
+void ERigidBody::ApplyImpulse(int a0, int a1)
+{
+    *(S12 *)((int)this + 120) = *(S12 *)a0;
+    *(S12 *)((int)this + 132) = *(S12 *)a1;
+}
+
+// ERigidBody::ApplyForces(Forces const&, float, ERBState const&, ERBState&)
+void ERigidBody::ApplyForces(int a0, float a1, int a2, int a3)
+{
+    S28 v157;
+    S60 v153;
+    int v117;
+    int v113;
+    S44 v94;
+    S12 v93;
+    S12 v92;
+    S12 v91;
+    S16 v83;
+    S12 v70;
+    S16 v59;
+    S12 v45;
+    S12 v39;
+    S12 v28;
+    float v26;
+    float v21;
+    float v11;
+    float v5;
+
+    ((Unk *)a3)->Func_005f5fc0(a2);
+    ((Unk *)(a3 + 12))->Func_004130b0(((Unk *)(a0 + 12))->Func_00401e80((int)&v28, (float)(a1 / m_44)));
+    ((Unk *)a3)->Func_004130b0(((Unk *)(a2 + 12))->Func_00401e80((int)&v39, a1));
+    v26 = 0.0f;
+    v21 = 0.0f;
+    v11 = 0.0f;
+    v5 = 1.0f;
+    ((Unk *)&v26)->Func_0069f590(((Unk *)(a2 + 52))->Func_00401e80((int)&v45, a1));
+    v117 = ((Unk *)&v26)->Func_0069f320((int)&v59, a2 + 24);
+    v113 = a3 + 24;
+    *(float *)v113 = *(float *)v117;
+    *(float *)(v113 + 4) = *(float *)(v117 + 4);
+    *(float *)(v113 + 8) = *(float *)(v117 + 8);
+    *(float *)(v113 + 12) = *(float *)(v117 + 12);
+    ((Unk *)(a3 + 40))->Func_004130b0(((Unk *)a0)->Func_00401e80((int)&v70, a1));
+    *(S12 *)(a3 + 52) = *(S12 *)((Unk *)(a3 + 24))->Func_004942e0((int)&v93, ((Unk *)((int)this + 84))->Func_00413050((int)&v92, ((Unk *)((Unk *)(a3 + 24))->Func_00445b80((int)&v83))->Func_004942e0((int)&v91, a3 + 40)));
+}
+
+int Class_005f5fc0::Func_005f5fc0(int a0)
+{
+    int v11;
+    int v5;
+
+    m_0 = *(S12 *)a0;
+    *(S12 *)((int)this + 12) = *(S12 *)(a0 + 12);
+    v11 = a0 + 24;
+    v5 = (int)this + 24;
+    *(float *)v5 = *(float *)v11;
+    *(float *)(v5 + 4) = *(float *)(v11 + 4);
+    *(float *)(v5 + 8) = *(float *)(v11 + 8);
+    *(float *)(v5 + 12) = *(float *)(v11 + 12);
+    *(S12 *)((int)this + 40) = *(S12 *)(a0 + 40);
+    *(S12 *)((int)this + 52) = *(S12 *)(a0 + 52);
+    return (int)this;
+}
+
+int Class_005f6360::Func_005f6360()
+{
+    int v5;
+
+    m_0 = 0.0f;
+    m_4 = 0.0f;
+    m_8 = 0.0f;
+    v5 = (int)this + 12;
+    *(float *)v5 = 0.0f;
+    *(float *)(v5 + 4) = 0.0f;
+    *(float *)(v5 + 8) = 0.0f;
+    return (int)this;
+}
+
+// ERBTorqueSpring::ERBTorqueSpring(EQuat, float, float)
+int ERBTorqueSpring::Construct(float a0, float a1, float a2, float a3, float a4, float a5)
+{
+    int v5;
+
+    m_0 = (int)&g_713434_c;
+    m_0 = (int)&g_7138c8_c;
+    v5 = (int)this + 12;
+    *(float *)v5 = a0;
+    *(float *)(v5 + 4) = a1;
+    *(float *)(v5 + 8) = a2;
+    *(float *)(v5 + 12) = a3;
+    Func_005f6750(a4);  // ERBTorqueSpring::SetK(float)
+    Func_005f6790(a5);  // ERBTorqueSpring::SetB(float)
+    return (int)this;
+}
+
+// ERBTorqueSpring::SetK(float)
+void ERBTorqueSpring::SetK(float a0)
+{
+    float v5;
+
+    v5 = *(float *)g_77ecfc;
+    *(int *)&v5 = *(int *)&v5 & 0x7fffffff;
+    m_4 = a0 * v5 * g_78cf34_f;
+}
+
+// ERBTorqueSpring::SetB(float)
+void ERBTorqueSpring::SetB(float a0)
+{
+    m_8 = a0;
+}
+
+// ERBTorqueSpring::Apply(ERigidBody const&, ERBState const&, Forces&)
+int ERBTorqueSpring::Apply(int a0, int a1, int a2)
+{
+    S32 v34;
+    int v24;
+    float v19;
+    float v8;
+    float v157;
+    S24 v153;
+    float v117;
+    float v113;
+    S48 v94;
+    S60 v93;
+    float v92;
+    float v91;
+    float v83;
+    S12 v70;
+    S16 v59;
+    S16 v45;
+    S16 v39;
+    S12 v28;
+    S12 v26;
+    S12 v21;
+    float v11;
+    S12 v5;
+
+    ((Unk *)&v21)->Func_0069bd70(((Unk *)((int)this + 12))->Func_0069f320((int)&v45, ((Unk *)(a1 + 24))->Func_00445b80((int)&v39)));
+    v11 = Func_0042e090(v11) * m_4;
+    ((Unk *)a2)->Func_005f6920((int)&v21);
+    ((Unk *)((Unk *)(a1 + 24))->Func_00445b80((int)&v59))->Func_004942e0((int)&v5, a1 + 52);
+    v113 = m_4;
+    __asm { fld v113
+    fsqrt
+    fstp v113 }
+    v117 = v113;
+    Func_004135c0((int)&v26, (float)(m_8 * 2.0f * v117), a0 + 96);
+    v24 = ((Unk *)&v26)->Func_00413050((int)&v70, (int)&v5);
+    v19 = -*(float *)v24;
+    v8 = -*(float *)(v24 + 4);
+    v157 = -*(float *)(v24 + 8);
+    v92 = v19;
+    v91 = v8;
+    v83 = v157;
+    ((Unk *)(a1 + 24))->Func_004942e0((int)&v28, (int)&v92);
+    return ((Unk *)a2)->Func_004130b0((int)&v28);
+}
+
+int Class_004130b0::Func_005f6920(int a0)
+{
+    S12 v11;
+    S12 v5;
+
+    return Func_004130b0(((Unk *)a0)->Func_00401e80((int)&v5, (float)(*(float *)(a0 + 12) * g_78cf30_f)));
+}
+
+// ERBWaterSpring::ERBWaterSpring(float, float, float, float, EVec3 const&)
+int ERBWaterSpring::Construct(float a0, float a1, float a2, float a3, int a4)
+{
+    int v28;
+    int v26;
+    float v21;
+    float v11;
+    float v5;
+
+    m_0 = (int)&g_713434_c;
+    m_0 = (int)&g_7138d0_c;
+    v26 = (int)this + 16;
+    *(float *)(v26 + 8) = 0.0f;
+    *(float *)(v26 + 4) = 0.0f;
+    *(float *)v26 = 0.0f;
+    v28 = (int)this + 28;
+    *(float *)(v28 + 8) = 0.0f;
+    *(float *)(v28 + 4) = 0.0f;
+    *(float *)v28 = 0.0f;
+    m_4 = a0;
+    m_8 = a1;
+    m_c = a2;
+    *(S12 *)((int)this + 28) = *(S12 *)a4;
+    v21 = 0.0f;
+    v11 = a3;
+    v5 = 0.0f;
+    *(S12 *)((int)this + 16) = *(S12 *)&v21;
+    return (int)this;
+}
+
+int Class_005f6fd0::Func_005f6fd0(int a0, unsigned char a1)
+{
+    ((Bits32<0, 5> *)&m_0)->v = a0;
+    m_0 = m_0 & 31;
+    ((Bits32<0, 1> *)&m_4)->v = a1;
+    m_4 = m_4 & 1;
+    m_8 = 0;
+    return (int)this;
+}
+
+int Class_00407c90::Func_005f7040()
+{
+    S48 v11;
+    int v5;
+
+    if (K(1)) {
+        v5 = 0;
+        for (; (unsigned int)v5 < ((unsigned int)m_0 >> 5 & 0x7ffffff); v5 = v5 + 1) {
+        }
+    }
+    Func_00408960(4, 0);
+    return Func_00408960(0, 0);
+}

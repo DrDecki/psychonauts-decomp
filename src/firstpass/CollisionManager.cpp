@@ -1,0 +1,3287 @@
+// First pass, CollisionManager.cpp.
+
+#include "firstpass.h"
+
+struct S8 { int m[2]; };
+struct S12 { int m[3]; };
+struct S16 { int m[4]; };
+struct S20 { int m[5]; };
+struct S24 { int m[6]; };
+struct S32 { int m[8]; };
+struct S36 { int m[9]; };
+struct S40 { int m[10]; };
+struct S48 { int m[12]; };
+struct S52 { int m[13]; };
+struct S60 { int m[15]; };
+struct S64 { int m[16]; };
+struct S192 { int m[48]; };
+
+// globals, named after their address
+extern char g_782f80_c;
+extern char g_782fb4_c;
+extern char g_795870_c;
+extern double g_703698_d;
+extern float g_703688_f;
+extern float g_7036a0_f;
+extern float g_77e7d0_f;
+extern float g_782fe8_f;
+extern float g_782fec_f;
+extern float g_782ff0_f;
+extern float g_783000_f;
+extern float g_783004_f;
+extern float g_783008_f;
+extern int g_782f64;
+extern int g_782f68;
+extern int g_782f74;
+extern int g_782f7c;
+extern int g_78bc20;
+extern int g_795868;
+
+// virtual functions of classes that are not known yet, the number is the slot in the vtable
+struct V5_ii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual int Call(int);
+};
+struct V8_i {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual int Call();
+};
+struct V9_ii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual int Call(int);
+};
+struct V11_i {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual int Call();
+};
+
+extern "C" __declspec(dllimport) int __stdcall CloseHandle(int);
+extern "C" __declspec(dllimport) int __stdcall FormatMessageA(int, int, int, int, int, int, int);
+extern "C" __declspec(dllimport) int __stdcall GetOverlappedResult(int, int, int, int);
+extern "C" __declspec(dllimport) int __stdcall TlsGetValue(int);
+extern "C" __declspec(dllimport) int __stdcall VirtualFree(int, int, int);
+extern "C" __declspec(dllimport) float __cdecl modf(double, int);
+
+// member functions of any class
+struct Unk {
+    float Func_00401900(int);
+    int Func_00401dc0(int, int);
+    int Func_00401e20(int, int);
+    int Func_00401e80(int, float);
+    int Func_00408960(int, int);
+    int Func_00408bc0(int, int, int);
+    int Func_00408ca0(int, int);
+    int Func_00408d40(int);
+    int Func_00408db0();
+    int Func_0040af40(int, int);
+    int Func_0040b360();
+    int Func_0040b3b0();
+    bool Func_0040b9a0();
+    bool Func_0040b9f0();
+    void Func_0040ba30(int, int);
+    void Func_0040bb00();
+    int Func_0040bb50(int, int);
+    void Func_0040bb50(int, unsigned char);
+    void Func_0040bef0(int);
+    void Func_0040bf20(int);
+    void Func_0040bf70(int);
+    int Func_0040c410(int);
+    int Func_0040c530(int);
+    int Func_0040c650(int, int);
+    int Func_0040c860(int);
+    void Func_0040ca50(int);
+    int Func_0040ca80(int, int, int, int, int, int);
+    int Func_0040ca80(int, int, int, int, int, unsigned char);
+    void Func_0040cb10();
+    void Func_0040cb30();
+    void Func_0040cb60(int);
+    int Func_0040cbe0(int);
+    int Func_0040cc40();
+    int Func_0040d000();
+    int Func_0040da60(int, int);
+    void Func_0040e580(int);
+    int Func_0040e720(int);
+    int Func_0040e840(int);
+    int Func_0040ffc0(int);
+    int Func_00410d00();
+    void Func_00410db0(int, int);
+    void Func_00411070(int);
+    int Func_004121d0();
+    int Func_00412210();
+    int Func_00412230(int);
+    int Func_00412440(int);
+    int Func_00412730(int, int);
+    int Func_00412730(int, unsigned char);
+    void Func_004127a0();
+    int Func_00412800(int, int);
+    void Func_00412800(int, unsigned char);
+    int Func_004129d0(int);
+    void Func_00412a40(int);
+    int Func_00412aa0(int);
+    int Func_00412b10(int);
+    int Func_00412b80(int, int);
+    int Func_00412b80(int, unsigned char);
+    void Func_00412bf0();
+    int Func_00412c50(int, int);
+    void Func_00412c50(int, unsigned char);
+    int Func_00412df0(int);
+    int Func_00412e60(int);
+    void Func_00412ed0(int);
+    int Func_00412f90();
+    int Func_00412ff0();
+    int Func_00413050(int, int);
+    int Func_004130b0(int);
+    int Func_00413100(int);
+    int Func_00413150(float);
+    int Func_00413190(int, int);
+    int Func_00413250(int, int);
+    float Func_00413310();
+    int Func_00413410(int);
+    float Func_004134e0();
+    float Func_00413530();
+    float Func_00413570();
+    int Func_00413610(int, int, int, int);
+    int Func_004136d0(int, int);
+    int Func_004137f0(int, int);
+    int Func_004138a0(int, int);
+    int Func_00413970();
+    int Func_004139f0(int, float);
+    int Func_00413a90(int);
+    void Func_00413b50(int);
+    void Func_00413c30(int);
+    void Func_00413d00(int);
+    int Func_00413e20(int, float);
+    int Func_00414770(int, int);
+    int Func_00414990(int, int);
+    int Func_00418c80(int, int, int, int);
+    int Func_00467520(int, int);
+    int Func_0067a530(int, int);
+    int Func_00692e80(int, int);
+    int Func_006976d0(int, int);
+    int Func_00699cd0(int, int);
+};
+
+int Func_0040b2d0(int);
+int Func_0040c5a0(int, int);
+bool Func_0040c690(int, int, int);
+unsigned char Func_0040d860(int, int, int, int, int);
+unsigned char Func_0040d860(int, unsigned short, int, int, int);
+void Func_0040edd0(int);
+void Func_0040edf0(int, int);
+int Func_0040eea0(int);
+unsigned char Func_00410f20(int, float, int);
+float Func_00410fa0(int, int);
+void Func_004116e0(int, int, int);
+int Func_00412f30(int, int, int);
+int Func_00412f60(int, int, int);
+int Func_004135c0(int, float, int);
+int Func_006aad00(int);
+
+class Class_00407c90 : public Unk {
+public:
+    int Func_0040b360();
+    void Func_0040ba30(int a0, int a1);
+    void Func_0040bb00();
+    void Func_0040bb50(int a0, unsigned char a1);
+    void Func_004127a0();
+    void Func_00412800(int a0, unsigned char a1);
+    void Func_00412bf0();
+    void Func_00412c50(int a0, unsigned char a1);
+    int Func_00412f90();
+    int Func_00412ff0();
+
+    int m_0;
+    int m_4;
+    int m_8;
+    int m_c;
+    int m_10;
+};
+
+class Class_0040b9a0 : public Unk {
+public:
+    bool Func_0040b9a0();
+
+    char pad0[0x28];
+    int m_28;
+};
+
+class Class_0040b9f0 : public Unk {
+public:
+    bool Func_0040b9f0();
+
+    char pad0[0x2c];
+    int m_2c;
+};
+
+class Class_0040bef0 : public Unk {
+public:
+    void Func_0040bef0(int a0);
+    void Func_0040bf20(int a0);
+
+    int m_0;
+    int m_4;
+};
+
+class Class_0040bf70 : public Unk {
+public:
+    void Func_0040bf70(int a0);
+
+    int m_0;
+    int m_4;
+};
+
+class Class_0040c860 : public Unk {
+public:
+    int Func_0040c860(int a0);
+
+    int m_0;
+    int m_4;
+    int m_8;
+    int m_c;
+    int m_10;
+    int m_14;
+};
+
+class Class_0040ca50 : public Unk {
+public:
+    void Func_0040ca50(int a0);
+
+    char pad0[0x10];
+    int m_10;
+};
+
+class Class_0040ca80 : public Unk {
+public:
+    int Func_0040ca80(int a0, int a1, int a2, int a3, int a4, unsigned char a5);
+
+    int m_0;
+    char pad4[0x18];
+    int m_1c;
+    unsigned char m_20;
+    char pad21[0x13];
+    int m_34;
+};
+
+class Class_0040cb10 : public Unk {
+public:
+    void Func_0040cb10();
+};
+
+class Class_0040cb30 : public Unk {
+public:
+    void Func_0040cb30();
+
+    int m_0;
+    int m_4;
+    char pad8[0x2c];
+    int m_34;
+};
+
+class Class_0040cb60 : public Unk {
+public:
+    void Func_0040cb60(int a0);
+
+    int m_0;
+    int m_4;
+    char pad8[0x2c];
+    int m_34;
+};
+
+class Class_0040d000 : public Unk {
+public:
+    int Func_0040d000();
+};
+
+class Class_0040d630 : public Unk {
+public:
+    int Func_00412210();
+
+    char pad0[0x8c];
+    int m_8c;
+};
+
+class Class_0040e580 : public Unk {
+public:
+    void Func_0040e580(int a0);
+
+    char pad0[0x40];
+    int m_40;
+};
+
+class Class_0040e720 : public Unk {
+public:
+    int Func_0040e720(int a0);
+    int Func_0040e840(int a0);
+
+    char pad0[0x4];
+    int m_4;
+};
+
+class Class_00410d00 : public Unk {
+public:
+    int Func_00410d00();
+    void Func_00410db0(int a0, int a1);
+
+    S12 m_0;
+    char padc[0x18];
+    float m_24;
+    float m_28;
+    float m_2c;
+    int m_30;
+    char pad34[0x4];
+    unsigned char m_38;
+};
+
+class Class_00411070 : public Unk {
+public:
+    void Func_00411070(int a0);
+
+    int m_0;
+    int m_4;
+    int m_8;
+};
+
+class Class_004121d0 : public Unk {
+public:
+    int Func_004121d0();
+
+    char pad0[0x8c];
+    int m_8c;
+};
+
+class Class_00412230 : public Unk {
+public:
+    int Func_00412230(int a0);
+};
+
+class Class_00412440 : public Unk {
+public:
+    int Func_00412440(int a0);
+
+    char pad0[0x40];
+    int m_40;
+    float m_44;
+    char pad48[0x30];
+    int m_78;
+};
+
+class Class_00412730 : public Unk {
+public:
+    int Func_00412730(int a0, unsigned char a1);
+
+    int m_0;
+    int m_4;
+    int m_8;
+};
+
+class Class_004129d0 : public Unk {
+public:
+    int Func_004129d0(int a0);
+
+    int m_0;
+    int m_4;
+    char pad8[0x4];
+    int m_c;
+};
+
+class Class_00412a40 : public Unk {
+public:
+    void Func_00412a40(int a0);
+
+    char pad0[0x8];
+    int m_8;
+    int m_c;
+};
+
+class Class_00412aa0 : public Unk {
+public:
+    int Func_00412aa0(int a0);
+
+    int m_0;
+    int m_4;
+    char pad8[0x4];
+    int m_c;
+};
+
+class Class_00412b10 : public Unk {
+public:
+    int Func_00412b10(int a0);
+
+    char pad0[0x4];
+    int m_4;
+    int m_8;
+};
+
+class Class_00412b80 : public Unk {
+public:
+    int Func_00412b80(int a0, unsigned char a1);
+
+    int m_0;
+    int m_4;
+    int m_8;
+};
+
+class Class_00412df0 : public Unk {
+public:
+    int Func_00412df0(int a0);
+
+    char pad0[0x4];
+    int m_4;
+    int m_8;
+};
+
+class Class_00412e60 : public Unk {
+public:
+    int Func_00412e60(int a0);
+
+    char pad0[0x4];
+    int m_4;
+    int m_8;
+};
+
+class Class_00412ed0 : public Unk {
+public:
+    void Func_00412ed0(int a0);
+
+    int m_0;
+    int m_4;
+};
+
+class Class_00413050 : public Unk {
+public:
+    int Func_00413050(int a0, int a1);
+
+    float m_0;
+    float m_4;
+    float m_8;
+};
+
+class Class_004130b0 : public Unk {
+public:
+    int Func_004130b0(int a0);
+
+    float m_0;
+    float m_4;
+    float m_8;
+};
+
+class Class_00413100 : public Unk {
+public:
+    int Func_00413100(int a0);
+
+    float m_0;
+    float m_4;
+    float m_8;
+};
+
+class Class_00413150 : public Unk {
+public:
+    int Func_00413150(float a0);
+
+    float m_0;
+    float m_4;
+    float m_8;
+};
+
+class Class_00413190 : public Unk {
+public:
+    int Func_00413190(int a0, int a1);
+
+    float m_0;
+    float m_4;
+    float m_8;
+};
+
+class Class_00413250 : public Unk {
+public:
+    int Func_00413250(int a0, int a1);
+
+    float m_0;
+    float m_4;
+    float m_8;
+};
+
+class Class_00413410 : public Unk {
+public:
+    int Func_00413410(int a0);
+
+    float m_0;
+    float m_4;
+    float m_8;
+};
+
+class Class_00413530 : public Unk {
+public:
+    float Func_00413530();
+
+    float m_0;
+    float m_4;
+    float m_8;
+};
+
+class Class_00413570 : public Unk {
+public:
+    float Func_00413570();
+
+    float m_0;
+    float m_4;
+    float m_8;
+};
+
+class Class_00413610 : public Unk {
+public:
+    int Func_00413610(int a0, int a1, int a2, int a3);
+
+    float m_0;
+    float m_4;
+    float m_8;
+    float m_c;
+    float m_10;
+    float m_14;
+    float m_18;
+    float m_1c;
+    float m_20;
+    float m_24;
+    float m_28;
+    float m_2c;
+    float m_30;
+    float m_34;
+    float m_38;
+    float m_3c;
+};
+
+class Class_004137f0 : public Unk {
+public:
+    int Func_004137f0(int a0, int a1);
+
+    float m_0;
+    float m_4;
+    float m_8;
+    char padc[0x4];
+    float m_10;
+    float m_14;
+    float m_18;
+    char pad1c[0x4];
+    float m_20;
+    float m_24;
+    float m_28;
+};
+
+class Class_004138a0 : public Unk {
+public:
+    int Func_004138a0(int a0, int a1);
+
+    S12 m_0;
+    char padc[0x18];
+    float m_24;
+};
+
+class Class_00413970 : public Unk {
+public:
+    int Func_00413970();
+
+    float m_0;
+    float m_4;
+    float m_8;
+};
+
+class Class_004139f0 : public Unk {
+public:
+    int Func_004139f0(int a0, float a1);
+
+    S12 m_0;
+};
+
+class Class_00413a90 : public Unk {
+public:
+    int Func_00413a90(int a0);
+
+    S12 m_0;
+};
+
+class Class_00413b50 : public Unk {
+public:
+    void Func_00413b50(int a0);
+
+    float m_0;
+    float m_4;
+    float m_8;
+    float m_c;
+    float m_10;
+    float m_14;
+};
+
+class Class_00413c30 : public Unk {
+public:
+    void Func_00413c30(int a0);
+
+    float m_0;
+    float m_4;
+    float m_8;
+    float m_c;
+    float m_10;
+    float m_14;
+};
+
+class Class_00413d00 : public Unk {
+public:
+    void Func_00413d00(int a0);
+
+    float m_0;
+    float m_4;
+    float m_8;
+    float m_c;
+    float m_10;
+    float m_14;
+};
+
+class Class_00413e20 : public Unk {
+public:
+    int Func_00413e20(int a0, float a1);
+};
+
+class DFMath : public Unk {
+public:
+    static bool TestIntersection_00695fe0(int, int);
+};
+
+class ECollide : public Unk {
+public:
+    bool GetInterpolatedNormal(int a0, int a1, int a2);
+    void TransformBy(int a0, unsigned char a1);
+    int Construct(int a0);
+    void GetNavPoly(int a0, int a1);
+    void GetBoundingBox();
+
+    char pad0[0x2c];
+    float m_2c;
+    char pad30[0x10];
+    int m_40;
+    char pad44[0x34];
+    int m_78;
+    char pad7c[0x8];
+    int m_84;
+    char pad88[0x4];
+    int m_8c;
+    char pad90[0x1c];
+    int m_ac;
+};
+
+class ECollisionManager : public Unk {
+public:
+    int Construct(unsigned char a0);
+    void ResetAllTriggers();
+    void HACK_UpdateAllTriggers();
+    void Register_0040bf90(int a0);
+    void Unregister_0040c060(int a0);
+    void Register_0040c0c0(int a0);
+    void Unregister_0040c180(int a0, int a1);
+    int RemoveFragments(unsigned short a0);
+    void AddFragments(unsigned short a0, int a1);
+    void Update_0040c410(int a0);
+    void Update_0040c530(int a0);
+    void GetBucketsForInsert_0040c5e0(int a0, int a1);
+    void GetBucketsForInsert_0040c650(int a0, int a1);
+    int GetBucketsForQuery_0040c980(int a0, int a1);
+    unsigned char LineCheck(int a0, int a1, int a2, int a3, float a4);
+    int MultiCheckCollision(int a0);
+    int MultiCollide_Domain(int a0, int a1);
+    void RequestRender();
+    int AddFragments(int, int);
+    unsigned char CheckCollision(int);
+    int Collide_OneSphere_Entities(int);
+    int GetBucketsForQuery_0040c9b0(int, int);
+    int MultiCollide_Entities(int, int);
+    int RemoveFragments(int);
+    int RequestRenderCell(int, int, int);
+
+    char pad0[0x4];
+    int m_4;
+    int m_8;
+    char padc[0x4];
+    int m_10;
+    char pad14[0xc];
+    int m_20;
+    char pad24[0x4];
+    unsigned short m_28;
+    char pad2a[0x2];
+    int m_2c;
+    unsigned char m_30;
+};
+
+class ECollisionTree : public Unk {
+public:
+    int GetAdjacentPolies(int, int);
+};
+
+class EDomain : public Unk {
+public:
+    int GetCollisionMesh();
+};
+
+class EErrorManager : public Unk {
+public:
+    bool SafeOutputDebugString(int);
+};
+
+class EHistoryVec3 : public Unk {
+public:
+    int Construct();
+    int Set(int, float);
+};
+
+class EHitResult : public Unk {
+public:
+    void CopyResults(int a0, float a1);
+    void TransformBy(int a0);
+
+    int m_0;
+    char pad4[0x4];
+    float m_8;
+    float m_c;
+    unsigned short m_10;
+    unsigned short m_12;
+    int m_14;
+};
+
+class EMesh : public Unk {
+public:
+    unsigned char CheckForCollision(int);
+    int CheckForCollision_new(int, int);
+    int GetInclusiveTrans();
+    bool HasCollision();
+    unsigned char InclusiveTransIsIdentity();
+};
+
+class EPhysics : public Unk {
+public:
+    int GetCollisionType();
+    int GetTriCache(int);
+};
+
+class EQueuedReloadAnim : public Unk {
+public:
+    int Construct_0040b310(int a0, int a1, int a2);
+    void Construct_0040b3b0();
+    bool Init_0040b4c0(int a0, int a1, int a2, unsigned char a3, int a4);
+    bool Close();
+    int GetData();
+    bool Init_0040b510(int);
+
+    char pad0[0xc];
+    int m_c;
+    int m_10;
+    int m_14;
+    int m_18;
+    int m_1c;
+    int m_20;
+    int m_24;
+    int m_28;
+    int m_2c;
+    int m_30;
+    int m_34;
+    int m_38;
+    int m_3c;
+    unsigned char m_40;
+};
+
+class ETriCache : public Unk {
+public:
+    bool ReferencesMesh(int a0);
+    static void NotifyMeshUnloaded(int a0);
+    static void EmptyAll();
+    int Construct(float a0, int a1, int a2, int a3);
+    void onDomainChange(int a0, int a1);
+    void ReportResult(int a0, unsigned char a1);
+    void AutoTune();
+    void Fill(int a0);
+    int AddMesh(int);
+    int RequestRender();
+
+    int m_0;
+    int m_4;
+    unsigned char m_8;
+    char pad9[0x3];
+    float m_c;
+    char pad10[0xc];
+    float m_1c;
+    char pad20[0x90];
+    int m_b0;
+    char padb4[0x18];
+    int m_cc;
+};
+
+class GameApp : public Unk {
+public:
+    int GetCurrentCamera();
+};
+
+int Func_0040b2d0(int a0)
+{
+    int v5;
+
+    if (!FormatMessageA(0x1100, 0, a0, 0, (int)&v5, 0, 0)) {
+        return (int)"Unknown";
+    } else {
+        return v5;
+    }
+}
+
+// EQueuedReloadAnim::EQueuedReloadAnim(char const*, unsigned int, unsigned int)
+int EQueuedReloadAnim::Construct_0040b310(int a0, int a1, int a2)
+{
+    S40 v5;
+
+    Func_0040af40(26, 0);
+    Func_0040ba30(a0, -1);
+    m_c = a1;
+    m_10 = a2;
+    Func_0040b3b0();  // EQueuedReloadAnim::EQueuedReloadAnim()
+    return (int)this;
+}
+
+int Class_00407c90::Func_0040b360()
+{
+    S40 v5;
+
+    Func_0040af40(26, 0);
+    Func_0040ba30(0, -1);
+    m_c = -1;
+    m_10 = -1;
+    Func_0040b3b0();  // EQueuedReloadAnim::EQueuedReloadAnim()
+    return (int)this;
+}
+
+// EQueuedReloadAnim::EQueuedReloadAnim()
+void EQueuedReloadAnim::Construct_0040b3b0()
+{
+    m_14 = 0;
+    m_18 = 0;
+    m_1c = 0;
+    m_20 = 0;
+    m_28 = 0;
+    m_2c = 0;
+    m_30 = 0;
+    m_34 = 0;
+    m_38 = 0;
+    m_3c = 0;
+    m_40 = 1;
+}
+
+// EQueuedReloadAnim::Init(char const*, unsigned int, unsigned int, bool, EMemType)
+bool EQueuedReloadAnim::Init_0040b4c0(int a0, int a1, int a2, unsigned char a3, int a4)
+{
+    int v11;
+    S60 v5;
+
+    Func_0040ba30(a0, -1);
+    m_c = a1;
+    m_10 = a2;
+    m_40 = a3;
+    return Init_0040b510(a4);
+}
+
+// EQueuedReloadAnim::Close()
+bool EQueuedReloadAnim::Close()
+{
+    int v11;
+    S60 v5;
+
+    if (m_28 != 0 && m_28 != Func_006aad00(0)) {
+        CloseHandle(m_28);
+        m_28 = 0;
+    }
+    if (m_40) {
+        VirtualFree(m_14, 0, 0x8000);
+    } else {
+        m_14 = 0;
+    }
+    Func_0040ba30(0, -1);
+    m_c = -1;
+    m_10 = -1;
+    Func_0040b3b0();  // EQueuedReloadAnim::EQueuedReloadAnim()
+    return true;
+}
+
+// EQueuedReloadAnim::GetData()
+int EQueuedReloadAnim::GetData()
+{
+    return m_14 + m_24;
+}
+
+bool Class_0040b9a0::Func_0040b9a0()
+{
+    int v11;
+    int v5;
+
+    if (*(unsigned char *)(g_78bc20 + 0x9587)) {
+        v11 = GetOverlappedResult(m_28, (int)this + 44, (int)&v5, 1);
+        return (int)(v11 != 0);
+    } else {
+        return true;
+    }
+}
+
+bool Class_0040b9f0::Func_0040b9f0()
+{
+    return *(unsigned char *)(g_78bc20 + 0x9587) ? (int)(m_2c != 0x103) : 1;
+}
+
+void Class_00407c90::Func_0040ba30(int a0, int a1)
+{
+    S60 v11;
+    int v5;
+
+    if (a0 == 0 || !*(char *)a0) {
+        if (K(0)) {
+            v5 = 0;
+            for (; (unsigned int)v5 < ((unsigned int)m_0 >> 5 & 0x7ffffff); v5 = v5 + 1) {
+            }
+        }
+        Func_00408960(1, 0);
+        return;
+    }
+    if (a1 < 0) {
+        a1 = strlen((const char *)a0);
+    }
+    Func_0040bb50(a1 + 1, 1);
+    (int)strncpy((char *)m_8, (const char *)a0, a1);
+    *(unsigned char *)(m_8 + a1) = 0;
+}
+
+void Class_00407c90::Func_0040bb00()
+{
+    S48 v11;
+    int v5;
+
+    if (K(0)) {
+        v5 = 0;
+        for (; (unsigned int)v5 < ((unsigned int)m_0 >> 5 & 0x7ffffff); v5 = v5 + 1) {
+        }
+    }
+    Func_00408960(1, 0);
+    Func_00408960(0, 0);
+}
+
+void Class_00407c90::Func_0040bb50(int a0, unsigned char a1)
+{
+    S12 v28;
+    S60 v26;
+    int v21;
+    int v11;
+    int v5;
+
+    if (K(1)) {
+        if (a1 || (unsigned int)a0 > ((unsigned int)m_4 >> 1 & 0x7fffffff)) {
+            Func_00408960(1, a0 + (a1 ? 0 : ((unsigned int)(a0 * 3) >> 3) + 16));
+        }
+        ((Bits32<5, 27> *)&m_0)->v = a0;
+        return;
+    }
+    if ((unsigned int)a0 > ((unsigned int)m_0 >> 5 & 0x7ffffff)) {
+        if (a1 || (unsigned int)a0 > ((unsigned int)m_4 >> 1 & 0x7fffffff)) {
+            Func_00408960(1, a0 + (a1 ? 0 : ((unsigned int)(a0 * 3) >> 3) + 16));
+        }
+        v5 = (unsigned int)m_0 >> 5 & 0x7ffffff;
+        for (; (unsigned int)v5 < a0; v5 = v5 + 1) {
+            v21 = m_8 + v5;
+        }
+        ((Bits32<5, 27> *)&m_0)->v = a0;
+        return;
+    }
+    if ((unsigned int)a0 < ((unsigned int)m_0 >> 5 & 0x7ffffff)) {
+        v11 = a0;
+        for (; (unsigned int)v11 < ((unsigned int)m_0 >> 5 & 0x7ffffff); v11 = v11 + 1) {
+        }
+        ((Bits32<5, 27> *)&m_0)->v = a0;
+        if (a1) {
+            Func_00408960(1, a0);
+        }
+    }
+}
+
+// ECollisionManager::ECollisionManager(bool)
+int ECollisionManager::Construct(unsigned char a0)
+{
+    int v45;
+    int v39;
+    S24 v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    ((Unk *)((int)this + 8))->Func_004129d0(13);
+    ((Unk *)((int)this + 24))->Func_00412aa0(13);
+    m_28 = a0 ? 0 : 0x800;
+    m_2c = 0;
+    m_30 = a0;
+    if (a0) {
+    } else {
+        v45 = m_28;
+        v39 = (int)this + 24;
+        if (((unsigned int)*(int *)(v39 + 4) >> 1 & 0x7fffffff) < v45) {
+            ((Unk *)v39)->Func_00408960(8, v45);
+        }
+        v5 = 0;
+        for (; v5 < m_28; v5 = v5 + 1) {
+            v26 = Func_00412f30(8, (int)this + 24, (int)&v21);
+            v11 = v26;
+            *(unsigned short *)v11 = 0xffff;
+            *(unsigned short *)(v11 + 2) = 0xffff;
+            *(unsigned short *)(v11 + 4) = (unsigned short)v5;
+            *(unsigned short *)(v11 + 6) = (unsigned short)v5;
+        }
+    }
+    return (int)this;
+}
+
+// ECollisionManager::ResetAllTriggers()
+void ECollisionManager::ResetAllTriggers()
+{
+    int v11;
+    int v5;
+
+    v5 = 0;
+    for (; v5 < (int)((unsigned int)m_8 >> 5 & 0x7ffffff); v5 = v5 + 1) {
+        v11 = v5 * 12 + m_10;
+        if (*(unsigned short *)v11 == 3) {
+            ((V8_i *)*(int *)(v11 + 4))->Call();
+        }
+    }
+}
+
+// ECollisionManager::HACK_UpdateAllTriggers()
+void ECollisionManager::HACK_UpdateAllTriggers()
+{
+    S24 v21;
+    int v11;
+    int v5;
+
+    v5 = 0;
+    for (; v5 < (int)((unsigned int)m_8 >> 5 & 0x7ffffff); v5 = v5 + 1) {
+        v11 = v5 * 12 + m_10;
+        if (*(unsigned short *)v11 == 3) {
+            ((V9_ii *)*(int *)(v11 + 4))->Call(((V5_ii *)*(int *)(v11 + 4))->Call((int)&v21));
+        }
+    }
+}
+
+void Class_0040bef0::Func_0040bef0(int a0)
+{
+    m_0 = a0;
+    Func_0040bf20(a0);
+}
+
+void Class_0040bef0::Func_0040bf20(int a0)
+{
+    int v5;
+
+    v5 = ((EDomain *)m_0)->GetCollisionMesh();
+    if (v5 != m_4) {
+        if (m_4 != 0) {
+            Func_0040eea0(m_4);  // ETriCache::NotifyMeshUnloaded(EMesh const*)
+        }
+        m_4 = v5;
+    }
+}
+
+void Class_0040bf70::Func_0040bf70(int a0)
+{
+    m_0 = 0;
+    m_4 = 0;
+}
+
+// ECollisionManager::Register(EEntity*)
+void ECollisionManager::Register_0040bf90(int a0)
+{
+    int v26;
+    unsigned short v21;
+    int v11;
+    int v5;
+
+    if (m_30) {
+        return;
+    }
+    if (*(unsigned short *)(a0 + 38) != 0xffff) {
+        return;
+    }
+    v5 = (int)(*(int *)(a0 + 104) != 0) + 1;
+    v26 = Func_00412f60(12, (int)this + 8, (int)&v21);
+    v11 = v26 != 0 ? (*(unsigned short *)v26 = (unsigned short)v5, *(unsigned short *)(v26 + 2) = 0xffff, *(int *)(v26 + 4) = a0, *(int *)(v26 + 8) = 0, v26) : 0;
+    *(int *)(v11 + 8) = m_2c;
+    *(unsigned short *)(a0 + 38) = v21;
+    Func_0040c410(a0);  // ECollisionManager::Update(EEntity*)
+}
+
+// ECollisionManager::Unregister(EEntity*)
+void ECollisionManager::Unregister_0040c060(int a0)
+{
+    int v5;
+
+    if (m_30) {
+        return;
+    }
+    if (*(unsigned short *)(a0 + 38) == 0xffff) {
+        return;
+    }
+    RemoveFragments(*(unsigned short *)(a0 + 38));
+    ((Unk *)((int)this + 8))->Func_00412a40(*(unsigned short *)(a0 + 38));
+    *(unsigned short *)(a0 + 38) = 0xffff;
+}
+
+// ECollisionManager::Register(ETriggerBase*)
+void ECollisionManager::Register_0040c0c0(int a0)
+{
+    int v21;
+    unsigned short v11;
+    int v5;
+
+    if (m_30) {
+        return;
+    }
+    if (*(unsigned short *)(a0 + 12) != 0xffff) {
+        return;
+    }
+    v21 = Func_00412f60(12, (int)this + 8, (int)&v11);
+    v5 = v21 != 0 ? (*(unsigned short *)v21 = 3, *(unsigned short *)(v21 + 2) = 0xffff, *(int *)(v21 + 4) = a0, *(int *)(v21 + 8) = 0, v21) : 0;
+    *(int *)(v5 + 8) = m_2c;
+    *(unsigned short *)(a0 + 12) = v11;
+    Func_0040c530(a0);  // ECollisionManager::Update(ETriggerBase*)
+}
+
+// ECollisionManager::Unregister(ETriggerBase*, int)
+void ECollisionManager::Unregister_0040c180(int a0, int a1)
+{
+    int v5;
+
+    if (m_30) {
+        return;
+    }
+    if (*(unsigned short *)(a0 + 12) == 0xffff) {
+        return;
+    }
+    RemoveFragments(*(unsigned short *)(a0 + 12));
+    ((Unk *)((int)this + 8))->Func_00412a40(*(unsigned short *)(a0 + 12));
+    *(unsigned short *)(a0 + 12) = 0xffff;
+}
+
+// ECollisionManager::RemoveFragments(unsigned short)
+int ECollisionManager::RemoveFragments(unsigned short a0)
+{
+    int v39;
+    int v28;
+    int v26;
+    unsigned short v21;
+    int v11;
+    int v5;
+
+    v11 = a0 * 12 + m_10;
+    v5 = 0;
+    while (*(unsigned short *)(v11 + 2) != 0xffff) {
+        v5 = v5 + 1;
+        v21 = *(unsigned short *)(v11 + 2);
+        v26 = m_20 + v21 * 8;
+        *(unsigned short *)(v11 + 2) = *(unsigned short *)(v26 + 2);
+        *(unsigned short *)(m_20 + *(unsigned short *)(v26 + 6) * 8 + 4) = *(unsigned short *)(v26 + 4);
+        *(unsigned short *)(m_20 + *(unsigned short *)(v26 + 4) * 8 + 6) = *(unsigned short *)(v26 + 6);
+        v39 = v21;
+        v28 = (int)this + 24;
+        *(int *)(*(int *)(v28 + 8) + v39 * 8 + 4) = *(int *)(v28 + 12);
+        *(int *)(v28 + 12) = v39;
+    }
+    return v5;
+}
+
+// ECollisionManager::AddFragments(unsigned short, EBox3 const&)
+void ECollisionManager::AddFragments(unsigned short a0, int a1)
+{
+    S8 v153;
+    int v117;
+    int v113;
+    int v94;
+    int v93;
+    int v92;
+    int v91;
+    int v83;
+    int v70;
+    unsigned short v59;
+    unsigned short v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    S12 v5;
+
+    v26 = a0 * 12 + m_10;
+    v92 = TlsGetValue(g_795868);
+    if (v92 != (int)&g_795870_c) {
+        v93 = 0;
+    }
+    if (v92 != 0) {
+        v94 = v92;
+        goto L_40c300;
+    }
+    v94 = (int)&g_795870_c;
+    L_40c300:;
+    v11 = 0;
+    ((Unk *)&v5)->Func_00408d40(v94);
+    v21 = ((Unk *)(*(int *)&v5))->Func_00408ca0(0, 2);
+    Func_0040c650(a1, (int)&v21);  // ECollisionManager::GetBucketsForInsert(EBox3 const&, ETempArray<unsigned short>&)
+    v28 = 0;
+    for (; v117 = v11, (unsigned int)v28 < v117; v28 = v28 + 1) {
+        v91 = Func_00412f30(8, (int)this + 24, (int)&v45);
+        v70 = v91;
+        v83 = v70;
+        *(unsigned short *)v83 = a0;
+        *(unsigned short *)(v83 + 2) = *(unsigned short *)(v26 + 2);
+        *(unsigned short *)(v26 + 2) = v45;
+        v59 = ((unsigned short *)v21)[v28];
+        v39 = m_20 + v59 * 8;
+        *(unsigned short *)(v83 + 6) = *(unsigned short *)(v39 + 6);
+        *(unsigned short *)(v83 + 4) = v59;
+        *(unsigned short *)(m_20 + *(unsigned short *)(v83 + 6) * 8 + 4) = v45;
+        *(unsigned short *)(v39 + 6) = v45;
+    }
+    ((Unk *)&v5)->Func_00408db0();
+}
+
+// ECollisionManager::Update(EEntity*)
+void ECollisionManager::Update_0040c410(int a0)
+{
+    int v39;
+    S24 v28;
+    int v26;
+    int v21;
+    unsigned char v11;
+    unsigned char v5;
+
+    if (m_30 || *(unsigned short *)(a0 + 38) == 0xffff) {
+        return;
+    }
+    v39 = *(int *)(a0 + 16);
+    if (v39 == 0) {
+        return;
+    }
+    v26 = *(int *)(a0 + 16);
+    v21 = RemoveFragments(*(unsigned short *)(a0 + 38));
+    v5 = v21 != 0;
+    v11 = (int)((K(1) & *(int *)(v26 + 84)) != 0);
+    if (!v11 && v5 && ((EPhysics *)v26)->GetCollisionType() == 4) {
+        Func_0040edd0(a0);
+    }
+    if (!v11) {
+        return;
+    }
+    if ((unsigned char)((unsigned int)*(int *)(a0 + 100) >> 5 & 1)) {
+        return;
+    }
+    ((Unk *)v26)->Func_00467520((int)&v28, 0);
+    AddFragments(*(unsigned short *)(a0 + 38), (int)&v28);
+    if (v11 && !v5 && ((EPhysics *)v26)->GetCollisionType() == 4) {
+        Func_0040edf0(a0, (int)&v28);
+    }
+}
+
+// ECollisionManager::Update(ETriggerBase*)
+void ECollisionManager::Update_0040c530(int a0)
+{
+    S24 v5;
+
+    if (m_30 || *(unsigned short *)(a0 + 12) == 0xffff) {
+        return;
+    }
+    RemoveFragments(*(unsigned short *)(a0 + 12));
+    ((V5_ii *)a0)->Call((int)&v5);
+    AddFragments(*(unsigned short *)(a0 + 12), (int)&v5);
+    ((V9_ii *)a0)->Call((int)&v5);
+}
+
+int Func_0040c5a0(int a0, int a1)
+{
+    if (*(unsigned short *)a0 > *(unsigned short *)a1) {
+        return 1;
+    } else {
+        if (*(unsigned short *)a0 < *(unsigned short *)a1) {
+            return -1;
+        } else {
+            return 0;
+        }
+    }
+}
+
+// ECollisionManager::GetBucketsForInsert(EEntity*, ETempArray<unsigned short>&)
+void ECollisionManager::GetBucketsForInsert_0040c5e0(int a0, int a1)
+{
+    S24 v5;
+
+    if (Slot(*(int *)(a0 + 16)) == 0 || !Bool((int)((K(1) & *(int *)(Slot(*(int *)(a0 + 16)) + 84)) != 0))) {
+        return;
+    }
+    Func_0040c650(((Unk *)Slot(*(int *)(a0 + 16)))->Func_00467520((int)&v5, 0), a1);  // ECollisionManager::GetBucketsForInsert(EBox3 const&, ETempArray<unsigned short>&)
+}
+
+// ECollisionManager::GetBucketsForInsert(EBox3 const&, ETempArray<unsigned short>&)
+void ECollisionManager::GetBucketsForInsert_0040c650(int a0, int a1)
+{
+    if (!Func_0040c690(a0, a1, 50)) {
+        ((Unk *)a1)->Func_00412b10((int)AddrW(0));
+    }
+    Space<24>();
+}
+
+int Class_0040c860::Func_0040c860(int a0)
+{
+    int v157;
+    float v153;
+    int v117;
+    int v113;
+    float v94;
+    int v93;
+    int v92;
+    float v91;
+    int v83;
+    int v70;
+    float v59;
+    int v45;
+    int v39;
+    float v28;
+    int v26;
+    int v21;
+    float v11;
+    int v5;
+
+    v11 = (double)g_783000_f * (g_782fe8_f + *(float *)a0);
+    __asm { fld v11
+    fistp v5 }
+    v21 = v5;
+    m_0 = v21;
+    v28 = (double)g_783000_f * (g_782fe8_f + *(float *)(a0 + 12));
+    __asm { fld v28
+    fistp v26 }
+    v39 = v26;
+    m_c = v39;
+    v59 = (double)g_783004_f * (g_782fec_f + *(float *)(a0 + 4));
+    __asm { fld v59
+    fistp v45 }
+    v70 = v45;
+    m_4 = v70;
+    v91 = (double)g_783004_f * (g_782fec_f + *(float *)(a0 + 16));
+    __asm { fld v91
+    fistp v83 }
+    v92 = v83;
+    m_10 = v92;
+    v94 = (double)g_783008_f * (g_782ff0_f + *(float *)(a0 + 8));
+    __asm { fld v94
+    fistp v93 }
+    v113 = v93;
+    m_8 = v113;
+    v153 = (double)g_783008_f * (g_782ff0_f + *(float *)(a0 + 20));
+    __asm { fld v153
+    fistp v117 }
+    v157 = v117;
+    m_14 = v157;
+    return (int)this;
+}
+
+// ECollisionManager::GetBucketsForQuery(ECollide const&, ETempArray<unsigned short>&)
+int ECollisionManager::GetBucketsForQuery_0040c980(int a0, int a1)
+{
+    S24 v5;
+
+    return GetBucketsForQuery_0040c9b0(((Unk *)a0)->Func_00412440((int)&v5), a1);
+}
+
+void Class_0040ca50::Func_0040ca50(int a0)
+{
+    *(int *)(m_10 + *(unsigned short *)(a0 + 12) * 12 + 4) = a0;
+}
+
+// ECollisionManager::CollideeInfo::Iter::Iter(ECollisionManager*, EBox3 const&, ECollideeType, EMemStack&, unsigned int, bool)
+int Class_0040ca80::Func_0040ca80(int a0, int a1, int a2, int a3, int a4, unsigned char a5)
+{
+    int v11;
+    S12 v5;
+
+    m_0 = a0;
+    v11 = (int)this + 8;
+    *(int *)(v11 + 4) = 0;
+    ((Unk *)(v11 + 8))->Func_00408d40(a3);
+    *(int *)v11 = ((Unk *)*(int *)(v11 + 8))->Func_00408ca0(0, 2);
+    m_1c = a2;
+    m_20 = a5;
+    m_34 = 0xffff;
+    ((ECollisionManager *)m_0)->GetBucketsForQuery_0040c9b0(a1, (int)this + 8);
+    Func_0040cbe0(a4);  // ECollisionManager::CollideeInfo::Iter::Reset(unsigned int)
+    return (int)this;
+}
+
+// ECollisionManager::CollideeInfo::Iter::~Iter()
+void Class_0040cb10::Func_0040cb10()
+{
+    S8 v5;
+
+    ((Unk *)((int)this + 16))->Func_00408db0();
+}
+
+// ECollisionManager::CollideeInfo::Iter::FilterCurrent()
+void Class_0040cb30::Func_0040cb30()
+{
+    *(int *)(*(int *)(m_0 + 16) + m_34 * 12 + 8) = m_4;
+}
+
+// ECollisionManager::CollideeInfo::Iter::FilterEntity(EEntity*)
+void Class_0040cb60::Func_0040cb60(int a0)
+{
+    int v21;
+    int v11;
+    unsigned short v5;
+
+    v11 = *(int *)(a0 + 16);
+    v21 = *(int *)(v11 + 88);
+    if (v21 != m_0) {
+        return;
+    }
+    if (*(unsigned short *)(a0 + 38) == 0xffff) {
+        return;
+    }
+    v5 = *(unsigned short *)(a0 + 38);
+    *(int *)(*(int *)(m_0 + 16) + v5 * 12 + 8) = m_4;
+    if (m_34 == v5) {
+        Func_0040cc40();  // ECollisionManager::CollideeInfo::Iter::Advance()
+    }
+}
+
+int Class_0040d000::Func_0040d000()
+{
+    int v11;
+    int v5;
+
+    v5 = (int)this + 12;
+    *(float *)(v5 + 8) = 0.0f;
+    *(float *)(v5 + 4) = 0.0f;
+    *(float *)v5 = 0.0f;
+    v11 = (int)this + 24;
+    *(float *)(v11 + 8) = 0.0f;
+    *(float *)(v11 + 4) = 0.0f;
+    *(float *)v11 = 0.0f;
+    return (int)this;
+}
+
+// ECollide::GetInterpolatedNormal(unsigned int, EVec3&, bool (*)(unsigned int)) const
+bool ECollide::GetInterpolatedNormal(int a0, int a1, int a2)
+{
+    S20 v38;
+    int v34;
+    S12 v24;
+    S60 v19;
+    int v8;
+    int v157;
+    S12 v153;
+    S12 v117;
+    S12 v113;
+    S12 v94;
+    S12 v93;
+    S12 v92;
+    int v91;
+    int v83;
+    S36 v70;
+    int v59;
+    float v45;
+    float v39;
+    int v28;
+    S12 v26;
+    S12 v21;
+    S12 v11;
+    float v5;
+
+    if (m_8c == 0) {
+        return false;
+    }
+    if (!(m_ac & a0)) {
+        return false;
+    }
+    v28 = m_84;
+    v83 = *(int *)(*(int *)(m_8c + 24) + 128);
+    v59 = v28 * 20 + *(int *)(v83 + 12);
+    v8 = 3;
+    v157 = (int)&v26;
+    while ((v8 = v8 - 1) >= 0) {
+        *(float *)(v157 + 8) = 0.0f;
+        *(float *)(v157 + 4) = 0.0f;
+        *(float *)v157 = 0.0f;
+        v157 = v157 + 12;
+    }
+    v91 = 0;
+    for (; v91 < 3; v91 = v91 + 1) {
+        if (!Func_0040d860(v83, ((unsigned short *)(v59 + 4))[v91], a0, (int)&v26 + v91 * 12, a2)) {
+            return false;
+        }
+    }
+    Construct((int)&v70);
+    ((Unk *)&v70)->Func_006976d0((int)&v45, (int)this + 20);
+    v5 = 1.0f - v45 - v39;
+    *(S12 *)a1 = *(S12 *)((Unk *)((Unk *)Func_004135c0((int)&v92, v5, (int)&v26))->Func_00401dc0((int)&v94, Func_004135c0((int)&v93, v45, (int)&v21)))->Func_00401dc0((int)&v117, Func_004135c0((int)&v113, v39, (int)&v11));
+    v34 = ((EMesh *)m_8c)->GetInclusiveTrans();
+    ((Unk *)v34)->Func_004137f0((int)&v153, a1);
+    *(S12 *)a1 = *(S12 *)&v153;
+    ((Unk *)a1)->Func_00413310();  // Vector3::Normalize
+    return true;
+}
+
+unsigned char Func_0040d860(int a0, unsigned short a1, int a2, int a3, int a4)
+{
+    S48 v157;
+    int v153;
+    int v117;
+    int v113;
+    int v94;
+    int v93;
+    unsigned char v92;
+    unsigned char v91;
+    S12 v83;
+    S12 v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    S16 v11;
+    S12 v5;
+
+    v93 = TlsGetValue(g_795868);
+    if (v93 != (int)&g_795870_c) {
+        v94 = 0;
+    }
+    if (v93 != 0) {
+        v113 = v93;
+        goto L_40d89f;
+    }
+    v113 = (int)&g_795870_c;
+    L_40d89f:;
+    v21 = 0;
+    ((Unk *)&v11)->Func_00408d40(v113);
+    v26 = ((Unk *)(*(int *)&v11))->Func_00408ca0(0, 4);
+    ((ECollisionTree *)a0)->GetAdjacentPolies(a1, (int)&v26);
+    *(int *)((char *)&v11 + 12) = 0;
+    (*(float *)&v5) = 0.0f;
+    *(float *)((char *)&v5 + 4) = 0.0f;
+    *(float *)((char *)&v5 + 8) = 0.0f;
+    v28 = 0;
+    v39 = 0;
+    for (; v153 = v21, (unsigned int)v39 < v153; v39 = v39 + 1) {
+        v45 = ((int *)v26)[v39];
+        v59 = v45 * 20 + *(int *)(a0 + 12);
+        if (a4 != 0) {
+            if (!(unsigned char)((int (*)(int))a4)(*(int *)v59)) {
+                continue;
+            }
+        } else {
+            if (!(*(int *)v59 & a2)) {
+                continue;
+            }
+        }
+        if (*(unsigned short *)(v59 + 4) != a1 && *(unsigned short *)(v59 + 6) != a1 && *(unsigned short *)(v59 + 8) != a1) {
+            continue;
+        }
+        ((Unk *)&v5)->Func_004130b0(((Unk *)a0)->Func_00414990((int)&v70, v45));
+        v28 = v28 + 1;
+    }
+    if (v28 != 0) {
+        *(S12 *)a3 = *(S12 *)((Unk *)&v5)->Func_00413410((int)&v83);
+        v91 = 1;
+        ((Unk *)&v11)->Func_00408db0();
+        return v91;
+    } else {
+        v92 = 0;
+        ((Unk *)&v11)->Func_00408db0();
+        return v92;
+    }
+    return ((Unk *)&v11)->Func_00408db0();
+}
+
+// ECollisionManager::LineCheck(EVec3 const&, EVec3 const&, ECollide&, EEntity*, float)
+unsigned char ECollisionManager::LineCheck(int a0, int a1, int a2, int a3, float a4)
+{
+    S60 v5;
+
+    *(int *)a2 = a3;
+    *(float *)(a2 + 68) = a4;
+    *(int *)(a2 + 64) = 1;
+    ((Unk *)a2)->Func_0040da60(a0, a1);
+    return CheckCollision(a2);
+}
+
+// ECollisionManager::MultiCheckCollision(ECollide&)
+int ECollisionManager::MultiCheckCollision(int a0)
+{
+    int v5;
+
+    v5 = 0;
+    v5 = MultiCollide_Entities(a0, v5);
+    v5 = MultiCollide_Domain(a0, v5);
+    return v5;
+}
+
+void Class_0040e580::Func_0040e580(int a0)
+{
+    int v5;
+
+    v5 = (int)this + (a0 << 4) + 72;
+    ((Unk *)((int)this + 8))->Func_00413100(v5);
+    ((Unk *)((int)this + 20))->Func_00413100(v5);
+    m_40 = 2;
+}
+
+int Class_0040e720::Func_0040e720(int a0)
+{
+    S16 v83;
+    int v70;
+    int v59;
+    S64 v45;
+    int v39;
+    S52 v28;
+    int v26;
+    S12 v21;
+    S60 v11;
+    int v5;
+
+    if (!(*(int *)(a0 + 56) & 7)) {
+        return 0;
+    }
+    if ((*(int *)(a0 + 56) & 32)) {
+        return 0;
+    }
+    *(S192 *)&v45 = *(S192 *)a0;
+    v5 = -1;
+    v59 = 0;
+    for (; v59 < v26; v59 = v59 + 1) {
+        ((ECollisionManager *)&v45)->Collide_OneSphere_Entities(v59);
+        v70 = Func_0040e840((int)&v45);
+        if (v70 == 2) {
+            v5 = v59;
+        } else {
+            if (v70 == 0) {
+                return 0;
+            }
+        }
+        ((Unk *)&v45)->Func_0040e580(v59);
+    }
+    if (v5 == -1) {
+        return 1;
+    } else {
+        v39 = *(int *)(a0 + 64);
+        memcpy((void *)a0, (void *)&v45, 192);
+        *(int *)(a0 + 128) = v5;
+        return 2;
+    }
+}
+
+int Class_0040e720::Func_0040e840(int a0)
+{
+    int v11;
+    int v5;
+
+    if (!(*(int *)(a0 + 56) & 7)) {
+        return 0;
+    }
+    if ((*(int *)(a0 + 56) & 32)) {
+        return 0;
+    }
+    v5 = 1;
+    g_782f74 = g_782f74 + 1;
+    if (m_4 != 0 && ((EMesh *)m_4)->CheckForCollision(a0)) {
+        v11 = *(int *)(g_78bc20 + 0x8188);
+        *(int *)(a0 + 168) = v11;
+        v5 = 2;
+    }
+    return v5;
+}
+
+// ECollisionManager::MultiCollide_Domain(ECollide&, EHitResult*)
+int ECollisionManager::MultiCollide_Domain(int a0, int a1)
+{
+    int v21;
+    int v11;
+    int v5;
+
+    if (m_4 != 0) {
+        v5 = ((EMesh *)m_4)->CheckForCollision_new(a0, 0);
+        if (v5 != 0) {
+            if (*(int *)(v5 + 20) == 0) {
+                v11 = *(int *)(g_78bc20 + 0x8188);
+                *(int *)(v5 + 20) = v11;
+            }
+            v21 = (int)&a1;
+            while (K(1)) {
+                if (*(int *)v21 == 0 || *(float *)(*(int *)v21 + 8) > *(float *)(v5 + 8)) {
+                    *(int *)(v5 + 36) = *(int *)v21;
+                    *(int *)v21 = v5;
+                    break;
+                } else {
+                    v21 = *(int *)v21 + 36;
+                }
+            }
+        }
+    }
+    return a1;
+}
+
+// ETriCache::ReferencesMesh(EMesh const*)
+bool ETriCache::ReferencesMesh(int a0)
+{
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v5 = 0;
+    v21 = (int)this + 192;
+    v11 = 0;
+    for (; Bool((int)((unsigned int)v11 < ((unsigned int)*(int *)v21 >> 5 & 0x7ffffff))); v11 = v11 + 1) {
+        if (*(int *)(v11 * 12 + *(int *)(v21 + 8)) != v5) {
+            v5 = *(int *)(v11 * 12 + *(int *)(v21 + 8));
+            v26 = v5;
+            while (*(int *)(v26 + 16) != 0) {
+                v26 = *(int *)(v26 + 16);
+            }
+            if (v26 == a0) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+void Func_0040edd0(int a0)
+{
+    int v5;
+
+    v5 = *(int *)(a0 + 168);
+    Func_0040eea0(v5);  // ETriCache::NotifyMeshUnloaded(EMesh const*)
+}
+
+void Func_0040edf0(int a0, int a1)
+{
+    int v26;
+    int v21;
+    unsigned char v11;
+    int v5;
+
+    v26 = *(int *)(a0 + 16);
+    v11 = (int)((K(0x400) & *(int *)(v26 + 84)) != 0);
+    v5 = *(int *)(a0 + 168);
+    v21 = g_782f7c;
+    for (; v21 != 0; v21 = *(int *)(v21 + 204)) {
+        if (*(float *)(v21 + 28) == 0.0f) {
+            continue;
+        }
+        if (v11 && !*(unsigned char *)(v21 + 8)) {
+            continue;
+        }
+        if (DFMath::TestIntersection_00695fe0(v21 + 16, a1)) {
+            ((ETriCache *)v21)->AddMesh(v5);
+        }
+    }
+}
+
+// ETriCache::NotifyMeshUnloaded(EMesh const*)
+void ETriCache::NotifyMeshUnloaded(int a0)
+{
+    float v39;
+    float v28;
+    float v26;
+    S12 v21;
+    float v11;
+    int v5;
+
+    if (!((EMesh *)a0)->HasCollision()) {
+        return;
+    }
+    v5 = g_782f7c;
+    for (; v5 != 0; v5 = *(int *)(v5 + 204)) {
+        if (((ETriCache *)v5)->ReferencesMesh(a0)) {
+            v39 = 0.0f;
+            v28 = 0.0f;
+            v26 = 0.0f;
+            *(S12 *)&v21 = *(S12 *)&v39;
+            v11 = 0.0f;
+            ((Unk *)v5)->Func_0040ffc0((int)&v21);  // ETriCache::Fill(ESphere const&)
+        }
+    }
+}
+
+// ETriCache::EmptyAll()
+void ETriCache::EmptyAll()
+{
+    float v39;
+    float v28;
+    float v26;
+    S12 v21;
+    float v11;
+    int v5;
+
+    v5 = g_782f7c;
+    for (; v5 != 0; v5 = *(int *)(v5 + 204)) {
+        v39 = 0.0f;
+        v28 = 0.0f;
+        v26 = 0.0f;
+        *(S12 *)&v21 = *(S12 *)&v39;
+        v11 = 0.0f;
+        ((Unk *)v5)->Func_0040ffc0((int)&v21);  // ETriCache::Fill(ESphere const&)
+    }
+}
+
+// ETriCache::ETriCache(float, unsigned int, char const*, ECollisionManager*)
+int ETriCache::Construct(float a0, int a1, int a2, int a3)
+{
+    int v26;
+    float v21;
+    float v11;
+    float v5;
+
+    m_0 = a2;
+    m_4 = a1;
+    m_8 = 0;
+    m_c = a0;
+    v21 = 0.0f;
+    v11 = 0.0f;
+    v5 = 0.0f;
+    v26 = (int)this + 16;
+    *(S12 *)v26 = *(S12 *)&v21;
+    *(float *)(v26 + 12) = 0.0f;
+    ((EHistoryVec3 *)((int)this + 32))->Construct();
+    m_b0 = a3;
+    ((Unk *)((int)this + 180))->Func_00412730(13, 0);
+    ((Unk *)((int)this + 192))->Func_00412b80(13, 0);
+    if (m_b0 == 0) {
+        m_b0 = (int)&g_782f80_c;
+    }
+    m_cc = g_782f7c;
+    g_782f7c = (int)this;
+    return (int)this;
+}
+
+// ETriCache::onDomainChange(EDomain*, EDomain*)
+void ETriCache::onDomainChange(int a0, int a1)
+{
+    float v45;
+    float v39;
+    float v28;
+    S12 v26;
+    float v21;
+    int v11;
+    int v5;
+
+    v11 = a0 != 0 ? *(int *)a0 : (int)&g_782fb4_c;
+    v5 = a1 != 0 ? *(int *)a1 : (int)&g_782fb4_c;
+    if (v11 != v5) {
+        v45 = 0.0f;
+        v39 = 0.0f;
+        v28 = 0.0f;
+        *(S12 *)&v26 = *(S12 *)&v45;
+        v21 = 0.0f;
+        Func_0040ffc0((int)&v26);  // ETriCache::Fill(ESphere const&)
+        m_b0 = v5;
+    }
+}
+
+// ETriCache::ReportResult(ECollide const&, bool)
+void ETriCache::ReportResult(int a0, unsigned char a1)
+{
+    float v43;
+    S48 v38;
+    S60 v34;
+    S60 v24;
+    float v19;
+    S12 v8;
+    S12 v157;
+    S12 v153;
+    S12 v117;
+    S12 v113;
+    S12 v94;
+    S12 v93;
+    S12 v92;
+    S12 v91;
+    S12 v83;
+    S12 v70;
+    S12 v59;
+    S12 v45;
+    S12 v39;
+    S12 v28;
+    S12 v26;
+    S12 v21;
+    S12 v11;
+    float v5;
+
+    v5 = m_1c * 2.0f;
+    if (a1) {
+        g_782f64 = g_782f64 + 1;
+    } else {
+        g_782f68 = g_782f68 + 1;
+    }
+    if (*(float *)(a0 + 68) == 0.0f) {
+        if (a1) {
+            ((EHistoryVec3 *)((int)this + 32))->Set(a0 + 8, 0.01f);
+            ((EHistoryVec3 *)((int)this + 32))->Set(a0 + 20, (float)(g_7036a0_f / 2.0f));
+        } else {
+            v19 = *(float *)(a0 + 44) + 2e+01f;
+            ((Unk *)(a0 + 8))->Func_00401dc0((int)&v11, Func_004135c0((int)&v28, v19 < v5 ? v19 : v5, a0 + 32));
+            ((EHistoryVec3 *)((int)this + 32))->Set(a0 + 8, 0.01f);
+            ((EHistoryVec3 *)((int)this + 32))->Set((int)&v11, (float)(g_7036a0_f / 2.0f));
+        }
+        return;
+    }
+    if (a1) {
+        *(S12 *)&v21 = *(S12 *)(a0 + 8);
+        ((Unk *)&v21)->Func_004130b0(((Unk *)((Unk *)((Unk *)&v21)->Func_00401e20((int)&v39, (int)this + 16))->Func_00413410((int)&v45))->Func_00401e80((int)&v59, *(float *)(a0 + 68)));
+        ((EHistoryVec3 *)((int)this + 32))->Set((int)&v21, (float)(g_7036a0_f / 2.0f));
+        *(S12 *)&v21 = *(S12 *)(a0 + 20);
+        ((Unk *)&v21)->Func_004130b0(((Unk *)((Unk *)((Unk *)&v21)->Func_00401e20((int)&v70, (int)this + 16))->Func_00413410((int)&v83))->Func_00401e80((int)&v91, *(float *)(a0 + 68)));
+        ((EHistoryVec3 *)((int)this + 32))->Set((int)&v21, 0.01f);
+        return;
+    }
+    *(S12 *)&v26 = *(S12 *)(a0 + 8);
+    ((Unk *)&v26)->Func_004130b0(((Unk *)((Unk *)((Unk *)&v26)->Func_00401e20((int)&v92, (int)this + 16))->Func_00413410((int)&v93))->Func_00401e80((int)&v94, *(float *)(a0 + 68)));
+    ((EHistoryVec3 *)((int)this + 32))->Set((int)&v26, (float)(g_7036a0_f / 2.0f));
+    v43 = *(float *)(a0 + 44) + 2e+01f;
+    *(S12 *)&v26 = *(S12 *)((Unk *)(a0 + 8))->Func_00401dc0((int)&v117, Func_004135c0((int)&v113, v43 < v5 ? v43 : v5, a0 + 32));
+    ((Unk *)&v26)->Func_004130b0(((Unk *)((Unk *)((Unk *)&v26)->Func_00401e20((int)&v153, (int)this + 16))->Func_00413410((int)&v157))->Func_00401e80((int)&v8, *(float *)(a0 + 68)));
+    ((EHistoryVec3 *)((int)this + 32))->Set((int)&v26, 0.01f);
+}
+
+// ETriCache::AutoTune()
+void ETriCache::AutoTune()
+{
+    S20 v80;
+    float v43;
+    float v38;
+    float v34;
+    float v24;
+    float v19;
+    float v8;
+    float v157;
+    float v153;
+    S12 v117;
+    float v113;
+    S12 v94;
+    int v93;
+    S8 v92;
+    float v91;
+    float v83;
+    float v70;
+    float v59;
+    int v45;
+    float v39;
+    S16 v28;
+    float v26;
+    S12 v21;
+    float v11;
+    float v5;
+
+    v59 = 0.0f;
+    v70 = 0.0f;
+    v83 = 0.0f;
+    v5 = m_c * 0.5f;
+    v45 = 1;
+    ((Unk *)((int)this + 32))->Func_0067a530((int)&v28, 1);
+    v153 = (*(float *)&v28);
+    *(int *)&v153 = *(int *)&v153 & 0x7fffffff;
+    v157 = v153;
+    v8 = v26;
+    *(int *)&v8 = *(int *)&v8 & 0x7fffffff;
+    v19 = v8;
+    v24 = v11;
+    *(int *)&v24 = *(int *)&v24 & 0x7fffffff;
+    v34 = v24;
+    v38 = (double)v34 + (v19 + v157);
+    __asm { fld v38
+    fsqrt
+    fstp v38 }
+    v43 = v38;
+    v39 = v43 * 1.5f;
+    *(S12 *)&v93 = *(S12 *)(int)&((S12 *)((int)this + 32))[K(1)];
+    *(S12 *)&v83 = *(S12 *)&v93;
+    if (v39 < m_1c) {
+        v91 = ((Unk *)((Unk *)((int)this + 16))->Func_00401e20((int)&v94, (int)&v83))->Func_004134e0();  // Vector3::Length
+        if (m_1c - v39 > v91) {
+            return;
+        }
+    }
+    if (v39 < v5) {
+        v39 = v5;
+    } else {
+        if (v39 > m_c) {
+            v39 = m_c;
+        }
+    }
+    *(S12 *)&v117 = *(S12 *)&v83;
+    v113 = v39 + 1e+01f;
+    Func_0040ffc0((int)&v117);  // ETriCache::Fill(ESphere const&)
+}
+
+// ETriCache::Fill(ESphere const&)
+void ETriCache::Fill(int a0)
+{
+    int v8;
+    int v157;
+    int v153;
+    int v117;
+    int v113;
+    int v94;
+    int v93;
+    int v92;
+    int v91;
+    int v83;
+    S24 v70;
+    S24 v59;
+    int v45;
+    S12 v39;
+    S36 v28;
+    int v26;
+    S12 v21;
+    int v11;
+    int v5;
+
+    if (!*(unsigned char *)(g_78bc20 + 206)) {
+        return;
+    }
+    v5 = (int)this;
+    *(S16 *)((int)this + 16) = *(S16 *)a0;
+    ((Unk *)((int)this + 180))->Func_00412800(0, 0);
+    ((Unk *)((int)this + 192))->Func_00412c50(0, 0);
+    if (*(float *)(a0 + 12) == 0.0f) {
+        return;
+    }
+    AddMesh(((EDomain *)*(int *)m_b0)->GetCollisionMesh());
+    v83 = TlsGetValue(g_795868);
+    if (v83 != (int)&g_795870_c) {
+        v91 = 0;
+    }
+    if (v83 != 0) {
+        v92 = v83;
+        goto L_4100b0;
+    }
+    v92 = (int)&g_795870_c;
+    L_4100b0:;
+    ((Unk *)&v39)->Func_00408d40(v92);
+    v94 = TlsGetValue(g_795868);
+    if (v94 != (int)&g_795870_c) {
+        v113 = 0;
+    }
+    if (v94 != 0) {
+        v117 = v94;
+        goto L_41010b;
+    }
+    v117 = (int)&g_795870_c;
+    L_41010b:;
+    ((Unk *)&v28)->Func_0040ca80(m_b0, ((Unk *)&v59)->Func_00413a90(a0), 1, v117, -1, 0);  // ECollisionManager::CollideeInfo::Iter::Iter(ECollisionManager*, EBox3 const&, ECollideeType, EMemStack&, unsigned int, bool)
+    for (; Bool((int)(v26 != -1)); ((Unk *)&v28)->Func_0040cc40()) {  // ECollisionManager::CollideeInfo::Iter::Advance()
+        v153 = v11 * 12 + *(int *)((*(int *)&v28) + 16);
+        v45 = *(int *)(*(int *)(v153 + 4) + 16);
+        if (*(int *)(v45 + 0x110) == 4 && (m_8 || !Bool((int)((K(0x400) & *(int *)(v45 + 84)) != 0)))) {
+            v157 = v11 * 12 + *(int *)((*(int *)&v28) + 16);
+            v8 = *(int *)(*(int *)(v157 + 4) + 168);
+            AddMesh(v8);
+        }
+    }
+    ((Unk *)&v28)->Func_0040cb10();  // ECollisionManager::CollideeInfo::Iter::~Iter()
+    ((Unk *)&v39)->Func_00408db0();
+}
+
+int Class_00410d00::Func_00410d00()
+{
+    int v11;
+    int v5;
+
+    F(float, 0x8) = 0.0f;
+    F(float, 0x4) = 0.0f;
+    (*(float *)&m_0) = 0.0f;
+    v5 = (int)this + 12;
+    *(float *)(v5 + 8) = 0.0f;
+    *(float *)(v5 + 4) = 0.0f;
+    *(float *)v5 = 0.0f;
+    v11 = (int)this + 24;
+    *(float *)(v11 + 8) = 0.0f;
+    *(float *)(v11 + 4) = 0.0f;
+    *(float *)v11 = 0.0f;
+    m_24 = 0.0f;
+    m_28 = 0.0f;
+    m_2c = 0.0f;
+    ((Bits8<0, 1> *)&m_38)->v = 0;
+    ((Bits8<1, 1> *)&m_38)->v = 0;
+    ((Bits8<2, 1> *)&m_38)->v = 0;
+    return (int)this;
+}
+
+void Class_00410d00::Func_00410db0(int a0, int a1)
+{
+    S8 v28;
+    S60 v26;
+    S12 v21;
+    S12 v11;
+    S12 v5;
+
+    m_2c = *(float *)(a0 + 68);
+    ((Bits8<0, 1> *)&m_38)->v = *(int *)(a0 + 56) & 0x100 ? true : false;
+    ((Bits8<1, 1> *)&m_38)->v = *(int *)(a0 + 56) & 0x200 ? true : false;
+    ((Bits8<2, 1> *)&m_38)->v = *(int *)(a0 + 56) & 0x400 ? true : false;
+    if (!((Bits8<1, 1> *)&m_38)->v) {
+        m_24 = 1.0f;
+    } else {
+        m_28 = *(float *)(a0 + 48);
+    }
+    m_30 = 0;
+    if (a1 != 0) {
+        ((Unk *)a1)->Func_004136d0((int)&v5, a0 + 8);  // EMatrix::TransformPoint
+        m_0 = *(S12 *)&v5;
+        ((Unk *)a1)->Func_004136d0((int)&v11, a0 + 20);  // EMatrix::TransformPoint
+        *(S12 *)((int)this + 12) = *(S12 *)&v11;
+    } else {
+        m_0 = *(S12 *)(a0 + 8);
+        *(S12 *)((int)this + 12) = *(S12 *)(a0 + 20);
+    }
+    ((Unk *)((int)this + 12))->Func_00401e20((int)&v21, (int)this);
+    *(S12 *)((int)this + 24) = *(S12 *)&v21;
+    (int)this + 24;
+}
+
+unsigned char Func_00410f20(int a0, float a1, int a2)
+{
+    float v39;
+    int v28;
+    S60 v26;
+    S60 v21;
+    bool v11;
+    float v5;
+
+    v5 = Func_00410fa0(a2, a0);
+    v39 = *(float *)(a2 + 12) + a1;
+    v11 = v5 < RetF(v39 * v39);
+    return v11;
+}
+
+float Func_00410fa0(int a0, int a1)
+{
+    S60 v45;
+    S12 v39;
+    S12 v28;
+    S12 v26;
+    S12 v21;
+    float v11;
+    S12 v5;
+
+    ((Unk *)a0)->Func_00401e20((int)&v5, a1);
+    v11 = ((Unk *)(a1 + 24))->Func_00401900((int)&v5);
+    if (v11 < 0.0f) {
+    } else {
+        if (v11 > *(float *)(a1 + 36)) {
+            *(S12 *)&v5 = *(S12 *)((Unk *)a0)->Func_00401e20((int)&v26, a1 + 12);
+        } else {
+            ((Unk *)a1)->Func_00401dc0((int)&v21, Func_004135c0((int)&v28, v11, a1 + 24));
+            *(S12 *)&v5 = *(S12 *)((Unk *)a0)->Func_00401e20((int)&v39, (int)&v21);
+        }
+    }
+    return ((Unk *)&v5)->Func_00413530();
+}
+
+void Class_00411070::Func_00411070(int a0)
+{
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v5 = *(int *)(m_0 + 148) - 1;
+    for (; v5 > m_4; v5 = v5 - 1) {
+        v11 = ((int *)(m_0 + 20))[v5];
+        *(int *)(*(int *)v11 + 148) = *(int *)(*(int *)v11 + 148) - 1;
+        ((int *)(*(int *)v11 + 20))[*(int *)(v11 + 4)] = 0;
+        *(int *)(v11 + 4) = -2;
+    }
+    if (a0 != 0) {
+        v26 = m_8 + a0;
+        v21 = m_0;
+        ((EErrorManager *)v21)->SafeOutputDebugString(v26);
+        *(int *)(v21 + 8) = v26;
+    }
+}
+
+// ECollisionManager::RequestRender()
+void ECollisionManager::RequestRender()
+{
+    int v24;
+    int v19;
+    S60 v8;
+    S60 v157;
+    S60 v153;
+    int v117;
+    S24 v113;
+    S12 v94;
+    S24 v93;
+    int v92;
+    int v91;
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    if (*(unsigned char *)(g_78bc20 + 88)) {
+        v5 = 0;
+        for (; v5 < (int)((unsigned int)m_8 >> 5 & 0x7ffffff); v5 = v5 + 1) {
+            v11 = v5 * 12 + m_10;
+            if (*(unsigned short *)v11 == 3) {
+                ((V11_i *)*(int *)(v11 + 4))->Call();
+            }
+        }
+    }
+    if (*(int *)(g_78bc20 + 48) == 3) {
+        v117 = ((GameApp *)g_78bc20)->GetCurrentCamera();
+        *(S12 *)&v94 = *(S12 *)(v117 + 8);
+        ((Unk *)&v59)->Func_0040c860(((Unk *)((Unk *)&v93)->Func_004139f0((int)&v94, 1.0f))->Func_00413e20((int)&v113, g_77e7d0_f));
+        v70 = v59;
+        for (; v70 <= v28; v70 = v70 + 1) {
+            v83 = v45;
+            for (; v83 <= v26; v83 = v83 + 1) {
+                v91 = v39;
+                for (; v91 <= v21; v91 = v91 + 1) {
+                    RequestRenderCell(v70, v83, v91);
+                }
+            }
+        }
+    }
+    if (*(int *)(g_78bc20 + 48) == 3) {
+        v19 = *(int *)(g_78bc20 + 0x818c);
+        v24 = *(int *)(v19 + 16);
+        v92 = ((EPhysics *)v24)->GetTriCache(0);
+        if (v92 != 0) {
+            ((ETriCache *)v92)->RequestRender();
+        }
+    }
+}
+
+void Func_004116e0(int a0, int a1, int a2)
+{
+    float v144;
+    float v140;
+    float v106;
+    S12 v102;
+    float v96;
+    S12 v85;
+    float v80;
+    S12 v43;
+    float v38;
+    S24 v34;
+    S12 v24;
+    float v19;
+    float v8;
+    float v157;
+    S12 v153;
+    float v117;
+    float v113;
+    float v94;
+    S12 v93;
+    float v92;
+    float v91;
+    float v83;
+    S12 v70;
+    float v59;
+    float v45;
+    float v39;
+    float v28;
+    float v26;
+    float v21;
+    S12 v11;
+    int v5;
+
+    v5 = 0;
+    for (; v5 < 4; v5 = v5 + 1) {
+        if ((v5 & 1)) {
+            v106 = 1.0f;
+        } else {
+            v106 = -1.0f;
+        }
+        v26 = v106;
+        if ((v5 & 2)) {
+            v140 = 1.0f;
+        } else {
+            v140 = -1.0f;
+        }
+        v21 = v140;
+        if (v26 == v21) {
+            v144 = 1.0f;
+        } else {
+            v144 = -1.0f;
+        }
+        v28 = v144;
+        v59 = v26;
+        v45 = v21;
+        v39 = v28;
+        ((Unk *)a0)->Func_00401dc0((int)&v11, ((Unk *)&v59)->Func_00413050((int)&v70, a1));
+        v38 = -v26 * (*(float *)a1 * 2.0f);
+        v92 = v38;
+        v91 = 0.0f;
+        v83 = 0.0f;
+        ((Unk *)*(int *)(g_78bc20 + 0x1c4))->Func_00418c80((int)&v11, ((Unk *)&v11)->Func_00401dc0((int)&v93, (int)&v92), a2, 0);
+        v80 = -v21 * (*(float *)(a1 + 4) * 2.0f);
+        v117 = 0.0f;
+        v113 = v80;
+        v94 = 0.0f;
+        ((Unk *)*(int *)(g_78bc20 + 0x1c4))->Func_00418c80((int)&v11, ((Unk *)&v11)->Func_00401dc0((int)&v153, (int)&v117), a2, 0);
+        v96 = -v28 * (*(float *)(a1 + 8) * 2.0f);
+        v19 = 0.0f;
+        v8 = 0.0f;
+        v157 = v96;
+        ((Unk *)*(int *)(g_78bc20 + 0x1c4))->Func_00418c80((int)&v11, ((Unk *)&v11)->Func_00401dc0((int)&v24, (int)&v19), a2, 0);
+    }
+}
+
+// EHitResult::CopyResults(ECollide const&, float)
+void EHitResult::CopyResults(int a0, float a1)
+{
+    m_0 = *(int *)(a0 + 124);
+    m_8 = a1 == 0.0f ? 0.0f : *(float *)(a0 + 44) / a1;
+    m_c = 0.0f;
+    m_10 = *(unsigned short *)(a0 + 128);
+    m_12 = *(unsigned short *)(a0 + 132);
+    m_14 = *(int *)(a0 + 168);
+    *(S12 *)((int)this + 24) = *(S12 *)(a0 + 144);
+}
+
+// EHitResult::TransformBy(EMat4 const&)
+void EHitResult::TransformBy(int a0)
+{
+    S12 v11;
+    S12 v5;
+
+    ((Unk *)a0)->Func_004137f0((int)&v5, (int)this + 24);
+    *(S12 *)((int)this + 24) = *(S12 *)&v5;
+}
+
+// ECollide::TransformBy(EMat4 const&, bool)
+void ECollide::TransformBy(int a0, unsigned char a1)
+{
+    S16 v91;
+    S60 v83;
+    S60 v70;
+    S16 v59;
+    S12 v45;
+    S12 v39;
+    S12 v28;
+    S12 v26;
+    S12 v21;
+    S12 v11;
+    S12 v5;
+
+    *(S12 *)((int)this + 8) = *(S12 *)((Unk *)a0)->Func_004136d0((int)&v5, (int)this + 8);  // EMatrix::TransformPoint
+    *(S12 *)((int)this + 20) = *(S12 *)((Unk *)a0)->Func_004136d0((int)&v11, (int)this + 20);  // EMatrix::TransformPoint
+    *(S12 *)((int)this + 32) = *(S12 *)((Unk *)((int)this + 20))->Func_00401e20((int)&v21, (int)this + 8);
+    m_2c = ((Unk *)((int)this + 32))->Func_00413310();  // Vector3::Normalize
+    if (a1) {
+        *(S12 *)((int)this + 144) = *(S12 *)((Unk *)((Unk *)a0)->Func_004137f0((int)&v26, (int)this + 144))->Func_00413410((int)&v28);
+        *(S12 *)((int)this + 156) = *(S12 *)((Unk *)((Unk *)a0)->Func_004137f0((int)&v39, (int)this + 156))->Func_00413410((int)&v45);
+        *(S16 *)((int)this + 176) = *(S16 *)((Unk *)a0)->Func_00692e80((int)&v59, (int)this + 176);
+    }
+}
+
+int Class_004121d0::Func_004121d0()
+{
+    int v5;
+
+    v5 = m_8c;
+    if (v5 == 0) {
+        return 0;
+    }
+    while (*(int *)(v5 + 16) != 0) {
+        v5 = *(int *)(v5 + 16);
+    }
+    return v5;
+}
+
+int Class_0040d630::Func_00412210()
+{
+    return m_8c;
+}
+
+int Class_00412230::Func_00412230(int a0)
+{
+    *(S16 *)a0 = *(S16 *)((int)this + 176);
+    return a0;
+}
+
+// ECollide::ECollide(EEntity*)
+int ECollide::Construct(int a0)
+{
+    int v92;
+    int v91;
+    S24 v83;
+    S60 v70;
+    S12 v59;
+    S12 v45;
+    S12 v39;
+    int v28;
+    S12 v26;
+    S12 v21;
+    S12 v11;
+    int v5;
+
+    v5 = Func_00412210();
+    if (((EMesh *)v5)->InclusiveTransIsIdentity()) {
+        ((Unk *)*(int *)(*(int *)(v5 + 24) + 128))->Func_00414770(a0, m_84);
+        return a0;
+    } else {
+        v28 = ((EMesh *)v5)->GetInclusiveTrans();
+        ((Unk *)*(int *)(*(int *)(v5 + 24) + 128))->Func_00414770((int)&v26, m_84);
+        ((Unk *)v28)->Func_004136d0((int)&v39, (int)&v11);  // EMatrix::TransformPoint
+        ((Unk *)v28)->Func_004136d0((int)&v45, (int)&v21);  // EMatrix::TransformPoint
+        ((Unk *)v28)->Func_004136d0((int)&v59, (int)&v26);  // EMatrix::TransformPoint
+        v92 = 3;
+        v91 = a0;
+        while ((v92 = v92 - 1) >= 0) {
+            *(float *)(v91 + 8) = 0.0f;
+            *(float *)(v91 + 4) = 0.0f;
+            *(float *)v91 = 0.0f;
+            v91 = v91 + 12;
+        }
+        *(S12 *)a0 = *(S12 *)&v59;
+        *(S12 *)(a0 + 12) = *(S12 *)&v45;
+        *(S12 *)(a0 + 24) = *(S12 *)&v39;
+        return a0;
+    }
+}
+
+// ECollide::GetNavPoly(unsigned int&, unsigned int&) const
+void ECollide::GetNavPoly(int a0, int a1)
+{
+    int v21;
+    int v11;
+    int v5;
+
+    v21 = m_84;
+    v11 = *(int *)(*(int *)(Func_00412210() + 24) + 128);
+    v5 = v21 * 20 + *(int *)(v11 + 12);
+    *(int *)a0 = *(int *)(v5 + 16) & 255;
+    *(int *)a1 = (unsigned int)*(int *)(v5 + 16) >> 8 & 0x7fffff;
+}
+
+int Class_00412440::Func_00412440(int a0)
+{
+    S12 v94;
+    S60 v93;
+    S60 v92;
+    S60 v91;
+    int v83;
+    S12 v70;
+    S12 v59;
+    int v45;
+    S12 v39;
+    S12 v28;
+    float v26;
+    float v21;
+    float v11;
+    S12 v5;
+
+    switch (m_40) {
+    case 1:
+        v11 = 0.0f;
+        v21 = 0.0f;
+        v26 = 0.0f;
+        v83 = (int)&v5;
+        *(float *)(v83 + 8) = 0.0f;
+        *(float *)(v83 + 4) = 0.0f;
+        *(float *)v83 = 0.0f;
+        ((Unk *)&v26)->Func_00699cd0((int)this + 8, 1);
+        ((Unk *)&v26)->Func_00413b50((int)this + 20);
+        ((Unk *)&v26)->Func_00413e20(a0, m_44);
+        return a0;
+    case 2:
+        ((Unk *)&v39)->Func_00413a90((int)this + 72);
+        v45 = 1;
+        for (; v45 < m_78; v45 = v45 + 1) {
+            ((Unk *)&v39)->Func_00413d00((int)this + (v45 << 4) + 72);
+        }
+        ((Unk *)&v39)->Func_004130b0(((Unk *)((int)this + 8))->Func_00413250((int)&v59, (int)this + 20));
+        ((Unk *)&v28)->Func_004130b0(((Unk *)((int)this + 8))->Func_00413190((int)&v70, (int)this + 20));
+        *(S24 *)a0 = *(S24 *)&v39;
+        return a0;
+    }
+    ((Unk *)a0)->Func_00413970();
+    return a0;
+}
+
+// ECollide::GetBoundingBox() const
+void ECollide::GetBoundingBox()
+{
+    S24 v24;
+    double v19;
+    S12 v8;
+    S12 v157;
+    float v153;
+    float v117;
+    float v113;
+    float v94;
+    S12 v93;
+    int v92;
+    float v91;
+    float v83;
+    float v70;
+    float v59;
+    S8 v45;
+    float v39;
+    float v28;
+    float v26;
+    float v21;
+    float v11;
+    float v5;
+
+    if (*(int *)(g_78bc20 + 48) != 1) {
+        return;
+    }
+    v19 = *(double *)(g_78bc20 + 0x150);
+    v39 = v19;
+    v28 = 0.0f;
+    v26 = 0.0f;
+    v21 = 0.0f;
+    v11 = 1.0f;
+    v5 = modf(v39 * g_703698_d, (int)&v45);
+    if (m_40 == 2) {
+        v91 = v5;
+        v83 = v5;
+        v70 = 0.0f;
+        v59 = 1.0f;
+        v92 = 0;
+        for (; v92 < m_78; v92 = v92 + 1) {
+            *(S12 *)&v93 = *(S12 *)((int)this + (v92 << 4) + 72);
+            ((Unk *)*(int *)(g_78bc20 + 0x1c4))->Func_00418c80(((Unk *)((int)this + 8))->Func_00401dc0((int)&v8, (int)&v93), ((Unk *)((int)this + 20))->Func_00401dc0((int)&v157, (int)&v93), (int)&v91, 0);
+        }
+    } else {
+        v153 = v5;
+        v117 = v5;
+        v113 = v5 / 2.0f;
+        v94 = 1.0f;
+        ((Unk *)*(int *)(g_78bc20 + 0x1c4))->Func_00418c80((int)this + 8, (int)this + 20, (int)&v153, 0);
+    }
+}
+
+int Class_00412730::Func_00412730(int a0, unsigned char a1)
+{
+    ((Bits32<0, 5> *)&m_0)->v = a0;
+    m_0 = m_0 & 31;
+    ((Bits32<0, 1> *)&m_4)->v = a1;
+    m_4 = m_4 & 1;
+    m_8 = 0;
+    return (int)this;
+}
+
+void Class_00407c90::Func_004127a0()
+{
+    S48 v11;
+    int v5;
+
+    if (K(1)) {
+        v5 = 0;
+        for (; (unsigned int)v5 < ((unsigned int)m_0 >> 5 & 0x7ffffff); v5 = v5 + 1) {
+        }
+    }
+    Func_00408960(16, 0);
+    Func_00408960(0, 0);
+}
+
+void Class_00407c90::Func_00412800(int a0, unsigned char a1)
+{
+    S12 v28;
+    S60 v26;
+    int v21;
+    int v11;
+    int v5;
+
+    if (K(0)) {
+        if (a1 || (unsigned int)a0 > ((unsigned int)m_4 >> 1 & 0x7fffffff)) {
+            Func_00408960(16, a0 + (a1 ? 0 : ((unsigned int)(a0 * 3) >> 3) + 16));
+        }
+        ((Bits32<5, 27> *)&m_0)->v = a0;
+        return;
+    }
+    if ((unsigned int)a0 > ((unsigned int)m_0 >> 5 & 0x7ffffff)) {
+        if (a1 || (unsigned int)a0 > ((unsigned int)m_4 >> 1 & 0x7fffffff)) {
+            Func_00408960(16, a0 + (a1 ? 0 : ((unsigned int)(a0 * 3) >> 3) + 16));
+        }
+        v5 = (unsigned int)m_0 >> 5 & 0x7ffffff;
+        for (; (unsigned int)v5 < a0; v5 = v5 + 1) {
+            (v21 = (v5 << 4) + m_8) ? (*(float *)(v21 + 8) = 0.0f, *(float *)(v21 + 4) = 0.0f, *(float *)v21 = 0.0f, v21) : 0;
+        }
+        ((Bits32<5, 27> *)&m_0)->v = a0;
+        return;
+    }
+    if ((unsigned int)a0 < ((unsigned int)m_0 >> 5 & 0x7ffffff)) {
+        v11 = a0;
+        for (; (unsigned int)v11 < ((unsigned int)m_0 >> 5 & 0x7ffffff); v11 = v11 + 1) {
+        }
+        ((Bits32<5, 27> *)&m_0)->v = a0;
+        if (a1) {
+            Func_00408960(16, a0);
+        }
+    }
+}
+
+int Class_004129d0::Func_004129d0(int a0)
+{
+    ((Bits32<0, 5> *)&m_0)->v = a0;
+    m_0 = m_0 & 31;
+    SetAt<Bits32<0, 1>, 0x4>((int)this, 0);
+    m_4 = m_4 & 1;
+    m_c = -2;
+    return (int)this;
+}
+
+void Class_00412a40::Func_00412a40(int a0)
+{
+    int v5;
+
+    v5 = a0 * 12 + m_8;
+    *(unsigned short *)v5 = 0xffff;
+    if ((K(0) & 1)) {
+        _aligned_free((void *)v5);
+    }
+    *(int *)(m_8 + a0 * 12 + 8) = m_c;
+    m_c = a0;
+}
+
+int Class_00412aa0::Func_00412aa0(int a0)
+{
+    ((Bits32<0, 5> *)&m_0)->v = a0;
+    m_0 = m_0 & 31;
+    SetAt<Bits32<0, 1>, 0x4>((int)this, 0);
+    m_4 = m_4 & 1;
+    m_c = -2;
+    return (int)this;
+}
+
+int Class_00412b10::Func_00412b10(int a0)
+{
+    int v28;
+    S8 v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v11 = m_4;
+    v28 = m_8;
+    v21 = ((Unk *)v28)->Func_00408ca0(2, 1);
+    v5 = v21 != 0 ? (*(unsigned short *)v21 = *(unsigned short *)a0, v21) : 0;
+    m_4 = m_4 + 1;
+    return v11;
+}
+
+int Class_00412b80::Func_00412b80(int a0, unsigned char a1)
+{
+    ((Bits32<0, 5> *)&m_0)->v = a0;
+    m_0 = m_0 & 31;
+    ((Bits32<0, 1> *)&m_4)->v = a1;
+    m_4 = m_4 & 1;
+    m_8 = 0;
+    return (int)this;
+}
+
+void Class_00407c90::Func_00412bf0()
+{
+    S48 v11;
+    int v5;
+
+    if (K(1)) {
+        v5 = 0;
+        for (; (unsigned int)v5 < ((unsigned int)m_0 >> 5 & 0x7ffffff); v5 = v5 + 1) {
+        }
+    }
+    Func_00408960(12, 0);
+    Func_00408960(0, 0);
+}
+
+void Class_00407c90::Func_00412c50(int a0, unsigned char a1)
+{
+    S12 v28;
+    S60 v26;
+    int v21;
+    int v11;
+    int v5;
+
+    if (K(0)) {
+        if (a1 || (unsigned int)a0 > ((unsigned int)m_4 >> 1 & 0x7fffffff)) {
+            Func_00408960(12, a0 + (a1 ? 0 : ((unsigned int)(a0 * 3) >> 3) + 16));
+        }
+        ((Bits32<5, 27> *)&m_0)->v = a0;
+        return;
+    }
+    if ((unsigned int)a0 > ((unsigned int)m_0 >> 5 & 0x7ffffff)) {
+        if (a1 || (unsigned int)a0 > ((unsigned int)m_4 >> 1 & 0x7fffffff)) {
+            Func_00408960(12, a0 + (a1 ? 0 : ((unsigned int)(a0 * 3) >> 3) + 16));
+        }
+        v5 = (unsigned int)m_0 >> 5 & 0x7ffffff;
+        for (; (unsigned int)v5 < a0; v5 = v5 + 1) {
+            v21 = v5 * 12 + m_8;
+        }
+        ((Bits32<5, 27> *)&m_0)->v = a0;
+        return;
+    }
+    if ((unsigned int)a0 < ((unsigned int)m_0 >> 5 & 0x7ffffff)) {
+        v11 = a0;
+        for (; (unsigned int)v11 < ((unsigned int)m_0 >> 5 & 0x7ffffff); v11 = v11 + 1) {
+        }
+        ((Bits32<5, 27> *)&m_0)->v = a0;
+        if (a1) {
+            Func_00408960(12, a0);
+        }
+    }
+}
+
+int Class_00412df0::Func_00412df0(int a0)
+{
+    int v28;
+    S8 v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v11 = m_4;
+    v28 = m_8;
+    v21 = ((Unk *)v28)->Func_00408ca0(4, 1);
+    v5 = v21 != 0 ? (*(int *)v21 = *(int *)a0, v21) : 0;
+    m_4 = m_4 + 1;
+    return v11;
+}
+
+int Class_00412e60::Func_00412e60(int a0)
+{
+    int v28;
+    S8 v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v11 = m_4;
+    v28 = m_8;
+    v21 = ((Unk *)v28)->Func_00408ca0(4, 1);
+    v5 = v21 != 0 ? (*(int *)v21 = *(int *)a0, v21) : 0;
+    m_4 = m_4 + 1;
+    return v11;
+}
+
+void Class_00412ed0::Func_00412ed0(int a0)
+{
+    S16 v5;
+
+    (int)memmove((void *)(*(int *)a0 + *(int *)(a0 + 4) * 4), (const void *)m_0, m_4 << 2);
+    *(int *)(a0 + 4) = *(int *)(a0 + 4) + m_4;
+    ((Unk *)(a0 + 8))->Func_00411070(*(int *)(a0 + 4) << 2);
+}
+
+int Func_00412f30(int a0, int a1, int a2)
+{
+    S12 v11;
+    int v5;
+
+    v5 = ((Unk *)a1)->Func_00412ff0();
+    if (a2 != 0) {
+        *(int *)a2 = v5;
+    }
+    return *(int *)(a1 + 8) + v5 * 8;
+}
+
+int Func_00412f60(int a0, int a1, int a2)
+{
+    S12 v11;
+    int v5;
+
+    v5 = ((Unk *)a1)->Func_00412f90();
+    if (a2 != 0) {
+        *(int *)a2 = v5;
+    }
+    return v5 * 12 + *(int *)(a1 + 8);
+}
+
+int Class_00407c90::Func_00412f90()
+{
+    S32 v11;
+    int v5;
+
+    if (m_c == -2) {
+        v5 = Func_00408bc0(12, 1, 0);
+    } else {
+        v5 = m_c;
+        m_c = *(int *)(m_8 + v5 * 12 + 8);
+    }
+    *(int *)(m_8 + v5 * 12 + 8) = -1;
+    return v5;
+}
+
+int Class_00407c90::Func_00412ff0()
+{
+    S32 v11;
+    int v5;
+
+    if (m_c == -2) {
+        v5 = Func_00408bc0(8, 1, 0);
+    } else {
+        v5 = m_c;
+        m_c = *(int *)(m_8 + v5 * 8 + 4);
+    }
+    *(int *)(m_8 + v5 * 8 + 4) = -1;
+    return v5;
+}
+
+int Class_00413050::Func_00413050(int a0, int a1)
+{
+    float v21;
+    float v11;
+    float v5;
+
+    v21 = *(float *)a1 * m_0;
+    v11 = *(float *)(a1 + 4) * m_4;
+    v5 = *(float *)(a1 + 8) * m_8;
+    *(float *)a0 = v21;
+    *(float *)(a0 + 4) = v11;
+    *(float *)(a0 + 8) = v5;
+    return a0;
+}
+
+int Class_004130b0::Func_004130b0(int a0)
+{
+    m_0 = m_0 + *(float *)a0;
+    m_4 = m_4 + *(float *)(a0 + 4);
+    m_8 = m_8 + *(float *)(a0 + 8);
+    return (int)this;
+}
+
+int Class_00413100::Func_00413100(int a0)
+{
+    m_0 = m_0 - *(float *)a0;
+    m_4 = m_4 - *(float *)(a0 + 4);
+    m_8 = m_8 - *(float *)(a0 + 8);
+    return (int)this;
+}
+
+int Class_00413150::Func_00413150(float a0)
+{
+    m_0 = m_0 * a0;
+    m_4 = m_4 * a0;
+    m_8 = m_8 * a0;
+    return (int)this;
+}
+
+int Class_00413190::Func_00413190(int a0, int a1)
+{
+    float v70;
+    float v59;
+    float v45;
+    float v39;
+    float v28;
+    float v26;
+    float v21;
+    float v11;
+    float v5;
+
+    v11 = m_8;
+    v5 = *(float *)(a1 + 8);
+    if (v11 > v5) {
+        v45 = v11;
+    } else {
+        v45 = v5;
+    }
+    v26 = m_4;
+    v21 = *(float *)(a1 + 4);
+    if (v26 > v21) {
+        v59 = v26;
+    } else {
+        v59 = v21;
+    }
+    v39 = m_0;
+    v28 = *(float *)a1;
+    if (v39 > v28) {
+        v70 = v39;
+    } else {
+        v70 = v28;
+    }
+    *(float *)a0 = v70;
+    *(float *)(a0 + 4) = v59;
+    *(float *)(a0 + 8) = v45;
+    return a0;
+}
+
+int Class_00413250::Func_00413250(int a0, int a1)
+{
+    float v70;
+    float v59;
+    float v45;
+    float v39;
+    float v28;
+    float v26;
+    float v21;
+    float v11;
+    float v5;
+
+    v11 = m_8;
+    v5 = *(float *)(a1 + 8);
+    if (v11 < v5) {
+        v45 = v11;
+    } else {
+        v45 = v5;
+    }
+    v26 = m_4;
+    v21 = *(float *)(a1 + 4);
+    if (v26 < v21) {
+        v59 = v26;
+    } else {
+        v59 = v21;
+    }
+    v39 = m_0;
+    v28 = *(float *)a1;
+    if (v39 < v28) {
+        v70 = v39;
+    } else {
+        v70 = v28;
+    }
+    *(float *)a0 = v70;
+    *(float *)(a0 + 4) = v59;
+    *(float *)(a0 + 8) = v45;
+    return a0;
+}
+
+int Class_00413410::Func_00413410(int a0)
+{
+    float v39;
+    float v28;
+    float v26;
+    float v21;
+    float v11;
+    float v5;
+
+    v21 = m_8 * m_8 + (m_4 * m_4 + m_0 * m_0);
+    __asm { fld v21
+    fsqrt
+    fstp v21 }
+    v5 = v21;
+    if (v5 < g_703688_f) {
+        *(float *)a0 = 0.0f;
+        *(float *)(a0 + 4) = 0.0f;
+        *(float *)(a0 + 8) = -1.0f;
+        return a0;
+    } else {
+        v11 = 1.0f / v5;
+        v39 = v11 * m_0;
+        v28 = v11 * m_4;
+        v26 = v11 * m_8;
+        *(float *)a0 = v39;
+        *(float *)(a0 + 4) = v28;
+        *(float *)(a0 + 8) = v26;
+        return a0;
+    }
+}
+
+float Class_00413530::Func_00413530()
+{
+    return m_0 * m_0 + m_4 * m_4 + m_8 * m_8;
+}
+
+float Class_00413570::Func_00413570()
+{
+    float v11;
+    float v5;
+
+    v5 = m_8 * m_8 + (m_4 * m_4 + m_0 * m_0);
+    __asm { fld v5
+    fsqrt
+    fstp v5 }
+    v11 = v5;
+    return v11;
+}
+
+int Func_004135c0(int a0, float a1, int a2)
+{
+    float v21;
+    float v11;
+    float v5;
+
+    v21 = *(float *)a2 * a1;
+    v11 = *(float *)(a2 + 4) * a1;
+    v5 = *(float *)(a2 + 8) * a1;
+    *(float *)a0 = v21;
+    *(float *)(a0 + 4) = v11;
+    *(float *)(a0 + 8) = v5;
+    return a0;
+}
+
+int Class_00413610::Func_00413610(int a0, int a1, int a2, int a3)
+{
+    m_0 = *(float *)a0;
+    m_4 = *(float *)(a0 + 4);
+    m_8 = *(float *)(a0 + 8);
+    m_c = 0.0f;
+    m_10 = *(float *)a1;
+    m_14 = *(float *)(a1 + 4);
+    m_18 = *(float *)(a1 + 8);
+    m_1c = 0.0f;
+    m_20 = *(float *)a2;
+    m_24 = *(float *)(a2 + 4);
+    m_28 = *(float *)(a2 + 8);
+    m_2c = 0.0f;
+    m_30 = *(float *)a3;
+    m_34 = *(float *)(a3 + 4);
+    m_38 = *(float *)(a3 + 8);
+    m_3c = 1.0f;
+    return (int)this;
+}
+
+int Class_004137f0::Func_004137f0(int a0, int a1)
+{
+    float v21;
+    float v11;
+    float v5;
+
+    v21 = m_20 * *(float *)(a1 + 8) + (m_10 * *(float *)(a1 + 4) + m_0 * *(float *)a1);
+    v11 = m_24 * *(float *)(a1 + 8) + (m_14 * *(float *)(a1 + 4) + m_4 * *(float *)a1);
+    v5 = m_28 * *(float *)(a1 + 8) + (m_18 * *(float *)(a1 + 4) + m_8 * *(float *)a1);
+    *(float *)a0 = v21;
+    *(float *)(a0 + 4) = v11;
+    *(float *)(a0 + 8) = v5;
+    return a0;
+}
+
+int Class_004138a0::Func_004138a0(int a0, int a1)
+{
+    S32 v26;
+    int v21;
+    int v11;
+    S12 v5;
+
+    F(float, 0x8) = 0.0f;
+    F(float, 0x4) = 0.0f;
+    (*(float *)&m_0) = 0.0f;
+    v11 = (int)this + 12;
+    *(float *)(v11 + 8) = 0.0f;
+    *(float *)(v11 + 4) = 0.0f;
+    *(float *)v11 = 0.0f;
+    v21 = (int)this + 24;
+    *(float *)(v21 + 8) = 0.0f;
+    *(float *)(v21 + 4) = 0.0f;
+    *(float *)v21 = 0.0f;
+    m_0 = *(S12 *)a0;
+    *(S12 *)((int)this + 12) = *(S12 *)a1;
+    *(S12 *)((int)this + 24) = *(S12 *)((Unk *)a1)->Func_00401e20((int)&v5, a0);
+    m_24 = ((Unk *)((int)this + 24))->Func_00413310();  // Vector3::Normalize
+    return (int)this;
+}
+
+int Class_00413970::Func_00413970()
+{
+    int v11;
+    int v5;
+
+    m_8 = 0.0f;
+    m_4 = 0.0f;
+    m_0 = 0.0f;
+    v5 = (int)this + 12;
+    *(float *)(v5 + 8) = 0.0f;
+    *(float *)(v5 + 4) = 0.0f;
+    *(float *)v5 = 0.0f;
+    m_0 = 0.0f;
+    m_4 = 0.0f;
+    m_8 = 0.0f;
+    v11 = (int)this + 12;
+    *(float *)v11 = 0.0f;
+    *(float *)(v11 + 4) = 0.0f;
+    *(float *)(v11 + 8) = 0.0f;
+    return (int)this;
+}
+
+int Class_004139f0::Func_004139f0(int a0, float a1)
+{
+    S12 v39;
+    int v28;
+    S12 v26;
+    float v21;
+    float v11;
+    float v5;
+
+    F(float, 0x8) = 0.0f;
+    F(float, 0x4) = 0.0f;
+    (*(float *)&m_0) = 0.0f;
+    v28 = (int)this + 12;
+    *(float *)(v28 + 8) = 0.0f;
+    *(float *)(v28 + 4) = 0.0f;
+    *(float *)v28 = 0.0f;
+    m_0 = *(S12 *)a0;
+    v21 = a1;
+    v11 = a1;
+    v5 = a1;
+    *(S12 *)((int)this + 12) = *(S12 *)((Unk *)a0)->Func_00401dc0((int)&v26, (int)&v21);
+    return (int)this;
+}
+
+int Class_00413a90::Func_00413a90(int a0)
+{
+    S24 v83;
+    float v70;
+    float v59;
+    float v45;
+    int v39;
+    S12 v28;
+    S12 v26;
+    float v21;
+    float v11;
+    float v5;
+
+    F(float, 0x8) = 0.0f;
+    F(float, 0x4) = 0.0f;
+    (*(float *)&m_0) = 0.0f;
+    v39 = (int)this + 12;
+    *(float *)(v39 + 8) = 0.0f;
+    *(float *)(v39 + 4) = 0.0f;
+    *(float *)v39 = 0.0f;
+    v70 = *(float *)(a0 + 12);
+    v59 = *(float *)(a0 + 12);
+    v45 = *(float *)(a0 + 12);
+    v21 = v70;
+    v11 = v59;
+    v5 = v45;
+    m_0 = *(S12 *)((Unk *)a0)->Func_00401e20((int)&v26, (int)&v21);
+    *(S12 *)((int)this + 12) = *(S12 *)((Unk *)a0)->Func_00401dc0((int)&v28, (int)&v21);
+    return (int)this;
+}
+
+void Class_00413b50::Func_00413b50(int a0)
+{
+    if (*(float *)a0 < m_0) {
+        m_0 = *(float *)a0;
+    } else {
+        if (*(float *)a0 > m_c) {
+            m_c = *(float *)a0;
+        }
+    }
+    if (*(float *)(a0 + 4) < m_4) {
+        m_4 = *(float *)(a0 + 4);
+    } else {
+        if (*(float *)(a0 + 4) > m_10) {
+            m_10 = *(float *)(a0 + 4);
+        }
+    }
+    if (*(float *)(a0 + 8) < m_8) {
+        m_8 = *(float *)(a0 + 8);
+        return;
+    }
+    if (*(float *)(a0 + 8) > m_14) {
+        m_14 = *(float *)(a0 + 8);
+    }
+}
+
+void Class_00413c30::Func_00413c30(int a0)
+{
+    if (*(float *)a0 < m_0) {
+        m_0 = *(float *)a0;
+    }
+    if (*(float *)(a0 + 4) < m_4) {
+        m_4 = *(float *)(a0 + 4);
+    }
+    if (*(float *)(a0 + 8) < m_8) {
+        m_8 = *(float *)(a0 + 8);
+    }
+    if (*(float *)(a0 + 12) > m_c) {
+        m_c = *(float *)(a0 + 12);
+    }
+    if (*(float *)(a0 + 16) > m_10) {
+        m_10 = *(float *)(a0 + 16);
+    }
+    if (*(float *)(a0 + 20) > m_14) {
+        m_14 = *(float *)(a0 + 20);
+    }
+}
+
+void Class_00413d00::Func_00413d00(int a0)
+{
+    if (*(float *)a0 - *(float *)(a0 + 12) < m_0) {
+        m_0 = *(float *)a0 - *(float *)(a0 + 12);
+    } else {
+        if (*(float *)a0 + *(float *)(a0 + 12) > m_c) {
+            m_c = *(float *)a0 + *(float *)(a0 + 12);
+        }
+    }
+    if (*(float *)(a0 + 4) - *(float *)(a0 + 12) < m_4) {
+        m_4 = *(float *)(a0 + 4) - *(float *)(a0 + 12);
+    } else {
+        if (*(float *)(a0 + 4) + *(float *)(a0 + 12) > m_10) {
+            m_10 = *(float *)(a0 + 4) + *(float *)(a0 + 12);
+        }
+    }
+    if (*(float *)(a0 + 8) - *(float *)(a0 + 12) < m_8) {
+        m_8 = *(float *)(a0 + 8) - *(float *)(a0 + 12);
+        return;
+    }
+    if (*(float *)(a0 + 8) + *(float *)(a0 + 12) > m_14) {
+        m_14 = *(float *)(a0 + 8) + *(float *)(a0 + 12);
+    }
+}
+
+int Class_00413e20::Func_00413e20(int a0, float a1)
+{
+    int v70;
+    int v59;
+    int v45;
+    S24 v39;
+    S12 v28;
+    S12 v26;
+    float v21;
+    float v11;
+    float v5;
+
+    v21 = a1;
+    v11 = a1;
+    v5 = a1;
+    v70 = ((Unk *)((int)this + 12))->Func_00401dc0((int)&v26, (int)&v21);
+    v59 = Func_00401e20((int)&v28, (int)&v21);
+    *(float *)(a0 + 8) = 0.0f;
+    *(float *)(a0 + 4) = 0.0f;
+    *(float *)a0 = 0.0f;
+    v45 = a0 + 12;
+    *(float *)(v45 + 8) = 0.0f;
+    *(float *)(v45 + 4) = 0.0f;
+    *(float *)v45 = 0.0f;
+    *(S12 *)a0 = *(S12 *)v59;
+    *(S12 *)(a0 + 12) = *(S12 *)v70;
+    return a0;
+}

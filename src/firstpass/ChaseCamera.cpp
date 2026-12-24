@@ -1,0 +1,700 @@
+// First pass, ChaseCamera.cpp.
+
+#include "firstpass.h"
+
+struct S8 { int m[2]; };
+struct S12 { int m[3]; };
+struct S24 { int m[6]; };
+struct S32 { int m[8]; };
+struct S36 { int m[9]; };
+struct S44 { int m[11]; };
+struct S52 { int m[13]; };
+struct S56 { int m[14]; };
+
+// globals, named after their address
+extern S12 g_7952b8_v3;
+extern char g_7914d0_c;
+extern float g_708708_f;
+extern float g_70870c_f;
+extern float g_708710_f;
+extern float g_708714_f;
+extern float g_708760_f;
+extern float g_70876c_f;
+extern float g_7087b8_f;
+extern int g_78bc20;
+
+// member functions of any class
+struct Unk {
+    int Func_00401dc0(int, int);
+    int Func_00401e20(int, int);
+    int Func_00401e80(int, float);
+    float Func_00413530();
+    int Func_00418cb0(int, int);
+    int Func_004cf990(int, int);
+    int Func_004d1580(int, int);
+    int Func_004d15e0(int, int);
+    int Func_004d16b0(int, int);
+    int Func_004d1710(int, int);
+    int Func_004d19d0(int, int, int, float, int);
+    int Func_004d1a70(int, int, int, float, int);
+    int Func_004d21f0(int, int, int);
+    int Func_004d5130(int);
+    int Func_004e3a90(int);
+    int Func_004e3b10(int);
+    int Func_004e5150();
+    float Func_004e5350();
+    float Func_004e53b0();
+    int Func_004e5410(int);
+    int Func_004e5470(int, int);
+    int Func_004e5b50();
+    int Func_004e5b60();
+    int Func_004e5b70();
+    int Func_004e5b90(int);
+    int Func_004e5d70();
+    int Func_004fa560(int);
+    int Func_006a12d0(float, float);
+};
+
+float Func_0042e090(float);
+
+class Class_004cada0 : public Unk {
+public:
+    int Func_004e3a90(int a0);
+    int Func_004e3b10(int a0);
+    float Func_004e5350();
+    float Func_004e53b0();
+
+    char pad0[0x480];
+    int m_480;
+};
+
+class Class_004e5410 : public Unk {
+public:
+    int Func_004e5410(int a0);
+
+    float m_0;
+    float m_4;
+    float m_8;
+};
+
+class Class_004e5470 : public Unk {
+public:
+    int Func_004e5470(int a0, int a1);
+
+    float m_0;
+    float m_4;
+    float m_8;
+    float m_c;
+};
+
+class ECamera : public Unk {
+public:
+    int InitChaseCamera();
+    void SetFreePosition(unsigned char a0);
+    void SetFixedSpherical(int a0, unsigned char a1);
+    void SetFreeSpherical(unsigned char a0);
+    void SetCorrectionAzimuth(float a0);
+    void SetIdealRadius(float a0);
+    void SetIdealAzimuth(float a0);
+    void SetIdealAltitude(float a0);
+    float getCompoundIdealRadius();
+    float getCompoundIdealAltitude();
+    float getMinRadius();
+    void updateBoundedTargetPosition(int a0);
+    void clearLineOfSightState();
+    bool testAutoRotateMode();
+    int CartesianToQuaternion(int);
+    int MoveToIdeal();
+    int SetPrimaryTarget(int, int);
+    unsigned char TestSceneCollision(int, int, float, int, int, int, int);
+
+    int m_0;
+    int m_4;
+    char pad8[0x450];
+    float m_458;
+    float m_45c;
+    char pad460[0x20];
+    int m_480;
+    char pad484[0x440];
+    int m_8c4;
+    float m_8c8;
+    char pad8cc[0x3c];
+    int m_908;
+    int m_90c;
+    float m_910;
+    char pad914[0x40];
+    unsigned char m_954;
+    char pad955[0xf];
+    unsigned char m_964;
+    char pad965[0x3];
+    float m_968;
+    float m_96c;
+    char pad970[0x4];
+    float m_974;
+    char pad978[0x4];
+    float m_97c;
+    char pad980[0x24];
+    unsigned char m_9a4;
+    char pad9a5[0x3];
+    float m_9a8;
+    char pad9ac[0xc];
+    unsigned char m_9b8;
+    char pad9b9[0x33];
+    unsigned char m_9ec;
+    char pad9ed[0x3];
+    float m_9f0;
+    float m_9f4;
+    float m_9f8;
+    char pad9fc[0x4];
+    float m_a00;
+    char pada04[0x4];
+    unsigned char m_a08;
+    char pada09[0x1b];
+    float m_a24;
+    char pada28[0x10];
+    unsigned char m_a38;
+};
+
+class EPoleControlHandler : public Unk {
+public:
+    int Func_004e5b50();
+    int Func_004e5b60();
+    int Func_004e5b70();
+    int Func_004e5b90(int a0);
+
+    char pad0[0x230];
+    int m_230;
+};
+
+class GameApp : public Unk {
+public:
+    int GetCurrentCamera();
+};
+
+class animState_t : public Unk {
+public:
+    void Init();
+
+    char pad0[0x8];
+    float m_8;
+    char padc[0x8];
+    float m_14;
+    char pad18[0x8];
+    float m_20;
+    char pad24[0x8];
+    float m_2c;
+    char pad30[0x8];
+    float m_38;
+};
+
+// ECamera::InitChaseCamera()
+int ECamera::InitChaseCamera()
+{
+    int v21;
+    int v11;
+    int v5;
+
+    m_0 = 2;
+    if (m_4 == 3) {
+        ((Unk *)((int)this + 0x444))->Func_006a12d0(0.25f, 0.25f);
+        m_458 = 5e+01f;
+        m_45c = 0.0f;
+        *(S12 *)((int)this + 0x460) = *(S12 *)((int)this + 8);
+        v11 = (int)this + 32;
+        v5 = (int)this + 0x46c;
+        *(float *)v5 = *(float *)v11;
+        *(float *)(v5 + 4) = *(float *)(v11 + 4);
+        *(float *)(v5 + 8) = *(float *)(v11 + 8);
+        *(float *)(v5 + 12) = *(float *)(v11 + 12);
+    }
+    v21 = *(int *)(g_78bc20 + 0x818c);
+    return SetPrimaryTarget(v21, 0);
+}
+
+// ECamera::SetFreePosition(bool)
+void ECamera::SetFreePosition(unsigned char a0)
+{
+    S44 v117;
+    float v113;
+    float v94;
+    float v93;
+    S12 v92;
+    S12 v91;
+    S12 v83;
+    S12 v70;
+    S12 v59;
+    S12 v45;
+    float v39;
+    float v28;
+    float v26;
+    int v21;
+    float v11;
+    int v5;
+
+    if (m_908 != 3) {
+        return;
+    }
+    m_908 = 0;
+    ((Bits8<2, 1> *)&m_a38)->v = 1;
+    ((Bits8<0, 1> *)&m_954)->v = 0;
+    ((Bits8<1, 1> *)&m_954)->v = 0;
+    if (a0) {
+        Func_004d1580((int)&v21, ((Unk *)((int)this + 8))->Func_00401e20((int)&v59, Func_004cf990((int)&v45, 1)));
+        v113 = getCompoundIdealRadius();
+        v94 = v11;
+        v93 = getCompoundIdealAltitude();
+        v39 = v113;
+        v28 = v94;
+        v26 = v93;
+        *(S12 *)((int)this + 0x974) = *(S12 *)((Unk *)((Unk *)((int)this + 0x974))->Func_00401dc0((int)&v83, ((Unk *)&v21)->Func_00401e20((int)&v70, (int)&v39)))->Func_004e5410((int)&v91);
+        return;
+    }
+    MoveToIdeal();
+}
+
+// ECamera::SetFixedSpherical(EVec3 const&, bool)
+void ECamera::SetFixedSpherical(int a0, unsigned char a1)
+{
+    S56 v45;
+    S12 v39;
+    S12 v28;
+    S12 v26;
+    S12 v21;
+    S12 v11;
+    S12 v5;
+
+    *(S12 *)((int)this + 0x958) = *(S12 *)a0;
+    ((Bits8<0, 1> *)&m_964)->v = 1;
+    if (a1) {
+        Func_004d1580((int)&v5, ((Unk *)((int)this + 8))->Func_00401e20((int)&v21, Func_004cf990((int)&v11, 1)));
+        *(S12 *)((int)this + 0x974) = *(S12 *)((Unk *)((Unk *)((int)this + 0x974))->Func_00401dc0((int)&v28, ((Unk *)&v5)->Func_00401e20((int)&v26, (int)this + 0x958)))->Func_004e5410((int)&v39);
+        return;
+    }
+    MoveToIdeal();
+}
+
+// ECamera::SetFreeSpherical(bool)
+void ECamera::SetFreeSpherical(unsigned char a0)
+{
+    S32 v113;
+    float v94;
+    float v93;
+    float v92;
+    S12 v91;
+    S12 v83;
+    S12 v70;
+    S12 v59;
+    S12 v45;
+    float v39;
+    float v28;
+    float v26;
+    int v21;
+    float v11;
+    int v5;
+
+    if (!((Bits8<0, 1> *)&m_964)->v) {
+        return;
+    }
+    ((Bits8<0, 1> *)&m_964)->v = 0;
+    if (a0) {
+        *(S12 *)((int)this + 0x974) = g_7952b8_v3;
+        *(S12 *)((int)this + 0x980) = g_7952b8_v3;
+        Func_004d1580((int)&v21, ((Unk *)((int)this + 8))->Func_00401e20((int)&v59, Func_004cf990((int)&v45, 1)));
+        v94 = getCompoundIdealRadius();
+        v93 = v11;
+        v92 = getCompoundIdealAltitude();
+        v39 = v94;
+        v28 = v93;
+        v26 = v92;
+        *(S12 *)((int)this + 0x974) = *(S12 *)((Unk *)((Unk *)&v21)->Func_00401e20((int)&v70, (int)&v39))->Func_004e5410((int)&v83);
+        return;
+    }
+    MoveToIdeal();
+}
+
+// ECamera::SetCorrectionAzimuth(float)
+void ECamera::SetCorrectionAzimuth(float a0)
+{
+    m_9f0 = 0.0f;
+    m_9f4 = 0.0f;
+    m_9f8 = 0.0f;
+    m_a24 = 0.0f;
+    Func_004e5150();  // ECamera::clearLineOfSightState()
+    m_908 = 1;
+    m_910 = a0;
+}
+
+// ECamera::SetIdealRadius(float)
+void ECamera::SetIdealRadius(float a0)
+{
+    float v5;
+
+    v5 = getCompoundIdealRadius();
+    m_968 = a0;
+    m_974 = 0.0f;
+    m_974 = v5 - getCompoundIdealRadius();
+}
+
+// ECamera::SetIdealAzimuth(float)
+void ECamera::SetIdealAzimuth(float a0)
+{
+    S52 v59;
+    S12 v45;
+    S12 v39;
+    S12 v28;
+    S12 v26;
+    int v21;
+    float v11;
+    int v5;
+
+    Func_004d5130((int)&v21);  // ECamera::GetChaseAngles
+    v11 = Func_0042e090(a0);
+    *(S12 *)((int)this + 8) = *(S12 *)((Unk *)Func_004cf990((int)&v26, 1))->Func_00401dc0((int)&v39, Func_004d15e0((int)&v28, (int)&v21));
+    CartesianToQuaternion(Func_004cf990((int)&v45, 1));
+}
+
+// ECamera::SetIdealAltitude(float)
+void ECamera::SetIdealAltitude(float a0)
+{
+    float v5;
+
+    if (-g_708760_f > a0 || a0 > g_708760_f) {
+        return;
+    }
+    v5 = getCompoundIdealAltitude();
+    m_96c = a0;
+    m_97c = 0.0f;
+    m_97c = v5 - getCompoundIdealAltitude();
+}
+
+int Class_004cada0::Func_004e3a90(int a0)
+{
+    S12 v93;
+    float v92;
+    float v91;
+    float v83;
+    S36 v70;
+    S12 v59;
+    S12 v45;
+    float v39;
+    float v28;
+    float v26;
+    int v21;
+    float v11;
+    int v5;
+
+    Func_004d5130((int)&v21);  // ECamera::GetChaseAngles
+    v92 = ((ECamera *)this)->getCompoundIdealRadius();
+    v91 = v11;
+    v83 = ((ECamera *)this)->getCompoundIdealAltitude();
+    v39 = v92;
+    v28 = v91;
+    v26 = v83;
+    ((Unk *)Func_004cf990((int)&v45, 1))->Func_00401dc0(a0, Func_004d15e0((int)&v59, (int)&v39));
+    return a0;
+}
+
+int Class_004cada0::Func_004e3b10(int a0)
+{
+    S12 v26;
+    S12 v21;
+    S12 v11;
+    S12 v5;
+
+    Func_004d1710(a0, ((Unk *)Func_004cf990((int)&v5, 1))->Func_00401e20((int)&v21, Func_004e3a90((int)&v11)));
+    return a0;
+}
+
+// ECamera::getCompoundIdealRadius()
+float ECamera::getCompoundIdealRadius()
+{
+    float v21;
+    float v11;
+    float v5;
+
+    v5 = m_968 + m_974;
+    if (m_9f0 < 0.0f && v5 > g_708710_f) {
+        v11 = (0.0f - m_9f0) / (0.0f - g_70870c_f);
+        v5 = g_708710_f * v11 + (double)v5 * (1.0f - v11);
+    }
+    if (m_9f0 > 0.0f && v5 < g_708714_f) {
+        v21 = (0.0f - m_9f0) / (0.0f - g_708708_f);
+        v5 = g_708714_f * v21 + (double)v5 * (1.0f - v21);
+    }
+    if (((Bits8<0, 1> *)&m_a08)->v) {
+        v5 = 2.2e+02f;
+    }
+    return v5;
+}
+
+// ECamera::getCompoundIdealAltitude()
+float ECamera::getCompoundIdealAltitude()
+{
+    float v11;
+    float v5;
+
+    v5 = m_96c + m_97c + m_9f0 + m_9f8 + m_a00;
+    if (((Bits8<0, 1> *)&m_a08)->v) {
+        v5 = -8.0f;
+    }
+    v11 = -g_708760_f;
+    if (v5 > g_708760_f) {
+        v5 = 6e+01f;
+        goto L_4e3cfd;
+    }
+    if (v5 < v11) {
+        v5 = v11;
+        goto L_4e3cfd;
+    }
+    v5 = v5;
+    L_4e3cfd:;
+    return v5;
+}
+
+// ECamera::getMinRadius()
+float ECamera::getMinRadius()
+{
+    float v11;
+    float v5;
+
+    v11 = getCompoundIdealRadius();
+    v5 = 4.5e+02f;
+    return v11 < v5 ? v11 : v5;
+}
+
+// ECamera::updateBoundedTargetPosition(EVec3 const&)
+void ECamera::updateBoundedTargetPosition(int a0)
+{
+    S24 v102;
+    int v96;
+    S12 v85;
+    float v80;
+    int v43;
+    int v38;
+    float v34;
+    int v24;
+    S12 v19;
+    float v8;
+    int v157;
+    int v153;
+    S36 v117;
+    int v113;
+    S12 v94;
+    S12 v93;
+    float v92;
+    float v91;
+    float v83;
+    S12 v70;
+    S12 v59;
+    int v45;
+    S12 v39;
+    S12 v28;
+    S12 v26;
+    S12 v21;
+    S12 v11;
+    S12 v5;
+
+    if (((Unk *)((Unk *)a0)->Func_00401e20((int)&v59, (int)this + 0x8d4))->Func_00413530() > 1.0f) {
+        if (m_8c8 == g_7087b8_f) {
+            *(S12 *)((int)this + 0x8c8) = *(S12 *)a0;
+        } else {
+            Func_004d1a70((int)&v21, a0, (int)this + 0x8c8, 45.0f, 2);
+            if ((*(float *)&v21) != g_7087b8_f) {
+                *(S12 *)((int)this + 0x8c8) = *(S12 *)&v21;
+            } else {
+                if (m_8c8 == g_7087b8_f) {
+                    *(S12 *)((int)this + 0x8c8) = *(S12 *)a0;
+                }
+            }
+            if (TestSceneCollision(a0, (int)this + 0x8c8, 0.0f, 0, 0, 0, 0)) {
+                Func_004d19d0((int)&v26, a0, (int)this + 0x8c8, 45.0f, 0);
+                if ((*(float *)&v26) != g_7087b8_f) {
+                    *(S12 *)((int)this + 0x8c8) = *(S12 *)&v26;
+                }
+            }
+        }
+        *(S12 *)((int)this + 0x8d4) = *(S12 *)a0;
+    }
+    if (((Unk *)((Unk *)((int)this + 0x8c8))->Func_00401e20((int)&v70, (int)this + 0x738))->Func_00413530() > (float)(g_70876c_f * g_70876c_f)) {
+        v92 = 0.0f;
+        v91 = 0.0f;
+        v83 = 1.4e+02f;
+        Func_004d16b0((int)&v39, (int)&v92);
+        Func_004d1a70((int)&v28, ((Unk *)((int)this + 0x8c8))->Func_00401dc0((int)&v93, (int)&v39), (int)this + 0x8c8, 45.0f, 0);
+        *(S12 *)(int)&((S12 *)((int)this + 0x744))[m_8c4] = *(S12 *)&v28;
+        m_8c4 = m_8c4 + 1;
+        if (m_8c4 >= 32) {
+            m_8c4 = 0;
+        }
+        *(S12 *)((int)this + 0x738) = *(S12 *)((int)this + 0x8c8);
+    }
+    if ((int)this == ((Unk *)g_78bc20)->Func_004fa560(0) && (int)this != ((GameApp *)g_78bc20)->GetCurrentCamera()) {
+        v153 = ((GameApp *)g_78bc20)->GetCurrentCamera();
+        v157 = *(int *)v153;
+        if (v157 == 0) {
+            v34 = 45.0f;
+            v24 = *(int *)(g_78bc20 + 0x1c4);
+            *(S12 *)&v19 = *(S12 *)((int)this + 0x8c8);
+            v8 = v34;
+            ((Unk *)v24)->Func_00418cb0((int)&v19, (int)&g_7914d0_c);
+        }
+    }
+    if ((int)this == ((Unk *)g_78bc20)->Func_004fa560(0) && (int)this != ((GameApp *)g_78bc20)->GetCurrentCamera()) {
+        v38 = ((GameApp *)g_78bc20)->GetCurrentCamera();
+        v43 = *(int *)v38;
+        if (v43 == 0) {
+            v45 = 0;
+            for (; v45 < 32; v45 = v45 + 1) {
+                if (*(float *)((int)this + v45 * 12 + 0x744) != g_7087b8_f) {
+                    v96 = *(int *)(g_78bc20 + 0x1c4);
+                    *(S12 *)&v85 = *(S12 *)(int)&((S12 *)((int)this + 0x744))[v45];
+                    v80 = 1e+01f;
+                    ((Unk *)v96)->Func_00418cb0((int)&v85, (int)&g_7914d0_c);
+                }
+            }
+        }
+    }
+    ((Unk *)((int)this + 0x8c8))->Func_00401dc0((int)&v11, ((Unk *)((int)this + 0x504))->Func_00401e80((int)&v94, 0.15f));
+    Func_004d19d0((int)&v5, (int)this + 0x8c8, (int)&v11, 45.0f, 2);
+    v113 = (*(float *)&v5) == g_7087b8_f ? (int)&v11 : (int)&v5;
+    *(S12 *)((int)this + 0x8e0) = *(S12 *)v113;
+}
+
+// ECamera::clearLineOfSightState()
+void ECamera::clearLineOfSightState()
+{
+    int v59;
+    float v45;
+    float v39;
+    float v28;
+    int v26;
+    float v21;
+    float v11;
+    float v5;
+
+    ((Bits8<0, 1> *)&m_9a4)->v = 0;
+    ((Bits8<0, 1> *)&m_9b8)->v = 0;
+    ((Bits8<1, 1> *)&m_9b8)->v = 0;
+    v26 = (int)this + 0x9bc;
+    v21 = 1e+09f;
+    v11 = 1e+09f;
+    v5 = 1e+09f;
+    *(float *)v26 = v21;
+    *(float *)(v26 + 4) = v11;
+    *(float *)(v26 + 8) = v5;
+    v59 = (int)this + 0x9d4;
+    v45 = 1e+09f;
+    v39 = 1e+09f;
+    v28 = 1e+09f;
+    *(float *)v59 = v45;
+    *(float *)(v59 + 4) = v39;
+    *(float *)(v59 + 8) = v28;
+    ((Bits8<0, 1> *)&m_9ec)->v = 0;
+    m_9a8 = 3e+01f;
+}
+
+// ECamera::testAutoRotateMode()
+bool ECamera::testAutoRotateMode()
+{
+    return m_480 != 0 && (m_90c & 1);
+}
+
+float Class_004cada0::Func_004e5350()
+{
+    S12 v28;
+    S12 v26;
+    S12 v21;
+    S12 v11;
+    S12 v5;
+
+    ((Unk *)Func_004cf990((int)&v11, 1))->Func_00401e20((int)&v5, Func_004d21f0((int)&v21, m_480, 0));
+    return *(float *)(Func_004d1580((int)&v26, (int)&v5) + 4);
+}
+
+float Class_004cada0::Func_004e53b0()
+{
+    S12 v28;
+    S12 v26;
+    S12 v21;
+    S12 v11;
+    S12 v5;
+
+    ((Unk *)Func_004cf990((int)&v11, 1))->Func_00401e20((int)&v5, Func_004d21f0((int)&v21, m_480, 0));
+    return *(float *)(Func_004d1580((int)&v26, (int)&v5) + 8);
+}
+
+int Class_004e5410::Func_004e5410(int a0)
+{
+    float v26;
+    float v21;
+    float v11;
+    S8 v5;
+
+    v26 = m_0;
+    v21 = Func_0042e090(m_4);
+    v11 = Func_0042e090(m_8);
+    *(float *)a0 = v26;
+    *(float *)(a0 + 4) = v21;
+    *(float *)(a0 + 8) = v11;
+    return a0;
+}
+
+int Class_004e5470::Func_004e5470(int a0, int a1)
+{
+    float v26;
+    float v21;
+    float v11;
+    float v5;
+
+    v26 = KD(m_0) - *(float *)a1;
+    v21 = KD(m_4) - *(float *)(a1 + 4);
+    v11 = KD(m_8) - *(float *)(a1 + 8);
+    v5 = KD(m_c) - *(float *)(a1 + 12);
+    *(float *)a0 = v26;
+    *(float *)(a0 + 4) = v21;
+    *(float *)(a0 + 8) = v11;
+    *(float *)(a0 + 12) = v5;
+    return a0;
+}
+
+// animState_t::Init()
+void animState_t::Init()
+{
+    int v5;
+
+    v5 = 0;
+    for (; (unsigned int)v5 < 5; v5 = v5 + 1) {
+        *(float *)((int)this + v5 * 12 + 4) = 0.0f;
+        *(float *)((int)this + v5 * 12 + 8) = 0.0f;
+        *(int *)((int)this + v5 * 12) = 0;
+    }
+    m_38 = 0.0f;
+    m_2c = 0.0f;
+    m_20 = 0.0f;
+    m_14 = 0.0f;
+    m_8 = 0.0f;
+}
+
+int EPoleControlHandler::Func_004e5b50()
+{
+    return 6;
+}
+
+int EPoleControlHandler::Func_004e5b60()
+{
+    return (int)"pole";
+}
+
+int EPoleControlHandler::Func_004e5b70()
+{
+    return m_230;
+}
+
+int EPoleControlHandler::Func_004e5b90(int a0)
+{
+    Func_004e5d70();
+    if ((a0 & 1)) {
+        _aligned_free((void *)(int)this);
+    }
+    return (int)this;
+}

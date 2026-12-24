@@ -1,0 +1,732 @@
+// First pass, LineParticleEntity.cpp.
+
+#include "firstpass.h"
+
+struct S8 { int m[2]; };
+struct S12 { int m[3]; };
+struct S16 { int m[4]; };
+struct S48 { int m[12]; };
+struct S60 { int m[15]; };
+
+__declspec(align(16)) struct A64 { int m[16]; };
+
+// globals, named after their address
+extern char g_706c9c_c;
+extern char g_706dcc_c;
+extern char g_7933e0_c;
+extern char g_793f00_c;
+extern float g_7061ac_f;
+extern float g_706c88_f;
+extern float g_77efa0_f;
+extern float g_77efa4_f;
+extern float g_77efa8_f;
+extern float g_77efac_f;
+extern float g_77efb0_f;
+extern float g_77efb4_f;
+extern float g_786c5c_f;
+extern float g_7872c0_f_a[];
+
+// virtual functions of classes that are not known yet, the number is the slot in the vtable
+struct V28_i {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual void v19();
+    virtual void v20();
+    virtual void v21();
+    virtual void v22();
+    virtual void v23();
+    virtual void v24();
+    virtual void v25();
+    virtual void v26();
+    virtual void v27();
+    virtual int Call();
+};
+struct V34_iiiffi {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual void v19();
+    virtual void v20();
+    virtual void v21();
+    virtual void v22();
+    virtual void v23();
+    virtual void v24();
+    virtual void v25();
+    virtual void v26();
+    virtual void v27();
+    virtual void v28();
+    virtual void v29();
+    virtual void v30();
+    virtual void v31();
+    virtual void v32();
+    virtual void v33();
+    virtual int Call(int, int, float, float, int);
+};
+struct V35_iiifi {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual void v19();
+    virtual void v20();
+    virtual void v21();
+    virtual void v22();
+    virtual void v23();
+    virtual void v24();
+    virtual void v25();
+    virtual void v26();
+    virtual void v27();
+    virtual void v28();
+    virtual void v29();
+    virtual void v30();
+    virtual void v31();
+    virtual void v32();
+    virtual void v33();
+    virtual void v34();
+    virtual int Call(int, int, float, int);
+};
+
+// member functions of any class
+struct Unk {
+    int Func_00401e20(int, int);
+    float Func_00422a10();
+    int Func_00430130();
+    int Func_00433e50(int, int);
+    bool Func_0049ae40();
+    bool Func_0049ae50();
+    void Func_0049ae60();
+    bool Func_0049ae70();
+    void Func_0049ae80(unsigned char);
+    void Func_0049aea0(unsigned char);
+    int Func_0049aec0(int);
+    bool Func_0049b4b0(int, int);
+    int Func_0049bbf0(int, int, int, float, float);
+    unsigned char Func_004a13e0();
+    int Func_004a1400();
+    int Func_004a1430(int);
+    void Func_004a3160(int, int);
+    void Func_004a3170(float);
+    int Func_006a0bc0(int, float);
+};
+
+int Func_00692060(int, float);
+
+class Class_00433e50 : public Unk {
+public:
+    void Func_004a3170(float a0);
+};
+
+class Class_0049b4b0 : public Unk {
+public:
+    bool Func_0049b4b0(int a0, int a1);
+
+    char pad0[0x6c];
+    int m_6c;
+    int m_70;
+    int m_74;
+    int m_78;
+    int m_7c;
+    int m_80;
+    char pad84[0x20];
+    int m_a4;
+    int m_a8;
+    char padac[0x4];
+    int m_b0;
+    char padb4[0x6c];
+    int m_120;
+};
+
+class Class_004a3160 : public Unk {
+public:
+    void Func_004a3160(int a0, int a1);
+};
+
+class ELineParticleEntity : public Unk {
+public:
+    float fakeRandFloat_0049ac30(float a0, float a1, float a2);
+    float fakeRandFloat_0049acf0(float a0, float a1);
+    int Construct(int a0, int a1);
+    bool Func_0049ae40();
+    bool Func_0049ae50();
+    void Func_0049ae60();
+    bool Func_0049ae70();
+    void Func_0049ae80(unsigned char a0);
+    void Func_0049aea0(unsigned char a0);
+    int Func_0049aec0(int a0);
+    int Destruct();
+    void ResetParticleEmitter();
+    int RequestRender();
+    void Render();
+    int Update(float a0);
+    void AttractModeReset();
+    void DrawLine(int a0, int a1, int a2);
+    void DrawCurve(int a0, int a1, int a2, int a3, int a4, int a5);
+    void DrawCurveSeg(int a0, int a1, int a2, float a3, float a4);
+    void BufferSizeSanityCheck();
+    int DebugDumpInfo();
+    void DrawWaveyLineShape(int a0, int a1, int a2, int a3, int a4, int a5);
+
+    int m_0;
+    char pad4[0x1c];
+    int m_20;
+    char pad24[0x80];
+    int m_a4;
+    int m_a8;
+    char padac[0x2c];
+    float m_d8;
+    char paddc[0x48];
+    unsigned char m_124;
+    char pad125[0x7b];
+    float m_1a0;
+    float m_1a4;
+    float m_1a8;
+    float m_1ac;
+    float m_1b0;
+    float m_1b4;
+    float m_1b8;
+    int m_1bc;
+    char pad1c0[0x8];
+    float m_1c8;
+    int m_1cc;
+    unsigned char m_1d0;
+    unsigned char m_1d1;
+    char pad1d2[0x2];
+    int m_1d4;
+    int m_1d8;
+    int m_1dc;
+};
+
+class EParticleEmitterEntity : public Unk {
+public:
+    void RunAffectors();
+    int Construct(int, int);
+    int Destruct();
+    int RequestRender();
+    int Update(float);
+    int killAllParticles();
+};
+
+class EPositionCurveSegment : public Unk {
+public:
+    int InitCatmullRom(int);
+    int InitKochanekBartels(int, float, float, float);
+};
+
+class ERand : public Unk {
+public:
+    int rand();
+};
+
+class ESoftLineParticleEntity : public Unk {
+public:
+    int Construct(int a0, int a1);
+    unsigned char Func_004a13e0();
+    int Func_004a1400();
+    int Func_004a1430(int a0);
+    int Destruct();
+    void AttractModeReset();
+    int UpdateShape(int a0, int a1);
+    void DrawWaveyEllipse(int a0, int a1, int a2, int a3);
+    void DrawWaveyHelix(int a0, int a1, int a2, int a3, int a4, int a5);
+    void SetActiveWaveyShape(int a0);
+    int AddWaveyLineShape(int a0);
+    int SetWaveyCircleShape(int a0, int a1, int a2);
+
+    int m_0;
+    char pad4[0x19c];
+    float m_1a0;
+    float m_1a4;
+    char pad1a8[0x4];
+    float m_1ac;
+    float m_1b0;
+    char pad1b4[0x10];
+    int m_1c4;
+    char pad1c8[0x9];
+    unsigned char m_1d1;
+    char pad1d2[0x4e];
+    int m_220;
+    int m_224;
+    int m_228;
+    int m_22c;
+    char pad230[0x10];
+    int m_240;
+    unsigned char m_244;
+};
+
+class SingletonDFConsole : public Unk {
+public:
+    static int AddStringf(const char *, int, int, int, int);
+};
+
+// ELineParticleEntity::fakeRandFloat(float, float, float)
+float ELineParticleEntity::fakeRandFloat_0049ac30(float a0, float a1, float a2)
+{
+    float v5;
+
+    v5 = (g_7872c0_f_a[((int)(a0 * g_77efa0_f) + m_1bc) % 0x168] * g_77efac_f + g_7872c0_f_a[((int)(a0 * g_77efa4_f) + m_1bc) % 0x168] * g_77efb0_f + g_7872c0_f_a[((int)(a0 * g_77efa8_f) + m_1bc) % 0x168] * g_77efb4_f) * g_786c5c_f;
+    return (v5 + 1.0f) * 0.5f * (a2 - a1) + a1;
+}
+
+// ELineParticleEntity::fakeRandFloat(float, float)
+float ELineParticleEntity::fakeRandFloat_0049acf0(float a0, float a1)
+{
+    return fakeRandFloat_0049ac30(a0, 0.0f, a1);
+}
+
+// ELineParticleEntity::ELineParticleEntity(EDomain*, char const*)
+int ELineParticleEntity::Construct(int a0, int a1)
+{
+    ((EParticleEmitterEntity *)this)->Construct(a0, a1);
+    m_0 = (int)&g_706c9c_c;
+    m_1a8 = 0.016666668f;
+    m_1a0 = 0.016666668f;
+    m_1a4 = 0.016666668f;
+    m_1ac = 1.0f / g_7061ac_f;
+    m_1b0 = g_7061ac_f * 2.0f;
+    m_1b4 = 1.0f;
+    m_1b8 = 1.0f;
+    m_1bc = ((ERand *)&g_793f00_c)->rand() % 0x168;
+    m_1c8 = 15.0f;
+    m_1cc = 0;
+    m_1d1 = 0;
+    m_1d4 = 0;
+    m_1d8 = 0;
+    m_1dc = 0;
+    m_1d0 = 0;
+    return (int)this;
+}
+
+// EParticleEmitterEntity::RunAffectors()
+void EParticleEmitterEntity::RunAffectors()
+{
+}
+
+bool ELineParticleEntity::Func_0049ae40()
+{
+    return false;
+}
+
+bool ELineParticleEntity::Func_0049ae50()
+{
+    return true;
+}
+
+void ELineParticleEntity::Func_0049ae60()
+{
+}
+
+bool ELineParticleEntity::Func_0049ae70()
+{
+    return false;
+}
+
+void ELineParticleEntity::Func_0049ae80(unsigned char a0)
+{
+    m_1d1 = a0;
+}
+
+void ELineParticleEntity::Func_0049aea0(unsigned char a0)
+{
+    m_1d0 = a0;
+}
+
+int ELineParticleEntity::Func_0049aec0(int a0)
+{
+    Destruct();
+    if ((a0 & 1)) {
+        _aligned_free((void *)(int)this);
+    }
+    return (int)this;
+}
+
+// ELineParticleEntity::~ELineParticleEntity()
+int ELineParticleEntity::Destruct()
+{
+    m_0 = (int)&g_706c9c_c;
+    return ((EParticleEmitterEntity *)this)->Destruct();
+}
+
+// ELineParticleEntity::ResetParticleEmitter()
+void ELineParticleEntity::ResetParticleEmitter()
+{
+    ((EParticleEmitterEntity *)this)->killAllParticles();
+    m_1b0 = m_1a8 * 2.0f;
+}
+
+// ELineParticleEntity::RequestRender()
+int ELineParticleEntity::RequestRender()
+{
+    return ((EParticleEmitterEntity *)this)->RequestRender();
+}
+
+// ELineParticleEntity::Render()
+void ELineParticleEntity::Render()
+{
+}
+
+// ELineParticleEntity::Update(float)
+int ELineParticleEntity::Update(float a0)
+{
+    return ((EParticleEmitterEntity *)this)->Update(a0);
+}
+
+// ELineParticleEntity::AttractModeReset()
+void ELineParticleEntity::AttractModeReset()
+{
+}
+
+bool Class_0049b4b0::Func_0049b4b0(int a0, int a1)
+{
+    int v5;
+
+    if (m_a8 == m_a4) {
+        return false;
+    }
+    v5 = m_b0 + m_a8;
+    if (v5 >= m_a4) {
+        v5 = v5 - m_a4;
+    }
+    if ((m_120 & 32)) {
+        *(int *)a0 = (v5 << 6) + m_74;
+        *(int *)a1 = v5 * 48 + m_80;
+    } else {
+        if ((m_120 & 0x800)) {
+            *(int *)a0 = (v5 << 5) + m_70;
+            *(int *)a1 = v5 * 40 + m_7c;
+        } else {
+            *(int *)a0 = v5 * 20 + m_6c;
+            *(int *)a1 = v5 * 28 + m_78;
+        }
+    }
+    *(int *)(*(int *)a1 + 20) = *(int *)(*(int *)a1 + 20) | 1;
+    m_a8 = m_a8 + 1;
+    return true;
+}
+
+// ELineParticleEntity::DrawLine(EVec3*, int, EVec4 const&)
+void ELineParticleEntity::DrawLine(int a0, int a1, int a2)
+{
+    int v5;
+
+    v5 = 0;
+    for (; v5 < a1 - 1; v5 = v5 + 1) {
+        ((V35_iiifi *)this)->Call(v5 * 12 + a0, (v5 + 1) * 12 + a0, m_d8, a2);
+    }
+    ((Bits8<0, 1> *)&m_124)->v = 1;
+}
+
+// ELineParticleEntity::DrawCurve(EVec3*, int, int, EVec4 const&, int const*, float const*)
+void ELineParticleEntity::DrawCurve(int a0, int a1, int a2, int a3, int a4, int a5)
+{
+    S60 v19;
+    S60 v8;
+    S60 v157;
+    S60 v153;
+    int v117;
+    int v113;
+    S16 v94;
+    S12 v93;
+    int v92;
+    int v91;
+    int v83;
+    S48 v70;
+    int v59;
+    int v45;
+    S12 v39;
+    S12 v28;
+    S12 v26;
+    int v21;
+    S8 v11;
+    int v5;
+
+    ((Unk *)&v70)->Func_00430130();
+    v5 = 0;
+    v83 = 0;
+    v45 = 2;
+    v59 = 3;
+    v117 = 4;
+    v113 = (int)&v39;
+    while ((v117 = v117 - 1) >= 0) {
+        *(float *)(v113 + 8) = 0.0f;
+        *(float *)(v113 + 4) = 0.0f;
+        *(float *)v113 = 0.0f;
+        v113 = v113 + 12;
+    }
+    if (a4 != 0) {
+        v5 = 1;
+        for (; v5 < a1 - 2; v5 = v5 + 1) {
+            if (((int *)a4)[v45] == 0) {
+                v91 = ((int *)a4)[v5] == 1 ? v5 * 12 + a0 : v83 * 12 + a0;
+                *(S12 *)&v39 = *(S12 *)v91;
+                *(S12 *)&v28 = *(S12 *)(v5 * 12 + a0);
+                *(S12 *)&v26 = *(S12 *)(v45 * 12 + a0);
+                v92 = ((int *)a4)[v59] == 1 ? v45 * 12 + a0 : v59 * 12 + a0;
+                *(S12 *)&v21 = *(S12 *)v92;
+                if (((Unk *)((Unk *)&v26)->Func_00401e20((int)&v93, (int)&v28))->Func_00422a10() > (float)(g_706c88_f * g_706c88_f)) {
+                    ((EPositionCurveSegment *)&v70)->InitKochanekBartels((int)&v39, ((int *)a4)[v5] != 0 ? -1.0f : 0.0f, 0.0f, 0.0f);
+                    if (a5 != 0) {
+                        Func_0049bbf0((int)&v70, a2, a3, ((float *)a5)[v5], ((float *)a5)[v45]);  // ELineParticleEntity::DrawCurveSeg(EPositionCurveSegment&, int, EVec4 const&, float, float)
+                    } else {
+                        Func_0049bbf0((int)&v70, a2, a3, m_d8, m_d8);  // ELineParticleEntity::DrawCurveSeg(EPositionCurveSegment&, int, EVec4 const&, float, float)
+                    }
+                }
+            }
+            if (v5 != 0) {
+                v83 = v83 + 1;
+            }
+            if (v45 < a1 - 1) {
+                v45 = v45 + 1;
+            }
+            if (v59 < a1 - 1) {
+                v59 = v59 + 1;
+            }
+        }
+    } else {
+        v5 = 1;
+        for (; v5 < a1 - 2; v5 = v5 + 1) {
+            *(S12 *)&v39 = *(S12 *)(v83 * 12 + a0);
+            *(S12 *)&v28 = *(S12 *)(v5 * 12 + a0);
+            *(S12 *)&v26 = *(S12 *)(v45 * 12 + a0);
+            *(S12 *)&v21 = *(S12 *)(v59 * 12 + a0);
+            ((EPositionCurveSegment *)&v70)->InitCatmullRom((int)&v39);
+            Func_0049bbf0((int)&v70, a2, a3, m_d8, m_d8);  // ELineParticleEntity::DrawCurveSeg(EPositionCurveSegment&, int, EVec4 const&, float, float)
+            if (v5 != 0) {
+                v83 = v83 + 1;
+            }
+            if (v45 < a1 - 1) {
+                v45 = v45 + 1;
+            }
+            if (v59 < a1 - 1) {
+                v59 = v59 + 1;
+            }
+        }
+    }
+}
+
+// ELineParticleEntity::DrawCurveSeg(EPositionCurveSegment&, int, EVec4 const&, float, float)
+void ELineParticleEntity::DrawCurveSeg(int a0, int a1, int a2, float a3, float a4)
+{
+    S12 v93;
+    int v92;
+    float v91;
+    float v83;
+    float v70;
+    float v59;
+    S12 v45;
+    float v39;
+    float v28;
+    float v26;
+    float v21;
+    S12 v11;
+    float v5;
+
+    *(S16 *)&v45 = *(S16 *)a2;
+    v26 = v39;
+    ((Unk *)a0)->Func_006a0bc0((int)&v11, 0.0f);
+    v59 = 0.0f;
+    v70 = 0.0f;
+    v83 = 0.0f;
+    v28 = 1.0f / (float)a1;
+    v21 = v28;
+    v91 = (a4 - a3) / (float)a1;
+    v5 = a3;
+    v92 = 0;
+    for (; v92 < a1; v92 = v92 + 1) {
+        *(S12 *)&v83 = *(S12 *)((Unk *)a0)->Func_006a0bc0((int)&v93, v21);
+        ((V34_iiiffi *)this)->Call((int)&v11, (int)&v83, v5, (float)(v5 + v91), (int)&v45);
+        v21 = v21 + v28;
+        v5 = v5 + v91;
+        *(S12 *)&v11 = *(S12 *)&v83;
+    }
+    v39 = v26;
+}
+
+// ELineParticleEntity::BufferSizeSanityCheck()
+void ELineParticleEntity::BufferSizeSanityCheck()
+{
+}
+
+// ELineParticleEntity::DebugDumpInfo()
+int ELineParticleEntity::DebugDumpInfo()
+{
+    int v5;
+
+    v5 = m_20;
+    return SingletonDFConsole::AddStringf("%s: line particles %d/%d (max %d)", v5, m_a8, m_a4, m_1cc);
+}
+
+// ESoftLineParticleEntity::ESoftLineParticleEntity(EDomain*, char const*)
+int ESoftLineParticleEntity::Construct(int a0, int a1)
+{
+    int v5;
+
+    ((ELineParticleEntity *)this)->Construct(a0, a1);
+    m_0 = (int)&g_706dcc_c;
+    v5 = (int)this + 0x1e0;
+    memcpy((void *)v5, (void *)&g_7933e0_c, 64);
+    m_22c = 0;
+    m_244 = 0;
+    m_1d1 = 0;
+    m_220 = 0;
+    m_224 = 0;
+    m_228 = 0;
+    m_240 = 0;
+    m_1a0 = 0.2f;
+    m_1a4 = 0.2f;
+    m_1ac = 5.0f;
+    m_1b0 = 0.3f;
+    return (int)this;
+}
+
+unsigned char ESoftLineParticleEntity::Func_004a13e0()
+{
+    return m_244;
+}
+
+int ESoftLineParticleEntity::Func_004a1400()
+{
+    m_244 = 0;
+    return ((V28_i *)this)->Call();
+}
+
+int ESoftLineParticleEntity::Func_004a1430(int a0)
+{
+    Destruct();
+    if ((a0 & 1)) {
+        _aligned_free((void *)(int)this);
+    }
+    return (int)this;
+}
+
+// ESoftLineParticleEntity::~ESoftLineParticleEntity()
+int ESoftLineParticleEntity::Destruct()
+{
+    int v21;
+    int v11;
+    int v5;
+
+    m_0 = (int)&g_706dcc_c;
+    v5 = m_220;
+    _aligned_free((void *)v5);
+    v11 = m_224;
+    _aligned_free((void *)v11);
+    v21 = m_228;
+    _aligned_free((void *)v21);
+    return ((ELineParticleEntity *)this)->Destruct();
+}
+
+// ESoftLineParticleEntity::AttractModeReset()
+void ESoftLineParticleEntity::AttractModeReset()
+{
+}
+
+// ESoftLineParticleEntity::UpdateShape(EWaveyShape*, float)
+int ESoftLineParticleEntity::UpdateShape(int a0, int a1)
+{
+    return ((V28_i *)this)->Call();
+}
+
+// ESoftLineParticleEntity::DrawWaveyEllipse(EMat4 const&, float, float, EVec4 const&)
+void ESoftLineParticleEntity::DrawWaveyEllipse(int a0, int a1, int a2, int a3)
+{
+}
+
+// ESoftLineParticleEntity::DrawWaveyHelix(EMat4 const&, EMat4&, float, float, int, EVec4 const&)
+void ESoftLineParticleEntity::DrawWaveyHelix(int a0, int a1, int a2, int a3, int a4, int a5)
+{
+}
+
+// ELineParticleEntity::DrawWaveyLineShape(EMat4 const&, EVec3 const&, EVec3 const&, int, float, EVec4 const*)
+void ELineParticleEntity::DrawWaveyLineShape(int a0, int a1, int a2, int a3, int a4, int a5)
+{
+}
+
+// ESoftLineParticleEntity::SetActiveWaveyShape(unsigned int)
+void ESoftLineParticleEntity::SetActiveWaveyShape(int a0)
+{
+    if ((unsigned int)a0 < 0) {
+        m_1c4 = -1;
+        return;
+    }
+    if ((unsigned int)a0 >= 10) {
+        m_1c4 = 9;
+        return;
+    }
+    m_1c4 = a0;
+}
+
+// ESoftLineParticleEntity::AddWaveyLineShape(int)
+int ESoftLineParticleEntity::AddWaveyLineShape(int a0)
+{
+    return 0;
+}
+
+// ESoftLineParticleEntity::SetWaveyCircleShape(EMat4&, float, EVec4&)
+int ESoftLineParticleEntity::SetWaveyCircleShape(int a0, int a1, int a2)
+{
+    return 0;
+}
+
+void Class_004a3160::Func_004a3160(int a0, int a1)
+{
+}
+
+void Class_00433e50::Func_004a3170(float a0)
+{
+    int v21;
+    A64 v11;
+    A64 v5;
+
+    if (a0 != 0.0f) {
+        v21 = Func_00433e50((int)&v11, Func_00692060((int)&v5, a0));
+        memcpy(this, (void *)v21, 64);
+    }
+}

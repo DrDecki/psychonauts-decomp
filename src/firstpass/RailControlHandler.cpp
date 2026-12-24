@@ -1,0 +1,972 @@
+// First pass, RailControlHandler.cpp.
+
+#include "firstpass.h"
+
+struct S8 { int m[2]; };
+struct S12 { int m[3]; };
+struct S20 { int m[5]; };
+struct S28 { int m[7]; };
+struct S256 { int m[64]; };
+
+__declspec(align(16)) struct A64 { int m[16]; };
+
+// globals, named after their address
+extern char g_70e66c_c;
+extern char g_791508_c;
+extern char g_791528_c;
+extern float g_704ae0_f;
+extern float g_7808c8_f;
+extern int g_77e968;
+extern int g_77e9e8;
+extern int g_77edd8;
+extern int g_781d90;
+extern int g_78bc1c;
+extern int g_78bc20;
+
+// virtual functions of classes that are not known yet, the number is the slot in the vtable
+struct X0_isid {
+    virtual int __cdecl Call(const char *, int, double);
+};
+struct V0_isii {
+    virtual int Call(const char *, int, int);
+};
+struct X0_isii {
+    virtual int __cdecl Call(const char *, int, int);
+};
+struct V0_iiii {
+    virtual int Call(int, int, int);
+};
+struct V3_iii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual int Call(int, int);
+};
+struct V11_iiii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual int Call(int, int, int);
+};
+struct V12_iiii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual int Call(int, int, int);
+};
+struct V13_bi {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual bool Call(int);
+};
+
+// member functions of any class
+struct Unk {
+    float Func_00401900(int);
+    int Func_00401e20(int, int);
+    float Func_00413310();
+    float Func_004134e0();
+    int Func_004136d0(int, int);
+    int Func_00418c90(int, int, int, int);
+    int Func_00431dc0(int, float, int);
+    int Func_00432d30(int, float, int);
+    int Func_00494c10();
+    int Func_004e5d70();
+    int Func_004e5d90();
+    int Func_004ea720();
+    int Func_00549360();
+    int Func_00549370();
+    int Func_00549380();
+    int Func_005493a0(int);
+    int Func_00549520(int);
+    bool Func_0054bad0(int);
+    int Func_0054be00();
+    void Func_0054beb0();
+    void Func_0054bec0(int);
+    int Func_0054bf70(int);
+    int Func_0054d930();
+    int Func_006927c0(int);
+};
+
+int Func_004135c0(int, float, int);
+float Func_00433620(int, int, int, int, int);
+int Func_004e69c0(int, int, const char *, const char *, int, int, float);
+int Func_005cfee0(int, const char *, int, int, int);
+float Func_0069be00(int, int, int);
+int Func_006ed06e(int, int, int);
+
+class Class_0054bad0 : public Unk {
+public:
+    bool Func_0054bad0(int a0);
+
+    char pad0[0x230];
+    int m_230;
+    char pad234[0x68];
+    float m_29c;
+    int m_2a0;
+    float m_2a4;
+    float m_2a8;
+    float m_2ac;
+    float m_2b0;
+    float m_2b4;
+    float m_2b8;
+};
+
+class Class_0054be00 : public Unk {
+public:
+    int Func_0054be00();
+    void Func_0054beb0();
+
+    int m_0;
+    char pad4[0x1];
+    unsigned char m_5;
+    char pad6[0x2];
+    int m_8;
+    char padc[0x5];
+    unsigned char m_11;
+    unsigned char m_12;
+    unsigned char m_13;
+    unsigned char m_14;
+    unsigned char m_15;
+    unsigned char m_16;
+    unsigned char m_17;
+    unsigned char m_18;
+    unsigned char m_19;
+    unsigned char m_1a;
+    char pad1b[0x105];
+    int m_120;
+};
+
+class Class_0054bec0 : public Unk {
+public:
+    void Func_0054bec0(int a0);
+};
+
+class EControlHandler : public Unk {
+public:
+    bool Activate(int);
+    int CleanupReferences();
+    int Construct(int);
+    bool Deactivate();
+    float GetPlayerControlInputWorldSpace_004e7db0(int, int, int, int);
+    bool InAction(int);
+};
+
+class EEntity : public Unk {
+public:
+    unsigned char GetValue_004217f0(const char *, int);
+    unsigned char GetValue_004218e0(const char *, int);
+};
+
+class ELineCollision : public Unk {
+public:
+    float GetT_00430690(int, float);
+    unsigned char IsSkipped(int);
+    int ParametricToInfoTCB(float, int, int, int, int);
+    int ParametricToSegment(float, int, int);
+};
+
+class ELoadSaveGame : public Unk {
+public:
+    unsigned char AttractModeLoadTable(int);
+};
+
+class EMeshEntity : public Unk {
+public:
+    bool SetNewActionEx_00440b30(int, int, int, int);
+};
+
+class ERecordPlayback : public Unk {
+public:
+    void initRecordAttractMode(int a0);
+    int Close();
+    int reset();
+
+    int m_0;
+    char pad4[0xf];
+    unsigned char m_13;
+    char pad14[0x4];
+    unsigned char m_18;
+    unsigned char m_19;
+    unsigned char m_1a;
+    char pad1b[0x105];
+    int m_120;
+};
+
+class EScriptObject : public Unk {
+public:
+    static unsigned char CallMethodf(int, const char *, const char *, int);
+    static unsigned char CallMethodf(int, const char *, const char *, int, int, double, int, int);
+};
+
+class ESkeleton : public Unk {
+public:
+    int deactivatePreceedingAnims(int);
+    int removeInactiveSkelAnims();
+};
+
+class RailControlHandler : public Unk {
+public:
+    int Construct(int a0);
+    int Func_00549360();
+    int Func_00549370();
+    int Func_00549380();
+    int Func_005493a0(int a0);
+    bool Activate(int a0);
+    void SetRailslide(int a0);
+    void CleanupReferences();
+    int DrawDebug(int a0);
+    bool Deactivate();
+    void EnableSlideEffects(unsigned char a0);
+    void AlterDesiredHeight(float a0);
+    bool UpdateRailInfo();
+    void HandleControls_Internal(int a0);
+    void HC_DoSlideAnim();
+    void Debug_ShowTransfers();
+    int Detach(int);
+    int EnableSlideEffects(int);
+    int HC_DoRailTransfer();
+
+    int m_0;
+    char pad4[0x22c];
+    int m_230;
+    char pad234[0xc];
+    float m_240;
+    unsigned char m_244;
+    char pad245[0x3];
+    float m_248;
+    float m_24c;
+    float m_250;
+    float m_254;
+    float m_258;
+    char pad25c[0x24];
+    unsigned char m_280;
+    char pad281[0x1b];
+    float m_29c;
+    int m_2a0;
+    char pad2a4[0x18];
+    int m_2bc;
+};
+
+// RailControlHandler::RailControlHandler(GameApp*)
+int RailControlHandler::Construct(int a0)
+{
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    ((EControlHandler *)this)->Construct(a0);
+    m_0 = (int)&g_70e66c_c;
+    m_230 = 0;
+    v5 = (int)this + 0x234;
+    *(float *)(v5 + 8) = 0.0f;
+    *(float *)(v5 + 4) = 0.0f;
+    *(float *)v5 = 0.0f;
+    v11 = (int)this + 0x25c;
+    *(float *)(v11 + 8) = 0.0f;
+    *(float *)(v11 + 4) = 0.0f;
+    *(float *)v11 = 0.0f;
+    v21 = (int)this + 0x268;
+    *(float *)(v21 + 8) = 0.0f;
+    *(float *)(v21 + 4) = 0.0f;
+    *(float *)v21 = 0.0f;
+    v26 = (int)this + 0x274;
+    *(float *)(v26 + 8) = 0.0f;
+    *(float *)(v26 + 4) = 0.0f;
+    *(float *)v26 = 0.0f;
+    v28 = (int)this + 0x284;
+    *(float *)(v28 + 8) = 0.0f;
+    *(float *)(v28 + 4) = 0.0f;
+    *(float *)v28 = 0.0f;
+    v39 = (int)this + 0x290;
+    *(float *)(v39 + 8) = 0.0f;
+    *(float *)(v39 + 4) = 0.0f;
+    *(float *)v39 = 0.0f;
+    m_2a0 = 0;
+    return (int)this;
+}
+
+int RailControlHandler::Func_00549360()
+{
+    return 16;
+}
+
+int RailControlHandler::Func_00549370()
+{
+    return (int)"RailSlide";
+}
+
+int RailControlHandler::Func_00549380()
+{
+    return m_230;
+}
+
+int RailControlHandler::Func_005493a0(int a0)
+{
+    Func_004e5d70();
+    if ((a0 & 1)) {
+        _aligned_free((void *)(int)this);
+    }
+    return (int)this;
+}
+
+// RailControlHandler::Activate(void*)
+bool RailControlHandler::Activate(int a0)
+{
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    if (a0 == 0) {
+        return false;
+    }
+    ((EControlHandler *)this)->Activate(a0);
+    v11 = Func_004e5d90();
+    v5 = *(int *)(v11 + 16);
+    Func_00549520(a0);  // RailControlHandler::SetRailslide(EEntity*)
+    v28 = v5 + 148;
+    v26 = K(51) >> 5;
+    v21 = 1 << (K(51) & 31);
+    ((int *)v28)[v26] = ((int *)v28)[v26] | v21;
+    v59 = v5 + 148;
+    v45 = K(55) >> 5;
+    v39 = 1 << (K(55) & 31);
+    ((int *)v59)[v45] = ((int *)v59)[v45] | v39;
+    ((EMeshEntity *)Func_004e5d90())->SetNewActionEx_00440b30(g_77e9e8, 0, 1, 0);
+    Func_004e5d90();
+    m_240 = g_7808c8_f;
+    *(S12 *)((int)this + 0x234) = *(S12 *)(v5 + 236);
+    m_29c = -1.0f;
+    m_2a0 = 0;
+    m_2bc = 0;
+    return true;
+}
+
+// RailControlHandler::SetRailslide(EEntity*)
+void RailControlHandler::SetRailslide(int a0)
+{
+    int v117;
+    S28 v113;
+    int v94;
+    int v93;
+    S28 v92;
+    int v91;
+    int v83;
+    int v70;
+    float v59;
+    int v45;
+    int v39;
+    int v28;
+    float v26;
+    int v21;
+    int v11;
+    int v5;
+
+    m_230 = a0;
+    m_248 = 2.8e+02f;
+    m_250 = 1.3e+03f;
+    m_24c = 7e+02f;
+    m_254 = 1e+03f;
+    v11 = 0;
+    ((EEntity *)m_230)->GetValue_004218e0("bLooping", (int)&v11);
+    m_244 = (int)(v11 != 0);
+    ((EEntity *)m_230)->GetValue_004217f0("fMinSpeed", (int)this + 0x248);
+    ((EEntity *)m_230)->GetValue_004217f0("fMaxSpeed", (int)this + 0x250);
+    ((EEntity *)m_230)->GetValue_004217f0("fMinSpeedAccel", (int)this + 0x24c);
+    ((EEntity *)m_230)->GetValue_004217f0("fMaxSpeedAccel", (int)this + 0x254);
+    v5 = 0;
+    ((EEntity *)m_230)->GetValue_004218e0("bOneWay", (int)&v5);
+    if (v5 == 0) {
+        m_258 = 0.0f;
+        return;
+    }
+    v39 = *(int *)(m_230 + 104);
+    v83 = K(0) * 12 + *(int *)(v39 + 196);
+    v91 = *(int *)(*(int *)v39 + 16);
+    ((Unk *)(v91 + 16))->Func_004136d0((int)&v70, v83);  // EMatrix::TransformPoint
+    v117 = ((unsigned int)*(int *)(v39 + 188) >> 5 & 0x7ffffff) - 2;
+    v93 = (v117 + 1) * 12 + *(int *)(v39 + 196);
+    v94 = *(int *)(*(int *)v39 + 16);
+    ((Unk *)(v94 + 16))->Func_004136d0((int)&v28, v93);  // EMatrix::TransformPoint
+    if (v59 > v26) {
+        m_258 = 1.0f;
+    } else {
+        m_258 = -1.0f;
+    }
+    if (v5 < 0) {
+        m_258 = m_258 * -1.0f;
+    }
+}
+
+// RailControlHandler::CleanupReferences()
+void RailControlHandler::CleanupReferences()
+{
+    ((EControlHandler *)this)->CleanupReferences();
+    if (m_230 != 0 && Bool((int)((*(int *)(m_230 + 100) & 3) != 0))) {
+        m_230 = 0;
+    }
+    if (m_2a0 != 0 && Bool((int)((*(int *)(m_2a0 + 100) & 3) != 0))) {
+        m_2a0 = 0;
+    }
+}
+
+// RailControlHandler::DrawDebug(DisplayTextHelper&)
+int RailControlHandler::DrawDebug(int a0)
+{
+    int v21;
+    int v11;
+    int v5;
+
+    if (m_2a0 != 0) {
+        v5 = *(int *)(m_2a0 + 32);
+        v11 = *(int *)(m_230 + 32);
+        return ((X0_isii *)a0)->Call("Rail: %s -> %s", v11, v5);
+    }
+    v21 = *(int *)(m_230 + 32);
+    return ((X0_isid *)a0)->Call("Rail: %s (%.1f)", v21, m_29c);
+}
+
+// RailControlHandler::Deactivate()
+bool RailControlHandler::Deactivate()
+{
+    int v91;
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    ((EControlHandler *)this)->Deactivate();
+    v11 = Func_004e5d90();
+    v5 = *(int *)(v11 + 16);
+    v28 = v5 + 148;
+    v26 = K(51) >> 5;
+    v21 = 1 << (K(51) & 31);
+    ((int *)v28)[v26] = ~v21 & ((int *)v28)[v26];
+    v59 = v5 + 148;
+    v45 = K(55) >> 5;
+    v39 = 1 << (K(55) & 31);
+    ((int *)v59)[v45] = ~v39 & ((int *)v59)[v45];
+    v91 = v5 + 148;
+    v83 = K(0) >> 5;
+    v70 = 1 << (K(0) & 31);
+    ((int *)v91)[v83] = ~v70 & ((int *)v91)[v83];
+    *(S12 *)(v5 + 236) = *(S12 *)((int)this + 0x234);
+    EnableSlideEffects(0);
+    m_230 = 0;
+    return true;
+}
+
+// RailControlHandler::EnableSlideEffects(bool)
+void RailControlHandler::EnableSlideEffects(unsigned char a0)
+{
+    int v26;
+    int v21;
+    unsigned char v11;
+    int v5;
+
+    v11 = ((V13_bi *)*(int *)(g_78bc20 + 0x198))->Call(*(int *)(g_78bc20 + 0x83c4));
+    v5 = Func_004e5d90();
+    if (a0) {
+        v21 = *(int *)(v5 + 12);
+        EScriptObject::CallMethodf(v21, "setRailFXEnabled", "b", 1);
+        if (a0 != v11) {
+            ((V11_iiii *)*(int *)(g_78bc20 + 0x198))->Call(*(int *)(g_78bc20 + 0x83c4), 0, 0);
+        }
+        return;
+    }
+    v26 = *(int *)(v5 + 12);
+    EScriptObject::CallMethodf(v26, "setRailFXEnabled", "b", 0);
+    if (a0 != v11) {
+        ((V12_iiii *)*(int *)(g_78bc20 + 0x198))->Call(*(int *)(g_78bc20 + 0x83c4), 0, 0);
+    }
+}
+
+// RailControlHandler::AlterDesiredHeight(float)
+void RailControlHandler::AlterDesiredHeight(float a0)
+{
+    m_240 = m_240 + a0;
+}
+
+// RailControlHandler::UpdateRailInfo()
+bool RailControlHandler::UpdateRailInfo()
+{
+    S12 v153;
+    S12 v117;
+    int v113;
+    int v94;
+    int v93;
+    float v92;
+    int v91;
+    float v83;
+    S12 v70;
+    A64 v59;
+    int v45;
+    S12 v39;
+    S12 v28;
+    S12 v26;
+    int v21;
+    int v11;
+    int v5;
+
+    if (m_230 == 0) {
+        return false;
+    }
+    v5 = Func_004e5d90();
+    v11 = *(int *)(v5 + 16);
+    v21 = *(int *)(m_230 + 104);
+    *(S12 *)&v26 = *(S12 *)(v11 + 64);
+    ((Unk *)&v26)->Func_00401e20((int)&v39, Func_004135c0((int)&v28, m_240, v11 + 224));
+    v45 = *(int *)(m_230 + 16);
+    ((Unk *)(v45 + 16))->Func_006927c0((int)&v59);
+    ((Unk *)&v59)->Func_004136d0((int)&v70, (int)&v39);  // EMatrix::TransformPoint
+    *(S12 *)&v39 = *(S12 *)&v70;
+    v92 = Func_00433620((int)&v39, v21, (int)&v91, (int)&v83, 1);
+    if (v92 > 5e+02f) {
+        return false;
+    }
+    m_280 = ((ELineCollision *)v21)->IsSkipped(v91);
+    m_29c = ((ELineCollision *)*(int *)(m_230 + 104))->GetT_00430690(v91, v83);
+    ((ELineCollision *)v21)->ParametricToInfoTCB(m_29c, (int)this + 0x25c, (int)this + 0x268, (int)this + 0x274, 0);
+    ((Unk *)((int)this + 0x268))->Func_00413310();  // Vector3::Normalize
+    v93 = v91;
+    v94 = v93 * 12 + *(int *)(v21 + 196);
+    v113 = *(int *)(*(int *)v21 + 16);
+    ((Unk *)(v113 + 16))->Func_004136d0((int)&v117, v94);  // EMatrix::TransformPoint
+    *(S12 *)((int)this + 0x284) = *(S12 *)&v117;
+    *(S12 *)((int)this + 0x290) = *(S12 *)((Unk *)v21)->Func_00432d30((int)&v153, m_29c, 0);
+    return true;
+}
+
+// RailControlHandler::HandleControls_Internal(Input&)
+void RailControlHandler::HandleControls_Internal(int a0)
+{
+    int v92;
+    int v91;
+    float v83;
+    int v70;
+    int v59;
+    float v45;
+    float v39;
+    float v28;
+    int v26;
+    int v21;
+    S12 v11;
+    float v5;
+
+    if (!((EControlHandler *)this)->InAction(g_77e968) && m_2a0 == 0) {
+        if (*(unsigned char *)(a0 + 28)) {
+            v21 = 1;
+            ((EEntity *)m_230)->GetValue_004218e0("bSticky", (int)&v21);
+            v28 = 0.0f;
+            v39 = 0.0f;
+            v45 = 0.0f;
+            ((EControlHandler *)this)->GetPlayerControlInputWorldSpace_004e7db0(a0, (int)&v45, 0, 0);
+            *(S12 *)&v11 = *(S12 *)&v45;
+            v59 = Func_004e5d90();
+            v70 = *(int *)(v59 + 16);
+            v5 = ((Unk *)&v11)->Func_00401900(v70 + 212);
+            if (v21 == 0) {
+                Detach(3);
+            } else {
+                v83 = v5;
+                *(int *)&v83 = *(int *)&v83 & 0x7fffffff;
+                if (v83 > 0.866f) {
+                    Detach(v5 > 0.0f ? 2 : 1);
+                } else {
+                    ((EMeshEntity *)Func_004e5d90())->SetNewActionEx_00440b30(g_77e968, 0, 1, 0);
+                }
+            }
+        }
+        if (*(unsigned char *)(a0 + 31)) {
+            v26 = Func_004e5d90();
+            v91 = *(int *)(v26 + 12);
+            v92 = *(int *)(v26 + 12);
+            Func_005cfee0(v92, "MeleePress", v91, 0, 0);
+        }
+    }
+    if (m_2a0 != 0) {
+        HC_DoRailTransfer();
+    }
+}
+
+// RailControlHandler::HC_DoSlideAnim()
+void RailControlHandler::HC_DoSlideAnim()
+{
+    int v140;
+    float v106;
+    float v102;
+    float v96;
+    float v85;
+    float v80;
+    float v43;
+    int v38;
+    float v34;
+    float v24;
+    float v19;
+    float v8;
+    float v157;
+    float v153;
+    float v117;
+    float v113;
+    float v94;
+    int v93;
+    int v92;
+    float v91;
+    int v83;
+    float v70;
+    int v59;
+    int v45;
+    float v39;
+    int v28;
+    float v26;
+    int v21;
+    float v11;
+    S12 v5;
+
+    v70 = *(float *)(g_78bc20 + 0x148);
+    v28 = Func_004e5d90();
+    Func_004e69c0(v28, 0, "Anims/DartNew/RailSlideUphill.jan", "Anims/DartNew/RailSlide45angle.jan", (int)&v45, (int)&v21, -1.0f);
+    if (v45 == 0 || v21 == 0) {
+        return;
+    }
+    v83 = *(int *)(v21 + 48);
+    ((ESkeleton *)v83)->deactivatePreceedingAnims(v21);
+    ((ESkeleton *)v83)->removeInactiveSkelAnims();
+    v92 = v45;
+    ((Unk *)v92)->Func_00494c10();
+    SetAt<Bits8<5, 1>, 72>(v92, 0);
+    ((Bits8<0, 1> *)&*(unsigned char *)(v45 + 72))->v = 1;
+    v94 = *(float *)(v45 + 8) / (float)*(int *)(v45 + 64);
+    v93 = v21;
+    ((Unk *)v93)->Func_00494c10();
+    *(float *)(v93 + 8) = (float)*(int *)(v93 + 64) * v94;
+    v11 = 0.0f;
+    v59 = *(int *)(v28 + 16);
+    *(S12 *)&v5 = *(S12 *)((int)this + 0x290);
+    if (K(1)) {
+        v91 = -Func_0069be00((int)&v5, v59 + 224, v59 + 212);
+        v113 = -g_704ae0_f;
+        if (v91 > v113) {
+            v117 = v91;
+        } else {
+            v117 = v113;
+        }
+        v11 = ((v117 < g_704ae0_f ? v117 : 45.0f) + 45.0f) / 9e+01f;
+    }
+    v39 = v11;
+    v153 = *(float *)v45;
+    v24 = KD(v39) - v153;
+    v19 = v70 * 4.0f;
+    v157 = -v19;
+    if (v24 > v157) {
+        v8 = v24;
+    } else {
+        v8 = v157;
+    }
+    v26 = v8 < v19 ? v8 : v19;
+    v34 = *(float *)v45;
+    v38 = v45;
+    ((Unk *)v38)->Func_00494c10();
+    *(float *)v38 = v26 + v34;
+    v39 = 1.0f;
+    v43 = *(float *)v21;
+    v102 = KD(v39) - v43;
+    v96 = v70 * 2.0f;
+    v80 = -v96;
+    if (v102 > v80) {
+        v85 = v102;
+    } else {
+        v85 = v80;
+    }
+    v26 = v85 < v96 ? v85 : v96;
+    v106 = *(float *)v21;
+    v140 = v21;
+    ((Unk *)v140)->Func_00494c10();
+    *(float *)v140 = v26 + v106;
+}
+
+// RailControlHandler::Debug_ShowTransfers()
+void RailControlHandler::Debug_ShowTransfers()
+{
+    int v153;
+    int v117;
+    int v113;
+    int v94;
+    S12 v93;
+    int v92;
+    int v91;
+    unsigned char v83;
+    S12 v70;
+    int v59;
+    int v45;
+    unsigned char v39;
+    unsigned char v28;
+    unsigned char v26;
+    S12 v21;
+    S8 v11;
+    float v5;
+
+    v28 = 1;
+    *(char *)((char *)&v11 + 7) = 0;
+    v94 = Func_004e5d90();
+    v113 = *(int *)(v94 + 16);
+    v26 = ((Unk *)(v113 + 200))->Func_00401900((int)this + 0x268) > 0.0f ? true : false;
+    ((Unk *)*(int *)(m_230 + 104))->Func_00431dc0((int)&v21, m_29c, 0);
+    v117 = *(int *)(m_230 + 12);
+    if (EScriptObject::CallMethodf(v117, "getSideDismountPos", "iif/fe", 1, v26, m_29c, (int)&v5, (int)&v11) && (*(int *)&v11) != 0) {
+        ((Unk *)*(int *)((*(int *)&v11) + 104))->Func_00431dc0((int)&v70, v5, 0);
+        v59 = ((ELineCollision *)*(int *)((*(int *)&v11) + 104))->ParametricToSegment(v5, (int)&v45, 0);
+        v39 = ((ELineCollision *)*(int *)((*(int *)&v11) + 104))->IsSkipped(v59);
+        ((Unk *)g_78bc1c)->Func_00418c90((int)&v21, (int)&v70, v39 ? (int)&g_791528_c : (int)&g_791508_c, 0);
+    }
+    v153 = *(int *)(m_230 + 12);
+    if (EScriptObject::CallMethodf(v153, "getSideDismountPos", "iif/fe", 0, v26, m_29c, (int)&v5, (int)&v11) && (*(int *)&v11) != 0) {
+        ((Unk *)*(int *)((*(int *)&v11) + 104))->Func_00431dc0((int)&v93, v5, 0);
+        v92 = ((ELineCollision *)*(int *)((*(int *)&v11) + 104))->ParametricToSegment(v5, (int)&v91, 0);
+        v83 = ((ELineCollision *)*(int *)((*(int *)&v11) + 104))->IsSkipped(v92);
+        ((Unk *)g_78bc1c)->Func_00418c90((int)&v21, (int)&v93, v83 ? (int)&g_791528_c : (int)&g_791508_c, 0);
+    }
+}
+
+bool Class_0054bad0::Func_0054bad0(int a0)
+{
+    int v38;
+    float v34;
+    float v24;
+    S20 v19;
+    int v8;
+    int v157;
+    S12 v153;
+    S12 v117;
+    S12 v113;
+    int v94;
+    int v93;
+    S12 v92;
+    float v91;
+    int v83;
+    float v70;
+    float v59;
+    float v45;
+    unsigned char v39;
+    int v28;
+    int v26;
+    unsigned char v21;
+    float v11;
+    float v5;
+
+    v157 = Func_004e5d90();
+    v83 = *(int *)(v157 + 16);
+    if (a0 == 3) {
+        return false;
+    }
+    v21 = a0 == 1;
+    v39 = ((Unk *)(v83 + 200))->Func_00401900((int)this + 0x268) > 0.0f ? true : false;
+    v70 = m_29c;
+    v8 = *(int *)(m_230 + 12);
+    if (!EScriptObject::CallMethodf(v8, "getSideDismountPos", "iif/fe", v21, v39, v70, (int)&v59, (int)&v26)) {
+        return false;
+    }
+    if (v26 == 0) {
+        return false;
+    }
+    v11 = -1.0f;
+    ((EEntity *)m_230)->GetValue_004217f0("fJumpTime", (int)&v11);
+    if (v11 <= 0.0f) {
+        ((Unk *)*(int *)(v26 + 104))->Func_00431dc0((int)&v92, v59, 0);
+        *(S12 *)&v113 = *(S12 *)(v83 + 64);
+        v91 = ((Unk *)((Unk *)&v113)->Func_00401e20((int)&v117, (int)&v92))->Func_004134e0();  // Vector3::Length
+        v11 = 1.0f / *(float *)g_77edd8 * v91;
+        if (v11 > 1.0f) {
+            v24 = v11;
+            __asm { fld v24
+            fsqrt
+            fstp v24 }
+            v11 = v24;
+        }
+    }
+    *(S12 *)&v153 = *(S12 *)(v83 + 104);
+    v34 = ((Unk *)&v153)->Func_00401900((int)this + 0x268);
+    v5 = v34 * v11 + v70;
+    v38 = *(int *)(m_230 + 12);
+    if (!EScriptObject::CallMethodf(v38, "getSideDismountPos", "iif/fe", v21, v39, v5, (int)&v45, (int)&v28)) {
+        return false;
+    }
+    if (v26 == 0 || v26 != v28) {
+        return false;
+    }
+    v94 = ((ELineCollision *)*(int *)(v28 + 104))->ParametricToSegment(v45, (int)&v93, 0);
+    if (((ELineCollision *)*(int *)(v28 + 104))->IsSkipped(v94)) {
+        return false;
+    }
+    m_2a4 = v70;
+    m_2a8 = v5;
+    m_2ac = v59;
+    m_2b0 = v45;
+    m_2b4 = KD(*(double *)(g_78bc20 + 0x150));
+    m_2b8 = m_2b4 + v11;
+    m_2a0 = v26;
+    return true;
+}
+
+int Class_0054be00::Func_0054be00()
+{
+    int v5;
+
+    ((Unk *)((int)this + 0x124))->Func_004ea720();  // EControlState::EControlState
+    m_13 = 0;
+    m_19 = 0;
+    m_1a = 0;
+    m_12 = 1;
+    m_16 = 0;
+    m_5 = 0;
+    m_17 = 0;
+    m_18 = 0;
+    m_8 = 0;
+    m_11 = 0;
+    m_120 = 0;
+    m_0 = 0;
+    Func_006ed06e((int)this + 27, 0, 255);  // msvcr90.dll!memset
+    m_14 = 0;
+    m_15 = 0;
+    Func_0054beb0();
+    return (int)this;
+}
+
+void Class_0054be00::Func_0054beb0()
+{
+}
+
+void Class_0054bec0::Func_0054bec0(int a0)
+{
+    int v26;
+    S256 v21;
+    int v11;
+    int v5;
+
+    v5 = (int)strrchr((const char *)a0, 47);
+    if (v5 != 0) {
+        v5 = v5 + 1;
+    } else {
+        v5 = a0;
+    }
+    (int)strncpy((char *)(int)&v21, (const char *)v5, 255);
+    *(char *)((char *)&v21 + 254) = 0;
+    v26 = (int)strchr((const char *)(int)&v21, 46);
+    if (v26 != 0) {
+        *(unsigned char *)v26 = 0;
+    }
+    Func_0054bf70((int)&v21);  // ERecordPlayback::initRecordAttractMode(char const*)
+    ((ELoadSaveGame *)*(int *)(g_78bc20 + 0x8c80))->AttractModeLoadTable(a0);
+}
+
+// ERecordPlayback::initRecordAttractMode(char const*)
+void ERecordPlayback::initRecordAttractMode(int a0)
+{
+    int v157;
+    int v153;
+    int v117;
+    double v113;
+    int v94;
+    int v93;
+    int v92;
+    int v91;
+    unsigned char v83;
+    unsigned char v70;
+    unsigned char v59;
+    unsigned char v45;
+    int v39;
+    S256 v28;
+    int v26;
+    int v21;
+    int v11;
+    float v5;
+
+    v11 = (int)strrchr((const char *)a0, 92);
+    if (v11 != 0) {
+        v11 = v11 + 1;
+        v91 = *(int *)v11;
+        v83 = 0;
+    } else {
+        v91 = *(int *)a0;
+        v83 = 0;
+    }
+    _snprintf((char *)(int)&v28, 255, "d:\\workresource\\InputRecord\\%s_RlsBuild.paf", (int)&v91);
+    *(char *)((char *)&v28 + 254) = 0;
+    if (m_1a == 1) {
+        Func_0054d930();
+    }
+    Close();
+    m_120 = ((V0_iiii *)g_781d90)->Call((int)&v28, 0xb00, 9);
+    m_0 = ((V0_isii *)g_781d90)->Call("RecLog.txt", 0xb00, 4);
+    if (m_120 == 0) {
+        m_13 = 1;
+        m_19 = 0;
+        return;
+    } else {
+        m_19 = 1;
+    }
+    v39 = (int)strrchr((const char *)a0, 92);
+    if (v39 != 0) {
+        v39 = v39 + 1;
+    } else {
+        v39 = a0;
+    }
+    v21 = strlen((const char *)v39);
+    v92 = m_120;
+    ((V3_iii *)v92)->Call((int)&v21, K(4) * K(1));
+    v94 = v21;
+    v93 = m_120;
+    ((V3_iii *)v93)->Call(v39, K(1) * v94);
+    v5 = *(double *)(g_78bc20 + 0x150) * 1e+03f;
+    v113 = *(double *)(g_78bc20 + 0x150);
+    v5 = v113;
+    v117 = m_120;
+    ((V3_iii *)v117)->Call((int)&v5, K(4) * K(1));
+    v157 = g_78bc20 + 0x190;
+    v153 = m_120;
+    ((V3_iii *)v153)->Call(v157, K(4) * K(1));
+    m_18 = 1;
+    reset();
+}

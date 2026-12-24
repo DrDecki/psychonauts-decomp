@@ -84,11 +84,33 @@ def find(exe, fn):
     return _find_cache[key]
 
 
-def address_in_name(name):
-    """The first pass sources name everything after its address: Func_00401234,
-    g_78bc20 and D_00401234 for a class with its destructor there."""
+def address_in_name(name, names=None):
+    """The first pass sources name everything after its address (Func_00401234, g_78bc20
+    and D_00401234 for a class with its destructor there) or use a name that is listed
+    in engine/names.csv."""
     m = re.match(r"\?Func_([0-9a-f]{8})@|\?\?1D_([0-9a-f]{8})@@|\?g_([0-9a-f]{6})(?:_[a-z0-9]+)*@@3", name)
-    return int(m.group(1) or m.group(2) or m.group(3), 16) if m else None
+    if m:
+        return int(m.group(1) or m.group(2) or m.group(3), 16)
+    m = re.match(r"\?(\w+(?:@\w+)*)@@[A-Z]", name)
+    if names and m:
+        return names.get("::".join(reversed(m.group(1).split("@"))))
+    return None
+
+
+def load_names(csv_path):
+    """engine/names.csv: name used in the sources -> address"""
+    import csv
+    return {r["name"]: int(r["address"], 16) for r in csv.DictReader(open(csv_path))} if os.path.exists(csv_path) else {}
+
+
+def real_name(name):
+    """EFoo::Construct -> EFoo::EFoo, EFoo::Destruct -> EFoo::~EFoo and no address behind overloads"""
+    name = re.sub(r"_[0-9a-f]{8}$", "", name) if not name.startswith("Func_") else ""
+    return re.sub(r"(\w+)::(Con|De)struct$", lambda m: "%s::%s%s" % (m.group(1), "~" if m.group(2) == "De" else "", m.group(1)), name)
+
+
+def is_first_pass(obj):
+    return obj.path.replace("\\", "/").split("/")[-2:-1] == ["firstpass"]
 
 
 def find_strings(exe, s, limit=64):
@@ -165,7 +187,7 @@ class Known(dict):
         return dict.__getitem__(self, self._strip(k))
 
 
-def run(exe, objs, known_in=None, init_starts=None, starts=()):
+def run(exe, objs, known_in=None, init_starts=None, starts=(), names=None):
     known = Known(exe.imports)
     known.update(known_in or {})
     strtext = {}
@@ -212,7 +234,7 @@ def run(exe, objs, known_in=None, init_starts=None, starts=()):
     for obj in objs:
         for fn in obj.functions:
             for name in [fn.key] + [r[2] for r in fn.relocs()]:
-                va = address_in_name(name) if isinstance(name, str) else None
+                va = address_in_name(name, names if is_first_pass(obj) else None) if isinstance(name, str) else None
                 if va is not None:
                     known[name] = va
             hits = find(exe, fn)
@@ -472,9 +494,10 @@ def main():
     args = ap.parse_args()
     exe = Exe(args.exe)
     objs = [ObjFile(p) for p in args.objs]
+    names = load_names(os.path.join(os.path.dirname(args.functions), "names.csv"))
     results, candidates, known = run(exe, [o for o in objs if not is_library(o)], None,
                                      load_init_starts(os.path.join(os.path.dirname(args.functions), "initializers.csv")),
-                                     load_starts(args.functions))
+                                     load_starts(args.functions), names)
     lib_results, lib_candidates = run_library(exe, [o for o in objs if is_library(o)], known)
     library = {path for path, _ in lib_candidates}
     results.update(lib_results)
@@ -495,6 +518,7 @@ def main():
     stubs = import_stubs(exe, rows)
     if args.write:
         by_va = {int(r["address"], 16): r for r in rows}
+        real = {va: real_name(n) for n, va in names.items()}
         for r in rows:
             if r.get("status") == "matching" and r.get("object") != "import" and not r["object"].startswith("firstpass/"):
                 r["name"] = ""
@@ -505,13 +529,19 @@ def main():
             if r is None or r["status"] == "matching":
                 continue
             short = demangle(name)
-            if address_in_name(name) is None:
+            if object_name(path).startswith("firstpass/") and address_in_name(name, names) is not None:
+                if va in real:
+                    r["name"] = real[va]
+                elif not r["name"] and not short.startswith(("Class_", "Func_", "D_")):
+                    r["name"] = short   # only the class is known
+            elif address_in_name(name) is None:
                 r["name"] = short
-            elif not r["name"] and not short.startswith(("Class_", "Func_", "D_")):
-                r["name"] = short   # only the class is known
             r["status"] = "matching"
             parts = path.replace("\\", "/").split("/")
             r["object"] = "/".join(parts[-2:])[:-4] + ("" if path in library else ".cpp" if path in cpp_objs else ".c")
+        for r in rows:
+            if not r["name"] and not r["status"]:
+                r["name"] = real.get(int(r["address"], 16), "")
         for va in stubs:
             by_va[va]["status"] = "matching"
             by_va[va]["object"] = "import"

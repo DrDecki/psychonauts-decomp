@@ -1,0 +1,2222 @@
+// First pass, HistoryManager.cpp.
+
+#include "firstpass.h"
+
+struct S8 { int m[2]; };
+struct S12 { int m[3]; };
+struct S16 { int m[4]; };
+struct S20 { int m[5]; };
+struct S24 { int m[6]; };
+struct S36 { int m[9]; };
+struct S60 { int m[15]; };
+struct S264 { int m[66]; };
+
+// globals, named after their address
+extern char g_78d350_c;
+extern char g_78d388_c;
+extern int g_71c970_a[];
+extern int g_71c9c8_a[];
+extern int g_781d90;
+extern int g_78d388;
+
+// virtual functions of classes that are not known yet, the number is the slot in the vtable
+struct V0_iiii {
+    virtual int Call(int, int, int);
+};
+struct V1_i {
+    virtual void v0();
+    virtual int Call();
+};
+struct W2_i {
+    virtual void v0();
+    virtual void v1();
+    virtual int __stdcall Call();
+};
+struct V2_iii {
+    virtual void v0();
+    virtual void v1();
+    virtual int Call(int, int);
+};
+struct W3_i {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual int __stdcall Call();
+};
+struct W3_ii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual int __stdcall Call(int);
+};
+struct W4_i {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual int __stdcall Call();
+};
+struct W4_iii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual int __stdcall Call(int, int);
+};
+struct V5_i {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual int Call();
+};
+struct W5_i {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual int __stdcall Call();
+};
+struct W5_ii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual int __stdcall Call(int);
+};
+struct W6_ii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual int __stdcall Call(int);
+};
+struct W6_iii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual int __stdcall Call(int, int);
+};
+struct W7_iiii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual int __stdcall Call(int, int, int);
+};
+struct W7_iiiii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual int __stdcall Call(int, int, int, int);
+};
+struct W8_iii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual int __stdcall Call(int, int);
+};
+struct W16_ii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual int __stdcall Call(int);
+};
+struct W16_iiiiiii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual int __stdcall Call(int, int, int, int, int, int);
+};
+struct W18_iii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual int __stdcall Call(int, int);
+};
+struct W18_iiiii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual int __stdcall Call(int, int, int, int);
+};
+struct W20_iiiii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual void v19();
+    virtual int __stdcall Call(int, int, int, int);
+};
+struct W23_iiiiiiiii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual void v19();
+    virtual void v20();
+    virtual void v21();
+    virtual void v22();
+    virtual int __stdcall Call(int, int, int, int, int, int, int, int);
+};
+struct W28_iiiiiiiii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual void v19();
+    virtual void v20();
+    virtual void v21();
+    virtual void v22();
+    virtual void v23();
+    virtual void v24();
+    virtual void v25();
+    virtual void v26();
+    virtual void v27();
+    virtual int __stdcall Call(int, int, int, int, int, int, int, int);
+};
+struct W34_iiiiii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual void v19();
+    virtual void v20();
+    virtual void v21();
+    virtual void v22();
+    virtual void v23();
+    virtual void v24();
+    virtual void v25();
+    virtual void v26();
+    virtual void v27();
+    virtual void v28();
+    virtual void v29();
+    virtual void v30();
+    virtual void v31();
+    virtual void v32();
+    virtual void v33();
+    virtual int __stdcall Call(int, int, int, int, int);
+};
+struct W38_iii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual void v19();
+    virtual void v20();
+    virtual void v21();
+    virtual void v22();
+    virtual void v23();
+    virtual void v24();
+    virtual void v25();
+    virtual void v26();
+    virtual void v27();
+    virtual void v28();
+    virtual void v29();
+    virtual void v30();
+    virtual void v31();
+    virtual void v32();
+    virtual void v33();
+    virtual void v34();
+    virtual void v35();
+    virtual void v36();
+    virtual void v37();
+    virtual int __stdcall Call(int, int);
+};
+struct W40_ii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual void v19();
+    virtual void v20();
+    virtual void v21();
+    virtual void v22();
+    virtual void v23();
+    virtual void v24();
+    virtual void v25();
+    virtual void v26();
+    virtual void v27();
+    virtual void v28();
+    virtual void v29();
+    virtual void v30();
+    virtual void v31();
+    virtual void v32();
+    virtual void v33();
+    virtual void v34();
+    virtual void v35();
+    virtual void v36();
+    virtual void v37();
+    virtual void v38();
+    virtual void v39();
+    virtual int __stdcall Call(int);
+};
+struct W100_iiiii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual void v19();
+    virtual void v20();
+    virtual void v21();
+    virtual void v22();
+    virtual void v23();
+    virtual void v24();
+    virtual void v25();
+    virtual void v26();
+    virtual void v27();
+    virtual void v28();
+    virtual void v29();
+    virtual void v30();
+    virtual void v31();
+    virtual void v32();
+    virtual void v33();
+    virtual void v34();
+    virtual void v35();
+    virtual void v36();
+    virtual void v37();
+    virtual void v38();
+    virtual void v39();
+    virtual void v40();
+    virtual void v41();
+    virtual void v42();
+    virtual void v43();
+    virtual void v44();
+    virtual void v45();
+    virtual void v46();
+    virtual void v47();
+    virtual void v48();
+    virtual void v49();
+    virtual void v50();
+    virtual void v51();
+    virtual void v52();
+    virtual void v53();
+    virtual void v54();
+    virtual void v55();
+    virtual void v56();
+    virtual void v57();
+    virtual void v58();
+    virtual void v59();
+    virtual void v60();
+    virtual void v61();
+    virtual void v62();
+    virtual void v63();
+    virtual void v64();
+    virtual void v65();
+    virtual void v66();
+    virtual void v67();
+    virtual void v68();
+    virtual void v69();
+    virtual void v70();
+    virtual void v71();
+    virtual void v72();
+    virtual void v73();
+    virtual void v74();
+    virtual void v75();
+    virtual void v76();
+    virtual void v77();
+    virtual void v78();
+    virtual void v79();
+    virtual void v80();
+    virtual void v81();
+    virtual void v82();
+    virtual void v83();
+    virtual void v84();
+    virtual void v85();
+    virtual void v86();
+    virtual void v87();
+    virtual void v88();
+    virtual void v89();
+    virtual void v90();
+    virtual void v91();
+    virtual void v92();
+    virtual void v93();
+    virtual void v94();
+    virtual void v95();
+    virtual void v96();
+    virtual void v97();
+    virtual void v98();
+    virtual void v99();
+    virtual int __stdcall Call(int, int, int, int);
+};
+struct W106_ii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual void v19();
+    virtual void v20();
+    virtual void v21();
+    virtual void v22();
+    virtual void v23();
+    virtual void v24();
+    virtual void v25();
+    virtual void v26();
+    virtual void v27();
+    virtual void v28();
+    virtual void v29();
+    virtual void v30();
+    virtual void v31();
+    virtual void v32();
+    virtual void v33();
+    virtual void v34();
+    virtual void v35();
+    virtual void v36();
+    virtual void v37();
+    virtual void v38();
+    virtual void v39();
+    virtual void v40();
+    virtual void v41();
+    virtual void v42();
+    virtual void v43();
+    virtual void v44();
+    virtual void v45();
+    virtual void v46();
+    virtual void v47();
+    virtual void v48();
+    virtual void v49();
+    virtual void v50();
+    virtual void v51();
+    virtual void v52();
+    virtual void v53();
+    virtual void v54();
+    virtual void v55();
+    virtual void v56();
+    virtual void v57();
+    virtual void v58();
+    virtual void v59();
+    virtual void v60();
+    virtual void v61();
+    virtual void v62();
+    virtual void v63();
+    virtual void v64();
+    virtual void v65();
+    virtual void v66();
+    virtual void v67();
+    virtual void v68();
+    virtual void v69();
+    virtual void v70();
+    virtual void v71();
+    virtual void v72();
+    virtual void v73();
+    virtual void v74();
+    virtual void v75();
+    virtual void v76();
+    virtual void v77();
+    virtual void v78();
+    virtual void v79();
+    virtual void v80();
+    virtual void v81();
+    virtual void v82();
+    virtual void v83();
+    virtual void v84();
+    virtual void v85();
+    virtual void v86();
+    virtual void v87();
+    virtual void v88();
+    virtual void v89();
+    virtual void v90();
+    virtual void v91();
+    virtual void v92();
+    virtual void v93();
+    virtual void v94();
+    virtual void v95();
+    virtual void v96();
+    virtual void v97();
+    virtual void v98();
+    virtual void v99();
+    virtual void v100();
+    virtual void v101();
+    virtual void v102();
+    virtual void v103();
+    virtual void v104();
+    virtual void v105();
+    virtual int __stdcall Call(int);
+};
+struct W118_iii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual void v19();
+    virtual void v20();
+    virtual void v21();
+    virtual void v22();
+    virtual void v23();
+    virtual void v24();
+    virtual void v25();
+    virtual void v26();
+    virtual void v27();
+    virtual void v28();
+    virtual void v29();
+    virtual void v30();
+    virtual void v31();
+    virtual void v32();
+    virtual void v33();
+    virtual void v34();
+    virtual void v35();
+    virtual void v36();
+    virtual void v37();
+    virtual void v38();
+    virtual void v39();
+    virtual void v40();
+    virtual void v41();
+    virtual void v42();
+    virtual void v43();
+    virtual void v44();
+    virtual void v45();
+    virtual void v46();
+    virtual void v47();
+    virtual void v48();
+    virtual void v49();
+    virtual void v50();
+    virtual void v51();
+    virtual void v52();
+    virtual void v53();
+    virtual void v54();
+    virtual void v55();
+    virtual void v56();
+    virtual void v57();
+    virtual void v58();
+    virtual void v59();
+    virtual void v60();
+    virtual void v61();
+    virtual void v62();
+    virtual void v63();
+    virtual void v64();
+    virtual void v65();
+    virtual void v66();
+    virtual void v67();
+    virtual void v68();
+    virtual void v69();
+    virtual void v70();
+    virtual void v71();
+    virtual void v72();
+    virtual void v73();
+    virtual void v74();
+    virtual void v75();
+    virtual void v76();
+    virtual void v77();
+    virtual void v78();
+    virtual void v79();
+    virtual void v80();
+    virtual void v81();
+    virtual void v82();
+    virtual void v83();
+    virtual void v84();
+    virtual void v85();
+    virtual void v86();
+    virtual void v87();
+    virtual void v88();
+    virtual void v89();
+    virtual void v90();
+    virtual void v91();
+    virtual void v92();
+    virtual void v93();
+    virtual void v94();
+    virtual void v95();
+    virtual void v96();
+    virtual void v97();
+    virtual void v98();
+    virtual void v99();
+    virtual void v100();
+    virtual void v101();
+    virtual void v102();
+    virtual void v103();
+    virtual void v104();
+    virtual void v105();
+    virtual void v106();
+    virtual void v107();
+    virtual void v108();
+    virtual void v109();
+    virtual void v110();
+    virtual void v111();
+    virtual void v112();
+    virtual void v113();
+    virtual void v114();
+    virtual void v115();
+    virtual void v116();
+    virtual void v117();
+    virtual int __stdcall Call(int, int);
+};
+
+extern "C" __declspec(dllimport) int __stdcall AdjustWindowRect(int, int, int);
+extern "C" __declspec(dllimport) int __stdcall GetDesktopWindow();
+extern "C" __declspec(dllimport) int __stdcall GetSystemMetrics(int);
+extern "C" __declspec(dllimport) int __stdcall GetWindowInfo(int, int);
+extern "C" __declspec(dllimport) int __stdcall GetWindowLongA(int, int);
+extern "C" __declspec(dllimport) int __stdcall SetWindowLongA(int, int, int);
+extern "C" __declspec(dllimport) int __stdcall SetWindowPos(int, int, int, int, int, int, int);
+
+// member functions of any class
+struct Unk {
+    int Func_00401dc0(int, int);
+    int Func_00401e80(int, float);
+    int Func_00433c40(int, float);
+    int Func_00433d10(int, int);
+    int Func_0067a0a0(float, float);
+    int Func_0067a310(int, float);
+    float Func_0067a480(int);
+    int Func_0067a4c0(int, int);
+    int Func_0067a530(int, int);
+    int Func_0067a670(int, float);
+    int Func_0067a6e0(int, int);
+    void Func_0067a9e0(int, int, int);
+    void Func_0067a9f0(int, int, int);
+    void Func_0067aa00(int, int, int, int);
+    bool Func_0067aa10(int, int);
+    void Func_0067ab90();
+    bool Func_0067acb0(int);
+    int Func_0067ad20(int);
+    void Func_0067adb0(int, int, int);
+    void Func_0067bc70(int);
+    bool Func_0067bc80();
+    bool Func_0067bc90(int, int);
+    void Func_0067bed0(int);
+    int Func_0067c1a0(int);
+    void Func_0067c1f0(int);
+    int Func_0067c570(int, int);
+    int Func_0067c720();
+    int Func_0067c830();
+    int Func_0067c880();
+    int Func_0067c890();
+    bool Func_0067c8d0();
+    void Func_0067cbc0();
+    int Func_0067cc00(int);
+    void Func_0067cc00(unsigned char);
+    int Func_0067cd70(S12, int);
+    int Func_0067d0e0();
+    int Func_0067d110();
+    int Func_0067d140();
+    void Func_0067d170();
+    int Func_0067d1e0();
+    void Func_0067d210();
+    void Func_0067d260(int, int, int);
+    void Func_0067d2a0(int, int, int);
+    int Func_0067d310();
+    void Func_0067d330();
+    int Func_0067d370(int, int, int);
+    void Func_0067d6e0(int);
+    int Func_0067d730(int);
+    int Func_0067d930(int);
+    int Func_0067d960();
+    int Func_0067db30(int);
+    int Func_0067db60(int);
+    int Func_0067dba0(int);
+    int Func_0067dbe0(int);
+    int Func_00683da0();
+    int Func_00683de0();
+};
+
+int Func_00465670(int);
+int Func_004657e0(int);
+int __stdcall Func_0067a750(int, int, int, int, int, int);
+int __stdcall Func_0067a880(int, int);
+int __stdcall Func_0067a8b0(int, int, int, int, int, int);
+int __stdcall Func_0067a9b0(int, int);
+int Func_0067aec0(int, int);
+int Func_0067af10(int);
+int Func_00688e70(int);
+float Func_0069c6c0(float, float);
+int Func_0069c750(int, int, int);
+int __stdcall Func_006eccd6(int, int, int, int, int);
+int __stdcall Func_006eccee(int, int);
+int Func_006ed06e(int, int, int);
+
+class Class_0067a480 : public Unk {
+public:
+    float Func_0067a480(int a0);
+};
+
+class Class_0067a4c0 : public Unk {
+public:
+    int Func_0067a4c0(int a0, int a1);
+};
+
+class Class_0067a530 : public Unk {
+public:
+    int Func_0067a530(int a0, int a1);
+};
+
+class Class_0067a670 : public Unk {
+public:
+    int Func_0067a670(int a0, float a1);
+
+    float m_0;
+    float m_4;
+    float m_8;
+    float m_c;
+};
+
+class Class_0067a6e0 : public Unk {
+public:
+    int Func_0067a6e0(int a0, int a1);
+
+    float m_0;
+    float m_4;
+    float m_8;
+    float m_c;
+};
+
+class Class_0067a9e0 : public Unk {
+public:
+    void Func_0067a9e0(int a0, int a1, int a2);
+    void Func_0067a9f0(int a0, int a1, int a2);
+    void Func_0067adb0(int a0, int a1, int a2);
+    bool Func_0067bc80();
+    bool Func_0067bc90(int a0, int a1);
+    void Func_0067bed0(int a0);
+    void Func_0067c1f0(int a0);
+    int Func_0067c720();
+    bool Func_0067c8d0();
+    void Func_0067cbc0();
+    void Func_0067cc00(unsigned char a0);
+    int Func_0067d110();
+
+    int m_0;
+    char pad4[0xc];
+    int m_10;
+    char pad14[0x10];
+    int m_24;
+    char pad28[0x29c];
+    int m_2c4;
+    int m_2c8;
+    int m_2cc;
+    unsigned char m_2d0;
+    char pad2d1[0x3];
+    float m_2d4;
+    char pad2d8[0xc];
+    int m_2e4;
+    char pad2e8[0x3d];
+    unsigned char m_325;
+    char pad326[0x2];
+    int m_328;
+    int m_32c;
+    char pad330[0x26c];
+    int m_59c;
+    char pad5a0[0x109c];
+    int m_163c;
+    int m_1640;
+    int m_1644;
+    unsigned char m_1648;
+};
+
+class Class_0067aa00 : public Unk {
+public:
+    void Func_0067aa00(int a0, int a1, int a2, int a3);
+};
+
+class Class_0067aa10 : public Unk {
+public:
+    bool Func_0067aa10(int a0, int a1);
+
+    int m_0;
+    char pad4[0x20];
+    int m_24;
+};
+
+class Class_0067ab90 : public Unk {
+public:
+    void Func_0067ab90();
+
+    char pad0[0x24];
+    int m_24;
+    char pad28[0x2f5];
+    unsigned char m_31d;
+    char pad31e[0x131e];
+    int m_163c;
+    int m_1640;
+};
+
+class Class_0067acb0 : public Unk {
+public:
+    bool Func_0067acb0(int a0);
+
+    char pad0[0x31d];
+    unsigned char m_31d;
+    char pad31e[0x1322];
+    int m_1640;
+};
+
+class Class_0067ad20 : public Unk {
+public:
+    int Func_0067ad20(int a0);
+
+    char pad0[0x31d];
+    unsigned char m_31d;
+    char pad31e[0x131e];
+    int m_163c;
+};
+
+class Class_0067bc70 : public Unk {
+public:
+    void Func_0067bc70(int a0);
+};
+
+class Class_0067c1a0 : public Unk {
+public:
+    int Func_0067c1a0(int a0);
+
+    char pad0[0x4];
+    int m_4;
+};
+
+class Class_0067c570 : public Unk {
+public:
+    int Func_0067c570(int a0, int a1);
+
+    char pad0[0x18];
+    int m_18;
+    char pad1c[0x8];
+    int m_24;
+    char pad28[0x6c];
+    int m_94;
+};
+
+class Class_0067c830 : public Unk {
+public:
+    int Func_0067c830();
+
+    char pad0[0x24];
+    int m_24;
+};
+
+class Class_0067c880 : public Unk {
+public:
+    int Func_0067c880();
+};
+
+class Class_0067c890 : public Unk {
+public:
+    int Func_0067c890();
+
+    char pad0[0x24];
+    int m_24;
+};
+
+class Class_0067d0e0 : public Unk {
+public:
+    int Func_0067d0e0();
+
+    char pad0[0x24];
+    int m_24;
+};
+
+class Class_0067d140 : public Unk {
+public:
+    int Func_0067d140();
+
+    char pad0[0x4];
+    int m_4;
+    char pad8[0x4];
+    int m_c;
+    char pad10[0x4];
+    int m_14;
+};
+
+class Class_0067d170 : public Unk {
+public:
+    void Func_0067d170();
+
+    char pad0[0x4];
+    int m_4;
+    char pad8[0x4];
+    int m_c;
+    int m_10;
+};
+
+class Class_0067d1e0 : public Unk {
+public:
+    int Func_0067d1e0();
+
+    char pad0[0x4];
+    int m_4;
+    int m_8;
+};
+
+class Class_0067d210 : public Unk {
+public:
+    void Func_0067d210();
+
+    char pad0[0x4];
+    int m_4;
+    int m_8;
+};
+
+class Class_0067d260 : public Unk {
+public:
+    void Func_0067d260(int a0, int a1, int a2);
+
+    char pad0[0x14];
+    int m_14;
+    char pad18[0x4];
+    int m_1c;
+};
+
+class Class_0067d2a0 : public Unk {
+public:
+    void Func_0067d2a0(int a0, int a1, int a2);
+
+    char pad0[0x18];
+    int m_18;
+    char pad1c[0x4];
+    int m_20;
+    int m_24;
+};
+
+class Class_0067d310 : public Unk {
+public:
+    int Func_0067d310();
+};
+
+class Class_0067d330 : public Unk {
+public:
+    void Func_0067d330();
+
+    char pad0[0x10];
+    int m_10;
+    int m_14;
+};
+
+class Class_0067d6e0 : public Unk {
+public:
+    void Func_0067d6e0(int a0);
+
+    char pad0[0x45];
+    unsigned char m_45;
+};
+
+class Class_0067d730 : public Unk {
+public:
+    int Func_0067d730(int a0);
+    int Func_0067db60(int a0);
+
+    char pad0[0x18];
+    int m_18;
+};
+
+class Class_0067d930 : public Unk {
+public:
+    int Func_0067d930(int a0);
+    int Func_0067dba0(int a0);
+
+    char pad0[0x18];
+    int m_18;
+};
+
+class Class_0067db30 : public Unk {
+public:
+    int Func_0067db30(int a0);
+    int Func_0067dbe0(int a0);
+
+    char pad0[0x18];
+    int m_18;
+};
+
+class EHistoryManager : public Unk {
+public:
+    int Construct();
+    int GetDecayConstants(double);
+
+    double m_0;
+    double m_8;
+    double m_10;
+    double m_18;
+};
+
+class EHistoryVec1 : public Unk {
+public:
+    int Construct();
+    void Set(float a0, float a1);
+
+    S24 m_0;
+};
+
+class EHistoryVec2 : public Unk {
+public:
+    int Construct();
+    int Set(int, float);
+};
+
+class EHistoryVec3 : public Unk {
+public:
+    int Construct();
+    void Set(int a0, float a1);
+
+    S12 m_0;
+};
+
+class EMat2 : public Unk {
+public:
+    int CovarianceTranslateToLocal(int);
+};
+
+class EMat3 : public Unk {
+public:
+    int CovarianceTranslateToLocal(int);
+};
+
+class ERenderer : public Unk {
+public:
+    int Reset(int);
+};
+
+class ETexture : public Unk {
+public:
+    int GetDepthBufferAlias();
+    int PreReset();
+};
+
+// EHistoryVec1::EHistoryVec1()
+int EHistoryVec1::Construct()
+{
+    memset(&m_0, 0, 24);
+    Func_0067a0a0(0.0f, 0.0f);  // EHistoryVec1::Set(float, float)
+    return (int)this;
+}
+
+// EHistoryVec2::EHistoryVec2()
+int EHistoryVec2::Construct()
+{
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    float v11;
+    float v5;
+
+    v26 = 3;
+    v21 = (int)this;
+    while ((v26 = v26 - 1) >= 0) {
+        v21 = v21 + 8;
+    }
+    v39 = 3;
+    v28 = (int)this + 24;
+    while ((v39 = v39 - 1) >= 0) {
+        v28 = v28 + 16;
+    }
+    Func_006ed06e((int)this, 0, 72);  // msvcr90.dll!memset
+    v11 = 0.0f;
+    v5 = 0.0f;
+    Set((int)&v11, 0.0f);
+    return (int)this;
+}
+
+// EHistoryVec3::EHistoryVec3()
+int EHistoryVec3::Construct()
+{
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    float v21;
+    float v11;
+    float v5;
+
+    v28 = 3;
+    v26 = (int)this;
+    while ((v28 = v28 - 1) >= 0) {
+        *(float *)(v26 + 8) = 0.0f;
+        *(float *)(v26 + 4) = 0.0f;
+        *(float *)v26 = 0.0f;
+        v26 = v26 + 12;
+    }
+    v45 = 3;
+    v39 = (int)this + 36;
+    while ((v45 = v45 - 1) >= 0) {
+        v39 = v39 + 36;
+    }
+    Func_006ed06e((int)this, 0, 144);  // msvcr90.dll!memset
+    v21 = 0.0f;
+    v11 = 0.0f;
+    v5 = 0.0f;
+    Func_0067a310((int)&v21, 0.0f);  // EHistoryVec3::Set(EVec3 const&, float)
+    return (int)this;
+}
+
+// EHistoryVec1::Set(float, float)
+void EHistoryVec1::Set(float a0, float a1)
+{
+    float v26;
+    float v21;
+    int v11;
+    int v5;
+
+    v5 = ((EHistoryManager *)&g_78d350_c)->GetDecayConstants(a1);
+    (*(float *)&m_0) = a0;
+    F(float, 0xc) = Func_0069c6c0(a0, a0);
+    v11 = 1;
+    for (; (unsigned int)v11 < 3; v11 = v11 + 1) {
+        v26 = ((double *)v5)[v11];
+        v21 = 1.0f - v26;
+        ((float *)(int)this)[v11] = ((float *)(int)this)[v11] * v26 + (*(float *)&m_0) * v21;
+        ((float *)((int)this + 12))[v11] = ((float *)((int)this + 12))[v11] * v26 + F(float, 0xc) * v21;
+    }
+}
+
+// EHistoryVec3::Set(EVec3 const&, float)
+void EHistoryVec3::Set(int a0, float a1)
+{
+    S24 v94;
+    S60 v93;
+    S60 v92;
+    S36 v91;
+    S36 v83;
+    S36 v70;
+    S12 v59;
+    S12 v45;
+    S12 v39;
+    S36 v28;
+    float v26;
+    float v21;
+    int v11;
+    int v5;
+
+    v5 = ((EHistoryManager *)&g_78d350_c)->GetDecayConstants(a1);
+    m_0 = *(S12 *)a0;
+    memcpy((void *)((int)this + 36), (void *)Func_0069c750((int)&v28, a0, a0), 36);
+    v11 = 1;
+    for (; (unsigned int)v11 < 3; v11 = v11 + 1) {
+        v26 = ((double *)v5)[v11];
+        v21 = 1.0f - v26;
+        *(S12 *)(v11 * 12 + (int)this) = *(S12 *)((Unk *)((Unk *)(v11 * 12 + (int)this))->Func_00401e80((int)&v39, v26))->Func_00401dc0((int)&v59, Func_00401e80((int)&v45, v21));
+        memcpy((void *)(int)&((S36 *)((int)this + 36))[v11], (void *)((Unk *)((Unk *)(int)&((S36 *)((int)this + 36))[v11])->Func_00433c40((int)&v70, v26))->Func_00433d10((int)&v91, ((Unk *)((int)this + 36))->Func_00433c40((int)&v83, v21)), 36);
+    }
+}
+
+float Class_0067a480::Func_0067a480(int a0)
+{
+    float v11;
+    float v5;
+
+    v11 = ((float *)(int)this)[a0];
+    v5 = ((float *)((int)this + 12))[a0] - RetF(v11 * v11);
+    return v5;
+}
+
+int Class_0067a4c0::Func_0067a4c0(int a0, int a1)
+{
+    S16 v5;
+
+    *(S16 *)&v5 = *(S16 *)((int)this + (a1 << 4) + 24);
+    ((EMat2 *)&v5)->CovarianceTranslateToLocal((int)this + a1 * 8);
+    *(S16 *)a0 = *(S16 *)&v5;
+    return a0;
+}
+
+int Class_0067a530::Func_0067a530(int a0, int a1)
+{
+    S36 v5;
+
+    *(S36 *)&v5 = *(S36 *)(int)&((S36 *)((int)this + 36))[a1];
+    ((EMat3 *)&v5)->CovarianceTranslateToLocal(a1 * 12 + (int)this);
+    memcpy((void *)a0, (void *)&v5, 36);
+    return a0;
+}
+
+// EHistoryManager::EHistoryManager()
+int EHistoryManager::Construct()
+{
+    m_0 = -1.0f;
+    m_8 = 0.0f;
+    m_10 = 1.0f;
+    m_18 = 2.5f;
+    return (int)this;
+}
+
+int Class_0067a670::Func_0067a670(int a0, float a1)
+{
+    float v26;
+    float v21;
+    float v11;
+    float v5;
+
+    v26 = a1 * m_0;
+    v21 = a1 * m_4;
+    v11 = a1 * m_8;
+    v5 = a1 * m_c;
+    *(float *)a0 = v26;
+    *(float *)(a0 + 4) = v21;
+    *(float *)(a0 + 8) = v11;
+    *(float *)(a0 + 12) = v5;
+    return a0;
+}
+
+int Class_0067a6e0::Func_0067a6e0(int a0, int a1)
+{
+    float v26;
+    float v21;
+    float v11;
+    float v5;
+
+    v26 = *(float *)a1 + m_0;
+    v21 = *(float *)(a1 + 4) + m_4;
+    v11 = *(float *)(a1 + 8) + m_8;
+    v5 = *(float *)(a1 + 12) + m_c;
+    *(float *)a0 = v26;
+    *(float *)(a0 + 4) = v21;
+    *(float *)(a0 + 8) = v11;
+    *(float *)(a0 + 12) = v5;
+    return a0;
+}
+
+int __stdcall Func_0067a750(int a0, int a1, int a2, int a3, int a4, int a5)
+{
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    S264 v5;
+
+    while (!strncmp((const char *)a2, "..\\", 3) || !strncmp((const char *)a2, "../", 3)) {
+        a2 = a2 + 3;
+    }
+    _snprintf((char *)(int)&v5, 0x104, "Workresource\\VertexShaders\\%s", a2);
+    v21 = ((V0_iiii *)g_781d90)->Call((int)&v5, 0x400, 0);
+    if (v21 == 0) {
+        return -0x7fffbffb;
+    }
+    v26 = ((V5_i *)v21)->Call();
+    v28 = (int)_aligned_malloc(v26, 16);
+    v11 = v28;
+    ((V2_iii *)v21)->Call(v11, K(1) * v26);
+    ((V1_i *)v21)->Call();
+    *(int *)a5 = v26;
+    *(int *)a4 = v11;
+    return 0;
+}
+
+int __stdcall Func_0067a880(int a0, int a1)
+{
+    int v5;
+
+    v5 = a1;
+    _aligned_free((void *)v5);
+    a1 = 0;
+    return 0;
+}
+
+int __stdcall Func_0067a8b0(int a0, int a1, int a2, int a3, int a4, int a5)
+{
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    S264 v5;
+
+    _snprintf((char *)(int)&v5, 0x104, "Workresource\\PixelShaders\\HLPS\\%s", a2);
+    v21 = ((V0_iiii *)g_781d90)->Call((int)&v5, 0x400, 0);
+    if (v21 == 0) {
+        return -0x7fffbffb;
+    }
+    v26 = ((V5_i *)v21)->Call();
+    v28 = (int)_aligned_malloc(v26, 16);
+    v11 = v28;
+    ((V2_iii *)v21)->Call(v11, K(1) * v26);
+    ((V1_i *)v21)->Call();
+    *(int *)a5 = v26;
+    *(int *)a4 = v11;
+    return 0;
+}
+
+int __stdcall Func_0067a9b0(int a0, int a1)
+{
+    int v5;
+
+    v5 = a1;
+    _aligned_free((void *)v5);
+    a1 = 0;
+    return 0;
+}
+
+void Class_0067a9e0::Func_0067a9e0(int a0, int a1, int a2)
+{
+}
+
+void Class_0067a9e0::Func_0067a9f0(int a0, int a1, int a2)
+{
+}
+
+void Class_0067aa00::Func_0067aa00(int a0, int a1, int a2, int a3)
+{
+}
+
+bool Class_0067aa10::Func_0067aa10(int a0, int a1)
+{
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    if (a0 == -2) {
+        v21 = 0;
+        v5 = v21;
+        v11 = ((W28_iiiiiiiii *)*(int *)(m_24 + 4))->Call(*(int *)(m_24 + 0x148), *(int *)(m_24 + 0x14c), 21, 0, 0, 1, (int)&v5, 0);
+        if (v11 < 0) {
+            return false;
+        }
+        if (((W18_iiiii *)*(int *)(m_24 + 4))->Call(0, 0, 0, (int)&v21) < 0) {
+            ((W2_i *)v5)->Call();
+            return false;
+        }
+        ((W34_iiiiii *)*(int *)(m_24 + 4))->Call(v21, 0, v5, 0, 2);
+        Func_006eccd6(a1, 0, v5, 0, 0);  // d3dx9_40.dll!D3DXSaveSurfaceToFileA
+        ((W2_i *)v5)->Call();
+        ((W2_i *)v21)->Call();
+    } else {
+        v26 = ((Unk *)m_0)->Func_0067d730(a0);
+        if (v26 == 0) {
+            return false;
+        }
+        if (((W18_iii *)*(int *)(v26 + 28))->Call(0, (int)&v28) < 0) {
+            return false;
+        }
+        Func_006eccd6(a1, 4, v28, 0, 0);  // d3dx9_40.dll!D3DXSaveSurfaceToFileA
+        ((W2_i *)v28)->Call();
+    }
+    return true;
+}
+
+void Class_0067ab90::Func_0067ab90()
+{
+    int v21;
+    int v11;
+    int v5;
+
+    if (!m_31d) {
+        return;
+    }
+    v5 = m_163c;
+    while (v5 != 0 && *(int *)v5 != -1) {
+        v5 = *(int *)(v5 + 8);
+    }
+    if (v5 == 0) {
+        v21 = (int)_aligned_malloc(12, 16);
+        v5 = v21 != 0 ? (*(int *)v21 = -1, *(int *)(v21 + 4) = 0, *(int *)(v21 + 8) = 0, v21) : 0;
+        v11 = ((W118_iii *)*(int *)(m_24 + 4))->Call(9, v5 + 4);
+        if (v11 < 0) {
+            Func_00688e70(v11);
+            return;
+        }
+        *(int *)(v5 + 8) = m_163c;
+        m_163c = v5;
+    }
+    ((W6_ii *)*(int *)(v5 + 4))->Call(2);
+    m_1640 = v5;
+}
+
+bool Class_0067acb0::Func_0067acb0(int a0)
+{
+    int v5;
+
+    if (!m_31d) {
+        return false;
+    }
+    if (m_1640 == 0) {
+        return false;
+    }
+    v5 = m_1640;
+    m_1640 = 0;
+    *(int *)v5 = a0;
+    ((W6_ii *)*(int *)(v5 + 4))->Call(1);
+    return true;
+}
+
+int Class_0067ad20::Func_0067ad20(int a0)
+{
+    int v11;
+    int v5;
+
+    if (!m_31d) {
+        return 0;
+    }
+    v11 = m_163c;
+    while (v11 != 0) {
+        if (*(int *)v11 == a0) {
+            break;
+        }
+        v11 = *(int *)(v11 + 8);
+    }
+    if (v11 == 0) {
+        return 0;
+    }
+    v5 = 0;
+    ((W7_iiii *)*(int *)(v11 + 4))->Call((int)&v5, 4, 1);
+    *(int *)v11 = -1;
+    return v5;
+}
+
+void Class_0067a9e0::Func_0067adb0(int a0, int a1, int a2)
+{
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    if (a2 == 0) {
+        v5 = ((W100_iiiii *)*(int *)(m_24 + 4))->Call(0, 0, 0, 0);
+        if (v5 < 0) {
+            Func_00688e70(v5);
+        }
+        return;
+    }
+    v11 = 0;
+    for (; v11 < a2; v11 = v11 + 1) {
+        v28 = ((int *)a0)[v11];
+        v45 = g_71c970_a[*(int *)(v28 + 4)];
+        v39 = v45;
+        v59 = g_71c9c8_a[*(int *)(v28 + 4)];
+        v21 = v59;
+        v26 = ((int *)a1)[v11];
+        v5 = ((W100_iiiii *)*(int *)(m_24 + 4))->Call(v11, *(int *)(v28 + 32), v26 * v39, v21);
+        if (v5 < 0) {
+            Func_00688e70(v5);
+        }
+    }
+}
+
+int Func_0067aec0(int a0, int a1)
+{
+    int v11;
+    int v5;
+
+    v5 = a1;
+    v11 = a0;
+    for (; *(unsigned char *)v11; v11 = v11 + 1) {
+        v5 = (*(unsigned char *)v11 ^ v5) * 0x1000193;
+    }
+    return Func_0067af10(v5);
+}
+
+int Func_0067af10(int a0)
+{
+    a0 = (a0 << 13) + a0;
+    a0 = (unsigned int)a0 >> 7 ^ a0;
+    a0 = a0 + a0 * 8;
+    a0 = (unsigned int)a0 >> 17 ^ a0;
+    a0 = (a0 << 5) + a0;
+    return a0;
+}
+
+void Class_0067bc70::Func_0067bc70(int a0)
+{
+}
+
+bool Class_0067a9e0::Func_0067bc80()
+{
+    return false;
+}
+
+bool Class_0067a9e0::Func_0067bc90(int a0, int a1)
+{
+    float v83;
+    float v70;
+    float v59;
+    int v45;
+    float v39;
+    float v28;
+    float v26;
+    int v21;
+    int v11;
+    int v5;
+
+    if (a0 == 0) {
+        a0 = GetDesktopWindow();
+    }
+    m_1644 = a0;
+    v11 = 1;
+    v45 = 0;
+    ((Unk *)((int)this + 0x2d8))->Func_0067d370(*(int *)m_24, v45, v11);
+    if (!Func_0067c8d0()) {
+        return false;
+    }
+    Func_0067c1f0(a1);
+    v5 = 66;
+    v5 = v5 | 4;
+    v21 = ((W16_iiiiiii *)*(int *)m_24)->Call(v45, v11, a0, v5, m_24 + 0x148, m_24 + 4);
+    if (v21 < 0) {
+        Func_00688e70(v21);
+        v5 = v5 & -65;
+        v5 = v5 | 32;
+        v21 = ((W16_iiiiiii *)*(int *)m_24)->Call(v45, v11, a0, v5, m_24 + 0x148, m_24 + 4);
+        if (v21 < 0) {
+            Func_00688e70(v21);
+            Func_004657e0(103);
+            return false;
+        }
+    }
+    Func_00465670(*(int *)(m_24 + 4));
+    ((Unk *)((int)this + 0x2d8))->Func_0067d6e0(*(int *)(m_24 + 4));
+    m_1648 = 0;
+    m_163c = 0;
+    m_1640 = 0;
+    Func_0067cc00(0);
+    ((W23_iiiiiiiii *)*(int *)(m_24 + 4))->Call(0x280, 0x1e0, 1, 1, 21, 0, (int)&g_78d388_c, 0);
+    v83 = m_2d4;
+    v70 = m_2d4;
+    v59 = m_2d4;
+    v39 = v83;
+    v28 = v70;
+    v26 = v59;
+    Func_0067cd70(*(S12 *)&v39, 1);
+    return true;
+}
+
+void Class_0067a9e0::Func_0067bed0(int a0)
+{
+    float v93;
+    float v92;
+    float v91;
+    int v83;
+    int v70;
+    int v59;
+    S8 v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v21 = 0;
+    Func_0067c1f0(a0);
+    v5 = 0;
+    for (; v5 <= *(int *)(m_0 + 20); v5 = v5 + 1) {
+        v11 = Elem<24, 44>(m_0, v5);
+        if (Bool((int)(*(int *)v11 != 0))) {
+            ((ETexture *)v11)->GetDepthBufferAlias();
+        }
+    }
+    if (g_78d388 != 0) {
+        v21 = ((W2_i *)g_78d388)->Call();
+        g_78d388 = 0;
+    }
+    while (m_163c != 0) {
+        v26 = m_163c;
+        m_163c = *(int *)(v26 + 8);
+        v83 = v26;
+        v70 = v83;
+        v70 != 0 ? ((Unk *)v70)->Func_0067c1a0(1) : 0;
+    }
+    m_1640 = 0;
+    v5 = 0;
+    for (; v5 <= *(int *)(m_10 + 20); v5 = v5 + 1) {
+        v28 = Elem<24, 36>(m_10, v5);
+        if (Bool((int)(*(int *)v28 != 0))) {
+            ((Unk *)v28)->Func_00683da0();
+        }
+    }
+    Func_0067d110();
+    if (((W16_ii *)*(int *)(m_24 + 4))->Call(m_24 + 0x148) < 0) {
+        return;
+    }
+    m_1648 = 0;
+    v5 = 0;
+    for (; v5 <= *(int *)(m_0 + 20); v5 = v5 + 1) {
+        v11 = Elem<24, 44>(m_0, v5);
+        if (Bool((int)(*(int *)v11 != 0))) {
+            ((ETexture *)v11)->PreReset();
+        }
+    }
+    ((W23_iiiiiiiii *)*(int *)(m_24 + 4))->Call(0x280, 0x1e0, 1, 1, 21, 0, (int)&g_78d388, 0);
+    v5 = 0;
+    for (; v5 <= *(int *)(m_10 + 20); v5 = v5 + 1) {
+        v39 = Elem<24, 36>(m_10, v5);
+        if (Bool((int)(*(int *)v39 != 0))) {
+            ((Unk *)v39)->Func_00683de0();
+        }
+    }
+    Func_0067cc00(1);
+    if (K(1)) {
+        *(S12 *)&v59 = *(S12 *)((int)this + 0x164c);
+        v93 = 1.0f;
+        v92 = 0.0f;
+        v91 = 0.0f;
+        Func_0067cd70(*(S12 *)&v93, 1);
+        Func_0067cd70(*(S12 *)&v59, 1);
+    }
+}
+
+int Class_0067c1a0::Func_0067c1a0(int a0)
+{
+    if (m_4 != 0) {
+        ((W2_i *)m_4)->Call();
+        m_4 = 0;
+    }
+    if ((a0 & 1)) {
+        _aligned_free((void *)(int)this);
+    }
+    return (int)this;
+}
+
+void Class_0067a9e0::Func_0067c1f0(int a0)
+{
+    Func_006ed06e(m_24 + 0x148, 0, 56);  // msvcr90.dll!memset
+    *(int *)(m_24 + 0x168) = (int)!m_2d0;
+    *(int *)(m_24 + 0x150) = 21;
+    *(int *)(m_24 + 0x148) = m_2c4;
+    *(int *)(m_24 + 0x14c) = m_2c8;
+    *(int *)(m_24 + 0x16c) = 1;
+    *(int *)(m_24 + 0x170) = 75;
+    *(int *)(m_24 + 0x160) = 2;
+    if ((a0 & 1)) {
+        *(int *)(m_24 + 0x17c) = 0;
+    } else {
+        *(int *)(m_24 + 0x17c) = -0x80000000;
+    }
+    if (m_2d0) {
+        *(int *)(m_24 + 0x178) = m_2cc;
+    }
+    if ((a0 & 2)) {
+        if (m_2d0) {
+            if (m_328 != 0) {
+                *(int *)(m_24 + 0x158) = m_328;
+                *(int *)(m_24 + 0x160) = 1;
+            }
+            return;
+        }
+        if (m_32c != 0) {
+            *(int *)(m_24 + 0x158) = m_32c;
+            *(int *)(m_24 + 0x160) = 1;
+        }
+    }
+}
+
+int Class_0067c570::Func_0067c570(int a0, int a1)
+{
+    int v113;
+    int v94;
+    int v93;
+    int v92;
+    int v91;
+    S8 v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v26 = ((W106_ii *)*(int *)(m_24 + 4))->Call(((W3_ii *)a0)->Call((int)&v11));
+    if (v26 < 0) {
+        return 0;
+    }
+    v28 = a1;
+    if (v28 == 0) {
+        ((W4_iii *)v11)->Call(0, (int)&v45);
+        v113 = v45;
+        v93 = (int)_aligned_malloc(v113, 16);
+        v39 = v93;
+        ((W4_iii *)v11)->Call(v39, (int)&v45);
+        v59 = Func_006eccee(v39, (int)&v28);  // d3dx9_40.dll!D3DXGetShaderConstantTable
+        v94 = v39;
+        _aligned_free((void *)v94);
+        if (v59 < 0) {
+            v28 = 0;
+        }
+        a1 = v28;
+    }
+    v21 = ((Unk *)m_18)->Func_0067d960();
+    v5 = ((Unk *)m_18)->Func_0067db30(v21);
+    *(int *)(v5 + 4) = v11;
+    *(int *)(v5 + 8) = a1;
+    Func_006ed06e(v5 + 12, 0, 64);  // msvcr90.dll!memset
+    if (v28 != 0) {
+        ((W5_ii *)v28)->Call((int)&v83);
+        v91 = 0;
+        for (; (unsigned int)v91 < v70; v91 = v91 + 1) {
+            if (v91 == 16) {
+                break;
+            }
+            v92 = ((W8_iii *)v28)->Call(0, v91);
+            if (v92 != 0) {
+                ((int *)(v5 + 12))[v91] = v92;
+            }
+        }
+    }
+    m_94 = ((W4_i *)a0)->Call() + m_94;
+    return v21;
+}
+
+int Class_0067a9e0::Func_0067c720()
+{
+    int v21;
+    int v11;
+    int v5;
+
+    v21 = 0;
+    v5 = 0;
+    v11 = ((W18_iiiii *)*(int *)(m_24 + 4))->Call(0, 0, 0, (int)&v21);
+    if (v11 < 0) {
+        return 0;
+    }
+    v11 = ((W18_iii *)g_78d388)->Call(0, (int)&v5);
+    if (v11 < 0) {
+        ((W2_i *)v21)->Call();
+        return 0;
+    }
+    v11 = ((W34_iiiiii *)*(int *)(m_24 + 4))->Call(v21, 0, v5, 0, m_325 ? 2 : 0);
+    if (v11 < 0) {
+        ((W2_i *)v21)->Call();
+        ((W2_i *)v5)->Call();
+        return 0;
+    }
+    ((W2_i *)v21)->Call();
+    ((W2_i *)v5)->Call();
+    return g_78d388;
+}
+
+int Class_0067c830::Func_0067c830()
+{
+    int v11;
+    int v5;
+
+    v11 = ((W38_iii *)*(int *)(m_24 + 4))->Call(0, (int)&v5);
+    if (v11 < 0) {
+        Func_00688e70(v11);
+        return 0;
+    }
+    return v5;
+}
+
+int Class_0067c880::Func_0067c880()
+{
+    return 0;
+}
+
+int Class_0067c890::Func_0067c890()
+{
+    int v11;
+    int v5;
+
+    v11 = ((W40_ii *)*(int *)(m_24 + 4))->Call((int)&v5);
+    if (v11 < 0) {
+        return 0;
+    }
+    return v5;
+}
+
+bool Class_0067a9e0::Func_0067c8d0()
+{
+    int v94;
+    int v93;
+    int v92;
+    int v91;
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    if (m_2d0) {
+        v39 = 22;
+        v26 = ((W6_iii *)*(int *)m_24)->Call(m_2e4, v39);
+        v28 = v26;
+        v91 = 0;
+        for (; (unsigned int)v91 < v26; v91 = v91 + 1) {
+            ((W7_iiiii *)*(int *)m_24)->Call(m_2e4, v39, v91, (int)&v83);
+            if (v83 == m_2c4 && v70 == m_2c8 && v59 == m_2cc) {
+                return true;
+            } else {
+                if (v83 == m_2c4 && v70 == m_2c8 && v59 == 0) {
+                    v28 = v91;
+                }
+            }
+        }
+        if ((unsigned int)v28 < v26) {
+            m_2cc = 0;
+            return true;
+        }
+        v21 = 0;
+        v11 = 0x270f;
+        v92 = 0;
+        for (; (unsigned int)v92 < v26; v92 = v92 + 1) {
+            ((W7_iiiii *)*(int *)m_24)->Call(m_2e4, v39, v92, (int)&v83);
+            if (v83 == m_2c4 && v70 == m_2c8) {
+                v93 = 0;
+                if ((unsigned int)v59 > m_2cc) {
+                    v93 = v59 - m_2cc;
+                } else {
+                    v93 = m_2cc - v59;
+                }
+                if ((unsigned int)v93 < v11) {
+                    v11 = v93;
+                    v21 = v59;
+                }
+            }
+        }
+        if ((unsigned int)v21 > 0) {
+            m_2cc = v21;
+            return true;
+        }
+        v94 = 0;
+        for (; (unsigned int)v94 < v26; v94 = v94 + 1) {
+            ((W7_iiiii *)*(int *)m_24)->Call(m_2e4, v39, v94, (int)&v83);
+            if (v83 == 0x280 && v70 == 0x1e0) {
+                m_2c4 = 0x280;
+                m_2c8 = 0x1e0;
+                m_2cc = v59;
+                return true;
+            }
+        }
+        Func_004657e0(104);
+        return false;
+    }
+    v5 = ((W8_iii *)*(int *)m_24)->Call(m_2e4, m_24 + 0x138);
+    if (v5 < 0) {
+        Func_00688e70(v5);
+        Func_004657e0(105);
+        return false;
+    }
+    return true;
+}
+
+void Class_0067a9e0::Func_0067cbc0()
+{
+    if (((W3_i *)*(int *)(m_24 + 4))->Call() == -0x7789f797) {
+        ((ERenderer *)this)->Reset(m_59c);
+    }
+}
+
+void Class_0067a9e0::Func_0067cc00(unsigned char a0)
+{
+    int v92;
+    int v91;
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    S16 v28;
+    int v26;
+    S12 v21;
+    int v11;
+    S20 v5;
+
+    if (!m_2d0) {
+        v39 = 0;
+        Func_006ed06e((int)&v28, 0, 56);  // msvcr90.dll!memset
+        SetWindowLongA(m_1644, -16, GetWindowLongA(m_1644, -16) | 0xc00000);
+        SetWindowLongA(m_1644, -20, GetWindowLongA(m_1644, -20) & -9);
+        SetWindowPos(m_1644, -2, 0, 0, 0, 0, 51);
+        GetWindowInfo(m_1644, (int)&v39);
+        *(S16 *)&v83 = *(S16 *)&v26;
+        if (a0 && (v83 <= 0 || v70 <= 0)) {
+            v92 = GetSystemMetrics(8);
+            v91 = GetSystemMetrics(4);
+            if (v83 <= 0) {
+                v83 = v92;
+            }
+            if (v70 <= 0) {
+                v70 = v91;
+            }
+        }
+        v59 = v83 + m_2c4;
+        v45 = v70 + m_2c8;
+        AdjustWindowRect((int)&v83, v11, 0);
+        SetWindowPos(m_1644, 0, v83, v70, v59 - v83, v45 - v70, 4);
+    }
+}
+
+int Class_0067d0e0::Func_0067d0e0()
+{
+    return ((W4_i *)*(int *)(m_24 + 4))->Call();
+}
+
+int Class_0067a9e0::Func_0067d110()
+{
+    return ((W5_i *)*(int *)(m_24 + 4))->Call();
+}
+
+int Class_0067d140::Func_0067d140()
+{
+    m_4 = 0;
+    m_c = 0;
+    m_14 = 0;
+    return (int)this;
+}
+
+void Class_0067d170::Func_0067d170()
+{
+    int v5;
+
+    if (m_4 != 0) {
+        ((W2_i *)m_4)->Call();
+    }
+    v5 = m_c;
+    _aligned_free((void *)v5);
+    m_c = 0;
+    if (m_10 != 0) {
+        ((W2_i *)m_10)->Call();
+    }
+}
+
+int Class_0067d1e0::Func_0067d1e0()
+{
+    m_4 = 0;
+    m_8 = 0;
+    return (int)this;
+}
+
+void Class_0067d210::Func_0067d210()
+{
+    if (m_4 != 0) {
+        ((W2_i *)m_4)->Call();
+    }
+    if (m_8 != 0) {
+        ((W2_i *)m_8)->Call();
+    }
+}
+
+void Class_0067d260::Func_0067d260(int a0, int a1, int a2)
+{
+    int v11;
+    int v5;
+
+    if (m_1c == 0) {
+        return;
+    }
+    v5 = ((Unk *)m_14)->Func_0067d930(m_1c);
+    if (v5 != 0) {
+        v11 = *(int *)(v5 + 8);
+    }
+}
+
+void Class_0067d2a0::Func_0067d2a0(int a0, int a1, int a2)
+{
+    int v11;
+    int v5;
+
+    if (m_20 == 0) {
+        return;
+    }
+    v5 = ((Unk *)m_18)->Func_0067db30(m_20);
+    if (v5 != 0) {
+        v11 = *(int *)(v5 + 8);
+        if (v11 != 0) {
+            ((W20_iiiii *)v11)->Call(*(int *)(m_24 + 4), ((int *)(v5 + 12))[a0], a1, a2);
+        }
+    }
+}
+
+int Class_0067d310::Func_0067d310()
+{
+    Func_006ed06e((int)this, 0, 88);  // msvcr90.dll!memset
+    return (int)this;
+}
+
+void Class_0067d330::Func_0067d330()
+{
+    int v11;
+    int v5;
+
+    v5 = m_10;
+    _aligned_free((void *)v5);
+    v11 = m_14;
+    _aligned_free((void *)v11);
+}
+
+void Class_0067d6e0::Func_0067d6e0(int a0)
+{
+    int v11;
+    int v5;
+
+    v5 = a0;
+    if (((W118_iii *)v5)->Call(9, (int)&v11) >= 0) {
+        ((W2_i *)v11)->Call();
+        m_45 = 1;
+    }
+}
+
+int Class_0067d730::Func_0067d730(int a0)
+{
+    int v5;
+
+    v5 = Func_0067db60(a0);
+    return v5;
+}
+
+int Class_0067d930::Func_0067d930(int a0)
+{
+    int v5;
+
+    v5 = Func_0067dba0(a0);
+    return v5;
+}
+
+int Class_0067db30::Func_0067db30(int a0)
+{
+    int v5;
+
+    v5 = Func_0067dbe0(a0);
+    return v5;
+}
+
+int Class_0067d730::Func_0067db60(int a0)
+{
+    int v11;
+    int v5;
+
+    if (a0 != 0) {
+        v5 = a0 & 0xffff;
+        v11 = v5 * 44 + m_18;
+        if (*(int *)v11 == a0) {
+            return v11;
+        }
+    }
+    return 0;
+}
+
+int Class_0067d930::Func_0067dba0(int a0)
+{
+    int v11;
+    int v5;
+
+    if (a0 != 0) {
+        v5 = a0 & 0xffff;
+        v11 = v5 * 24 + m_18;
+        if (*(int *)v11 == a0) {
+            return v11;
+        }
+    }
+    return 0;
+}
+
+int Class_0067db30::Func_0067dbe0(int a0)
+{
+    int v11;
+    int v5;
+
+    if (a0 != 0) {
+        v5 = a0 & 0xffff;
+        v11 = v5 * 76 + m_18;
+        if (*(int *)v11 == a0) {
+            return v11;
+        }
+    }
+    return 0;
+}

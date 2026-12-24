@@ -1,0 +1,165 @@
+// First pass, ETga.cpp.
+
+#include "firstpass.h"
+
+// globals, named after their address
+extern int g_781d90;
+
+// virtual functions of classes that are not known yet, the number is the slot in the vtable
+struct V0_iiii {
+    virtual int Call(int, int, int);
+};
+struct V1_i {
+    virtual void v0();
+    virtual int Call();
+};
+struct V2_iii {
+    virtual void v0();
+    virtual void v1();
+    virtual int Call(int, int);
+};
+struct V5_i {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual int Call();
+};
+
+extern "C" __declspec(dllimport) int __cdecl timeGetTime();
+
+// member functions of any class
+struct Unk {
+    bool Func_006ad910(int);
+    bool Func_006ae3b0(int);
+};
+
+int Func_006a6e10(int, int);
+int Func_006a6e30(int, int, int);
+int Func_006adac0(int, int);
+
+class Class_006ad910 : public Unk {
+public:
+    bool Func_006ad910(int a0);
+
+    int m_0;
+    int m_4;
+    char pad8[0x1c];
+    int m_24;
+};
+
+class EHashBase : public Unk {
+public:
+    int Set(int, int);
+};
+
+class ETGAFile : public Unk {
+public:
+    void Initialize();
+    int ReadPal(int a0, int a1);
+
+    char pad0[0x1fc];
+    int m_1fc;
+    char pad200[0x30];
+    unsigned char m_230;
+    unsigned char m_231;
+    unsigned char m_232;
+    char pad233[0x1];
+    float m_234;
+    float m_238;
+};
+
+// ETGAFile::Initialize()
+void ETGAFile::Initialize()
+{
+    m_1fc = 0;
+    m_231 = 0;
+    m_230 = 0;
+    m_232 = 0;
+    m_234 = 0.0f;
+    m_238 = 0.0f;
+}
+
+// ETGAFile::ReadPal(EFile*, void*)
+int ETGAFile::ReadPal(int a0, int a1)
+{
+    int v5;
+
+    v5 = 0;
+    return v5;
+}
+
+bool Class_006ad910::Func_006ad910(int a0)
+{
+    int v91;
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v11 = m_24 & 31;
+    v39 = (int)_aligned_malloc(20, 16);
+    v5 = v39 != 0 ? (*(int *)v39 = 0, *(int *)(v39 + 8) = 0, *(int *)(v39 + 4) = -1, *(int *)(v39 + 12) = 0, v39) : 0;
+    if (*(int *)v5 != 0) {
+        Func_006a6e30(*(int *)v5, 11, 1);  // FreeFileName
+        *(int *)v5 = 0;
+    }
+    if (a0 != 0) {
+        *(int *)v5 = Func_006a6e10(a0, 11);  // CopyFileName
+    }
+    m_0 = m_0 + 1;
+    v59 = m_0;
+    ((EHashBase *)((int)this + 36))->Set(a0, v59);
+    v70 = m_0;
+    *(int *)(v5 + 4) = v70;
+    v21 = ((V0_iiii *)g_781d90)->Call(a0, 0x400, 0);
+    if (v21 != 0) {
+        v28 = ((V5_i *)v21)->Call();
+        v45 = (int)_aligned_malloc(v28, 16);
+        v26 = v45;
+        if (v26 != 0) {
+            ((V2_iii *)v21)->Call(v26, K(1) * v28);
+            *(int *)(v5 + 8) = v28;
+            m_4 = m_4 + v28;
+        }
+        *(int *)(v5 + 12) = v26;
+        ((V1_i *)v21)->Call();
+    }
+    v83 = timeGetTime();
+    *(int *)(v5 + 16) = v83;
+    ((Unk *)((int)this + 12))->Func_006ae3b0(v5);
+    return true;
+}
+
+int Func_006adac0(int a0, int a1)
+{
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v5 = *(int *)a0;
+    v11 = *(int *)a1;
+    v21 = *(int *)(v5 + 16);
+    v26 = *(int *)(v11 + 16);
+    if ((unsigned int)v21 > v26) {
+        return 1;
+    } else {
+        v28 = *(int *)(v5 + 16);
+        v39 = *(int *)(v11 + 16);
+        if ((unsigned int)v28 < v39) {
+            return -1;
+        } else {
+            return 0;
+        }
+    }
+}

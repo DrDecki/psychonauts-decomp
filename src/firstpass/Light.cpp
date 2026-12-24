@@ -1,0 +1,1270 @@
+// First pass, Light.cpp.
+
+#include "firstpass.h"
+
+struct S8 { int m[2]; };
+struct S12 { int m[3]; };
+struct S16 { int m[4]; };
+struct S20 { int m[5]; };
+struct S24 { int m[6]; };
+struct S36 { int m[9]; };
+struct S60 { int m[15]; };
+struct S268 { int m[67]; };
+
+// globals, named after their address
+extern S12 g_7952b8_v3;
+extern S12 g_7952e0_v3;
+extern S12 g_7952ec_v3;
+extern char g_7933e0_c;
+extern float g_7021cc_f;
+extern float g_783280_f;
+extern int g_78bc20;
+
+struct D_00429fc0 {
+    ~D_00429fc0();
+    void operator delete(void *p) { _aligned_free(p); }
+};
+
+struct D_0042c630 {
+    ~D_0042c630();
+    void operator delete(void *p) { _aligned_free(p); }
+};
+
+struct D_0042c6e0 {
+    ~D_0042c6e0();
+    void operator delete(void *p) { _aligned_free(p); }
+};
+
+struct D_0042dcd0 {
+    ~D_0042dcd0();
+    void operator delete(void *p) { _aligned_free(p); }
+};
+
+struct D_004cad80 {
+    ~D_004cad80();
+    void operator delete(void *p) { _aligned_free(p); }
+};
+
+// member functions of any class
+struct Unk {
+    float Func_00401900(int);
+    int Func_00401dc0(int, int);
+    int Func_00401e20(int, int);
+    int Func_00401e80(int, float);
+    int Func_00413050(int, int);
+    int Func_004130b0(int);
+    int Func_00413150(float);
+    int Func_00413970();
+    int Func_00429fc0();
+    int Func_0042a100(int);
+    int Func_0042af40();
+    int Func_0042b2a0(int, int, int);
+    int Func_0042b500();
+    int Func_0042b7d0(int, unsigned char);
+    void Func_0042b830(int);
+    int Func_0042b840(int, int, int);
+    int Func_0042ba20(int, int);
+    int Func_0042c5b0();
+    int Func_0042c630();
+    int Func_0042c6e0();
+    void Func_0042d9f0(int);
+    void Func_0042da00();
+    void Func_0042dad0();
+    int Func_0042dc00(const char *, int, int, int);
+    int Func_0042dc00(int, int, int, int);
+    void Func_0042dcd0();
+    int Func_0042e010(int);
+    int Func_0042e040(int);
+    int Func_0042e140(int);
+    int Func_0042e2a0(int);
+    int Func_0042e3d0(int);
+    int Func_0042e4c0(int);
+    float Func_0042e540();
+    int Func_0042e5c0(int, int);
+    int Func_0042e6f0();
+    int Func_0042e790(int);
+    int Func_00438b70(const char *);
+    int Func_00438d80(int, int);
+    int Func_004455b0(int);
+    int Func_004cad80();
+    int Func_004d1580(int, int);
+    int Func_004d15e0(int, int);
+};
+
+float Func_0042e090(float);
+float Func_0042e1e0(float);
+float Func_0042e260(float, float);
+int Func_006a6e50(int, int);
+
+class Class_0042a100 : public Unk {
+public:
+    int Func_0042a100(int a0);
+
+    int m_0;
+    char pad4[0xc];
+    int m_10;
+    char pad14[0x60];
+    int m_74;
+    int m_78;
+};
+
+class Class_0042b2a0 : public Unk {
+public:
+    int Func_0042b2a0(int a0, int a1, int a2);
+    int Func_0042b840(int a0, int a1, int a2);
+
+    char pad0[0x8];
+    int m_8;
+    int m_c;
+};
+
+class Class_0042b500 : public Unk {
+public:
+    int Func_0042b500();
+
+    char pad0[0x78];
+    int m_78;
+};
+
+class Class_0042b7d0 : public Unk {
+public:
+    int Func_0042b7d0(int a0, unsigned char a1);
+
+    int m_0;
+    int m_4;
+};
+
+class Class_0042b830 : public Unk {
+public:
+    void Func_0042b830(int a0);
+};
+
+class Class_0042ba20 : public Unk {
+public:
+    int Func_0042ba20(int a0, int a1);
+
+    char pad0[0x7c];
+    unsigned short m_7c;
+    char pad7e[0xa];
+    unsigned short m_88;
+    char pad8a[0xa];
+    int m_94;
+    char pad98[0x14];
+    int m_ac;
+};
+
+class Class_0042d9f0 : public Unk {
+public:
+    void Func_0042d9f0(int a0);
+};
+
+class Class_0042da00 : public Unk {
+public:
+    void Func_0042da00();
+};
+
+class Class_0042dad0 : public Unk {
+public:
+    void Func_0042dad0();
+
+    char pad0[0x48];
+    int m_48;
+};
+
+class Class_0042dc00 : public Unk {
+public:
+    int Func_0042dc00(int a0, int a1, int a2, int a3);
+
+    char pad0[0xb];
+    unsigned char m_b;
+    int m_c;
+    int m_10;
+    int m_14;
+    int m_18;
+    int m_1c;
+    int m_20;
+    int m_24;
+    int m_28;
+    int m_2c;
+};
+
+class Class_0042dcd0 : public Unk {
+public:
+    void Func_0042dcd0();
+
+    char pad0[0x14];
+    int m_14;
+    int m_18;
+};
+
+class Class_0042e010 : public Unk {
+public:
+    int Func_0042e010(int a0);
+    int Func_0042e040(int a0);
+
+    char pad0[0x18];
+    int m_18;
+};
+
+class Class_0042e2a0 : public Unk {
+public:
+    int Func_0042e2a0(int a0);
+
+    float m_0;
+    float m_4;
+    float m_8;
+    float m_c;
+    float m_10;
+    float m_14;
+    float m_18;
+    float m_1c;
+    float m_20;
+    float m_24;
+    float m_28;
+    float m_2c;
+    float m_30;
+    float m_34;
+    float m_38;
+    float m_3c;
+};
+
+class Class_0042e4c0 : public Unk {
+public:
+    int Func_0042e4c0(int a0);
+
+    int m_0;
+};
+
+class Class_0042e540 : public Unk {
+public:
+    float Func_0042e540();
+};
+
+class Class_0042e5c0 : public Unk {
+public:
+    int Func_0042e5c0(int a0, int a1);
+
+    float m_0;
+    float m_4;
+    float m_8;
+    float m_c;
+    float m_10;
+    float m_14;
+};
+
+class Class_0042e6f0 : public Unk {
+public:
+    int Func_0042e6f0();
+
+    unsigned char m_0;
+};
+
+class Class_0042e790 : public Unk {
+public:
+    int Func_0042e790(int a0);
+
+    char pad0[0xc];
+    float m_c;
+};
+
+class EHaloManager : public Unk {
+public:
+    int DeleteHalo(int);
+};
+
+class ELight : public Unk {
+public:
+    int Construct();
+    void Destruct();
+    void SetEnabled(unsigned char a0);
+    void InvalidateCachedData();
+    int GetInclusivePosition(int a0, int a1);
+    void CleanupReferences();
+    int UpdateCachedData();
+
+    char pad0[0x4];
+    int m_4;
+    int m_8;
+    int m_c;
+    int m_10;
+    char pad14[0xc];
+    float m_20;
+    char pad24[0x30];
+    float m_54;
+    int m_58;
+    char pad5c[0xc];
+    float m_68;
+    float m_6c;
+    float m_70;
+    int m_74;
+    int m_78;
+};
+
+class ELightManager : public Unk {
+public:
+    int Construct();
+    int Destruct();
+    int AddLight();
+    void DeleteLight(int a0);
+    void UnregisterLight(int a0);
+    int GetLight(int a0);
+    void CleanupReferences();
+    void SortLightsByType(int a0);
+    int FindLightByName(int a0, int a1);
+    void RequestRenderSpheres(int a0);
+    int DisplayLightBlocks();
+    int SetPsiLightColor(int);
+
+    char pad0[0x48];
+    int m_48;
+};
+
+class EListBase : public Unk {
+public:
+    int Construct(int);
+    int Destruct();
+    int Find(int, int);
+    int RemoveAt(int);
+};
+
+class EMesh : public Unk {
+public:
+    int GetJointFromID(int);
+};
+
+class EProjectedLight : public Unk {
+public:
+    int Construct();
+    void Destruct();
+
+    float m_0;
+    float m_4;
+    float m_8;
+    float m_c;
+    float m_10;
+    int m_14;
+    int m_18;
+    short m_1c;
+    char pad1e[0x2];
+    int m_20;
+    int m_24;
+    int m_28;
+    unsigned char m_2c;
+};
+
+class ERenderer : public Unk {
+public:
+    int DeleteTexture(int, int);
+};
+
+class ESpotLight : public Unk {
+public:
+    int Construct();
+    void Destruct();
+
+    float m_0;
+    float m_4;
+    float m_8;
+    float m_c;
+};
+
+class GameApp : public Unk {
+public:
+    int GetRenderCamera();
+};
+
+// ELight::ELight()
+int ELight::Construct()
+{
+    S8 v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    m_4 = 0;
+    m_8 = 0;
+    m_c = 0x10000;
+    m_10 = 0;
+    v5 = (int)this + 20;
+    *(float *)v5 = 1.0f;
+    *(float *)(v5 + 4) = 1.0f;
+    *(float *)(v5 + 8) = 1.0f;
+    m_20 = 1.0f;
+    v11 = (int)this + 36;
+    *(float *)v11 = 1.0f;
+    *(float *)(v11 + 4) = 0.0f;
+    *(float *)(v11 + 8) = 0.0f;
+    *(S12 *)((int)this + 48) = g_7952b8_v3;
+    *(S12 *)((int)this + 60) = g_7952ec_v3;
+    *(S12 *)((int)this + 72) = g_7952e0_v3;
+    m_54 = 1e+09f;
+    m_58 = 0;
+    v21 = (int)this + 92;
+    *(float *)v21 = 1.0f;
+    *(float *)(v21 + 4) = 1.0f;
+    *(float *)(v21 + 8) = 1.0f;
+    m_68 = 0.0f;
+    m_6c = 1.0f;
+    m_70 = 0.0f;
+    m_74 = 0;
+    m_78 = 0;
+    memcpy((void *)((int)this + 208), (void *)&g_7933e0_c, 64);
+    v28 = (int)this + 0x110;
+    *(float *)(v28 + 8) = 0.0f;
+    *(float *)(v28 + 4) = 0.0f;
+    *(float *)v28 = 0.0f;
+    v26 = v28 + 12;
+    *(float *)(v26 + 8) = 0.0f;
+    *(float *)(v26 + 4) = 0.0f;
+    *(float *)v26 = 0.0f;
+    *(S12 *)v28 = g_7952b8_v3;
+    *(S12 *)(v28 + 12) = g_7952b8_v3;
+    v39 = (int)this + 0x128;
+    *(float *)(v39 + 8) = 0.0f;
+    *(float *)(v39 + 4) = 0.0f;
+    *(float *)v39 = 0.0f;
+    v45 = (int)this + 0x134;
+    *(float *)(v45 + 8) = 0.0f;
+    *(float *)(v45 + 4) = 0.0f;
+    *(float *)v45 = 0.0f;
+    v59 = (int)this + 0x140;
+    *(float *)(v59 + 8) = 0.0f;
+    *(float *)(v59 + 4) = 0.0f;
+    *(float *)v59 = 0.0f;
+    ((Unk *)((int)this + 0x14c))->Func_00413970();
+    memset(&*(S12 *)((int)this + 124), 0, 12);
+    memset(&*(S12 *)((int)this + 136), 0, 12);
+    memset(&*(S24 *)((int)this + 148), 0, 24);
+    memset(&*(S24 *)((int)this + 172), 0, 24);
+    return (int)this;
+}
+
+// ELight::~ELight()
+void ELight::Destruct()
+{
+    int v11;
+    int v5;
+
+    v11 = m_10;
+    _aligned_free((void *)v11);
+    m_10 = 0;
+    delete (D_0042c630 *)m_74;
+    m_74 = 0;
+    delete (D_0042c6e0 *)m_78;
+    m_78 = 0;
+    v5 = 0;
+    for (; v5 < 6; v5 = v5 + 1) {
+        _aligned_free((void *)Slot(((int *)((int)this + 148))[v5]));
+        ((int *)((int)this + 148))[v5] = 0;
+        _aligned_free((void *)Slot(((int *)((int)this + 172))[v5]));
+        ((int *)((int)this + 172))[v5] = 0;
+    }
+}
+
+// ELight::operator=(ELight&)
+int Class_0042a100::Func_0042a100(int a0)
+{
+    int v21;
+    int v11;
+    int v5;
+
+    v5 = m_0;
+    memcpy(this, (void *)a0, 368);
+    m_0 = v5;
+    m_10 = Func_006a6e50(*(int *)(a0 + 16), 22);  // StrDup
+    if (*(int *)(a0 + 116) != 0) {
+        v11 = (int)_aligned_malloc(16, 16);
+        m_74 = v11 != 0 ? ((ESpotLight *)v11)->Construct() : 0;
+        *(S16 *)m_74 = *(S16 *)*(int *)(a0 + 116);
+    }
+    if (*(int *)(a0 + 120) != 0) {
+        v21 = (int)_aligned_malloc(0x10c, 16);
+        m_78 = v21 != 0 ? ((EProjectedLight *)v21)->Construct() : 0;
+        *(S268 *)m_78 = *(S268 *)*(int *)(a0 + 120);
+        *(int *)(m_78 + 40) = 0;
+    }
+    Func_0042af40();  // ELight::InvalidateCachedData()
+    return (int)this;
+}
+
+// ELight::SetEnabled(bool)
+void ELight::SetEnabled(unsigned char a0)
+{
+    if (a0) {
+        m_c = m_c | 0x10000;
+        return;
+    }
+    m_c = m_c & -0x10001;
+}
+
+// ELight::InvalidateCachedData()
+void ELight::InvalidateCachedData()
+{
+    m_c = m_c & -0x20001;
+}
+
+int Class_0042b2a0::Func_0042b2a0(int a0, int a1, int a2)
+{
+    S20 v80;
+    S60 v43;
+    int v38;
+    int v34;
+    int v24;
+    int v19;
+    int v8;
+    int v157;
+    S24 v153;
+    S12 v117;
+    S12 v113;
+    S12 v94;
+    S12 v93;
+    S12 v92;
+    S12 v91;
+    S12 v83;
+    int v70;
+    float v59;
+    int v45;
+    S12 v39;
+    int v28;
+    float v26;
+    int v21;
+    int v11;
+    S12 v5;
+
+    ((ELight *)this)->UpdateCachedData();
+    if (m_8 == 3 && a1 != 0) {
+        ((ELight *)this)->UpdateCachedData();
+        *(S12 *)&v83 = *(S12 *)((int)this + 0x134);
+        ((Unk *)a1)->Func_00401e20(a0, ((Unk *)&v83)->Func_00401e80((int)&v91, 1e+05f));
+        return a0;
+    }
+    if ((m_c & 0x100) && a2 != 0) {
+        v157 = *(int *)(a2 + 16);
+        *(S12 *)&v5 = *(S12 *)(v157 + 64);
+        v11 = 0;
+        v8 = *(int *)(a2 + 168);
+        if (v8 != 0) {
+            v19 = *(int *)(a2 + 168);
+            v11 = ((Unk *)v19)->Func_00438b70("rootJ_1");  // ETriggerA8::FindBone
+            if (v11 == 0) {
+                v24 = *(int *)(a2 + 168);
+                v11 = ((EMesh *)v24)->GetJointFromID(0);
+            }
+        }
+        if (v11 != 0) {
+            v34 = *(int *)(a2 + 168);
+            *(S12 *)&v5 = *(S12 *)((Unk *)v34)->Func_00438d80((int)&v92, v11);
+        }
+        v38 = ((GameApp *)g_78bc20)->GetRenderCamera();
+        *(S12 *)&v93 = *(S12 *)(v38 + 8);
+        ((Unk *)((GameApp *)g_78bc20)->GetRenderCamera())->Func_004d1580((int)&v70, ((Unk *)&v5)->Func_00401e20((int)&v94, (int)&v93));
+        ((Unk *)((int)this + 0x128))->Func_00413050((int)&v39, ((Unk *)a2)->Func_004455b0((int)&v113));
+        ((Unk *)&v39)->Func_0042e140((int)&v28);
+        v26 = Func_0042e090((float)(v26 + v59));
+        ((Unk *)&v5)->Func_00401dc0(a0, ((Unk *)((GameApp *)g_78bc20)->GetRenderCamera())->Func_004d15e0((int)&v117, (int)&v28));
+        return a0;
+    }
+    *(S12 *)a0 = *(S12 *)((int)this + 0x128);
+    return a0;
+}
+
+int Class_0042b500::Func_0042b500()
+{
+    ((ELight *)this)->UpdateCachedData();
+    return m_78 + 48;
+}
+
+// ELight::GetInclusivePosition(EVec3 const*, EMeshEntity*)
+int ELight::GetInclusivePosition(int a0, int a1)
+{
+    S12 v26;
+    int v21;
+    int v11;
+    S12 v5;
+
+    v21 = *(int *)(g_78bc20 + 0x1cc);
+    v11 = *(int *)v21;
+    ((Unk *)((int)this + 20))->Func_00401e80((int)&v5, m_20);
+    if (!(m_c & 0x101) && *(float *)(v11 + 148) < 1.0f) {
+        ((Unk *)&v5)->Func_00413150(*(float *)(v11 + 148));
+    }
+    if ((m_c & 1) && *(float *)(v11 + 152) < 1.0f) {
+        ((Unk *)&v5)->Func_00413150(*(float *)(v11 + 152));
+    }
+    if ((m_c & 0x100)) {
+        ((Unk *)&v5)->Func_004130b0(v11 + 160);
+        if (*(float *)(v11 + 156) < 1.0f) {
+            ((Unk *)&v5)->Func_00413150(*(float *)(v11 + 156));
+        }
+    }
+    *(S12 *)a0 = *(S12 *)&v5;
+    return a0;
+}
+
+int Class_0042b7d0::Func_0042b7d0(int a0, unsigned char a1)
+{
+    ((Bits32<0, 5> *)&m_0)->v = a0;
+    m_0 = m_0 & 31;
+    ((Bits32<0, 1> *)&m_4)->v = a1;
+    m_4 = m_4 & 1;
+    return (int)this;
+}
+
+void Class_0042b830::Func_0042b830(int a0)
+{
+}
+
+int Class_0042b2a0::Func_0042b840(int a0, int a1, int a2)
+{
+    S20 v113;
+    S60 v94;
+    int v93;
+    int v92;
+    S12 v91;
+    S16 v83;
+    S16 v70;
+    int v59;
+    int v45;
+    int v39;
+    float v28;
+    float v26;
+    float v21;
+    float v11;
+    int v5;
+
+    v92 = (int)*(float *)a2;
+    if (v92 > 31) {
+        v45 = 31;
+        goto L_42b884;
+    }
+    if (v92 < 0) {
+        v45 = 0;
+        goto L_42b884;
+    }
+    v45 = v92;
+    L_42b884:;
+    v93 = (int)*(float *)(a2 + 4);
+    if (v93 > 31) {
+        v5 = 31;
+        goto L_42b8ba;
+    }
+    if (v93 < 0) {
+        v5 = 0;
+        goto L_42b8ba;
+    }
+    v5 = v93;
+    L_42b8ba:;
+    v39 = (v5 << 5) + v45;
+    v21 = 0.0f;
+    v26 = 0.0f;
+    v28 = 0.0f;
+    if (((unsigned short *)((int)this + 124))[a1] && ((unsigned short *)((int)this + 136))[a1]) {
+        v59 = ((unsigned short *)((int)this + 136))[a1] > 0x100 ? ((unsigned short *)((int *)((int)this + 148))[a1])[v39] : *(unsigned char *)(((int *)((int)this + 148))[a1] + v39);
+        *(S16 *)&v28 = *(S16 *)((Unk *)(v59 * 6 + ((int *)((int)this + 172))[a1]))->Func_0042e3d0((int)&v70);
+    } else {
+        *(S16 *)&v28 = *(S16 *)((Unk *)(v39 * 6 + ((int *)((int)this + 172))[a1]))->Func_0042e3d0((int)&v83);
+    }
+    v11 = v11 - ((Unk *)&v28)->Func_00401900(Func_0042b2a0((int)&v91, 0, 0));
+    *(S16 *)a0 = *(S16 *)&v28;
+    return a0;
+}
+
+int Class_0042ba20::Func_0042ba20(int a0, int a1)
+{
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    float v28;
+    float v26;
+    float v21;
+    int v11;
+    int v5;
+
+    v70 = (int)*(float *)a1;
+    if (v70 > 127) {
+        v45 = 127;
+        goto L_42ba5e;
+    }
+    if (v70 < 0) {
+        v45 = 0;
+        goto L_42ba5e;
+    }
+    v45 = v70;
+    L_42ba5e:;
+    v83 = (int)*(float *)(a1 + 4);
+    if (v83 > 127) {
+        v5 = 127;
+        goto L_42ba94;
+    }
+    if (v83 < 0) {
+        v5 = 0;
+        goto L_42ba94;
+    }
+    v5 = v83;
+    L_42ba94:;
+    v39 = (v5 << 7) + v45;
+    v21 = 0.0f;
+    v26 = 0.0f;
+    v28 = 0.0f;
+    if (m_7c && m_88) {
+        v59 = m_88 > 0x100 ? ((unsigned short *)m_94)[v39] : *(unsigned char *)(m_94 + v39);
+        *(S16 *)&v28 = *(S16 *)(m_ac + (v59 << 4));
+    } else {
+        *(S16 *)&v28 = *(S16 *)(m_ac + (v39 << 4));
+    }
+    *(S16 *)a0 = *(S16 *)&v28;
+    return a0;
+}
+
+// ELight::CleanupReferences()
+void ELight::CleanupReferences()
+{
+    if (m_78 != 0 && *(int *)(m_78 + 32) != 0 && Bool((int)((*(int *)(*(int *)(m_78 + 32) + 100) & 3) != 0))) {
+        *(int *)(m_78 + 32) = 0;
+    }
+}
+
+// ESpotLight::ESpotLight()
+int ESpotLight::Construct()
+{
+    m_0 = 0.0f;
+    m_4 = 0.0f;
+    m_8 = 0.0f;
+    m_c = 0.0f;
+    return (int)this;
+}
+
+// ESpotLight::~ESpotLight()
+void ESpotLight::Destruct()
+{
+}
+
+// EProjectedLight::EProjectedLight()
+int EProjectedLight::Construct()
+{
+    S24 v5;
+
+    m_0 = 9e+01f;
+    m_4 = 1e+03f;
+    m_8 = 1e+03f;
+    m_c = 1e+01f;
+    m_10 = 1e+04f;
+    m_14 = 1;
+    m_18 = 0;
+    m_1c = -1;
+    m_20 = 0;
+    m_24 = 0;
+    m_28 = 0;
+    m_2c = 0;
+    ((Unk *)((int)this + 48))->Func_0042e6f0();
+    return (int)this;
+}
+
+// EProjectedLight::~EProjectedLight()
+void EProjectedLight::Destruct()
+{
+    delete (D_004cad80 *)m_24;
+    m_24 = 0;
+    if (m_28 != 0) {
+        ((ERenderer *)*(int *)(g_78bc20 + 0x194))->DeleteTexture(m_28, 1);
+        m_28 = 0;
+    }
+}
+
+// ELightManager::ELightManager()
+int ELightManager::Construct()
+{
+    int v28;
+    S12 v26;
+    int v21;
+    S24 v11;
+    int v5;
+
+    ((EListBase *)this)->Construct(1);
+    v21 = (int)this + 24;
+    ((EListBase *)v21)->Construct(1);
+    v28 = (int)this + 48;
+    ((EListBase *)v28)->Construct(1);
+    v5 = (int)_aligned_malloc(48, 16);
+    m_48 = v5 != 0 ? ((Unk *)v5)->Func_0042dc00("Lights", 0x100, 0, 22) : 0;
+    return (int)this;
+}
+
+// ELightManager::~ELightManager()
+int ELightManager::Destruct()
+{
+    delete (D_0042dcd0 *)m_48;
+    m_48 = 0;
+    ((EListBase *)((int)this + 48))->Destruct();
+    ((EListBase *)((int)this + 24))->Destruct();
+    return ((EListBase *)this)->Destruct();
+}
+
+// ELightManager::AddLight()
+int ELightManager::AddLight()
+{
+    int v11;
+    int v5;
+
+    v5 = ((ELightManager *)m_48)->DisplayLightBlocks();
+    if (v5 == 0) {
+        return 0;
+    }
+    v11 = ((Unk *)m_48)->Func_0042e010(v5);
+    return v11;
+}
+
+// ELightManager::DeleteLight(ELight*)
+void ELightManager::DeleteLight(int a0)
+{
+    if (a0 == 0) {
+        return;
+    }
+    ((ELightManager *)m_48)->SetPsiLightColor(a0);
+}
+
+// ELightManager::UnregisterLight(ELight*)
+void ELightManager::UnregisterLight(int a0)
+{
+    int v5;
+
+    if (*(int *)(a0 + 88) != 0) {
+        ((EHaloManager *)*(int *)(g_78bc20 + 0x1bc))->DeleteHalo(*(int *)(a0 + 88));
+    }
+    v5 = ((EListBase *)this)->Find(a0, 0);
+    if (v5 != 0) {
+        ((EListBase *)this)->RemoveAt(v5);
+    }
+    v5 = ((EListBase *)((int)this + 24))->Find(a0, 0);
+    if (v5 != 0) {
+        ((EListBase *)((int)this + 24))->RemoveAt(v5);
+    }
+    v5 = ((EListBase *)((int)this + 48))->Find(a0, 0);
+    if (v5 != 0) {
+        ((EListBase *)((int)this + 48))->RemoveAt(v5);
+    }
+}
+
+// ELightManager::GetLight(unsigned int)
+int ELightManager::GetLight(int a0)
+{
+    if (a0 == 0) {
+        return 0;
+    }
+    return ((Unk *)m_48)->Func_0042e010(a0);
+}
+
+// ELightManager::CleanupReferences()
+void ELightManager::CleanupReferences()
+{
+    int v11;
+    int v5;
+
+    v11 = 0;
+    v5 = Elem<24, 0x170>(m_48, v11);
+    for (; v11 <= *(int *)(m_48 + 20); v11 = v11 + 1, v5 = v5 + 0x170) {
+        if (Bool((int)(*(int *)v5 != 0))) {
+            ((Unk *)v5)->Func_0042c5b0();  // ELight::CleanupReferences()
+        }
+    }
+}
+
+// ELightManager::SortLightsByType(ELightBlock*)
+void ELightManager::SortLightsByType(int a0)
+{
+    int v94;
+    int v93;
+    float v92;
+    int v91;
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v5 = 0;
+    v11 = 0;
+    for (; v59 = *(int *)(a0 + 96), v11 < v59; v11 = v11 + 1) {
+        v21 = ((int *)a0)[v11];
+        if (*(int *)(v21 + 8) == 4) {
+            v5 = v5 + 1;
+        }
+    }
+    v26 = 0;
+    for (; v26 < v5; v26 = v26 + 1) {
+        v28 = ((int *)a0)[v26];
+        if (*(int *)(v28 + 8) != 4) {
+            v39 = v26 + 1;
+            for (; v39 < *(int *)(a0 + 96); v39 = v39 + 1) {
+                v45 = ((int *)a0)[v39];
+                if (*(int *)(v45 + 8) == 4) {
+                    v91 = a0 + v39 * 4;
+                    v83 = a0 + v26 * 4;
+                    v70 = *(int *)v83;
+                    *(int *)v83 = *(int *)v91;
+                    *(int *)v91 = v70;
+                    v94 = a0 + v39 * 4 + 48;
+                    v93 = a0 + v26 * 4 + 48;
+                    v92 = *(float *)v93;
+                    *(float *)v93 = *(float *)v94;
+                    *(float *)v94 = v92;
+                    break;
+                }
+            }
+        }
+    }
+}
+
+// ELightManager::FindLightByName(char const*, EMesh*)
+int ELightManager::FindLightByName(int a0, int a1)
+{
+    int v11;
+    int v5;
+
+    if (a0 == 0) {
+        return 0;
+    }
+    v11 = 0;
+    v5 = Elem<24, 0x170>(m_48, v11);
+    for (; v11 <= *(int *)(m_48 + 20); v11 = v11 + 1, v5 = v5 + 0x170) {
+        if (!Bool((int)(*(int *)v5 != 0))) {
+            continue;
+        }
+        if (*(int *)(v5 + 16) != 0) {
+            if (strcmp((const char *)(*(int *)(v5 + 16)), (const char *)(a0)) == 0 && (a1 == 0 || a1 == *(int *)(v5 + 4))) {
+                return *(int *)v5;
+            }
+        }
+    }
+    return 0;
+}
+
+void Class_0042d9f0::Func_0042d9f0(int a0)
+{
+}
+
+void Class_0042da00::Func_0042da00()
+{
+}
+
+// ELightManager::RequestRenderSpheres(EMeshEntity*)
+void ELightManager::RequestRenderSpheres(int a0)
+{
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v26 = *(int *)(g_78bc20 + 0x1cc);
+    v21 = *(int *)v26;
+    v11 = 0;
+    v5 = Elem<24, 0x170>(m_48, v11);
+    for (; v11 <= *(int *)(m_48 + 20); v11 = v11 + 1, v5 = v5 + 0x170) {
+        if (!Bool((int)(*(int *)v5 != 0))) {
+            continue;
+        }
+        if ((*(int *)(v5 + 12) & 128)) {
+            *(S12 *)(v5 + 20) = *(S12 *)a0;
+        }
+    }
+    *(S12 *)(v21 + 172) = *(S12 *)a0;
+}
+
+void Class_0042dad0::Func_0042dad0()
+{
+    S12 v83;
+    S12 v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v39 = (int)"Unknown";
+    v28 = (int)"Ambient";
+    v26 = (int)"Point";
+    v21 = (int)"Directional";
+    v11 = (int)"Spot";
+    v5 = (int)"Projected";
+    v59 = 0;
+    v45 = Elem<24, 0x170>(m_48, v59);
+    for (; v59 <= *(int *)(m_48 + 20); v59 = v59 + 1, v45 = v45 + 0x170) {
+        if (!Bool((int)(*(int *)v45 != 0))) {
+            continue;
+        }
+        ((Unk *)v45)->Func_0042b2a0((int)&v83, 0, 0);
+        ((ELight *)v45)->GetInclusivePosition((int)&v70, 0);
+        *(int *)(v45 + 16) != 0 ? *(int *)(v45 + 16) : (int)"Unnamed";
+        (*(int *)(v45 + 12) & 1) ? (int)", dynamic" : (int)"";
+        (*(int *)(v45 + 12) & 16) ? (int)", switchable" : (int)"";
+        (*(int *)(v45 + 12) & 0x100) ? (int)", light rig" : (int)"";
+    }
+}
+
+int Class_0042dc00::Func_0042dc00(int a0, int a1, int a2, int a3)
+{
+    int v11;
+    int v5;
+
+    v11 = (int)_aligned_malloc(a1 * 0x170, 16);
+    m_18 = v11;
+    (int)strncpy((char *)(int)this, (const char *)a0, 12);
+    m_b = 0;
+    m_1c = a1;
+    m_c = a1;
+    m_28 = a3;
+    m_2c = a2;
+    v5 = 0;
+    for (; v5 < a1; v5 = v5 + 1) {
+        *(int *)(v5 * 0x170 + m_18) = 0;
+    }
+    m_14 = -1;
+    m_10 = 0;
+    m_20 = 0;
+    m_24 = -0x8000;
+    return (int)this;
+}
+
+void Class_0042dcd0::Func_0042dcd0()
+{
+    int v21;
+    int v11;
+    int v5;
+
+    if (m_18 != 0) {
+        v5 = 0;
+        v11 = v5 * 0x170 + m_18;
+        for (; v5 <= m_14; v5 = v5 + 1, v11 = v11 + 0x170) {
+            if (Bool((int)(*(int *)v11 != 0))) {
+                ((D_00429fc0 *)v11)->~D_00429fc0();
+            }
+        }
+        v21 = m_18;
+        _aligned_free((void *)v21);
+        m_18 = 0;
+    }
+}
+
+int Class_0042e010::Func_0042e010(int a0)
+{
+    int v5;
+
+    v5 = Func_0042e040(a0);
+    return v5;
+}
+
+int Class_0042e010::Func_0042e040(int a0)
+{
+    int v11;
+    int v5;
+
+    if (a0 != 0) {
+        v5 = a0 & 0xffff;
+        v11 = v5 * 0x170 + m_18;
+        if (*(int *)v11 == a0) {
+            return v11;
+        }
+    }
+    return 0;
+}
+
+float Func_0042e1e0(float a0)
+{
+    float v26;
+    int v21;
+    float v11;
+    float v5;
+
+    if (a0 > K(1.0f)) {
+        a0 = 1.0f;
+        goto L_42e222;
+    }
+    if (a0 < g_7021cc_f) {
+        a0 = -1.0f;
+        goto L_42e222;
+    }
+    a0 = a0;
+    L_42e222:;
+    v26 = acos(a0);
+    v11 = v26;
+    v5 = v11 * g_783280_f;
+    return Func_0042e090(v5);
+}
+
+float Func_0042e260(float a0, float a1)
+{
+    float v26;
+    int v21;
+    float v11;
+    float v5;
+
+    v26 = atan2(a0, a1);
+    v11 = v26;
+    v5 = v11 * g_783280_f;
+    return Func_0042e090(v5);
+}
+
+int Class_0042e2a0::Func_0042e2a0(int a0)
+{
+    float v117;
+    float v113;
+    float v94;
+    float v93;
+    float v92;
+    float v91;
+    float v83;
+    float v70;
+    float v59;
+    float v45;
+    float v39;
+    float v28;
+    float v26;
+    float v21;
+    float v11;
+    float v5;
+
+    v117 = m_0;
+    v113 = m_10;
+    v94 = m_20;
+    v93 = m_30;
+    v92 = m_4;
+    v91 = m_14;
+    v83 = m_24;
+    v70 = m_34;
+    v59 = m_8;
+    v45 = m_18;
+    v39 = m_28;
+    v28 = m_38;
+    v26 = m_c;
+    v21 = m_1c;
+    v11 = m_2c;
+    v5 = m_3c;
+    *(float *)a0 = v117;
+    *(float *)(a0 + 4) = v113;
+    *(float *)(a0 + 8) = v94;
+    *(float *)(a0 + 12) = v93;
+    *(float *)(a0 + 16) = v92;
+    *(float *)(a0 + 20) = v91;
+    *(float *)(a0 + 24) = v83;
+    *(float *)(a0 + 28) = v70;
+    *(float *)(a0 + 32) = v59;
+    *(float *)(a0 + 36) = v45;
+    *(float *)(a0 + 40) = v39;
+    *(float *)(a0 + 44) = v28;
+    *(float *)(a0 + 48) = v26;
+    *(float *)(a0 + 52) = v21;
+    *(float *)(a0 + 56) = v11;
+    *(float *)(a0 + 60) = v5;
+    return a0;
+}
+
+int Class_0042e4c0::Func_0042e4c0(int a0)
+{
+    float v21;
+    float v11;
+    float v5;
+
+    v21 = (float)((SBits<0, 11> *)&m_0)->v * 0.0009775171f;
+    v11 = (float)((SBits<11, 11> *)&m_0)->v * 0.0009775171f;
+    v5 = (float)((SBits<22, 10> *)&m_0)->v * 0.0019569471f;
+    *(float *)a0 = v21;
+    *(float *)(a0 + 4) = v11;
+    *(float *)(a0 + 8) = v5;
+    return a0;
+}
+
+float Class_0042e540::Func_0042e540()
+{
+    float v39;
+    S24 v28;
+    S12 v26;
+    float v21;
+    float v11;
+    float v5;
+
+    ((Unk *)((Unk *)((int)this + 12))->Func_00401e20((int)&v26, (int)this))->Func_00401e80((int)&v21, 0.5f);
+    if (v21 > v11) {
+        v39 = v21;
+    } else {
+        v39 = v11;
+    }
+    return v39 > v5 ? v39 : v5;
+}
+
+int Class_0042e5c0::Func_0042e5c0(int a0, int a1)
+{
+    float v21;
+    float v11;
+    float v5;
+
+    v5 = *(float *)a1 > m_c ? m_c : *(float *)a1 < m_0 ? m_0 : *(float *)a1;
+    v11 = *(float *)(a1 + 4) > m_10 ? m_10 : *(float *)(a1 + 4) < m_4 ? m_4 : *(float *)(a1 + 4);
+    v21 = *(float *)(a1 + 8) > m_14 ? m_14 : *(float *)(a1 + 8) < m_8 ? m_8 : *(float *)(a1 + 8);
+    *(float *)a0 = v5;
+    *(float *)(a0 + 4) = v11;
+    *(float *)(a0 + 8) = v21;
+    return a0;
+}
+
+int Class_0042e6f0::Func_0042e6f0()
+{
+    S8 v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    m_0 = 0;
+    v11 = 6;
+    v5 = (int)this + 4;
+    while ((v11 = v11 - 1) >= 0) {
+        *(float *)(v5 + 8) = 0.0f;
+        *(float *)(v5 + 4) = 0.0f;
+        *(float *)v5 = 0.0f;
+        v5 = v5 + 16;
+    }
+    v26 = 8;
+    v21 = (int)this + 100;
+    while ((v26 = v26 - 1) >= 0) {
+        *(float *)(v21 + 8) = 0.0f;
+        *(float *)(v21 + 4) = 0.0f;
+        *(float *)v21 = 0.0f;
+        v21 = v21 + 12;
+    }
+    ((Unk *)((int)this + 196))->Func_00413970();
+    return (int)this;
+}
+
+int Class_0042e790::Func_0042e790(int a0)
+{
+    S24 v45;
+    S36 v39;
+    S12 v28;
+    float v26;
+    float v21;
+    float v11;
+    S12 v5;
+
+    ((Unk *)((Unk *)(a0 + 12))->Func_00401dc0((int)&v28, a0))->Func_00401e80((int)this, 0.5f);
+    v26 = 1.0f;
+    v21 = 1.0f;
+    v11 = 1.0f;
+    ((Unk *)((Unk *)(a0 + 12))->Func_00401e20((int)&v39, a0))->Func_00401e80((int)&v5, 0.5f);
+    m_c = ((Unk *)&v5)->Func_00401900((int)&v26) / 3.0f;
+    return (int)this;
+}

@@ -1,0 +1,283 @@
+// First pass, MMGravityEntity.cpp.
+
+#include "firstpass.h"
+
+struct S8 { int m[2]; };
+struct S12 { int m[3]; };
+struct S16 { int m[4]; };
+struct S28 { int m[7]; };
+struct S44 { int m[11]; };
+struct S56 { int m[14]; };
+
+// globals, named after their address
+extern char g_71327c_c;
+extern char g_795870_c;
+extern float g_703fb8_f;
+extern int g_795868;
+
+extern "C" __declspec(dllimport) int __stdcall TlsGetValue(int);
+
+// member functions of any class
+struct Unk {
+    int Func_00408d40(int);
+    int Func_00408db0();
+    int Func_0040ac00(int, int, int);
+    int Func_00413100(int);
+    float Func_00413310();
+    int Func_00413410(int);
+    int Func_00432d30(int, float, int);
+    int Func_0046df70(int, int);
+    int Func_0046e040();
+    int Func_005eba80(int);
+    int Func_005ec2c0();
+    int Func_005ec320();
+};
+
+void ForceLink_MMGravityEntity();
+int Func_004135c0(int, float, int);
+unsigned char Func_005ebfe0(int);
+
+class Class_005ec2c0 : public Unk {
+public:
+    int Func_005ec2c0();
+
+    int m_0;
+    int m_4;
+};
+
+class Class_005ec320 : public Unk {
+public:
+    int Func_005ec320();
+
+    int m_0;
+    int m_4;
+};
+
+class ECollisionManager : public Unk {
+public:
+    int CheckSplines(int, int);
+};
+
+class EEntity : public Unk {
+public:
+    unsigned char GetValue_00421890(const char *, int);
+};
+
+class ELineCollision : public Unk {
+public:
+    float GetT_00430690(int, float);
+};
+
+class EMMGravityEntity : public Unk {
+public:
+    int Construct(int a0, int a1);
+    int Func_005eba80(int a0);
+    void DoBetterWork(int a0);
+    bool GetCoarseVolumetricGravity(int a0, int a1);
+    unsigned char GetSplineGravity(int a0, int a1);
+    bool GetSmoothedSurfaceGravity(int, int);
+
+    int m_0;
+};
+
+class EMeshEntity : public Unk {
+public:
+    int Construct(int, int);
+    int Destruct();
+};
+
+class EScriptObject : public Unk {
+public:
+    unsigned char GetTableValue_005cb410(const char *, int);
+};
+
+// ForceLink_MMGravityEntity()
+void ForceLink_MMGravityEntity()
+{
+}
+
+// EMMGravityEntity::EMMGravityEntity(EDomain*, char const*)
+int EMMGravityEntity::Construct(int a0, int a1)
+{
+    ((EMeshEntity *)this)->Construct(a0, a1);
+    m_0 = (int)&g_71327c_c;
+    ((Unk *)((int)this + 0x110))->Func_0046df70(0, 0);
+    return (int)this;
+}
+
+int EMMGravityEntity::Func_005eba80(int a0)
+{
+    S28 v5;
+
+    ((Unk *)((int)this + 0x110))->Func_0046e040();
+    ((EMeshEntity *)this)->Destruct();
+    if ((a0 & 1)) {
+        _aligned_free((void *)(int)this);
+    }
+    return (int)this;
+}
+
+// EMMGravityEntity::DoBetterWork(EEntity*)
+void EMMGravityEntity::DoBetterWork(int a0)
+{
+    int v26;
+    float v21;
+    float v11;
+    float v5;
+
+    v26 = *(int *)(a0 + 16);
+    v5 = 0.0f;
+    v11 = 0.0f;
+    v21 = 0.0f;
+    if (GetSplineGravity(v26, (int)&v21)) {
+        *(S12 *)(v26 + 236) = *(S12 *)&v21;
+        return;
+    }
+    if (GetSmoothedSurfaceGravity(v26, (int)&v21)) {
+        *(S12 *)(v26 + 236) = *(S12 *)&v21;
+        return;
+    }
+    if (GetCoarseVolumetricGravity(v26, (int)&v21)) {
+        *(S12 *)(v26 + 236) = *(S12 *)&v21;
+    }
+}
+
+unsigned char Func_005ebfe0(int a0)
+{
+    int v11;
+    int v5;
+
+    v5 = (unsigned int)a0 >> 28 & 15;
+    if (v5 != 14 && v5 != 15 && v5 != 8) {
+        v11 = 0;
+    } else {
+        v11 = 1;
+    }
+    return (unsigned char)v11;
+}
+
+// EMMGravityEntity::GetCoarseVolumetricGravity(EPhysics*, EVec3&)
+bool EMMGravityEntity::GetCoarseVolumetricGravity(int a0, int a1)
+{
+    S44 v45;
+    int v39;
+    S12 v28;
+    int v26;
+    float v21;
+    float v11;
+    float v5;
+
+    v26 = 0;
+    v39 = *(int *)(a0 + 80);
+    ((EEntity *)v39)->GetValue_00421890("current_gravity_volume", (int)&v26);
+    if (v26 == 0) {
+        return false;
+    }
+    v21 = 0.0f;
+    v11 = 0.0f;
+    v5 = 0.0f;
+    if (!((EScriptObject *)v26)->GetTableValue_005cb410("up_x", (int)&v21) || !((EScriptObject *)v26)->GetTableValue_005cb410("up_y", (int)&v11) || !((EScriptObject *)v26)->GetTableValue_005cb410("up_z", (int)&v5)) {
+        return false;
+    }
+    ((Unk *)&v21)->Func_00413310();  // Vector3::Normalize
+    *(S12 *)a1 = *(S12 *)((Unk *)&v21)->Func_00413410((int)&v28);
+    return true;
+}
+
+// EMMGravityEntity::GetSplineGravity(EPhysics*, EVec3&)
+unsigned char EMMGravityEntity::GetSplineGravity(int a0, int a1)
+{
+    S16 v34;
+    int v24;
+    int v19;
+    int v8;
+    int v157;
+    int v153;
+    int v117;
+    S12 v113;
+    float v94;
+    unsigned char v93;
+    unsigned char v92;
+    S12 v91;
+    S12 v83;
+    int v70;
+    S8 v59;
+    float v45;
+    S12 v39;
+    float v28;
+    float v26;
+    float v21;
+    float v11;
+    int v5;
+
+    v21 = 0.0f;
+    v26 = 0.0f;
+    v28 = 0.0f;
+    *(S12 *)&v70 = *(S12 *)(a0 + 64);
+    *(S12 *)&v28 = *(S12 *)&v70;
+    v94 = *(float *)(a0 + 0x130);
+    ((Unk *)&v28)->Func_00413100(Func_004135c0((int)&v83, v94 < g_703fb8_f ? v94 : 3e+02f, a0 + 224));
+    v11 = 5e+01f;
+    v117 = TlsGetValue(g_795868);
+    if (v117 != (int)&g_795870_c) {
+        v153 = 0;
+    }
+    if (v117 != 0) {
+        v157 = v117;
+        goto L_5ec1d5;
+    }
+    v157 = (int)&g_795870_c;
+    L_5ec1d5:;
+    ((Unk *)&v39)->Func_00408d40(v157);
+    v19 = *(int *)(a0 + 88);
+    v5 = ((ECollisionManager *)v19)->CheckSplines((int)&v28, 0);
+    for (; v5 != 0; v5 = *(int *)(v5 + 36)) {
+        if (*(int *)*(int *)(v5 + 4) != 0) {
+            v24 = *(int *)(*(int *)*(int *)(v5 + 4) + 32);
+            if (!strncmp((const char *)v24, "splGrav", 7)) {
+                v45 = ((ELineCollision *)*(int *)(v5 + 4))->GetT_00430690(*(unsigned short *)(v5 + 18), *(float *)(v5 + 12));
+                *(S12 *)a1 = *(S12 *)((Unk *)*(int *)(v5 + 4))->Func_00432d30((int)&v91, v45, 0);
+                v92 = 1;
+                ((Unk *)&v39)->Func_00408db0();
+                return v92;
+            }
+        }
+    }
+    v93 = 0;
+    ((Unk *)&v39)->Func_00408db0();
+    return v93;
+}
+
+int Class_005ec2c0::Func_005ec2c0()
+{
+    int v26;
+    int v21;
+    S56 v11;
+    int v5;
+
+    v26 = m_4;
+    v21 = m_0;
+    if (K(1)) {
+        v5 = v26;
+        for (; v5 < v26 + 1; v5 = v5 + 1) {
+        }
+    }
+    return ((Unk *)v21)->Func_0040ac00(4, v26, 1);
+}
+
+int Class_005ec320::Func_005ec320()
+{
+    int v26;
+    int v21;
+    S56 v11;
+    int v5;
+
+    v26 = m_4;
+    v21 = m_0;
+    if (K(1)) {
+        v5 = v26;
+        for (; v5 < v26 + 1; v5 = v5 + 1) {
+        }
+    }
+    return ((Unk *)v21)->Func_0040ac00(4, v26, 1);
+}

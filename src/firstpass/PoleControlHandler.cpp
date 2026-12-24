@@ -1,0 +1,224 @@
+// First pass, PoleControlHandler.cpp.
+
+#include "firstpass.h"
+
+struct S12 { int m[3]; };
+struct S24 { int m[6]; };
+struct S32 { int m[8]; };
+struct S40 { int m[10]; };
+
+// globals, named after their address
+extern int g_77e930;
+extern int g_77e9b4;
+extern int g_77e9b8;
+extern int g_77e9c0;
+extern int g_78bc20;
+
+// member functions of any class
+struct Unk {
+    int Func_00401dc0(int, int);
+    int Func_00401e20(int, int);
+    int Func_00401e80(int, float);
+    float Func_00413310();
+    float Func_004134e0();
+    int Func_004137f0(int, int);
+    int Func_00445e40(int);
+    int Func_00494c10();
+    int Func_004e5d90();
+    int Func_00543ba0(int);
+    int Func_005f25c0(int, float);
+};
+
+int Func_005438a0(int, int, int, float);
+
+class EControlHandler : public Unk {
+public:
+    int CleanupReferences();
+    int ControlsNeedBothHands(int);
+    bool Deactivate();
+    int Detach_IgnoreEntity(int, float);
+    int GetCurrentAnim(int);
+    static bool InActions(int, int, int, int);
+    int LevelInit();
+};
+
+class EMeshEntity : public Unk {
+public:
+    int TransformApplyVelocity(int);
+};
+
+class EPhysics : public Unk {
+public:
+    unsigned char SetAbsPosition(int, int);
+};
+
+class EPoleControlHandler : public Unk {
+public:
+    void LevelInit();
+    void CleanupReferences();
+    bool Deactivate();
+    unsigned char MoveAwayFromThePole(float a0);
+    unsigned char detach(float a0);
+    void HandleTransition(int a0);
+
+    char pad0[0x120];
+    int m_120;
+    char pad124[0x10c];
+    int m_230;
+    char pad234[0x10];
+    unsigned char m_244;
+};
+
+class EScriptObject : public Unk {
+public:
+    static unsigned char CallMethodf(int, const char *, const char *, int, int);
+};
+
+class GameApp : public Unk {
+public:
+    unsigned char SetControlHandler(int, int);
+};
+
+// EPoleControlHandler::LevelInit()
+void EPoleControlHandler::LevelInit()
+{
+    ((EControlHandler *)this)->LevelInit();
+    m_230 = 0;
+}
+
+// EPoleControlHandler::CleanupReferences()
+void EPoleControlHandler::CleanupReferences()
+{
+    ((EControlHandler *)this)->CleanupReferences();
+    if (m_230 != 0 && Bool((int)((*(int *)(m_230 + 100) & 3) != 0))) {
+        m_230 = 0;
+    }
+}
+
+// EPoleControlHandler::Deactivate()
+bool EPoleControlHandler::Deactivate()
+{
+    ((EControlHandler *)this)->Deactivate();
+    ((EControlHandler *)this)->ControlsNeedBothHands(0);
+    Func_00543ba0(-1);  // EPoleControlHandler::HandleTransition(int)
+    if (!((Bits8<0, 1> *)&m_244)->v) {
+        detach(1.0f);
+    }
+    m_230 = 0;
+    return true;
+}
+
+int Func_005438a0(int a0, int a1, int a2, float a3)
+{
+    float v45;
+    S12 v39;
+    float v28;
+    float v26;
+    S40 v21;
+    S12 v11;
+    float v5;
+
+    ((Unk *)a1)->Func_00401dc0((int)&v11, a2);
+    v5 = ((Unk *)&v11)->Func_00413310();  // Vector3::Normalize
+    v26 = ((Unk *)a1)->Func_004134e0();  // Vector3::Length
+    if (v26 > a3) {
+        v28 = v26;
+    } else {
+        v28 = a3;
+    }
+    if (v5 < v28) {
+        v45 = v5;
+    } else {
+        v45 = v28;
+    }
+    v5 = v45;
+    ((Unk *)&v11)->Func_00401e80(a0, v5);
+    return a0;
+}
+
+// EPoleControlHandler::MoveAwayFromThePole(float)
+unsigned char EPoleControlHandler::MoveAwayFromThePole(float a0)
+{
+    S24 v94;
+    S12 v93;
+    S12 v92;
+    float v91;
+    float v83;
+    float v70;
+    S12 v59;
+    float v45;
+    float v39;
+    float v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v11 = Func_004e5d90();
+    v26 = *(int *)(v11 + 16);
+    v5 = ((EControlHandler *)this)->GetCurrentAnim(0);
+    v21 = v26 + 16;
+    v45 = 0.0f;
+    v39 = 0.0f;
+    v28 = a0;
+    ((Unk *)v5)->Func_00494c10();
+    *(S12 *)(v5 + 20) = *(S12 *)&v45;
+    ((Bits8<1, 1> *)&*(unsigned char *)(v5 + 15))->v = 1;
+    v91 = 0.0f;
+    v83 = 0.0f;
+    v70 = a0;
+    ((Unk *)v21)->Func_004137f0((int)&v92, (int)&v91);
+    *(S12 *)&v59 = *(S12 *)(v26 + 64);
+    return ((EPhysics *)v26)->SetAbsPosition(((Unk *)&v59)->Func_00401e20((int)&v93, (int)&v92), 1);
+}
+
+// EPoleControlHandler::detach(float)
+unsigned char EPoleControlHandler::detach(float a0)
+{
+    S32 v39;
+    float v28;
+    float v26;
+    float v21;
+    int v11;
+    int v5;
+
+    v5 = Func_004e5d90();
+    v11 = *(int *)(v5 + 16);
+    ((Unk *)v5)->Func_005f25c0(m_230, a0);
+    ((EControlHandler *)this)->Detach_IgnoreEntity(m_230, 0.0f);
+    if (!EControlHandler::InActions((int)this, g_77e9b4, g_77e930, 0)) {
+        v28 = 0.0f;
+        v26 = 0.0f;
+        v21 = -4e+02f;
+        ((EMeshEntity *)v5)->TransformApplyVelocity((int)&v28);
+    }
+    ((Unk *)v5)->Func_00445e40(29);
+    ((Unk *)v5)->Func_00445e40(30);
+    *(int *)(v11 + 160) = 0;
+    ((Bits8<0, 1> *)&m_244)->v = 1;
+    return ((GameApp *)g_78bc20)->SetControlHandler(0, 0);
+}
+
+// EPoleControlHandler::HandleTransition(int)
+void EPoleControlHandler::HandleTransition(int a0)
+{
+    int v21;
+    int v11;
+    int v5;
+
+    if (a0 == m_120) {
+        return;
+    }
+    m_120 = a0;
+    v11 = 0;
+    if (a0 == g_77e9c0) {
+        v11 = 1;
+    } else {
+        if (a0 == g_77e9b8) {
+            v11 = -1;
+        }
+    }
+    v21 = Func_004e5d90();
+    v5 = *(int *)(v21 + 12);
+    EScriptObject::CallMethodf(v5, "onEnablePoleFX", "ie", v11, m_230);
+}

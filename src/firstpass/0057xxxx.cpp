@@ -28,35 +28,17 @@ struct Unk {
     int Func_00401e20(int, int);
     int Func_00401e80(int, float);
     int Func_0040bb00();
-    int Func_0040ffc0(int);
-    int Func_004141a0(int);
     int Func_00418c80(int, int, int, int);
     int Func_00418cb0(int, int);
-    int Func_004241c0(int, int, float, float, int, int, int);
     int Func_004378b0();
-    int Func_00438390();
     int Func_00438b70(int);
     int Func_00455500();
-    int Func_00466a40(int);
-    bool Func_0046ca80(int, int, int);
-    int Func_0047fcc0(const char *, int, int);
     int Func_00492720();
-    int Func_0049b820(int, int, int, int, int, int);
-    int Func_004a1100(int, int, int, float, int);
-    int Func_004ed150(int, int);
-    int Func_004fa5a0();
-    int Func_005079c0(int, int);
     int Func_0057ba10(int);
-    unsigned char Func_005d12b0(int, const char *);
-    unsigned char Func_005d1cb0(int, const char *, int, int);
-    unsigned char Func_005d1e30(int, const char *, int);
     int Func_00692890(int);
-    int Func_006a5620(int);
 };
 
-int Func_004022e0(const char *);
 int Func_0041c5c0(int, int);
-bool Func_00454b10();
 void Func_00570100();
 int Func_00570510(int);
 int Func_005706e0(int);
@@ -72,13 +54,6 @@ int Func_005762a0(int);
 void Func_005765d0();
 int Func_0057c050(int);
 int Func_0057c2d0(int);
-bool Func_005af750(int, int, int);
-int Func_005af7a0(int);
-int Func_005afff0(int, int, int, int);
-int Func_005b01b0(int, int, int);
-int Func_005b01e0(int, int, int);
-float Func_005b0230(int, int, int);
-int Func_005b02b0(int, int, int);
 int Func_005b0330(int, int, int, int);
 int Func_005b06a0(int, int);
 bool Func_005b07c0(int, const char *, int);
@@ -88,6 +63,13 @@ int Func_006af080(int, int);
 float Func_006af380(int, int);
 int Func_006afa10(int, int, int);
 int Func_006b0180(int, int);
+int GetScriptName(int);
+int Lua_LSOToEntity(int, int, int, int);
+int Lua_LSOToMesh(int, int, int);
+int Lua_LSOToMeshEntity(int, int, int);
+float Lua_ToNumberStrict(int, int, int);
+int Lua_ToStringStrict(int, int, int);
+bool _lh_checkArgs(int, int, int);
 
 class Class_0057ba10 : public Unk {
 public:
@@ -95,6 +77,76 @@ public:
 
     char pad0[0xa8];
     int m_a8;
+};
+
+class DebugTextHelper : public Unk {
+public:
+    int Construct(int, int);
+};
+
+class ECollisionTree : public Unk {
+public:
+    int DebugDumpMem(int);
+};
+
+class EFont : public Unk {
+public:
+    int Display3dText(int, int, float, float, int, int, int);
+};
+
+class EGameTextureManager : public Unk {
+public:
+    int AddTexture(const char *, int, int);
+};
+
+class ELineParticleEntity : public Unk {
+public:
+    int DrawCurve(int, int, int, int, int, int);
+    int DrawSkeleton(int, int, int, float, int);
+};
+
+class EListBase : public Unk {
+public:
+    int FindIndex(int);
+};
+
+class EMesh : public Unk {
+public:
+    int GetInclusiveTrans();
+};
+
+class EMeshManager : public Unk {
+public:
+    static bool Initialize();
+};
+
+class EPhysics : public Unk {
+public:
+    int GetTriCache(int);
+    bool SafeSetAbsPosition(int, int, int);
+};
+
+class EScriptVM : public Unk {
+public:
+    unsigned char CheckOrCreateTable(int, const char *);
+    unsigned char GetScriptTableBitfield(int, const char *, int);
+    unsigned char SetScriptTableBitfield(int, const char *, int, int);
+};
+
+class ETriCache : public Unk {
+public:
+    int Fill(int);
+};
+
+class GameApp : public Unk {
+public:
+    int GetCurrentCamera();
+    int ShowDebugMemory(int, int);
+};
+
+class SingletonDFConsole : public Unk {
+public:
+    static int AddString(const char *);
 };
 
 void Func_00570100()
@@ -129,18 +181,18 @@ int Func_00570510(int a0)
     int v5;
 
     v5 = Func_006aef20(a0);  // lua_gettop
-    if (!Func_005af750(a0, 6, 11)) {  // CheckArgs
+    if (!_lh_checkArgs(a0, 6, 11)) {
         return 0;
     }
-    v157 = Func_005b0230(a0, 1, 0);  // GetNumberArg
-    v153 = Func_005b0230(a0, 2, 0);  // GetNumberArg
-    v117 = Func_005b0230(a0, 3, 0);  // GetNumberArg
+    v157 = Lua_ToNumberStrict(a0, 1, 0);
+    v153 = Lua_ToNumberStrict(a0, 2, 0);
+    v117 = Lua_ToNumberStrict(a0, 3, 0);
     v26 = v157;
     v21 = v153;
     v11 = v117;
-    v24 = Func_005b0230(a0, 4, 0);  // GetNumberArg
-    v19 = Func_005b0230(a0, 5, 0);  // GetNumberArg
-    v8 = Func_005b0230(a0, 6, 0);  // GetNumberArg
+    v24 = Lua_ToNumberStrict(a0, 4, 0);
+    v19 = Lua_ToNumberStrict(a0, 5, 0);
+    v8 = Lua_ToNumberStrict(a0, 6, 0);
     v70 = v24;
     v59 = v19;
     v45 = v8;
@@ -156,7 +208,7 @@ int Func_00570510(int a0)
     v83 = v34;
     *(S16 *)&v39 = *(S16 *)v83;
     if (v5 >= 11) {
-        v38 = Func_005b0230(a0, 11, 1);  // GetNumberArg
+        v38 = Lua_ToNumberStrict(a0, 11, 1);
     } else {
         v38 = 0.0f;
     }
@@ -189,16 +241,16 @@ int Func_005706e0(int a0)
     float v5;
 
     v11 = Func_006aef20(a0);  // lua_gettop
-    if (!Func_005af750(a0, 4, 8)) {  // CheckArgs
+    if (!_lh_checkArgs(a0, 4, 8)) {
         return 0;
     }
-    v113 = Func_005b0230(a0, 1, 0);  // GetNumberArg
-    v94 = Func_005b0230(a0, 2, 0);  // GetNumberArg
-    v93 = Func_005b0230(a0, 3, 0);  // GetNumberArg
+    v113 = Lua_ToNumberStrict(a0, 1, 0);
+    v94 = Lua_ToNumberStrict(a0, 2, 0);
+    v93 = Lua_ToNumberStrict(a0, 3, 0);
     v28 = v113;
     v26 = v94;
     v21 = v93;
-    v5 = Func_005b0230(a0, 4, 0);  // GetNumberArg
+    v5 = Lua_ToNumberStrict(a0, 4, 0);
     if (v11 >= 5) {
         v8 = Func_005b0330((int)&v59, a0, 5, 1);  // GetColorArg
     } else {
@@ -234,25 +286,25 @@ int Func_00570870(int a0)
     int v5;
 
     v5 = Func_006aef20(a0);  // lua_gettop
-    if (!Func_005af750(a0, 4, 5)) {  // CheckArgs
+    if (!_lh_checkArgs(a0, 4, 5)) {
         return 0;
     }
-    v83 = Func_005b0230(a0, 1, 0);  // GetNumberArg
-    v70 = Func_005b0230(a0, 2, 0);  // GetNumberArg
-    v59 = Func_005b0230(a0, 3, 0);  // GetNumberArg
+    v83 = Lua_ToNumberStrict(a0, 1, 0);
+    v70 = Lua_ToNumberStrict(a0, 2, 0);
+    v59 = Lua_ToNumberStrict(a0, 3, 0);
     v26 = v83;
     v21 = v70;
     v11 = v59;
-    v45 = Func_005b02b0(a0, 4, 0);  // GetStringArg
+    v45 = Lua_ToStringStrict(a0, 4, 0);
     if (v5 >= 5) {
-        v92 = Func_005b0230(a0, 5, 1);  // GetNumberArg
+        v92 = Lua_ToNumberStrict(a0, 5, 1);
     } else {
         v92 = 1.0f;
     }
     v39 = v92;
-    v91 = ((Unk *)(g_78bc20 + 0x20c))->Func_006a5620(2);  // ResourceList::GetFromBack
+    v91 = ((EListBase *)(g_78bc20 + 0x20c))->FindIndex(2);
     v28 = *(int *)(v91 + 8);
-    ((Unk *)v28)->Func_004241c0((int)&v26, v45, v39, 6e+03f, (int)&g_791508_c, (int)&g_7952b0_c, 1);
+    ((EFont *)v28)->Display3dText((int)&v26, v45, v39, 6e+03f, (int)&g_791508_c, (int)&g_7952b0_c, 1);
     return 0;
 }
 
@@ -270,7 +322,7 @@ int Func_00571120()
     int v5;
 
     if (g_783a30 == 0) {
-        Func_00454b10();
+        EMeshManager::Initialize();
     }
     v45 = g_783a30;
     v26 = v45;
@@ -289,7 +341,7 @@ int Func_00571120()
             } else {
                 v39 = *(int *)v28;
             }
-            ((Unk *)*(int *)(v28 + 128))->Func_004141a0(v39);
+            ((ECollisionTree *)*(int *)(v28 + 128))->DebugDumpMem(v39);
         }
     }
     return 0;
@@ -318,11 +370,11 @@ int Func_00571bf0(int a0)
     S12 v5;
 
     v11 = Func_006aef20(a0);  // lua_gettop
-    if (!Func_005af750(a0, 0, 0)) {  // CheckArgs
+    if (!_lh_checkArgs(a0, 0, 0)) {
         return 0;
     }
     v26 = *(int *)(g_78bc20 + 0x818c);
-    v21 = ((Unk *)g_78bc20)->Func_004fa5a0();
+    v21 = ((GameApp *)g_78bc20)->GetCurrentCamera();
     v92 = *(int *)(v26 + 16);
     v117 = -*(float *)(v21 + 88);
     v113 = -*(float *)(v21 + 104);
@@ -333,7 +385,7 @@ int Func_00571bf0(int a0)
     ((Unk *)((Unk *)&v45)->Func_00401e80((int)&v59, 2.8e+02f))->Func_00401e20((int)&v5, ((Unk *)(v92 + 224))->Func_00401e80((int)&v70, 8e+01f));
     *(S12 *)&v83 = *(S12 *)(v21 + 8);
     v157 = *(int *)(v26 + 16);
-    ((Unk *)v157)->Func_0046ca80(((Unk *)&v83)->Func_00401dc0((int)&v91, (int)&v5), 3, 0);
+    ((EPhysics *)v157)->SafeSetAbsPosition(((Unk *)&v83)->Func_00401dc0((int)&v91, (int)&v5), 3, 0);
     return 0;
 }
 
@@ -349,10 +401,10 @@ int Func_00571f70(int a0)
     int v5;
 
     v5 = Func_006aef20(a0);  // lua_gettop
-    if (!Func_005af750(a0, 1, 1)) {  // CheckArgs
+    if (!_lh_checkArgs(a0, 1, 1)) {
         return 0;
     }
-    v11 = Func_005b01e0(a0, 1, 0);  // GetTriggerA8Arg
+    v11 = Lua_LSOToMesh(a0, 1, 0);
     if (v11 == 0) {
         return 0;
     }
@@ -411,48 +463,48 @@ int Func_005739b0(int a0)
     int v5;
 
     v5 = Func_006aef20(a0);  // lua_gettop
-    if (!Func_005af750(a0, 0, 0)) {  // CheckArgs
+    if (!_lh_checkArgs(a0, 0, 0)) {
         return 0;
     }
     v26 = *(int *)(g_78bc20 + 0x818c);
     v21 = *(int *)(v26 + 12);
     v11 = g_78bc20 + 0x9a34;
-    ((Unk *)v11)->Func_005d12b0(v21, "saved.bitfieldtest");
-    ((Unk *)v11)->Func_005d1cb0(v21, "saved.bitfieldtest", 0, 1);
-    if (!((Unk *)v11)->Func_005d1e30(v21, "saved.bitfieldtest", 0)) {
-        Func_004022e0("Test 1 Failed!");
+    ((EScriptVM *)v11)->CheckOrCreateTable(v21, "saved.bitfieldtest");
+    ((EScriptVM *)v11)->SetScriptTableBitfield(v21, "saved.bitfieldtest", 0, 1);
+    if (!((EScriptVM *)v11)->GetScriptTableBitfield(v21, "saved.bitfieldtest", 0)) {
+        SingletonDFConsole::AddString("Test 1 Failed!");
     } else {
-        Func_004022e0("Test 1 Passed!");
+        SingletonDFConsole::AddString("Test 1 Passed!");
     }
-    ((Unk *)v11)->Func_005d1cb0(v21, "saved.bitfieldtest", 27, 1);
-    if (!((Unk *)v11)->Func_005d1e30(v21, "saved.bitfieldtest", 27)) {
-        Func_004022e0("Test 2 Failed!");
+    ((EScriptVM *)v11)->SetScriptTableBitfield(v21, "saved.bitfieldtest", 27, 1);
+    if (!((EScriptVM *)v11)->GetScriptTableBitfield(v21, "saved.bitfieldtest", 27)) {
+        SingletonDFConsole::AddString("Test 2 Failed!");
     } else {
-        Func_004022e0("Test 2 Passed!");
+        SingletonDFConsole::AddString("Test 2 Passed!");
     }
-    ((Unk *)v11)->Func_005d1cb0(v21, "saved.bitfieldtest", 107, 1);
-    if (!((Unk *)v11)->Func_005d1e30(v21, "saved.bitfieldtest", 107)) {
-        Func_004022e0("Test 3 Failed!");
+    ((EScriptVM *)v11)->SetScriptTableBitfield(v21, "saved.bitfieldtest", 107, 1);
+    if (!((EScriptVM *)v11)->GetScriptTableBitfield(v21, "saved.bitfieldtest", 107)) {
+        SingletonDFConsole::AddString("Test 3 Failed!");
     } else {
-        Func_004022e0("Test 3 Passed!");
+        SingletonDFConsole::AddString("Test 3 Passed!");
     }
-    ((Unk *)v11)->Func_005d1cb0(v21, "saved.bitfieldtest", 107, 0);
-    if (((Unk *)v11)->Func_005d1e30(v21, "saved.bitfieldtest", 107)) {
-        Func_004022e0("Test 4 Failed!");
+    ((EScriptVM *)v11)->SetScriptTableBitfield(v21, "saved.bitfieldtest", 107, 0);
+    if (((EScriptVM *)v11)->GetScriptTableBitfield(v21, "saved.bitfieldtest", 107)) {
+        SingletonDFConsole::AddString("Test 4 Failed!");
     } else {
-        Func_004022e0("Test 4 Passed!");
+        SingletonDFConsole::AddString("Test 4 Passed!");
     }
-    if (((Unk *)v11)->Func_005d1e30(v21, "saved.bitfieldtest", 87)) {
-        Func_004022e0("Test 5 Failed!");
+    if (((EScriptVM *)v11)->GetScriptTableBitfield(v21, "saved.bitfieldtest", 87)) {
+        SingletonDFConsole::AddString("Test 5 Failed!");
     } else {
-        Func_004022e0("Test 5 Passed!");
+        SingletonDFConsole::AddString("Test 5 Passed!");
     }
-    if (((Unk *)v11)->Func_005d1e30(v21, "saved.bitfieldtest", 0x38c)) {
-        Func_004022e0("Test 6 Failed!");
+    if (((EScriptVM *)v11)->GetScriptTableBitfield(v21, "saved.bitfieldtest", 0x38c)) {
+        SingletonDFConsole::AddString("Test 6 Failed!");
     } else {
-        Func_004022e0("Test 6 Passed!");
+        SingletonDFConsole::AddString("Test 6 Passed!");
     }
-    Func_004022e0("All Bitfield tests complete!");
+    SingletonDFConsole::AddString("All Bitfield tests complete!");
     return 0;
 }
 
@@ -474,26 +526,26 @@ int Func_00573d40(int a0)
     float v5;
 
     v11 = Func_006aef20(a0);  // lua_gettop
-    if (!Func_005af750(a0, 5, 5)) {  // CheckArgs
+    if (!_lh_checkArgs(a0, 5, 5)) {
         return 0;
     }
-    v45 = Func_005b01b0(a0, 1, 0);  // GetTriggerArg
+    v45 = Lua_LSOToMeshEntity(a0, 1, 0);
     if (v45 == 0) {
         return 0;
     }
-    v92 = Func_005b0230(a0, 2, 0);  // GetNumberArg
-    v91 = Func_005b0230(a0, 3, 0);  // GetNumberArg
-    v83 = Func_005b0230(a0, 4, 0);  // GetNumberArg
+    v92 = Lua_ToNumberStrict(a0, 2, 0);
+    v91 = Lua_ToNumberStrict(a0, 3, 0);
+    v83 = Lua_ToNumberStrict(a0, 4, 0);
     v28 = v92;
     v26 = v91;
     v21 = v83;
-    v5 = Func_005b0230(a0, 5, 0);  // GetNumberArg
+    v5 = Lua_ToNumberStrict(a0, 5, 0);
     v93 = *(int *)(v45 + 16);
-    v39 = ((Unk *)v93)->Func_00466a40(1);
+    v39 = ((EPhysics *)v93)->GetTriCache(1);
     if (v39 != 0) {
         *(S12 *)&v70 = *(S12 *)&v28;
         v59 = v5;
-        ((Unk *)v39)->Func_0040ffc0((int)&v70);
+        ((ETriCache *)v39)->Fill((int)&v70);
     }
     return 0;
 }
@@ -508,11 +560,11 @@ int Func_00574280(int a0)
     S12 v5;
 
     v21 = Func_006aef20(a0);  // lua_gettop
-    if (!Func_005af750(a0, 0, 0)) {  // CheckArgs
+    if (!_lh_checkArgs(a0, 0, 0)) {
         return 0;
     }
-    ((Unk *)&v11)->Func_005079c0(g_78bc20, *(int *)(g_78bc20 + 0x83b4));
-    ((Unk *)g_78bc20)->Func_004ed150((int)&v11, 1);
+    ((DebugTextHelper *)&v11)->Construct(g_78bc20, *(int *)(g_78bc20 + 0x83b4));
+    ((GameApp *)g_78bc20)->ShowDebugMemory((int)&v11, 1);
     v26 = 0;
     ((Unk *)&v5)->Func_0040bb00();
     return v26;
@@ -542,7 +594,7 @@ int Func_005762a0(int a0)
     int v5;
 
     v5 = Func_006aef20(a0);  // lua_gettop
-    if (!Func_005af750(a0, 0, 3)) {  // CheckArgs
+    if (!_lh_checkArgs(a0, 0, 3)) {
         return 0;
     }
     if (v5 >= 1) {
@@ -568,7 +620,7 @@ int Func_005762a0(int a0)
         v59 = *(int *)(g_78bc20 + 0x1a0);
         *(int *)(v59 + 0x1a4) = v70;
     } else {
-        v28 = ((Unk *)*(int *)(g_78bc20 + 0x19c))->Func_0047fcc0("Textures/FXTextures/Water/Bumps/waterNoise2.tga", 0, 0);
+        v28 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture("Textures/FXTextures/Water/Bumps/waterNoise2.tga", 0, 0);
         v83 = *(int *)(g_78bc20 + 0x1a0);
         *(int *)(v83 + 0x1a4) = v28;
     }
@@ -577,7 +629,7 @@ int Func_005762a0(int a0)
         v91 = *(int *)(g_78bc20 + 0x1a0);
         *(int *)(v91 + 0x114) = v92;
     } else {
-        v39 = ((Unk *)*(int *)(g_78bc20 + 0x19c))->Func_0047fcc0("Textures/FXTextures/Water/Bumps/DefaultWaterBump.atx", 0, 0);
+        v39 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture("Textures/FXTextures/Water/Bumps/DefaultWaterBump.atx", 0, 0);
         v93 = *(int *)(g_78bc20 + 0x1a0);
         *(int *)(v93 + 0x114) = v39;
     }
@@ -586,7 +638,7 @@ int Func_005762a0(int a0)
         v94 = *(int *)(g_78bc20 + 0x1a0);
         *(int *)(v94 + 0x1b0) = v113;
     } else {
-        v45 = ((Unk *)*(int *)(g_78bc20 + 0x19c))->Func_0047fcc0("Textures/FXTextures/Water/Bumps/fresnel-refract.tga", 0, 0);
+        v45 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture("Textures/FXTextures/Water/Bumps/fresnel-refract.tga", 0, 0);
         v117 = *(int *)(g_78bc20 + 0x1a0);
         *(int *)(v117 + 0x1b0) = v45;
     }
@@ -631,14 +683,14 @@ int Func_0057c050(int a0)
     int v5;
 
     v5 = Func_006aef20(a0);  // lua_gettop
-    if (!Func_005af750(a0, 2, 8)) {  // CheckArgs
+    if (!_lh_checkArgs(a0, 2, 8)) {
         return 0;
     }
-    v11 = Func_005afff0(a0, 1, 0, (int)&g_786c60_c);  // GetEntityArg
+    v11 = Lua_LSOToEntity(a0, 1, 0, (int)&g_786c60_c);
     if (v11 == 0) {
         return 0;
     }
-    v21 = Func_005b01e0(a0, 2, 0);  // GetTriggerA8Arg
+    v21 = Lua_LSOToMesh(a0, 2, 0);
     if (v21 == 0) {
         return 0;
     }
@@ -654,13 +706,13 @@ int Func_0057c050(int a0)
     v45 = v28;
     *(S16 *)&v59 = *(S16 *)v45;
     if (v5 >= 7) {
-        v70 = Func_005b0230(a0, 7, 1);  // GetNumberArg
+        v70 = Lua_ToNumberStrict(a0, 7, 1);
     } else {
         v70 = 0.0f;
     }
     v83 = v70;
     if (v5 >= 8) {
-        v91 = Func_005b02b0(a0, 8, 1);  // GetStringArg
+        v91 = Lua_ToStringStrict(a0, 8, 1);
     } else {
         v91 = 0;
     }
@@ -674,7 +726,7 @@ int Func_0057c050(int a0)
         v94 = ((Unk *)v21)->Func_00438b70(v92);  // ETriggerA8::FindBone
     }
     v113 = (K(0) << 2) + *(int *)(v21 + 92);
-    ((Unk *)v11)->Func_004a1100(((Unk *)v21)->Func_00438390(), *(int *)v113, (int)&v59, v83, v94);
+    ((ELineParticleEntity *)v11)->DrawSkeleton(((EMesh *)v21)->GetInclusiveTrans(), *(int *)v113, (int)&v59, v83, v94);
     return 0;
 }
 
@@ -699,10 +751,10 @@ int Func_0057c2d0(int a0)
     int v5;
 
     v5 = Func_006aef20(a0);  // lua_gettop
-    if (!Func_005af750(a0, 2, 60)) {  // CheckArgs
+    if (!_lh_checkArgs(a0, 2, 60)) {
         return 0;
     }
-    v91 = Func_005afff0(a0, 1, 0, (int)&g_786c60_c);  // GetEntityArg
+    v91 = Lua_LSOToEntity(a0, 1, 0, (int)&g_786c60_c);
     if (v91 == 0) {
         return 0;
     }
@@ -720,7 +772,7 @@ int Func_0057c2d0(int a0)
     for (; v92 < v83; v92 = v92 + 1) {
         Func_006afa10(a0, 2, v92);  // lua_rawgeti
         if (Func_006af080(a0, -1) == 1) {  // lua_type
-            Func_005af7a0(a0);  // LuaOwnerName
+            GetScriptName(a0);
             Func_006aef40(a0, -2);  // lua_settop
             return 0;
         }
@@ -752,6 +804,6 @@ int Func_0057c2d0(int a0)
     v21 = 1.0f;
     v11 = 1.0f;
     Func_0041c5c0((int)&v93, *(int *)(v91 + 236));
-    ((Unk *)v91)->Func_0049b820((int)&v70, v83, 10, (int)&v93, 0, 0);
+    ((ELineParticleEntity *)v91)->DrawCurve((int)&v70, v83, 10, (int)&v93, 0, 0);
     return 0;
 }

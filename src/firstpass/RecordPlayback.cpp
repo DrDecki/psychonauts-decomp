@@ -1,0 +1,531 @@
+// First pass, RecordPlayback.cpp.
+
+#include "firstpass.h"
+
+struct S248 { int m[62]; };
+struct S256 { int m[64]; };
+
+// globals, named after their address
+extern char g_793528_c;
+extern char g_793f00_c;
+extern char g_7948d8_c;
+extern int g_70a810;
+extern int g_781d90;
+extern int g_78bc20;
+extern int g_793ef4;
+extern int g_793ef8;
+extern int g_7952a4;
+extern int g_7952a8;
+
+// virtual functions of classes that are not known yet, the number is the slot in the vtable
+struct V0_iiii {
+    virtual int Call(int, int, int);
+};
+struct V1_i {
+    virtual void v0();
+    virtual int Call();
+};
+struct V2_iii {
+    virtual void v0();
+    virtual void v1();
+    virtual int Call(int, int);
+};
+struct V3_iii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual int Call(int, int);
+};
+
+// member functions of any class
+struct Unk {
+    int Func_004ffa40(int, int);
+    int Func_0054d3c0();
+    void Func_0054d820(unsigned char);
+    unsigned char Func_0054d8a0();
+    void Func_0054d910();
+    void Func_0054d930();
+};
+
+int Func_0054d620(int, int);
+
+class Class_0054bec0 : public Unk {
+public:
+    void Func_0054d910();
+    void Func_0054d930();
+
+    char pad0[0x14];
+    unsigned char m_14;
+    unsigned char m_15;
+};
+
+class Class_0054d820 : public Unk {
+public:
+    void Func_0054d820(unsigned char a0);
+
+    char pad0[0x120];
+    int m_120;
+};
+
+class Class_0054d8a0 : public Unk {
+public:
+    unsigned char Func_0054d8a0();
+
+    char pad0[0x120];
+    int m_120;
+};
+
+class EDomain : public Unk {
+public:
+    int ResetAllEntityFrameCount();
+};
+
+class EGoalSheet : public Unk {
+public:
+    int JournalClearAllGoals();
+};
+
+class ELoadSaveGame : public Unk {
+public:
+    unsigned char AttractModeLoadTable(int);
+};
+
+class EPsiBlastManager : public Unk {
+public:
+    int AttractModeReset();
+};
+
+class ERand : public Unk {
+public:
+    int Seed(int);
+};
+
+class ERecordPlayback : public Unk {
+public:
+    int AttractModeRecord(int a0);
+    int OverrideAttractMode();
+    int reset();
+    void initRandomInterfaceLogs(int a0, unsigned char a1);
+    void AttractModePlaybackUseSavedGame(int a0);
+    int AttractModePlayback(int a0);
+    bool resetDartTable();
+    void InitPlayback(int a0, unsigned char a1);
+    void Close();
+    void RecordArbitrary(int a0, int a1);
+    void PlaybackArbitrary(int a0, int a1);
+    void xtraRecord(int a0, int a1);
+    void xtraPlayback(int a0, int a1);
+    int initPlaybackAttractMode(int);
+    int initRecordAttractMode(int);
+
+    int m_0;
+    char pad4[0x1];
+    unsigned char m_5;
+    char pad6[0x2];
+    int m_8;
+    char padc[0x5];
+    unsigned char m_11;
+    char pad12[0x5];
+    unsigned char m_17;
+    char pad18[0x1];
+    unsigned char m_19;
+    unsigned char m_1a;
+    char pad1b[0x105];
+    int m_120;
+};
+
+class ESceneManager : public Unk {
+public:
+    int GetDefaultSceneRootDomain();
+};
+
+class EScriptVM : public Unk {
+public:
+    unsigned char CheckOrCreateTable(int, const char *);
+    int FindScriptByName(const char *);
+    bool RunLuaCommands(int, int, int, int);
+};
+
+class EUIMenu : public Unk {
+public:
+    int FindMenu(const char *);
+    int ResetAllMenuSelection();
+};
+
+class EUserInterfaceManager : public Unk {
+public:
+    int ResetProgrammableButtons();
+};
+
+class GameApp : public Unk {
+public:
+    int ReturnToStartMenu();
+};
+
+// ERecordPlayback::AttractModeRecord(char const*)
+int ERecordPlayback::AttractModeRecord(int a0)
+{
+    initRecordAttractMode(a0);
+    m_5 = 1;
+    return ((Unk *)g_78bc20)->Func_004ffa40(a0, 0);
+}
+
+// ERecordPlayback::OverrideAttractMode()
+int ERecordPlayback::OverrideAttractMode()
+{
+    Func_0054d930();
+    return ((GameApp *)g_78bc20)->ReturnToStartMenu();
+}
+
+// ERecordPlayback::reset()
+int ERecordPlayback::reset()
+{
+    int v21;
+    int v11;
+    int v5;
+
+    if (*(int *)(g_78bc20 + 0x8c64) != 0) {
+        ((EUIMenu *)*(int *)(g_78bc20 + 0x8c64))->ResetAllMenuSelection();
+        v11 = ((EUIMenu *)*(int *)(g_78bc20 + 0x8c64))->FindMenu("InGameMenu");
+        if (v11 != 0) {
+            v21 = *(int *)(v11 + 0x184);
+            ((EGoalSheet *)v21)->JournalClearAllGoals();
+        }
+    }
+    ((EUserInterfaceManager *)(g_78bc20 + 0x8930))->ResetProgrammableButtons();
+    v5 = ((ESceneManager *)*(int *)(g_78bc20 + 0x1cc))->GetDefaultSceneRootDomain();
+    ((EDomain *)v5)->ResetAllEntityFrameCount();
+    ((EDomain *)*(int *)(g_78bc20 + 0x81a8))->ResetAllEntityFrameCount();
+    ((EDomain *)*(int *)(g_78bc20 + 0x81ac))->ResetAllEntityFrameCount();
+    ((EDomain *)*(int *)(g_78bc20 + 0x81b0))->ResetAllEntityFrameCount();
+    ((EDomain *)*(int *)(g_78bc20 + 0x81b4))->ResetAllEntityFrameCount();
+    ((EDomain *)*(int *)(g_78bc20 + 0x81b8))->ResetAllEntityFrameCount();
+    ((EPsiBlastManager *)*(int *)(g_78bc20 + 0x81a4))->AttractModeReset();
+    ((ERand *)&g_793528_c)->Seed(0x4d2);
+    ((ERand *)&g_7948d8_c)->Seed(0x4d2);
+    return ((ERand *)&g_793f00_c)->Seed(0x4d2);
+}
+
+// ERecordPlayback::initRandomInterfaceLogs(char const*, bool)
+void ERecordPlayback::initRandomInterfaceLogs(int a0, unsigned char a1)
+{
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    S256 v21;
+    S256 v11;
+    S256 v5;
+
+    _snprintf((char *)(int)&v11, 255, "d:\\workresource\\InputRecord\\%s_RlsSimRand.txt", a0);
+    *(char *)((char *)&v11 + 254) = 0;
+    _snprintf((char *)(int)&v21, 255, "d:\\workresource\\InputRecord\\%s_RlsScriptRand.txt", a0);
+    *(char *)((char *)&v21 + 254) = 0;
+    _snprintf((char *)(int)&v5, 255, "d:\\workresource\\InputRecord\\%s_RlsRenderRand.txt", a0);
+    *(char *)((char *)&v5 + 254) = 0;
+    if (a1) {
+        v26 = ((V0_iiii *)g_781d90)->Call((int)&v11, 0x400, 9);
+        g_793ef8 = v26;
+        v28 = ((V0_iiii *)g_781d90)->Call((int)&v21, 0x400, 9);
+        g_7952a8 = v28;
+        v39 = ((V0_iiii *)g_781d90)->Call((int)&v5, 0x400, 9);
+        g_7952a8 = v39;
+        return;
+    }
+    v45 = ((V0_iiii *)g_781d90)->Call((int)&v11, 0xb00, 9);
+    g_793ef4 = v45;
+    v59 = ((V0_iiii *)g_781d90)->Call((int)&v21, 0xb00, 9);
+    g_7952a4 = v59;
+    v70 = ((V0_iiii *)g_781d90)->Call((int)&v5, 0xb00, 9);
+    g_7952a4 = v70;
+}
+
+// ERecordPlayback::AttractModePlaybackUseSavedGame(char const*)
+void ERecordPlayback::AttractModePlaybackUseSavedGame(int a0)
+{
+    int v26;
+    S256 v21;
+    int v11;
+    int v5;
+
+    v5 = (int)strrchr((const char *)a0, 47);
+    if (v5 != 0) {
+        v5 = v5 + 1;
+    } else {
+        v5 = a0;
+    }
+    (int)strncpy((char *)(int)&v21, (const char *)v5, 255);
+    *(char *)((char *)&v21 + 254) = 0;
+    v26 = (int)strchr((const char *)(int)&v21, 46);
+    if (v26 != 0) {
+        *(unsigned char *)v26 = 0;
+    }
+    initPlaybackAttractMode((int)&v21);
+    ((ELoadSaveGame *)*(int *)(g_78bc20 + 0x8c80))->AttractModeLoadTable(a0);
+}
+
+// ERecordPlayback::AttractModePlayback(char const*)
+int ERecordPlayback::AttractModePlayback(int a0)
+{
+    initPlaybackAttractMode(a0);
+    m_5 = 1;
+    return ((Unk *)g_78bc20)->Func_004ffa40(a0, 0);
+}
+
+// ERecordPlayback::resetDartTable()
+bool ERecordPlayback::resetDartTable()
+{
+    int v59;
+    int v45;
+    S248 v39;
+    int v28;
+    unsigned char v26;
+    unsigned char v21;
+    int v11;
+    int v5;
+
+    v45 = g_78bc20 + 0x9a34;
+    v5 = ((EScriptVM *)v45)->FindScriptByName("Global");
+    (int)strncpy((char *)(int)&v39, "self.saved = { }", 255);
+    v26 = 0;
+    v59 = g_78bc20 + 0x9a34;
+    if (!((EScriptVM *)v59)->CheckOrCreateTable(v5, "saved")) {
+        ((EScriptVM *)(g_78bc20 + 0x9a34))->RunLuaCommands((int)&v39, v5, 0, 0);
+    }
+    (int)strncpy((char *)(int)&v39, "self.saved.MM = { }", 255);
+    v26 = 0;
+    ((EScriptVM *)(g_78bc20 + 0x9a34))->RunLuaCommands((int)&v39, v5, 0, 0);
+    (int)strncpy((char *)(int)&v39, "self.saved.NI = { }", 255);
+    v26 = 0;
+    ((EScriptVM *)(g_78bc20 + 0x9a34))->RunLuaCommands((int)&v39, v5, 0, 0);
+    (int)strncpy((char *)(int)&v39, "self.saved.AS = { }", 255);
+    v26 = 0;
+    ((EScriptVM *)(g_78bc20 + 0x9a34))->RunLuaCommands((int)&v39, v5, 0, 0);
+    (int)strncpy((char *)(int)&v39, "self.saved.BB = { }", 255);
+    v26 = 0;
+    ((EScriptVM *)(g_78bc20 + 0x9a34))->RunLuaCommands((int)&v39, v5, 0, 0);
+    (int)strncpy((char *)(int)&v39, "self.saved.MI = { }", 255);
+    v26 = 0;
+    ((EScriptVM *)(g_78bc20 + 0x9a34))->RunLuaCommands((int)&v39, v5, 0, 0);
+    (int)strncpy((char *)(int)&v39, "self.saved.MC = { }", 255);
+    v26 = 0;
+    ((EScriptVM *)(g_78bc20 + 0x9a34))->RunLuaCommands((int)&v39, v5, 0, 0);
+    (int)strncpy((char *)(int)&v39, "self.saved.TH = { }", 255);
+    v26 = 0;
+    ((EScriptVM *)(g_78bc20 + 0x9a34))->RunLuaCommands((int)&v39, v5, 0, 0);
+    (int)strncpy((char *)(int)&v39, "self.saved.CA = { }", 255);
+    v26 = 0;
+    ((EScriptVM *)(g_78bc20 + 0x9a34))->RunLuaCommands((int)&v39, v5, 0, 0);
+    (int)strncpy((char *)(int)&v39, "self.saved.SA = { }", 255);
+    v26 = 0;
+    ((EScriptVM *)(g_78bc20 + 0x9a34))->RunLuaCommands((int)&v39, v5, 0, 0);
+    (int)strncpy((char *)(int)&v39, "self.saved.SACU = { }", 255);
+    v26 = 0;
+    ((EScriptVM *)(g_78bc20 + 0x9a34))->RunLuaCommands((int)&v39, v5, 0, 0);
+    (int)strncpy((char *)(int)&v39, "self.saved.BV = { }", 255);
+    v26 = 0;
+    ((EScriptVM *)(g_78bc20 + 0x9a34))->RunLuaCommands((int)&v39, v5, 0, 0);
+    (int)strncpy((char *)(int)&v39, "self.saved.BVRB = { }", 255);
+    v26 = 0;
+    ((EScriptVM *)(g_78bc20 + 0x9a34))->RunLuaCommands((int)&v39, v5, 0, 0);
+    (int)strncpy((char *)(int)&v39, "self.saved.BVINSeen = 0", 255);
+    v26 = 0;
+    ((EScriptVM *)(g_78bc20 + 0x9a34))->RunLuaCommands((int)&v39, v5, 0, 0);
+    (int)strncpy((char *)(int)&v39, "self.saved.Global = { }", 255);
+    v26 = 0;
+    ((EScriptVM *)(g_78bc20 + 0x9a34))->RunLuaCommands((int)&v39, v5, 0, 0);
+    (int)strncpy((char *)(int)&v39, "self.saved.powers = { }", 255);
+    v26 = 0;
+    ((EScriptVM *)(g_78bc20 + 0x9a34))->RunLuaCommands((int)&v39, v5, 0, 0);
+    (int)strncpy((char *)(int)&v39, "self.saved.Inventory = { }", 255);
+    v26 = 0;
+    ((EScriptVM *)(g_78bc20 + 0x9a34))->RunLuaCommands((int)&v39, v5, 0, 0);
+    (int)strncpy((char *)(int)&v39, "self.player.stats = { }", 255);
+    v26 = 0;
+    return ((EScriptVM *)(g_78bc20 + 0x9a34))->RunLuaCommands((int)&v39, v5, 0, 0);
+}
+
+// ERecordPlayback::InitPlayback(char const*, bool)
+void ERecordPlayback::InitPlayback(int a0, unsigned char a1)
+{
+    int v113;
+    int v94;
+    int v93;
+    int v92;
+    int v91;
+    int v83;
+    S248 v70;
+    int v59;
+    unsigned char v45;
+    unsigned char v39;
+    int v28;
+    int v26;
+    S256 v21;
+    int v11;
+    float v5;
+
+    m_11 = a1;
+    m_8 = m_8 + 1;
+    (int)strncpy((char *)((int)this + 27), (const char *)a0, 255);
+    if (m_19 == 1) {
+        Func_0054d910();
+    }
+    Func_0054d3c0();  // ERecordPlayback::Close()
+    _snprintf((char *)(int)&v70, 255, "d:\\%s", a0);
+    v45 = 0;
+    m_120 = ((V0_iiii *)g_781d90)->Call((int)&v70, 0x400, 9);
+    if (m_120 == 0) {
+        _snprintf((char *)(int)&v70, 255, "d:\\workresource\\InputRecord\\%s_Build_%04i.paf", a0, g_70a810);
+        v45 = 0;
+        m_120 = ((V0_iiii *)g_781d90)->Call((int)&v70, 0x400, 9);
+    }
+    if (m_120 == 0) {
+        return;
+    } else {
+        m_1a = 1;
+    }
+    v26 = 0;
+    v83 = m_120;
+    ((V2_iii *)v83)->Call((int)&v26, K(4) * K(1));
+    v92 = v26;
+    v91 = m_120;
+    ((V2_iii *)v91)->Call((int)&v21, K(1) * v92);
+    ((unsigned char *)&v21)[v26] = 0;
+    v5 = 0.0f;
+    v93 = m_120;
+    ((V2_iii *)v93)->Call((int)&v5, K(4) * K(1));
+    v113 = g_78bc20 + 0x190;
+    v94 = m_120;
+    ((V2_iii *)v94)->Call(v113, K(4) * K(1));
+    m_5 = 0;
+    m_17 = 0;
+    if (strcmp((const char *)(&v21), (const char *)("NONE")) != 0) {
+        m_5 = 1;
+        m_17 = 1;
+        ((Unk *)g_78bc20)->Func_004ffa40((int)&v21, 0);
+    }
+    reset();
+}
+
+// ERecordPlayback::Close()
+void ERecordPlayback::Close()
+{
+    if (m_120 != 0) {
+        ((V1_i *)m_120)->Call();
+        m_120 = 0;
+    }
+    if (m_0 != 0) {
+        ((V1_i *)m_0)->Call();
+        m_0 = 0;
+    }
+}
+
+// ERecordPlayback::RecordArbitrary(unsigned char*, int)
+void ERecordPlayback::RecordArbitrary(int a0, int a1)
+{
+    int v5;
+
+    if (!m_19) {
+        return;
+    }
+    if (m_120 != 0) {
+        v5 = m_120;
+        ((V3_iii *)v5)->Call(a0, a1);
+    }
+}
+
+// ERecordPlayback::PlaybackArbitrary(unsigned char*, int)
+void ERecordPlayback::PlaybackArbitrary(int a0, int a1)
+{
+    int v5;
+
+    if (!m_1a) {
+        return;
+    }
+    if (m_120 != 0) {
+        v5 = m_120;
+        ((V2_iii *)v5)->Call(a0, a1);
+    }
+}
+
+int Func_0054d620(int a0, int a1)
+{
+    if (Bool((int)(*(int *)(a0 + 4) == 0))) {
+        ((V2_iii *)a0)->Call(0, 4);
+    } else {
+        ((V2_iii *)a0)->Call(a1, 4);
+    }
+    return a0;
+}
+
+void Class_0054d820::Func_0054d820(unsigned char a0)
+{
+    int v21;
+    int v11;
+    int v5;
+
+    return;
+    v5 = 0;
+    if (a0) {
+        v5 = 1;
+        v11 = m_120;
+        ((V3_iii *)v11)->Call((int)&v5, K(4) * K(1));
+        return;
+    }
+    v21 = m_120;
+    ((V3_iii *)v21)->Call((int)&v5, K(4) * K(1));
+}
+
+unsigned char Class_0054d8a0::Func_0054d8a0()
+{
+    int v21;
+    unsigned char v11;
+    int v5;
+
+    return 0;
+    v11 = 0;
+    v5 = 0;
+    v21 = m_120;
+    ((V2_iii *)v21)->Call((int)&v5, K(4) * K(1));
+    if (v5 != 1 && v5 != 0) {
+        v5 = 0;
+    }
+    v11 = v5 != 0;
+    return v11;
+}
+
+void Class_0054bec0::Func_0054d910()
+{
+    m_14 = 1;
+}
+
+void Class_0054bec0::Func_0054d930()
+{
+    m_15 = 1;
+}
+
+// ERecordPlayback::xtraRecord(unsigned char*, int)
+void ERecordPlayback::xtraRecord(int a0, int a1)
+{
+    int v5;
+
+    if (m_120 == 0) {
+        return;
+    }
+    v5 = m_120;
+    ((V3_iii *)v5)->Call(a0, K(1) * a1);
+}
+
+// ERecordPlayback::xtraPlayback(unsigned char*, int)
+void ERecordPlayback::xtraPlayback(int a0, int a1)
+{
+    int v5;
+
+    if (m_120 == 0) {
+        return;
+    }
+    v5 = m_120;
+    ((V2_iii *)v5)->Call(a0, K(1) * a1);
+}

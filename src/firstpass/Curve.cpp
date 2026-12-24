@@ -1,0 +1,858 @@
+// First pass, Curve.cpp.
+
+#include "firstpass.h"
+
+struct S8 { int m[2]; };
+struct S12 { int m[3]; };
+struct S16 { int m[4]; };
+struct S20 { int m[5]; };
+struct S24 { int m[6]; };
+struct S28 { int m[7]; };
+struct S36 { int m[9]; };
+struct S40 { int m[10]; };
+struct S48 { int m[12]; };
+struct S60 { int m[15]; };
+struct S128 { int m[32]; };
+
+__declspec(align(16)) struct A64 { int m[16]; };
+
+// globals, named after their address
+extern char g_7933e0_c;
+extern double g_703698_d;
+extern float g_71d6c8_f;
+extern float g_795318_f;
+extern float g_79531c_f;
+extern float g_795320_f;
+extern float g_795324_f;
+
+// member functions of any class
+struct Unk {
+    int Func_00401dc0(int, int);
+    int Func_00401e20(int, int);
+    int Func_00401e80(int, float);
+    float Func_00413310();
+    float Func_004134e0();
+    int Func_00418a10(int, int);
+    float Func_00422a10();
+    int Func_00430130();
+    int Func_0046dd20(int, int, int);
+    int Func_0069f380(int);
+    int Func_0069f530(int);
+    int Func_006a09d0(int, float, float, float);
+    int Func_006a0bc0(int, float);
+    int Func_006a0cf0(int, float);
+    int Func_006a1280(int, float);
+    void Func_006a12d0(float, float);
+    int Func_006a22b0(int, float);
+    int Func_006a3b70();
+};
+
+int Func_004135c0(int, float, int);
+int Func_0069fd00(int, int, int, int, int, float);
+
+class Class_006a0cf0 : public Unk {
+public:
+    int Func_006a0cf0(int a0, float a1);
+};
+
+class Class_006a1280 : public Unk {
+public:
+    int Func_006a1280(int a0, float a1);
+};
+
+class Class_006a12d0 : public Unk {
+public:
+    void Func_006a12d0(float a0, float a1);
+
+    float m_0;
+    float m_4;
+    float m_8;
+    float m_c;
+    float m_10;
+};
+
+class Class_006a1f20 : public Unk {
+public:
+    int Func_006a22b0(int a0, float a1);
+
+    char pad0[0xc];
+    int m_c;
+};
+
+class Class_006a3b70 : public Unk {
+public:
+    int Func_006a3b70();
+
+    int m_0;
+    char pad4[0x8];
+    int m_c;
+    int m_10;
+};
+
+class EInterpolator : public Unk {
+public:
+    float GetPosition(float a0);
+
+    float m_0;
+    float m_4;
+    float m_8;
+    float m_c;
+};
+
+class EPositionCurveSegment : public Unk {
+public:
+    void InitCatmullRom(int a0);
+    void InitKochanekBartels(int a0, float a1, float a2, float a3);
+
+    S12 m_0;
+};
+
+class ESplinePath : public Unk {
+public:
+    void InitialiseParametricValues();
+    int ImplicitEvaluationIncludingUpVector(int a0, float a1, float a2, int a3, int a4, int a5);
+    int ExplicitEvaluationIncludingUpVector(int a0, float a1, float a2, int a3, int a4, int a5);
+    float getWayPointParametricValue(int a0);
+    float getKeyParametricValue(int a0);
+    int getWaypoint(int a0);
+    int getKey(int a0, float a1);
+    int createAdaptivePath(int a0, int a1);
+    int divideAndConquer(int a0, int a1, float a2, float a3, int a4, int a5, int a6);
+    void InitialiseLinearValues();
+    float getNearestPoint(int a0);
+    int GetMemUsage();
+
+    int m_0;
+    int m_4;
+    float m_8;
+    int m_c;
+    int m_10;
+};
+
+class ESplinePathControlPoint : public Unk {
+public:
+    void Init(int a0, int a1, float a2, float a3, float a4);
+};
+
+// EPositionCurveSegment::InitCatmullRom(EVec3 const*)
+void EPositionCurveSegment::InitCatmullRom(int a0)
+{
+    S36 v91;
+    S60 v83;
+    S12 v70;
+    S12 v59;
+    S12 v45;
+    S12 v39;
+    S12 v28;
+    S12 v26;
+    S12 v21;
+    S12 v11;
+    float v5;
+
+    m_0 = *(S12 *)(a0 + 12);
+    *(S12 *)((int)this + 12) = *(S12 *)(a0 + 24);
+    v5 = 0.5f;
+    *(S12 *)((int)this + 36) = *(S12 *)Func_004135c0((int)&v28, v5, ((Unk *)((Unk *)(a0 + 36))->Func_00401e20((int)&v11, a0 + 24))->Func_00401dc0((int)&v26, ((Unk *)(a0 + 24))->Func_00401e20((int)&v21, a0 + 12)));
+    *(S12 *)((int)this + 24) = *(S12 *)Func_004135c0((int)&v70, v5, ((Unk *)((Unk *)(a0 + 24))->Func_00401e20((int)&v39, a0 + 12))->Func_00401dc0((int)&v59, ((Unk *)(a0 + 12))->Func_00401e20((int)&v45, a0)));
+}
+
+// EPositionCurveSegment::InitKochanekBartels(EVec3 const*, float, float, float)
+void EPositionCurveSegment::InitKochanekBartels(int a0, float a1, float a2, float a3)
+{
+    S24 v117;
+    S60 v113;
+    S60 v94;
+    S12 v93;
+    S12 v92;
+    S12 v91;
+    S12 v83;
+    S12 v70;
+    S12 v59;
+    S12 v45;
+    S12 v39;
+    S12 v28;
+    S12 v26;
+    S12 v21;
+    S12 v11;
+    float v5;
+
+    m_0 = *(S12 *)(a0 + 12);
+    *(S12 *)((int)this + 12) = *(S12 *)(a0 + 24);
+    v5 = (1.0f - a1) * 0.5f;
+    *(S12 *)((int)this + 36) = *(S12 *)Func_004135c0((int)&v45, v5, ((Unk *)Func_004135c0((int)&v21, (float)((1.0f + a2) * (1.0f - a3)), ((Unk *)(a0 + 36))->Func_00401e20((int)&v11, a0 + 24)))->Func_00401dc0((int)&v39, Func_004135c0((int)&v28, (float)((1.0f - a2) * (1.0f + a3)), ((Unk *)(a0 + 24))->Func_00401e20((int)&v26, a0 + 12))));
+    *(S12 *)((int)this + 24) = *(S12 *)Func_004135c0((int)&v93, v5, ((Unk *)Func_004135c0((int)&v70, (float)((1.0f - a2) * (1.0f - a3)), ((Unk *)(a0 + 24))->Func_00401e20((int)&v59, a0 + 12)))->Func_00401dc0((int)&v92, Func_004135c0((int)&v91, (float)((1.0f + a2) * (1.0f + a3)), ((Unk *)(a0 + 12))->Func_00401e20((int)&v83, a0))));
+}
+
+int Class_006a0cf0::Func_006a0cf0(int a0, float a1)
+{
+    S24 v70;
+    S60 v59;
+    S12 v45;
+    S12 v39;
+    S12 v28;
+    S12 v26;
+    S12 v21;
+    S12 v11;
+    float v5;
+
+    v5 = a1 * a1;
+    ((Unk *)((Unk *)((Unk *)Func_004135c0((int)&v11, (float)(v5 * 6.0f - a1 * 6.0f), (int)this))->Func_00401dc0((int)&v26, Func_004135c0((int)&v21, (float)(v5 * 3.0f - a1 * 4.0f + 1.0f), (int)this + 24)))->Func_00401dc0((int)&v39, Func_004135c0((int)&v28, (float)(v5 * 3.0f - a1 * g_703698_d), (int)this + 36)))->Func_00401dc0(a0, Func_004135c0((int)&v45, (float)(v5 * -6.0f + a1 * 6.0f), (int)this + 12));
+    return a0;
+}
+
+int Class_006a1280::Func_006a1280(int a0, float a1)
+{
+    S16 v5;
+
+    Func_0069fd00((int)&v5, (int)this, (int)this + 32, (int)this + 48, (int)this + 16, a1);
+    ((Unk *)&v5)->Func_0069f530(a0);
+    return a0;
+}
+
+void Class_006a12d0::Func_006a12d0(float a0, float a1)
+{
+    float v5;
+
+    m_0 = a0;
+    m_4 = a1;
+    v5 = 1.0f - (m_0 + m_4);
+    m_8 = 1.0f / ((m_0 + m_4) * 0.5f + v5);
+    m_c = m_0 * m_8 * 0.5f;
+    m_10 = m_4 * m_8 * 0.5f;
+}
+
+// EInterpolator::GetPosition(float)
+float EInterpolator::GetPosition(float a0)
+{
+    float v39;
+    float v28;
+    float v26;
+    float v21;
+    float v11;
+    float v5;
+
+    if (a0 < m_0) {
+        v11 = m_8 * a0 / m_0;
+        v5 = v11 * a0 * 0.5f;
+    } else {
+        if (1.0f - m_4 >= a0) {
+            v21 = m_8;
+            v5 = (a0 - m_0) * v21 + m_c;
+        } else {
+            v28 = 1.0f - a0;
+            v26 = m_8 * v28 / m_4;
+            v5 = 1.0f - v26 * v28 * 0.5f;
+        }
+    }
+    if (v5 > K(1.0f)) {
+        v39 = 1.0f;
+        goto L_6a1424;
+    }
+    if (v5 < K(0.0f)) {
+        v39 = 0.0f;
+        goto L_6a1424;
+    }
+    v39 = v5;
+    L_6a1424:;
+    return v39;
+}
+
+// ESplinePathControlPoint::Init(EVec3 const*, EVec3 const*, float, float, float)
+void ESplinePathControlPoint::Init(int a0, int a1, float a2, float a3, float a4)
+{
+    int v93;
+    int v92;
+    int v91;
+    S16 v83;
+    A64 v70;
+    S12 v59;
+    S12 v45;
+    S12 v39;
+    S12 v28;
+    S16 v26;
+    int v21;
+    S12 v11;
+    S12 v5;
+
+    ((Unk *)((int)this + 12))->Func_006a09d0(a0, a2, a3, a4);  // EPositionCurveSegment::InitKochanekBartels(EVec3 const*, float, float, float)
+    if (a1 != 0) {
+        *(S12 *)((int)this + 76) = *(S12 *)(a1 + 12);
+        ((Unk *)((int)this + 76))->Func_00413310();  // Vector3::Normalize
+        *(float *)((int)&v5 + 8) = 0.0f;
+        *(float *)((int)&v5 + 4) = 0.0f;
+        (*(float *)&v5) = 0.0f;
+        *(float *)((int)&v11 + 8) = 0.0f;
+        *(float *)((int)&v11 + 4) = 0.0f;
+        (*(float *)&v11) = 0.0f;
+        v21 = a0 + 12;
+        if (*(float *)a0 == *(float *)v21 && *(float *)(a0 + 4) == *(float *)(v21 + 4) && *(float *)(a0 + 8) == *(float *)(v21 + 8)) {
+            *(int *)((int)&v26 + 12) = 0;
+        } else {
+            *(int *)((int)&v26 + 12) = 1;
+        }
+        if ((unsigned char)*(int *)((int)&v26 + 12)) {
+            *(S12 *)&v5 = *(S12 *)a0;
+            *(S12 *)&v11 = *(S12 *)(a0 + 12);
+        } else {
+            *(S12 *)&v5 = *(S12 *)(a0 + 12);
+            *(S12 *)&v11 = *(S12 *)(a0 + 24);
+        }
+        *(float *)((int)&v26 + 8) = 0.0f;
+        *(float *)((int)&v26 + 4) = 0.0f;
+        (*(float *)&v26) = 0.0f;
+        *(float *)((int)&v28 + 8) = 0.0f;
+        *(float *)((int)&v28 + 4) = 0.0f;
+        (*(float *)&v28) = 0.0f;
+        *(float *)((int)&v39 + 8) = 0.0f;
+        *(float *)((int)&v39 + 4) = 0.0f;
+        (*(float *)&v39) = 0.0f;
+        *(S12 *)&v39 = *(S12 *)((Unk *)&v11)->Func_00401e20((int)&v45, (int)&v5);
+        ((Unk *)&v39)->Func_00413310();  // Vector3::Normalize
+        *(S12 *)&v28 = *(S12 *)((int)this + 76);
+        *(S12 *)&v26 = *(S12 *)((Unk *)&v28)->Func_00418a10((int)&v59, (int)&v39);
+        memcpy((void *)&v70, (void *)&g_7933e0_c, 64);
+        ((Unk *)&v70)->Func_0046dd20((int)&v26, (int)&v28, (int)&v39);
+        ((Unk *)&v83)->Func_0069f380((int)&v70);
+        v91 = (int)this + 60;
+        *(float *)v91 = (*(float *)&v83);
+        *(float *)(v91 + 4) = *(float *)((int)&v83 + 4);
+        *(float *)(v91 + 8) = *(float *)((int)&v83 + 8);
+        *(float *)(v91 + 12) = *(float *)((int)&v83 + 12);
+        return;
+    }
+    v92 = (int)this + 76;
+    *(float *)v92 = 0.0f;
+    *(float *)(v92 + 4) = 1.0f;
+    *(float *)(v92 + 8) = 0.0f;
+    v93 = (int)this + 60;
+    *(float *)v93 = g_795318_f;
+    *(float *)(v93 + 4) = g_79531c_f;
+    *(float *)(v93 + 8) = g_795320_f;
+    *(float *)(v93 + 12) = g_795324_f;
+}
+
+// ESplinePath::InitialiseParametricValues()
+void ESplinePath::InitialiseParametricValues()
+{
+    S20 v39;
+    int v28;
+    S12 v26;
+    int v21;
+    float v11;
+    float v5;
+
+    v11 = 0.0f;
+    v21 = 0;
+    for (; (unsigned int)v21 < m_0; v21 = v21 + 1) {
+        ((Unk *)(m_4 + v21 * 88 + 24))->Func_00401e20((int)&v26, m_4 + v21 * 88 + 12);
+        *(float *)(v21 * 88 + m_4) = ((Unk *)&v26)->Func_004134e0();  // Vector3::Length
+        v11 = v11 + *(float *)(m_4 + v21 * 88);
+    }
+    v5 = 0.0f;
+    v28 = 0;
+    for (; (unsigned int)v28 < m_0; v28 = v28 + 1) {
+        if (v11 != 0.0f) {
+            *(float *)(m_4 + v28 * 88 + 4) = *(float *)(m_4 + v28 * 88) / v11;
+            v5 = v5 + *(float *)(m_4 + v28 * 88 + 4);
+            *(float *)(m_4 + v28 * 88 + 8) = v5;
+        } else {
+            *(float *)(m_4 + v28 * 88 + 4) = 0.0f;
+            *(float *)(m_4 + v28 * 88 + 8) = v5;
+        }
+    }
+}
+
+// ESplinePath::ImplicitEvaluationIncludingUpVector(unsigned int*, float, float, EVec3*, EVec3*, EVec3*)
+int ESplinePath::ImplicitEvaluationIncludingUpVector(int a0, float a1, float a2, int a3, int a4, int a5)
+{
+    int v80;
+    S40 v43;
+    int v38;
+    S36 v34;
+    S12 v24;
+    S12 v19;
+    int v8;
+    int v157;
+    S12 v153;
+    S12 v117;
+    S12 v113;
+    float v94;
+    S12 v93;
+    int v92;
+    S12 v91;
+    S12 v83;
+    float v70;
+    float v59;
+    int v45;
+    int v39;
+    float v28;
+    float v26;
+    float v21;
+    float v11;
+    float v5;
+
+    if (m_4 == 0) {
+        if (m_c != 0) {
+            return ExplicitEvaluationIncludingUpVector(a0, a1, a2, a3, a4, a5);
+        } else {
+            return -1;
+        }
+    }
+    *(float *)a5 = 0.0f;
+    *(float *)(a5 + 4) = 1.0f;
+    *(float *)(a5 + 8) = 0.0f;
+    *(float *)a4 = 0.0f;
+    *(float *)(a4 + 4) = 0.0f;
+    *(float *)(a4 + 8) = 1.0f;
+    v11 = 0.0f;
+    v21 = 0.0f;
+    v26 = 0.0f;
+    v5 = 0.0f;
+    v28 = 0.0f;
+    v39 = a0;
+    if (*(int *)v39 == -1) {
+        *(int *)v39 = 0;
+    }
+    v45 = 0;
+    for (; (unsigned int)v45 < m_0; v45 = v45 + 1) {
+        *(int *)v39 = v45;
+        v28 = *(float *)(m_4 + *(int *)v39 * 88 + 8);
+        if (v28 >= a1) {
+            v59 = 0.033333335f;
+            if (*(float *)(m_4 + *(int *)v39 * 88 + 4) != 0.0f) {
+                v70 = (a1 - v5) / *(float *)(m_4 + *(int *)v39 * 88 + 4);
+                v94 = (a2 * v59 + a1 - v5) / *(float *)(m_4 + *(int *)v39 * 88 + 4);
+            } else {
+                v70 = 0.0f;
+                v94 = 0.1f;
+            }
+            v157 = *(int *)v39 * 88 + m_4;
+            ((Unk *)(v157 + 12))->Func_006a0bc0((int)&v83, v70);
+            v8 = *(int *)v39 * 88 + m_4;
+            ((Unk *)(v8 + 12))->Func_006a0bc0((int)&v91, v94);
+            v92 = *(int *)v39 + 1;
+            if ((unsigned int)v92 > m_0 - 1) {
+                v92 = *(int *)v39;
+            }
+            *(S12 *)a5 = *(S12 *)(m_4 + *(int *)v39 * 88 + 76);
+            *(S12 *)&v93 = *(S12 *)(m_4 + v92 * 88 + 76);
+            ((Unk *)((Unk *)a5)->Func_00401e80((int)&v19, (float)(1.0f - v70)))->Func_00401dc0((int)&v113, ((Unk *)&v93)->Func_00401e80((int)&v24, v70));
+            v38 = *(int *)v39 * 88 + m_4;
+            ((Unk *)(v38 + 12))->Func_006a0cf0((int)&v117, v70);
+            *(S12 *)a4 = *(S12 *)&v117;
+            ((Unk *)a5)->Func_00413310();  // Vector3::Normalize
+            ((Unk *)a4)->Func_00413310();  // Vector3::Normalize
+            *(S12 *)a3 = *(S12 *)&v83;
+            return *(int *)v39;
+        }
+        v5 = v28;
+        *(int *)v39 = (unsigned int)(*(int *)v39 + 1) % (unsigned int)m_0;
+    }
+    v80 = (m_0 - 1) * 88 + m_4;
+    ((Unk *)(v80 + 12))->Func_006a0bc0((int)&v153, 1.0f);
+    *(S12 *)a3 = *(S12 *)&v153;
+    return m_0 - 1;
+}
+
+int Class_006a1f20::Func_006a22b0(int a0, float a1)
+{
+    float v83;
+    float v70;
+    float v59;
+    float v45;
+    float v39;
+    float v28;
+    int v26;
+    float v21;
+    float v11;
+    float v5;
+
+    v28 = 0.0f;
+    v39 = 0.0f;
+    v45 = 0.0f;
+    v59 = 0.0f;
+    v70 = 0.0f;
+    v83 = 0.0f;
+    v5 = 0.0f;
+    v11 = 0.0f;
+    v21 = 0.0f;
+    v26 = -1;
+    if (m_c == 0) {
+        ((ESplinePath *)this)->ImplicitEvaluationIncludingUpVector((int)&v26, a1, 1.0f, (int)&v45, (int)&v83, (int)&v21);
+    } else {
+        ((ESplinePath *)this)->ExplicitEvaluationIncludingUpVector((int)&v26, a1, 1.0f, (int)&v45, (int)&v83, (int)&v21);
+    }
+    *(S12 *)a0 = *(S12 *)&v45;
+    return a0;
+}
+
+// ESplinePath::ExplicitEvaluationIncludingUpVector(unsigned int*, float, float, EVec3*, EVec3*, EVec3*)
+int ESplinePath::ExplicitEvaluationIncludingUpVector(int a0, float a1, float a2, int a3, int a4, int a5)
+{
+    S28 v148;
+    S60 v144;
+    int v140;
+    S12 v106;
+    S60 v102;
+    S12 v96;
+    S12 v85;
+    S12 v80;
+    S12 v43;
+    S12 v38;
+    S12 v34;
+    S12 v24;
+    S12 v19;
+    S12 v8;
+    float v157;
+    int v153;
+    float v117;
+    int v113;
+    unsigned char v94;
+    int v93;
+    int v92;
+    int v91;
+    S12 v83;
+    S12 v70;
+    float v59;
+    S12 v45;
+    float v39;
+    S12 v28;
+    S12 v26;
+    int v21;
+    S12 v11;
+    float v5;
+
+    if (m_c == 0) {
+        return ImplicitEvaluationIncludingUpVector(a0, a1, a2, a3, a4, a5);
+    }
+    if (*(int *)a0 == -1) {
+        v94 = 0;
+        v93 = 0;
+        v92 = m_c;
+        v21 = (unsigned int)v92 >> 1;
+        v91 = v21 + 1;
+        while (!v94 && (unsigned int)v92 > 2) {
+            if (a1 > *(float *)(m_10 + (v91 << 5) + 24)) {
+                v92 = v93 + v92 - v91;
+                v93 = v91;
+                v21 = ((unsigned int)v92 >> 1) + v93;
+                v91 = v21 + 1;
+            } else {
+                if (a1 < *(float *)(m_10 + (v21 << 5) + 24)) {
+                    v92 = v21 - v93 + 1;
+                    v21 = ((unsigned int)v92 >> 1) + v93;
+                    v91 = v21 + 1;
+                } else {
+                    v94 = 1;
+                }
+            }
+        }
+        if (v92 == 2) {
+            v21 = (unsigned int)v93 % (unsigned int)m_c;
+            v91 = (unsigned int)(v21 + 1) % (unsigned int)m_c;
+        }
+    } else {
+        v21 = *(int *)a0;
+        v91 = v21 + 1;
+        v113 = 0;
+        if ((unsigned int)v91 >= m_c) {
+            v91 = v91 - m_c;
+        }
+        while ((unsigned int)v113 < m_c && (a1 < *(float *)(m_10 + (v21 << 5) + 24) || a1 > *(float *)(m_10 + (v91 << 5) + 24))) {
+            v113 = v113 + 1;
+            v21 = v21 + 1;
+            v91 = v91 + 1;
+            if ((unsigned int)v21 >= m_c) {
+                v21 = v21 - m_c;
+            }
+            if ((unsigned int)v91 >= m_c) {
+                v91 = v91 - m_c;
+            }
+        }
+        v21 = (unsigned int)v21 % (unsigned int)m_c;
+        v91 = (unsigned int)(v21 + 1) % (unsigned int)m_c;
+    }
+    *(int *)a0 = v21;
+    *(S12 *)&v11 = *(S12 *)(m_10 + (v21 << 5));
+    *(S12 *)&v70 = *(S12 *)(m_10 + (v91 << 5));
+    *(S12 *)&v26 = *(S12 *)(m_10 + (v21 << 5) + 12);
+    *(S12 *)&v83 = *(S12 *)(m_10 + (v91 << 5) + 12);
+    v39 = *(float *)(m_10 + (v91 << 5) + 24) - *(float *)(m_10 + (v21 << 5) + 24);
+    v59 = 0.0f;
+    v5 = 0.0f;
+    if (v39 != 0.0f) {
+        v59 = (a1 - *(float *)(m_10 + (v21 << 5) + 24)) / v39;
+        v5 = (a2 * 0.033f + a1 - *(float *)(m_10 + (v21 << 5) + 24)) / v39;
+    }
+    ((Unk *)&v11)->Func_00401dc0((int)&v28, ((Unk *)((Unk *)&v70)->Func_00401e20((int)&v8, (int)&v11))->Func_00401e80((int)&v19, v59));
+    ((Unk *)&v11)->Func_00401dc0((int)&v45, ((Unk *)((Unk *)&v70)->Func_00401e20((int)&v24, (int)&v11))->Func_00401e80((int)&v34, v5));
+    *(S12 *)a3 = *(S12 *)&v28;
+    if (m_0 != 0 && m_4 != 0) {
+        if (a1 <= *(float *)(m_4 + *(int *)(m_10 + (v21 << 5) + 28) * 88 + 8)) {
+            v153 = *(int *)(m_10 + (v21 << 5) + 28);
+        } else {
+            v153 = *(int *)(m_10 + (v91 << 5) + 28);
+        }
+        if (v153 > 0) {
+            v157 = *(float *)(m_4 + v153 * 88 + 8) - *(float *)(m_4 + (v153 - 1) * 88 + 8);
+            if (v157 > g_71d6c8_f) {
+                v117 = (a1 - *(float *)(m_4 + (v153 - 1) * 88 + 8)) / v157;
+            } else {
+                v117 = 0.0f;
+            }
+        } else {
+            if (*(float *)(m_4 + v153 * 88 + 8) > g_71d6c8_f) {
+                v117 = a1 / *(float *)(m_4 + v153 * 88 + 8);
+            } else {
+                v117 = 0.0f;
+            }
+        }
+        v140 = v153 * 88 + m_4;
+        ((Unk *)(v140 + 12))->Func_006a0cf0((int)&v38, v117);
+        *(S12 *)a4 = *(S12 *)&v38;
+    } else {
+        *(S12 *)a4 = *(S12 *)((Unk *)&v45)->Func_00401e20((int)&v43, (int)&v28);
+    }
+    *(S12 *)a5 = *(S12 *)((Unk *)&v26)->Func_00401dc0((int)&v96, ((Unk *)((Unk *)&v83)->Func_00401e20((int)&v80, (int)&v26))->Func_00401e80((int)&v85, v59));
+    ((Unk *)a5)->Func_00413310();  // Vector3::Normalize
+    ((Unk *)a4)->Func_00413310();  // Vector3::Normalize
+    return *(int *)(m_10 + (v21 << 5) + 28);
+}
+
+// ESplinePath::getWayPointParametricValue(unsigned int)
+float ESplinePath::getWayPointParametricValue(int a0)
+{
+    int v5;
+
+    if ((unsigned int)m_c <= 0) {
+        if ((unsigned int)a0 > 0 && (unsigned int)a0 < m_0) {
+            return *(float *)(m_4 + (a0 - 1) * 88 + 8);
+        } else {
+            return 0.0f;
+        }
+    }
+    v5 = 0;
+    for (; (unsigned int)v5 < m_c; v5 = v5 + 1) {
+        if (*(int *)(m_10 + (v5 << 5) + 28) == a0) {
+            return *(float *)(m_10 + (v5 << 5) + 24);
+        }
+    }
+    return 1.0f;
+}
+
+// ESplinePath::getKeyParametricValue(unsigned int)
+float ESplinePath::getKeyParametricValue(int a0)
+{
+    if ((unsigned int)m_c <= 0) {
+        if ((unsigned int)a0 > 0 && (unsigned int)a0 < m_0) {
+            return *(float *)(m_4 + (a0 - 1) * 88 + 8);
+        } else {
+            return 0.0f;
+        }
+    }
+    if ((unsigned int)a0 < m_c) {
+        return *(float *)(m_10 + (a0 << 5) + 24);
+    } else {
+        return 0.0f;
+    }
+}
+
+// ESplinePath::getWaypoint(unsigned int)
+int ESplinePath::getWaypoint(int a0)
+{
+    if ((unsigned int)m_c <= 0) {
+        return a0;
+    }
+    if ((unsigned int)a0 < m_c) {
+        return *(int *)(m_10 + (a0 << 5) + 28);
+    } else {
+        return 0;
+    }
+}
+
+// ESplinePath::getKey(unsigned int, float)
+int ESplinePath::getKey(int a0, float a1)
+{
+    int v21;
+    int v11;
+    int v5;
+
+    if ((unsigned int)m_c <= 0) {
+        return 0;
+    }
+    if ((unsigned int)a0 < m_c) {
+        v5 = a0;
+        v21 = v5 + 1;
+        v11 = 0;
+        if ((unsigned int)v21 >= m_c) {
+            v21 = v21 - m_c;
+        }
+        while ((unsigned int)v11 < m_c && (a1 < *(float *)(m_10 + (v5 << 5) + 24) || a1 > *(float *)(m_10 + (v21 << 5) + 24))) {
+            v11 = v11 + 1;
+            v5 = v5 + 1;
+            v21 = v21 + 1;
+            if ((unsigned int)v5 >= m_c) {
+                v5 = v5 - m_c;
+            }
+            if ((unsigned int)v21 >= m_c) {
+                v21 = v21 - m_c;
+            }
+        }
+        v5 = (unsigned int)v5 % (unsigned int)m_c;
+        return v5;
+    } else {
+        return 0;
+    }
+}
+
+// ESplinePath::createAdaptivePath(int, float)
+int ESplinePath::createAdaptivePath(int a0, int a1)
+{
+    S16 v59;
+    S48 v45;
+    float v39;
+    float v28;
+    float v26;
+    float v21;
+    float v11;
+    float v5;
+
+    ((Unk *)&v45)->Func_00430130();
+    v5 = 0.0f;
+    v11 = 0.0f;
+    v21 = 0.0f;
+    v26 = 0.0f;
+    v28 = 0.0f;
+    v39 = 0.0f;
+    return divideAndConquer(0, a0, 0.25f, 0.5f, (int)&v45, (int)&v21, (int)&v39);
+}
+
+// ESplinePath::divideAndConquer(int, int, float, float, EPositionCurveSegment const&, EVec3 const&, EVec3 const&)
+int ESplinePath::divideAndConquer(int a0, int a1, float a2, float a3, int a4, int a5, int a6)
+{
+    S24 v28;
+    S12 v26;
+    S128 v21;
+    S12 v11;
+    int v5;
+
+    v5 = 2;
+    a0 = a0 + 1;
+    if (a0 > v5) {
+        return _snprintf((char *)(int)&v21, 128, "%i = (%.3f,%.3f)", a0, a3 - a2 * 2.0f, a2 * 2.0f + a3);
+    }
+    ((Unk *)((Unk *)a5)->Func_00401dc0((int)&v26, a6))->Func_00401e80((int)&v11, 0.5f);
+    divideAndConquer(a0, v5, (float)(a2 * 0.5f), (float)(a3 - a2), a4, a5, (int)&v11);
+    return divideAndConquer(a0, v5, (float)(a2 * 0.5f), (float)(a3 + a2), a4, (int)&v11, a6);
+}
+
+// ESplinePath::InitialiseLinearValues()
+void ESplinePath::InitialiseLinearValues()
+{
+    S40 v91;
+    int v83;
+    int v70;
+    S12 v59;
+    float v45;
+    float v39;
+    int v28;
+    int v26;
+    S12 v21;
+    int v11;
+    float v5;
+
+    m_8 = 0.0f;
+    v11 = 0;
+    for (; (unsigned int)v11 < m_c - 1; v11 = v11 + 1) {
+        v26 = (unsigned int)(v11 + 1) % (unsigned int)m_c;
+        ((Unk *)((v11 << 5) + m_10))->Func_00401e20((int)&v21, (v26 << 5) + m_10);
+        m_8 = ((Unk *)&v21)->Func_004134e0() + m_8;  // Vector3::Length
+    }
+    v5 = 0.0f;
+    *(float *)(m_10 + 24) = 0.0f;
+    v28 = 1;
+    for (; (unsigned int)v28 < m_c; v28 = v28 + 1) {
+        v70 = (unsigned int)(v28 - 1) % (unsigned int)m_c;
+        ((Unk *)((v28 << 5) + m_10))->Func_00401e20((int)&v59, (v70 << 5) + m_10);
+        v45 = ((Unk *)&v59)->Func_004134e0();  // Vector3::Length
+        v39 = v45 / m_8 + v5;
+        if (v39 > 1.0f) {
+            v39 = 1.0f;
+        }
+        if (m_8 != 0.0f) {
+            *(float *)(m_10 + (v28 << 5) + 24) = v39;
+        } else {
+            *(float *)(m_10 + (v28 << 5) + 24) = v5;
+        }
+        v5 = *(float *)(m_10 + (v28 << 5) + 24);
+        *(float *)(m_4 + *(int *)(m_10 + (v28 << 5) + 28) * 88 + 8) = v5;
+    }
+    *(float *)(m_4 + *(int *)(m_10 + (m_c - 1 << 5) + 28) * 88 + 8) = 1.0f;
+    *(float *)(m_10 + (m_c - 1 << 5) + 24) = 1.0f;
+    v5 = 0.0f;
+    v83 = 0;
+    for (; (unsigned int)v83 < m_0; v83 = v83 + 1) {
+        *(float *)(m_4 + v83 * 88 + 4) = *(float *)(m_4 + v83 * 88 + 8) - v5;
+        v5 = *(float *)(m_4 + v83 * 88 + 8);
+    }
+}
+
+// ESplinePath::getNearestPoint(EVec3 const&)
+float ESplinePath::getNearestPoint(int a0)
+{
+    S24 v45;
+    S12 v39;
+    S12 v28;
+    float v26;
+    int v21;
+    float v11;
+    int v5;
+
+    if (m_c != 0) {
+        v5 = 0;
+        v11 = ((Unk *)((Unk *)a0)->Func_00401e20((int)&v28, m_10))->Func_00422a10();
+        v21 = 1;
+        for (; (unsigned int)v21 < m_c; v21 = v21 + 1) {
+            v26 = ((Unk *)((Unk *)a0)->Func_00401e20((int)&v39, (v21 << 5) + m_10))->Func_00422a10();
+            if (v26 < v11) {
+                v5 = v21;
+                v11 = v26;
+            }
+        }
+        return *(float *)(m_10 + (v5 << 5) + 24);
+    } else {
+        return 0.5f;
+    }
+}
+
+int Class_006a3b70::Func_006a3b70()
+{
+    int v5;
+
+    v5 = 0;
+    if (m_10 != 0) {
+        v5 = (m_c << 5) + v5;
+    }
+    v5 = m_0 * 88 + v5;
+    return v5;
+}
+
+// ESplinePath::GetMemUsage()
+int ESplinePath::GetMemUsage()
+{
+    int v21;
+    int v11;
+    S16 v5;
+
+    ((Unk *)((int)this + 12))->Func_00430130();
+    v11 = (int)this + 60;
+    *(float *)v11 = 0.0f;
+    *(float *)(v11 + 4) = 0.0f;
+    *(float *)(v11 + 8) = 0.0f;
+    *(float *)(v11 + 12) = 1.0f;
+    v21 = (int)this + 76;
+    *(float *)(v21 + 8) = 0.0f;
+    *(float *)(v21 + 4) = 0.0f;
+    *(float *)v21 = 0.0f;
+    return (int)this;
+}
