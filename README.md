@@ -8,7 +8,7 @@ A work-in-progress decompilation of Psychonauts (2005, PC).
 
 The game is split into two very different parts:
 
-- **The engine** (`Psychonauts.exe`): C++, 32 bit x86. Rendering, physics, audio, loading, the Lua runtime. **Started:** the Lua runtime matches completely. Of the C++ part the glue around the script functions is done, the script functions themselves are in progress, and the first pieces of file loading, resources and meshes match too. Most of the small and medium functions match as a first pass, without real names yet (see below).
+- **The engine** (`Psychonauts.exe`): C++, 32 bit x86. Rendering, physics, audio, loading, the Lua runtime. **Started:** the Lua runtime matches completely. Of the C++ part the glue around the script functions is done, the script functions themselves are in progress, and the first pieces of file loading, resources and meshes match too. Most of the small and medium functions match as a first pass, a good part of them with their real names (see below).
 - **The scripts**: Lua 4.0 with some Double Fine changes. Raz, enemies, bosses, cutscenes, every level script. **Done:** every function decompiles to source that recompiles to the exact same bytes.
 
 This repository does **not** contain any game assets or game code. You need your own copy of the game.
@@ -19,11 +19,12 @@ This repository does **not** contain any game assets or game code. You need your
 | --- | --- | --- |
 | Lua scripts | 106607 / 106607 functions (100 %) | 9955 bytecode chunks from `.lub`, `.lpf`, `.ppf` and `.pkg` files |
 | Engine | 9509 / 10930 functions (87.00 %), 43.63 % of the code | Lua 4.0 runtime in `src/lua` complete, script functions in `src/game` in progress |
-| of these: first pass | 4993 functions, 29.27 % of the code | `src/firstpass`, exact code but no real names or types yet |
+| of these: first pass | 4993 functions, 29.27 % of the code | `src/firstpass`, exact code, 2995 of them with their real name, types are still guesses |
+| Known by name | 4095 functions, 66.17 % of the code | `engine/names.csv`, 1100 of these don't match yet |
 
 ![Progress map](engine/progress.svg)
 
-Every rectangle is one function of the engine, sized by its code. Green ones match, olive ones match too but only as a first pass, blue ones are known by name but not decompiled yet (mostly the script functions), gray ones haven't been looked at. The eight big blocks split the code by address. Inside them the functions are grouped by object file where that is known. The rest is cut into pieces of similar size, because most object boundaries are not known yet. decomp.dev draws the same kind of map, but it needs the original executable in the CI, so this one is drawn locally. `python3 tools/progressmap.py engine/functions.csv engine/progress.svg` draws it again after a new match run.
+Every rectangle is one function of the engine, sized by its code. Green ones match, olive ones match too but only as a first pass, blue ones are known by name but not decompiled yet, gray ones haven't been looked at. The eight big blocks split the code by address. Inside them the functions are grouped by object file where that is known. The rest is cut into pieces of similar size, because most object boundaries are not known yet. decomp.dev draws the same kind of map, but it needs the original executable in the CI, so this one is drawn locally. `python3 tools/progressmap.py engine/functions.csv engine/progress.svg` draws it again after a new match run.
 
 "Matching" means the decompiled function, compiled again, gives byte for byte the same code as the original. For the scripts that is Lua bytecode, for the engine x86 machine code. The tools check this for every single function, so the numbers above are not estimates.
 
@@ -135,7 +136,15 @@ python3 tools/objmatch.py /path/to/Psychonauts.exe engine/functions.csv build/*/
 
 4993 functions in `src/firstpass` were not decompiled by hand. A script followed the machine code of one function at a time and wrote it down as C++, which works surprisingly often because the game was compiled without optimizations. Everything went through the same check as the rest: compiled with the original compiler, same bytes, and every call, string and constant has to be the right one. Whatever didn't match was thrown away.
 
-It is not finished source code. Nearly every pointer is an `int`, and functions, globals and members are named after their address or offset (`Func_005eee50`, `g_78bc20`, `m_110`). Only the class names of virtual functions are real, they come from the RTTI. A comment shows the name of a called function if it is known. The point is to have something to start from: once somebody has worked out what a function does, it moves to `src/game` with proper names and types. `objmatch.py` counts these functions separately.
+It is not finished source code. Nearly every pointer is an `int`, and globals and members are named after their address or offset (`g_78bc20`, `m_110`). 2995 of the functions have their real name, with the original parameters in a comment above, the others are called `Func_005eee50`. Constructors and destructors are written as `Construct` and `Destruct`, because the script can't turn them into real ones yet. The point is to have something to start from: once somebody has worked out what a function does, it moves to `src/game` with proper names and types. `objmatch.py` counts these functions separately.
+
+### Names
+
+The Windows executable has no function names, but there is a symbol list of the Linux version. Both were built without optimizations, so the functions of a source file are in the same order in both. A script lined the two lists up file by file, using the order, the size of the code, the number of parameters and the class names from the RTTI. Only names that clearly fit better than any other are in `engine/names.csv`.
+
+I checked the result in two ways. The same slot in the vtables of related classes should always have the same function name, and a function called on `this` should belong to the same class or one it contains. Both held almost everywhere (I tested the first one before the script was allowed to use it), so I expect very few wrong names, but it's not proof like the byte comparison.
+
+The files in `src/firstpass` are split the same way (`Font.cpp`, `Camera.cpp`, ...). Some of the file names are known, the others are guessed from the class inside, and at the border between two files a few functions may be in the wrong one. Where the file is unknown, the name is the address (`0056xxxx.cpp`).
 
 ## About the script format
 
@@ -243,8 +252,8 @@ The rest of the engine will follow the usual setup for MSVC games: a Ghidra proj
 | `src/lua/` | Lua 4.0 runtime as used by the engine |
 | `src/game/` | Engine code in C++: the script functions, the classes they use, and the first file, resource and mesh code |
 | `src/globals/` | Global variables of files that are not decompiled yet |
-| `src/firstpass/` | Functions written by a script, matching but without real names and types |
-| `engine/` | Function list of `Psychonauts.exe`, with names for the functions that match |
+| `src/firstpass/` | Functions written by a script, matching but without real types |
+| `engine/` | Function list of `Psychonauts.exe`, `names.csv` with the real function names |
 | `psyluac/` | Lua 4.0 compiler patched to produce Psychonauts bytecode |
 
 ## Related
