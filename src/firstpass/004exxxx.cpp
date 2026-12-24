@@ -5,23 +5,47 @@
 struct S8 { int m[2]; };
 struct S12 { int m[3]; };
 struct S16 { int m[4]; };
+struct S20 { int m[5]; };
+struct S24 { int m[6]; };
 struct S32 { int m[8]; };
 struct S36 { int m[9]; };
 struct S44 { int m[11]; };
+struct S52 { int m[13]; };
 struct S56 { int m[14]; };
 struct S64 { int m[16]; };
+struct S248 { int m[62]; };
+struct S5924 { int m[1481]; };
+
+__declspec(align(16)) struct A64 { int m[16]; };
 
 // globals, named after their address
 extern S12 g_7952b8_v3;
+extern S16 g_791508_v4;
+extern S16 g_791518_v4;
+extern char g_7088ac_c;
+extern char g_782f80_c;
+extern char g_7836e2_c;
 extern char g_78bb20_c;
+extern char g_78bc5d_c;
+extern char g_7914d0_c;
 extern char g_791518_c;
 extern char g_791528_c;
 extern char g_7933e0_c;
+extern float g_708708_f;
+extern float g_70870c_f;
+extern float g_708710_f;
+extern float g_708714_f;
+extern float g_708760_f;
+extern float g_70876c_f;
+extern float g_7087b8_f;
 extern float g_708988_f;
+extern float g_708a28_f;
 extern float g_77f3f0_f;
 extern float g_77f3f8_f;
 extern float g_77f3fc_f;
+extern float g_78bac8_f;
 extern float g_78bac8_f_a[];
+extern float g_78bacc_f;
 extern float g_78bad0_f_a[];
 extern float g_78bb08_f;
 extern float g_78bb0c_f;
@@ -29,6 +53,10 @@ extern float g_78bb18_f;
 extern float g_78bba0_f;
 extern float g_78bba4_f;
 extern float g_78bba8_f;
+extern int g_77e2b0;
+extern int g_77e2c0;
+extern int g_77e3ac;
+extern int g_77e3bc;
 extern int g_77e930;
 extern int g_77e958;
 extern int g_77e980;
@@ -37,7 +65,21 @@ extern int g_77e99c;
 extern int g_77e9ec;
 extern int g_77e9f0;
 extern int g_77ea10;
+extern int g_77ea38;
 extern int g_77f400_a[];
+extern int g_782f28;
+extern int g_782f2c;
+extern int g_782f30;
+extern int g_782f34;
+extern int g_782f38;
+extern int g_782f3c;
+extern int g_782f40;
+extern int g_782f44;
+extern int g_782f48;
+extern int g_786c20;
+extern int g_786c24;
+extern int g_786c28;
+extern int g_786c2c;
 extern int g_78bb00;
 extern int g_78bb10;
 extern int g_78bb14;
@@ -48,8 +90,35 @@ extern int g_78bbb0;
 extern int g_78bc20;
 extern unsigned char g_78bb04_b;
 extern unsigned char g_78bb05_b;
+extern unsigned char g_78bbb8_b;
 
 // virtual functions of classes that are not known yet, the number is the slot in the vtable
+struct X0_is {
+    virtual int __cdecl Call(const char *);
+};
+struct X0_isd {
+    virtual int __cdecl Call(const char *, double);
+};
+struct X0_isi {
+    virtual int __cdecl Call(const char *, int);
+};
+struct X1_iis {
+    virtual void v0();
+    virtual int __cdecl Call(int, const char *);
+};
+struct X1_iisd {
+    virtual void v0();
+    virtual int __cdecl Call(int, const char *, double);
+};
+struct X1_iisddd {
+    virtual void v0();
+    virtual int __cdecl Call(int, const char *, double, double, double);
+};
+struct V2_ii {
+    virtual void v0();
+    virtual void v1();
+    virtual int Call(int);
+};
 struct V7_i {
     virtual void v0();
     virtual void v1();
@@ -59,6 +128,37 @@ struct V7_i {
     virtual void v5();
     virtual void v6();
     virtual int Call();
+};
+struct V11_iiii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual int Call(int, int, int);
+};
+struct V14_ii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual int Call(int);
 };
 struct V15_ii {
     virtual void v0();
@@ -98,28 +198,56 @@ struct V16_i {
     virtual int Call();
 };
 
+extern "C" __declspec(dllimport) int __stdcall GlobalMemoryStatus(int);
+
 // member functions of any class
 struct Unk {
     float Func_00401900(int);
     int Func_00401dc0(int, int);
     int Func_00401e20(int, int);
     int Func_00401e80(int, float);
+    int Func_00408960(int, int);
+    int Func_00408bc0(int, int, int);
+    int Func_0040af40(int, int);
+    int Func_0040bb00();
+    int Func_00411120();
     int Func_004130b0(int);
+    float Func_00413310();
+    float Func_00413530();
     int Func_004137f0(int, int);
-    bool Func_004218e0(const char *, int);
+    int Func_00418cb0(int, int);
+    unsigned char Func_004218e0(const char *, int);
     float Func_00430620(int);
     int Func_00431dc0(int, float, int);
     int Func_00432a00(int, float);
     int Func_00432f60(float, int, int);
+    int Func_00433e50(int, int);
+    int Func_0043cd20(int, float, int, int);
+    int Func_00440ac0(int);
     bool Func_00440b30(int, int, int, int);
     int Func_00440f50();
     bool Func_00441bf0(int);
-    int Func_00441c60(int);
+    bool Func_00441c60(int);
+    int Func_00447300(int);
+    int Func_0046b8a0(int, int);
+    bool Func_0046ca80(int, int, int);
+    unsigned char Func_0046cae0(int, int, int);
+    unsigned char Func_0046f1b0(int, int);
+    unsigned char Func_0046f400(int, int);
+    bool Func_0046f520(int, int);
+    int Func_00494c10();
+    int Func_004bc230(int);
+    bool Func_004c9710(int);
     int Func_004cd6d0();
     int Func_004cf990(int, int);
+    unsigned char Func_004d06e0(int, int, float, int, int, int, int);
     int Func_004d1580(int, int);
     int Func_004d15e0(int, int);
+    int Func_004d16b0(int, int);
     int Func_004d1710(int, int);
+    int Func_004d1800(int);
+    int Func_004d19d0(int, int, int, float, int);
+    int Func_004d1a70(int, int, int, float, int);
     int Func_004d21f0(int, int, int);
     int Func_004d5130(int);
     void Func_004e3530(unsigned char);
@@ -127,63 +255,85 @@ struct Unk {
     void Func_004e3790(unsigned char);
     void Func_004e38e0(float);
     void Func_004e3940(float);
+    void Func_004e3990(float);
+    void Func_004e3a20(float);
     int Func_004e3a90(int);
     int Func_004e3b10(int);
     float Func_004e3b60();
     float Func_004e3c60();
     float Func_004e3d10();
+    void Func_004e3ea0(int);
     void Func_004e5150();
-    unsigned char Func_004e5310();
+    bool Func_004e5310();
     float Func_004e5350();
     float Func_004e53b0();
     int Func_004e5410(int);
+    int Func_004e5470(int, int);
     void Func_004e54e0();
     int Func_004e5b50();
     int Func_004e5b60();
     int Func_004e5b70();
     int Func_004e5b90(int);
     int Func_004e5c70(int);
+    int Func_004e5d20();
     int Func_004e5d30();
     int Func_004e5d40(int);
     void Func_004e5d70();
     int Func_004e5d90();
     void Func_004e5db0();
     void Func_004e5e80();
+    bool Func_004e5ec0(int);
     bool Func_004e5f90();
     bool Func_004e6010();
     unsigned char Func_004e6070(int);
-    int Func_004e60d0(int);
+    bool Func_004e60d0(int);
     bool Func_004e6100(int);
+    bool Func_004e6270();
+    unsigned char Func_004e62c0(int);
     void Func_004e6300();
+    void Func_004e6420(int, int, float, int);
+    void Func_004e65d0(int, int, int);
     void Func_004e7180(int);
+    void Func_004e71f0(int);
     void Func_004e7410(int);
-    unsigned char Func_004e76c0(int);
+    int Func_004e7460(int);
+    bool Func_004e76c0(int);
     float Func_004e7720(int, int, int);
     void Func_004e7900(unsigned char);
     int Func_004e7990(int, int, int, int);
     float Func_004e7db0(int, int, unsigned char, unsigned char);
     float Func_004e7e70(int, int, int, unsigned char);
     bool Func_004e7eb0(int, float, int);
+    bool Func_004e7eb0(int, float, unsigned char);
     float Func_004e7fe0(int, int, float, unsigned char);
-    void Func_004e80a0();
+    unsigned char Func_004e80a0();
     bool Func_004e80e0(int, int);
+    bool Func_004e80e0(int, unsigned char);
     bool Func_004e8350(int, unsigned char);
     bool Func_004e84b0(int, int, int);
+    bool Func_004e8580(int, int, int);
+    bool Func_004e87e0(int, unsigned char);
     bool Func_004e89e0();
     bool Func_004e8a20(int, int, int, int);
     int Func_004e9aa0();
     void Func_004e9be0();
     void Func_004e9c70(int);
     bool Func_004e9cf0(int);
+    bool Func_004e9d90();
     int Func_004ea030();
+    unsigned char Func_004ea0b0();
     void Func_004ea250(int);
-    void Func_004ea2e0();
+    unsigned char Func_004ea2e0();
     void Func_004ea3f0(int);
-    int Func_004ea440();
+    void Func_004ea440();
     void Func_004ea510(float);
     void Func_004ea580(float);
     void Func_004ea5b0(int, float);
+    unsigned char Func_004ea610(int);
     bool Func_004ea690();
+    int Func_004ea8a0(const char *, int);
+    void Func_004ea8a0(int, int);
+    void Func_004eaa40(int);
     int Func_004eaad0();
     void Func_004eb1d0();
     void Func_004eb200();
@@ -191,37 +341,93 @@ struct Unk {
     void Func_004eb350();
     void Func_004eb380(int);
     void Func_004eb410();
+    int Func_004eb470(int);
+    int Func_004ec320(int);
+    int Func_004ecd30(int);
     void Func_004ed140(int);
     void Func_004ed150(int, int);
     void Func_004ed160(int);
     void Func_004ed170(int);
+    int Func_004ed180(int);
+    int Func_004ed520(int, int);
+    void Func_004ed520(int, unsigned char);
+    int Func_004ed9c0(int);
+    int Func_004ee860(int);
+    int Func_004ef1e0(int);
     void Func_004ef3d0(int);
+    void Func_004ef3e0(int);
+    void Func_004efc50(int);
+    int Func_004f0470(int);
+    int Func_004f05d0(int);
+    int Func_004f06e0(int);
+    int Func_004f0bb0(int);
+    int Func_004f0e90(int);
+    int Func_004f1880(int);
+    int Func_004f18c0(int);
+    int Func_004f2370(int);
+    int Func_004fa560(int);
     int Func_004fa5a0();
     unsigned char Func_00502170(int, int);
+    int Func_00502250(int);
     int Func_005022c0();
     int Func_00503490(int, int, int, int, int);
+    int Func_00506690(int, int);
     int Func_0050e570();
     unsigned char Func_005cb050(const char *);
-    bool Func_005d2450(int, const char *, int);
+    unsigned char Func_005cb050(int);
+    unsigned char Func_005cb470(const char *, int);
+    int Func_005cdf30();
+    int Func_005cdfb0();
+    int Func_005d07a0();
+    unsigned char Func_005d2450(int, const char *, int);
+    unsigned char Func_005f2600(int);
+    int Func_0060f140(int);
+    int Func_0067e140(int);
+    int Func_006a6ad0(int, int);
+    int Func_006a73f0();
+    float Func_006a75a0();
 };
 
+int Func_004135c0(int, float, int);
 float Func_0042e090(float);
 void Func_004e5bc0();
 void Func_004e5c10();
+unsigned char Func_004e5fb0(int);
 bool Func_004e6130(int, int, int);
 bool Func_004e6130(int, int, int, int, int, int, int);
-int Func_004e63d0(float, float);
-unsigned char Func_004e68a0(int, float);
-unsigned char Func_004e6900(int, float);
+void Func_004e63d0(float, float);
+bool Func_004e68a0(int, float);
+bool Func_004e6900(int, float);
 bool Func_004e6960(unsigned char, unsigned char);
 bool Func_004e69b0(unsigned char);
-int Func_004ea550(float);
+bool Func_004e8f10(int);
+int Func_004e99d0(int, int, unsigned char);
+float Func_004ea170(float, int);
+void Func_004ea550(float);
+void Func_004ea790(int, int, int);
+void Func_004ea9a0(int, int, int, int);
+void Func_004ecfe0(int);
+int Func_004ed900(int, bool, bool, const char *, double);
+int Func_004ed900(int, bool, bool, const char *, int);
 void Func_004ed900(int, unsigned char, unsigned char, int, int);
+int Func_004ef630(int, int, int);
+int Func_004efea0(int, int);
 int Func_004f2380(int);
+int Func_00503670(int, int, int, int, const char *, double);
 bool Func_00567340(int, int);
 unsigned char Func_005ceb20(int, const char *, const char *, int);
 unsigned char Func_005ceb20(int, const char *, int);
+int Func_00691e00(int, int);
 float Func_00693710(int, int, int);
+
+class Class_00407c90 : public Unk {
+public:
+    void Func_004ea8a0(int a0, int a1);
+
+    int m_0;
+    char pad4[0x4];
+    int m_8;
+};
 
 class Class_004b7600 : public Unk {
 public:
@@ -238,31 +444,69 @@ public:
     int m_170;
 };
 
-class Class_004cdf80 : public Unk {
+class Class_004b9390 : public Unk {
+public:
+    bool Func_004e80e0(int a0, unsigned char a1);
+    bool Func_004e8350(int a0, unsigned char a1);
+    bool Func_004e87e0(int a0, unsigned char a1);
+
+    int m_0;
+    char pad4[0xc];
+    int m_10;
+    char pad14[0x4];
+    int m_18;
+};
+
+class Class_004cada0 : public Unk {
 public:
     void Func_004e3530(unsigned char a0);
     void Func_004e3690(int a0, unsigned char a1);
     void Func_004e3790(unsigned char a0);
+    void Func_004e3940(float a0);
+    void Func_004e3990(float a0);
+    void Func_004e3a20(float a0);
     int Func_004e3a90(int a0);
     int Func_004e3b10(int a0);
+    float Func_004e3b60();
+    float Func_004e3c60();
+    float Func_004e3d10();
+    void Func_004e3ea0(int a0);
     float Func_004e5350();
     float Func_004e53b0();
 
     char pad0[0x480];
     int m_480;
-    char pad484[0x484];
+    char pad484[0x440];
+    int m_8c4;
+    float m_8c8;
+    char pad8cc[0x3c];
     int m_908;
     char pad90c[0x48];
     unsigned char m_954;
     char pad955[0xf];
     unsigned char m_964;
-    char pad965[0xd3];
+    char pad965[0x3];
+    float m_968;
+    float m_96c;
+    char pad970[0x4];
+    float m_974;
+    char pad978[0x4];
+    float m_97c;
+    char pad980[0x70];
+    float m_9f0;
+    char pad9f4[0x4];
+    float m_9f8;
+    char pad9fc[0x4];
+    float m_a00;
+    char pada04[0x4];
+    unsigned char m_a08;
+    char pada09[0x2f];
     unsigned char m_a38;
 };
 
 class Class_004da990 : public Unk {
 public:
-    int Func_004ea440();
+    void Func_004ea440();
     void Func_004ea580(float a0);
 };
 
@@ -291,24 +535,9 @@ public:
     float m_a24;
 };
 
-class Class_004e3940 : public Unk {
-public:
-    void Func_004e3940(float a0);
-
-    char pad0[0x968];
-    float m_968;
-    char pad96c[0x8];
-    float m_974;
-};
-
-class Class_004e3d10 : public Unk {
-public:
-    float Func_004e3d10();
-};
-
 class Class_004e5310 : public Unk {
 public:
-    unsigned char Func_004e5310();
+    bool Func_004e5310();
 
     char pad0[0x480];
     int m_480;
@@ -323,6 +552,16 @@ public:
     float m_0;
     float m_4;
     float m_8;
+};
+
+class Class_004e5470 : public Unk {
+public:
+    int Func_004e5470(int a0, int a1);
+
+    float m_0;
+    float m_4;
+    float m_8;
+    float m_c;
 };
 
 class Class_004e54e0 : public Unk {
@@ -364,26 +603,76 @@ public:
 class Class_004e6070 : public Unk {
 public:
     unsigned char Func_004e6070(int a0);
-    bool Func_004e6100(int a0);
     bool Func_004e89e0();
+};
+
+class Class_004e60d0 : public Unk {
+public:
+    bool Func_004e60d0(int a0);
 
     char pad0[0x18];
     int m_18;
 };
 
-class Class_004e60d0 : public Unk {
+class Class_004e6100 : public Unk {
 public:
-    int Func_004e60d0(int a0);
+    bool Func_004e6100(int a0);
 
     char pad0[0x18];
     int m_18;
+};
+
+class Class_004e6270 : public Unk {
+public:
+    bool Func_004e6270();
+
+    char pad0[0x214];
+    int m_214;
+};
+
+class Class_004e62c0 : public Unk {
+public:
+    unsigned char Func_004e62c0(int a0);
+
+    char pad0[0x214];
+    int m_214;
+};
+
+class Class_004e6300 : public Unk {
+public:
+    void Func_004e6300();
+
+    char pad0[0x20c];
+    int m_20c;
+    float m_210;
+    int m_214;
+    float m_218;
+    int m_21c;
+    int m_220;
+};
+
+class Class_004e6420 : public Unk {
+public:
+    void Func_004e6420(int a0, int a1, float a2, int a3);
+    void Func_004e65d0(int a0, int a1, int a2);
+
+    char pad0[0x214];
+    int m_214;
+    float m_218;
+    int m_21c;
+    int m_220;
 };
 
 class Class_004e7180 : public Unk {
 public:
     void Func_004e7180(int a0);
+    void Func_004e71f0(int a0);
 
     int m_0;
+    char pad4[0xc];
+    int m_10;
+    char pad14[0x9];
+    unsigned char m_1d;
 };
 
 class Class_004e7410 : public Unk {
@@ -395,7 +684,7 @@ public:
 
 class Class_004e76c0 : public Unk {
 public:
-    unsigned char Func_004e76c0(int a0);
+    bool Func_004e76c0(int a0);
 };
 
 class Class_004e7900 : public Unk {
@@ -407,21 +696,14 @@ public:
     unsigned char m_175;
 };
 
-class Class_004e7db0 : public Unk {
-public:
-    float Func_004e7db0(int a0, int a1, unsigned char a2, unsigned char a3);
-
-    char pad0[0x18];
-    int m_18;
-};
-
 class Class_004e7e70 : public Unk {
 public:
     float Func_004e7e70(int a0, int a1, int a2, unsigned char a3);
 };
 
-class Class_004e7fe0 : public Unk {
+class Class_004e7eb0 : public Unk {
 public:
+    bool Func_004e7eb0(int a0, float a1, unsigned char a2);
     float Func_004e7fe0(int a0, int a1, float a2, unsigned char a3);
 
     char pad0[0x18];
@@ -430,12 +712,7 @@ public:
 
 class Class_004e80a0 : public Unk {
 public:
-    void Func_004e80a0();
-};
-
-class Class_004e8350 : public Unk {
-public:
-    bool Func_004e8350(int a0, unsigned char a1);
+    unsigned char Func_004e80a0();
 };
 
 class Class_004e84b0 : public Unk {
@@ -463,9 +740,19 @@ public:
     bool Func_004e9cf0(int a0);
 };
 
+class Class_004e9d90 : public Unk {
+public:
+    bool Func_004e9d90();
+};
+
 class Class_004ea030 : public Unk {
 public:
     int Func_004ea030();
+};
+
+class Class_004ea0b0 : public Unk {
+public:
+    unsigned char Func_004ea0b0();
 };
 
 class Class_004ea250 : public Unk {
@@ -475,7 +762,7 @@ public:
 
 class Class_004ea2e0 : public Unk {
 public:
-    void Func_004ea2e0();
+    unsigned char Func_004ea2e0();
     void Func_004ea3f0(int a0);
 };
 
@@ -487,6 +774,11 @@ public:
 class Class_004ea5b0 : public Unk {
 public:
     void Func_004ea5b0(int a0, float a1);
+};
+
+class Class_004ea610 : public Unk {
+public:
+    unsigned char Func_004ea610(int a0);
 };
 
 class Class_004eaad0 : public Unk {
@@ -748,19 +1040,51 @@ public:
     int m_cc;
 };
 
-class Class_004ed140 : public Unk {
+class Class_004eb470 : public Unk {
 public:
+    int Func_004eb470(int a0);
+    int Func_004ecd30(int a0);
     void Func_004ed140(int a0);
-};
-
-class Class_004ed150 : public Unk {
-public:
     void Func_004ed150(int a0, int a1);
-};
-
-class Class_004ed160 : public Unk {
-public:
     void Func_004ed160(int a0);
+    void Func_004ed520(int a0, unsigned char a1);
+    int Func_004ef1e0(int a0);
+    void Func_004ef3d0(int a0);
+    void Func_004ef3e0(int a0);
+    void Func_004efc50(int a0);
+
+    char pad0[0x10];
+    int m_10;
+    char pad14[0x18];
+    int m_2c;
+    char pad30[0xaf];
+    unsigned char m_df;
+    unsigned char m_e0;
+    char pade1[0x63];
+    int m_144;
+    float m_148;
+    float m_14c;
+    char pad150[0x44];
+    int m_194;
+    char pad198[0x18];
+    int m_1b0;
+    char pad1b4[0x4];
+    int m_1b8;
+    char pad1bc[0x7fc4];
+    int m_8180;
+    int m_8184;
+    char pad8188[0x4];
+    int m_818c;
+    char pad8190[0x224];
+    int m_83b4;
+    char pad83b8[0x574];
+    int m_892c;
+    char pad8930[0x705];
+    unsigned char m_9035;
+    char pad9036[0x53f];
+    unsigned char m_9575;
+    char pad9576[0x5ee];
+    int m_9b64;
 };
 
 class Class_004ed170 : public Unk {
@@ -768,9 +1092,9 @@ public:
     void Func_004ed170(int a0);
 };
 
-class Class_004ef3d0 : public Unk {
+class DebugTextHelper : public Unk {
 public:
-    void Func_004ef3d0(int a0);
+    void Func_004eaa40(int a0);
 };
 
 class EBallControlHandler : public Unk {
@@ -781,16 +1105,22 @@ public:
 
 class EControlHandler : public Unk {
 public:
+    int Func_004e5d20();
     int Func_004e5d30();
     int Func_004e5d40(int a0);
     void Func_004e5db0();
+    bool Func_004e5ec0(int a0);
     bool Func_004e5f90();
 
     char pad0[0x1c];
     unsigned char m_1c;
     char pad1d[0x1];
     unsigned char m_1e;
-    char pad1f[0x1b1];
+    char pad1f[0x105];
+    int m_124;
+    char pad128[0x4c];
+    unsigned char m_174;
+    char pad175[0x5b];
     float m_1d0;
     float m_1d4;
     float m_1d8;
@@ -808,19 +1138,6 @@ public:
     float m_22c;
 };
 
-class EPlayerControlHandler : public Unk {
-public:
-    void Func_004e6300();
-
-    char pad0[0x20c];
-    int m_20c;
-    float m_210;
-    int m_214;
-    float m_218;
-    int m_21c;
-    int m_220;
-};
-
 class EPoleControlHandler : public Unk {
 public:
     int Func_004e5b50();
@@ -832,7 +1149,15 @@ public:
     int m_230;
 };
 
-void Class_004cdf80::Func_004e3530(unsigned char a0)
+class RailControlHandler : public Unk {
+public:
+    float Func_004e7db0(int a0, int a1, unsigned char a2, unsigned char a3);
+
+    char pad0[0x18];
+    int m_18;
+};
+
+void Class_004cada0::Func_004e3530(unsigned char a0)
 {
     S44 v117;
     float v113;
@@ -872,7 +1197,7 @@ void Class_004cdf80::Func_004e3530(unsigned char a0)
     Func_004cd6d0();
 }
 
-void Class_004cdf80::Func_004e3690(int a0, unsigned char a1)
+void Class_004cada0::Func_004e3690(int a0, unsigned char a1)
 {
     S56 v45;
     S12 v39;
@@ -892,7 +1217,7 @@ void Class_004cdf80::Func_004e3690(int a0, unsigned char a1)
     Func_004cd6d0();
 }
 
-void Class_004cdf80::Func_004e3790(unsigned char a0)
+void Class_004cada0::Func_004e3790(unsigned char a0)
 {
     S32 v113;
     float v94;
@@ -941,7 +1266,7 @@ void Class_004e38e0::Func_004e38e0(float a0)
     m_910 = a0;
 }
 
-void Class_004e3940::Func_004e3940(float a0)
+void Class_004cada0::Func_004e3940(float a0)
 {
     float v5;
 
@@ -951,7 +1276,37 @@ void Class_004e3940::Func_004e3940(float a0)
     m_974 = v5 - Func_004e3b60();
 }
 
-int Class_004cdf80::Func_004e3a90(int a0)
+void Class_004cada0::Func_004e3990(float a0)
+{
+    S52 v59;
+    S12 v45;
+    S12 v39;
+    S12 v28;
+    S12 v26;
+    int v21;
+    float v11;
+    int v5;
+
+    Func_004d5130((int)&v21);  // ECamera::GetChaseAngles
+    v11 = Func_0042e090(a0);
+    *(S12 *)((int)this + 8) = *(S12 *)((Unk *)Func_004cf990((int)&v26, 1))->Func_00401dc0((int)&v39, Func_004d15e0((int)&v28, (int)&v21));
+    Func_004d1800(Func_004cf990((int)&v45, 1));
+}
+
+void Class_004cada0::Func_004e3a20(float a0)
+{
+    float v5;
+
+    if (-g_708760_f > a0 || a0 > g_708760_f) {
+        return;
+    }
+    v5 = Func_004e3c60();
+    m_96c = a0;
+    m_97c = 0.0f;
+    m_97c = v5 - Func_004e3c60();
+}
+
+int Class_004cada0::Func_004e3a90(int a0)
 {
     S12 v93;
     float v92;
@@ -978,7 +1333,7 @@ int Class_004cdf80::Func_004e3a90(int a0)
     return a0;
 }
 
-int Class_004cdf80::Func_004e3b10(int a0)
+int Class_004cada0::Func_004e3b10(int a0)
 {
     S12 v26;
     S12 v21;
@@ -989,7 +1344,51 @@ int Class_004cdf80::Func_004e3b10(int a0)
     return a0;
 }
 
-float Class_004e3d10::Func_004e3d10()
+float Class_004cada0::Func_004e3b60()
+{
+    float v21;
+    float v11;
+    float v5;
+
+    v5 = m_968 + m_974;
+    if (m_9f0 < 0.0f && v5 > g_708710_f) {
+        v11 = (0.0f - m_9f0) / (0.0f - g_70870c_f);
+        v5 = g_708710_f * v11 + (double)v5 * (1.0f - v11);
+    }
+    if (m_9f0 > 0.0f && v5 < g_708714_f) {
+        v21 = (0.0f - m_9f0) / (0.0f - g_708708_f);
+        v5 = g_708714_f * v21 + (double)v5 * (1.0f - v21);
+    }
+    if (((Bits8<0, 1> *)&m_a08)->v) {
+        v5 = 2.2e+02f;
+    }
+    return v5;
+}
+
+float Class_004cada0::Func_004e3c60()
+{
+    float v11;
+    float v5;
+
+    v5 = m_96c + m_97c + m_9f0 + m_9f8 + m_a00;
+    if (((Bits8<0, 1> *)&m_a08)->v) {
+        v5 = -8.0f;
+    }
+    v11 = -g_708760_f;
+    if (v5 > g_708760_f) {
+        v5 = 6e+01f;
+        goto L_4e3cfd;
+    }
+    if (v5 < v11) {
+        v5 = v11;
+        goto L_4e3cfd;
+    }
+    v5 = v5;
+    L_4e3cfd:;
+    return v5;
+}
+
+float Class_004cada0::Func_004e3d10()
 {
     float v11;
     float v5;
@@ -997,6 +1396,103 @@ float Class_004e3d10::Func_004e3d10()
     v11 = Func_004e3b60();
     v5 = 4.5e+02f;
     return v11 < v5 ? v11 : v5;
+}
+
+void Class_004cada0::Func_004e3ea0(int a0)
+{
+    S24 v102;
+    int v96;
+    S12 v85;
+    float v80;
+    int v43;
+    int v38;
+    float v34;
+    int v24;
+    S12 v19;
+    float v8;
+    int v157;
+    int v153;
+    S36 v117;
+    int v113;
+    S12 v94;
+    S12 v93;
+    float v92;
+    float v91;
+    float v83;
+    S12 v70;
+    S12 v59;
+    int v45;
+    S12 v39;
+    S12 v28;
+    S12 v26;
+    S12 v21;
+    S12 v11;
+    S12 v5;
+
+    if (((Unk *)((Unk *)a0)->Func_00401e20((int)&v59, (int)this + 0x8d4))->Func_00413530() > 1.0f) {
+        if (m_8c8 == g_7087b8_f) {
+            *(S12 *)((int)this + 0x8c8) = *(S12 *)a0;
+        } else {
+            Func_004d1a70((int)&v21, a0, (int)this + 0x8c8, 45.0f, 2);
+            if ((*(float *)&v21) != g_7087b8_f) {
+                *(S12 *)((int)this + 0x8c8) = *(S12 *)&v21;
+            } else {
+                if (m_8c8 == g_7087b8_f) {
+                    *(S12 *)((int)this + 0x8c8) = *(S12 *)a0;
+                }
+            }
+            if (Func_004d06e0(a0, (int)this + 0x8c8, 0.0f, 0, 0, 0, 0)) {
+                Func_004d19d0((int)&v26, a0, (int)this + 0x8c8, 45.0f, 0);
+                if ((*(float *)&v26) != g_7087b8_f) {
+                    *(S12 *)((int)this + 0x8c8) = *(S12 *)&v26;
+                }
+            }
+        }
+        *(S12 *)((int)this + 0x8d4) = *(S12 *)a0;
+    }
+    if (((Unk *)((Unk *)((int)this + 0x8c8))->Func_00401e20((int)&v70, (int)this + 0x738))->Func_00413530() > (float)(g_70876c_f * g_70876c_f)) {
+        v92 = 0.0f;
+        v91 = 0.0f;
+        v83 = 1.4e+02f;
+        Func_004d16b0((int)&v39, (int)&v92);
+        Func_004d1a70((int)&v28, ((Unk *)((int)this + 0x8c8))->Func_00401dc0((int)&v93, (int)&v39), (int)this + 0x8c8, 45.0f, 0);
+        *(S12 *)(int)&((S12 *)((int)this + 0x744))[m_8c4] = *(S12 *)&v28;
+        m_8c4 = m_8c4 + 1;
+        if (m_8c4 >= 32) {
+            m_8c4 = 0;
+        }
+        *(S12 *)((int)this + 0x738) = *(S12 *)((int)this + 0x8c8);
+    }
+    if ((int)this == ((Unk *)g_78bc20)->Func_004fa560(0) && (int)this != ((Unk *)g_78bc20)->Func_004fa5a0()) {
+        v153 = ((Unk *)g_78bc20)->Func_004fa5a0();
+        v157 = *(int *)v153;
+        if (v157 == 0) {
+            v34 = 45.0f;
+            v24 = *(int *)(g_78bc20 + 0x1c4);
+            *(S12 *)&v19 = *(S12 *)((int)this + 0x8c8);
+            v8 = v34;
+            ((Unk *)v24)->Func_00418cb0((int)&v19, (int)&g_7914d0_c);
+        }
+    }
+    if ((int)this == ((Unk *)g_78bc20)->Func_004fa560(0) && (int)this != ((Unk *)g_78bc20)->Func_004fa5a0()) {
+        v38 = ((Unk *)g_78bc20)->Func_004fa5a0();
+        v43 = *(int *)v38;
+        if (v43 == 0) {
+            v45 = 0;
+            for (; v45 < 32; v45 = v45 + 1) {
+                if (*(float *)((int)this + v45 * 12 + 0x744) != g_7087b8_f) {
+                    v96 = *(int *)(g_78bc20 + 0x1c4);
+                    *(S12 *)&v85 = *(S12 *)(int)&((S12 *)((int)this + 0x744))[v45];
+                    v80 = 1e+01f;
+                    ((Unk *)v96)->Func_00418cb0((int)&v85, (int)&g_7914d0_c);
+                }
+            }
+        }
+    }
+    ((Unk *)((int)this + 0x8c8))->Func_00401dc0((int)&v11, ((Unk *)((int)this + 0x504))->Func_00401e80((int)&v94, 0.15f));
+    Func_004d19d0((int)&v5, (int)this + 0x8c8, (int)&v11, 45.0f, 2);
+    v113 = (*(float *)&v5) == g_7087b8_f ? (int)&v11 : (int)&v5;
+    *(S12 *)((int)this + 0x8e0) = *(S12 *)v113;
 }
 
 void Class_004e38e0::Func_004e5150()
@@ -1031,12 +1527,12 @@ void Class_004e38e0::Func_004e5150()
     m_9a8 = 3e+01f;
 }
 
-unsigned char Class_004e5310::Func_004e5310()
+bool Class_004e5310::Func_004e5310()
 {
-    return m_480 != 0 && (m_90c & 1) ? 1 : 0;
+    return m_480 != 0 && (m_90c & 1);
 }
 
-float Class_004cdf80::Func_004e5350()
+float Class_004cada0::Func_004e5350()
 {
     S12 v28;
     S12 v26;
@@ -1048,7 +1544,7 @@ float Class_004cdf80::Func_004e5350()
     return *(float *)(Func_004d1580((int)&v26, (int)&v5) + 4);
 }
 
-float Class_004cdf80::Func_004e53b0()
+float Class_004cada0::Func_004e53b0()
 {
     S12 v28;
     S12 v26;
@@ -1073,6 +1569,24 @@ int Class_004e5410::Func_004e5410(int a0)
     *(float *)a0 = v26;
     *(float *)(a0 + 4) = v21;
     *(float *)(a0 + 8) = v11;
+    return a0;
+}
+
+int Class_004e5470::Func_004e5470(int a0, int a1)
+{
+    float v26;
+    float v21;
+    float v11;
+    float v5;
+
+    v26 = KD(m_0) - *(float *)a1;
+    v21 = KD(m_4) - *(float *)(a1 + 4);
+    v11 = KD(m_8) - *(float *)(a1 + 8);
+    v5 = KD(m_c) - *(float *)(a1 + 12);
+    *(float *)a0 = v26;
+    *(float *)(a0 + 4) = v21;
+    *(float *)(a0 + 8) = v11;
+    *(float *)(a0 + 12) = v5;
     return a0;
 }
 
@@ -1151,22 +1665,27 @@ int Class_004b7600::Func_004e5c70(int a0)
     int v11;
     int v5;
 
-    m_0 = (int)"@]N";
+    m_0 = (int)&g_7088ac_c;
     m_10 = -1;
     m_14 = 0;
     m_18 = a0;
     m_1d = 0;
     v5 = (int)this + 0x130;
-    *(S64 *)v5 = *(S64 *)&g_7933e0_c;
+    memcpy((void *)v5, (void *)&g_7933e0_c, 64);
     m_170 = -1;
     v11 = (int)this + 0x178;
     *(float *)(v11 + 8) = 0.0f;
     *(float *)(v11 + 4) = 0.0f;
     *(float *)v11 = 0.0f;
     v21 = (int)this + 0x190;
-    *(S64 *)v21 = *(S64 *)&g_7933e0_c;
+    memcpy((void *)v21, (void *)&g_7933e0_c, 64);
     Func_004e5db0();
     return (int)this;
+}
+
+int EControlHandler::Func_004e5d20()
+{
+    return -1;
 }
 
 int EControlHandler::Func_004e5d30()
@@ -1185,8 +1704,7 @@ int EControlHandler::Func_004e5d40(int a0)
 
 void Class_004e5d70::Func_004e5d70()
 {
-    m_0 = (int)"@]N";
-    this;
+    m_0 = (int)&g_7088ac_c;
 }
 
 int Class_004e5d90::Func_004e5d90()
@@ -1224,10 +1742,48 @@ void EBallControlHandler::Func_004e5e80()
     }
 }
 
+bool EControlHandler::Func_004e5ec0(int a0)
+{
+    int v21;
+    int v11;
+    unsigned char v5;
+
+    v11 = *(int *)(g_78bc20 + 0x8234);
+    v5 = (int)this == v11;
+    if (!v5) {
+        g_78bb10 = 0;
+        g_78bb14 = 0;
+    }
+    m_1d0 = 2.0f;
+    m_1c = 1;
+    m_124 = 0;
+    v21 = (int)this + 0x130;
+    memcpy((void *)v21, (void *)&g_7933e0_c, 64);
+    m_22c = KD(*(double *)(g_78bc20 + 0x150));
+    m_174 = 0;
+    *(S12 *)((int)this + 0x178) = g_7952b8_v3;
+    return true;
+}
+
 bool EControlHandler::Func_004e5f90()
 {
     m_1c = 0;
     return true;
+}
+
+unsigned char Func_004e5fb0(int a0)
+{
+    bool v11;
+    int v5;
+
+    v5 = *(int *)(g_78bc20 + 0x823c);
+    if (a0 < 8) {
+        v11 = *(unsigned char *)(a0 + 0x77f240) && !((Unk *)v5)->Func_004c9710(a0);
+        goto L_4e6009;
+    }
+    v11 = 0;
+    L_4e6009:;
+    return v11;
 }
 
 bool Class_004e6010::Func_004e6010()
@@ -1263,7 +1819,7 @@ unsigned char Class_004e6070::Func_004e6070(int a0)
     return v26;
 }
 
-int Class_004e60d0::Func_004e60d0(int a0)
+bool Class_004e60d0::Func_004e60d0(int a0)
 {
     int v5;
 
@@ -1271,7 +1827,7 @@ int Class_004e60d0::Func_004e60d0(int a0)
     return ((Unk *)v5)->Func_00441c60(a0);
 }
 
-bool Class_004e6070::Func_004e6100(int a0)
+bool Class_004e6100::Func_004e6100(int a0)
 {
     int v5;
 
@@ -1302,7 +1858,24 @@ bool Func_004e6130(int a0, int a1, int a2)
     return true;
 }
 
-void EPlayerControlHandler::Func_004e6300()
+bool Class_004e6270::Func_004e6270()
+{
+    if (m_214 == 0) {
+        return false;
+    }
+    return !_stricmp((const char *)m_214, (const char *)((Unk *)Func_004e5d90())->Func_00440ac0(-1));
+}
+
+unsigned char Class_004e62c0::Func_004e62c0(int a0)
+{
+    if (m_214 != 0) {
+        return (_stricmp((const char *)a0, (const char *)m_214) ? 0 : 1);
+    } else {
+        return 0;
+    }
+}
+
+void Class_004e6300::Func_004e6300()
 {
     int v21;
     int v11;
@@ -1326,6 +1899,113 @@ void EPlayerControlHandler::Func_004e6300()
     m_20c = 0;
     m_214 = 0;
     m_218 = 0.0f;
+}
+
+void Func_004e63d0(float a0, float a1)
+{
+    int v5;
+
+    v5 = ((Unk *)g_78bc20)->Func_00502250(0);
+    *(float *)(v5 + 0x2a4) = a0 + KD(*(double *)(g_78bc20 + 0x150));
+    *(float *)(v5 + 0x2a8) = *(float *)(v5 + 0x2a4) + a1;
+}
+
+void Class_004e6420::Func_004e6420(int a0, int a1, float a2, int a3)
+{
+    float v24;
+    float v19;
+    int v8;
+    int v157;
+    S248 v153;
+    int v117;
+    unsigned char v113;
+    unsigned char v94;
+    int v93;
+    int v92;
+    int v91;
+    int v83;
+    int v70;
+    float v59;
+    int v45;
+    int v39;
+    unsigned char v28;
+    unsigned char v26;
+    unsigned char v21;
+    unsigned char v11;
+    int v5;
+
+    v92 = Func_004e5d90();
+    v83 = *(int *)(v92 + 168);
+    v59 = 0.0f;
+    v45 = 0;
+    v39 = -1;
+    v28 = 0;
+    v26 = 0;
+    v5 = 0;
+    v59 = (float)a3;
+    _snprintf((char *)(int)&v153, 255, "%sLeft.jan", a0);
+    v113 = 0;
+    v157 = ((Unk *)v92)->Func_0043cd20((int)&v153, a2, 1, (int)&v59);
+    ((Bits8<1, 1> *)&*(unsigned char *)(v157 + 72))->v = 1;
+    v91 = v157;
+    _snprintf((char *)(int)&v153, 255, "%sRight.jan", a0);
+    v113 = 0;
+    v8 = ((Unk *)v92)->Func_0043cd20((int)&v153, a2, 1, (int)&v59);
+    ((Bits8<1, 1> *)&*(unsigned char *)(v8 + 72))->v = 1;
+    v70 = v8;
+    if (m_21c != 0) {
+        v19 = *(float *)m_21c;
+        ((Unk *)v91)->Func_00494c10();
+        *(float *)v91 = v19;
+    }
+    if (m_220 != 0) {
+        v24 = *(float *)m_220;
+        ((Unk *)v70)->Func_00494c10();
+        *(float *)v70 = v24;
+    }
+    Func_004e65d0(((Unk *)v92)->Func_00440ac0(-1), v91, v70);
+}
+
+void Class_004e6420::Func_004e65d0(int a0, int a1, int a2)
+{
+    int v11;
+    int v5;
+
+    Func_004e6300();
+    m_214 = a0;
+    m_218 = 0.0f;
+    m_21c = a1;
+    m_220 = a2;
+    v5 = m_21c;
+    ((Bits8<1, 1> *)&*(unsigned char *)(v5 + 72))->v = 1;
+    ((Unk *)a1)->Func_00494c10();
+    SetAt<Bits8<4, 1>, 72>(a1, 1);
+    v11 = m_220;
+    ((Bits8<1, 1> *)&*(unsigned char *)(v11 + 72))->v = 1;
+    ((Unk *)a2)->Func_00494c10();
+    SetAt<Bits8<4, 1>, 72>(a2, 1);
+}
+
+bool Func_004e68a0(int a0, float a1)
+{
+    float v5;
+
+    if (g_78bb14 != 0) {
+        return false;
+    }
+    v5 = KD(*(double *)(g_78bc20 + 0x150)) - g_78bad0_f_a[a0];
+    return v5 <= a1;
+}
+
+bool Func_004e6900(int a0, float a1)
+{
+    float v5;
+
+    if (g_78bb14 != 0) {
+        return false;
+    }
+    v5 = KD(*(double *)(g_78bc20 + 0x150)) - g_78bac8_f_a[a0];
+    return v5 <= a1;
 }
 
 bool Func_004e6960(unsigned char a0, unsigned char a1)
@@ -1364,7 +2044,70 @@ void Class_004e7180::Func_004e7180(int a0)
     }
     *(int *)(a0 + 12) = *(int *)(a0 + 12) * -1;
     *(int *)a0 = *(int *)a0 * -1;
-    a0;
+}
+
+void Class_004e7180::Func_004e71f0(int a0)
+{
+    unsigned char v28;
+    int v26;
+    int v21;
+    int v11;
+    float v5;
+
+    if ((float)(*(float *)(g_78bc20 + 0x148) * 1e+03f) == 0.0f && !m_1d) {
+        return;
+    }
+    g_78bb04_b = 0;
+    v5 = KD(*(double *)(g_78bc20 + 0x150));
+    v11 = 0;
+    for (; v11 < 12; v11 = v11 + 1) {
+        if (*(unsigned char *)(a0 + v11 + 28)) {
+            g_78bad0_f_a[v11] = v5;
+        }
+    }
+    v26 = *(int *)(a0 + 92);
+    v21 = *(int *)(a0 + 76);
+    if (v26 == -1 && v21 == 0x6978) {
+        g_78bac8_f = v5;
+    }
+    if (v26 == -1 && v21 == 0x2328) {
+        g_78bacc_f = v5;
+    }
+    SetAt<Bits8<0, 1>, 0xa38>(K(((Unk *)g_78bc20)->Func_004fa5a0()), 0);
+    if (g_78bb10 != 0) {
+        Func_004e5d90();
+        return;
+    }
+    Func_004e7180(a0);
+    if (*(unsigned char *)(a0 + 29)) {
+        v28 = 0;
+        Func_005ceb20(Slot(*(int *)(K(Func_004e5d90()) + 12)), "onButtonCancel", "/b", (int)&v28);
+        if (v28) {
+            *(unsigned char *)(a0 + 29) = 0;
+        }
+    }
+    if (g_78bb05_b) {
+        if (*(unsigned char *)(a0 + 34)) {
+            g_78bb05_b = 0;
+        }
+        if (!*(unsigned char *)(a0 + 22)) {
+            g_78bb05_b = 0;
+        }
+        if (g_78bb05_b) {
+            *(unsigned char *)(a0 + 34) = 0;
+            *(unsigned char *)(a0 + 22) = 0;
+        }
+    }
+    Func_004e7460(a0);
+    if (g_78bb14 != 0 && m_10 != 11) {
+        if (g_78bb2c == 0x7fff) {
+            g_78bb2c = *(int *)(a0 + 12);
+            g_78bb20 = *(int *)a0;
+        }
+        ((V14_ii *)this)->Call((int)&g_78bb20);
+        return;
+    }
+    ((V14_ii *)this)->Call(a0);
 }
 
 void Class_004e7410::Func_004e7410(int a0)
@@ -1379,7 +2122,7 @@ void Class_004e7410::Func_004e7410(int a0)
     ((V15_ii *)this)->Call(a0);
 }
 
-unsigned char Class_004e76c0::Func_004e76c0(int a0)
+bool Class_004e76c0::Func_004e76c0(int a0)
 {
     float v26;
     float v21;
@@ -1390,7 +2133,7 @@ unsigned char Class_004e76c0::Func_004e76c0(int a0)
     v21 = 0.0f;
     v26 = 0.0f;
     v5 = Func_004e7720(a0, (int)&v26, 0);
-    return v5 > 0.5f ? 1 : 0;
+    return v5 > 0.5f;
 }
 
 void Class_004e7900::Func_004e7900(unsigned char a0)
@@ -1408,7 +2151,7 @@ void Class_004e7900::Func_004e7900(unsigned char a0)
     }
 }
 
-float Class_004e7db0::Func_004e7db0(int a0, int a1, unsigned char a2, unsigned char a3)
+float RailControlHandler::Func_004e7db0(int a0, int a1, unsigned char a2, unsigned char a3)
 {
     int v28;
     float v26;
@@ -1437,7 +2180,44 @@ float Class_004e7e70::Func_004e7e70(int a0, int a1, int a2, unsigned char a3)
     return v5;
 }
 
-float Class_004e7fe0::Func_004e7fe0(int a0, int a1, float a2, unsigned char a3)
+bool Class_004e7eb0::Func_004e7eb0(int a0, float a1, unsigned char a2)
+{
+    S12 v92;
+    float v91;
+    float v83;
+    S32 v70;
+    S12 v59;
+    float v45;
+    int v39;
+    float v28;
+    S12 v26;
+    float v21;
+    int v11;
+    S12 v5;
+
+    v11 = Func_004e5d90();
+    v39 = *(int *)(v11 + 16);
+    v28 = *(float *)(g_78bc20 + 0x148);
+    *(S12 *)&v5 = *(S12 *)(v39 + 64);
+    ((Unk *)a0)->Func_00401e20((int)&v26, (int)&v5);
+    v21 = ((Unk *)&v26)->Func_00413310();  // Vector3::Normalize
+    if (v21 != 0.0f) {
+        if (a1 < 3e+01f) {
+            v83 = v28 * a1;
+            v45 = v21 * (v83 < K(1.0f) ? v83 : 1.0f);
+        } else {
+            v91 = v28 * a1;
+            v45 = v91 < v21 ? v91 : v21;
+        }
+        ((Unk *)&v5)->Func_004130b0(Func_004135c0((int)&v59, v45, (int)&v26));
+        if (a2) {
+            return ((Unk *)v39)->Func_0046ca80((int)&v5, 3, 0);
+        }
+        ((Unk *)v39)->Func_0046f1b0((int)&v5, 1);
+    }
+}
+
+float Class_004e7eb0::Func_004e7fe0(int a0, int a1, float a2, unsigned char a3)
 {
     S36 v83;
     int v70;
@@ -1461,17 +2241,80 @@ float Class_004e7fe0::Func_004e7fe0(int a0, int a1, float a2, unsigned char a3)
     return v5;
 }
 
-void Class_004e80a0::Func_004e80a0()
+unsigned char Class_004e80a0::Func_004e80a0()
 {
     int v11;
     int v5;
 
     v5 = Func_004e5d90();
     v11 = *(int *)(v5 + 12);
-    Func_005ceb20(v11, "onJumpSound", 0);
+    return Func_005ceb20(v11, "onJumpSound", 0);
 }
 
-bool Class_004e8350::Func_004e8350(int a0, unsigned char a1)
+bool Class_004b9390::Func_004e80e0(int a0, unsigned char a1)
+{
+    int v94;
+    int v93;
+    A64 v92;
+    int v91;
+    int v83;
+    S12 v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    S8 v5;
+
+    if (m_10 != 0 && m_10 != 3 && m_10 != 8) {
+        return false;
+    }
+    *(int *)((int)&v5 + 4) = Func_004e5d90();
+    (*(int *)&v5) = 0;
+    ((Unk *)*(int *)((int)&v5 + 4))->Func_004218e0("bTKMonsterActive", (int)&v5);
+    if ((*(int *)&v5) != 0) {
+        return false;
+    }
+    if (!a1 && SlotB(*(unsigned char *)(*(int *)(g_78bc20 + 0x823c) + 0x290))) {
+        return false;
+    }
+    v11 = ((Unk *)g_78bc20)->Func_00502250(1);
+    *(int *)(v11 + 0x23c) = a0;
+    v21 = ((Unk *)g_78bc20)->Func_005022c0();
+    ((Unk *)g_78bc20)->Func_00502170(1, v21);
+    *(unsigned char *)(m_18 + 0x81a0) = 1;
+    v26 = Func_004e5d90();
+    v28 = *(int *)(v26 + 0x118);
+    ((Unk *)v28)->Func_0060f140(1);
+    if (a1) {
+    } else {
+        v39 = *(int *)(v11 + 0x5a0);
+        if (v39 == 0) {
+            ((Unk *)*(int *)((int)&v5 + 4))->Func_00440b30(g_77e9f0, 0, 1, 0);
+        }
+        ((Unk *)v28)->Func_00440b30(g_77ea38, 0, 1, 0);
+        ((V11_iiii *)*(int *)(g_78bc20 + 0x198))->Call(*(int *)(g_78bc20 + 0x83d8), 0, 0);
+    }
+    v45 = *(int *)(v11 + 0x5a0);
+    if (v45 == 0) {
+        v45 = *(int *)((int)&v5 + 4);
+    }
+    v59 = *(int *)(v45 + 16);
+    *(S12 *)&v70 = *(S12 *)(v59 + 64);
+    v83 = *(int *)(v28 + 16);
+    ((Unk *)v83)->Func_0046f520((int)&v70, 1);
+    v91 = *(int *)(v45 + 16);
+    ((Unk *)(v91 + 16))->Func_004bc230((int)&v92);
+    v93 = *(int *)(v28 + 16);
+    ((Unk *)v93)->Func_0046f400((int)&v92, 0);
+    v94 = *(int *)(v28 + 16);
+    ((Unk *)v94)->Func_0046b8a0(1, 0);
+    return true;
+}
+
+bool Class_004b9390::Func_004e8350(int a0, unsigned char a1)
 {
     int v59;
     float v45;
@@ -1541,6 +2384,23 @@ bool Class_004e84b0::Func_004e84b0(int a0, int a1, int a2)
         *(int *)a1 = v26;
     }
     return (int)(*(int *)a1 != -1);
+}
+
+bool Class_004b9390::Func_004e87e0(int a0, unsigned char a1)
+{
+    unsigned char v5;
+
+    v5 = !Func_004e8580(a0, a1, 1) && !Func_004e8580(a0, a1, 0) && !Func_004e8580(a0, a1, 2) ? 0 : 1;
+    if (v5) {
+        ((Unk *)Func_004e5d90())->Func_00440f50();
+        if (!Func_004e6100(g_77e9f0)) {
+            return Func_004e80e0(0, 1);
+        } else {
+            return true;
+        }
+    } else {
+        return (int)(((Unk *)g_78bc20)->Func_005022c0() != ((V7_i *)this)->Call());
+    }
 }
 
 bool Class_004e6070::Func_004e89e0()
@@ -1627,6 +2487,56 @@ bool Class_004e8a20::Func_004e8a20(int a0, int a1, int a2, int a3)
     return true;
 }
 
+bool Func_004e8f10(int a0)
+{
+    int v11;
+    int v5;
+
+    if (*(int *)a0 != 5) {
+        return false;
+    }
+    if (*(int *)(a0 + 4) == 0 || Slot(*(int *)Slot(*(int *)(a0 + 4))) == 0) {
+        return false;
+    }
+    v5 = *(int *)(Slot(*(int *)Slot(*(int *)(a0 + 4))) + 12);
+    if (v5 == 0) {
+        return false;
+    }
+    if (((Unk *)v5)->Func_005cb050("global.props.Ladder")) {
+        return true;
+    }
+    if (((Unk *)v5)->Func_005cb470("Type", (int)&v11) && !_stricmp((const char *)v11, "gen_proploader")) {
+        return true;
+    }
+    return false;
+}
+
+int Func_004e99d0(int a0, int a1, unsigned char a2)
+{
+    int v11;
+    int v5;
+
+    for (; a0 != 0; a0 = *(int *)(a0 + 36)) {
+        if (*(int *)a0 != 5) {
+            continue;
+        }
+        if (*(int *)(a0 + 4) == 0 || Slot(*(int *)Slot(*(int *)(a0 + 4))) == 0) {
+            continue;
+        }
+        v5 = *(int *)(Slot(*(int *)Slot(*(int *)(a0 + 4))) + 12);
+        if (v5 == 0) {
+            continue;
+        }
+        if (((Unk *)v5)->Func_005cb050(a1)) {
+            return a0;
+        }
+        if (a2 && ((Unk *)v5)->Func_005cb470("Type", (int)&v11) && !_stricmp((const char *)v11, "gen_proploader")) {
+            return a0;
+        }
+    }
+    return 0;
+}
+
 void Class_004e9be0::Func_004e9be0()
 {
     int v91;
@@ -1705,6 +2615,47 @@ bool Class_004e9cf0::Func_004e9cf0(int a0)
     return true;
 }
 
+bool Class_004e9d90::Func_004e9d90()
+{
+    int v91;
+    int v83;
+    int v70;
+    unsigned char v59;
+    int v45;
+    int v39;
+    float v28;
+    float v26;
+    float v21;
+    int v11;
+    int v5;
+
+    v11 = Func_004e5d90();
+    v70 = *(int *)(v11 + 16);
+    v45 = K(29) >> 5;
+    v39 = 1 << (K(29) & 31);
+    v59 = (int)((((int *)(v70 + 148))[v45] & v39) != 0);
+    if (!v59) {
+        return false;
+    }
+    v83 = *(int *)(*(int *)(v11 + 16) + 160);
+    v5 = v83;
+    if (v5 == 0) {
+        return false;
+    }
+    if (((Unk *)v11)->Func_005f2600(v5)) {
+        return false;
+    }
+    if (!((Unk *)g_78bc20)->Func_00502170(6, 1)) {
+        return false;
+    }
+    v28 = 0.0f;
+    v26 = 0.0f;
+    v21 = 0.0f;
+    v91 = *(int *)(v11 + 16);
+    *(S12 *)(v91 + 104) = *(S12 *)&v28;
+    return true;
+}
+
 int Class_004ea030::Func_004ea030()
 {
     int v26;
@@ -1721,6 +2672,67 @@ int Class_004ea030::Func_004ea030()
     }
     v11 = *(int *)(g_78bc20 + 0x8238);
     return ((V16_i *)v11)->Call();
+}
+
+unsigned char Class_004ea0b0::Func_004ea0b0()
+{
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v5 = *(int *)(g_78bc20 + 0x818c);
+    v11 = *(int *)(v5 + 16);
+    v28 = v11 + 148;
+    v26 = K(20) >> 5;
+    v21 = 1 << (K(20) & 31);
+    ((int *)v28)[v26] = ~v21 & ((int *)v28)[v26];
+    v59 = v11 + 148;
+    v45 = K(14) >> 5;
+    v39 = 1 << (K(14) & 31);
+    ((int *)v59)[v45] = ~v39 & ((int *)v59)[v45];
+    return ((Unk *)g_78bc20)->Func_00502170(10, 0);
+}
+
+float Func_004ea170(float a0, int a1)
+{
+    float v39;
+    int v28;
+    int v26;
+    float v21;
+    float v11;
+    float v5;
+
+    if (*(float *)a1 > a0) {
+        return 0.0f;
+    }
+    v26 = 1;
+    while (((float *)a1)[v26] <= a0) {
+        if (((float *)(a1 + 4))[v26] == -1.0f) {
+            return (float)v26;
+        }
+        v26 = v26 + 1;
+    }
+    v11 = ((float *)(a1 + -4))[v26];
+    v21 = ((float *)a1)[v26];
+    v5 = (a0 - v11) / (v21 - v11);
+    if (v5 > K(1.0f)) {
+        v5 = 1.0f;
+        goto L_4ea22f;
+    }
+    if (v5 < K(0.0f)) {
+        v5 = 0.0f;
+        goto L_4ea22f;
+    }
+    v5 = v5;
+    L_4ea22f:;
+    v28 = v26 - 1;
+    v39 = (float)v28 + v5;
+    return v39;
 }
 
 void Class_004ea250::Func_004ea250(int a0)
@@ -1742,14 +2754,14 @@ void Class_004ea250::Func_004ea250(int a0)
     ((Unk *)Func_004e5d90())->Func_00440f50();
 }
 
-void Class_004ea2e0::Func_004ea2e0()
+unsigned char Class_004ea2e0::Func_004ea2e0()
 {
     int v11;
     int v5;
 
     v11 = Func_004e5d90();
     v5 = *(int *)(v11 + 12);
-    Func_005ceb20(v5, "replaceSelectedItemInPsack", "b", 0);
+    return Func_005ceb20(v5, "replaceSelectedItemInPsack", "b", 0);
 }
 
 void Class_004ea2e0::Func_004ea3f0(int a0)
@@ -1764,7 +2776,7 @@ void Class_004ea2e0::Func_004ea3f0(int a0)
     }
 }
 
-int Class_004da990::Func_004ea440()
+void Class_004da990::Func_004ea440()
 {
     S12 v28;
     int v26;
@@ -1785,12 +2797,20 @@ int Class_004da990::Func_004ea440()
     ((Unk *)v5)->Func_004137f0((int)&v21, (int)&g_78bba0_f);
     ((Unk *)(v11 + 104))->Func_004130b0((int)&v21);
     ((Unk *)Func_004e5d90())->Func_00440b30(g_77e930, 0, 1, 0);
-    return Func_004e63d0(g_77f3f8_f, g_77f3fc_f);
+    Func_004e63d0(g_77f3f8_f, g_77f3fc_f);
 }
 
 void Class_004ea510::Func_004ea510(float a0)
 {
     g_78bb18_f = (float)(*(double *)(g_78bc20 + 0x150) * 1e+03f) + a0 * 1e+03f;
+}
+
+void Func_004ea550(float a0)
+{
+    float v5;
+
+    v5 = *(double *)(g_78bc20 + 0x150) * 1e+03f;
+    g_78bb0c_f = (double)v5 + a0 * 1e+03f;
 }
 
 void Class_004da990::Func_004ea580(float a0)
@@ -1819,6 +2839,21 @@ void Class_004ea5b0::Func_004ea5b0(int a0, float a1)
     *(int *)(v26 + 160) = 0;
 }
 
+unsigned char Class_004ea610::Func_004ea610(int a0)
+{
+    A64 v28;
+    int v26;
+    A64 v21;
+    int v11;
+    int v5;
+
+    v5 = Func_004e5d90();
+    v11 = *(int *)(v5 + 16);
+    v26 = Func_00691e00((int)&v21, a0);
+    ((Unk *)(v11 + 16))->Func_00433e50((int)&v28, v26);
+    return ((Unk *)v11)->Func_0046cae0((int)&v28, 0, 0);
+}
+
 bool EBallControlHandler::Func_004ea690()
 {
     int v11;
@@ -1837,6 +2872,132 @@ bool EBallControlHandler::Func_004ea690()
         return false;
     }
     return false;
+}
+
+void Func_004ea790(int a0, int a1, int a2)
+{
+    int v94;
+    int v93;
+    int v92;
+    S24 v91;
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    S8 v21;
+    int v11;
+    int v5;
+
+    v5 = (int)&a2;
+    v26 = a0 + 28;
+    if (((unsigned int)*(int *)v26 >> 5 & 0x7ffffff)) {
+        v93 = ((unsigned int)*(int *)v26 >> 5 & 0x7ffffff) - 1;
+    } else {
+        v93 = 0;
+    }
+    if (v93 != 0) {
+        v28 = a1;
+        ((Unk *)&v21)->Func_0040af40(26, 0);
+        ((Unk *)&v21)->Func_006a6ad0(v28, v5);
+        v59 = a0 + 28;
+        if (((unsigned int)(*(int *)&v21) >> 5 & 0x7ffffff)) {
+            v94 = ((unsigned int)(*(int *)&v21) >> 5 & 0x7ffffff) - 1;
+        } else {
+            v94 = 0;
+        }
+        v39 = v11;
+        ((Unk *)v59)->Func_004ea8a0(v39, v94);
+        ((Unk *)&v21)->Func_0040bb00();
+        v92 = a0 + 28;
+        if (K(0)) {
+            v83 = 0;
+            for (; (unsigned int)v83 < ((unsigned int)*(int *)v92 >> 5 & 0x7ffffff); v83 = v83 + 1) {
+            }
+        }
+        ((Unk *)v92)->Func_00408960(1, 0);
+    }
+}
+
+void Class_00407c90::Func_004ea8a0(int a0, int a1)
+{
+    int v39;
+    S32 v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    if (a1 < 0) {
+        a1 = strlen((const char *)a0);
+    }
+    if (((unsigned int)m_0 >> 5 & 0x7ffffff)) {
+        ((Bits32<5, 27> *)&m_0)->v = ((unsigned int)m_0 >> 5 & 0x7ffffff) - 1;
+    }
+    v39 = a1 + 1;
+    v11 = Func_00408bc0(1, v39, 0);
+    if (K(0)) {
+        v21 = v11;
+        for (; v21 < v11 + v39; v21 = v21 + 1) {
+            v26 = m_8 + v21;
+        }
+    }
+    v5 = v11;
+    (int)strncpy((char *)(m_8 + v5), (const char *)a0, a1);
+    *(unsigned char *)(((unsigned int)m_0 >> 5 & 0x7ffffff) + m_8 + -1) = 0;
+}
+
+void Func_004ea9a0(int a0, int a1, int a2, int a3)
+{
+    int v91;
+    S52 v83;
+    int v70;
+    S20 v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    S8 v21;
+    int v11;
+    int v5;
+
+    v5 = (int)&a3;
+    v28 = a0 + 28;
+    ((Unk *)v28)->Func_004ea8a0(" ", -1);
+    v39 = a2;
+    ((Unk *)&v21)->Func_0040af40(26, 0);
+    ((Unk *)&v21)->Func_006a6ad0(v39, v5);
+    v70 = a0 + 28;
+    if (((unsigned int)(*(int *)&v21) >> 5 & 0x7ffffff)) {
+        v91 = ((unsigned int)(*(int *)&v21) >> 5 & 0x7ffffff) - 1;
+    } else {
+        v91 = 0;
+    }
+    v45 = v11;
+    ((Unk *)v70)->Func_004ea8a0(v45, v91);
+    ((Unk *)&v21)->Func_0040bb00();
+    v5 = 0;
+}
+
+void DebugTextHelper::Func_004eaa40(int a0)
+{
+    int v26;
+    S24 v21;
+    int v11;
+    int v5;
+
+    v5 = (int)this + 28;
+    if ((((unsigned int)*(int *)v5 >> 5 & 0x7ffffff) ? ((unsigned int)*(int *)v5 >> 5 & 0x7ffffff) - 1 : 0) != 0) {
+        v26 = (int)this + 28;
+        if (K(0)) {
+            v11 = 0;
+            for (; (unsigned int)v11 < ((unsigned int)*(int *)v26 >> 5 & 0x7ffffff); v11 = v11 + 1) {
+            }
+        }
+        ((Unk *)v26)->Func_00408960(1, 0);
+    }
 }
 
 int Class_004eaad0::Func_004eaad0()
@@ -2059,13 +3220,11 @@ int Class_004eaad0::Func_004eaad0()
 void Class_004eb1d0::Func_004eb1d0()
 {
     m_8 = (m_8 + 1) % 3;
-    this;
 }
 
 void Class_004eb200::Func_004eb200()
 {
     m_c = (m_c + 1) % 6;
-    this;
 }
 
 void Class_004eb260::Func_004eb260()
@@ -2090,7 +3249,7 @@ void Class_004eb260::Func_004eb260()
     }
     if (m_0 == 0) {
         v21 = *(int *)(g_78bc20 + 0x8c80);
-        v11 = v21 + *(int *)(v21 + 12) * 0x1724 + 20;
+        v11 = (int)&((S5924 *)(v21 + 20))[*(int *)(v21 + 12)];
         if (v11 != 0) {
             *(unsigned char *)(g_78bc20 + 186) = *(unsigned char *)(v11 + 33);
         }
@@ -2101,7 +3260,6 @@ void Class_004eb260::Func_004eb260()
 void Class_004eb350::Func_004eb350()
 {
     m_d0 = (m_d0 + 1) % 5;
-    this;
 }
 
 void Class_004eb380::Func_004eb380(int a0)
@@ -2136,20 +3294,310 @@ void Class_004eb410::Func_004eb410()
     }
 }
 
-void Class_004ed140::Func_004ed140(int a0)
+int Class_004eb470::Func_004eb470(int a0)
+{
+    int v11;
+    int v5;
+
+    if (m_e0 != g_78bbb8_b) {
+        v11 = *(int *)(m_194 + 0x59c);
+        v5 = v11 | 1;
+        if (m_e0) {
+            v5 = v5 & -2;
+        }
+        ((Unk *)m_194)->Func_0067e140(v5);
+        g_78bbb8_b = m_e0;
+    }
+    if (((Bits8<2, 1> *)&m_9035)->v) {
+        *(int *)(a0 + 12) = 50;
+        *(int *)(a0 + 16) = 45;
+        switch (m_2c) {
+        case 0:
+            Func_004ed520(a0, 0);
+            break;
+        case 1:
+            Func_004ec320(a0);
+            break;
+        case 2:
+            Func_004ed140(a0);
+            break;
+        case 3:
+            Func_004ed150(a0, 0);
+            break;
+        case 4:
+            Func_004ed160(a0);
+            break;
+        case 5:
+            Func_004ed180(a0);
+            break;
+        case 7:
+            Func_004ed9c0(a0);
+            break;
+        case 8:
+            Func_004ee860(a0);
+            break;
+        case 9:
+            Func_004ef3e0(a0);
+            break;
+        case 10:
+            Func_004efc50(a0);
+            break;
+        case 13:
+            Func_004f0470(a0);
+            break;
+        case 14:
+            Func_004f05d0(a0);
+            break;
+        case 6:
+            Func_004f06e0(a0);
+            break;
+        case 11:
+            Func_004f0bb0(a0);
+            break;
+        case 15:
+            Func_004f1880(a0);
+            break;
+        case 18:
+            Func_004f18c0(a0);
+            break;
+        case 19:
+            Func_004f2370(a0);
+            break;
+        case 20:
+            Func_004ed520(a0, 1);
+            break;
+        case 21:
+            Func_004ecd30(a0);
+            break;
+        case 12:
+            Func_004f0e90(a0);
+        }
+    }
+    switch (m_2c) {
+    case 16:
+        Func_004ef1e0(a0);
+        break;
+    case 17:
+        if (m_9575) {
+            Func_004ef3d0(a0);
+        }
+    }
+    ((Unk *)m_892c)->Func_006a73f0();
+    return ((Unk *)&g_782f80_c)->Func_00411120();
+}
+
+int Class_004eb470::Func_004ecd30(int a0)
+{
+    int v85;
+    float v80;
+    int v43;
+    int v38;
+    int v34;
+    int v24;
+    float v19;
+    float v8;
+    float v157;
+    float v153;
+    float v117;
+    float v113;
+    float v94;
+    float v93;
+    float v92;
+    float v91;
+    float v83;
+    float v70;
+    float v59;
+    float v45;
+    float v39;
+    float v28;
+    float v26;
+    float v21;
+    float v11;
+    float v5;
+
+    Func_004ecfe0(a0);
+    v34 = m_818c;
+    v24 = *(int *)(v34 + 16);
+    *(S12 *)&v21 = *(S12 *)(v24 + 64);
+    v38 = Func_004fa5a0();
+    *(S12 *)&v92 = *(S12 *)(v38 + 8);
+    v59 = 1.0f;
+    v45 = 1.0f;
+    v39 = 1.0f;
+    v28 = 0.5f;
+    v70 = m_148;
+    v26 = 0.001f;
+    if ((float)(v26 + 0.05f) < v70) {
+        v117 = 1.0f;
+        v113 = 0.2f;
+        v94 = 0.2f;
+        v93 = 1.0f;
+        *(S16 *)&v59 = *(S16 *)&v117;
+    } else {
+        if ((float)(v26 + 0.033333335f) < v70) {
+            *(S16 *)&v59 = g_791518_v4;
+        }
+    }
+    v43 = *(int *)(a0 + 4);
+    *(S16 *)(v43 + 0x9040) = *(S16 *)&v59;
+    *(int *)(a0 + 12) = 50;
+    *(int *)(a0 + 16) = 50;
+    ((X1_iis *)a0)->Call(0, "FPS:");
+    v80 = *(float *)((K(0) << 2) + m_892c);
+    ((X1_iisd *)a0)->Call(50, "%.1f", 1.0f / v80);
+    v19 = 1.0f;
+    v8 = 1.0f;
+    v157 = 1.0f;
+    v153 = 1.0f;
+    v85 = *(int *)(a0 + 4);
+    *(S16 *)(v85 + 0x9040) = *(S16 *)&v19;
+    ((V2_ii *)a0)->Call(1);
+    ((X1_iis *)a0)->Call(0, "Raz Pos:");
+    ((X1_iisddd *)a0)->Call(100, "%.1f %.1f %.1f ", v21, v11, v5);
+    ((V2_ii *)a0)->Call(1);
+    ((X1_iis *)a0)->Call(0, "Cam Pos:");
+    return ((X1_iisddd *)a0)->Call(100, "%.1f %.1f %.1f ", v92, v91, v83);
+}
+
+void Func_004ecfe0(int a0)
+{
+    int v157;
+    int v153;
+    int v117;
+    float v113;
+    float v94;
+    float v93;
+    float v92;
+    float v91;
+    float v83;
+    float v70;
+    float v59;
+    float v45;
+    float v39;
+    float v28;
+    float v26;
+    int v21;
+    float v11;
+    float v5;
+
+    ((Unk *)g_78bc20)->Func_00506690((int)&v11, (int)&v5);
+    v21 = 0x10000000;
+    *(int *)(a0 + 12) = 50;
+    *(int *)(a0 + 16) = 0x1b8;
+    if (v11 > 2.6843546e+08f) {
+        v45 = 1.0f;
+        v39 = 0.2f;
+        v28 = 0.2f;
+        v26 = 1.0f;
+        v117 = *(int *)(a0 + 4);
+        *(S16 *)(v117 + 0x9040) = *(S16 *)&v45;
+    } else {
+        v91 = 0.4f;
+        v83 = 1.0f;
+        v70 = 0.4f;
+        v59 = 1.0f;
+        v153 = *(int *)(a0 + 4);
+        *(S16 *)(v153 + 0x9040) = *(S16 *)&v91;
+    }
+    ((X1_iisddd *)a0)->Call(0, "%.1f/%.0f M (%.0f%%)", v11 / 1048576.0f, v5 / 1048576.0f, v11 / 2.6843546e+08f * 1e+02f);
+    v113 = 1.0f;
+    v94 = 1.0f;
+    v93 = 1.0f;
+    v92 = 1.0f;
+    v157 = *(int *)(a0 + 4);
+    *(S16 *)(v157 + 0x9040) = *(S16 *)&v113;
+}
+
+void Class_004eb470::Func_004ed140(int a0)
 {
 }
 
-void Class_004ed150::Func_004ed150(int a0, int a1)
+void Class_004eb470::Func_004ed150(int a0, int a1)
 {
 }
 
-void Class_004ed160::Func_004ed160(int a0)
+void Class_004eb470::Func_004ed160(int a0)
 {
 }
 
 void Class_004ed170::Func_004ed170(int a0)
 {
+}
+
+void Class_004eb470::Func_004ed520(int a0, unsigned char a1)
+{
+    float v19;
+    int v8;
+    int v157;
+    int v153;
+    int v117;
+    int v113;
+    int v94;
+    int v93;
+    int v92;
+    float v91;
+    float v83;
+    float v70;
+    float v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    S12 v21;
+    int v11;
+    int v5;
+
+    if (m_df) {
+        return;
+    }
+    v91 = 0.5f;
+    v83 = 0.5f;
+    v70 = 0.5f;
+    v59 = 1.0f;
+    *(S16 *)&v26 = *(S16 *)((int)this + 0x9040);
+    v92 = 0;
+    v93 = 0;
+    for (; v93 < 10; v93 = v93 + 1) {
+        v92 = v92 + ((int *)(m_194 + 40))[v93];
+    }
+    v94 = *(int *)(m_194 + 88);
+    v153 = m_194;
+    v113 = *(int *)(v153 + 136);
+    v117 = 0;
+    for (; v117 < 10; v117 = v117 + 1) {
+        v113 = v113 + ((int *)(v153 + 96))[v117];
+    }
+    v5 = v92 + v94 + v113 + g_77e3bc + g_77e3ac + g_77e2c0 + g_77e2b0;
+    v8 = m_1b8;
+    v157 = *(int *)v8;
+    v45 = v157;
+    v11 = ((Unk *)m_1b0)->Func_00447300(-1);
+    v39 = m_8184 + m_8180;
+    v28 = *(int *)(m_194 + 0x10c);
+    if (!a1 && (unsigned int)v5 <= 0x1e80000 && v45 <= 100 && v11 <= 250 && v28 <= 0x1f4 && v39 <= 0x19000) {
+        return;
+    }
+    *(S16 *)((int)this + 0x9040) = g_791508_v4;
+    ((X0_is *)a0)->Call("Content Warnings");
+    ((V2_ii *)a0)->Call(1);
+    g_78bbb0 = 0;
+    Func_004ed900(a0, (unsigned int)v5 > 0x1e80000, (unsigned int)v5 > 0x2380000, "Total content memory = %.1f M", (float)(unsigned int)v5 / 1048576.0f);
+    Func_004ed900(a0, v45 > 100, v45 > 150, "Total scene lights = %i", v45);
+    Func_004ed900(a0, v11 > 250, v11 > 0x190, "Visible mesh fragments = %i", v11);
+    Func_004ed900(a0, v28 > 0x1f4, v28 > 0x320, "Render batches = %i", v28);
+    Func_004ed900(a0, v39 > 0x19000, v39 > 0x25800, "Rendered polygons = %iK", v39 / 0x400);
+    if (g_78bbb0 == 0) {
+        *(S16 *)((int)this + 0x9040) = *(S16 *)&v91;
+        ((X0_is *)a0)->Call("None");
+    }
+    *(int *)(a0 + 12) = 0x190;
+    *(int *)(a0 + 16) = 45;
+    *(S16 *)((int)this + 0x9040) = g_791508_v4;
+    v19 = m_14c;
+    ((X0_isd *)a0)->Call("FPS = %.1f", 1.0f / v19);
+    ((V2_ii *)a0)->Call(1);
+    *(S16 *)((int)this + 0x9040) = *(S16 *)&v26;
+    (int)this + 0x9040;
 }
 
 void Func_004ed900(int a0, unsigned char a1, unsigned char a2, int a3, int a4)
@@ -2179,6 +3627,124 @@ void Func_004ed900(int a0, unsigned char a1, unsigned char a2, int a3, int a4)
     g_78bbb0 = g_78bbb0 + 1;
 }
 
-void Class_004ef3d0::Func_004ef3d0(int a0)
+int Class_004eb470::Func_004ef1e0(int a0)
 {
+    int v59;
+    int v45;
+    float v39;
+    S8 v28;
+    int v26;
+    int v21;
+    S16 v11;
+    float v5;
+
+    GlobalMemoryStatus((int)&v28);
+    v39 = (float)(unsigned int)v26 / 1048576.0f;
+    v5 = (float)(unsigned int)(v26 - v21) / 1048576.0f;
+    v45 = (unsigned int)(v5 * 1e+02f / v39);
+    *(int *)(a0 + 12) = 50;
+    *(int *)(a0 + 16) = 45;
+    ((X0_is *)a0)->Call("ScriptVM Info");
+    ((V2_ii *)a0)->Call(1);
+    ((X0_isd *)a0)->Call("Total phys mem = %.1f MB ", v39);
+    ((X0_isd *)a0)->Call("Used phys mem = %.1f MB ", v5);
+    ((X0_isi *)a0)->Call("Memory in use = %i%% ", v45);
+    ((X0_isd *)a0)->Call("Lua Memory in use = %.3f MB ", (float)((Unk *)((int)this + 0x9a34))->Func_005d07a0() / 1048576.0f);
+    ((V2_ii *)a0)->Call(1);
+    ((X0_isd *)a0)->Call("Lua script time = %.1f", ((Unk *)&g_78bc5d_c)->Func_006a75a0() * g_708a28_f);
+    ((V2_ii *)a0)->Call(1);
+    v59 = m_9b64;
+    ((X0_isi *)a0)->Call("Lua Threads in Allocated = %i ", v59);
+    ((X0_isi *)a0)->Call("Lua Threads in Free List = %i ", ((Unk *)((int)this + 0x9a34))->Func_005cdf30());
+    return ((X0_isi *)a0)->Call("Lua Threads in Used List = %i ", ((Unk *)((int)this + 0x9a34))->Func_005cdfb0());
+}
+
+void Class_004eb470::Func_004ef3d0(int a0)
+{
+}
+
+void Class_004eb470::Func_004ef3e0(int a0)
+{
+    int v11;
+    float v5;
+
+    if (K(0)) {
+        *(int *)(a0 + 12) = 0x14a;
+        *(int *)(a0 + 16) = 45;
+        v5 = m_14c;
+        ((X0_isd *)a0)->Call("FPS = %.1f", 1.0f / v5);
+        *(int *)(a0 + 12) = 50;
+        *(int *)(a0 + 16) = 45;
+        ((X0_is *)a0)->Call("SkelAnim Info");
+        ((V2_ii *)a0)->Call(1);
+        ((X0_isi *)a0)->Call("Total number of SkelAnim2 = %i", g_782f44);
+        ((X0_isi *)a0)->Call("Total SkelAnim2 data = %i", g_782f48);
+        ((V2_ii *)a0)->Call(1);
+        ((X0_isi *)a0)->Call("Total Anim Cull = %i", g_782f38);
+        ((X0_isi *)a0)->Call("Total joints removed (low influence) = %i", g_782f40);
+        ((X0_isi *)a0)->Call("Total joints remove (blend factor) = %i", g_782f34);
+        ((V2_ii *)a0)->Call(1);
+        ((X0_isi *)a0)->Call("Total blended transform count = %i", g_782f30);
+        ((X0_isi *)a0)->Call("Total standard transform count = %i", g_782f2c);
+        ((V2_ii *)a0)->Call(1);
+    }
+    g_782f28 = 0;
+    g_782f2c = 0;
+    g_782f30 = 0;
+    g_782f34 = 0;
+    g_782f38 = 0;
+    g_782f3c = 0;
+    g_782f40 = 0;
+    v11 = m_818c;
+    Func_004ef630(a0, v11, 1);
+    if (m_144 != 0 && Slot(*(int *)(m_144 + 168)) != 0 && ((unsigned int)*(int *)(Slot(*(int *)(m_144 + 168)) + 84) >> 5 & 0x7ffffff)) {
+        *(int *)(a0 + 16) = 240;
+        Func_004ef630(a0, m_144, 1);
+    }
+}
+
+void Class_004eb470::Func_004efc50(int a0)
+{
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    float v5;
+
+    *(int *)(a0 + 12) = 50;
+    *(int *)(a0 + 16) = 45;
+    v5 = m_14c;
+    Func_00503670((int)this, m_83b4, 0x14a, 45, "FPS = %.1f", 1.0f / v5);
+    ((X0_is *)a0)->Call("Blend Animation Info");
+    ((V2_ii *)a0)->Call(1);
+    ((X0_isd *)a0)->Call("Blend Time = %.1fms", ((Unk *)&g_7836e2_c)->Func_006a75a0() * g_708a28_f);
+    ((V2_ii *)a0)->Call(1);
+    ((X0_isi *)a0)->Call("Total blend shapes = %i", g_786c20);
+    ((X0_isi *)a0)->Call("Total blend animations = %i", g_786c24);
+    ((X0_isi *)a0)->Call("Total blend channels = %i", g_786c28);
+    ((X0_isi *)a0)->Call("Total blend vertices = %i", g_786c2c);
+    ((V2_ii *)a0)->Call(1);
+    v11 = *(int *)(m_10 + 48);
+    ((X0_isi *)a0)->Call("Total cached blend anims = %i", v11);
+    v21 = *(int *)(m_10 + 28);
+    ((X0_isi *)a0)->Call("Total cache used = %i", v21);
+    g_786c20 = 0;
+    g_786c24 = 0;
+    g_786c28 = 0;
+    g_786c2c = 0;
+    ((X0_is *)a0)->Call("Animation Info");
+    ((V2_ii *)a0)->Call(1);
+    v26 = m_818c;
+    v28 = *(int *)(v26 + 168);
+    Func_004efea0(a0, v28);
+    if (m_144 != 0) {
+        v39 = *(int *)(m_144 + 168);
+        if (v39 != 0) {
+            *(int *)(a0 + 16) = 0x168;
+            v45 = *(int *)(m_144 + 168);
+            Func_004efea0(a0, v45);
+        }
+    }
 }

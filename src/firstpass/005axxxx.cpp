@@ -2,33 +2,329 @@
 
 #include "firstpass.h"
 
+struct S4 { int m[1]; };
 struct S8 { int m[2]; };
+struct S12 { int m[3]; };
+struct S16 { int m[4]; };
+struct S20 { int m[5]; };
+struct S56 { int m[14]; };
+struct S256 { int m[64]; };
+struct S260 { int m[65]; };
+struct S264 { int m[66]; };
 struct S296 { int m[74]; };
+struct S300 { int m[75]; };
+struct S304 { int m[76]; };
+struct S500 { int m[125]; };
+struct S504 { int m[126]; };
 struct S1024 { int m[256]; };
 
+__declspec(align(16)) struct A64 { int m[16]; };
+
 // globals, named after their address
+extern S16 g_791508_v4;
+extern char g_791508_c;
+extern char g_7952b0_c;
+extern char g_7952b8_c;
 extern int g_78bc20;
+
+// virtual functions of classes that are not known yet, the number is the slot in the vtable
+struct V0_ii {
+    virtual int Call(int);
+};
+struct V1_ii {
+    virtual void v0();
+    virtual int Call(int);
+};
 
 // member functions of any class
 struct Unk {
+    int Func_00408960(int, int);
+    int Func_004241c0(int, int, float, float, int, int, int);
+    int Func_00465000(float);
+    int Func_00484550(int, int);
+    int Func_00485280();
+    bool Func_00485980(int);
+    int Func_00488140(int, int);
+    int Func_004881b0(int, int);
+    int Func_00504bf0(int);
+    int Func_00505b50(int, int, S16, int, int, float, float);
     int Func_005061a0(float);
+    int Func_0054c2c0(const char *, int);
+    int Func_0054c2c0(int, int);
+    int Func_0054d820(int);
+    unsigned char Func_0054d8a0();
+    int Func_00555fa0(int, int, int, int, float, int, int);
+    int Func_00558970(int, int, int, float, float, float, float, float, float, int, int, S16);
+    int Func_0055a210(int);
     int Func_005cae50();
+    unsigned char Func_005cb470(const char *, int);
+    bool Func_005cd980(int);
+    unsigned char Func_005d12b0(int, int);
+    unsigned char Func_005d1ad0(int, int, int, int);
+    unsigned char Func_005d1b70(int, int, int, int);
+    unsigned char Func_005d1cb0(int, int, int, int);
     unsigned char Func_005d1e30(int, int, int);
     unsigned char Func_005d20e0(int, const char *, int);
-    bool Func_005d2450(int, const char *, int);
+    unsigned char Func_005d2450(int, const char *, int);
+    unsigned char Func_005d25e0(int, const char *, int);
+    unsigned char Func_005d3780(int, int, int);
+    int Func_005d8d30(int);
+    int Func_005d9030();
+    unsigned char Func_005d9e20(int);
+    int Func_005db8d0(int, int, int, int, int, int, int, int, float, int, int, int);
+    int Func_0061a750(int, int, int, S16, int);
+    int Func_00622700(int, int, int, int, int, int, float);
+    int Func_00636ff0(int, int, int, int);
+    int Func_006383c0(int, int);
+    int Func_0064ed50(int, int, int, int, int, float, int, int, float, float, int);
+    int Func_0064f250(int, int, int, int, int, int, float, float, int, float, int);
+    int Func_00654030(const char *);
+    int Func_00655990(S12, int, S16, float);
+    int Func_006722e0(float, int, float);
+    int Func_006a5620(int);
 };
 
 int Func_004022e0(const char *);
+int Func_005a0920(int, int);
+int Func_005a1090(int);
+int Func_005a1640(int, int, int, int);
+int Func_005a1860(int);
+int Func_005a1a10(int);
 int Func_005a2cc0(int);
 int Func_005a3130(int);
+int Func_005a34d0(int);
+int Func_005a4730(int);
+int Func_005a4c90(int);
+int Func_005a6350(int);
+void Func_005a6560(int, int, int, int);
+int Func_005a6af0(int);
+int Func_005a6dc0(int);
+int Func_005a7ac0(int);
+int Func_005a7cb0(int);
 int Func_005a8e20(int);
+int Func_005a9070(int);
+int Func_005a96a0(int);
+int Func_005a9a70(int);
+int Func_005a9dd0(int);
+int Func_005aa3d0(int);
+int Func_005ab660(int);
+int Func_005abc20(int);
+int Func_005abec0(int);
+int Func_005adf50(int);
+int Func_005ae200(int);
+int Func_005aee20(int);
+int Func_005af570(int);
 bool Func_005af750(int, int, int);
 int Func_005af950(int, int, int, int);
+int Func_005afff0(int, int, int, int);
+int Func_005b01b0(int, int, int);
+int Func_005b01e0(int, int, int);
+float Func_005b0230(int, int, int);
+int Func_005b02b0(int, int, int);
+int Func_005b06a0(int, int);
+int Func_00691e00(int, int);
 int Func_006aef20(int);
+int Func_006aef40(int, int);
+int Func_006af080(int, int);
 int Func_006af240(int, int);
 float Func_006af380(int, int);
+int Func_006af3d0(int, int);
 int Func_006af410(int, int);
+int Func_006af570(int, int);
+int Func_006af5c0(int);
+int Func_006af600(int, float);
 int Func_006af650(int, int);
+int Func_006af700(int, int);
+int Func_006af7b0(int, int);
+int Func_006afa10(int, int, int);
+int Func_006b0180(int, int);
+
+// TriggerMesh_New_impl
+int Func_005a1090(int a0)
+{
+    int v157;
+    int v153;
+    int v117;
+    int v113;
+    A64 v94;
+    int v93;
+    S12 v92;
+    int v91;
+    int v83;
+    S16 v70;
+    float v59;
+    float v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v5 = Func_006aef20(a0);  // lua_gettop
+    if (!Func_005af750(a0, 2, 4)) {  // CheckArgs
+        return 0;
+    }
+    v11 = Func_005b02b0(a0, 1, 0);  // GetStringArg
+    v21 = 0;
+    if (v11 != 0 && Func_006af080(a0, 2) == 4) {  // lua_type
+        v26 = Func_005afff0(a0, 2, 0, 0);  // GetEntityArg
+        if (v26 == 0) {
+            return 0;
+        }
+        v28 = (int)_aligned_malloc(56, 16);
+        if (v28 != 0) {
+            v39 = ((Unk *)v28)->Func_004881b0(v11, v26);
+        } else {
+            v39 = 0;
+        }
+        v21 = v39;
+    } else {
+        if (v11 != 0 && v5 == 4) {
+            if (v5 >= 2) {
+                v45 = Func_005b0230(a0, 2, 1);  // GetNumberArg
+                v59 = Func_005b0230(a0, 3, 1);  // GetNumberArg
+                *(float *)((int)&v70 + 12) = Func_005b0230(a0, 4, 1);  // GetNumberArg
+                (*(float *)&v70) = v45;
+                *(float *)((int)&v70 + 4) = v59;
+                *(float *)((int)&v70 + 8) = *(float *)((int)&v70 + 12);
+                v83 = (int)&v70;
+            } else {
+                v83 = (int)&g_7952b8_c;
+            }
+            v91 = v83;
+            *(S12 *)&v92 = *(S12 *)v91;
+            v93 = (int)_aligned_malloc(56, 16);
+            if (v93 != 0) {
+                v113 = ((Unk *)v93)->Func_00488140(v11, Func_00691e00((int)&v94, (int)&v92));
+            } else {
+                v113 = 0;
+            }
+            v21 = v113;
+        } else {
+            Func_005af570(a0);  // LuaCallSite
+            return 0;
+        }
+    }
+    if (v21 != 0 && !Bool((int)(*(int *)(v21 + 52) != 0))) {
+        v117 = v21;
+        v153 = v117;
+        if (v153 != 0) {
+            v157 = ((V0_ii *)v153)->Call(1);
+        } else {
+            v157 = 0;
+        }
+        v21 = 0;
+    }
+    if (v21 == 0) {
+        Func_005af570(a0);  // LuaCallSite
+        return 0;
+    }
+    Func_005a0920(a0, v21);  // PushTriggerOBB
+    return 1;
+}
+
+// RegisterTriggerVolume_impl
+int Func_005a1860(int a0)
+{
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    unsigned char v21;
+    int v11;
+    int v5;
+
+    v5 = Func_006aef20(a0);  // lua_gettop
+    if (!Func_005af750(a0, 2, 4)) {  // CheckArgs
+        return 0;
+    }
+    v26 = Func_005af950(a0, 1, 0, 0);  // GetScriptObjectArg
+    if (v26 == 0) {
+        return 0;
+    }
+    v39 = Func_005b02b0(a0, 2, 0);  // GetStringArg
+    if (v5 >= 3) {
+        if (Func_005b0230(a0, 3, 1) != 0.0f) {  // GetNumberArg
+            v45 = 1;
+        } else {
+            v45 = 0;
+        }
+        v59 = v45;
+    } else {
+        v59 = 1;
+    }
+    v21 = (unsigned char)v59;
+    if (v5 >= 4) {
+        v70 = Func_005b01e0(a0, 4, 1);  // GetTriggerA8Arg
+    } else {
+        v70 = 0;
+    }
+    v11 = v70;
+    if (v39 == 0) {
+        return 0;
+    }
+    v28 = Func_005a1640(v39, v11, v26, 0);
+    if (v28 == 0) {
+        Func_005af570(a0);  // LuaCallSite
+        return 0;
+    }
+    ((V1_ii *)v28)->Call(v26);
+    ((Bits32<0, 1> *)&*(int *)(v28 + 128))->v = v21;
+    return 0;
+}
+
+// UnregisterTriggerVolume_impl
+int Func_005a1a10(int a0)
+{
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    unsigned char v11;
+    int v5;
+
+    v5 = Func_006aef20(a0);  // lua_gettop
+    if (!Func_005af750(a0, 2, 3)) {  // CheckArgs
+        return 0;
+    }
+    v21 = Func_005af950(a0, 1, 0, 0);  // GetScriptObjectArg
+    if (v21 == 0) {
+        return 0;
+    }
+    v28 = Func_005b02b0(a0, 2, 0);  // GetStringArg
+    if (v5 >= 3) {
+        if (Func_005b0230(a0, 3, 1) != 0.0f) {  // GetNumberArg
+            v39 = 1;
+        } else {
+            v39 = 0;
+        }
+        v45 = v39;
+    } else {
+        v45 = 0;
+    }
+    v11 = (unsigned char)v45;
+    if (v28 == 0) {
+        return 0;
+    }
+    v26 = Func_005a1640(v28, 0, v21, 0);
+    if (v26 == 0) {
+        if (!v11) {
+            ((Unk *)v21)->Func_005cae50();
+        }
+        return 0;
+    }
+    if (!((Unk *)v26)->Func_00485980(v21)) {
+        if (!v11) {
+            ((Unk *)v21)->Func_005cae50();
+        }
+        return 0;
+    }
+    return 0;
+}
 
 // SetMeshSayLineParams_impl
 int Func_005a2cc0(int a0)
@@ -126,8 +422,250 @@ int Func_005a3130(int a0)
     return 0;
 }
 
-// RegisterCollectible_impl
-int Func_005a8e20(int a0)
+// PrintMessage
+int Func_005a34d0(int a0)
+{
+    unsigned char v140;
+    unsigned char v106;
+    int v102;
+    unsigned char v96;
+    int v85;
+    int v80;
+    int v43;
+    unsigned char v38;
+    int v34;
+    unsigned char v24;
+    float v19;
+    float v8;
+    int v157;
+    S8 v153;
+    float v117;
+    int v113;
+    float v94;
+    float v93;
+    float v92;
+    int v91;
+    float v83;
+    float v70;
+    float v59;
+    int v45;
+    int v39;
+    S304 v28;
+    int v26;
+    float v21;
+    unsigned short v11;
+    int v5;
+
+    if (Func_006aef20(a0) < 1 || Func_006aef20(a0) > 12) {  // lua_gettop
+        return 0;
+    }
+    v80 = g_78bc20 + 0x95a0;
+    v157 = v80 + 8;
+    v24 = *(unsigned char *)v157;
+    v5 = Func_006aef20(a0);  // lua_gettop
+    if (!Func_006af240(a0, 1)) {  // lua_isstring
+        Func_004022e0("ScriptVM: PrintMessage ERROR: arg2 must be a string. Usage: PrintMessage(self,\"Text to say\",0 / 1);");
+        return 0;
+    }
+    v39 = Func_006af410(a0, 1);  // lua_tostring
+    if (v5 > 1 && Func_006af080(a0, 2) != 1 && Func_006af380(a0, 2) == 0.0f) {  // lua_type, lua_tonumber
+        v24 = 0;
+    }
+    _snprintf((char *)(int)&v28, 0x12c, "%s", v39);
+    *(char *)((char *)&v28 + 299) = 0;
+    v113 = *(int *)(v157 + 4);
+    *(S16 *)&v94 = *(S16 *)(v157 + 24);
+    *(S16 *)&v83 = *(S16 *)(v157 + 40);
+    *(S8 *)&v19 = *(S8 *)(v157 + 16);
+    v21 = 32.0f;
+    *(S8 *)&v153 = *(S8 *)(v157 + 8);
+    v117 = *(float *)(v157 + 0x138);
+    if (v5 >= 3) {
+        if (v5 >= 3 && Func_006af080(a0, 3) != 1) {  // lua_type
+            v117 = Func_006af380(a0, 3);  // lua_tonumber
+        }
+        if (v5 >= 4 && Func_006af080(a0, 4) != 1) {  // lua_type
+            v34 = Func_006af410(a0, 4);  // lua_tostring
+            if (!_stricmp((const char *)v34, "Tahoma")) {
+                v113 = *(int *)(g_78bc20 + 0x83b4);
+            } else {
+                if (!_stricmp((const char *)v34, "Arial")) {
+                    v113 = *(int *)(g_78bc20 + 0x83b0);
+                }
+            }
+        }
+        if (v5 >= 7) {
+            if (Func_006af080(a0, 5) != 1) {  // lua_type
+                v94 = Func_006af380(a0, 5) / 255.0f;  // lua_tonumber
+            }
+            if (Func_006af080(a0, 6) != 1) {  // lua_type
+                v93 = Func_006af380(a0, 6) / 255.0f;  // lua_tonumber
+            }
+            if (Func_006af080(a0, 7) != 1) {  // lua_type
+                v92 = Func_006af380(a0, 7) / 255.0f;  // lua_tonumber
+            }
+        }
+        if (v5 >= 10) {
+            if (Func_006af080(a0, 8) != 1) {  // lua_type
+                v83 = Func_006af380(a0, 8) / 255.0f;  // lua_tonumber
+            }
+            if (Func_006af080(a0, 9) != 1) {  // lua_type
+                v70 = Func_006af380(a0, 9) / 255.0f;  // lua_tonumber
+            }
+            if (Func_006af080(a0, 10) != 1) {  // lua_type
+                v59 = Func_006af380(a0, 10) / 255.0f;  // lua_tonumber
+            }
+        }
+        if (v5 >= 11) {
+            if (Func_006af080(a0, 11) != 1) {  // lua_type
+                v19 = Func_006af380(a0, 11);  // lua_tonumber
+            }
+            if (v5 == 12 && Func_006af080(a0, 12) != 1) {  // lua_type
+                v8 = Func_006af380(a0, 12);  // lua_tonumber
+            }
+        }
+    }
+    v11 = 0;
+    v85 = g_78bc20 + 0x95a0;
+    v11 = ((Unk *)v85)->Func_005db8d0((int)&v28, 0, v113, (int)&v94, (int)&v83, (int)&v19, (int)&v153, (int)&v94, v117, 0, 0, 0);
+    if (v24) {
+        v43 = g_78bc20 + 0x9a34;
+        v38 = 1;
+        if (*(int *)(g_78bc20 + 0x8c6c) != 0) {
+            v96 = *(unsigned char *)(*(int *)(g_78bc20 + 0x8c6c) + 26);
+            if (v96) {
+                while (v38) {
+                    v38 = ((Unk *)*(int *)(g_78bc20 + 0x8c6c))->Func_0054d8a0();
+                    if (v38) {
+                        ((Unk *)v43)->Func_005cd980(a0);
+                    }
+                }
+                return 0;
+            }
+        }
+        while (v102 = g_78bc20 + 0x95a0, !((Unk *)v102)->Func_005d9e20(v11)) {
+            if (*(int *)(g_78bc20 + 0x8c6c) != 0) {
+                v106 = *(unsigned char *)(*(int *)(g_78bc20 + 0x8c6c) + 25);
+                if (v106) {
+                    ((Unk *)*(int *)(g_78bc20 + 0x8c6c))->Func_0054d820(1);
+                }
+            }
+            ((Unk *)v43)->Func_005cd980(a0);
+        }
+        if (*(int *)(g_78bc20 + 0x8c6c) != 0) {
+            v140 = *(unsigned char *)(*(int *)(g_78bc20 + 0x8c6c) + 25);
+            if (v140) {
+                ((Unk *)*(int *)(g_78bc20 + 0x8c6c))->Func_0054d820(0);
+            }
+        }
+    }
+    return 0;
+}
+
+// AdjustColor3_impl
+int Func_005a4730(int a0)
+{
+    int v92;
+    float v91;
+    float v83;
+    float v70;
+    float v59;
+    float v45;
+    float v39;
+    float v28;
+    int v26;
+    float v21;
+    int v11;
+    int v5;
+
+    v11 = Func_006aef20(a0);  // lua_gettop
+    if (!Func_005af750(a0, 5, 5)) {  // CheckArgs
+        return 0;
+    }
+    v5 = Func_006af3d0(a0, 1);  // lua_torawvalue
+    v91 = Func_005b0230(a0, 2, 0);  // GetNumberArg
+    v39 = Func_005b0230(a0, 3, 0);  // GetNumberArg
+    v28 = Func_005b0230(a0, 4, 0);  // GetNumberArg
+    v21 = Func_005b0230(a0, 5, 0);  // GetNumberArg
+    v26 = ((Unk *)*(int *)(g_78bc20 + 0x8c88))->Func_0055a210(v5);
+    if (v26 == 0) {
+        return 0;
+    }
+    v83 = v91;
+    v70 = v39;
+    v59 = v28;
+    v45 = v21;
+    ((Unk *)&v83)->Func_005061a0(255.0f);
+    *(S16 *)(v26 + 0x120) = *(S16 *)&v83;
+    return 0;
+}
+
+// DrawStringWorldSpace_impl
+int Func_005a4c90(int a0)
+{
+    int v153;
+    int v117;
+    float v113;
+    float v94;
+    int v93;
+    float v92;
+    float v91;
+    float v83;
+    float v70;
+    int v59;
+    float v45;
+    int v39;
+    float v28;
+    float v26;
+    float v21;
+    int v11;
+    unsigned char v5;
+
+    v11 = Func_006aef20(a0);  // lua_gettop
+    if (!Func_005af750(a0, 4, 7)) {  // CheckArgs
+        return 0;
+    }
+    v92 = Func_005b0230(a0, 1, 0);  // GetNumberArg
+    v91 = Func_005b0230(a0, 2, 0);  // GetNumberArg
+    v83 = Func_005b0230(a0, 3, 0);  // GetNumberArg
+    v28 = v92;
+    v26 = v91;
+    v21 = v83;
+    v59 = Func_005b02b0(a0, 4, 0);  // GetStringArg
+    if (v11 >= 5) {
+        v94 = Func_005b0230(a0, 5, 1);  // GetNumberArg
+    } else {
+        v94 = 2e+03f;
+    }
+    v70 = v94;
+    if (v11 >= 6) {
+        v113 = Func_005b0230(a0, 6, 1);  // GetNumberArg
+    } else {
+        v113 = 0.0f;
+    }
+    v45 = v113;
+    if (v11 >= 7) {
+        if (Func_005b0230(a0, 7, 1) != 0.0f) {  // GetNumberArg
+            v117 = 1;
+        } else {
+            v117 = 0;
+        }
+        v153 = v117;
+    } else {
+        v153 = 0;
+    }
+    v5 = (unsigned char)v153;
+    v93 = ((Unk *)(g_78bc20 + 0x20c))->Func_006a5620(2);  // ResourceList::GetFromBack
+    v39 = *(int *)(v93 + 8);
+    if (v5) {
+        v59 = ((Unk *)g_78bc20)->Func_00504bf0(v59);
+    }
+    ((Unk *)v39)->Func_004241c0((int)&v28, v59, v45, v70, (int)&g_791508_c, (int)&g_7952b0_c, 1);
+    return 0;
+}
+
+// CollectiblePickedUp_impl
+int Func_005a6350(int a0)
 {
     int v83;
     S1024 v70;
@@ -157,20 +695,1062 @@ int Func_005a8e20(int a0)
     if (((Unk *)v45)->Func_005d2450(v21, "GIOColNum", (int)&v11)) {
         if (v11 == -1) {
             _snprintf((char *)(int)&v70, 0x400, "GIO Collectible '%s' has not had it's collectible number set", ((Unk *)v21)->Func_005cae50());
+            *(char *)((char *)&v70 + 1023) = 0;
+            return 0;
+        }
+        Func_005a6560(a0, v21, v11, (int)&v39);
+        (int)strncat((char *)(int)&v39, ".GIOCollectibles", 50);
+        v28 = 0;
+    } else {
+        if (((Unk *)v45)->Func_005d2450(v21, "RegCollectibleNumber", (int)&v11)) {
+            (int)strncat((char *)(int)&v39, ".Collectibles", 50);
+            v28 = 0;
+        } else {
+            ((Unk *)v21)->Func_005cae50();
+            return 0;
+        }
+    }
+    if (!((Unk *)v45)->Func_005d1cb0(v59, (int)&v39, v11, 1)) {
+        ((Unk *)v45)->Func_005d12b0(v59, (int)&v39);
+        ((Unk *)v45)->Func_005d1cb0(v59, (int)&v39, v11, 1);
+    }
+    return 0;
+}
+
+void Func_005a6560(int a0, int a1, int a2, int a3)
+{
+    S56 v117;
+    int v113;
+    int v94;
+    int v93;
+    int v92;
+    int v91;
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    S264 v39;
+    int v28;
+    S12 v26;
+    S264 v21;
+    int v11;
+    int v5;
+
+    v93 = *(int *)(g_78bc20 + 0x818c);
+    v83 = *(int *)(v93 + 12);
+    _snprintf((char *)(int)&v39, 0x104, "%s.figmentTextures", a3);
+    *(char *)((char *)&v39 + 259) = 0;
+    v70 = g_78bc20 + 0x9a34;
+    if (!((Unk *)v70)->Func_005d25e0(a1, "textureName", (int)&v59)) {
+        return;
+    }
+    ((Unk *)&v26)->Func_00484550(0, 0);
+    v45 = -1;
+    v5 = 0;
+    if (((Unk *)v70)->Func_005d3780(v83, (int)&v39, (int)&v26)) {
+        v92 = (int)&v26;
+        v91 = 0;
+        for (; Bool((int)((unsigned int)v91 < ((unsigned int)*(int *)v92 >> 5 & 0x7ffffff))); v91 = v91 + 1) {
+            v94 = v91 * 12 + *(int *)(v92 + 8);
+            v113 = *(int *)(v94 + 8);
+            if (strcmp((const char *)(v113), (const char *)(v59)) == 0) {
+                v45 = v5;
+                break;
+            }
+            v5 = v5 + 1;
+        }
+    }
+    if (v45 == -1) {
+        ((Unk *)v70)->Func_005d12b0(v83, (int)&v39);
+        ((Unk *)v70)->Func_005d1ad0(v83, (int)&v39, v5, v59);
+        v45 = v5;
+    }
+    _snprintf((char *)(int)&v21, 0x104, "%s.figmentTextureLookup", a3);
+    *(char *)((char *)&v21 + 259) = 0;
+    ((Unk *)v70)->Func_005d12b0(v83, (int)&v21);
+    ((Unk *)v70)->Func_005d1b70(v83, (int)&v21, a2, v45);
+    ((Unk *)&v26)->Func_00485280();
+    ((Unk *)&v26)->Func_00408960(0, 0);
+}
+
+// UI_AddFigment_impl
+int Func_005a6af0(int a0)
+{
+    int v19;
+    S12 v8;
+    int v157;
+    int v153;
+    int v117;
+    int v113;
+    float v94;
+    float v93;
+    float v92;
+    float v91;
+    float v83;
+    float v70;
+    float v59;
+    float v45;
+    float v39;
+    int v28;
+    float v26;
+    float v21;
+    int v11;
+    int v5;
+
+    v5 = Func_006aef20(a0);  // lua_gettop
+    if (!Func_005af750(a0, 7, 7)) {  // CheckArgs
+        return 0;
+    }
+    v28 = Func_005b06a0(a0, 1);  // GetResourceArg
+    v26 = Func_005b0230(a0, 2, 0);  // GetNumberArg
+    v59 = Func_005b0230(a0, 3, 0);  // GetNumberArg
+    v39 = Func_005b0230(a0, 4, 0);  // GetNumberArg
+    v45 = Func_005b0230(a0, 5, 0);  // GetNumberArg
+    v21 = Func_005b0230(a0, 6, 0);  // GetNumberArg
+    v11 = (int)Func_005b0230(a0, 7, 0);  // GetNumberArg
+    if (v28 != 0) {
+        v92 = v39 / 255.0f;
+        v91 = v45 / 255.0f;
+        v83 = v21 / 255.0f;
+        v70 = 1.0f;
+        v94 = v26;
+        v93 = v59;
+        *(S16 *)&v19 = *(S16 *)&v92;
+        v157 = *(int *)*(int *)(v28 + 4);
+        v153 = *(int *)&v94;
+        v117 = *(int *)&v93;
+        v113 = g_78bc20 + 0x8930;
+        ((Unk *)*(int *)(v113 + 16))->Func_0061a750(v153, v117, v157, *(S16 *)&v19, v11);
+    }
+    return 0;
+}
+
+// RecordControllerInput_impl
+int Func_005a6dc0(int a0)
+{
+    int v39;
+    int v28;
+    int v26;
+    S256 v21;
+    int v11;
+    int v5;
+
+    v5 = Func_006aef20(a0);  // lua_gettop
+    if (!Func_005af750(a0, 0, 2)) {  // CheckArgs
+        return 0;
+    }
+    if (v5 >= 1) {
+        v28 = Func_005b02b0(a0, 1, 1);  // GetStringArg
+    } else {
+        v28 = 0;
+    }
+    v11 = v28;
+    if (v5 == 1) {
+        ((Unk *)*(int *)(g_78bc20 + 0x8c6c))->Func_0054c2c0(v11, 0);
+    } else {
+        if (v5 == 2) {
+            if (v5 >= 2) {
+                v39 = Func_005b02b0(a0, 2, 1);  // GetStringArg
+            } else {
+                v39 = 0;
+            }
+            v26 = v39;
+            (int)strncpy((char *)(int)&v21, "workresource\\Levels\\", 255);
+            (int)strncat((char *)(int)&v21, (const char *)v26, 100);
+            if (!(int)strchr((const char *)(int)&v21, 46)) {
+                (int)strncat((char *)(int)&v21, ".plb", 50);
+            }
+            *(char *)((char *)&v21 + 254) = 0;
+            ((Unk *)*(int *)(g_78bc20 + 0x8c6c))->Func_0054c2c0(v11, (int)&v21);
+        } else {
+            ((Unk *)*(int *)(g_78bc20 + 0x8c6c))->Func_0054c2c0("demo", 0);
+        }
+    }
+    return 0;
+}
+
+// Draw2DLine_impl
+int Func_005a7ac0(int a0)
+{
+    float v24;
+    float v19;
+    int v8;
+    float v157;
+    float v153;
+    float v117;
+    float v113;
+    float v94;
+    float v93;
+    float v92;
+    float v91;
+    float v83;
+    float v70;
+    float v59;
+    float v45;
+    float v39;
+    float v28;
+    float v26;
+    float v21;
+    float v11;
+    int v5;
+
+    v5 = Func_006aef20(a0);  // lua_gettop
+    if (!Func_005af750(a0, 7, 9)) {  // CheckArgs
+        return 0;
+    }
+    v94 = Func_005b0230(a0, 1, 0);  // GetNumberArg
+    v11 = Func_005b0230(a0, 2, 0);  // GetNumberArg
+    v92 = Func_005b0230(a0, 3, 0);  // GetNumberArg
+    v45 = Func_005b0230(a0, 4, 0);  // GetNumberArg
+    v93 = Func_005b0230(a0, 5, 0);  // GetNumberArg
+    v28 = Func_005b0230(a0, 6, 0);  // GetNumberArg
+    v39 = Func_005b0230(a0, 7, 0);  // GetNumberArg
+    if (v5 >= 8) {
+        v19 = Func_005b0230(a0, 8, 1);  // GetNumberArg
+    } else {
+        v19 = 1.0f;
+    }
+    v26 = v19;
+    if (v5 >= 9) {
+        v24 = Func_005b0230(a0, 9, 1);  // GetNumberArg
+    } else {
+        v24 = 255.0f;
+    }
+    v21 = v24;
+    v91 = v93;
+    v83 = v28;
+    v70 = v39;
+    v59 = v21;
+    ((Unk *)&v91)->Func_005061a0(255.0f);
+    v117 = v92;
+    v113 = v45;
+    v157 = v94;
+    v153 = v11;
+    ((Unk *)*(int *)(g_78bc20 + 0x8c84))->Func_00555fa0(*(int *)&v157, *(int *)&v153, *(int *)&v117, *(int *)&v113, v26, (int)&v91, 20);
+    return 1;
+}
+
+// AddSprite_impl
+int Func_005a7cb0(int a0)
+{
+    float v113;
+    float v94;
+    float v93;
+    float v92;
+    float v91;
+    float v83;
+    float v70;
+    float v59;
+    float v45;
+    float v39;
+    float v28;
+    int v26;
+    int v21;
+    int v11;
+    float v5;
+
+    v21 = Func_006aef20(a0);  // lua_gettop
+    if (!Func_005af750(a0, 3, 7)) {  // CheckArgs
+        return 0;
+    }
+    v26 = Func_005b06a0(a0, 1);  // GetResourceArg
+    v70 = Func_005b0230(a0, 2, 0);  // GetNumberArg
+    v45 = Func_005b0230(a0, 3, 0);  // GetNumberArg
+    if (v21 >= 4) {
+        v92 = Func_005b0230(a0, 4, 1);  // GetNumberArg
+    } else {
+        v92 = 0.5f;
+    }
+    v39 = v92;
+    if (v21 >= 5) {
+        v93 = Func_005b0230(a0, 5, 1);  // GetNumberArg
+    } else {
+        v93 = 1.0f;
+    }
+    v5 = v93;
+    if (v21 >= 6) {
+        v94 = Func_005b0230(a0, 6, 1);  // GetNumberArg
+    } else {
+        v94 = 1.0f;
+    }
+    v28 = v94;
+    if (v21 >= 7) {
+        v113 = Func_005b0230(a0, 7, 1);  // GetNumberArg
+    } else {
+        v113 = 0.0f;
+    }
+    v59 = v113;
+    v91 = v70;
+    v83 = v45;
+    v11 = ((Unk *)*(int *)(g_78bc20 + 0x8c7c))->Func_00558970(*(int *)v26, *(int *)&v91, *(int *)&v83, v5, v28, v39, v59, 1.0f, 1.0f, 0, 1, g_791508_v4);
+    Func_006af700(a0, v11);  // lua_pushrawnumber
+    return 1;
+}
+
+// RegisterCollectible_impl
+int Func_005a8e20(int a0)
+{
+    int v70;
+    S1024 v59;
+    int v45;
+    int v39;
+    S304 v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v5 = Func_006aef20(a0);  // lua_gettop
+    if (!Func_005af750(a0, 1, 1)) {  // CheckArgs
+        return 0;
+    }
+    v21 = Func_005af950(a0, 1, 0, 0);  // GetScriptObjectArg
+    if (v21 == 0) {
+        return 0;
+    }
+    v39 = g_78bc20 + 0x9a34;
+    v70 = *(int *)(g_78bc20 + 0x818c);
+    v45 = *(int *)(v70 + 12);
+    (int)strncpy((char *)(int)&v28, "saved.", 0x12c);
+    (int)strncat((char *)(int)&v28, (const char *)(g_78bc20 + 0x989a), 50);
+    *(char *)((char *)&v28 + 299) = 0;
+    if (((Unk *)v39)->Func_005d2450(v21, "GIOColNum", (int)&v11)) {
+        if (v11 == -1) {
+            _snprintf((char *)(int)&v59, 0x400, "GIO Collectible '%s' has not had it's collectible number set", ((Unk *)v21)->Func_005cae50());
             Func_006af650(a0, 0);  // lua_pushint
             return 1;
         }
-        (int)strncat((char *)(int)&v39, ".GIOCollectibles", 50);
+        (int)strncat((char *)(int)&v28, ".GIOCollectibles", 50);
     } else {
         v11 = *(int *)(g_78bc20 + 0x83a4);
         *(int *)(g_78bc20 + 0x83a4) = *(int *)(g_78bc20 + 0x83a4) + 1;
-        ((Unk *)v45)->Func_005d20e0(v21, "RegCollectibleNumber", v11);
-        (int)strncat((char *)(int)&v39, ".Collectibles", 50);
+        ((Unk *)v39)->Func_005d20e0(v21, "RegCollectibleNumber", v11);
+        (int)strncat((char *)(int)&v28, ".Collectibles", 50);
     }
-    if (!((Unk *)v45)->Func_005d1e30(v59, (int)&v39, v11)) {
+    if (!((Unk *)v39)->Func_005d1e30(v45, (int)&v28, v11)) {
         Func_006af650(a0, 1);  // lua_pushint
     } else {
         Func_006af650(a0, 0);  // lua_pushint
     }
     return 1;
+}
+
+// DialogChoiceAddOatmealTextures_impl
+int Func_005a9070(int a0)
+{
+    int v59;
+    int v45;
+    int v39;
+    S256 v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v11 = Func_006aef20(a0);  // lua_gettop
+    if (!Func_005af750(a0, 1, 1)) {  // CheckArgs
+        return 0;
+    }
+    if (Func_006af080(a0, 1) != 4) {  // lua_type
+        Func_006af5c0(a0);  // lua_pushnil
+        return 1;
+    }
+    ((Unk *)*(int *)(g_78bc20 + 0x88d0))->Func_005d9030();
+    v5 = Func_006aef20(a0);  // lua_gettop
+    v39 = Func_006b0180(a0, 1);  // lua_getn
+    v21 = (int)Func_006af380(a0, 1);  // lua_tonumber
+    v45 = v21;
+    for (; v45 <= v39; v45 = v45 + 1) {
+        _snprintf((char *)(int)&v28, 255, "[%i]", v45);
+        *(char *)((char *)&v28 + 254) = 0;
+        Func_006af7b0(a0, (int)&v28);  // lua_pushstring
+        Func_006afa10(a0, 1, v45);  // lua_rawgeti
+        if (Func_006af080(a0, -1) != 1) {  // lua_type
+            v59 = Func_006af410(a0, -1);  // lua_tostring
+            if (v59 != 0) {
+                ((Unk *)*(int *)(g_78bc20 + 0x88d0))->Func_005d8d30(v59);
+            }
+        }
+        Func_006aef40(a0, -3);  // lua_settop
+    }
+    Func_006aef40(a0, v5);  // lua_settop
+    return 0;
+}
+
+// DialogChoiceSetLineColor_impl
+int Func_005a96a0(int a0)
+{
+    int v39;
+    float v28;
+    int v26;
+    float v21;
+    float v11;
+    int v5;
+
+    v5 = Func_006aef20(a0);  // lua_gettop
+    if (!Func_005af750(a0, 4, 4)) {  // CheckArgs
+        return 0;
+    }
+    v26 = (int)Func_005b0230(a0, 1, 0);  // GetNumberArg
+    v21 = Func_005b0230(a0, 2, 0);  // GetNumberArg
+    v11 = Func_005b0230(a0, 3, 0);  // GetNumberArg
+    v28 = Func_005b0230(a0, 4, 0);  // GetNumberArg
+    if (v26 > 0) {
+        v26 = v26 - 1;
+    }
+    if (v26 < 0) {
+        v26 = 0;
+    }
+    v21 = v21 / 255.0f;
+    v11 = v11 / 255.0f;
+    v28 = v28 / 255.0f;
+    if (v26 < (int)((unsigned int)*(int *)(*(int *)(g_78bc20 + 0x88d0) + 0x230) >> 5 & 0x7ffffff)) {
+        *(unsigned char *)(*(int *)(*(int *)(g_78bc20 + 0x88d0) + 0x238) + (v26 << 5) + 28) = 1;
+        v39 = *(int *)(*(int *)(g_78bc20 + 0x88d0) + 0x238) + (v26 << 5) + 12;
+        *(float *)v39 = v21;
+        *(float *)(v39 + 4) = v11;
+        *(float *)(v39 + 8) = v28;
+        *(float *)(v39 + 12) = 1.0f;
+    }
+    return 0;
+}
+
+// SetDialogBubbleFontColors_impl
+int Func_005a9a70(int a0)
+{
+    float v43;
+    float v38;
+    float v34;
+    int v24;
+    S12 v19;
+    int v8;
+    S12 v157;
+    int v153;
+    S8 v117;
+    float v113;
+    float v94;
+    float v93;
+    float v92;
+    float v91;
+    float v83;
+    float v70;
+    float v59;
+    float v45;
+    float v39;
+    float v28;
+    float v26;
+    float v21;
+    int v11;
+    float v5;
+
+    v11 = Func_006aef20(a0);  // lua_gettop
+    if (!Func_005af750(a0, 3, 6)) {  // CheckArgs
+        return 0;
+    }
+    v113 = Func_005b0230(a0, 1, 0);  // GetNumberArg
+    v5 = Func_005b0230(a0, 2, 0);  // GetNumberArg
+    v21 = Func_005b0230(a0, 3, 0);  // GetNumberArg
+    if (v11 >= 4) {
+        v34 = Func_005b0230(a0, 4, 1);  // GetNumberArg
+    } else {
+        v34 = 178.0f;
+    }
+    v83 = v34;
+    if (v11 >= 5) {
+        v38 = Func_005b0230(a0, 5, 1);  // GetNumberArg
+    } else {
+        v38 = 226.0f;
+    }
+    v26 = v38;
+    if (v11 >= 6) {
+        v43 = Func_005b0230(a0, 6, 1);  // GetNumberArg
+    } else {
+        v43 = 71.0f;
+    }
+    v70 = v43;
+    v94 = v113;
+    v93 = v5;
+    v92 = v21;
+    v91 = 255.0f;
+    ((Unk *)&v94)->Func_005061a0(255.0f);
+    v59 = v83;
+    v45 = v26;
+    v39 = v70;
+    v28 = 255.0f;
+    ((Unk *)&v59)->Func_005061a0(255.0f);
+    *(S16 *)&v24 = *(S16 *)&v59;
+    *(S16 *)&v8 = *(S16 *)&v94;
+    v153 = *(int *)(g_78bc20 + 0x88d0);
+    *(S16 *)(v153 + 0x2e0) = *(S16 *)&v8;
+    *(S16 *)(v153 + 0x2f0) = *(S16 *)&v24;
+    return 0;
+}
+
+// JournalAddGoal_impl
+int Func_005a9dd0(int a0)
+{
+    int v94;
+    int v93;
+    int v92;
+    int v91;
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v11 = Func_006aef20(a0);  // lua_gettop
+    if (!Func_005af750(a0, 1, 5)) {  // CheckArgs
+        return 0;
+    }
+    v59 = Func_005b02b0(a0, 1, 0);  // GetStringArg
+    if (v11 >= 2) {
+        v91 = Func_005b02b0(a0, 2, 1);  // GetStringArg
+    } else {
+        v91 = 0;
+    }
+    v26 = v91;
+    if (v11 >= 3) {
+        v92 = Func_005b02b0(a0, 3, 1);  // GetStringArg
+    } else {
+        v92 = (int)"No Summary";
+    }
+    v28 = v92;
+    if (v11 >= 4) {
+        v93 = (int)Func_005b0230(a0, 4, 1);  // GetNumberArg
+    } else {
+        v93 = 0;
+    }
+    v39 = v93;
+    if (v11 >= 5) {
+        v94 = (int)Func_005b0230(a0, 5, 1);  // GetNumberArg
+    } else {
+        v94 = 1;
+    }
+    v5 = v94;
+    if (v5 == 0) {
+        return 0;
+    }
+    v45 = (int)(v39 == 1);
+    v45 = (v5 - 1 ? 0 : 2) | v45;
+    v21 = ((Unk *)*(int *)(g_78bc20 + 0x8c64))->Func_00654030("InGameMenu");
+    if (v21 != 0) {
+        v83 = *(int *)(v21 + 0x184);
+        v70 = ((Unk *)v83)->Func_00636ff0(v26, v59, v28, v45);
+        Func_006af7b0(a0, v70);  // lua_pushstring
+        return 1;
+    } else {
+        return 0;
+    }
+}
+
+// JournalAddMovie_impl
+int Func_005aa3d0(int a0)
+{
+    int v59;
+    S20 v45;
+    int v39;
+    S504 v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v11 = Func_006aef20(a0);  // lua_gettop
+    if (!Func_005af750(a0, 1, 1)) {  // CheckArgs
+        return 0;
+    }
+    v21 = Func_005b02b0(a0, 1, 0);  // GetStringArg
+    v5 = ((Unk *)*(int *)(g_78bc20 + 0x8c64))->Func_00654030("InGameMenu");
+    if (v5 != 0) {
+        v39 = *(int *)(v5 + 0x188);
+        (int)strncpy((char *)(int)&v28, (const char *)v21, 0x1f4);
+        *(char *)((char *)&v28 + 499) = 0;
+        (int)_strlwr((char *)(int)&v28);
+        if ((int)strstr((const char *)(int)&v28, "intro") || (int)strstr((const char *)(int)&v28, "slac")) {
+            (int)strncpy((char *)(int)&v45, "CA", 20);
+        } else {
+            v59 = (int)strrchr((const char *)(int)&v28, 47);
+            if (v59 == 0) {
+                v59 = (int)strrchr((const char *)(int)&v28, 47);
+            }
+            if (v59 == 0) {
+                v59 = (int)&v28;
+            }
+            if (v59 != 0) {
+                v59 = v59 + 1;
+                (*(unsigned char *)&v45) = *(unsigned char *)v59;
+                v59 = v59 + 1;
+                *(char *)((char *)&v45 + 1) = *(unsigned char *)v59;
+                *(char *)((char *)&v45 + 2) = 0;
+            }
+            (int)_strupr((char *)(int)&v45);
+        }
+        if (v39 != 0) {
+            ((Unk *)v39)->Func_006383c0(v21, (int)&v45);
+        }
+    }
+    return 0;
+}
+
+// SetQuickMenuTextColor_impl
+int Func_005ab660(int a0)
+{
+    int v91;
+    S12 v83;
+    float v70;
+    float v59;
+    float v45;
+    float v39;
+    float v28;
+    float v26;
+    float v21;
+    int v11;
+    int v5;
+
+    v5 = Func_006aef20(a0);  // lua_gettop
+    if (!Func_005af750(a0, 3, 3)) {  // CheckArgs
+        return 0;
+    }
+    v11 = ((Unk *)*(int *)(g_78bc20 + 0x8c64))->Func_00654030("QuickMenu");
+    if (v11 == 0) {
+        return 0;
+    }
+    v28 = Func_005b0230(a0, 1, 0);  // GetNumberArg
+    v26 = Func_005b0230(a0, 2, 0);  // GetNumberArg
+    v21 = Func_005b0230(a0, 3, 0);  // GetNumberArg
+    v70 = v28 / 255.0f;
+    v59 = v26 / 255.0f;
+    v45 = v21 / 255.0f;
+    v39 = 1.0f;
+    *(S16 *)&v91 = *(S16 *)&v70;
+    *(S16 *)(v11 + 0x144) = *(S16 *)&v91;
+    return 0;
+}
+
+// AddMapLabel_impl
+int Func_005abc20(int a0)
+{
+    float v85;
+    float v80;
+    float v43;
+    float v38;
+    float v34;
+    int v24;
+    int v19;
+    int v8;
+    float v157;
+    float v153;
+    float v117;
+    float v113;
+    int v94;
+    S8 v93;
+    int v92;
+    int v91;
+    float v83;
+    int v70;
+    float v59;
+    float v45;
+    float v39;
+    float v28;
+    float v26;
+    float v21;
+    float v11;
+    int v5;
+
+    v5 = Func_006aef20(a0);  // lua_gettop
+    if (!Func_005af750(a0, 1, 6)) {  // CheckArgs
+        return 0;
+    }
+    if (v5 >= 2) {
+        v34 = Func_005b0230(a0, 2, 1);  // GetNumberArg
+    } else {
+        v34 = 231.0f;
+    }
+    v59 = v34;
+    if (v5 >= 3) {
+        v38 = Func_005b0230(a0, 3, 1);  // GetNumberArg
+    } else {
+        v38 = 203.0f;
+    }
+    v83 = v38;
+    if (v5 >= 4) {
+        v43 = Func_005b0230(a0, 4, 1);  // GetNumberArg
+    } else {
+        v43 = 0.0f;
+    }
+    v28 = v43;
+    if (v5 >= 5) {
+        v80 = Func_005b0230(a0, 5, 1);  // GetNumberArg
+    } else {
+        v80 = 255.0f;
+    }
+    v39 = v80;
+    if (v5 >= 6) {
+        v85 = Func_005b0230(a0, 6, 1);  // GetNumberArg
+    } else {
+        v85 = 3e+01f;
+    }
+    v45 = v85;
+    v11 = 0.0f;
+    v21 = 0.0f;
+    v26 = 0.0f;
+    v92 = 0;
+    v91 = Func_006af570(a0, 1);  // lua_topointer
+    if (v91 == 0) {
+        return 0;
+    }
+    v70 = Func_005af950(a0, v91, 0, 0);  // GetScriptObjectArg
+    if (v70 != 0) {
+        v19 = *(int *)v70;
+        v8 = *(int *)(v19 + 16);
+        *(S12 *)&v94 = *(S12 *)(v8 + 64);
+        *(S12 *)&v26 = *(S12 *)&v94;
+        ((Unk *)v70)->Func_005cb470("label", (int)&v92);
+    } else {
+        return 0;
+    }
+    ((Unk *)&v26)->Func_00465000(1e+02f);
+    v157 = v59 / 255.0f;
+    v153 = v83 / 255.0f;
+    v117 = v28 / 255.0f;
+    v113 = v39 / 255.0f;
+    ((Unk *)*(int *)(g_78bc20 + 0x8c64))->Func_00655990(*(S12 *)&v26, v92, *(S16 *)&v157, v45);
+    return 0;
+}
+
+// CollectibleToJournalDisplay_impl
+int Func_005abec0(int a0)
+{
+    int v153;
+    int v117;
+    int v113;
+    int v94;
+    int v93;
+    int v92;
+    float v91;
+    float v83;
+    float v70;
+    float v59;
+    float v45;
+    int v39;
+    float v28;
+    float v26;
+    float v21;
+    int v11;
+    int v5;
+
+    v5 = Func_006aef20(a0);  // lua_gettop
+    if (!Func_005af750(a0, 6, 6)) {  // CheckArgs
+        return 0;
+    }
+    v11 = Func_005b06a0(a0, 1);  // GetResourceArg
+    v39 = Func_005b02b0(a0, 2, 0);  // GetStringArg
+    v28 = Func_005b0230(a0, 3, 0);  // GetNumberArg
+    v45 = Func_005b0230(a0, 4, 0);  // GetNumberArg
+    v21 = Func_005b0230(a0, 5, 0);  // GetNumberArg
+    v26 = Func_005b0230(a0, 6, 0);  // GetNumberArg
+    v70 = v21;
+    v59 = v26;
+    v91 = v28;
+    v83 = v45;
+    v153 = *(int *)&v70;
+    v117 = *(int *)&v59;
+    v113 = *(int *)&v91;
+    v94 = *(int *)&v83;
+    v93 = *(int *)*(int *)(v11 + 4);
+    v92 = g_78bc20 + 0x8930;
+    ((Unk *)*(int *)(v92 + 24))->Func_00622700(v39, v93, v113, v94, v153, v117, 4.3e+03f);
+    ((Unk *)*(int *)(g_78bc20 + 0x8950))->Func_006722e0(5e+02f, 1, 0.0f);
+    return 0;
+}
+
+// AddCreditsTextToMesh_impl
+int Func_005adf50(int a0)
+{
+    int v85;
+    float v80;
+    float v43;
+    float v38;
+    float v34;
+    float v24;
+    float v19;
+    float v8;
+    int v157;
+    float v153;
+    float v117;
+    float v113;
+    float v94;
+    int v93;
+    float v92;
+    float v91;
+    int v83;
+    int v70;
+    float v59;
+    float v45;
+    int v39;
+    int v28;
+    int v26;
+    float v21;
+    float v11;
+    float v5;
+
+    v26 = Func_006aef20(a0);  // lua_gettop
+    if (!Func_005af750(a0, 2, 11)) {  // CheckArgs
+        return 0;
+    }
+    v70 = Func_005b02b0(a0, 1, 0);  // GetStringArg
+    v28 = Func_005b02b0(a0, 2, 0);  // GetStringArg
+    if (v26 >= 3) {
+        v157 = Func_005b01b0(a0, 3, 1);  // GetTriggerArg
+    } else {
+        v157 = 0;
+    }
+    v39 = v157;
+    if (v26 >= 4) {
+        v8 = Func_005b0230(a0, 4, 1);  // GetNumberArg
+    } else {
+        v8 = 1.0f;
+    }
+    v92 = v8;
+    if (v26 >= 5) {
+        v19 = Func_005b0230(a0, 5, 1);  // GetNumberArg
+    } else {
+        v19 = 1.0f;
+    }
+    v21 = v19;
+    if (v26 >= 6) {
+        v24 = Func_005b0230(a0, 6, 1);  // GetNumberArg
+    } else {
+        v24 = 1.0f;
+    }
+    v45 = v24;
+    if (v26 >= 7) {
+        v34 = Func_005b0230(a0, 7, 1);  // GetNumberArg
+    } else {
+        v34 = 1.0f;
+    }
+    v91 = v34;
+    if (v26 >= 8) {
+        v38 = Func_005b0230(a0, 8, 1);  // GetNumberArg
+    } else {
+        v38 = 4e+01f;
+    }
+    v59 = v38;
+    if (v26 >= 9) {
+        v43 = Func_005b0230(a0, 9, 1);  // GetNumberArg
+    } else {
+        v43 = 4e+01f;
+    }
+    v11 = v43;
+    if (v26 >= 10) {
+        v80 = Func_005b0230(a0, 10, 1);  // GetNumberArg
+    } else {
+        v80 = 5e+02f;
+    }
+    v5 = v80;
+    if (v26 >= 11) {
+        v85 = (int)Func_005b0230(a0, 11, 1);  // GetNumberArg
+    } else {
+        v85 = -1;
+    }
+    v93 = v85;
+    if (v39 == 0) {
+        return 0;
+    }
+    v113 = v92;
+    v94 = v92;
+    v153 = v45;
+    v117 = v91;
+    v83 = ((Unk *)*(int *)(g_78bc20 + 0x88c8))->Func_0064f250(v70, v28, *(int *)&v153, *(int *)&v117, *(int *)&v113, *(int *)&v94, v11, v59, v39, v5, v93);
+    Func_006af600(a0, (float)v83);  // lua_pushnumber
+    return 1;
+}
+
+// SetCreditsText_impl
+int Func_005ae200(int a0)
+{
+    int v80;
+    float v43;
+    float v38;
+    float v34;
+    float v24;
+    float v19;
+    float v8;
+    float v157;
+    float v153;
+    float v117;
+    float v113;
+    float v94;
+    int v93;
+    float v92;
+    float v91;
+    int v83;
+    int v70;
+    int v59;
+    float v45;
+    float v39;
+    int v28;
+    int v26;
+    float v21;
+    float v11;
+    float v5;
+
+    v26 = Func_006aef20(a0);  // lua_gettop
+    if (!Func_005af750(a0, 3, 11)) {  // CheckArgs
+        return 0;
+    }
+    v59 = Func_005b02b0(a0, 1, 0);  // GetStringArg
+    v28 = Func_005b02b0(a0, 2, 0);  // GetStringArg
+    v70 = (int)Func_005b0230(a0, 3, 0);  // GetNumberArg
+    if (v26 >= 4) {
+        v157 = Func_005b0230(a0, 4, 1);  // GetNumberArg
+    } else {
+        v157 = 1.0f;
+    }
+    v92 = v157;
+    if (v26 >= 5) {
+        v8 = Func_005b0230(a0, 5, 1);  // GetNumberArg
+    } else {
+        v8 = 1.0f;
+    }
+    v21 = v8;
+    if (v26 >= 6) {
+        v19 = Func_005b0230(a0, 6, 1);  // GetNumberArg
+    } else {
+        v19 = 1.0f;
+    }
+    v39 = v19;
+    if (v26 >= 7) {
+        v24 = Func_005b0230(a0, 7, 1);  // GetNumberArg
+    } else {
+        v24 = 1.0f;
+    }
+    v91 = v24;
+    if (v26 >= 8) {
+        v34 = Func_005b0230(a0, 8, 1);  // GetNumberArg
+    } else {
+        v34 = 4e+01f;
+    }
+    v45 = v34;
+    if (v26 >= 9) {
+        v38 = Func_005b0230(a0, 9, 1);  // GetNumberArg
+    } else {
+        v38 = 4e+01f;
+    }
+    v11 = v38;
+    if (v26 >= 10) {
+        v43 = Func_005b0230(a0, 10, 1);  // GetNumberArg
+    } else {
+        v43 = 5e+02f;
+    }
+    v5 = v43;
+    if (v26 >= 11) {
+        v80 = (int)Func_005b0230(a0, 11, 1);  // GetNumberArg
+    } else {
+        v80 = -1;
+    }
+    v93 = v80;
+    v113 = v39;
+    v94 = v91;
+    v153 = v92;
+    v117 = v21;
+    v83 = ((Unk *)*(int *)(g_78bc20 + 0x88c8))->Func_0064ed50(v59, v28, v70, *(int *)&v153, *(int *)&v117, v45, *(int *)&v113, *(int *)&v94, v11, v5, v93);
+    Func_006af600(a0, (float)v83);  // lua_pushnumber
+    return 1;
+}
+
+// AddFontTexturedMesh_impl
+int Func_005aee20(int a0)
+{
+    float v43;
+    float v38;
+    float v34;
+    float v24;
+    float v19;
+    float v8;
+    float v157;
+    int v153;
+    float v117;
+    float v113;
+    float v94;
+    float v93;
+    int v92;
+    float v91;
+    float v83;
+    float v70;
+    float v59;
+    float v45;
+    float v39;
+    float v28;
+    int v26;
+    float v21;
+    int v11;
+    float v5;
+
+    v11 = Func_006aef20(a0);  // lua_gettop
+    if (!Func_005af750(a0, 2, 9)) {  // CheckArgs
+        return 0;
+    }
+    v26 = Func_005b01b0(a0, 1, 0);  // GetTriggerArg
+    if (v26 == 0) {
+        return 0;
+    }
+    v92 = Func_005b02b0(a0, 2, 0);  // GetStringArg
+    if (v11 >= 3) {
+        v157 = Func_005b0230(a0, 3, 1);  // GetNumberArg
+    } else {
+        v157 = 255.0f;
+    }
+    v28 = v157;
+    if (v11 >= 4) {
+        v8 = Func_005b0230(a0, 4, 1);  // GetNumberArg
+    } else {
+        v8 = 255.0f;
+    }
+    v91 = v8;
+    if (v11 >= 5) {
+        v19 = Func_005b0230(a0, 5, 1);  // GetNumberArg
+    } else {
+        v19 = 255.0f;
+    }
+    v21 = v19;
+    if (v11 >= 6) {
+        v24 = Func_005b0230(a0, 6, 1);  // GetNumberArg
+    } else {
+        v24 = 0.95f;
+    }
+    v5 = v24;
+    if (v11 >= 7) {
+        v34 = Func_005b0230(a0, 7, 1);  // GetNumberArg
+    } else {
+        v34 = 0.95f;
+    }
+    v93 = v34;
+    if (v11 >= 8) {
+        v38 = Func_005b0230(a0, 8, 1);  // GetNumberArg
+    } else {
+        v38 = 6e+02f;
+    }
+    v94 = v38;
+    if (v11 >= 9) {
+        v43 = Func_005b0230(a0, 9, 1);  // GetNumberArg
+    } else {
+        v43 = 2.4e+02f;
+    }
+    v83 = v43;
+    v70 = v28;
+    v59 = v91;
+    v45 = v21;
+    v39 = 255.0f;
+    ((Unk *)&v70)->Func_005061a0(255.0f);
+    v117 = v5;
+    v113 = v93;
+    ((Unk *)g_78bc20)->Func_00505b50(v26, v92, *(S16 *)&v70, *(int *)&v117, *(int *)&v113, v94, v83);
+    return 0;
 }

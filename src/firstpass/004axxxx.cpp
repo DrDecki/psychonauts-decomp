@@ -9,29 +9,40 @@ struct S20 { int m[5]; };
 struct S24 { int m[6]; };
 struct S28 { int m[7]; };
 struct S32 { int m[8]; };
+struct S36 { int m[9]; };
 struct S40 { int m[10]; };
 struct S48 { int m[12]; };
 struct S52 { int m[13]; };
 struct S56 { int m[14]; };
+struct S60 { int m[15]; };
 struct S64 { int m[16]; };
-struct S128 { int m[32]; };
-struct S296 { int m[74]; };
+struct S256 { int m[64]; };
+struct S300 { int m[75]; };
+struct S304 { int m[76]; };
+
+__declspec(align(16)) struct A64 { int m[16]; };
 
 // globals, named after their address
+extern char g_706dcc_c;
+extern char g_706ee4_c;
 extern char g_706f1c_c;
+extern char g_706fb4_c;
 extern char g_707074_c;
 extern char g_707104_c;
+extern char g_707174_c;
 extern char g_786c90_c;
 extern char g_7878a8_c;
 extern char g_7878b8_c;
 extern char g_7878c4_c;
 extern char g_7933e0_c;
+extern float g_703a74_f;
 extern float g_707144_f;
 extern float g_70714c_f;
 extern float g_786cf0_f;
 extern float g_7878e4_f;
 extern int g_783a30;
 extern int g_786ca0;
+extern int g_787868;
 extern int g_78786c;
 extern int g_787870;
 extern int g_787874;
@@ -44,8 +55,33 @@ extern int g_787898;
 extern int g_7878a0;
 extern int g_78bc20;
 
+// classes with a virtual destructor, the number is its slot
+struct DV0 {
+    virtual ~DV0();
+    void operator delete(void *p) { _aligned_free(p); }
+};
+
 // virtual functions of classes that are not known yet, the number is the slot in the vtable
 struct V0_ii {
+    virtual int Call(int);
+};
+struct V6_f {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual float Call();
+};
+struct V7_ii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
     virtual int Call(int);
 };
 struct V28_i {
@@ -150,19 +186,31 @@ struct V31_i {
 struct Unk {
     float Func_00401900(int);
     int Func_00401e20(int, int);
+    int Func_00402100();
+    int Func_004021c0();
+    int Func_004130b0(int);
     int Func_00413970();
+    int Func_004139f0(int, float);
+    int Func_00413a90(int);
+    int Func_00413e20(int, float);
     int Func_00420960(int, int);
     int Func_00420b20(int);
     int Func_00420b60();
     int Func_00421930(float);
     int Func_00421eb0(int, int);
     float Func_0042e540();
+    int Func_00433e50(int, int);
+    int Func_00437ca0();
+    int Func_00439bb0(int);
+    int Func_00439cc0(int);
+    int Func_00439d40(int);
     int Func_0043c2e0(int, int);
     int Func_0043c5d0();
     int Func_00454830(int);
     int Func_00454f70(int);
     int Func_00467950(float);
     int Func_0046b8a0(int, int);
+    bool Func_0046f520(int, int);
     int Func_0049ad20(int, int);
     int Func_0049aef0();
     int Func_0049c0e0(int);
@@ -182,6 +230,7 @@ struct Unk {
     int Func_004a3140(int);
     int Func_004a3150(int, int, int);
     void Func_004a3160(int, int);
+    void Func_004a3170(float);
     int Func_004a3280();
     int Func_004a32d0(int);
     void Func_004a3300(int);
@@ -202,10 +251,12 @@ struct Unk {
     bool Func_004a3f20();
     int Func_004a3f30(int);
     int Func_004a3f60();
-    int Func_004a45e0();
+    void Func_004a3f90();
+    void Func_004a42b0(float);
+    void Func_004a45e0();
     int Func_004a4610();
     void Func_004a4770();
-    int Func_004a4820(int);
+    void Func_004a4820(int);
     int Func_004a4850(float);
     int Func_004a4870();
     int Func_004a4950(int, int);
@@ -222,19 +273,27 @@ struct Unk {
     void Func_004a50d0();
     void Func_004a5440();
     void Func_004a56e0();
+    void Func_004a5940();
     int Func_004a5bc0(int, int);
     int Func_004a5f40(int);
     int Func_004a6170();
+    void Func_004a63f0();
     void Func_004a6450(int);
     void Func_004a6500(int, int, int, float, unsigned char);
     void Func_004a6530(int, int, int, int);
     int Func_004a65b0(int, int, int, int, float, int);
+    float Func_004a67f0(int);
     int Func_004a6950(int);
+    int Func_004a6c90(float);
     void Func_004a7400(int);
     int Func_004a7430(int);
+    int Func_004a7c00();
     void Func_004a7c70(float);
     void Func_004a7cd0(float, float, float, float);
     void Func_004a7f10(float, float, float, float);
+    void Func_004a8050(float);
+    void Func_004a80b0(float);
+    void Func_004a8120(float, float);
     void Func_004a8210(float, float);
     void Func_004a8270(float);
     void Func_004a8360(float);
@@ -244,13 +303,18 @@ struct Unk {
     void Func_004a8560();
     void Func_004a8570();
     void Func_004a8590(unsigned char);
+    bool Func_004a8620();
+    void Func_004a8650();
     int Func_004a8730(float);
     int Func_004a97f0();
     int Func_004a9840();
     void Func_004aaa60(int, int);
+    void Func_004ac710(float, int, int);
     void Func_004acbe0(int, int, int);
     void Func_004acdb0(int, int);
     int Func_004acf10(int);
+    int Func_004acf20();
+    int Func_004ad040();
     void Func_004ad290();
     int Func_004ad2f0();
     void Func_004add80();
@@ -272,9 +336,12 @@ struct Unk {
     int Func_004b2590(int, int, int, int, int);
     int Func_004b31d0(int, int, int, int, int);
     int Func_004b4770(int, int);
+    int Func_004b47e0();
     int Func_004b4840(int, int);
     int Func_004b49e0(int, int);
+    int Func_004b4a50();
     int Func_004b4c50(int, int);
+    int Func_004b4cc0();
     int Func_004b5070();
     int Func_004d0450(int, int);
     int Func_004fa580(int);
@@ -282,26 +349,34 @@ struct Unk {
     int Func_0050d020();
     int Func_0050e570();
     int Func_00517420(int, float, int, int);
-    unsigned char Func_00517cf0();
+    bool Func_00517cf0();
     int Func_0067b860(int, int);
     int Func_0067b8d0(int);
     int Func_0067f490(int, int, int);
     int Func_0067f980(int, int, int, int, float);
     int Func_00680f80(const char *, int);
     int Func_00680f90();
+    int Func_0069a980(int, int);
 };
 
 int Func_00402300(const char *, int, int, int);
 int Func_00402300(const char *, int, int, int, int);
+int Func_00402300(const char *, int, int, int, int, int);
 int Func_0041c510(int);
+int Func_0041c5c0(int, int);
 bool Func_00454b10();
 int Func_004a5170(int, int);
+int Func_004a5330(int, int, float);
 void Func_004ad2c0();
+bool Func_004adce0(int, int);
+int Func_004aedb0(int, int);
 int Func_004b5250(float, float, float, float);
+int Func_00692060(int, float);
 int Func_006ed06e(int, int, int);
 
 class Class_00420960 : public Unk {
 public:
+    int Func_004a1300(int a0, int a1);
     int Func_004a3d20(int a0, int a1);
     int Func_004a3dd0(int a0, int a1);
     int Func_004a4950(int a0, int a1);
@@ -363,16 +438,6 @@ public:
     int m_194;
     int m_198;
     int m_19c;
-    int m_1a0;
-    int m_1a4;
-};
-
-class Class_004a1300 : public Unk {
-public:
-    int Func_004a1300(int a0, int a1);
-
-    int m_0;
-    char pad4[0x19c];
     float m_1a0;
     float m_1a4;
     char pad1a8[0x4];
@@ -388,6 +453,11 @@ public:
     char pad230[0x10];
     int m_240;
     unsigned char m_244;
+};
+
+class Class_00433e50 : public Unk {
+public:
+    void Func_004a3170(float a0);
 };
 
 class Class_004a14e0 : public Unk {
@@ -452,6 +522,49 @@ public:
     int m_a8;
 };
 
+class Class_004a5940 : public Unk {
+public:
+    void Func_004a5940();
+
+    char pad0[0x74];
+    int m_74;
+    char pad78[0x8];
+    int m_80;
+    int m_84;
+    char pad88[0x20];
+    int m_a8;
+};
+
+class Class_004a6170 : public Unk {
+public:
+    int Func_004a6170();
+
+    int m_0;
+    char pad4[0x68];
+    int m_6c;
+    int m_70;
+    int m_74;
+    int m_78;
+    int m_7c;
+    int m_80;
+    int m_84;
+    char pad88[0x1c];
+    int m_a4;
+    int m_a8;
+    char padac[0x14];
+    int m_c0;
+    char padc4[0x8c];
+    int m_150;
+};
+
+class Class_004a63f0 : public Unk {
+public:
+    void Func_004a63f0();
+
+    char pad0[0x150];
+    int m_150;
+};
+
 class Class_004a6450 : public Unk {
 public:
     void Func_004a6450(int a0);
@@ -482,6 +595,15 @@ public:
 
     char pad0[0xb4];
     float m_b4;
+};
+
+class Class_004a7c00 : public Unk {
+public:
+    int Func_004a7c00();
+
+    float m_0;
+    float m_4;
+    float m_8;
 };
 
 class Class_004a7c70 : public Unk {
@@ -524,6 +646,51 @@ public:
     int m_f0;
     int m_f4;
     char padf8[0x28];
+    int m_120;
+};
+
+class Class_004a8050 : public Unk {
+public:
+    void Func_004a8050(float a0);
+
+    char pad0[0xef];
+    unsigned char m_ef;
+    char padf0[0x3];
+    unsigned char m_f3;
+    char padf4[0x3];
+    unsigned char m_f7;
+    char padf8[0x28];
+    int m_120;
+};
+
+class Class_004a80b0 : public Unk {
+public:
+    void Func_004a80b0(float a0);
+
+    char pad0[0xef];
+    unsigned char m_ef;
+    char padf0[0x3];
+    unsigned char m_f3;
+    char padf4[0x3];
+    unsigned char m_f7;
+    char padf8[0x28];
+    int m_120;
+};
+
+class Class_004a8120 : public Unk {
+public:
+    void Func_004a8120(float a0, float a1);
+
+    char pad0[0x88];
+    int m_88;
+    char pad8c[0x4];
+    int m_90;
+    char pad94[0x48];
+    float m_dc;
+    float m_e0;
+    float m_e4;
+    float m_e8;
+    char padec[0x34];
     int m_120;
 };
 
@@ -582,6 +749,28 @@ public:
     float m_c8;
 };
 
+class Class_004a8620 : public Unk {
+public:
+    bool Func_004a8620();
+
+    char pad0[0x120];
+    int m_120;
+};
+
+class Class_004a8650 : public Unk {
+public:
+    void Func_004a8650();
+
+    char pad0[0x10];
+    int m_10;
+    char pad14[0xc0];
+    float m_d4;
+    char padd8[0x2c];
+    float m_104;
+    char pad108[0x48];
+    int m_150;
+};
+
 class Class_004a97f0 : public Unk {
 public:
     int Func_004a97f0();
@@ -603,9 +792,22 @@ public:
 class Class_004aaa60 : public Unk {
 public:
     void Func_004aaa60(int a0, int a1);
+    void Func_004ac710(float a0, int a1, int a2);
 
-    char pad0[0xc0];
+    char pad0[0x88];
+    int m_88;
+    char pad8c[0x4];
+    int m_90;
+    char pad94[0x2c];
     int m_c0;
+    char padc4[0x1c];
+    float m_e0;
+    char pade4[0x4];
+    float m_e8;
+    int m_ec;
+    int m_f0;
+    char padf4[0x2c];
+    int m_120;
 };
 
 class Class_004acbe0 : public Unk {
@@ -650,6 +852,16 @@ public:
 class Class_004acf10 : public Unk {
 public:
     int Func_004acf10(int a0);
+};
+
+class Class_004ad040 : public Unk {
+public:
+    int Func_004ad040();
+
+    char pad0[0xc];
+    int m_c;
+    int m_10;
+    int m_14;
 };
 
 class Class_004ad290 : public Unk {
@@ -748,19 +960,49 @@ public:
     bool Func_004a3f20();
     int Func_004a3f30(int a0);
     int Func_004a3f60();
-    int Func_004a45e0();
+    void Func_004a3f90();
+    void Func_004a42b0(float a0);
+    void Func_004a45e0();
     void Func_004a4770();
-    int Func_004a4820(int a0);
+    void Func_004a4820(int a0);
     int Func_004a4850(float a0);
     int Func_004a4870();
+    int Func_004a6950(int a0);
 
     int m_0;
-    char pad4[0x1c];
+    char pad4[0xc];
+    int m_10;
+    char pad14[0xc];
     int m_20;
-    char pad24[0x80];
+    char pad24[0x48];
+    int m_6c;
+    int m_70;
+    int m_74;
+    int m_78;
+    int m_7c;
+    int m_80;
+    char pad84[0x4];
+    int m_88;
+    char pad8c[0x4];
+    int m_90;
+    char pad94[0x10];
     int m_a4;
     int m_a8;
-    char padac[0xf8];
+    char padac[0x4];
+    int m_b0;
+    char padb4[0x28];
+    float m_dc;
+    float m_e0;
+    float m_e4;
+    char pade8[0x38];
+    int m_120;
+    char pad124[0x2c];
+    int m_150;
+    char pad154[0xc];
+    float m_160;
+    float m_164;
+    char pad168[0x38];
+    int m_1a0;
     int m_1a4;
 };
 
@@ -801,6 +1043,19 @@ public:
     int Func_004a5f40(int a0);
     void Func_004a8560();
     void Func_004a8570();
+    int Func_004acf20();
+
+    char pad0[0x20];
+    int m_20;
+    char pad24[0x80];
+    int m_a4;
+    int m_a8;
+    char padac[0x50];
+    float m_fc;
+    char pad100[0x4];
+    float m_104;
+    char pad108[0x18];
+    int m_120;
 };
 
 class ESoftLineParticleEntity : public Unk {
@@ -839,14 +1094,14 @@ int ELineParticleEntity::Func_004a12b0()
     return Func_00402300("%s: line particles %d/%d (max %d)", v5, m_a8, m_a4, m_1cc);  // NativeDiagnostic
 }
 
-int Class_004a1300::Func_004a1300(int a0, int a1)
+int Class_00420960::Func_004a1300(int a0, int a1)
 {
     int v5;
 
     Func_0049ad20(a0, a1);
-    m_0 = (int)"p_J";
+    m_0 = (int)&g_706dcc_c;
     v5 = (int)this + 0x1e0;
-    *(S64 *)v5 = *(S64 *)&g_7933e0_c;
+    memcpy((void *)v5, (void *)&g_7933e0_c, 64);
     m_22c = 0;
     m_244 = 0;
     m_1d1 = 0;
@@ -887,7 +1142,7 @@ int ESoftLineParticleEntity::Func_004a1460()
     int v11;
     int v5;
 
-    m_0 = (int)"p_J";
+    m_0 = (int)&g_706dcc_c;
     v5 = m_220;
     _aligned_free((void *)v5);
     v11 = m_224;
@@ -922,7 +1177,6 @@ void ESoftLineParticleEntity::Func_004a30f0(int a0)
 {
     if ((unsigned int)a0 < 0) {
         m_1c4 = -1;
-        this;
         return;
     }
     if ((unsigned int)a0 >= 10) {
@@ -930,7 +1184,6 @@ void ESoftLineParticleEntity::Func_004a30f0(int a0)
         return;
     }
     m_1c4 = a0;
-    a0;
 }
 
 int ESoftLineParticleEntity::Func_004a3140(int a0)
@@ -947,10 +1200,22 @@ void Class_004a3160::Func_004a3160(int a0, int a1)
 {
 }
 
+void Class_00433e50::Func_004a3170(float a0)
+{
+    int v21;
+    A64 v11;
+    A64 v5;
+
+    if (a0 != 0.0f) {
+        v21 = Func_00433e50((int)&v11, Func_00692060((int)&v5, a0));
+        memcpy(this, (void *)v21, 64);
+    }
+}
+
 int Class_004a3280::Func_004a3280()
 {
     Func_004a5030();
-    m_0 = (int)"03J";
+    m_0 = (int)&g_706ee4_c;
     m_10 = 0.0f;
     m_14 = 0.0f;
     m_1c = 0;
@@ -1045,28 +1310,26 @@ int EMeshEmitterMeshEntity::Func_004a3da0(int a0)
 
 int Class_00420960::Func_004a3dd0(int a0, int a1)
 {
-    int v45;
-    int v39;
     int v28;
     int v26;
-    S296 v21;
-    unsigned char v11;
-    int v5;
+    int v21;
+    int v11;
+    S304 v5;
 
     Func_004a5bc0(a0, a1);
-    m_0 = (int)"p_J";
-    v26 = m_20;
-    _snprintf((char *)(int)&v21, 0x12b, "%s_dummy", v26);
-    v11 = 0;
-    v39 = ((int (*)(int, int))g_786ca0)(a0, (int)&v21);
-    *(int *)(v39 + 28) = (int)&g_786c90_c;
-    ((V0_ii *)v39)->Call(a0);
-    v28 = v39;
-    m_1a0 = v28;
-    v45 = m_1a0;
-    ((Unk *)v45)->Func_00421eb0(1, 1);
-    ((Unk *)m_1a0)->Func_00421eb0(0x80000, 1);
-    m_1a4 = 0;
+    m_0 = (int)&g_706fb4_c;
+    v11 = m_20;
+    _snprintf((char *)(int)&v5, 0x12b, "%s_dummy", v11);
+    *(char *)((char *)&v5 + 299) = 0;
+    v26 = ((int (*)(int, int))g_786ca0)(a0, (int)&v5);
+    *(int *)(v26 + 28) = (int)&g_786c90_c;
+    ((V0_ii *)v26)->Call(a0);
+    v21 = v26;
+    (*(int *)&m_1a0) = v21;
+    v28 = (*(int *)&m_1a0);
+    ((Unk *)v28)->Func_00421eb0(1, 1);
+    ((Unk *)(*(int *)&m_1a0))->Func_00421eb0(0x80000, 1);
+    (*(int *)&m_1a4) = 0;
     m_a4 = 0;
     return (int)this;
 }
@@ -1096,16 +1359,167 @@ int EMeshEmitterEntity::Func_004a3f30(int a0)
 
 int EMeshEmitterEntity::Func_004a3f60()
 {
-    m_0 = (int)"p_J";
+    m_0 = (int)&g_706fb4_c;
     Func_004a4770();
     return Func_004a6170();
 }
 
-int EMeshEmitterEntity::Func_004a45e0()
+void EMeshEmitterEntity::Func_004a3f90()
+{
+    int v19;
+    S12 v8;
+    S60 v157;
+    int v153;
+    int v117;
+    S60 v113;
+    int v94;
+    int v93;
+    int v92;
+    S24 v91;
+    S12 v83;
+    S12 v70;
+    S24 v59;
+    S12 v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v92 = m_10;
+    *(S12 *)&v45 = *(S12 *)(v92 + 64);
+    v94 = m_1a0;
+    v93 = *(int *)(v94 + 16);
+    ((Unk *)v93)->Func_0046f520((int)&v45, 1);
+    if ((m_120 & 0x100)) {
+        *(S24 *)(m_1a0 + 0x110) = *(S24 *)((Unk *)((int)this + 0x138))->Func_00413e20((int)&v59, 64.0f);
+        v117 = m_10;
+        *(S12 *)&v70 = *(S12 *)(v117 + 64);
+        ((Unk *)((int)this + 0x138))->Func_004130b0((int)&v70);
+        v153 = m_10;
+        *(S12 *)&v83 = *(S12 *)(v153 + 64);
+        ((Unk *)((int)this + 0x144))->Func_004130b0((int)&v83);
+    } else {
+        *(S24 *)(m_1a0 + 0x110) = *(S24 *)((Unk *)((int)this + 0x138))->Func_00413e20((int)&v91, 64.0f);
+    }
+    v11 = m_a8;
+    v5 = m_b0;
+    v21 = 0;
+    for (; v21 < v11; v21 = v21 + 1) {
+        v39 = v5 + v21;
+        if (v39 >= m_a4) {
+            v39 = v39 - m_a4;
+        }
+        if ((m_120 & 32)) {
+            v28 = (v39 << 6) + m_74;
+            v26 = v39 * 48 + m_80;
+        } else {
+            if ((m_120 & 0x800)) {
+                v28 = (v39 << 5) + m_70;
+                v26 = v39 * 40 + m_7c;
+            } else {
+                v28 = v39 * 20 + m_6c;
+                v26 = v39 * 28 + m_78;
+            }
+        }
+        if (!(*(int *)(v26 + 20) & 1)) {
+            ((Unk *)((int *)m_1a4)[v21])->Func_00437ca0();
+        }
+    }
+    if (m_150 != 0 && *(unsigned char *)(g_78bc20 + 84)) {
+        v19 = m_10;
+        ((V7_ii *)m_150)->Call(v19 + 16);
+    }
+}
+
+void EMeshEmitterEntity::Func_004a42b0(float a0)
+{
+    int v96;
+    S20 v85;
+    int v80;
+    S20 v43;
+    int v38;
+    float v34;
+    float v24;
+    float v19;
+    S16 v8;
+    float v157;
+    float v153;
+    float v117;
+    float v113;
+    float v94;
+    float v93;
+    S24 v92;
+    int v91;
+    int v83;
+    S12 v70;
+    float v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    float v21;
+    int v11;
+    int v5;
+
+    Func_004a6c90(a0);
+    v11 = m_a8;
+    v5 = m_b0;
+    v21 = Func_004a67f0(Func_004a6950((int)&v92));
+    v26 = 0;
+    for (; v26 < v11; v26 = v26 + 1) {
+        v45 = v5 + v26;
+        if (v45 >= m_a4) {
+            v45 = v45 - m_a4;
+        }
+        if ((m_120 & 32)) {
+            v39 = (v45 << 6) + m_74;
+            v28 = v45 * 48 + m_80;
+        } else {
+            if ((m_120 & 0x800)) {
+                v39 = (v45 << 5) + m_70;
+                v28 = v45 * 40 + m_7c;
+            } else {
+                v39 = v45 * 20 + m_6c;
+                v28 = v45 * 28 + m_78;
+            }
+        }
+        if (!(*(int *)(v28 + 20) & 1)) {
+            ((Unk *)((int *)m_1a4)[v26])->Func_00439bb0(v39);
+            v34 = *(float *)(v39 + 16);
+            v24 = *(float *)(v39 + 16);
+            v19 = *(float *)(v39 + 16);
+            v113 = v34;
+            v94 = v24;
+            v93 = v19;
+            ((Unk *)((int *)m_1a4)[v26])->Func_00439d40((int)&v113);
+            if ((m_120 & 0x800)) {
+                v38 = v39 + 20;
+                v157 = *(float *)v38;
+                v153 = *(float *)(v38 + 4);
+                v117 = *(float *)(v38 + 8);
+                ((Unk *)((int *)m_1a4)[v26])->Func_00439cc0((int)&v157);
+            }
+            Func_0041c5c0((int)&v70, *(int *)(v39 + 12));
+            v59 = v59 < v21 ? v59 : v21;
+            v80 = ((int *)m_1a4)[v26];
+            *(S16 *)(v80 + 0x1bc) = *(S16 *)&v70;
+            v83 = 0;
+            for (; (unsigned int)v83 < ((unsigned int)*(int *)(((int *)m_1a4)[v83] + 72) >> 5 & 0x7ffffff); v83 = v83 + 1) {
+                v91 = ((int *)*(int *)(((int *)m_1a4)[v83] + 80))[v83];
+                v96 = Func_0041c5c0((int)&v8, *(int *)(v39 + 12));
+                *(S16 *)(v91 + 0x1bc) = *(S16 *)v96;
+            }
+        }
+    }
+}
+
+void EMeshEmitterEntity::Func_004a45e0()
 {
     Func_004a8540();
     Func_004a4770();
-    return Func_004a4610();
+    Func_004a4610();
 }
 
 void EMeshEmitterEntity::Func_004a4770()
@@ -1130,11 +1544,11 @@ void EMeshEmitterEntity::Func_004a4770()
     }
 }
 
-int EMeshEmitterEntity::Func_004a4820(int a0)
+void EMeshEmitterEntity::Func_004a4820(int a0)
 {
     Func_004a4770();
     Func_004a7430(a0);
-    return Func_004a4610();
+    Func_004a4610();
 }
 
 int EMeshEmitterEntity::Func_004a4850(float a0)
@@ -1257,21 +1671,21 @@ int EParticleDistribution::Func_004a50a0(int a0)
 void Class_004a50d0::Func_004a50d0()
 {
     m_0 = (int)&g_707104_c;
-    this;
 }
 
 void Class_004a5440::Func_004a5440()
 {
+    int v19;
     int v8;
     int v157;
-    S12 v153;
+    S8 v153;
     int v117;
     int v113;
     S28 v94;
     int v93;
     int v92;
-    S20 v91;
-    S24 v83;
+    int v91;
+    S40 v83;
     S12 v70;
     S12 v59;
     int v45;
@@ -1302,13 +1716,13 @@ void Class_004a5440::Func_004a5440()
                 v113 = v21 * 28 + m_78;
                 *(S28 *)&v94 = *(S28 *)v113;
                 *(S28 *)v113 = *(S28 *)v117;
-                *(S28 *)v117 = *(S28 *)&v94;
+                memcpy((void *)v117, (void *)&v94, 28);
                 if (m_84 != 0) {
-                    v8 = (v21 + 1) * 12 + m_84;
-                    v157 = v21 * 12 + m_84;
-                    *(S12 *)&v153 = *(S12 *)v157;
-                    *(S12 *)v157 = *(S12 *)v8;
-                    *(S12 *)v8 = *(S12 *)&v153;
+                    v19 = (v21 + 1) * 12 + m_84;
+                    v8 = v21 * 12 + m_84;
+                    *(S12 *)&v157 = *(S12 *)v8;
+                    *(S12 *)v8 = *(S12 *)v19;
+                    *(S12 *)v19 = *(S12 *)&v157;
                 }
                 v5 = 1;
             }
@@ -1318,9 +1732,10 @@ void Class_004a5440::Func_004a5440()
 
 void Class_004a56e0::Func_004a56e0()
 {
+    int v8;
     int v157;
     int v153;
-    S12 v117;
+    S8 v117;
     int v113;
     int v94;
     S40 v93;
@@ -1352,18 +1767,76 @@ void Class_004a56e0::Func_004a56e0()
                 v91 = (v21 << 5) + m_70;
                 *(S32 *)&v83 = *(S32 *)v91;
                 *(S32 *)v91 = *(S32 *)v92;
-                *(S32 *)v92 = *(S32 *)&v83;
+                memcpy((void *)v92, (void *)&v83, 32);
                 v113 = (v21 + 1) * 40 + m_7c;
                 v94 = v21 * 40 + m_7c;
                 *(S40 *)&v93 = *(S40 *)v94;
                 *(S40 *)v94 = *(S40 *)v113;
-                *(S40 *)v113 = *(S40 *)&v93;
+                memcpy((void *)v113, (void *)&v93, 40);
                 if (m_84 != 0) {
-                    v157 = (v21 + 1) * 12 + m_84;
-                    v153 = v21 * 12 + m_84;
-                    *(S12 *)&v117 = *(S12 *)v153;
-                    *(S12 *)v153 = *(S12 *)v157;
-                    *(S12 *)v157 = *(S12 *)&v117;
+                    v8 = (v21 + 1) * 12 + m_84;
+                    v157 = v21 * 12 + m_84;
+                    *(S12 *)&v153 = *(S12 *)v157;
+                    *(S12 *)v157 = *(S12 *)v8;
+                    *(S12 *)v8 = *(S12 *)&v153;
+                }
+                v5 = 1;
+            }
+        }
+    }
+}
+
+void Class_004a5940::Func_004a5940()
+{
+    int v24;
+    int v19;
+    int v8;
+    S8 v157;
+    int v153;
+    int v117;
+    S48 v113;
+    int v94;
+    int v93;
+    int v92;
+    S24 v91;
+    S60 v83;
+    S12 v70;
+    S12 v59;
+    int v45;
+    float v39;
+    int v28;
+    float v26;
+    int v21;
+    int v11;
+    unsigned char v5;
+
+    v5 = 1;
+    v11 = 0;
+    for (; v11 < m_a8 && v5; v11 = v11 + 1) {
+        v5 = 0;
+        v21 = 0;
+        for (; v21 < m_a8 - 1; v21 = v21 + 1) {
+            v45 = (v21 << 6) + m_74;
+            v28 = (v21 + 1 << 6) + m_74;
+            v39 = ((Unk *)&g_7878c4_c)->Func_00401900(((Unk *)v45)->Func_00401e20((int)&v59, (int)&g_7878b8_c));
+            v26 = ((Unk *)&g_7878c4_c)->Func_00401900(((Unk *)v28)->Func_00401e20((int)&v70, (int)&g_7878b8_c));
+            if (v39 < v26) {
+                v94 = (v21 + 1 << 6) + m_74;
+                v93 = (v21 << 6) + m_74;
+                *(S64 *)&v92 = *(S64 *)v93;
+                *(S64 *)v93 = *(S64 *)v94;
+                memcpy((void *)v94, (void *)&v92, 64);
+                v153 = (v21 + 1) * 48 + m_80;
+                v117 = v21 * 48 + m_80;
+                *(S48 *)&v113 = *(S48 *)v117;
+                *(S48 *)v117 = *(S48 *)v153;
+                memcpy((void *)v153, (void *)&v113, 48);
+                if (m_84 != 0) {
+                    v24 = (v21 + 1) * 12 + m_84;
+                    v19 = v21 * 12 + m_84;
+                    *(S12 *)&v8 = *(S12 *)v19;
+                    *(S12 *)v19 = *(S12 *)v24;
+                    *(S12 *)v24 = *(S12 *)&v8;
                 }
                 v5 = 1;
             }
@@ -1381,7 +1854,7 @@ int Class_00420960::Func_004a5bc0(int a0, int a1)
     int v5;
 
     Func_00420960(a0, a1);
-    m_0 = (int)"p_J";
+    m_0 = (int)&g_707174_c;
     m_6c = 0;
     m_70 = 0;
     m_74 = 0;
@@ -1464,6 +1937,72 @@ int EParticleEmitterEntity::Func_004a5f40(int a0)
     return (int)this;
 }
 
+int Class_004a6170::Func_004a6170()
+{
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    m_0 = (int)&g_707174_c;
+    if (m_6c != 0) {
+        g_78786c = g_78786c - m_a4;
+        v5 = m_6c;
+        _aligned_free((void *)v5);
+    } else {
+        if (m_70 != 0) {
+            g_787870 = g_787870 - m_a4;
+            v11 = m_70;
+            _aligned_free((void *)v11);
+        } else {
+            g_787874 = g_787874 - m_a4;
+            v21 = m_74;
+            _aligned_free((void *)v21);
+        }
+    }
+    v26 = m_78;
+    _aligned_free((void *)v26);
+    v28 = m_7c;
+    _aligned_free((void *)v28);
+    v39 = m_80;
+    _aligned_free((void *)v39);
+    m_74 = 0;
+    m_70 = 0;
+    m_6c = 0;
+    m_80 = 0;
+    m_7c = 0;
+    m_78 = 0;
+    v45 = m_84;
+    _aligned_free((void *)v45);
+    m_84 = 0;
+    m_a4 = 0;
+    m_a8 = 0;
+    v59 = m_c0;
+    _aligned_free((void *)v59);
+    if (m_150 != 0) {
+        delete (DV0 *)m_150;
+        m_150 = 0;
+    }
+    g_787868 = g_787868 - 1;
+    ((Unk *)((int)this + 0x188))->Func_004b4cc0();
+    ((Unk *)((int)this + 0x178))->Func_004b4a50();
+    ((Unk *)((int)this + 136))->Func_004b47e0();
+    Space<132>();
+    return Func_00420b60();
+}
+
+void Class_004a63f0::Func_004a63f0()
+{
+    if (m_150 != 0) {
+        delete (DV0 *)m_150;
+        m_150 = 0;
+    }
+}
+
 void Class_004a6450::Func_004a6450(int a0)
 {
     int v21;
@@ -1501,10 +2040,106 @@ void Class_004a6530::Func_004a6530(int a0, int a1, int a2, int a3)
     *(float *)a3 = 0.0f;
 }
 
+int EMeshEmitterEntity::Func_004a6950(int a0)
+{
+    S52 v157;
+    S60 v153;
+    int v117;
+    int v113;
+    float v94;
+    float v93;
+    float v92;
+    S8 v91;
+    S12 v83;
+    S24 v70;
+    S24 v59;
+    int v45;
+    int v39;
+    float v28;
+    float v26;
+    float v21;
+    S24 v11;
+    float v5;
+
+    ((Unk *)&v11)->Func_00413970();
+    v21 = 0.0f;
+    v28 = 0.0f;
+    if ((m_120 & 0x400)) {
+        v39 = (unsigned int)m_88 >> 5 & 0x7ffffff;
+        if ((unsigned int)v39 > 2) {
+            v45 = 0;
+            for (; (unsigned int)v45 < v39; v45 = v45 + 1) {
+                if (*(float *)(m_90 + v45 * 20 + 8) > v21) {
+                    v28 = *(float *)(m_90 + v45 * 20 + 8);
+                    v21 = v28;
+                }
+            }
+        } else {
+            v93 = m_e0;
+            v92 = m_e4;
+            v28 = v93 > v92 ? v93 : v92;
+            v21 = v28;
+        }
+    } else {
+        v28 = m_dc;
+        v21 = v28;
+    }
+    if (m_160 > 0.0f) {
+        v21 = v21 * m_160;
+    }
+    if (m_164 > 0.0f) {
+        v28 = v28 * m_164;
+    }
+    if ((m_120 & 0x800)) {
+        v94 = (float)(v28 * v28) + RetF(v21 * v21);
+        __asm { fld v94
+        fsqrt
+        fstp v94 }
+        v26 = v94;
+    } else {
+        v26 = v21 > v28 ? v21 : v28;
+    }
+    v5 = (g_703a74_f > v26 ? 64.0f : v26) * 0.5f;
+    if (m_a8 != 0) {
+        *(S24 *)&v11 = *(S24 *)((int)this + 0x138);
+        if ((m_120 & 0x100)) {
+            v113 = m_10;
+            *(S24 *)&v11 = *(S24 *)((Unk *)&v11)->Func_0069a980((int)&v59, v113 + 16);
+        }
+    } else {
+        v117 = m_10;
+        *(S12 *)&v83 = *(S12 *)(v117 + 64);
+        *(S24 *)&v11 = *(S24 *)((Unk *)&v70)->Func_004139f0((int)&v83, v5);
+    }
+    ((Unk *)&v11)->Func_00413e20(a0, v5);
+    return a0;
+}
+
 void Class_004a7400::Func_004a7400(int a0)
 {
     Func_0049c0e0(1);
     m_b4 = (float)a0 + m_b4;
+}
+
+int Class_004a7c00::Func_004a7c00()
+{
+    int v21;
+    int v11;
+    int v5;
+
+    m_8 = 0.0f;
+    m_4 = 0.0f;
+    m_0 = 0.0f;
+    v5 = (int)this + 20;
+    *(float *)(v5 + 8) = 0.0f;
+    *(float *)(v5 + 4) = 0.0f;
+    *(float *)v5 = 0.0f;
+    v21 = 4;
+    v11 = (int)this + 32;
+    while ((v21 = v21 - 1) >= 0) {
+        v11 = v11 + 8;
+    }
+    return (int)this;
 }
 
 void Class_004a7c70::Func_004a7c70(float a0)
@@ -1512,40 +2147,40 @@ void Class_004a7c70::Func_004a7c70(float a0)
     m_cc = a0;
     if (a0 != 0.0f) {
         m_120 = m_120 | 64;
-        this;
         return;
     }
     m_120 = m_120 & -65;
-    this;
 }
 
 void Class_004a7cd0::Func_004a7cd0(float a0, float a1, float a2, float a3)
 {
+    int v83;
+    int v70;
     int v59;
     int v45;
     int v39;
     int v28;
     int v26;
-    int v21;
-    int v11;
-    S128 v5;
+    S8 v21;
+    S60 v11;
+    S60 v5;
 
     if (m_94 == 0) {
         m_ec = Func_004b5250(a0, a1, a2, a3);
     }
-    v11 = m_94 * 20 + m_90;
-    *(int *)v11 = Func_004b5250(a0, a1, a2, a3);
+    v26 = m_94 * 20 + m_90;
+    *(int *)v26 = Func_004b5250(a0, a1, a2, a3);
     if ((unsigned int)m_94 > 0) {
-        v21 = (m_94 - 1) * 20 + m_90;
-        v26 = m_94 * 20 + m_90;
-        v28 = m_94 * 20 + m_90;
-        *(int *)(v28 + 4) = Func_004a5170(*(int *)v26, *(int *)v21);
+        v28 = (m_94 - 1) * 20 + m_90;
+        v39 = m_94 * 20 + m_90;
+        v45 = m_94 * 20 + m_90;
+        *(int *)(v45 + 4) = Func_004a5170(*(int *)v39, *(int *)v28);
     }
     if ((unsigned int)m_94 < ((unsigned int)m_88 >> 5 & 0x7ffffff) - 1) {
-        v39 = m_94 * 20 + m_90;
-        v45 = (m_94 + 1) * 20 + m_90;
-        v59 = (m_94 + 1) * 20 + m_90;
-        *(int *)(v59 + 4) = Func_004a5170(*(int *)v45, *(int *)v39);
+        v59 = m_94 * 20 + m_90;
+        v70 = (m_94 + 1) * 20 + m_90;
+        v83 = (m_94 + 1) * 20 + m_90;
+        *(int *)(v83 + 4) = Func_004a5170(*(int *)v70, *(int *)v59);
     }
     m_f4 = Func_004a5170(m_f0, m_ec);
     m_120 = m_120 | 8;
@@ -1553,6 +2188,7 @@ void Class_004a7cd0::Func_004a7cd0(float a0, float a1, float a2, float a3)
 
 void Class_004a7f10::Func_004a7f10(float a0, float a1, float a2, float a3)
 {
+    int v70;
     int v59;
     int v45;
     int v39;
@@ -1560,20 +2196,69 @@ void Class_004a7f10::Func_004a7f10(float a0, float a1, float a2, float a3)
     int v26;
     int v21;
     int v11;
-    S64 v5;
+    S60 v5;
 
     m_f0 = Func_004b5250(a0, a1, a2, a3);
     m_f4 = Func_004a5170(m_f0, m_ec);
-    v11 = (unsigned int)m_88 >> 5 & 0x7ffffff;
-    *(int *)((v11 - 1) * 20 + m_90) = m_f0;
     v21 = (unsigned int)m_88 >> 5 & 0x7ffffff;
-    v26 = (v21 - 2) * 20 + m_90;
-    v28 = (unsigned int)m_88 >> 5 & 0x7ffffff;
-    v39 = (v28 - 1) * 20 + m_90;
-    v45 = (unsigned int)m_88 >> 5 & 0x7ffffff;
-    v59 = (v45 - 1) * 20 + m_90;
-    *(int *)(v59 + 4) = Func_004a5170(*(int *)v39, *(int *)v26);
+    *(int *)((v21 - 1) * 20 + m_90) = m_f0;
+    v26 = (unsigned int)m_88 >> 5 & 0x7ffffff;
+    v28 = (v26 - 2) * 20 + m_90;
+    v39 = (unsigned int)m_88 >> 5 & 0x7ffffff;
+    v45 = (v39 - 1) * 20 + m_90;
+    v59 = (unsigned int)m_88 >> 5 & 0x7ffffff;
+    v70 = (v59 - 1) * 20 + m_90;
+    *(int *)(v70 + 4) = Func_004a5170(*(int *)v45, *(int *)v28);
     m_120 = m_120 | 16;
+}
+
+void Class_004a8050::Func_004a8050(float a0)
+{
+    int v21;
+    float v11;
+    int v5;
+
+    v11 = a0 * 255.0f;
+    __asm { fld v11
+    fistp v5 }
+    v21 = v5;
+    m_ef = (unsigned char)v21;
+    if ((m_120 & 16)) {
+        m_f7 = m_f3 - m_ef;
+    }
+}
+
+void Class_004a80b0::Func_004a80b0(float a0)
+{
+    int v21;
+    float v11;
+    int v5;
+
+    v11 = a0 * 255.0f;
+    __asm { fld v11
+    fistp v5 }
+    v21 = v5;
+    m_f3 = (unsigned char)v21;
+    m_f7 = m_f3 - m_ef;
+    m_120 = m_120 | 16;
+}
+
+void Class_004a8120::Func_004a8120(float a0, float a1)
+{
+    int v11;
+    int v5;
+
+    m_120 = m_120 | 0x400;
+    m_e4 = a1;
+    m_dc = m_e4;
+    m_e0 = a0;
+    m_e8 = a1 - a0;
+    *(float *)(m_90 + K(0) * 20 + 8) = a0;
+    v5 = (unsigned int)m_88 >> 5 & 0x7ffffff;
+    *(float *)(m_90 + (v5 - 1) * 20 + 8) = a1;
+    v11 = (unsigned int)m_88 >> 5 & 0x7ffffff;
+    *(float *)(m_90 + (v11 - 1) * 20 + 12) = m_e8;
+    *(float *)(m_90 + K(0) * 20 + 12) = 0.0f;
 }
 
 void Class_004a8210::Func_004a8210(float a0, float a1)
@@ -1634,7 +2319,6 @@ void ELineParticleEntity::Func_004a8540()
 {
     Func_004a8410();
     m_120 = 0;
-    this;
 }
 
 void EParticleEmitterEntity::Func_004a8560()
@@ -1648,18 +2332,51 @@ void EParticleEmitterEntity::Func_004a8570()
 
 void ELineParticleEntity::Func_004a8590(unsigned char a0)
 {
+    int v21;
     int v11;
-    S12 v5;
+    S8 v5;
 
     if (a0) {
         Func_0049c0e0(1);
         m_120 = m_120 | 1;
-        v11 = m_10;
-        *(S12 *)&v5 = *(S12 *)(v11 + 64);
-        *(S12 *)((int)this + 152) = *(S12 *)&v5;
+        v21 = m_10;
+        *(S12 *)&v11 = *(S12 *)(v21 + 64);
+        *(S12 *)((int)this + 152) = *(S12 *)&v11;
         return;
     }
     m_120 = m_120 & -2;
+}
+
+bool Class_004a8620::Func_004a8620()
+{
+    if ((m_120 & 1)) {
+        return true;
+    } else {
+        return false;
+    }
+}
+
+void Class_004a8650::Func_004a8650()
+{
+    S16 v70;
+    S60 v59;
+    int v45;
+    S24 v39;
+    int v28;
+    S8 v26;
+    S12 v21;
+    float v11;
+    float v5;
+
+    v5 = m_d4 * m_104;
+    if (m_150 != 0) {
+        v5 = ((V6_f *)m_150)->Call() + v5;
+    }
+    v45 = m_10;
+    *(S12 *)&v28 = *(S12 *)(v45 + 64);
+    *(S12 *)&v21 = *(S12 *)&v28;
+    v11 = v5 * 1.1f;
+    *(S24 *)((int)this + 0x138) = *(S24 *)((Unk *)&v39)->Func_00413a90((int)&v21);
 }
 
 int Class_004a97f0::Func_004a97f0()
@@ -1719,6 +2436,84 @@ void Class_004aaa60::Func_004aaa60(int a0, int a1)
     v70 = a1 + 24;
     *(float *)v70 = v11;
     *(float *)(v70 + 4) = v5;
+}
+
+void Class_004aaa60::Func_004ac710(float a0, int a1, int a2)
+{
+    S36 v117;
+    int v113;
+    int v94;
+    int v93;
+    int v92;
+    int v91;
+    int v83;
+    float v70;
+    int v59;
+    float v45;
+    float v39;
+    int v28;
+    float v26;
+    float v21;
+    float v11;
+    int v5;
+
+    if ((m_120 & 16)) {
+        v11 = 1.0f - *(float *)(a2 + 16) * *(float *)(a2 + 24);
+        if (((unsigned int)m_88 >> 5 & 0x7ffffff) > 2) {
+            v28 = 0;
+            v21 = *(float *)(m_90 + K(1) * 20 + 16);
+            while ((unsigned int)v28 < ((unsigned int)m_88 >> 5 & 0x7ffffff) - 2 && v11 > v21) {
+                v28 = v28 + 1;
+                v21 = v21 + *(float *)(m_90 + (v28 + 1) * 20 + 16);
+            }
+            v26 = 1.0f - (v21 - v11) / *(float *)(m_90 + (v28 + 1) * 20 + 16);
+            v93 = (v28 + 1) * 20 + m_90;
+            v94 = v28 * 20 + m_90;
+            v5 = Func_004a5330(*(int *)v94, *(int *)v93, v26);
+        } else {
+            if ((m_120 & 8)) {
+                v5 = Func_004a5330(m_ec, m_f0, v11);
+            } else {
+                v11 = *(float *)(a2 + 24) * a0;
+                v5 = Func_004a5330(*(int *)(a1 + 12), m_f0, v11);
+            }
+        }
+        *(int *)(a1 + 12) = v5;
+    }
+    if ((m_120 & 0x400)) {
+        v39 = 1.0f - *(float *)(a2 + 16) * *(float *)(a2 + 24);
+        if (((unsigned int)m_88 >> 5 & 0x7ffffff) > 2) {
+            v59 = 0;
+            v45 = *(float *)(m_90 + K(1) * 20 + 16);
+            while ((unsigned int)v59 < ((unsigned int)m_88 >> 5 & 0x7ffffff) - 2 && v39 > v45) {
+                v59 = v59 + 1;
+                v45 = v45 + *(float *)(m_90 + (v59 + 1) * 20 + 16);
+            }
+            v70 = 1.0f - (v45 - v39) / *(float *)(m_90 + (v59 + 1) * 20 + 16);
+            v113 = v59 * 20 + m_90;
+            *(float *)(a1 + 16) = v70 * *(float *)(m_90 + (v59 + 1) * 20 + 12) + *(float *)(v113 + 8);
+        } else {
+            *(float *)(a1 + 16) = v39 * m_e8 + m_e0;
+        }
+    }
+    if ((m_120 & 32) && m_c0 != 0) {
+        v83 = a1;
+        v91 = a2;
+        if (*(float *)(m_c0 + 16) > 0.0f) {
+            *(float *)(v91 + 44) = *(float *)(v91 + 44) - a0;
+        }
+        if (*(float *)(v91 + 44) < 0.0f) {
+            *(float *)(v91 + 44) = *(float *)(v91 + 44) + *(float *)(m_c0 + 20);
+            v92 = *(int *)(v91 + 40);
+            *(int *)(v91 + 40) = *(int *)(v91 + 40) + 1;
+            if (*(int *)(v91 + 40) == *(int *)m_c0 * *(int *)(m_c0 + 4)) {
+                *(int *)(v91 + 40) = *(int *)(m_c0 + 12);
+            }
+            if (*(int *)(v91 + 40) != v92) {
+                Func_004aaa60(*(int *)(v91 + 40), v83 + 32);
+            }
+        }
+    }
 }
 
 void Class_004acbe0::Func_004acbe0(int a0, int a1, int a2)
@@ -1785,6 +2580,57 @@ int Class_004acf10::Func_004acf10(int a0)
     return 0;
 }
 
+int EParticleEmitterEntity::Func_004acf20()
+{
+    int v28;
+    int v26;
+    S256 v21;
+    int v11;
+    int v5;
+
+    if ((m_120 & 32)) {
+        v5 = (int)"animated";
+    } else {
+        if ((m_120 & 0x800)) {
+            v5 = (int)"rotated";
+        } else {
+            v5 = (int)"normal";
+        }
+    }
+    v26 = (int)(m_104 * m_fc);
+    if ((float)v26 < (float)m_a4 * 0.9f) {
+        _snprintf((char *)(int)&v21, 255, " (will likely only use %d/%d slots)", v26, m_a4);
+        *(char *)((char *)&v21 + 255) = 0;
+    } else {
+        (*(unsigned char *)&v21) = 0;
+    }
+    v28 = m_20;
+    return Func_00402300("%s: %d/%d %s particles%s", v28, m_a8, m_a4, v5, (int)&v21);  // NativeDiagnostic
+}
+
+int Class_004ad040::Func_004ad040()
+{
+    int v21;
+    int v11;
+    int v5;
+
+    m_c = 0;
+    m_10 = 0;
+    m_14 = 0;
+    v5 = (int)this + 44;
+    ((Unk *)v5)->Func_004021c0();
+    v21 = 4;
+    v11 = (int)this + 172;
+    while ((v21 = v21 - 1) >= 0) {
+        ((Unk *)v11)->Func_00402100();
+        v11 = v11 + 68;
+    }
+    if (g_7878a0 == 0) {
+        g_7878a0 = 0;
+    }
+    return (int)this;
+}
+
 void Class_004ad290::Func_004ad290()
 {
     int v5;
@@ -1792,7 +2638,6 @@ void Class_004ad290::Func_004ad290()
     v5 = m_c;
     _aligned_free((void *)v5);
     m_c = 0;
-    this;
 }
 
 void Func_004ad2c0()
@@ -1807,6 +2652,28 @@ int Class_004ad2f0::Func_004ad2f0()
     return g_78786c * 20 + (g_787870 << 5) + (g_787874 << 6);
 }
 
+bool Func_004adce0(int a0, int a1)
+{
+    unsigned char v26;
+    int v21;
+    unsigned char v11;
+    int v5;
+
+    v5 = a0;
+    v21 = a1;
+    v26 = (int)((*(int *)(*(int *)(v5 + 4) + 0x120) & 0x400000) != 0);
+    v11 = (int)((*(int *)(*(int *)(v21 + 4) + 0x120) & 0x400000) != 0);
+    if (v26 && !v11) {
+        return true;
+    } else {
+        if (v11 && !v26) {
+            return false;
+        } else {
+            return *(float *)(v5 + 16) < *(float *)(v21 + 16);
+        }
+    }
+}
+
 void Class_004add80::Func_004add80()
 {
     ((Unk *)m_0)->Func_004b5070();
@@ -1818,12 +2685,12 @@ void Class_004add80::Func_004add80()
     g_787884 = 0;
     g_787888 = 0;
     g_78788c = 0;
-    this;
 }
 
 void Class_004addf0::Func_004addf0()
 {
-    S64 v91;
+    int v92;
+    S60 v91;
     int v83;
     int v70;
     float v59;
@@ -1832,7 +2699,7 @@ void Class_004addf0::Func_004addf0()
     float v28;
     int v26;
     int v21;
-    unsigned char v11;
+    bool v11;
     int v5;
 
     m_18 = m_14;
@@ -1840,7 +2707,6 @@ void Class_004addf0::Func_004addf0()
     if (*(unsigned char *)(g_78bc20 + 65)) {
         m_14 = 0;
         m_24 = 0;
-        this;
         return;
     }
     v5 = (int)this + 44;
@@ -1852,7 +2718,7 @@ void Class_004addf0::Func_004addf0()
     *(int *)(v5 + 24) = 1;
     v70 = *(int *)(g_78bc20 + 0x1cc);
     v26 = *(int *)v70;
-    v11 = *(unsigned char *)(v26 + 28) && *(int *)(g_78bc20 + 0x230) != 1 ? 1 : 0;
+    v11 = *(unsigned char *)(v26 + 28) && *(int *)(g_78bc20 + 0x230) != 1;
     if (v11) {
         *(unsigned char *)(v5 + 69) = 1;
         v83 = v26 + 32;
@@ -1887,6 +2753,24 @@ void Class_004addf0::Func_004addf0()
 
 void Class_004adff0::Func_004adff0()
 {
+}
+
+int Func_004aedb0(int a0, int a1)
+{
+    int v11;
+    int v5;
+
+    v11 = a0;
+    v5 = a1;
+    if (*(float *)v11 < *(float *)v5) {
+        return 1;
+    } else {
+        if (*(float *)v11 > *(float *)v5) {
+            return -1;
+        } else {
+            return 0;
+        }
+    }
 }
 
 int Class_004aee00::Func_004aee00(int a0)
