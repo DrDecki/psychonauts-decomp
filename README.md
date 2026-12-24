@@ -19,8 +19,8 @@ This repository does **not** contain any game assets or game code. You need your
 | --- | --- | --- |
 | Lua scripts | 106607 / 106607 functions (100 %) | 9955 bytecode chunks from `.lub`, `.lpf`, `.ppf` and `.pkg` files |
 | Engine | 9509 / 10930 functions (87.00 %), 43.63 % of the code | Lua 4.0 runtime in `src/lua` complete, script functions in `src/game` in progress |
-| of these: first pass | 4993 functions, 29.27 % of the code | `src/firstpass`, exact code, 2995 of them with their real name, types are still guesses |
-| Known by name | 4095 functions, 66.17 % of the code | `engine/names.csv`, 1100 of these don't match yet |
+| of these: first pass | 4993 functions, 29.27 % of the code | `src/firstpass`, exact code, 3021 of them with their real name, most types are still guesses |
+| Known by name | 4142 functions, 66.39 % of the code | `engine/names.csv`, 1018 of these don't match yet |
 
 ![Progress map](engine/progress.svg)
 
@@ -136,13 +136,17 @@ python3 tools/objmatch.py /path/to/Psychonauts.exe engine/functions.csv build/*/
 
 4993 functions in `src/firstpass` were not decompiled by hand. A script followed the machine code of one function at a time and wrote it down as C++, which works surprisingly often because the game was compiled without optimizations. Everything went through the same check as the rest: compiled with the original compiler, same bytes, and every call, string and constant has to be the right one. Whatever didn't match was thrown away.
 
-It is not finished source code. Nearly every pointer is an `int`, and globals and members are named after their address or offset (`g_78bc20`, `m_110`). 2995 of the functions have their real name, with the original parameters in a comment above, the others are called `Func_005eee50`. Constructors and destructors are written as `Construct` and `Destruct`, because the script can't turn them into real ones yet. The point is to have something to start from: once somebody has worked out what a function does, it moves to `src/game` with proper names and types. `objmatch.py` counts these functions separately.
+It is not finished source code. Nearly every pointer is an `int`, and globals and members are named after their address or offset (`g_78bc20`, `m_110`). 3021 of the functions have their real name and about 2700 of those the real parameter types too, the others are called `Func_005eee50`. The classes behind these types are only names so far (`src/firstpass/types.h`), so the code casts the pointers back to `int` before it uses them. Constructors and destructors are written as `Construct` and `Destruct`, because the script can't turn them into real ones yet. The point is to have something to start from: once somebody has worked out what a function does, it moves to `src/game` with proper names and types. `objmatch.py` counts these functions separately.
 
 ### Names
 
 The Windows executable has no function names, but there is a symbol list of the Linux version. Both were built without optimizations, so the functions of a source file are in the same order in both. A script lined the two lists up file by file, using the order, the size of the code, the number of parameters and the class names from the RTTI. Only names that clearly fit better than any other are in `engine/names.csv`.
 
-I checked the result in two ways. The same slot in the vtables of related classes should always have the same function name, and a function called on `this` should belong to the same class or one it contains. Both held almost everywhere (I tested the first one before the script was allowed to use it), so I expect very few wrong names, but it's not proof like the byte comparison.
+I checked the result in three ways. The same slot in the vtables of related classes should always have the same function name, and a function called on `this` should belong to the same class or one it contains. Both held almost everywhere (I tested the first one before the script was allowed to use it), but it's not proof like the byte comparison.
+
+The third check was the script functions: `CopyStaticPose` has to call something that copies a pose, and so on. That covers about 530 functions, and 33 names in the list turned out to be wrong and are fixed now. There are probably a few more where no script function helps.
+
+The code in `src/game` uses the real names as well. The names of members are still made up, and so are the names of functions that don't exist in the Linux version or were inlined there.
 
 The files in `src/firstpass` are split the same way (`Font.cpp`, `Camera.cpp`, ...). Some of the file names are known, the others are guessed from the class inside, and at the border between two files a few functions may be in the wrong one. Where the file is unknown, the name is the address (`0056xxxx.cpp`).
 
@@ -203,7 +207,7 @@ Changes found so far:
 - Long comments `--[[ ... ]]` like in Lua 5, done with the long string reader
 - The parser can print a warning for every global variable it reads (`luaY_warnglobals`, off by default)
 - `string.format` knows `%H`, which prints the bits of a number in hex
-- Five more API functions: `lua_isrealnumber`, `lua_torawvalue`, `lua_pushrawnumber`, `lua_gettablesize` and `luaA_pushvalue`. The names are made up, the real ones are lost.
+- Five more API functions: `lua_isid`, `lua_toid`, `lua_pushid`, `lua_gettablesize` and `luaA_pushtypedvalue`
 - Some frees pass the real size of the block (`luaM_freesize`, `luaM_freevector`)
 - The names `LUA_TCLASS` and `LUA_TLSO` show up as strings in the executable, but nothing in the runtime uses them so far. Probably engine side.
 
@@ -216,7 +220,7 @@ Some things about the compiler that took a while to figure out:
 
 ### Script functions
 
-The engine gives the scripts 1134 C functions (`SetCamera`, `PlaySound`, `SayLine` and so on). Each of them registers itself with its name when the game starts, so the names and addresses of all of them are known. They are declared with a macro (`src/game/luafunc.h`) that creates three things per function:
+The engine gives the scripts 1134 C functions (`SetCamera`, `PlaySound`, `SayLine` and so on). Each of them registers itself with its name when the game starts, so the names and addresses of all of them are known. They are declared with a macro (`src/game/ScriptAPI.h`) that creates three things per function:
 
 - a small wrapper that switches to a separate stack for Lua (with inline assembler) and calls the real function
 - a static object that puts the function into a list of all script functions
@@ -224,13 +228,13 @@ The engine gives the scripts 1134 C functions (`SetCamera`, `PlaySound`, `SayLin
 
 The first two are identical for every script function, so they match as soon as the macro is right: 1118 wrappers (16 functions run on the normal stack and have none) and 1134 registrations. They are spread over 29 object files, `src/game/*_lua.cpp` has one file per object. The file names are made up, and most of these objects contain more than the script functions.
 
-The real functions are what I'm working on now. 958 of the 1134 match so far, the others are still `LUA_FUNCTION_TODO`, which only declares them (81 of those have a first pass version). Almost all of them start the same way: check the number of arguments, fetch the arguments with a handful of helpers (`GetNumberArg`, `GetStringArg`, `GetEntityArg`, ...), call into the engine and push the result. The helpers live in `src/game/luafunc.cpp` and all 23 of them match.
+The real functions are what I'm working on now. 958 of the 1134 match so far, the others are still `LUA_FUNCTION_TODO`, which only declares them (81 of those have a first pass version). Almost all of them start the same way: check the number of arguments, fetch the arguments with a handful of helpers (`Lua_ToNumberStrict`, `Lua_ToStringStrict`, `Lua_LSOToEntity`, ...), call into the engine and push the result. The helpers live in `src/game/ScriptAPI.cpp` and all 23 of them match.
 
 Every object file also has dynamic initializers: small functions the compiler writes for globals that need code to set them up. A header with constants like `DEG_TO_RAD = PI / 180.0` gives every file that includes it its own copy of them, so the same handful of tiny functions shows up again and again at the end of the code. Each file's initializers sit together and in order, which is how the class registrations (`EClassInfo` objects with the entity class name, type and create function) and these constants get matched. `tools/objmatch.py` uses that order: an initializer next to an already matched one has to be the function right before or after it.
 
 `src/globals` has the globals of files that are not decompiled yet: constants, colors, class registrations and the zones of a profiler that does nothing in the release build. There is one file per object file of the game. Many of them only have constants from the shared headers, and those look the same everywhere, so `engine/initializers.csv` says where the initializers of each file start. The files called `constants*.cpp` belong to source files I couldn't identify yet.
 
-Because the script functions reach into every part of the engine, the C++ classes they use show up bit by bit. `src/game/engine.h` and `src/game/classes.h` have what is known so far: members at the offsets the code uses, with padding in between. Classes with RTTI in the executable (`GameApp`, `EEntity`, `ERopeEntity`, ...) keep their real names, everything else is named after what it seems to do. Expect a lot of these names to change.
+Because the script functions reach into every part of the engine, the C++ classes they use show up bit by bit. `src/game/engine.h` and `src/game/classes.h` have what is known so far: members at the offsets the code uses, with padding in between. Most classes and functions have the names from the Linux version now, the members are named after what they seem to do.
 
 More things the compiler does that matter here:
 
@@ -238,9 +242,9 @@ More things the compiler does that matter here:
 - A float literal in an expression is stored as a `double` constant, a `const float` variable as a `float`. So `x * 80.0f` and `x * kScale` give different code.
 - The square roots are inline assembler (`fld`, `fsqrt`, `fstp`) in an inline function, the CRT `sqrt` would call `_CIsqrt`.
 - Compiled out debug output still evaluates its arguments, like `t ? t->GetHandle() : 0xdead00`, it just never prints them.
-- Some inline functions from the headers are never inlined: the ones with inline assembler (`Vector3::Length`, `Vector3::Normalize`), the ones that return an object built by a constructor (`Vector3::operator+`, `EQuat::operator*`) and a few with loops (`TArray::Clear`, `EArrayBase::Reserve`). The compiler still keeps stack space for their locals in every caller. A frame that is a few bytes too big is how I found them, and with the bodies in the header most of the out of line copies match as well.
+- Some inline functions from the headers are never inlined: the ones with inline assembler (`EVec3::Length`, `EVec3::Normalize`), the ones that return an object built by a constructor (`EVec3::operator+`, `EQuat::operator*`) and a few with loops (`EArray::Clear`, `EArrayBase::Reserve`). The compiler still keeps stack space for their locals in every caller. A frame that is a few bytes too big is how I found them, and with the bodies in the header most of the out of line copies match as well.
 - Parameters of an inline function that are not simply replaced by the argument get their own slot, and those slots come after the temporaries of the function body. Compiled out debug calls are such inline functions with an unused parameter: the argument is still computed and stored, nothing else happens.
-- `EMatrix` is 16 byte aligned (like `D3DXMATRIXA16`) and has a constructor. Without the constructor a returned matrix gets copied once more.
+- `EMat4` is 16 byte aligned (like `D3DXMATRIXA16`) and has a constructor. Without the constructor a returned matrix gets copied once more.
 
 The rest of the engine will follow the usual setup for MSVC games: a Ghidra project to map out the functions, then decompiled C++ compiled with the original compiler and compared function by function, similar to how [isledecomp](https://github.com/isledecomp/isle) does it with `reccmp`.
 
@@ -250,9 +254,9 @@ The rest of the engine will follow the usual setup for MSVC games: a Ghidra proj
 | --- | --- |
 | `tools/` | Script decompiler, repacker, installer, diff tool, and the tools for the executable: `peinfo.py`, `funclist.py`, `build.sh`, `libextract.py`, `objmatch.py`, `progressmap.py` |
 | `src/lua/` | Lua 4.0 runtime as used by the engine |
-| `src/game/` | Engine code in C++: the script functions, the classes they use, and the first file, resource and mesh code |
+| `src/game/` | Engine code in C++: the script functions, the classes they use, and the first file, list and mesh code |
 | `src/globals/` | Global variables of files that are not decompiled yet |
-| `src/firstpass/` | Functions written by a script, matching but without real types |
+| `src/firstpass/` | Functions written by a script, matching but mostly without real types |
 | `engine/` | Function list of `Psychonauts.exe`, `names.csv` with the real function names |
 | `psyluac/` | Lua 4.0 compiler patched to produce Psychonauts bytecode |
 
@@ -264,6 +268,7 @@ The rest of the engine will follow the usual setup for MSVC games: a Ghidra proj
 ## Contributors
 
 - [jrwheels](https://github.com/jrwheels) matched the first native file, streaming, resource and mesh functions and part of the sound script functions (#2), then the resource cache, animation headers and skeleton input (#3)
+- Fancy2209 shared the symbol list and the source paths of the Linux version, all the real names come from there
 
 ## License
 
