@@ -88,12 +88,12 @@ LUA_FUNCTION(RumbleLeft)
         curToArg = 0.0f;
     }
     float curT = 0.0f;
-    float myTEnt = curTimeObj * 0.333;
-    float tVal = curTimeObj * 0.666;
+    float myTEnt = curTimeObj * 0.333f;
+    float tVal = curTimeObj * 0.666f;
     float newT = curTimeObj;
     float v0 = myFromArg;
-    float v1 = (curToArg - myFromArg) * 0.333 + myFromArg;
-    float v2 = (curToArg - myFromArg) * 0.666 + myFromArg;
+    float v1 = (curToArg - myFromArg) * 0.333f + myFromArg;
+    float v2 = (curToArg - myFromArg) * 0.666f + myFromArg;
     float curV = curToArg;
     float newNow = (float)g_game->GetTime();
     float start = newNow + curT;
@@ -126,12 +126,12 @@ LUA_FUNCTION(RumbleRight)
         curToArg = 0.0f;
     }
     float curT = 0.0f;
-    float myTEnt = curTimeObj * 0.333;
-    float tVal = curTimeObj * 0.666;
+    float myTEnt = curTimeObj * 0.333f;
+    float tVal = curTimeObj * 0.666f;
     float newT = curTimeObj;
     float v0 = myFromArg;
-    float v1 = (curToArg - myFromArg) * 0.333 + myFromArg;
-    float v2 = (curToArg - myFromArg) * 0.666 + myFromArg;
+    float v1 = (curToArg - myFromArg) * 0.333f + myFromArg;
+    float v2 = (curToArg - myFromArg) * 0.666f + myFromArg;
     float curV = curToArg;
     float newNow = (float)g_game->GetTime();
     float start = newNow + curT;

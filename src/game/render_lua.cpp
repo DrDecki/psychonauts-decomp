@@ -20,7 +20,7 @@ LUA_FUNCTION(SetViewportNearZ)
         return 0;
     float nearZ = lua_tonumber(L, 1);
     ELevel *pLevel = g_game->GetLevel();
-    pLevel->m_nearZ = Clamp(nearZ, 0.0f, pLevel->m_farZ - 0.1);
+    pLevel->m_nearZ = Clamp(nearZ, 0.0f, pLevel->m_farZ - 0.1f);
     return 0;
 }
 
@@ -31,7 +31,7 @@ LUA_FUNCTION(SetViewportFarZ)
         return 0;
     float farZ = lua_tonumber(L, 1);
     ELevel *pLevel = g_game->GetLevel();
-    pLevel->m_farZ = Clamp(farZ, pLevel->m_nearZ + 0.1, kFar);
+    pLevel->m_farZ = Clamp(farZ, pLevel->m_nearZ + 0.1f, kFar);
     return 0;
 }
 

@@ -1,0 +1,8 @@
+// Globals of a source file, file name made up.
+
+#include "globals.h"
+
+// constants from shared headers, every file has its own copy
+static const float MS_PER_SECOND = 1000.0f;
+static const float FRAMES_PER_SECOND = 60.0f;
+static const float FRAMES_PER_MS = FRAMES_PER_SECOND / MS_PER_SECOND;

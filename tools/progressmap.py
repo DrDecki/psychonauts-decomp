@@ -5,14 +5,14 @@ usage: progressmap.py engine/functions.csv engine/progress.svg
 
 Every function is a rectangle sized by its bytes of code. Functions are grouped
 into eight blocks by address, inside them by object file where that is known
-(from the matching functions around them), the rest in pieces of similar size. Green: matches the original. Blue: name known, not
-decompiled yet. Gray: unknown."""
+(from the matching functions around them), the rest in pieces of similar size. Green: matches the original. Olive: matches
+too, but only as a first pass. Blue: name known, not decompiled yet. Gray: unknown."""
 import csv
 import sys
 
 W, H = 950, 475
 PAD = 8
-COLORS = {'match': ('#1fe04a', '#0aa82e'), 'named': ('#1f7bb5', '#145a87'), 'unknown': ('#343f4a', '#262e37')}
+COLORS = {'match': ('#1fe04a', '#0aa82e'), 'first': ('#a8a13a', '#6f6a20'), 'named': ('#1f7bb5', '#145a87'), 'unknown': ('#343f4a', '#262e37')}
 BLOCKS = 8
 UNIT = 0x6000
 
@@ -79,7 +79,7 @@ def chunks(seq, limit, idx=1):
 def main():
     rows = list(csv.DictReader(open(sys.argv[1])))
     rows.sort(key=lambda r: int(r['address'], 16))
-    objs = [r['object'] if r['status'] == 'matching' else '' for r in rows]
+    objs = [r['object'] if r['status'] == 'matching' and not r['object'].startswith('firstpass/') else '' for r in rows]
     # an unmatched function between two matching ones of the same object belongs to it
     prev, last = [], ''
     for o in objs:
@@ -92,7 +92,7 @@ def main():
     funcs = []
     for i, r in enumerate(rows):
         unit = objs[i] or (prev[i] if prev[i] and prev[i] == nxt[i] else '')
-        kind = 'match' if r['status'] == 'matching' else ('named' if r['name'] else 'unknown')
+        kind = 'first' if r['object'].startswith('firstpass/') else 'match' if r['status'] == 'matching' else ('named' if r['name'] else 'unknown')
         funcs.append((int(r['address'], 16), int(r['size']), kind, unit))
     total = sum(f[1] for f in funcs)
     # top level: the code in eight parts by address, like the folders on decomp.dev
@@ -121,7 +121,7 @@ def main():
                    '<stop offset="1" stop-color="%s"/></linearGradient>' % (k, c[0], c[1]) for k, c in COLORS.items())
     out = ['<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d">' % (W, H, W, H),
            '<defs>%s</defs>' % grad,
-           '<style>rect{stroke:#0d1117;stroke-width:.5}.match{fill:url(#match)}.named{fill:url(#named)}'
+           '<style>rect{stroke:#0d1117;stroke-width:.5}.match{fill:url(#match)}.named{fill:url(#named)}.first{fill:url(#first)}'
            '.unknown{fill:url(#unknown)}.unit{fill:none;stroke-width:1}.block{fill:none;stroke-width:2.5}</style>',
            '<rect width="%d" height="%d" style="fill:#0d1117;stroke:none"/>' % (W, H)]
     for kind, x, y, w, h in rects:

@@ -5,6 +5,8 @@ Bytes covered by relocations are ignored, everything else has to be equal.
 Call targets of matched functions are checked against each other, so a symbol
 can only ever end up at one address.
 """
+import os
+import re
 import struct
 import sys
 
@@ -82,6 +84,13 @@ def find(exe, fn):
     return _find_cache[key]
 
 
+def address_in_name(name):
+    """The first pass sources name everything after its address: Func_00401234,
+    g_78bc20 and D_00401234 for a class with its destructor there."""
+    m = re.match(r"\?Func_([0-9a-f]{8})@|\?\?1D_([0-9a-f]{8})@@|\?g_([0-9a-f]{6})(?:_[a-z0-9]+)*@@3", name)
+    return int(m.group(1) or m.group(2) or m.group(3), 16) if m else None
+
+
 def find_strings(exe, s, limit=64):
     """addresses of a NUL terminated, 4 byte aligned string"""
     hits = []
@@ -156,21 +165,22 @@ class Known(dict):
         return dict.__getitem__(self, self._strip(k))
 
 
-def run(exe, objs, known_in=None):
+def run(exe, objs, known_in=None, init_starts=None, starts=()):
     known = Known(exe.imports)
     known.update(known_in or {})
     strtext = {}
 
     def consistent(n, v):
-        """a string literal may sit at several places with the same text, any of them will do"""
-        k = known.get(n, v)
-        if k == v:
-            return True
+        """a literal may sit at several places with the same content, any of them will do"""
+        if isinstance(n, str) and n.startswith("__real@"):
+            # a literal and a constant with the same value (static const float) look the same
+            value = bytes.fromhex(n[7:])[::-1]
+            return exe.image[v - exe.base:v - exe.base + len(value)] == value
         s = strtext.get(n)
         if s is not None:
             o = v - exe.base
             return exe.image[o:o + len(s) + 1] == s + b"\0"
-        return False
+        return known.get(n, v) == v
 
     for obj in objs:
         strings = obj.strings()
@@ -201,6 +211,10 @@ def run(exe, objs, known_in=None):
     hit_targets = {}
     for obj in objs:
         for fn in obj.functions:
+            for name in [fn.key] + [r[2] for r in fn.relocs()]:
+                va = address_in_name(name) if isinstance(name, str) else None
+                if va is not None:
+                    known[name] = va
             hits = find(exe, fn)
             candidates[(obj.path, fn.name)] = (fn, hits)
             hit_targets[(obj.path, fn.name)] = [(va, targets(exe, fn, va)) for va in hits]
@@ -224,6 +238,30 @@ def run(exe, objs, known_in=None):
     for v in init_order.values():
         for n, (_, key) in enumerate(v):
             init_pos[key] = (v, n)
+
+    # Many files have the same constants from shared headers, their initializers look all the
+    # same. engine/initializers.csv says where the ones of such a file start. The bytes and
+    # everything they refer to still have to fit.
+    starts = sorted(starts)
+    for (path, kind), v in init_order.items():
+        first = (init_starts or {}).get(object_name(path))
+        if kind != "??__E" or first is None:
+            continue
+        i = starts.index(first)
+        for n, (_, key) in enumerate(v):
+            fn, hits = candidates[key]
+            va = starts[i + n]
+            cand = exe.at(va, fn.size)
+            if len(cand) != fn.size or not all(m or x == y for x, y, m in zip(fn.code, cand, masked(fn))):
+                continue
+            t = targets(exe, fn, va)
+            if va in claimed or not all(consistent(n, v) for n, v in t.items()):
+                continue
+            results[key] = va
+            claimed[va] = fn.key
+            known.setdefault(fn.key, va)
+            for n2, v2 in t.items():
+                known.setdefault(n2, v2)
     starts_sorted = sorted(set(va for fn, hits in candidates.values() for va in hits))
 
     def expected_init(key):
@@ -302,6 +340,15 @@ def run(exe, objs, known_in=None):
                     known.setdefault(n, v)
                 changed = True
     return results, candidates, known
+
+
+def object_name(path):
+    return "/".join(path.replace("\\", "/").split("/")[-2:])[:-4]
+
+
+def load_init_starts(csv_path):
+    import csv
+    return {r["object"].rsplit(".", 1)[0]: int(r["start"], 16) for r in csv.DictReader(open(csv_path))}
 
 
 def is_library(obj):
@@ -425,7 +472,9 @@ def main():
     args = ap.parse_args()
     exe = Exe(args.exe)
     objs = [ObjFile(p) for p in args.objs]
-    results, candidates, known = run(exe, [o for o in objs if not is_library(o)])
+    results, candidates, known = run(exe, [o for o in objs if not is_library(o)], None,
+                                     load_init_starts(os.path.join(os.path.dirname(args.functions), "initializers.csv")),
+                                     load_starts(args.functions))
     lib_results, lib_candidates = run_library(exe, [o for o in objs if is_library(o)], known)
     library = {path for path, _ in lib_candidates}
     results.update(lib_results)
@@ -447,7 +496,7 @@ def main():
     if args.write:
         by_va = {int(r["address"], 16): r for r in rows}
         for r in rows:
-            if r.get("status") == "matching" and r.get("object") != "import":
+            if r.get("status") == "matching" and r.get("object") != "import" and not r["object"].startswith("firstpass/"):
                 r["name"] = ""
             r["status"] = ""
             r["object"] = ""
@@ -455,7 +504,11 @@ def main():
             r = by_va.get(va)
             if r is None or r["status"] == "matching":
                 continue
-            r["name"] = demangle(name)
+            short = demangle(name)
+            if address_in_name(name) is None:
+                r["name"] = short
+            elif not r["name"] and not short.startswith(("Class_", "Func_", "D_")):
+                r["name"] = short   # only the class is known
             r["status"] = "matching"
             parts = path.replace("\\", "/").split("/")
             r["object"] = "/".join(parts[-2:])[:-4] + ("" if path in library else ".cpp" if path in cpp_objs else ".c")
@@ -472,6 +525,9 @@ def main():
     size = sum(int(r["size"]) for r in rows)
     done_size = sum(int(r["size"]) for r in rows if int(r["address"], 16) in matched)
     print("matching: %d of %d object functions" % (len(results), len(candidates)))
+    first = {va for (path, _), va in results.items() if object_name(path).startswith("firstpass/")}
+    first_size = sum(int(r["size"]) for r in rows if int(r["address"], 16) in first)
+    print("first pass: %d functions, %.2f %% of the code (included below)" % (len(first), 100.0 * first_size / size))
     print("runtime:  %d functions from msvcrt.lib, %d import stubs" % (sum(1 for r in rows if int(r["address"], 16) in set(lib_results.values())), len(stubs)))
     print("code:     %d of %d bytes (%.2f %%)" % (done_size, size, 100.0 * done_size / size))
     print("engine:   %d of %d functions (%.2f %%)" % (done, total, 100.0 * done / total))

@@ -229,6 +229,14 @@ inline void MemFree(void *block)
 
 class EArrayBase {
 public:
+    EArrayBase() {}
+    EArrayBase(int category, bool flag)
+    {
+        m_category = category;
+        m_count = 0;
+        m_flag = flag;
+        m_capacity = 0;
+    }
     // not inlined by MSVC either, but its locals take stack space in the callers
     void Reserve(int elemSize, int count)
     {

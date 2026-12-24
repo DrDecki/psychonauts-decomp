@@ -120,7 +120,7 @@ LUA_FUNCTION(CreateMeshEmitter)
         newName = s_emitterName;
     }
     if (!curMesh || !strlen(curMesh)) {
-        GetDiagnosticSink()->Printf("ScriptVM: CreateMeshEmitter error: invalid newName - '%s'", curMesh ? curMesh : "NULL");
+        GetDiagnosticSink()->Printf("ScriptVM: CreateMeshEmitter error: invalid name - '%s'", curMesh ? curMesh : "NULL");
         DumpLuaStack(L, 0, 0);
         return 0;
     }
@@ -207,7 +207,7 @@ LUA_FUNCTION(PESetMaxParticles)
         return 0;
     int iCount = (int)GetNumberArg(L, 2, false);
     if (iCount < 0) {
-        ScriptError("ScriptVM: PESetMaxParticles called with non-positive particle iCount");
+        ScriptError("ScriptVM: PESetMaxParticles called with non-positive particle count");
         return 0;
     }
     pPe->SetMaxParticles(iCount);
@@ -270,7 +270,7 @@ LUA_FUNCTION(PETickEmitter)
     if (secs > 15.0) {
         ScriptError("ScriptVM: PETickEmitter called with large tick time");
     }
-    for (t = 0.0f; t < secs; t += 0.1) {
+    for (t = 0.0f; t < secs; t += 0.1f) {
         pPe->SetPaused(true);
         pPe->Tick(0.1f);
     }
@@ -344,7 +344,7 @@ LUA_FUNCTION(PESetDepthTexture)
     void *theTexture = g_game->m_resources->Load(name, 1, 0);
     if (!theTexture) {
         char msg[256];
-        _snprintf(msg, 255, "ScriptVM: PESetDepthTexture unable to load theTexture <%s>", name);
+        _snprintf(msg, 255, "ScriptVM: PESetDepthTexture unable to load texture <%s>", name);
         msg[255] = 0;
         ScriptError(msg);
         return 0;

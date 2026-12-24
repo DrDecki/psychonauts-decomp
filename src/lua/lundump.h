@@ -30,6 +30,6 @@ int luaU_endianess (void);
 
 /* a multiple of PI for testing native format */
 /* multiplying by 1E8 gives non-trivial integer values */
-#define	TEST_NUMBER	3.14159265358979323846E8
+#define	TEST_NUMBER	3.14159f
 
 #endif
