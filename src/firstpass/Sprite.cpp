@@ -32,6 +32,28 @@ int Func_0047d990(int, int);
 int Func_006ed06e(int, int, int);
 int Func_006ed156(int, int, int);
 
+class Class_00433e50 : public Unk {
+public:
+    void Func_0047e110(float a0, float a1, float a2);
+
+    float m_0;
+    float m_4;
+    float m_8;
+    float m_c;
+    float m_10;
+    float m_14;
+    float m_18;
+    float m_1c;
+    float m_20;
+    float m_24;
+    float m_28;
+    float m_2c;
+    float m_30;
+    float m_34;
+    float m_38;
+    float m_3c;
+};
+
 class Class_0047d980 : public Unk {
 public:
     void Func_0047d980(int a0);
@@ -100,28 +122,6 @@ public:
     char pad20[0x8];
     int m_28;
     int m_2c;
-};
-
-class Class_0047e110 : public Unk {
-public:
-    void Func_0047e110(float a0, float a1, float a2);
-
-    float m_0;
-    float m_4;
-    float m_8;
-    float m_c;
-    float m_10;
-    float m_14;
-    float m_18;
-    float m_1c;
-    float m_20;
-    float m_24;
-    float m_28;
-    float m_2c;
-    float m_30;
-    float m_34;
-    float m_38;
-    float m_3c;
 };
 
 class Class_0047e1d0 : public Unk {
@@ -402,7 +402,7 @@ bool Class_0047df30::Func_0047dfa0(int a0, unsigned char a1)
     return true;
 }
 
-void Class_0047e110::Func_0047e110(float a0, float a1, float a2)
+void Class_00433e50::Func_0047e110(float a0, float a1, float a2)
 {
     m_30 = m_0 * a0 + m_10 * a1 + m_20 * a2 + m_30;
     m_34 = m_4 * a0 + m_14 * a1 + m_24 * a2 + m_34;

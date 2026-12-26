@@ -3,6 +3,8 @@
 #include "firstpass.h"
 
 struct S8 { int m[2]; };
+struct S12 { int m[3]; };
+struct S20 { int m[5]; };
 struct S24 { int m[6]; };
 struct S36 { int m[9]; };
 struct S48 { int m[12]; };
@@ -10,7 +12,10 @@ struct S56 { int m[14]; };
 struct S60 { int m[15]; };
 
 // globals, named after their address
+extern S12 g_7952b8_v3;
+extern S8 g_7952b0_v2;
 extern char g_7933e0_c;
+extern float g_704a08_f;
 extern int g_783a34;
 extern int g_78bc20;
 
@@ -47,6 +52,7 @@ struct Unk {
     int Func_00455890();
     int Func_004559a0();
     void Func_004559f0();
+    int Func_00455a00();
     void Func_00455bf0();
     int Func_00456ef0();
     int Func_0045a090();
@@ -142,6 +148,41 @@ public:
 class Class_004559f0 : public Unk {
 public:
     void Func_004559f0();
+};
+
+class Class_00455a00 : public Unk {
+public:
+    int Func_00455a00();
+
+    char pad0[0x4];
+    int m_4;
+    char pad8[0x14];
+    int m_1c;
+    unsigned short m_20;
+    unsigned short m_22;
+    unsigned short m_24;
+    short m_26;
+    int m_28;
+    int m_2c;
+    int m_30;
+    char pad34[0x10];
+    int m_44;
+    S8 m_48;
+    char pad50[0x8];
+    unsigned char m_58;
+    unsigned char m_59;
+    char pad5a[0x12];
+    int m_6c;
+    float m_70;
+    char pad74[0x18];
+    int m_8c;
+    int m_90;
+    float m_94;
+    int m_98;
+    int m_9c;
+    int m_a0;
+    int m_a4;
+    int m_a8;
 };
 
 class Class_00455bf0 : public Unk {
@@ -413,6 +454,58 @@ int EModelFragManager::ModelFragDelete(EModelFrag *modelFrag)
 
 void Class_004559f0::Func_004559f0()
 {
+}
+
+int Class_00455a00::Func_00455a00()
+{
+    int v28;
+    int v26;
+    int v21;
+    float v11;
+    float v5;
+
+    m_4 = 0;
+    m_1c = 0;
+    m_20 = 0;
+    m_22 = 0;
+    m_24 = 0;
+    m_26 = -1;
+    m_28 = 0;
+    m_2c = 0;
+    m_30 = 0;
+    m_44 = 0;
+    m_48 = g_7952b0_v2;
+    v21 = (int)this + 80;
+    v11 = g_704a08_f;
+    v5 = g_704a08_f;
+    *(float *)v21 = v11;
+    *(float *)(v21 + 4) = v5;
+    m_58 = 0;
+    m_59 = 0;
+    m_6c = 0;
+    m_70 = 0.0f;
+    v28 = (int)this + 116;
+    *(float *)(v28 + 8) = 0.0f;
+    *(float *)(v28 + 4) = 0.0f;
+    *(float *)v28 = 0.0f;
+    v26 = v28 + 12;
+    *(float *)(v26 + 8) = 0.0f;
+    *(float *)(v26 + 4) = 0.0f;
+    *(float *)v26 = 0.0f;
+    *(S12 *)v28 = g_7952b8_v3;
+    *(S12 *)(v28 + 12) = g_7952b8_v3;
+    m_8c = 0;
+    m_90 = 0;
+    m_94 = 1.0f;
+    m_98 = 0;
+    m_9c = 0;
+    m_a0 = 0;
+    m_a4 = 0;
+    m_a8 = 0;
+    memset(&*(S20 *)((int)this + 8), 0, 20);
+    memset(&*(S8 *)((int)this + 52), 0, 8);
+    memset(&*(S8 *)((int)this + 60), 0, 8);
+    return (int)this;
 }
 
 void Class_00455bf0::Func_00455bf0()

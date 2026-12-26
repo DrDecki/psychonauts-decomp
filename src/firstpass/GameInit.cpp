@@ -11,9 +11,12 @@ struct S32 { int m[8]; };
 struct S40 { int m[10]; };
 struct S44 { int m[11]; };
 struct S48 { int m[12]; };
+struct S52 { int m[13]; };
 struct S60 { int m[15]; };
 
 // globals, named after their address
+extern char g_70abbc_c;
+extern char g_70bc50_c;
 extern char g_7834b4_c;
 extern char g_786c60_c;
 extern char g_78ce3c_c;
@@ -32,8 +35,74 @@ extern int g_78ce4c;
 extern int g_78ce60;
 extern int g_78cf14;
 
+struct D_0047fbd0 {
+    ~D_0047fbd0();
+    void operator delete(void *p) { _aligned_free(p); }
+};
+
 struct D_004d37a0 {
     ~D_004d37a0();
+    void operator delete(void *p) { _aligned_free(p); }
+};
+
+struct D_00508aa0 {
+    ~D_00508aa0();
+    void operator delete(void *p) { _aligned_free(p); }
+};
+
+struct D_0054dd60 {
+    ~D_0054dd60();
+    void operator delete(void *p) { _aligned_free(p); }
+};
+
+struct D_00555270 {
+    ~D_00555270();
+    void operator delete(void *p) { _aligned_free(p); }
+};
+
+struct D_005588c0 {
+    ~D_005588c0();
+    void operator delete(void *p) { _aligned_free(p); }
+};
+
+struct D_005593c0 {
+    ~D_005593c0();
+    void operator delete(void *p) { _aligned_free(p); }
+};
+
+struct D_005dbf90 {
+    ~D_005dbf90();
+    void operator delete(void *p) { _aligned_free(p); }
+};
+
+struct D_005f2cb0 {
+    ~D_005f2cb0();
+    void operator delete(void *p) { _aligned_free(p); }
+};
+
+struct D_00653060 {
+    ~D_00653060();
+    void operator delete(void *p) { _aligned_free(p); }
+};
+
+struct D_0066d930 {
+    ~D_0066d930();
+    void operator delete(void *p) { _aligned_free(p); }
+};
+
+struct D_00670ac0 {
+    ~D_00670ac0();
+    void operator delete(void *p) { _aligned_free(p); }
+};
+
+struct D_006a7300 {
+    ~D_006a7300();
+    void operator delete(void *p) { _aligned_free(p); }
+};
+
+// classes with a virtual destructor, the number is its slot
+struct DV0 {
+    virtual ~DV0();
     void operator delete(void *p) { _aligned_free(p); }
 };
 
@@ -134,9 +203,17 @@ struct V27_isi {
 // member functions of any class
 struct Unk {
     int Func_00408960(int, int);
+    int Func_0040afb0();
+    int Func_0040bb00();
     int Func_004282a0();
+    int Func_004459b0();
     int Func_0045a4f0();
+    int Func_00485280();
     int Func_00501630();
+    int Func_00504180(int);
+    int Func_00507070();
+    int Func_005071b0();
+    int Func_005072d0();
     int Func_00507560();
     int Func_00508aa0();
     int Func_00508af0();
@@ -153,7 +230,9 @@ struct Unk {
     int Func_0050afd0();
     int Func_0050b0c0(int);
     int Func_0050b0f0();
+    int Func_0054dd60();
     int Func_005e6720();
+    int Func_00653060();
 };
 
 int Func_00509a10();
@@ -174,7 +253,7 @@ public:
     int m_0;
 };
 
-class Class_00500070 : public Unk {
+class Class_004ed170 : public Unk {
 public:
     void Func_00508b20(int a0, unsigned char a1);
     void Func_00509d20();
@@ -208,7 +287,7 @@ public:
     int m_8;
 };
 
-class Class_0050acc0 : public Unk {
+class Class_0050ac00 : public Unk {
 public:
     void Func_0050acc0();
 
@@ -254,6 +333,11 @@ public:
     int m_1c0;
 };
 
+class E2DLinesManager : public Unk {
+public:
+    int Destruct();
+};
+
 class EBlendAnimManager : public Unk {
 public:
     int Construct();
@@ -278,6 +362,11 @@ public:
 class EDialogChoiceControlHandler : public Unk {
 public:
     int InitEntities();
+};
+
+class EDialogManager : public Unk {
+public:
+    int Destruct();
 };
 
 class EEntity : public Unk {
@@ -305,13 +394,16 @@ public:
 
 class EGameSettingsList : public Unk {
 public:
-    int Func_0050b0c0(int a0);
     int Destruct();
+    int Func_0050b0c0(int a0);
+
+    int m_0;
 };
 
 class EGameTextureManager : public Unk {
 public:
     int AddTexture(const char *, unsigned int, EBitmap *);
+    int Destruct();
 };
 
 class EHashBase : public Unk {
@@ -322,6 +414,16 @@ public:
 class EInvisibilityEntity : public Unk {
 public:
     int Init();
+};
+
+class EListBase : public Unk {
+public:
+    int Destruct();
+};
+
+class EMessageBoxManager : public Unk {
+public:
+    int Destruct();
 };
 
 class EParticleEmitterEntity : public Unk {
@@ -345,14 +447,36 @@ public:
     int Startup();
 };
 
+class EProfilerStats : public Unk {
+public:
+    int Destruct();
+};
+
 class EPsiBlastManager : public Unk {
 public:
     int Construct(EDomain *, int);
+    int Destruct();
+};
+
+class ESayLineDisplayManager : public Unk {
+public:
+    int Destruct();
+};
+
+class EScriptSpriteManager : public Unk {
+public:
+    int Destruct();
+};
+
+class EScriptTextManager : public Unk {
+public:
+    int Destruct();
 };
 
 class EScriptVM : public Unk {
 public:
     static unsigned char CallFunctionf(int, const char *, const char *, const char *);
+    int Destruct();
 };
 
 class ESlideshowControlHandler : public Unk {
@@ -365,8 +489,19 @@ public:
     int CreateClaws();
 };
 
+class ETiming : public Unk {
+public:
+    int Destruct();
+};
+
+class ETutorialBoxManager : public Unk {
+public:
+    int Destruct();
+};
+
 class GameApp : public Unk {
 public:
+    int Destruct();
     bool IsInitialized(EGameSubsystem a0);
     static int InitLua();
     int InitLua2();
@@ -375,15 +510,31 @@ public:
     int InitEntities();
     int GetControlHandlerByType(CONTROL_HANDLER_TYPE);
     int LoadLocalizedTextBank(const char *);
+    void Part_00508260_1();
+    void Part_00508260_2();
+    void Part_00508260_3();
+    void Part_00508260_4();
+    void Part_00508260_5();
+    void Part_00508260_6();
+    void Part_00508260_7();
+    void Part_00508260_8();
+    void Part_00508260_9();
+    void Part_00508260_10();
 
-    char pad0[0xc];
+    int m_0;
+    char pad4[0x8];
     int m_c;
     int m_10;
     int m_14;
     int m_18;
     char pad1c[0x128];
     int m_144;
-    char pad148[0x8040];
+    char pad148[0x54];
+    int m_19c;
+    char pad1a0[0x3c];
+    int m_1dc;
+    int m_1e0;
+    char pad1e4[0x7fa4];
     int m_8188;
     int m_818c;
     int m_8190;
@@ -404,11 +555,182 @@ public:
     int m_88cc;
     int m_88d0;
     int m_88d4;
-    char pad88d8[0x1448];
+    int m_88d8;
+    int m_88dc;
+    char pad88e0[0x4c];
+    int m_892c;
+    char pad8930[0x334];
+    int m_8c64;
+    char pad8c68[0x4];
+    int m_8c6c;
+    int m_8c70;
+    char pad8c74[0x8];
+    int m_8c7c;
+    int m_8c80;
+    int m_8c84;
+    int m_8c88;
+    int m_8c8c;
+    char pad8c90[0x1090];
     int m_9d20;
     char pad9d24[0xe0];
     int m_9e04;
 };
+
+inline void GameApp::Part_00508260_1()
+{
+    int v5;
+    v5 = (int)this + 0x9de0;
+    ((Unk *)v5)->Func_00485280();
+    ((Unk *)v5)->Func_00408960(0, 0);
+}
+
+inline void GameApp::Part_00508260_2()
+{
+    int v5;
+    v5 = (int)this + 0x9dd4;
+    ((Unk *)v5)->Func_00485280();
+    ((Unk *)v5)->Func_00408960(0, 0);
+}
+
+inline void GameApp::Part_00508260_3()
+{
+    int v5;
+    v5 = (int)this + 0x9dc8;
+    ((Unk *)v5)->Func_00485280();
+    ((Unk *)v5)->Func_00408960(0, 0);
+}
+
+inline void GameApp::Part_00508260_4()
+{
+    int v5;
+    v5 = (int)this + 0x9dbc;
+    ((Unk *)v5)->Func_00485280();
+    ((Unk *)v5)->Func_00408960(0, 0);
+}
+
+inline void GameApp::Part_00508260_5()
+{
+    int v5;
+    v5 = (int)this + 0x9594;
+    ((Unk *)v5)->Func_004459b0();
+    ((Unk *)v5)->Func_00408960(0, 0);
+}
+
+inline void GameApp::Part_00508260_6()
+{
+    int v5;
+    v5 = (int)this + 0x9588;
+    ((Unk *)v5)->Func_005072d0();
+    ((Unk *)v5)->Func_00408960(0, 0);
+}
+
+inline void GameApp::Part_00508260_7()
+{
+    int v5;
+    v5 = (int)this + 0x9024;
+    ((Unk *)v5)->Func_0040afb0();
+    ((Unk *)v5)->Func_00408960(0, 0);
+}
+
+inline void GameApp::Part_00508260_8()
+{
+    int v5;
+    v5 = (int)this + 0x88b8;
+    ((Unk *)v5)->Func_005071b0();
+    ((Unk *)v5)->Func_00408960(0, 0);
+}
+
+inline void GameApp::Part_00508260_9()
+{
+    int v5;
+    v5 = (int)this + 0x88ac;
+    ((Unk *)v5)->Func_00507070();
+    ((Unk *)v5)->Func_00408960(0, 0);
+}
+
+inline void GameApp::Part_00508260_10()
+{
+    int v5;
+    v5 = (int)this + 0x88a0;
+    ((Unk *)v5)->Func_00507070();
+    ((Unk *)v5)->Func_00408960(0, 0);
+}
+
+// GameApp::~GameApp()
+int GameApp::Destruct()
+{
+    int v21;
+    int v11;
+    int v5;
+
+    m_0 = (int)&g_70abbc_c;
+    v21 = m_8c8c;
+    v11 = v21;
+    v11 != 0 ? ((Unk *)v11)->Func_00504180(3) : 0;
+    m_8c8c = 0;
+    m_8238 = 0;
+    m_8234 = 0;
+    v5 = 0;
+    for (; (unsigned int)v5 < 20; v5 = v5 + 1) {
+        delete (DV0 *)((int *)((int)this + 0x8244))[v5];
+        ((int *)((int)this + 0x8244))[v5] = 0;
+    }
+    if (m_1e0 != 0) {
+        delete (FR *)m_1e0;
+        m_1e0 = 0;
+    }
+    delete (D_0066d930 *)m_88dc;
+    delete (D_00670ac0 *)m_88d8;
+    delete (D_00508aa0 *)m_1dc;
+    delete (D_005f2cb0 *)m_81a4;
+    m_81a4 = 0;
+    delete (D_0047fbd0 *)m_19c;
+    m_19c = 0;
+    delete (D_005dbf90 *)m_8c70;
+    m_8c70 = 0;
+    delete (FR *)m_8c6c;
+    m_8c6c = 0;
+    delete (D_00653060 *)m_8c64;
+    m_8c64 = 0;
+    delete (D_005588c0 *)m_8c7c;
+    m_8c7c = 0;
+    delete (D_0054dd60 *)m_8c80;
+    m_8c80 = 0;
+    delete (D_00555270 *)m_8c84;
+    m_8c84 = 0;
+    delete (D_005593c0 *)m_8c88;
+    m_8c88 = 0;
+    delete (D_006a7300 *)m_892c;
+    m_892c = 0;
+    Part_00508260_1();
+    Part_00508260_2();
+    Part_00508260_3();
+    Part_00508260_4();
+    ((EScriptVM *)((int)this + 0x9a34))->Destruct();
+    ((EDialogManager *)((int)this + 0x95a0))->Destruct();
+    Part_00508260_5();
+    Part_00508260_6();
+    Part_00508260_7();
+    ((EListBase *)((int)this + 0x9004))->Destruct();
+    ((EListBase *)((int)this + 0x8fec))->Destruct();
+    ((EListBase *)((int)this + 0x8fd4))->Destruct();
+    ((EListBase *)((int)this + 0x8fbc))->Destruct();
+    ((EListBase *)((int)this + 0x8fa4))->Destruct();
+    ((Unk *)((int)this + 0x8930))->Func_00508af0();
+    ((ETiming *)((int)this + 0x8904))->Destruct();
+    Space<16>();
+    Part_00508260_8();
+    Space<8>();
+    Part_00508260_9();
+    Space<8>();
+    Part_00508260_10();
+    ((Unk *)((int)this + 0x8398))->Func_0040bb00();
+    ((EListBase *)((int)this + 0x20c))->Destruct();
+    ((Unk *)((int)this + 0x1e8))->Func_0045a4f0();
+    ((EGameSettingsList *)((int)this + 0x17c))->Destruct();
+    return ((EGameSettingsList *)((int)this + 0x168))->Destruct();
+    Space<88>();
+}
 
 int Class_00407c90::Func_00508aa0()
 {
@@ -432,7 +754,7 @@ int Class_00508af0::Func_00508af0()
     return ((Unk *)((int)this + 56))->Func_0050ab50();
 }
 
-void Class_00500070::Func_00508b20(int a0, unsigned char a1)
+void Class_004ed170::Func_00508b20(int a0, unsigned char a1)
 {
     if (a1) {
         m_9e04 = m_9e04 | a0;
@@ -533,7 +855,7 @@ int GameApp::InitLua2()
     return (int)this;
 }
 
-void Class_00500070::Func_00509d20()
+void Class_004ed170::Func_00509d20()
 {
     unsigned char v5;
 
@@ -809,7 +1131,7 @@ void Class_0050abb0::Func_0050abb0()
     }
 }
 
-void Class_0050acc0::Func_0050acc0()
+void Class_0050ac00::Func_0050acc0()
 {
     int v5;
 
@@ -946,6 +1268,23 @@ int Class_0050afd0::Func_0050afd0()
     }
     m_1c0 = 0;
     return (int)this;
+}
+
+// EGameSettingsList::~EGameSettingsList()
+int EGameSettingsList::Destruct()
+{
+    S52 v21;
+    int v11;
+    S8 v5;
+
+    m_0 = (int)&g_70bc50_c;
+    v5.m[0] = (int)this + 8;
+    v5.m[1] = 0;
+    for (; Bool((int)((unsigned int)v5.m[1] < ((unsigned int)*(int *)v5.m[0] >> 5 & 0x7ffffff))); v5.m[1] = v5.m[1] + 1) {
+        v11 = *(int *)((Iter<0, 8, 4> *)&v5)->At();
+        _aligned_free((void *)v11);
+    }
+    return ((Unk *)((int)this + 8))->Func_0050b0f0();
 }
 
 int EGameSettingsList::Func_0050b0c0(int a0)

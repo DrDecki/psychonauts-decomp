@@ -2,12 +2,17 @@
 
 #include "firstpass.h"
 
+struct S8 { int m[2]; };
 struct S12 { int m[3]; };
+struct S16 { int m[4]; };
 struct S24 { int m[6]; };
 struct S32 { int m[8]; };
 struct S40 { int m[10]; };
 
+__declspec(align(16)) struct A64 { int m[16]; };
+
 // globals, named after their address
+extern char g_7933e0_c;
 extern int g_77e930;
 extern int g_77e9b4;
 extern int g_77e9b8;
@@ -22,14 +27,17 @@ struct Unk {
     float Func_00413310();
     float Func_004134e0();
     int Func_004137f0(int, int);
+    int Func_00433e50(int, int);
     int Func_00445e40(int);
     int Func_00494c10();
     int Func_004e5d90();
     int Func_00543ba0(int);
     int Func_005f25c0(int, float);
+    int Func_00692bb0(int);
 };
 
 int Func_005438a0(int, int, int, float);
+int Func_0069bfc0(int, int, int);
 
 class EControlHandler : public Unk {
 public:
@@ -42,6 +50,11 @@ public:
     int LevelInit();
 };
 
+class EMat4 : public Unk {
+public:
+    int GetRotation(int);
+};
+
 class EMeshEntity : public Unk {
 public:
     int TransformApplyVelocity(const EVec3 &);
@@ -50,6 +63,7 @@ public:
 class EPhysics : public Unk {
 public:
     unsigned char SetAbsPosition(int, int);
+    unsigned char SetAbsRotation_0046f400(int, int);
 };
 
 class EPoleControlHandler : public Unk {
@@ -57,6 +71,7 @@ public:
     void LevelInit();
     void CleanupReferences();
     bool Deactivate();
+    unsigned char OrientToPole();
     unsigned char MoveAwayFromThePole(float a0);
     unsigned char detach(float a0);
     void HandleTransition(int a0);
@@ -72,6 +87,11 @@ public:
 class EScriptObject : public Unk {
 public:
     static unsigned char CallMethodf(int, const char *, const char *, int, int);
+};
+
+class EVec3 : public Unk {
+public:
+    float Dot(const EVec3 &);
 };
 
 class GameApp : public Unk {
@@ -106,6 +126,40 @@ bool EPoleControlHandler::Deactivate()
     }
     m_230 = 0;
     return true;
+}
+
+// EPoleControlHandler::OrientToPole()
+unsigned char EPoleControlHandler::OrientToPole()
+{
+    A64 v83;
+    A64 v70;
+    S16 v59;
+    A64 v45;
+    S16 v39;
+    float v28;
+    float v26;
+    S16 v21;
+    int v11;
+    int v5;
+
+    v5 = Func_004e5d90();
+    v11 = *(int *)(v5 + 16);
+    *(int *)((int)&v21 + 12) = *(int *)(m_230 + 16);
+    *(S12 *)&v21 = *(S12 *)(*(int *)((int)&v21 + 12) + 224);
+    if (((EVec3 *)&v21)->Dot(*(const EVec3 *)(v11 + 224)) < 0.0f) {
+        v26 = -(*(float *)&v21);
+        v28 = -*(float *)((int)&v21 + 4);
+        *(float *)((int)&v39 + 12) = -*(float *)((int)&v21 + 8);
+        (*(float *)&v39) = v26;
+        *(float *)((int)&v39 + 4) = v28;
+        *(float *)((int)&v39 + 8) = *(float *)((int)&v39 + 12);
+        *(S12 *)&v21 = *(S12 *)&v39;
+    }
+    memcpy((void *)&v45, (void *)&g_7933e0_c, 64);
+    ((Unk *)&v45)->Func_00692bb0(Func_0069bfc0((int)&v59, v11 + 224, (int)&v21));
+    ((EMat4 *)(v11 + 16))->GetRotation((int)&v70);
+    ((Unk *)&v45)->Func_00433e50((int)&v83, (int)&v70);
+    return ((EPhysics *)v11)->SetAbsRotation_0046f400((int)&v83, 0);
 }
 
 int Func_005438a0(int a0, int a1, int a2, float a3)

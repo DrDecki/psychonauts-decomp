@@ -15,6 +15,16 @@ extern int g_77ea38;
 extern int g_77ea64;
 extern int g_78bc20;
 
+struct D_0055a7d0 {
+    ~D_0055a7d0();
+    void operator delete(void *p) { _aligned_free(p); }
+};
+
+struct D_0055ac90 {
+    ~D_0055ac90();
+    void operator delete(void *p) { _aligned_free(p); }
+};
+
 // member functions of any class
 struct Unk {
     int Func_00408960(int, int);
@@ -44,6 +54,7 @@ struct Unk {
 };
 
 int Func_006ed06e(int, int, int);
+int Func_006ed156(int, int, int);
 
 class Class_0055a700 : public Unk {
 public:
@@ -69,6 +80,24 @@ public:
     char pad0[0x14];
     int m_14;
     int m_18;
+};
+
+class Class_0055a850 : public Unk {
+public:
+    int Func_0055a850();
+    void Part_0055a850_1();
+    void Part_0055a850_2(int &a100, int a101);
+
+    char pad0[0xc];
+    int m_c;
+    int m_10;
+    int m_14;
+    int m_18;
+    char pad1c[0x4];
+    int m_20;
+    int m_24;
+    int m_28;
+    int m_2c;
 };
 
 class Class_0055aab0 : public Unk {
@@ -117,6 +146,22 @@ public:
     char pad0[0x14];
     int m_14;
     int m_18;
+};
+
+class Class_0055ad10 : public Unk {
+public:
+    int Func_0055ad10();
+
+    char pad0[0xc];
+    int m_c;
+    int m_10;
+    int m_14;
+    int m_18;
+    char pad1c[0x4];
+    int m_20;
+    int m_24;
+    int m_28;
+    int m_2c;
 };
 
 class Class_0055af80 : public Unk {
@@ -180,6 +225,7 @@ public:
     void Destruct();
     int Startup();
     void PurgeAllLines();
+    void Shutdown();
     int AddLine2(char *a0, EVec2 &vec2, EVec2 &vec2_2, EVec4 &vec4, EVec4 &vec4_2, float a5, float a6, int a7, bool a8, bool a9, bool a10, float a11, unsigned int a12);
     void render2d();
     void Render();
@@ -250,6 +296,29 @@ void EScriptTextManager::PurgeAllLines()
     ((Unk *)m_c)->Func_0055af80();
     Func_006ed06e(m_10, 0, 80);  // msvcr90.dll!memset
     m_14 = 0;
+}
+
+// EScriptTextManager::Shutdown()
+void EScriptTextManager::Shutdown()
+{
+    if (m_0 != 0) {
+        ((Unk *)m_0)->Func_0055aab0();
+        delete (D_0055a7d0 *)m_0;
+        m_0 = 0;
+    }
+    if (m_4 != 0) {
+        delete (FR *)m_4;
+        m_4 = 0;
+    }
+    if (m_c != 0) {
+        ((Unk *)m_c)->Func_0055af80();
+        delete (D_0055ac90 *)m_c;
+        m_c = 0;
+    }
+    if (m_10 != 0) {
+        _aligned_free((void *)Slot(m_10));
+        m_10 = 0;
+    }
 }
 
 // EScriptTextManager::AddLine2(char*, EVec2&, EVec2&, EVec4&, EVec4&, float, float, int, bool, bool, bool, float, unsigned int)
@@ -710,6 +779,68 @@ void Class_0055a7d0::Func_0055a7d0()
     }
 }
 
+inline void Class_0055a850::Part_0055a850_1()
+{
+    int v5;
+    v5 = m_28;
+}
+
+inline void Class_0055a850::Part_0055a850_2(int &a100, int a101)
+{
+    int v5;
+    v5 = m_24;
+    m_24 = m_24 + 1;
+    *(int *)a100 = K(v5 << 16 | a101 & 0xffff);
+}
+
+int Class_0055a850::Func_0055a850()
+{
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    if (m_10 == m_c && (m_2c & 1)) {
+        v26 = m_c << 1;
+        Part_0055a850_1();
+        v39 = (int)_aligned_malloc(v26 * 0x164, 16);
+        v21 = v39;
+        if (v21 != 0) {
+            Func_006ed156(v21, m_18, m_c * 0x164);  // msvcr90.dll!memcpy
+            v45 = m_18;
+            _aligned_free((void *)v45);
+            m_18 = v21;
+            v28 = m_c;
+            for (; v28 < v26; v28 = v28 + 1) {
+                *(int *)(v28 * 0x164 + m_18) = 0;
+            }
+            m_c = v26;
+        }
+    }
+    v5 = m_20;
+    v11 = v5 * 0x164 + m_18;
+    for (; v5 < m_c; v5 = v5 + 1, v11 = v11 + 0x164) {
+        if (Bool((int)(*(int *)v11 != 0))) {
+            continue;
+        }
+        new ((void *)(v11)) E0;
+        Part_0055a850_2(v11, v5);
+        if (m_24 == 0) {
+            m_24 = -0x8000;
+        }
+        m_10 = m_10 + 1;
+        m_20 = v5 + 1;
+        if (m_14 < v5) {
+            m_14 = v5;
+        }
+        return *(int *)v11;
+    }
+    return 0;
+}
+
 void Class_0055aab0::Func_0055aab0()
 {
     int v11;
@@ -790,6 +921,61 @@ void Class_0055ac90::Func_0055ac90()
         _aligned_free((void *)v21);
         m_18 = 0;
     }
+}
+
+int Class_0055ad10::Func_0055ad10()
+{
+    int v91;
+    S8 v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    if (m_10 == m_c && (m_2c & 1)) {
+        v26 = m_c << 1;
+        v70 = m_28;
+        v39 = (int)_aligned_malloc(v26 * 0x1d4, 16);
+        v21 = v39;
+        if (v21 != 0) {
+            Func_006ed156(v21, m_18, m_c * 0x1d4);  // msvcr90.dll!memcpy
+            v45 = m_18;
+            _aligned_free((void *)v45);
+            m_18 = v21;
+            v28 = m_c;
+            for (; v28 < v26; v28 = v28 + 1) {
+                *(int *)(v28 * 0x1d4 + m_18) = 0;
+            }
+            m_c = v26;
+        }
+    }
+    v5 = m_20;
+    v11 = v5 * 0x1d4 + m_18;
+    for (; v5 < m_c; v5 = v5 + 1, v11 = v11 + 0x1d4) {
+        if (Bool((int)(*(int *)v11 != 0))) {
+            continue;
+        }
+        v59 = v11;
+        v59 != 0 ? ((Unk *)v59)->Func_0055b090() : 0;
+        v91 = m_24;
+        m_24 = m_24 + 1;
+        *(int *)v11 = K(v91 << 16) | v5 & 0xffff;
+        if (m_24 == 0) {
+            m_24 = -0x8000;
+        }
+        m_10 = m_10 + 1;
+        m_20 = v5 + 1;
+        if (m_14 < v5) {
+            m_14 = v5;
+        }
+        return *(int *)v11;
+    }
+    return 0;
 }
 
 void Class_0055af80::Func_0055af80()

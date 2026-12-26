@@ -24,6 +24,7 @@ extern float g_704fa4_f;
 extern float g_7952b8_f;
 extern float g_7952bc_f;
 extern float g_7952c0_f;
+extern int g_77ecfc;
 extern int g_78bc20;
 
 // member functions of any class
@@ -151,6 +152,11 @@ public:
     int Destruct();
     unsigned char SetAbsPosition(int, int);
     int SetFlag(int, int);
+};
+
+class ERBConstantForce : public Unk {
+public:
+    int Apply(const ERigidBody &rigidBody, const ERBState &rbState, Forces &forces);
 };
 
 class ERBSpring : public Unk {
@@ -608,6 +614,32 @@ int Func_005ed9d0(int a0)
     v140 = *(int *)(v11 + 16);
     ((Unk *)v140)->Func_005ed180(v21);  // EMoverPhysics::SetAnchorSpring(int)
     return 1;
+}
+
+// ERBConstantForce::Apply(ERigidBody const&, ERBState const&, Forces&)
+int ERBConstantForce::Apply(const ERigidBody &rigidBody, const ERBState &rbState, Forces &forces)
+{
+    float v59;
+    int v45;
+    float v39;
+    float v28;
+    float v26;
+    float v21;
+    float v11;
+    float v5;
+
+    v21 = 0.0f;
+    v11 = 0.0f;
+    v5 = 0.0f;
+    v45 = (int)this + 4;
+    if ((unsigned char)(*(float *)v45 == v21 && *(float *)(v45 + 4) == v11 && *(float *)(v45 + 8) == v5 ? 1 : 0)) {
+        v59 = *(float *)((int)&rigidBody + 68) * *(float *)g_77ecfc;
+        v39 = 0.0f;
+        v28 = v59;
+        v26 = 0.0f;
+        return ((Unk *)((int)&forces + 12))->Func_004130b0((int)&v39);
+    }
+    return ((Unk *)((int)&forces + 12))->Func_004130b0((int)this + 4);
 }
 
 // MoverAddWaterSpring_impl

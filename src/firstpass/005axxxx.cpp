@@ -7,6 +7,8 @@ struct S8 { int m[2]; };
 struct S12 { int m[3]; };
 struct S16 { int m[4]; };
 struct S20 { int m[5]; };
+struct S24 { int m[6]; };
+struct S48 { int m[12]; };
 struct S56 { int m[14]; };
 struct S256 { int m[64]; };
 struct S260 { int m[65]; };
@@ -35,35 +37,64 @@ struct V1_ii {
     virtual void v0();
     virtual int Call(int);
 };
+struct V4_b {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual bool Call();
+};
+struct V5_ii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual int Call(int);
+};
 
 // member functions of any class
 struct Unk {
+    int Func_00401dc0(int, int);
+    int Func_00401e20(int, int);
+    int Func_00401e80(int, float);
     int Func_00408960(int, int);
+    int Func_00420210();
     int Func_00465000(float);
     int Func_00484550(int, int);
     int Func_00485280();
     int Func_005061a0(float);
     int Func_0054d820(int);
     unsigned char Func_0054d8a0();
+    int Func_00557790();
     int Func_005d9030();
 };
 
+int Func_0059fc60(int, int, int);
+int Func_005a0030(int);
 int Func_005a0920(int, int);
+int Func_005a0a30(int, int, int);
+int Func_005a0e40(int);
 int Func_005a1090(int);
+int Func_005a1500(int);
 int Func_005a1640(int, int, int, int);
+int Func_005a1640(int, int, int, unsigned char);
 int Func_005a1860(int);
 int Func_005a1a10(int);
 int Func_005a2cc0(int);
 int Func_005a3130(int);
 int Func_005a34d0(int);
+int Func_005a4230(int);
 int Func_005a4730(int);
 int Func_005a4c90(int);
 int Func_005a6350(int);
 void Func_005a6560(int, int, int, int);
 int Func_005a6af0(int);
 int Func_005a6dc0(int);
+int Func_005a77c0(int);
 int Func_005a7ac0(int);
 int Func_005a7cb0(int);
+int Func_005a7eb0(int);
 int Func_005a8e20(int);
 int Func_005a9070(int);
 int Func_005a96a0(int);
@@ -71,10 +102,12 @@ int Func_005a9a70(int);
 int Func_005a9dd0(int);
 int Func_005aa3d0(int);
 int Func_005ab660(int);
+int Func_005ab8b0(int);
 int Func_005abc20(int);
 int Func_005abec0(int);
 int Func_005adf50(int);
 int Func_005ae200(int);
+int Func_005ae630(int);
 int Func_005aee20(int);
 int Func_00691e00(int, int);
 int Func_006aef20(int);
@@ -98,12 +131,15 @@ int Lua_LSOToEntity(int, int, int, int);
 int Lua_LSOToMesh(int, int, int);
 int Lua_LSOToMeshEntity(int, int, int);
 int Lua_LSOToScriptObject(int, int, int, int);
+bool Lua_PushLSO(lua_State *, EScriptObject *);
+int Lua_PushVector(lua_State *, const EVec3 &);
 float Lua_ToNumberStrict(int, int, int);
 int Lua_ToStringStrict(int, int, int);
 bool _lh_checkArgs(lua_State *, int, int);
 
 class E2DLinesManager : public Unk {
 public:
+    int AddLine(E2DLine *);
     int DrawLine(int, int, int, int, float, int, int);
 };
 
@@ -118,9 +154,22 @@ public:
     int SayDialogLine(int, int, int, int, int, int, int, int, float, int, int, int);
 };
 
+class EDomain : public Unk {
+public:
+    int FindTrigger(const char *);
+};
+
+class EEntityIter : public Unk {
+public:
+    int Construct(int, int, int);
+    int Destruct();
+};
+
 class EFont : public Unk {
 public:
     int Display3dText(const EVec3 &, const char *, float, float, const EVec4 &, const EVec2 &, unsigned int);
+    float GetStringHeight(const char *, int &, int &);
+    float WordWrap(const char *, float, EArray<EString> &, float);
 };
 
 class EGoalSheet : public Unk {
@@ -142,6 +191,11 @@ class EMenuControlHandler : public Unk {
 public:
     int AddCreditTextToPoly(int, int, int, int, int, int, float, float, int, float, int);
     int SetTextOnPoly(int, int, int, int, int, float, int, int, float, float, int);
+};
+
+class EMesh : public Unk {
+public:
+    int FindTrigger(const char *);
 };
 
 class ERankCounter : public Unk {
@@ -166,6 +220,7 @@ public:
 
 class EScriptObject : public Unk {
 public:
+    int GetMeshEntity();
     int GetName();
     unsigned char GetTableValue_005cb470(const char *, const char **);
 };
@@ -177,6 +232,7 @@ public:
 
 class EScriptTextManager : public Unk {
 public:
+    int AddLine3(int, int, int, int, int, int, int, int, int);
     int GetLine3(unsigned int);
 };
 
@@ -205,6 +261,16 @@ public:
     int Construct_004881b0(const char *, EEntity *);
 };
 
+class ETriggerOBB : public Unk {
+public:
+    int SetBox(const EBox3 &);
+};
+
+class ETutorialBoxManager : public Unk {
+public:
+    int AddTutuorialBox(const char *, unsigned int, const char *, const char *, EScriptObject *);
+};
+
 class EUIMenu : public Unk {
 public:
     int AddMapLabel(S12, int, S16, float);
@@ -221,6 +287,100 @@ class SingletonDFConsole : public Unk {
 public:
     static int AddString(const char *);
 };
+
+// Trigger_GetListeners_impl
+int Func_005a0030(int a0)
+{
+    S8 v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v5 = Func_006aef20(a0);  // lua_gettop
+    if (!_lh_checkArgs((lua_State *)a0, 1, 1)) {
+        return 0;
+    }
+    v21 = Func_0059fc60(a0, 1, 0);  // GetTriggerVolumeArg
+    if (v21 == 0) {
+        return 0;
+    }
+    v11 = v21 + 16;
+    v26.m[0] = v11;
+    v26.m[1] = 0;
+    for (; Bool((int)((unsigned int)v26.m[1] < ((unsigned int)*(int *)v26.m[0] >> 5 & 0x7ffffff))); v26.m[1] = v26.m[1] + 1) {
+        Lua_PushLSO((lua_State *)a0, (EScriptObject *)(*(int *)((Iter<0, 8, 4> *)&v26)->At()));
+    }
+    return (unsigned int)*(int *)v11 >> 5 & 0x7ffffff;
+}
+
+// TriggerOBB_SetExtent_impl
+int Func_005a0e40(int a0)
+{
+    int v80;
+    int v43;
+    int v38;
+    S48 v34;
+    S12 v24;
+    float v19;
+    float v8;
+    float v157;
+    float v153;
+    float v117;
+    float v113;
+    S12 v94;
+    S12 v93;
+    int v92;
+    float v91;
+    float v83;
+    float v70;
+    S12 v59;
+    S12 v45;
+    S12 v39;
+    int v28;
+    float v26;
+    float v21;
+    float v11;
+    S12 v5;
+
+    v28 = Func_006aef20(a0);  // lua_gettop
+    if (!_lh_checkArgs((lua_State *)a0, 4, 4)) {
+        return 0;
+    }
+    v92 = Func_005a0a30(a0, 1, 0);  // GetTriggerOBBArg
+    if (v92 == 0) {
+        return 0;
+    }
+    v153 = Lua_ToNumberStrict(a0, 2, 0);
+    v117 = Lua_ToNumberStrict(a0, 3, 0);
+    v113 = Lua_ToNumberStrict(a0, 4, 0);
+    v91 = v153;
+    v83 = v117;
+    v70 = v113;
+    v157 = v91;
+    *(int *)&v157 = *(int *)&v157 & 0x7fffffff;
+    v91 = v157;
+    v8 = v83;
+    *(int *)&v8 = *(int *)&v8 & 0x7fffffff;
+    v83 = v8;
+    v19 = v70;
+    *(int *)&v19 = *(int *)&v19 & 0x7fffffff;
+    v70 = v19;
+    *(S24 *)&v59 = *(S24 *)(*(int *)(v92 + 56) + 4);
+    ((Unk *)((Unk *)&v45)->Func_00401dc0((int)&v24, (int)&v59))->Func_00401e80((int)&v39, 0.5f);
+    v80 = ((Unk *)&v39)->Func_00401dc0((int)&v93, (int)&v91);
+    v43 = ((Unk *)&v39)->Func_00401e20((int)&v94, (int)&v91);
+    v11 = 0.0f;
+    v21 = 0.0f;
+    v26 = 0.0f;
+    v38 = (int)&v5;
+    *(float *)(v38 + 8) = 0.0f;
+    *(float *)(v38 + 4) = 0.0f;
+    *(float *)v38 = 0.0f;
+    *(S12 *)&v26 = *(S12 *)v43;
+    ((Memb<16, S12> *)&v28)->Set(*(S12 *)v80);
+    ((ETriggerOBB *)v92)->SetBox(*(const EBox3 *)&v26);
+    return 0;
+}
 
 // TriggerMesh_New_impl
 int Func_005a1090(int a0)
@@ -305,6 +465,111 @@ int Func_005a1090(int a0)
     }
     Func_005a0920(a0, v21);  // PushTriggerOBB
     return 1;
+}
+
+// GetTriggerVolumeBounds_impl
+int Func_005a1500(int a0)
+{
+    int v93;
+    S24 v92;
+    S48 v91;
+    S12 v83;
+    S12 v70;
+    S12 v59;
+    S12 v45;
+    int v39;
+    int v28;
+    int v26;
+    S12 v21;
+    S12 v11;
+    int v5;
+
+    v5 = Func_006aef20(a0);  // lua_gettop
+    if (!_lh_checkArgs((lua_State *)a0, 2, 3)) {
+        return 0;
+    }
+    v39 = Lua_ToStringStrict(a0, 1, 0);
+    if (v5 >= 3) {
+        v93 = Lua_LSOToMesh(a0, 3, 1);
+    } else {
+        v93 = 0;
+    }
+    v26 = v93;
+    v28 = Func_005a1640(v39, v26, 0, 0);
+    if (v28 == 0) {
+        return 0;
+    }
+    ((V5_ii *)v28)->Call((int)&v21);
+    ((Unk *)((Unk *)&v11)->Func_00401e20((int)&v83, (int)&v21))->Func_00401e80((int)&v45, 0.5f);
+    Lua_PushVector((lua_State *)a0, *(const EVec3 *)(((Unk *)&v45)->Func_00401e80((int)&v59, 2.0f)));
+    ((Unk *)((Unk *)&v11)->Func_00401dc0((int)&v91, (int)&v21))->Func_00401e80((int)&v70, K(0.5f));
+    Lua_PushVector((lua_State *)a0, *(const EVec3 *)&v70);
+    return 6;
+}
+
+int Func_005a1640(int a0, int a1, int a2, unsigned char a3)
+{
+    int v153;
+    int v117;
+    int v113;
+    int v94;
+    int v93;
+    S12 v92;
+    int v91;
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v5 = 0;
+    if (!a3 && a1 != 0) {
+        v5 = ((EMesh *)a1)->FindTrigger((const char *)a0);
+        if (v5 != 0) {
+            return v5;
+        }
+    }
+    if (!a3 && a2 != 0 && ((EScriptObject *)a2)->GetMeshEntity() && (v83 = *(int *)((v70 = ((EScriptObject *)a2)->GetMeshEntity(), v70) + 168), v83) != 0) {
+        v91 = ((EScriptObject *)a2)->GetMeshEntity();
+        v11 = *(int *)(v91 + 168);
+        v5 = ((EMesh *)v11)->FindTrigger((const char *)a0);
+        if (v5 != 0) {
+            return v5;
+        }
+    }
+    v5 = ((EDomain *)*(int *)(g_78bc20 + 0x81b4))->FindTrigger((const char *)a0);
+    if (v5 != 0) {
+        return v5;
+    }
+    if (!a3) {
+        ((EEntityIter *)&v39)->Construct(*(int *)(g_78bc20 + 0x81b4), 1, 0);
+        for (; v93 = v28, Bool((int)((unsigned int)v26 < ((unsigned int)*(int *)v93 >> 5 & 0x7ffffff))); ((Unk *)&v39)->Func_00420210()) {  // EEntityIter::operator++()
+            v153 = v94;
+            v153 = *(int *)((Iter<8, 8, 8> *)&v45)->At();
+            if (!((V4_b *)v153)->Call()) {
+                continue;
+            }
+            v45 = *(int *)((Iter<4, 8, 8> *)&v39)->At();
+            v113 = *(int *)(v45 + 168);
+            if (v113 == 0) {
+                continue;
+            }
+            v117 = *(int *)(v45 + 168);
+            v5 = ((EMesh *)v117)->FindTrigger((const char *)a0);
+            if (v5 != 0) {
+                v59 = v5;
+                ((EEntityIter *)&v39)->Destruct();
+                return v59;
+            }
+        }
+        ((EEntityIter *)&v39)->Destruct();
+    }
+    return 0;
 }
 
 // RegisterTriggerVolume_impl
@@ -645,6 +910,105 @@ int Func_005a34d0(int a0)
     return 0;
 }
 
+// DisplayText3_impl
+int Func_005a4230(int a0)
+{
+    float v236;
+    S8 v232;
+    float v227;
+    float v223;
+    float v198;
+    float v194;
+    float v190;
+    float v148;
+    float v144;
+    float v140;
+    float v106;
+    float v102;
+    int v96;
+    float v85;
+    float v80;
+    float v43;
+    float v38;
+    float v34;
+    float v24;
+    float v19;
+    float v8;
+    float v157;
+    float v153;
+    float v117;
+    float v113;
+    unsigned char v94;
+    float v93;
+    int v92;
+    float v91;
+    float v83;
+    float v70;
+    float v59;
+    int v45;
+    float v39;
+    float v28;
+    float v26;
+    unsigned char v21;
+    int v11;
+    float v5;
+
+    v11 = Func_006aef20(a0);  // lua_gettop
+    if (!_lh_checkArgs((lua_State *)a0, 4, 18)) {
+        return 0;
+    }
+    v92 = Lua_ToStringStrict(a0, 1, 0);
+    v80 = Lua_ToNumberStrict(a0, 2, 0);
+    v113 = Lua_ToNumberStrict(a0, 3, 0);
+    v140 = Lua_ToNumberStrict(a0, 4, 0);
+    if (v11 >= 5) {
+        v236 = Lua_ToNumberStrict(a0, 5, 1);
+    } else {
+        v236 = 0.0f;
+    }
+    v106 = v236;
+    v28 = (v11 >= 6 ? Lua_ToNumberStrict(a0, 6, 1) : 0.0f);
+    v93 = (v11 >= 7 ? Lua_ToNumberStrict(a0, 7, 1) : 0.0f);
+    v39 = (v11 >= 8 ? Lua_ToNumberStrict(a0, 8, 1) : 1.0f);
+    v102 = (v11 >= 9 ? Lua_ToNumberStrict(a0, 9, 1) : 1.0f);
+    v96 = (v11 >= 10 ? (int)Lua_ToNumberStrict(a0, 10, 1) : 1);
+    v43 = (v11 >= 11 ? Lua_ToNumberStrict(a0, 11, 1) : 255.0f);
+    v26 = (v11 >= 12 ? Lua_ToNumberStrict(a0, 12, 1) : 255.0f);
+    v194 = (v11 >= 13 ? Lua_ToNumberStrict(a0, 13, 1) : 255.0f);
+    v5 = (v11 >= 14 ? Lua_ToNumberStrict(a0, 14, 1) : 0.0f);
+    v91 = (v11 >= 15 ? Lua_ToNumberStrict(a0, 15, 1) : 0.0f);
+    v85 = (v11 >= 16 ? Lua_ToNumberStrict(a0, 16, 1) : 0.0f);
+    v21 = (unsigned char)(v11 >= 17 ? (Lua_ToNumberStrict(a0, 17, 1) != 0.0f ? 1 : 0) : 1);
+    v94 = (unsigned char)(v11 >= 18 ? (Lua_ToNumberStrict(a0, 18, 1) != 0.0f ? 1 : 0) : 0);
+    v38 = v43;
+    v34 = v26;
+    v24 = v194;
+    v19 = 255.0f;
+    v8 = v5;
+    v157 = v91;
+    v153 = v85;
+    v117 = 255.0f;
+    v227 = v39;
+    v223 = v102;
+    v198 = 1.0f;
+    v190 = v80;
+    v148 = v113;
+    v144 = v140;
+    v83 = v106;
+    v70 = v28;
+    v59 = v93;
+    ((Unk *)&v38)->Func_005061a0(255.0f);
+    ((Unk *)&v8)->Func_005061a0(255.0f);
+    if (v92 == 0) {
+        Func_006af700(a0, 0);  // lua_pushid
+        return 1;
+    }
+    v45 = 0;
+    v45 = ((EScriptTextManager *)*(int *)(g_78bc20 + 0x8c88))->AddLine3(v92, (int)&v190, (int)&v227, (int)&v38, (int)&v8, v96, (int)&v83, v21, v94);
+    Func_006af700(a0, v45);  // lua_pushid
+    return 1;
+}
+
 // AdjustColor3_impl
 int Func_005a4730(int a0)
 {
@@ -952,6 +1316,67 @@ int Func_005a6dc0(int a0)
     return 0;
 }
 
+// Add2DLine_impl
+int Func_005a77c0(int a0)
+{
+    int x972;
+    float v80;
+    float v43;
+    float v38;
+    float v34;
+    float v24;
+    float v19;
+    int v8;
+    float v157;
+    float v153;
+    float v117;
+    float v113;
+    float v94;
+    float v93;
+    float v92;
+    float v91;
+    float v83;
+    float v70;
+    S8 v59;
+    int v45;
+    float v39;
+    float v28;
+    float v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v21 = Func_006aef20(a0);  // lua_gettop
+    if (!_lh_checkArgs((lua_State *)a0, 8, 10)) {
+        return 0;
+    }
+    v80 = Lua_ToNumberStrict(a0, 1, 0);
+    v26 = Lua_ToNumberStrict(a0, 2, 0);
+    v38 = Lua_ToNumberStrict(a0, 3, 0);
+    v34 = Lua_ToNumberStrict(a0, 4, 0);
+    v43 = Lua_ToNumberStrict(a0, 5, 0);
+    v39 = Lua_ToNumberStrict(a0, 6, 0);
+    v19 = Lua_ToNumberStrict(a0, 7, 0);
+    v24 = Lua_ToNumberStrict(a0, 8, 0);
+    v28 = (v21 >= 9 ? Lua_ToNumberStrict(a0, 9, 1) : 1.0f);
+    v5 = (v21 >= 10 ? (unsigned int)Lua_ToNumberStrict(a0, 10, 1) : 20);
+    ((Unk *)&v8)->Func_00557790();
+    v157 = v80;
+    v153 = v26;
+    v117 = v38;
+    v113 = v34;
+    v93 = v43 / 255.0f;
+    v92 = v39 / 255.0f;
+    v91 = v19 / 255.0f;
+    v83 = 1.0f;
+    v94 = v28;
+    v70 = v24 * 1e+03f;
+    v45 = v5;
+    v11 = ((E2DLinesManager *)*(int *)(g_78bc20 + 0x8c84))->AddLine((E2DLine *)&v8);
+    Func_006af650(a0, v11);  // lua_pushint
+    return 1;
+}
+
 // Draw2DLine_impl
 int Func_005a7ac0(int a0)
 {
@@ -1067,6 +1492,147 @@ int Func_005a7cb0(int a0)
     v83 = v45;
     v11 = ((EScriptSpriteManager *)*(int *)(g_78bc20 + 0x8c7c))->AddSprite_00558970(*(int *)v26, *(int *)&v91, *(int *)&v83, v5, v28, v39, v59, 1.0f, 1.0f, 0, 1, g_791508_v4);
     Func_006af700(a0, v11);  // lua_pushid
+    return 1;
+}
+
+// AddSpriteHandle_impl
+int Func_005a7eb0(int a0)
+{
+    int v198;
+    int v194;
+    float v190;
+    float v148;
+    float v144;
+    float v140;
+    float v106;
+    float v102;
+    float v96;
+    float v85;
+    float v80;
+    float v43;
+    float v38;
+    float v34;
+    float v24;
+    float v19;
+    float v8;
+    float v157;
+    float v153;
+    float v117;
+    float v113;
+    float v94;
+    float v93;
+    float v92;
+    float v91;
+    float v83;
+    float v70;
+    float v59;
+    int v45;
+    unsigned char v39;
+    float v28;
+    int v26;
+    int v21;
+    float v11;
+    int v5;
+
+    v26 = Func_006aef20(a0);  // lua_gettop
+    if (!_lh_checkArgs((lua_State *)a0, 3, 14)) {
+        return 0;
+    }
+    v45 = FindTexture((lua_State *)a0, 1);
+    v8 = Lua_ToNumberStrict(a0, 2, 0);
+    v93 = Lua_ToNumberStrict(a0, 3, 0);
+    if (v26 >= 4) {
+        v140 = Lua_ToNumberStrict(a0, 4, 1);
+    } else {
+        v140 = 1.0f;
+    }
+    v70 = v140;
+    if (v26 >= 5) {
+        v144 = Lua_ToNumberStrict(a0, 5, 1);
+    } else {
+        v144 = 1.0f;
+    }
+    v11 = v144;
+    if (v26 >= 6) {
+        v148 = Lua_ToNumberStrict(a0, 6, 1);
+    } else {
+        v148 = 1.0f;
+    }
+    v92 = v148;
+    if (v26 >= 7) {
+        v190 = Lua_ToNumberStrict(a0, 7, 1);
+    } else {
+        v190 = 0.0f;
+    }
+    v157 = v190;
+    if (v26 >= 8) {
+        if (Lua_ToNumberStrict(a0, 8, 1) != 0.0f) {
+            v194 = 1;
+        } else {
+            v194 = 0;
+        }
+        v198 = v194;
+    } else {
+        v198 = 0;
+    }
+    v39 = (unsigned char)v198;
+    v5 = (v26 >= 9 ? (unsigned int)Lua_ToNumberStrict(a0, 9, 1) : 1);
+    v83 = (v26 >= 10 ? Lua_ToNumberStrict(a0, 10, 1) : 1.0f);
+    v28 = (v26 >= 11 ? Lua_ToNumberStrict(a0, 11, 1) : 1.0f);
+    v19 = (v26 >= 12 ? Lua_ToNumberStrict(a0, 12, 1) : 255.0f);
+    v91 = (v26 >= 13 ? Lua_ToNumberStrict(a0, 13, 1) : 255.0f);
+    v59 = (v26 >= 14 ? Lua_ToNumberStrict(a0, 14, 1) : 255.0f);
+    if (v70 > K(1.0f)) {
+        v38 = 1.0f;
+        goto L_5a81a4;
+    }
+    if (v70 < K(0.0f)) {
+        v38 = 0.0f;
+        goto L_5a81a4;
+    }
+    v38 = v70;
+    L_5a81a4:;
+    v43 = v59 / 255.0f;
+    if (v43 > K(1.0f)) {
+        v80 = 1.0f;
+        goto L_5a81e4;
+    }
+    if (v43 < K(0.0f)) {
+        v80 = 0.0f;
+        goto L_5a81e4;
+    }
+    v80 = v43;
+    L_5a81e4:;
+    v85 = v91 / 255.0f;
+    if (v85 > K(1.0f)) {
+        v96 = 1.0f;
+        goto L_5a8224;
+    }
+    if (v85 < K(0.0f)) {
+        v96 = 0.0f;
+        goto L_5a8224;
+    }
+    v96 = v85;
+    L_5a8224:;
+    v102 = v19 / 255.0f;
+    if (v102 > K(1.0f)) {
+        v106 = 1.0f;
+        goto L_5a8264;
+    }
+    if (v102 < K(0.0f)) {
+        v106 = 0.0f;
+        goto L_5a8264;
+    }
+    v106 = v102;
+    L_5a8264:;
+    v153 = v106;
+    v117 = v96;
+    v113 = v80;
+    v94 = v38;
+    v34 = v8;
+    v24 = v93;
+    v21 = ((EScriptSpriteManager *)*(int *)(g_78bc20 + 0x8c7c))->AddSprite_00558970(*(int *)v45, *(int *)&v34, *(int *)&v24, v11, v92, -1.0f, v157, v83, v28, v39, v5, *(S16 *)&v153);
+    Func_006af700(a0, v21);  // lua_pushid
     return 1;
 }
 
@@ -1416,6 +1982,42 @@ int Func_005ab660(int a0)
     return 0;
 }
 
+// AddTutorialBox_impl
+int Func_005ab8b0(int a0)
+{
+    unsigned char v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v26 = Func_006aef20(a0);  // lua_gettop
+    if (!_lh_checkArgs((lua_State *)a0, 1, 5)) {
+        return 0;
+    }
+    v59 = Lua_ToStringStrict(a0, 1, 0);
+    v39 = (v26 >= 2 ? FindTexture((lua_State *)a0, 2) : 0);
+    v21 = (v26 >= 3 ? Lua_ToStringStrict(a0, 3, 1) : 0);
+    v11 = (v26 >= 4 ? Lua_ToStringStrict(a0, 4, 1) : 0);
+    v45 = (v26 >= 5 ? Lua_LSOToScriptObject(a0, 5, 0, 0) : 0);
+    v70 = *(unsigned char *)(*(int *)(g_78bc20 + 0x8c6c) + 26);
+    if (v70 || SlotB(*(unsigned char *)(*(int *)(g_78bc20 + 0x8c6c) + 25))) {
+        return 0;
+    }
+    if (v59 == 0) {
+        Func_006af700(a0, -1);  // lua_pushid
+        return 1;
+    }
+    v28 = (v39 != 0 ? *(int *)*(int *)(v39 + 4) : 0);
+    v5 = ((ETutorialBoxManager *)*(int *)(g_78bc20 + 0x88dc))->AddTutuorialBox((const char *)v59, v28, (const char *)v21, (const char *)v11, (EScriptObject *)v45);
+    Func_006af700(a0, v5);  // lua_pushid
+    return 1;
+}
+
 // AddMapLabel_impl
 int Func_005abc20(int a0)
 {
@@ -1746,6 +2348,114 @@ int Func_005ae200(int a0)
     v83 = ((EMenuControlHandler *)*(int *)(g_78bc20 + 0x88c8))->SetTextOnPoly(v59, v28, v70, *(int *)&v153, *(int *)&v117, v45, *(int *)&v113, *(int *)&v94, v11, v5, v93);
     Func_006af600(a0, (float)v83);  // lua_pushnumber
     return 1;
+}
+
+// GetStringDims_impl
+int Func_005ae630(int a0)
+{
+    float v148;
+    float v144;
+    float v140;
+    float v106;
+    float v102;
+    S56 v96;
+    int v85;
+    int v80;
+    int v43;
+    S256 v38;
+    int v34;
+    int v24;
+    int v19;
+    float v8;
+    int v157;
+    int v153;
+    int v117;
+    float v113;
+    float v94;
+    int v93;
+    int v92;
+    unsigned char v91;
+    float v83;
+    float v70;
+    S12 v59;
+    float v45;
+    int v39;
+    float v28;
+    float v26;
+    int v21;
+    float v11;
+    float v5;
+
+    v21 = Func_006aef20(a0);  // lua_gettop
+    if (!_lh_checkArgs((lua_State *)a0, 2, 6)) {
+        return 0;
+    }
+    v93 = (int)Lua_ToNumberStrict(a0, 1, 0);
+    v92 = Lua_ToStringStrict(a0, 2, 0);
+    if (v21 >= 3) {
+        v102 = Lua_ToNumberStrict(a0, 3, 1);
+    } else {
+        v102 = 1.0f;
+    }
+    v11 = v102;
+    if (v21 >= 4) {
+        v106 = Lua_ToNumberStrict(a0, 4, 1);
+    } else {
+        v106 = 1.0f;
+    }
+    v113 = v106;
+    if (v21 >= 5) {
+        v140 = Lua_ToNumberStrict(a0, 5, 1);
+    } else {
+        v140 = 4e+01f;
+    }
+    v28 = v140;
+    if (v21 >= 6) {
+        v144 = Lua_ToNumberStrict(a0, 6, 1);
+    } else {
+        v144 = 5e+02f;
+    }
+    v26 = v144;
+    v117 = ((EListBase *)(g_78bc20 + 0x20c))->FindIndex(v93 - 1);
+    v39 = *(int *)(v117 + 8);
+    if (v39 == 0) {
+        return 0;
+    }
+    ((Unk *)&v59)->Func_00484550(0, 0);
+    v5 = ((EFont *)v39)->WordWrap((const char *)v92, v26, *(EArray<EString> *)&v59, v11);
+    v45 = 0.0f;
+    v83 = 0.0f;
+    v91 = 1;
+    v70 = 0.0f;
+    v94 = v28 * v113;
+    v157 = (int)&v59;
+    v153 = 0;
+    for (; Bool((int)((unsigned int)v153 < ((unsigned int)*(int *)v157 >> 5 & 0x7ffffff))); v153 = v153 + 1) {
+        v80 = v153 * 12 + *(int *)(v157 + 8);
+        v85 = *(int *)(v80 + 8);
+        (int)strncpy((char *)(int)&v38, (const char *)v85, 255);
+        *(char *)((char *)&v38 + 254) = 0;
+        ((EFont *)v39)->GetStringHeight((const char *)&v38, *(int *)&v19, *(int *)&v24);
+        v8 = (float)v19 * v113;
+        v70 = (float)v24 * v113;
+        if (v91) {
+            v148 = v8;
+        } else {
+            v148 = v94;
+        }
+        v45 = v45 + v148;
+        if (v91) {
+            v83 = (float)v19 * v113;
+            v91 = 0;
+        }
+    }
+    v45 = v45 + v70;
+    Func_006af600(a0, v5);  // lua_pushnumber
+    Func_006af600(a0, v45);  // lua_pushnumber
+    v43 = 2;
+    ((Unk *)&v59)->Func_00485280();
+    ((Unk *)&v59)->Func_00408960(0, 0);
+    return v43;
 }
 
 // AddFontTexturedMesh_impl

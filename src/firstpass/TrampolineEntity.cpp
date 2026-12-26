@@ -8,11 +8,14 @@ struct S24 { int m[6]; };
 struct S28 { int m[7]; };
 struct S52 { int m[13]; };
 
+__declspec(align(16)) struct A64 { int m[16]; };
+
 // globals, named after their address
 extern char g_71422c_c;
 extern double g_703698_d;
 extern float g_780e64_f;
 extern float g_780e6c_f;
+extern float g_780e70_f;
 extern int g_77e8cc;
 extern int g_77e930;
 extern int g_77ecfc;
@@ -20,7 +23,9 @@ extern int g_78bc20;
 
 // member functions of any class
 struct Unk {
+    int Func_00401dc0(int, int);
     int Func_00401e20(int, int);
+    int Func_00401e80(int, float);
     int Func_00408ca0(int, int);
     int Func_004136d0(int, int);
     int Func_00418770(int, int);
@@ -30,8 +35,10 @@ struct Unk {
     int Func_00612450(int);
     void Func_00613600(int);
     int Func_00613680(int);
+    int Func_006136d0();
     int Func_00614250(int);
     int Func_00614320(int, int);
+    int Func_006927c0(int);
 };
 
 int Func_004135c0(int, float, int);
@@ -64,14 +71,6 @@ public:
 class Class_00613600 : public Unk {
 public:
     void Func_00613600(int a0);
-};
-
-class Class_00613680 : public Unk {
-public:
-    int Func_00613680(int a0);
-
-    char pad0[0x110];
-    int m_110;
 };
 
 class Class_00614250 : public Unk {
@@ -128,23 +127,29 @@ public:
     int Destruct();
     void ProcessFrame(float a0);
     void onBeginLevel();
+    int Func_00613680(int a0);
+    void CalculateCenter();
     void SetBouncer(EMeshEntity *meshEntity);
-    int CalculateCenter();
     int DoBounce();
     int SetBouncer(int);
 
     int m_0;
     char pad4[0x8];
     int m_c;
-    char pad10[0x100];
+    int m_10;
+    char pad14[0xfc];
     int m_110;
     int m_114;
     int m_118;
     int m_11c;
-    char pad120[0x3c];
+    char pad120[0x10];
+    float m_130;
+    char pad134[0x24];
+    int m_158;
     float m_15c;
     float m_160;
     float m_164;
+    float m_168;
 };
 
 class ETriggerBase : public Unk {
@@ -160,6 +165,11 @@ public:
 class GameApp : public Unk {
 public:
     int GetControlHandlerType();
+};
+
+class TrampolineDampedSpring : public Unk {
+public:
+    int Integrate(float, int);
 };
 
 // _calcEcur(float, float, float, float)
@@ -322,7 +332,7 @@ void ETrampolineEntity::ProcessFrame(float a0)
     v5 = a0 * 0.001f;
     ((EMeshEntity *)this)->ProcessFrame(a0);
     DoBounce();
-    CalculateCenter();
+    Func_006136d0();  // ETrampolineEntity::CalculateCenter()
 }
 
 // ETrampolineEntity::onBeginLevel()
@@ -403,7 +413,7 @@ void Class_00613600::Func_00613600(int a0)
     ((ETrampolineEntity *)this)->SetBouncer(a0);
 }
 
-int Class_00613680::Func_00613680(int a0)
+int ETrampolineEntity::Func_00613680(int a0)
 {
     S28 v39;
     float v28;
@@ -419,6 +429,44 @@ int Class_00613680::Func_00613680(int a0)
     v11 = 0.0f;
     ((Unk *)(v5 + 16))->Func_004136d0(a0, (int)&v26);  // EMat4::TransformPoint
     return a0;
+}
+
+// ETrampolineEntity::CalculateCenter()
+void ETrampolineEntity::CalculateCenter()
+{
+    S12 v92;
+    float v91;
+    S12 v83;
+    S12 v70;
+    float v59;
+    float v45;
+    float v39;
+    float v28;
+    S12 v26;
+    A64 v21;
+    int v11;
+    S12 v5;
+
+    if (m_110 != 0) {
+        Func_00613680((int)&v5);
+        v11 = m_10;
+        ((Unk *)(v11 + 16))->Func_006927c0((int)&v21);
+        ((Unk *)&v21)->Func_004136d0((int)&v26, (int)&v5);  // EMat4::TransformPoint
+        *(S12 *)((int)this + 0x12c) = *(S12 *)&v26;
+        return;
+    }
+    v28 = *(float *)(g_78bc20 + 0x148);
+    v39 = v28 * g_780e70_f;
+    if (K(1.0f) < v39) {
+        v45 = 1.0f;
+    } else {
+        v45 = v39;
+    }
+    v59 = v45;
+    ((Unk *)((Unk *)((int)this + 0x12c))->Func_00401e80((int)&v92, K(1.0f - v59)))->Func_00401dc0((int)&v83, ((Unk *)((int)this + 0x138))->Func_00401e80((int)&v70, v59));
+    *(S12 *)((int)this + 0x12c) = *(S12 *)&v83;
+    ((TrampolineDampedSpring *)((int)this + 0x15c))->Integrate(v28, 2);
+    m_130 = m_168 + *(float *)(m_158 + K(0) * 12 + 4);
 }
 
 // ETrampolineEntity::SetBouncer(EMeshEntity*)

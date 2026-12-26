@@ -5,9 +5,12 @@
 struct S8 { int m[2]; };
 struct S12 { int m[3]; };
 struct S16 { int m[4]; };
+struct S20 { int m[5]; };
 struct S28 { int m[7]; };
+struct S32 { int m[8]; };
 struct S44 { int m[11]; };
 struct S56 { int m[14]; };
+struct S60 { int m[15]; };
 
 // globals, named after their address
 extern char g_71327c_c;
@@ -19,6 +22,7 @@ extern "C" __declspec(dllimport) int __stdcall TlsGetValue(int);
 
 // member functions of any class
 struct Unk {
+    int Func_00408bc0(int, int, int);
     int Func_00408d40(int);
     int Func_00408db0();
     int Func_0040ac00(int, int, int);
@@ -72,11 +76,14 @@ class EMMGravityEntity : public Unk {
 public:
     int Construct(EDomain *domain, const char *str);
     int Func_005eba80(int a0);
+    void CleanupReferences();
+    void Register(EEntity *entity);
+    int Unregister(EEntity *entity);
     void DoBetterWork(EEntity *entity);
     bool GetCoarseVolumetricGravity(EPhysics *physics, int a1);
     unsigned char GetSplineGravity(EPhysics *physics, int a1);
     bool GetCoarseVolumetricGravity(EPhysics *, EVec3 &);
-    bool GetSmoothedSurfaceGravity(EPhysics *, EVec3 &);
+    bool GetSmoothedSurfaceGravity(int, int);
     unsigned char GetSplineGravity(EPhysics *, EVec3 &);
 
     int m_0;
@@ -119,6 +126,71 @@ int EMMGravityEntity::Func_005eba80(int a0)
     return (int)this;
 }
 
+// EMMGravityEntity::CleanupReferences()
+void EMMGravityEntity::CleanupReferences()
+{
+    S20 v26;
+    int v21;
+    int v11;
+    S8 v5;
+
+    v5.m[0] = (int)this + 0x110;
+    v5.m[1] = 0;
+    while (Bool((int)((unsigned int)v5.m[1] < ((unsigned int)*(int *)v5.m[0] >> 5 & 0x7ffffff)))) {
+        v11 = ((Iter<0, 8, 4> *)&v5)->At();
+        v21 = *(int *)(*(int *)v11 + 80);
+        if (Bool((int)((*(int *)(v21 + 100) & 3) != 0))) {
+            ((Unk *)&v5)->Func_005ec2c0();
+        } else {
+            v5.m[1] = v5.m[1] + 1;
+        }
+    }
+}
+
+// EMMGravityEntity::Register(EEntity*)
+void EMMGravityEntity::Register(EEntity *entity)
+{
+    int v45;
+    S32 v39;
+    int v28;
+    int v26;
+    int v21;
+    S8 v11;
+    int v5;
+
+    v21 = *(int *)((int)entity + 16);
+    v5 = v21;
+    v11.m[0] = (int)this + 0x110;
+    v11.m[1] = 0;
+    for (; Bool((int)((unsigned int)v11.m[1] < ((unsigned int)*(int *)v11.m[0] >> 5 & 0x7ffffff))); v11.m[1] = v11.m[1] + 1) {
+        if (v5 == *(int *)((Iter<0, 8, 4> *)&v11)->At()) {
+            return;
+        }
+    }
+    v45 = (int)this + 0x110;
+    v26 = ((Unk *)v45)->Func_00408bc0(4, 1, 0);
+    v28 = *(int *)(v45 + 8) + v26 * 4;
+    v28 != 0 ? (*(int *)v28 = v5, v28) : 0;
+}
+
+// EMMGravityEntity::Unregister(EEntity*)
+int EMMGravityEntity::Unregister(EEntity *entity)
+{
+    S8 v26;
+    S60 v21;
+    S8 v11;
+    int v5;
+
+    v5 = *(int *)((int)entity + 16);
+    v11.m[0] = (int)this + 0x110;
+    v11.m[1] = 0;
+    for (; Bool((int)((unsigned int)v11.m[1] < ((unsigned int)*(int *)v11.m[0] >> 5 & 0x7ffffff))); v11.m[1] = v11.m[1] + 1) {
+        if (v5 == *(int *)((Iter<0, 8, 4> *)&v11)->At()) {
+            return ((Unk *)&v11)->Func_005ec320();
+        }
+    }
+}
+
 // EMMGravityEntity::DoBetterWork(EEntity*)
 void EMMGravityEntity::DoBetterWork(EEntity *entity)
 {
@@ -135,7 +207,7 @@ void EMMGravityEntity::DoBetterWork(EEntity *entity)
         *(S12 *)(v26 + 236) = *(S12 *)&v21;
         return;
     }
-    if (GetSmoothedSurfaceGravity((EPhysics *)v26, *(EVec3 *)&v21)) {
+    if (GetSmoothedSurfaceGravity(v26, (int)&v21)) {
         *(S12 *)(v26 + 236) = *(S12 *)&v21;
         return;
     }

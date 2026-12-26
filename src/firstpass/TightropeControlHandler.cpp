@@ -2,12 +2,30 @@
 
 #include "firstpass.h"
 
+struct S8 { int m[2]; };
 struct S12 { int m[3]; };
+struct S20 { int m[5]; };
 struct S24 { int m[6]; };
 struct S32 { int m[8]; };
+struct S48 { int m[12]; };
+struct S60 { int m[15]; };
 
 // globals, named after their address
+extern S12 g_7952b8_v3;
 extern char g_70f194_c;
+extern char g_795870_c;
+extern float g_70f248_f;
+extern float g_70f24c_f;
+extern float g_70f250_f;
+extern float g_70f254_f;
+extern float g_7809dc_f;
+extern float g_7809e0_f;
+extern float g_7809e4_f;
+extern float g_7809e8_f;
+extern int g_77e8fc;
+extern int g_77ea00;
+extern int g_78bc20;
+extern int g_795868;
 
 // virtual functions of classes that are not known yet, the number is the slot in the vtable
 struct X1_iisd {
@@ -24,31 +42,83 @@ struct V2_ii {
     virtual int Call(int);
 };
 
+extern "C" __declspec(dllimport) int __stdcall TlsGetValue(int);
+
 // member functions of any class
 struct Unk {
     int Func_00401dc0(int, int);
     int Func_00401e20(int, int);
     int Func_00401e80(int, float);
+    int Func_00408d40(int);
+    int Func_00408db0();
+    int Func_0040da60(int, int);
     float Func_00413310();
+    int Func_004156d0(int);
     int Func_00431dc0(int, float, int);
     int Func_00432a00(int, float);
     int Func_00432ca0(int, float);
+    int Func_0046cbb0(int);
+    int Func_00494c10();
     int Func_004e5d70();
     int Func_004e5d90();
     int Func_0055e590();
     int Func_0055e5a0();
     int Func_0055e5b0();
     int Func_0055e5d0(int);
+    int Func_00610420(int, float);
 };
 
+int Func_004e69c0(int, int, const char *, const char *, int, int, float);
 float Func_00560570(float, float, float, float, float);
 int Func_00560620(int, int, int, float, float, float);
 
 class EControlHandler : public Unk {
 public:
+    bool Activate(void *);
+    int CheckForSplines(int, int, int);
     int Construct(GameApp *);
     bool Deactivate();
+    bool InAction(int);
     int LevelInit();
+};
+
+class EDomain : public Unk {
+public:
+    unsigned char CheckForCollision(ECollide &);
+};
+
+class ELineCollision : public Unk {
+public:
+    float DistanceToParametric(float);
+    int GetDistances(float, float &, float &);
+    float GetT_00430620(const EHitResult &);
+};
+
+class EMeshEntity : public Unk {
+public:
+    bool SetNewActionEx_00440b30(int, int, int, int);
+};
+
+class EPhysics : public Unk {
+public:
+    bool SafeSetAbsPosition(int, int, int);
+    unsigned char SetAbsPosition(int, int);
+};
+
+class EScriptObject : public Unk {
+public:
+    unsigned char GetTableValue_005cb440(const char *, int);
+};
+
+class EScriptVM : public Unk {
+public:
+    int GetLevelScriptObject();
+};
+
+class ESkeleton : public Unk {
+public:
+    int deactivatePreceedingAnims(ESkelAnim *);
+    int removeInactiveSkelAnims();
 };
 
 class ETightropeControlHandler : public Unk {
@@ -60,22 +130,36 @@ public:
     int Func_0055e5d0(int a0);
     void LevelInit();
     void CleanupReferences();
+    unsigned char Activate(void *a0);
     bool Deactivate();
+    float HC_Move(float a0);
+    bool SnapToSpline1(float a0);
     bool PostHandleControls_Internal(Input &input);
     int SetT(float a0);
     int DrawDebug(DisplayTextHelper &displayTextHelper);
-    bool SnapToSpline1(float);
 
     int m_0;
     char pad4[0x22c];
     int m_230;
     int m_234;
     float m_238;
+    float m_23c;
+    unsigned char m_240;
+    unsigned char m_241;
+    unsigned char m_242;
+    unsigned char m_243;
 };
 
 class ETightropeEntity : public Unk {
 public:
+    int AddVelocity(const EVec3 &);
+    int SetParametricPos(float, const EVec3 &);
     int SetRazPosition(float);
+};
+
+class EVec3 : public Unk {
+public:
+    float Dot(const EVec3 &);
 };
 
 // ETightropeControlHandler::ETightropeControlHandler(GameApp*)
@@ -143,6 +227,133 @@ void ETightropeControlHandler::CleanupReferences()
     }
 }
 
+// ETightropeControlHandler::Activate(void*)
+unsigned char ETightropeControlHandler::Activate(void *a0)
+{
+    S8 v232;
+    float v227;
+    float v223;
+    float v198;
+    float v194;
+    float v190;
+    int v148;
+    float v144;
+    int v140;
+    int v106;
+    float v102;
+    float v96;
+    float v85;
+    S12 v80;
+    int v43;
+    int v38;
+    int v34;
+    int v24;
+    int v19;
+    int v8;
+    int v157;
+    int v153;
+    int v117;
+    int v113;
+    int v94;
+    unsigned char v93;
+    float v92;
+    float v91;
+    float v83;
+    S12 v70;
+    unsigned char v59;
+    float v45;
+    float v39;
+    float v28;
+    S12 v26;
+    int v21;
+    S12 v11;
+    int v5;
+
+    if (a0 == 0) {
+        return 0;
+    }
+    ((EControlHandler *)this)->Activate(a0);
+    m_241 = 1;
+    m_243 = 0;
+    m_23c = 0.0f;
+    m_230 = (int)a0;
+    v94 = *(int *)(m_230 + 16);
+    m_234 = v94;
+    v113 = Func_004e5d90();
+    v21 = *(int *)(v113 + 16);
+    v157 = v21 + 148;
+    v153 = K(0) >> 5;
+    v117 = 1 << (K(0) & 31);
+    ((int *)v157)[v153] = ~v117 & ((int *)v157)[v153];
+    v24 = v21 + 148;
+    v19 = K(52) >> 5;
+    v8 = 1 << (K(52) & 31);
+    ((int *)v24)[v19] = ((int *)v24)[v19] | v8;
+    v34 = TlsGetValue(g_795868);
+    if (v34 != (int)&g_795870_c) {
+        v38 = 0;
+    }
+    if (v34 != 0) {
+        v43 = v34;
+        goto L_55e7b8;
+    }
+    v43 = (int)&g_795870_c;
+    L_55e7b8:;
+    ((Unk *)&v11)->Func_00408d40(v43);
+    v5 = ((EControlHandler *)this)->CheckForSplines(0, m_230, 0);
+    if (v5 == 0) {
+        v59 = 0;
+        ((Unk *)&v11)->Func_00408db0();
+        return v59;
+    }
+    SetT(((ELineCollision *)*(int *)(v5 + 4))->GetT_00430620(*(const EHitResult *)v5));
+    *(S12 *)&v70 = *(S12 *)(v21 + 64);
+    ((ETightropeEntity *)m_230)->SetParametricPos(m_238, *(const EVec3 *)&v70);
+    m_240 = ((EVec3 *)((int)this + 0x244))->Dot(*(const EVec3 *)(v21 + 200)) > 0.0f ? 1 : 0;
+    if (((EControlHandler *)this)->InAction(g_77e8fc)) {
+        m_242 = 1;
+        v106 = v21 + 212;
+        v102 = -*(float *)v106;
+        v96 = -*(float *)(v106 + 4);
+        v85 = -*(float *)(v106 + 8);
+        v92 = v102;
+        v91 = v96;
+        v83 = v85;
+        m_240 = ((EVec3 *)((int)this + 0x244))->Dot(*(const EVec3 *)&v92) > 0.0f ? 1 : 0;
+    } else {
+        ((EMeshEntity *)Func_004e5d90())->SetNewActionEx_00440b30(g_77ea00, 0, 1, 0);
+    }
+    v45 = 0.0f;
+    v39 = 0.0f;
+    v28 = 0.0f;
+    *(S12 *)&v26 = *(S12 *)(v21 + 104);
+    v140 = m_230 + 0x138;
+    v144 = ((EVec3 *)&v26)->Dot(*(const EVec3 *)v140);
+    v45 = v144 * g_7809dc_f;
+    v148 = m_234 + 224;
+    v190 = ((EVec3 *)&v26)->Dot(*(const EVec3 *)v148);
+    v39 = v190 * g_7809e4_f;
+    v194 = -g_7809e0_f;
+    if (v45 > v194) {
+        v198 = v45;
+    } else {
+        v198 = v194;
+    }
+    v45 = v198 < g_7809e0_f ? v198 : g_7809e0_f;
+    v223 = -g_7809e8_f;
+    if (v39 > v223) {
+        v227 = v39;
+    } else {
+        v227 = v223;
+    }
+    v39 = v227 < g_7809e8_f ? v227 : g_7809e8_f;
+    ((ETightropeEntity *)m_230)->AddVelocity(*(const EVec3 *)&v45);
+    *(S12 *)(v21 + 104) = g_7952b8_v3;
+    v93 = 1;
+    ((Unk *)&v11)->Func_00408db0();
+    return v93;
+}
+
 // ETightropeControlHandler::Deactivate()
 bool ETightropeControlHandler::Deactivate()
 {
@@ -166,6 +377,195 @@ bool ETightropeControlHandler::Deactivate()
         m_230 = 0;
     }
     m_234 = 0;
+    return true;
+}
+
+// ETightropeControlHandler::HC_Move(float)
+float ETightropeControlHandler::HC_Move(float a0)
+{
+    float v236;
+    float v232;
+    float v227;
+    int v223;
+    float v198;
+    int v194;
+    float v190;
+    float v148;
+    float v144;
+    float v140;
+    float v106;
+    float v102;
+    float v96;
+    float v85;
+    float v80;
+    float v43;
+    float v38;
+    float v34;
+    int v24;
+    int v19;
+    float v8;
+    float v157;
+    float v153;
+    float v117;
+    int v113;
+    int v94;
+    float v93;
+    float v92;
+    int v91;
+    float v83;
+    float v70;
+    float v59;
+    int v45;
+    float v39;
+    int v28;
+    int v26;
+    float v21;
+    int v11;
+    unsigned char v5;
+
+    v39 = *(float *)(g_78bc20 + 0x148);
+    if (a0 < 0.5f) {
+        v21 = 0.0f;
+    } else {
+        if (a0 < 0.9f) {
+            v8 = (a0 - 0.5f) / 0.4f;
+            v21 = K(1.0f) < v8 ? 1.0f : v8;
+        } else {
+            v21 = 1.0f;
+        }
+    }
+    v5 = 0;
+    v19 = g_78bc20 + 0x9a34;
+    v26 = ((EScriptVM *)v19)->GetLevelScriptObject();
+    if (v26 != 0) {
+        v45 = 0;
+        ((EScriptObject *)v26)->GetTableValue_005cb440("bUseLOAnims", (int)&v45);
+        if (v45 == 1) {
+            v5 = 1;
+        }
+    }
+    if (v5) {
+        Func_004e69c0(Func_004e5d90(), 1, "anims/DartNew/LO/TightropeWalk.jan", "anims/DartNew/LO/TightropeRun.jan", (int)&v28, (int)&v11, 0.5f);
+    } else {
+        Func_004e69c0(Func_004e5d90(), 1, "anims/DartNew/TightropeWalk.jan", "anims/DartNew/TightropeRun.jan", (int)&v28, (int)&v11, 0.5f);
+    }
+    if (v28 == 0 || v11 == 0) {
+        return 0.0f;
+    }
+    v34 = *(float *)(v28 + 8) / (float)*(int *)(v28 + 64);
+    v24 = v11;
+    ((Unk *)v24)->Func_00494c10();
+    *(float *)(v24 + 8) = (float)*(int *)(v24 + 64) * v34;
+    v70 = 6.0f;
+    v38 = *(float *)v28;
+    v96 = KD(1.0f - v21) - v38;
+    v85 = v39 * v70;
+    v43 = -v85;
+    if (v96 > v43) {
+        v80 = v96;
+    } else {
+        v80 = v43;
+    }
+    v83 = v80 < v85 ? v80 : v85;
+    v102 = *(float *)v11;
+    v148 = 1.0f - v102;
+    v144 = v39 * v70;
+    v106 = -v144;
+    if (v148 > v106) {
+        v140 = v148;
+    } else {
+        v140 = v106;
+    }
+    v59 = v140 < v144 ? v140 : v144;
+    v190 = *(float *)v28;
+    v194 = v28;
+    ((Unk *)v194)->Func_00494c10();
+    *(float *)v194 = v83 + v190;
+    v198 = *(float *)v11;
+    v223 = v11;
+    ((Unk *)v223)->Func_00494c10();
+    *(float *)v223 = v59 + v198;
+    v227 = *(float *)v11;
+    if (v227 == 1.0f) {
+        v91 = *(int *)(v11 + 48);
+        ((ESkeleton *)v91)->deactivatePreceedingAnims((ESkelAnim *)v11);
+        ((ESkeleton *)v91)->removeInactiveSkelAnims();
+    }
+    v92 = v39 * 3e+01f;
+    v93 = (float)(v92 / (float)*(int *)(v11 + 64)) * v21 + (float)(v92 / (float)*(int *)(v28 + 64)) * (1.0f - v21);
+    *(float *)(v28 + 8) = (float)*(int *)(v28 + 64) * v93 + *(float *)(v28 + 8);
+    *(float *)(v11 + 8) = (float)*(int *)(v11 + 64) * v93 + *(float *)(v11 + 8);
+    while ((float)*(int *)(v28 + 64) < *(float *)(v28 + 8)) {
+        *(float *)(v28 + 8) = *(float *)(v28 + 8) - (float)*(int *)(v28 + 64);
+    }
+    while ((float)*(int *)(v11 + 64) < *(float *)(v11 + 8)) {
+        *(float *)(v11 + 8) = *(float *)(v11 + 8) - (float)*(int *)(v11 + 64);
+    }
+    v117 = g_70f254_f * v21 + g_70f250_f * ((double)1.0f - v21);
+    if (v117 > m_23c) {
+        v232 = v39 * g_70f24c_f + m_23c;
+        m_23c = v117 < v232 ? v117 : v232;
+    } else {
+        v236 = m_23c - v39 * g_70f248_f;
+        m_23c = v117 > v236 ? v117 : v236;
+    }
+    v153 = m_23c * v39 * (m_240 ? 1.0f : -1.0f);
+    v94 = *(int *)(m_230 + 104);
+    ((ELineCollision *)v94)->GetDistances(m_238, *(float *)&v157, *(float *)&v113);
+    return ((ELineCollision *)v94)->DistanceToParametric((float)(v157 + v153));
+}
+
+// ETightropeControlHandler::SnapToSpline1(float)
+bool ETightropeControlHandler::SnapToSpline1(float a0)
+{
+    S20 v43;
+    S60 v38;
+    S60 v34;
+    int v24;
+    int v19;
+    int v8;
+    int v157;
+    S12 v153;
+    S12 v117;
+    S12 v113;
+    int v94;
+    float v93;
+    float v92;
+    float v91;
+    int v83;
+    S20 v70;
+    int v59;
+    S48 v45;
+    S60 v39;
+    S60 v28;
+    float v26;
+    float v21;
+    float v11;
+    S12 v5;
+
+    v157 = Func_004e5d90();
+    v94 = *(int *)(v157 + 16);
+    *(S12 *)&v93 = *(S12 *)(v94 + 64);
+    ((Unk *)m_230)->Func_00610420((int)&v26, a0);
+    if ((unsigned char)(v93 == v26 && v92 == v21 && v91 == v11 ? 1 : 0)) {
+        return true;
+    }
+    if (((EPhysics *)v94)->SafeSetAbsPosition(((Unk *)m_230)->Func_00610420((int)&v113, a0), 0, 1)) {
+        return true;
+    }
+    v8 = *(int *)(g_78bc20 + 0x1cc);
+    v19 = *(int *)v8;
+    v24 = *(int *)(v19 + 0x168);
+    v83 = v24;
+    ((Unk *)&v70)->Func_004156d0(Func_004e5d90());
+    ((Unk *)(v94 + 224))->Func_00401e80((int)&v5, 6e+01f);
+    ((Unk *)&v70)->Func_0046cbb0(((Unk *)&v26)->Func_00401dc0((int)&v117, (int)&v5));
+    if (((EDomain *)v83)->CheckForCollision(*(ECollide *)&v70)) {
+        return false;
+    }
+    ((Unk *)&v70)->Func_0040da60(((Unk *)&v26)->Func_00401dc0((int)&v153, (int)&v5), (int)&v26);
+    ((EDomain *)v83)->CheckForCollision(*(ECollide *)&v70);
+    ((EPhysics *)v94)->SetAbsPosition((int)&v59, 1);
     return true;
 }
 

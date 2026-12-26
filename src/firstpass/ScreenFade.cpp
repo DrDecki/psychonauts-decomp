@@ -3,14 +3,20 @@
 #include "firstpass.h"
 
 struct S16 { int m[4]; };
+struct S24 { int m[6]; };
+struct S36 { int m[9]; };
+struct S60 { int m[15]; };
 struct S320 { int m[80]; };
 
 // globals, named after their address
+extern char g_7915fc_c;
 extern int g_78bc20;
 
 // member functions of any class
 struct Unk {
+    int Func_004021c0();
     int Func_005549f0(int);
+    int Func_005550c0();
 };
 
 class Class_005549f0 : public Unk {
@@ -23,6 +29,14 @@ public:
 class EGameTextureManager : public Unk {
 public:
     int AddTexture(const char *, unsigned int, EBitmap *);
+    int GetTextureHandle(unsigned int, ETexAnimInfo *);
+};
+
+class ERenderer : public Unk {
+public:
+    int GetTextureDimensions(unsigned int, unsigned int &, unsigned int &);
+    int RestoreRenderTarget();
+    int SetRenderState(ERenderState *);
 };
 
 class EScreenFade : public Unk {
@@ -30,6 +44,8 @@ public:
     int Construct();
     bool FadeIsTransparent();
     void InitScreenFade(const EVec4 &vec4, const char *str, const EVec4 &vec4_2, const char *str2, float a4, bool a5, unsigned int a6);
+    void PreProcess();
+    void run();
     void Shutdown();
 
     S16 m_0;
@@ -60,6 +76,11 @@ public:
     int m_188;
     int m_18c;
     int m_190;
+};
+
+class ESpriteManager : public Unk {
+public:
+    int AddSprite(unsigned int, float, float, unsigned int, const EBox2 *, const EVec4 *, const EVec2 *, const EVec2 *, float, EVec2 *, unsigned int, unsigned int, EBox2 *);
 };
 
 // EScreenFade::EScreenFade()
@@ -182,6 +203,117 @@ void EScreenFade::InitScreenFade(const EVec4 &vec4, const char *str, const EVec4
         F(float, 0xc) = *(float *)((int)&vec4_2 + 12);
     }
     m_13c = 0.0f;
+}
+
+// EScreenFade::PreProcess()
+void EScreenFade::PreProcess()
+{
+    float v43;
+    float v38;
+    float v34;
+    float v24;
+    int v19;
+    float v8;
+    float v157;
+    float v153;
+    float v117;
+    float v113;
+    float v94;
+    int v93;
+    S24 v92;
+    int v91;
+    unsigned char v83;
+    unsigned char v70;
+    unsigned char v59;
+    unsigned char v45;
+    S36 v39;
+    S60 v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    if (m_184 <= 0.0f && m_174 <= 0.0f) {
+        return;
+    }
+    Func_005550c0();  // EScreenFade::run()
+    v19 = *(int *)(*(int *)(g_78bc20 + 0x823c) + 0x240);
+    if (v19 == 2) {
+        return;
+    }
+    ((Unk *)&v92)->Func_004021c0();
+    v83 = 0;
+    v70 = 0;
+    v91 = 1;
+    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetRenderState((ERenderState *)&v92);
+    v93 = 0x280;
+    v5 = 0x1e0;
+    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->RestoreRenderTarget();
+    v26 = 0;
+    v113 = 1.0f;
+    v94 = 1.0f;
+    if (m_188 != 0) {
+        v26 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(m_188, 0);
+    } else {
+        v26 = *(int *)(g_78bc20 + 0x80a4);
+    }
+    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetTextureDimensions(v26, *(unsigned int *)&v21, *(unsigned int *)&v11);
+    v34 = K((float)(unsigned int)v93 / (float)(unsigned int)v21);
+    v24 = K((float)(unsigned int)v5) / (float)(unsigned int)v11;
+    v113 = v34;
+    v94 = v24;
+    v153 = 0.0f;
+    v117 = 0.0f;
+    ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(v26, 0.0f, 0.0f, m_190 - 1, (const EBox2 *)&g_7915fc_c, (const EVec4 *)((int)this + 0x168), (const EVec2 *)&v153, (const EVec2 *)&v113, 0.0f, 0, 0, 0, 0);
+    if (m_18c != 0) {
+        v26 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(m_18c, 0);
+    } else {
+        v26 = *(int *)(g_78bc20 + 0x80a4);
+    }
+    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetTextureDimensions(v26, *(unsigned int *)&v21, *(unsigned int *)&v11);
+    v43 = RetF((float)(unsigned int)v93 / (float)(unsigned int)v21);
+    v38 = KD((float)(unsigned int)v5) / (float)(unsigned int)v11;
+    v113 = v43;
+    v94 = v38;
+    v8 = 0.0f;
+    v157 = 0.0f;
+    ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(v26, 0.0f, 0.0f, m_190, (const EBox2 *)&g_7915fc_c, (const EVec4 *)((int)this + 0x178), (const EVec2 *)&v8, (const EVec2 *)&v113, 0.0f, 0, 0, 0, 0);
+}
+
+// EScreenFade::run()
+void EScreenFade::run()
+{
+    float v26;
+    float v21;
+    float v11;
+    float v5;
+
+    v11 = *(float *)(g_78bc20 + 0x148);
+    if (m_144) {
+        v11 = *(float *)(g_78bc20 + 0x14c);
+    }
+    m_148 = m_148 + v11;
+    if (m_160 <= 0.0f) {
+        v21 = 1.0f;
+    } else {
+        v21 = m_148 / m_160;
+    }
+    if (v21 >= 1.0f) {
+        v21 = 1.0f;
+        m_160 = 0.0f;
+    }
+    v5 = 0.0f;
+    if (m_140 == 2) {
+        m_184 = m_154 - v21 * m_154;
+        v26 = KD(m_150) - m_184;
+        F(float, 0xc) = (float)RetF((float)fabs(v26));
+    } else {
+        if (m_140 == 1) {
+            m_174 = v21 * m_150;
+            F(float, 0xc) = m_174;
+        }
+    }
+    m_13c = v21;
 }
 
 // EScreenFade::Shutdown()

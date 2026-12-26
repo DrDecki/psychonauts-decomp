@@ -115,6 +115,7 @@ struct Unk {
     float Func_004f21e0(int);
     void Func_004f2370(int);
     int Func_004f24b0(int, int, int, int);
+    int Func_004f2670(int, int, int);
     int Func_006a6ad0(int, int);
     int Func_006a73f0();
 };
@@ -139,32 +140,6 @@ public:
     int m_8;
 };
 
-class Class_004eb470 : public Unk {
-public:
-    void Func_004ed140(int a0);
-    int Func_004ef1e0(int a0);
-    void Func_004ef3d0(int a0);
-    void Func_004ef3e0(int a0);
-    void Func_004efc50(int a0);
-    int Func_004f18c0(int a0);
-    void Func_004f2370(int a0);
-
-    char pad0[0x10];
-    int m_10;
-    char pad14[0x130];
-    int m_144;
-    char pad148[0x4];
-    float m_14c;
-    char pad150[0x803c];
-    int m_818c;
-    char pad8190[0x224];
-    int m_83b4;
-    char pad83b8[0xc78];
-    int m_9030;
-    char pad9034[0xb30];
-    int m_9b64;
-};
-
 class Class_004f21e0 : public Unk {
 public:
     float Func_004f21e0(int a0);
@@ -175,6 +150,14 @@ public:
     int Func_004f24b0(int a0, int a1, int a2, int a3);
 
     int m_0;
+};
+
+class Class_004f2670 : public Unk {
+public:
+    int Func_004f2670(int a0, int a1, int a2);
+
+    char pad0[0x4];
+    int m_4;
 };
 
 class DebugTextHelper : public Unk {
@@ -438,18 +421,31 @@ public:
     int GetNumUsedThreads();
 };
 
+class ESpriteManager : public Unk {
+public:
+    int AddSprite(unsigned int, float, float, unsigned int, const EBox2 *, const EVec4 *, const EVec2 *, const EVec2 *, float, EVec2 *, unsigned int, unsigned int, EBox2 *);
+};
+
 class GameApp : public Unk {
 public:
     int requestRenderDebugScreen(DisplayTextHelper &displayTextHelper);
+    void ShowDebugNone(DisplayTextHelper &displayTextHelper);
     int ShowTesterImportantData(DisplayTextHelper &displayTextHelper);
+    void Func_004ed140(int a0);
     void ShowDebugMemory(DisplayTextHelper &displayTextHelper, int a1);
     void ShowDebugMemoryDeltas(DisplayTextHelper &displayTextHelper);
     void ShowMemoryDumpInfo(DisplayTextHelper &displayTextHelper);
     void ShowDebugWarnings(DisplayTextHelper &displayTextHelper, bool a1);
+    int Func_004ef1e0(int a0);
+    void Func_004ef3d0(int a0);
+    void Func_004ef3e0(int a0);
+    void Func_004efc50(int a0);
     void ShowDebugPathInfo(DisplayTextHelper &displayTextHelper);
     int ShowDebugPathAIInfo(DisplayTextHelper &displayTextHelper);
     void ShowDebugParticles(DisplayTextHelper &displayTextHelper);
     int ShowDebugEvents(DisplayTextHelper &displayTextHelper);
+    int Func_004f18c0(int a0);
+    void Func_004f2370(int a0);
     static int DisplayText(int, int, int, int, const char *, double);
     int DisplayTextv(unsigned int, unsigned int, unsigned int, const char *, char *);
     int GetCurrentCamera();
@@ -466,15 +462,118 @@ public:
     int ShowDebugSound(DisplayTextHelper &);
     int ShowDebugWarnings(int, int);
 
-    char pad0[0x1c];
+    char pad0[0x10];
+    int m_10;
+    char pad14[0x8];
     int m_1c;
     int m_20;
     char pad24[0x8];
     int m_2c;
-    char pad30[0xaf];
+    int m_30;
+    char pad34[0x8];
+    unsigned char m_3c;
+    char pad3d[0x4];
+    unsigned char m_41;
+    unsigned char m_42;
+    char pad43[0x2];
+    unsigned char m_45;
+    unsigned char m_46;
+    unsigned char m_47;
+    char pad48[0x1];
+    unsigned char m_49;
+    unsigned char m_4a;
+    unsigned char m_4b;
+    unsigned char m_4c;
+    unsigned char m_4d;
+    unsigned char m_4e;
+    unsigned char m_4f;
+    unsigned char m_50;
+    unsigned char m_51;
+    unsigned char m_52;
+    unsigned char m_53;
+    char pad54[0x5];
+    unsigned char m_59;
+    unsigned char m_5a;
+    unsigned char m_5b;
+    unsigned char m_5c;
+    unsigned char m_5d;
+    char pad5e[0x1];
+    unsigned char m_5f;
+    unsigned char m_60;
+    unsigned char m_61;
+    unsigned char m_62;
+    unsigned char m_63;
+    unsigned char m_64;
+    char pad65[0x2];
+    unsigned char m_67;
+    unsigned char m_68;
+    char pad69[0x1];
+    unsigned char m_6a;
+    char pad6b[0x1];
+    unsigned char m_6c;
+    unsigned char m_6d;
+    unsigned char m_6e;
+    unsigned char m_6f;
+    unsigned char m_70;
+    unsigned char m_71;
+    char pad72[0x1];
+    unsigned char m_73;
+    unsigned char m_74;
+    unsigned char m_75;
+    unsigned char m_76;
+    unsigned char m_77;
+    unsigned char m_78;
+    unsigned char m_79;
+    unsigned char m_7a;
+    char pad7b[0x1];
+    unsigned char m_7c;
+    unsigned char m_7d;
+    unsigned char m_7e;
+    unsigned char m_7f;
+    unsigned char m_80;
+    unsigned char m_81;
+    unsigned char m_82;
+    unsigned char m_83;
+    unsigned char m_84;
+    unsigned char m_85;
+    unsigned char m_86;
+    char pad87[0x2];
+    unsigned char m_89;
+    unsigned char m_8a;
+    unsigned char m_8b;
+    unsigned char m_8c;
+    unsigned char m_8d;
+    unsigned char m_8e;
+    unsigned char m_8f;
+    unsigned char m_90;
+    unsigned char m_91;
+    unsigned char m_92;
+    unsigned char m_93;
+    unsigned char m_94;
+    unsigned char m_95;
+    unsigned char m_96;
+    char pad97[0x1];
+    unsigned char m_98;
+    char pad99[0x1];
+    unsigned char m_9a;
+    char pad9b[0x2];
+    unsigned char m_9d;
+    char pad9e[0x4];
+    unsigned char m_a2;
+    unsigned char m_a3;
+    unsigned char m_a4;
+    char pada5[0x3a];
     unsigned char m_df;
     unsigned char m_e0;
-    char pade1[0x67];
+    char pade1[0x2];
+    unsigned char m_e3;
+    char pade4[0xc];
+    int m_f0;
+    int m_f4;
+    int m_f8;
+    unsigned char m_fc;
+    char padfd[0x47];
+    int m_144;
     float m_148;
     float m_14c;
     char pad150[0x44];
@@ -492,10 +591,14 @@ public:
     int m_83b4;
     char pad83b8[0x574];
     int m_892c;
-    char pad8930[0x705];
+    char pad8930[0x700];
+    int m_9030;
+    char pad9034[0x1];
     unsigned char m_9035;
     char pad9036[0x53f];
     unsigned char m_9575;
+    char pad9576[0x5ee];
+    int m_9b64;
 };
 
 // DebugTextHelper::Printf(char const*, ...)
@@ -1021,6 +1124,280 @@ int GameApp::requestRenderDebugScreen(DisplayTextHelper &displayTextHelper)
     return ((ECollisionManager *)&g_782f80_c)->RequestRender();
 }
 
+// GameApp::ShowDebugNone(DisplayTextHelper&)
+void GameApp::ShowDebugNone(DisplayTextHelper &displayTextHelper)
+{
+    int v5;
+
+    v5 = (int)this + 44;
+    if (!(unsigned char)(*(int *)(v5 + 4) != 0 && *(int *)(v5 + 4) != 3 ? 0 : 1)) {
+        if (m_30 == 1) {
+            *(int *)((int)&displayTextHelper + 16) = 35;
+            ((X0_isi *)&displayTextHelper)->Call("Hilighted: %s", Func_004f23d0(m_f0));
+            if ((m_f0 & 0xf000000)) {
+                if (m_f4 == 0) {
+                    ((X0_is *)&displayTextHelper)->Call("Show any non-default material");
+                } else {
+                    ((X0_isi *)&displayTextHelper)->Call("Show material %d", m_f4);
+                }
+            } else {
+                if ((m_f0 & -0x10000000)) {
+                    if (m_f8 == 0) {
+                        ((X0_is *)&displayTextHelper)->Call("Show any surface trigger");
+                    } else {
+                        ((X0_isi *)&displayTextHelper)->Call("Show trigger %d", m_f8);
+                    }
+                }
+            }
+        }
+        if (m_30 == 2) {
+            ((X0_is *)&displayTextHelper)->Call("Show Camera Geometry");
+            ((X0_is *)&displayTextHelper)->Call("Blue = front, Red = back, Green = double, Yellow = lso");
+        }
+        if (m_3c) {
+            ((X0_is *)&displayTextHelper)->Call("Show Collision Tree");
+        }
+    }
+    if (m_59) {
+        ((X0_is *)&displayTextHelper)->Call("Show Focus Node");
+        ((X0_is *)&displayTextHelper)->Call("Red = Animation-based focus node");
+        ((X0_is *)&displayTextHelper)->Call("White = Spring-based camera target");
+    }
+    if (m_8f) {
+        ((X0_is *)&displayTextHelper)->Call("Debug Influences");
+        ((X0_is *)&displayTextHelper)->Call("Green = 1, Yellow = 2, Red = 3 influences/vert");
+        ((X0_is *)&displayTextHelper)->Call("Text = Joints/fragment");
+    }
+    if (m_e3) {
+        ((X0_is *)&displayTextHelper)->Call("Lock sim pos");
+    }
+    if (m_e0) {
+        ((X0_is *)&displayTextHelper)->Call("Player Only");
+    }
+    if (m_41) {
+        ((X0_is *)&displayTextHelper)->Call("Show Wireframe");
+    }
+    if (m_42) {
+        ((X0_is *)&displayTextHelper)->Call("Show Collision Wireframe");
+    }
+    if (m_45) {
+        ((X0_is *)&displayTextHelper)->Call("Show Normals");
+    }
+    if (m_46) {
+        ((X0_is *)&displayTextHelper)->Call("Show Bases");
+    }
+    if (m_47) {
+        ((X0_is *)&displayTextHelper)->Call("Show Light Vectors");
+    }
+    if (m_64) {
+        ((X0_is *)&displayTextHelper)->Call("Show Visibility Tree");
+    }
+    if (!m_49) {
+        ((X0_is *)&displayTextHelper)->Call("No Scene");
+    }
+    if (!m_4a) {
+        ((X0_is *)&displayTextHelper)->Call("No Lights");
+    }
+    if (!m_4b) {
+        ((X0_is *)&displayTextHelper)->Call("No Ambient Light");
+    }
+    if (!m_4c) {
+        ((X0_is *)&displayTextHelper)->Call("No Diffuse Light");
+    }
+    if (!m_4d) {
+        ((X0_is *)&displayTextHelper)->Call("No Specular Light");
+    }
+    if (!m_4e) {
+        ((X0_is *)&displayTextHelper)->Call("No Dynamic Lights");
+    }
+    if (!m_4f) {
+        ((X0_is *)&displayTextHelper)->Call("No Reflections");
+    }
+    if (!m_50) {
+        ((X0_is *)&displayTextHelper)->Call("No Lightmaps");
+    }
+    if (!m_51) {
+        ((X0_is *)&displayTextHelper)->Call("No Bumpmaps");
+    }
+    if (!m_52) {
+        ((X0_is *)&displayTextHelper)->Call("No Glossmaps");
+    }
+    if (!m_53) {
+        ((X0_is *)&displayTextHelper)->Call("No Particles");
+    }
+    if (!m_5b) {
+        ((X0_is *)&displayTextHelper)->Call("No Halos");
+    }
+    if (!m_5c) {
+        ((X0_is *)&displayTextHelper)->Call("No Glare");
+    }
+    if (!m_5d) {
+        ((X0_is *)&displayTextHelper)->Call("No Auroras");
+    }
+    if (!m_5f) {
+        ((X0_is *)&displayTextHelper)->Call("No Fresnel Reflections");
+    }
+    if (!m_60) {
+        ((X0_is *)&displayTextHelper)->Call("No Decals");
+    }
+    if (!m_61) {
+        ((X0_is *)&displayTextHelper)->Call("No Dynamic Decals");
+    }
+    if (!m_62) {
+        ((X0_is *)&displayTextHelper)->Call("No Binary Alpha");
+    }
+    if (!m_63) {
+        ((X0_is *)&displayTextHelper)->Call("No Monitors");
+    }
+    if (!m_67) {
+        ((X0_is *)&displayTextHelper)->Call("No Detail Maps");
+    }
+    if (!m_68) {
+        ((X0_is *)&displayTextHelper)->Call("No Render Splines");
+    }
+    if (!m_6a) {
+        ((X0_is *)&displayTextHelper)->Call("No Characters");
+    }
+    if (!m_6c) {
+        ((X0_is *)&displayTextHelper)->Call("No Distortion");
+    }
+    if (!m_6d) {
+        ((X0_is *)&displayTextHelper)->Call("No Transparent Geometry");
+    }
+    if (!m_6e) {
+        ((X0_is *)&displayTextHelper)->Call("No Blend Shapes");
+    }
+    if (!m_6f) {
+        ((X0_is *)&displayTextHelper)->Call("No Per Pixel Lighting");
+    }
+    if (!m_70) {
+        ((X0_is *)&displayTextHelper)->Call("No Render Patches");
+    }
+    if (!m_71) {
+        ((X0_is *)&displayTextHelper)->Call("No Distant Geometry");
+    }
+    if (!m_a2) {
+        ((X0_is *)&displayTextHelper)->Call("No Precomputed Lighting");
+    }
+    if (!m_a3) {
+        ((X0_is *)&displayTextHelper)->Call("No Light Caching");
+    }
+    if (!m_a4) {
+        ((X0_is *)&displayTextHelper)->Call("No Light Distance Culling");
+    }
+    if (m_73) {
+        ((X0_is *)&displayTextHelper)->Call("Debug Lights");
+    }
+    if (m_74) {
+        ((X0_is *)&displayTextHelper)->Call("Debug Dynamic Lights");
+    }
+    if (m_75) {
+        ((X0_is *)&displayTextHelper)->Call("Debug Base Textures");
+    }
+    if (m_76) {
+        ((X0_is *)&displayTextHelper)->Call("Debug Layer Textures");
+    }
+    if (m_77) {
+        ((X0_is *)&displayTextHelper)->Call("Debug Blend Textures");
+    }
+    if (m_78) {
+        ((X0_is *)&displayTextHelper)->Call("Debug Bumpmaps");
+    }
+    if (m_79) {
+        ((X0_is *)&displayTextHelper)->Call("Debug Glossmaps");
+    }
+    if (m_7a) {
+        ((X0_is *)&displayTextHelper)->Call("Debug Glare");
+    }
+    if (m_7c) {
+        ((X0_is *)&displayTextHelper)->Call("Debug Decals");
+    }
+    if (m_7d) {
+        ((X0_is *)&displayTextHelper)->Call("Debug Shadows");
+    }
+    if (m_7e) {
+        ((X0_is *)&displayTextHelper)->Call("Debug Shadow Receivers");
+    }
+    if (m_7f) {
+        ((X0_is *)&displayTextHelper)->Call("Debug Blend Shapes");
+    }
+    if (m_80) {
+        ((X0_is *)&displayTextHelper)->Call("Debug Switch Light");
+    }
+    if (m_81) {
+        ((X0_is *)&displayTextHelper)->Call("Debug Reflections");
+    }
+    if (m_82) {
+        ((X0_is *)&displayTextHelper)->Call("Debug Fresnel Reflections");
+    }
+    if (m_83) {
+        ((X0_is *)&displayTextHelper)->Call("Debug Mesh Fragments");
+    }
+    if (m_84) {
+        ((X0_is *)&displayTextHelper)->Call("Debug Mesh Textures");
+    }
+    if (m_85) {
+        ((X0_is *)&displayTextHelper)->Call("Debug Tristrips");
+    }
+    if (m_86) {
+        ((X0_is *)&displayTextHelper)->Call("Debug Duplicates");
+    }
+    if (m_89) {
+        ((X0_is *)&displayTextHelper)->Call("Debug Detail Maps");
+    }
+    if (m_8a) {
+        ((X0_is *)&displayTextHelper)->Call("Debug Texture Density");
+    }
+    if (m_8b) {
+        ((X0_is *)&displayTextHelper)->Call("Debug Surface Gradient");
+    }
+    if (m_8c) {
+        ((X0_is *)&displayTextHelper)->Call("Debug Distortion");
+    }
+    if (m_8d) {
+        ((X0_is *)&displayTextHelper)->Call("Debug Camera Alpha");
+    }
+    if (m_8e) {
+        ((X0_is *)&displayTextHelper)->Call("Debug Light Range");
+    }
+    if (m_90) {
+        ((X0_is *)&displayTextHelper)->Call("Debug Detail Culling");
+    }
+    if (m_91) {
+        ((X0_is *)&displayTextHelper)->Call("Debug Light Visibility");
+    }
+    if (m_92) {
+        ((X0_is *)&displayTextHelper)->Call("Debug Light Blocks");
+    }
+    if (m_93) {
+        ((X0_is *)&displayTextHelper)->Call("Debug Alpha Blend");
+    }
+    if (m_94) {
+        ((X0_is *)&displayTextHelper)->Call("Debug Additive Blend");
+    }
+    if (m_95) {
+        ((X0_is *)&displayTextHelper)->Call("Debug Edge Alpha");
+    }
+    if (m_96) {
+        ((X0_is *)&displayTextHelper)->Call("Debug Auras");
+    }
+    if (m_98) {
+        ((X0_is *)&displayTextHelper)->Call("Debug Normals");
+    }
+    if (m_9a) {
+        ((X0_is *)&displayTextHelper)->Call("Debug Bases");
+    }
+    if (m_9d) {
+        ((X0_is *)&displayTextHelper)->Call("Debug Distant Geometry");
+    }
+    if (m_5a) {
+        ((X0_is *)&displayTextHelper)->Call("Show Camera Paths");
+    }
+    if (m_fc) {
+        ((X0_isi *)&displayTextHelper)->Call("LOD Override level %i", m_fc);
+    }
+}
+
 // GameApp::ShowTesterImportantData(DisplayTextHelper&)
 int GameApp::ShowTesterImportantData(DisplayTextHelper &displayTextHelper)
 {
@@ -1144,7 +1521,7 @@ void Func_004ecfe0(int a0)
     *(S16 *)(v157 + 0x9040) = *(S16 *)&v113;
 }
 
-void Class_004eb470::Func_004ed140(int a0)
+void GameApp::Func_004ed140(int a0)
 {
 }
 
@@ -1267,7 +1644,7 @@ void Func_004ed900(int a0, unsigned char a1, unsigned char a2, int a3, int a4)
     g_78bbb0 = g_78bbb0 + 1;
 }
 
-int Class_004eb470::Func_004ef1e0(int a0)
+int GameApp::Func_004ef1e0(int a0)
 {
     int v59;
     int v45;
@@ -1299,11 +1676,11 @@ int Class_004eb470::Func_004ef1e0(int a0)
     return ((X0_isi *)a0)->Call("Lua Threads in Used List = %i ", ((EScriptVM *)((int)this + 0x9a34))->GetNumUsedThreads());
 }
 
-void Class_004eb470::Func_004ef3d0(int a0)
+void GameApp::Func_004ef3d0(int a0)
 {
 }
 
-void Class_004eb470::Func_004ef3e0(int a0)
+void GameApp::Func_004ef3e0(int a0)
 {
     int v11;
     float v5;
@@ -1343,7 +1720,7 @@ void Class_004eb470::Func_004ef3e0(int a0)
     }
 }
 
-void Class_004eb470::Func_004efc50(int a0)
+void GameApp::Func_004efc50(int a0)
 {
     int v45;
     int v39;
@@ -1498,7 +1875,7 @@ int GameApp::ShowDebugEvents(DisplayTextHelper &displayTextHelper)
     return ((V2_ii *)&displayTextHelper)->Call(1);
 }
 
-int Class_004eb470::Func_004f18c0(int a0)
+int GameApp::Func_004f18c0(int a0)
 {
     int v5;
 
@@ -1569,7 +1946,7 @@ int Func_004f2230(int a0, float a1, float a2)
     return a0;
 }
 
-void Class_004eb470::Func_004f2370(int a0)
+void GameApp::Func_004f2370(int a0)
 {
 }
 
@@ -1613,6 +1990,41 @@ int Class_004f24b0::Func_004f24b0(int a0, int a1, int a2, int a3)
     ((X1_iisd *)this)->Call(a0 + a1, "%0.1f", *(float *)a3);
     ((X1_iisd *)this)->Call(a0 + a1 * 2, "%0.1f", *(float *)(a3 + 4));
     return ((X1_iisd *)this)->Call(a1 * 3 + a0, "%0.1f", *(float *)(a3 + 8));
+}
+
+int Class_004f2670::Func_004f2670(int a0, int a1, int a2)
+{
+    float v93;
+    float v92;
+    float v91;
+    float v83;
+    float v70;
+    float v59;
+    S8 v45;
+    int v39;
+    int v28;
+    float v26;
+    float v21;
+    float v11;
+    float v5;
+
+    v70 = 0.6f;
+    v59 = 0.6f;
+    v91 = 0.4f;
+    v83 = 0.4f;
+    ((Memb<4, S8> *)&v59)->Set(*(S8 *)&v91);
+    ((Memb<8, S8> *)&v45)->Set(*(S8 *)&v70);
+    v11 = 0.0f;
+    v5 = 0.0f;
+    v26 = 5.0f;
+    v21 = 5.0f;
+    v92 = KD(*(float *)(a0 + 8)) - *(float *)a0;
+    *(int *)&v92 = *(int *)&v92 & 0x7fffffff;
+    v26 = v26 * v92;
+    v93 = KD(*(float *)(a0 + 12)) - *(float *)(a0 + 4);
+    *(int *)&v93 = *(int *)&v93 & 0x7fffffff;
+    v21 = v21 * v93;
+    return ((ESpriteManager *)*(int *)(m_4 + 0x1a4))->AddSprite(*(int *)(m_4 + 0x80a4), *(float *)a0, *(float *)(a0 + 4), a2, (const EBox2 *)&v45, (const EVec4 *)a1, (const EVec2 *)&v11, (const EVec2 *)&v26, 0.0f, 0, 0, 0, 0);
 }
 
 // DisplayTextHelper::Newline(int)

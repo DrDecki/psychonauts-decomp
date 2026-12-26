@@ -5,13 +5,20 @@
 struct S8 { int m[2]; };
 struct S12 { int m[3]; };
 struct S16 { int m[4]; };
+struct S20 { int m[5]; };
 struct S24 { int m[6]; };
 struct S28 { int m[7]; };
+struct S40 { int m[10]; };
 struct S60 { int m[15]; };
 struct S256 { int m[64]; };
+struct S512 { int m[128]; };
 struct S1024 { int m[256]; };
 
+__declspec(align(16)) struct A64 { int m[16]; };
+
 // globals, named after their address
+extern char g_7933e0_c;
+extern char g_795870_c;
 extern int g_70a7f8;
 extern int g_70a7fc;
 extern int g_77e8cc;
@@ -21,6 +28,7 @@ extern int g_77ecfc;
 extern int g_78bc20;
 extern int g_78cbbc;
 extern int g_78cbc0;
+extern int g_795868;
 extern unsigned char g_780b28_b;
 
 // virtual functions of classes that are not known yet, the number is the slot in the vtable
@@ -57,6 +65,7 @@ struct V18_b {
     virtual bool Call();
 };
 
+extern "C" __declspec(dllimport) int __stdcall TlsGetValue(int);
 extern "C" __declspec(dllimport) int __cdecl fclose(int);
 extern "C" __declspec(dllimport) int __cdecl feof(int);
 extern "C" __declspec(dllimport) int __cdecl fopen(int, const char *);
@@ -69,39 +78,77 @@ struct Unk {
     int Func_00401e80(int, float);
     int Func_00408960(int, int);
     int Func_00408ca0(int, int);
+    int Func_00408d40(int);
+    int Func_00408db0();
     int Func_00413100(int);
+    float Func_00413310();
+    float Func_004134e0();
+    int Func_004136d0(int, int);
+    int Func_00420210();
+    int Func_00433e50(int, int);
     int Func_00445e40(int);
     int Func_0045aaa0(int, float);
     int Func_005bb2a0();
     int Func_005bb710(int);
+    int Func_006927c0(int);
+    int Func_00692c50(int, int);
     int Func_0069bbe0(int, int);
+    int Func_0069bdb0(int);
 };
 
 int Func_004135c0(int, float, int);
+int Func_005b13b0(int);
+int Func_005b2450(int);
+int Func_005b3400(int);
+int Func_005b3c10(int);
+int Func_005b3e20(int);
+int Func_005b4070(int);
+int Func_005b42b0(int);
+int Func_005b4490(int);
+int Func_005b4730(int);
 int Func_005b50b0(int);
 int Func_005b54b0(int);
 int Func_005b8f20(int);
+int Func_005b9d10(int);
 int Func_005bb240(int, int);
+int Func_005bb2f0(int);
+int Func_005bb4c0(int);
 void Func_005bb850(int);
 int Func_005bc710(int);
+int Func_005bca70(int);
 int Func_005bf680(int);
+int Func_00692140(int, float);
+int Func_00692300(int, int);
+int Func_0069bf40(int, int, int, int);
+int Func_0069bfc0(int, int, int);
 int Func_006aef20(int);
 int Func_006aef40(int, int);
 int Func_006aef80(int, int);
+int Func_006af030(int, int);
 int Func_006af080(int, int);
+int Func_006af240(int, int);
 int Func_006af280(int, int);
+int Func_006af410(int, int);
 int Func_006af5c0(int);
 int Func_006af600(int, float);
 int Func_006af700(int, int);
+int Func_006af7b0(int, const char *);
 int Func_006af7b0(int, int);
 int Func_006af8c0(int, const char *);
+int Func_006af930(int, int);
 int Func_006af990(int, int);
 int Func_006afb00(int, int);
 int Func_006afff0(int, int);
 int Func_006b00a0(int, int);
+int Func_006b08e0(int, int, int);
 int GetScriptName(lua_State *);
 int Lua_DoCallStackDump(lua_State *, int, int);
+int Lua_GetFrameInfo(lua_State *);
 int Lua_LSOToEntity(int, int, int, int);
+int Lua_LSOToMesh(int, int, int);
+int Lua_LSOToMeshEntity(int, int, int);
+bool Lua_PushEntity(int, int, int);
+bool Lua_PushLSO(lua_State *, EScriptObject *);
 float Lua_ToNumberStrict(int, int, int);
 int Lua_ToStringStrict(int, int, int);
 bool _lh_checkArgs(lua_State *, int, int);
@@ -127,9 +174,33 @@ public:
     static int Detach_DisableAirControl(float);
 };
 
+class EDomain : public Unk {
+public:
+    int GetEntitiesWithinDistance(int, float, int, int);
+};
+
+class EEntityIter : public Unk {
+public:
+    int Construct(int, int, int);
+    int Destruct();
+};
+
+class EMat4 : public Unk {
+public:
+    int ToEuler(int);
+};
+
+class EMesh : public Unk {
+public:
+    int FindJoint(const char *);
+    int FindSkeleton(const char *);
+    int UpdateDynamicBoundingBox();
+};
+
 class EMeshEntity : public Unk {
 public:
     static bool InActions(int, int, int, int);
+    int LoadAnim(const char *, float, int, int);
     bool SetNewActionEx_00440b30(int, int, int, int);
 };
 
@@ -146,11 +217,538 @@ public:
     int FindScriptByName(const char *);
 };
 
+class ESkeleton : public Unk {
+public:
+    bool Constrain(EJoint *);
+    int Transform();
+};
+
 class GameApp : public Unk {
 public:
     int GetControlHandlerType();
     unsigned char SetControlHandler(CONTROL_HANDLER_TYPE, void *);
 };
+
+// AttachKnapsackToPlayer_impl
+int Func_005b13b0(int a0)
+{
+    int v24;
+    int v19;
+    int v8;
+    int v157;
+    int v153;
+    float v117;
+    int v113;
+    int v94;
+    unsigned char v93;
+    unsigned char v92;
+    unsigned char v91;
+    unsigned char v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v5 = Func_006aef20(a0);  // lua_gettop
+    if (!_lh_checkArgs((lua_State *)a0, 0, 1)) {
+        return 0;
+    }
+    if (v5 >= 1) {
+        v8 = Lua_LSOToMeshEntity(a0, 1, 1);
+    } else {
+        v8 = v45;
+        v8 = *(int *)(g_78bc20 + 0x818c);
+    }
+    v26 = v8;
+    v39 = ((EMesh *)*(int *)(v26 + 168))->FindSkeleton("hatRoot_1");
+    v59 = *(int *)(v26 + 168);
+    v28 = ((EMesh *)v59)->FindJoint("headJEnd_1");
+    ((ESkeleton *)v39)->Constrain((EJoint *)v28);
+    v117 = 0.0f;
+    v113 = 0;
+    v94 = -1;
+    v93 = 0;
+    v92 = 0;
+    v70 = 0;
+    ((EMeshEntity *)v26)->LoadAnim("anims/dartNew/Helmet/DartHelmetDefPose.jan", 0.0f, 0, (int)&v117);
+    if (v26 != 0) {
+        v19 = ((EMesh *)*(int *)(v26 + 168))->FindSkeleton("PackRootJ_1");
+    } else {
+        v19 = 0;
+    }
+    v21 = v19;
+    if (v26 != 0 && (v153 = *(int *)(v26 + 168), v153) != 0) {
+        v157 = *(int *)(v26 + 168);
+        v24 = ((EMesh *)v157)->FindJoint("spineJC_1");
+    } else {
+        v24 = 0;
+    }
+    v11 = v24;
+    if (v21 == 0 || v11 == 0) {
+        return 0;
+    }
+    ((ESkeleton *)v21)->Constrain((EJoint *)v11);
+    return 0;
+}
+
+// GetEntityOrientationVector_impl
+int Func_005b2450(int a0)
+{
+    S20 v157;
+    int v153;
+    int v117;
+    S12 v113;
+    float v94;
+    float v93;
+    float v92;
+    float v91;
+    float v83;
+    float v70;
+    float v59;
+    float v45;
+    float v39;
+    float v28;
+    float v26;
+    float v21;
+    int v11;
+    int v5;
+
+    v5 = Func_006aef20(a0);  // lua_gettop
+    if (!_lh_checkArgs((lua_State *)a0, 4, 4)) {
+        return 0;
+    }
+    v11 = Lua_LSOToMeshEntity(a0, 1, 0);
+    if (v11 == 0) {
+        return 0;
+    }
+    v94 = Lua_ToNumberStrict(a0, 2, 0);
+    v93 = Lua_ToNumberStrict(a0, 3, 0);
+    v92 = Lua_ToNumberStrict(a0, 4, 0);
+    v59 = v94;
+    v45 = v93;
+    v39 = v92;
+    v153 = *(int *)(v11 + 168);
+    v117 = ((EMat4 *)(v153 + 176))->ToEuler((int)&v113);
+    v91 = *(float *)v117;
+    v83 = *(float *)(v117 + 4);
+    v70 = *(float *)(v117 + 8);
+    ((Unk *)&v59)->Func_0069bbe0((int)&v28, (int)&v91);
+    ((Unk *)&v28)->Func_00413310();  // EVec3::Normalize
+    Func_006af600(a0, v28);  // lua_pushnumber
+    Func_006af600(a0, v26);  // lua_pushnumber
+    Func_006af600(a0, v21);  // lua_pushnumber
+    return 3;
+}
+
+// VectorToEuler_impl
+int Func_005b3400(int a0)
+{
+    S16 v93;
+    S12 v92;
+    A64 v91;
+    S12 v83;
+    int v70;
+    S16 v59;
+    S16 v45;
+    float v39;
+    float v28;
+    S16 v26;
+    float v21;
+    float v11;
+    int v5;
+
+    v5 = Func_006aef20(a0);  // lua_gettop
+    if (!_lh_checkArgs((lua_State *)a0, 3, 6)) {
+        return 0;
+    }
+    v11 = Lua_ToNumberStrict(a0, 1, 0);
+    v21 = Lua_ToNumberStrict(a0, 2, 0);
+    *(float *)((int)&v26 + 12) = Lua_ToNumberStrict(a0, 3, 0);
+    (*(float *)&v26) = v11;
+    *(float *)((int)&v26 + 4) = v21;
+    *(float *)((int)&v26 + 8) = *(float *)((int)&v26 + 12);
+    if (v5 >= 4) {
+        v28 = Lua_ToNumberStrict(a0, 4, 1);
+        v39 = Lua_ToNumberStrict(a0, 5, 1);
+        *(float *)((int)&v45 + 12) = Lua_ToNumberStrict(a0, 6, 1);
+        (*(float *)&v45) = v28;
+        *(float *)((int)&v45 + 4) = v39;
+        *(float *)((int)&v45 + 8) = *(float *)((int)&v45 + 12);
+        *(int *)((int)&v59 + 12) = (int)&v45;
+    } else {
+        (*(float *)&v59) = 0.0f;
+        *(float *)((int)&v59 + 4) = 1.0f;
+        *(float *)((int)&v59 + 8) = 0.0f;
+        *(int *)((int)&v59 + 12) = (int)&v59;
+    }
+    v70 = *(int *)((int)&v59 + 12);
+    *(S12 *)&v83 = *(S12 *)v70;
+    if ((*(float *)&v26) != 0.0f || *(float *)((int)&v26 + 4) != 0.0f || *(float *)((int)&v26 + 8) != 0.0f) {
+        memcpy((void *)&v91, (void *)&g_7933e0_c, 64);
+        ((Unk *)&v91)->Func_00692c50((int)&v26, (int)&v83);
+        *(int *)((int)&v93 + 12) = ((EMat4 *)&v91)->ToEuler((int)&v92);
+        (*(float *)&v93) = *(float *)*(int *)((int)&v93 + 12);
+        *(float *)((int)&v93 + 4) = *(float *)(*(int *)((int)&v93 + 12) + 4);
+        *(float *)((int)&v93 + 8) = *(float *)(*(int *)((int)&v93 + 12) + 8);
+        Func_006af600(a0, (*(float *)&v93));  // lua_pushnumber
+        Func_006af600(a0, *(float *)((int)&v93 + 4));  // lua_pushnumber
+        Func_006af600(a0, *(float *)((int)&v93 + 8));  // lua_pushnumber
+    } else {
+        Func_006af600(a0, (*(float *)&v26));  // lua_pushnumber
+        Func_006af600(a0, *(float *)((int)&v26 + 4));  // lua_pushnumber
+        Func_006af600(a0, *(float *)((int)&v26 + 8));  // lua_pushnumber
+    }
+    return 3;
+}
+
+// GetAngleBetween_impl
+int Func_005b3c10(int a0)
+{
+    int v102;
+    S60 v96;
+    float v85;
+    float v80;
+    float v43;
+    float v38;
+    float v34;
+    float v24;
+    float v19;
+    float v8;
+    float v157;
+    float v153;
+    float v117;
+    float v113;
+    float v94;
+    float v93;
+    float v92;
+    int v91;
+    S12 v83;
+    float v70;
+    float v59;
+    float v45;
+    float v39;
+    float v28;
+    float v26;
+    float v21;
+    int v11;
+    S12 v5;
+
+    v11 = Func_006aef20(a0);  // lua_gettop
+    if (!_lh_checkArgs((lua_State *)a0, 6, 9)) {
+        return 0;
+    }
+    v19 = Lua_ToNumberStrict(a0, 1, 0);
+    v8 = Lua_ToNumberStrict(a0, 2, 0);
+    v157 = Lua_ToNumberStrict(a0, 3, 0);
+    v28 = v19;
+    v26 = v8;
+    v21 = v157;
+    v38 = Lua_ToNumberStrict(a0, 4, 0);
+    v34 = Lua_ToNumberStrict(a0, 5, 0);
+    v24 = Lua_ToNumberStrict(a0, 6, 0);
+    v59 = v38;
+    v45 = v34;
+    v39 = v24;
+    if (v11 >= 7) {
+        v85 = Lua_ToNumberStrict(a0, 7, 1);
+        v80 = Lua_ToNumberStrict(a0, 8, 1);
+        v43 = Lua_ToNumberStrict(a0, 9, 1);
+        v94 = v85;
+        v93 = v80;
+        v92 = v43;
+        v102 = (int)&v94;
+    } else {
+        v153 = 0.0f;
+        v117 = 1.0f;
+        v113 = 0.0f;
+        v102 = (int)&v153;
+    }
+    v91 = v102;
+    *(S12 *)&v5 = *(S12 *)v91;
+    ((Unk *)&v28)->Func_00413310();  // EVec3::Normalize
+    ((Unk *)&v59)->Func_00413310();  // EVec3::Normalize
+    ((Unk *)&v5)->Func_00413310();  // EVec3::Normalize
+    Func_0069bf40((int)&v83, (int)&v28, (int)&v59, (int)&v5);
+    Func_006af600(a0, v70);  // lua_pushnumber
+    return 1;
+}
+
+// GetAxisAngleBetween_impl
+int Func_005b3e20(int a0)
+{
+    int v140;
+    S60 v106;
+    float v102;
+    float v96;
+    float v85;
+    float v80;
+    float v43;
+    float v38;
+    float v34;
+    float v24;
+    float v19;
+    float v8;
+    float v157;
+    float v153;
+    float v117;
+    float v113;
+    float v94;
+    int v93;
+    float v92;
+    float v91;
+    float v83;
+    float v70;
+    float v59;
+    float v45;
+    float v39;
+    float v28;
+    float v26;
+    float v21;
+    int v11;
+    S12 v5;
+
+    v11 = Func_006aef20(a0);  // lua_gettop
+    if (!_lh_checkArgs((lua_State *)a0, 6, 9)) {
+        return 0;
+    }
+    v34 = Lua_ToNumberStrict(a0, 1, 0);
+    v24 = Lua_ToNumberStrict(a0, 2, 0);
+    v19 = Lua_ToNumberStrict(a0, 3, 0);
+    v28 = v34;
+    v26 = v24;
+    v21 = v19;
+    v80 = Lua_ToNumberStrict(a0, 4, 0);
+    v43 = Lua_ToNumberStrict(a0, 5, 0);
+    v38 = Lua_ToNumberStrict(a0, 6, 0);
+    v59 = v80;
+    v45 = v43;
+    v39 = v38;
+    if (v11 >= 7) {
+        v102 = Lua_ToNumberStrict(a0, 7, 1);
+        v96 = Lua_ToNumberStrict(a0, 8, 1);
+        v85 = Lua_ToNumberStrict(a0, 9, 1);
+        v117 = v102;
+        v113 = v96;
+        v94 = v85;
+        v140 = (int)&v117;
+    } else {
+        v8 = 0.0f;
+        v157 = 1.0f;
+        v153 = 0.0f;
+        v140 = (int)&v8;
+    }
+    v93 = v140;
+    *(S12 *)&v5 = *(S12 *)v93;
+    ((Unk *)&v28)->Func_00413310();  // EVec3::Normalize
+    ((Unk *)&v59)->Func_00413310();  // EVec3::Normalize
+    ((Unk *)&v5)->Func_00413310();  // EVec3::Normalize
+    Func_0069bf40((int)&v92, (int)&v28, (int)&v59, (int)&v5);
+    Func_006af600(a0, v92);  // lua_pushnumber
+    Func_006af600(a0, v91);  // lua_pushnumber
+    Func_006af600(a0, v83);  // lua_pushnumber
+    Func_006af600(a0, v70);  // lua_pushnumber
+    return 4;
+}
+
+// RotateLike_impl
+int Func_005b4070(int a0)
+{
+    int v148;
+    S40 v144;
+    float v140;
+    float v106;
+    float v102;
+    float v96;
+    float v85;
+    float v80;
+    float v43;
+    float v38;
+    float v34;
+    float v24;
+    float v19;
+    float v8;
+    S12 v157;
+    float v153;
+    float v117;
+    float v113;
+    S16 v94;
+    float v93;
+    float v92;
+    float v91;
+    float v83;
+    float v70;
+    float v59;
+    float v45;
+    float v39;
+    float v28;
+    int v26;
+    float v21;
+    float v11;
+    float v5;
+
+    v26 = Func_006aef20(a0);  // lua_gettop
+    if (!_lh_checkArgs((lua_State *)a0, 9, 9)) {
+        return 0;
+    }
+    v43 = Lua_ToNumberStrict(a0, 1, 0);
+    v38 = Lua_ToNumberStrict(a0, 2, 0);
+    v34 = Lua_ToNumberStrict(a0, 3, 0);
+    v83 = v43;
+    v70 = v38;
+    v59 = v34;
+    v96 = Lua_ToNumberStrict(a0, 4, 0);
+    v85 = Lua_ToNumberStrict(a0, 5, 0);
+    v80 = Lua_ToNumberStrict(a0, 6, 0);
+    v93 = v96;
+    v92 = v85;
+    v91 = v80;
+    v140 = Lua_ToNumberStrict(a0, 7, 0);
+    v106 = Lua_ToNumberStrict(a0, 8, 0);
+    v102 = Lua_ToNumberStrict(a0, 9, 0);
+    v21 = v140;
+    v11 = v106;
+    v5 = v102;
+    ((Unk *)&v83)->Func_00413310();  // EVec3::Normalize
+    ((Unk *)&v93)->Func_00413310();  // EVec3::Normalize
+    Func_0069bfc0((int)&v94, (int)&v83, (int)&v93);
+    v148 = ((Unk *)&v94)->Func_0069bdb0((int)&v157);
+    *(S12 *)&v45 = *(S12 *)v148;
+    v24 = v45;
+    v19 = v39;
+    v8 = v28;
+    ((Unk *)&v21)->Func_0069bbe0((int)&v153, (int)&v24);
+    Func_006af600(a0, v153);  // lua_pushnumber
+    Func_006af600(a0, v117);  // lua_pushnumber
+    Func_006af600(a0, v113);  // lua_pushnumber
+    return 3;
+}
+
+// MathRotateY_impl
+int Func_005b42b0(int a0)
+{
+    S12 v70;
+    int v59;
+    A64 v45;
+    A64 v39;
+    A64 v28;
+    S16 v26;
+    float v21;
+    float v11;
+    int v5;
+
+    v5 = Func_006aef20(a0);  // lua_gettop
+    if (!_lh_checkArgs((lua_State *)a0, 3, 3)) {
+        return 0;
+    }
+    v11 = Lua_ToNumberStrict(a0, 1, 0);
+    v21 = Lua_ToNumberStrict(a0, 2, 0);
+    *(float *)((int)&v26 + 12) = Lua_ToNumberStrict(a0, 3, 0);
+    (*(float *)&v26) = v21;
+    *(float *)((int)&v26 + 4) = 0.0f;
+    *(float *)((int)&v26 + 8) = *(float *)((int)&v26 + 12);
+    memcpy((void *)&v28, (void *)&g_7933e0_c, 64);
+    if (v11 != 0.0f) {
+        v59 = ((Unk *)&v28)->Func_00433e50((int)&v45, Func_00692140((int)&v39, v11));
+        memcpy((void *)&v28, (void *)v59, 64);
+    }
+    *(S12 *)&v26 = *(S12 *)((Unk *)&v28)->Func_004136d0((int)&v70, (int)&v26);  // EMat4::TransformPoint
+    Func_006af600(a0, (*(float *)&v26));  // lua_pushnumber
+    Func_006af600(a0, *(float *)((int)&v26 + 8));  // lua_pushnumber
+    return 2;
+}
+
+// ApplyOrientation_impl
+int Func_005b4490(int a0)
+{
+    S16 v93;
+    S12 v92;
+    A64 v91;
+    A64 v83;
+    S12 v70;
+    A64 v59;
+    S16 v45;
+    S16 v39;
+    float v28;
+    S16 v26;
+    float v21;
+    float v11;
+    int v5;
+
+    v5 = Func_006aef20(a0);  // lua_gettop
+    if (!_lh_checkArgs((lua_State *)a0, 6, 6)) {
+        return 0;
+    }
+    v11 = Lua_ToNumberStrict(a0, 1, 0);
+    v21 = Lua_ToNumberStrict(a0, 2, 0);
+    *(float *)((int)&v26 + 12) = Lua_ToNumberStrict(a0, 3, 0);
+    (*(float *)&v26) = v11;
+    *(float *)((int)&v26 + 4) = v21;
+    *(float *)((int)&v26 + 8) = *(float *)((int)&v26 + 12);
+    v28 = Lua_ToNumberStrict(a0, 4, 0);
+    *(float *)((int)&v39 + 12) = Lua_ToNumberStrict(a0, 5, 0);
+    *(float *)((int)&v39 + 8) = Lua_ToNumberStrict(a0, 6, 0);
+    *(float *)((int)&v45 + 12) = v28;
+    (*(float *)&v39) = *(float *)((int)&v39 + 12);
+    *(float *)((int)&v39 + 4) = *(float *)((int)&v39 + 8);
+    (*(float *)&v45) = (*(float *)&v26);
+    *(float *)((int)&v45 + 4) = *(float *)((int)&v26 + 4);
+    *(float *)((int)&v45 + 8) = *(float *)((int)&v26 + 8);
+    Func_00692300((int)&v59, (int)&v45);
+    (*(float *)&v70) = *(float *)((int)&v45 + 12);
+    *(float *)((int)&v70 + 4) = (*(float *)&v39);
+    *(float *)((int)&v70 + 8) = *(float *)((int)&v39 + 4);
+    Func_00692300((int)&v83, (int)&v70);
+    ((Unk *)&v59)->Func_00433e50((int)&v91, (int)&v83);
+    memcpy((void *)&v59, (void *)&v91, 64);
+    *(int *)((int)&v93 + 12) = ((EMat4 *)&v59)->ToEuler((int)&v92);
+    (*(float *)&v93) = *(float *)*(int *)((int)&v93 + 12);
+    *(float *)((int)&v93 + 4) = *(float *)(*(int *)((int)&v93 + 12) + 4);
+    *(float *)((int)&v93 + 8) = *(float *)(*(int *)((int)&v93 + 12) + 8);
+    Func_006af600(a0, (*(float *)&v93));  // lua_pushnumber
+    Func_006af600(a0, *(float *)((int)&v93 + 4));  // lua_pushnumber
+    Func_006af600(a0, *(float *)((int)&v93 + 8));  // lua_pushnumber
+    return 3;
+}
+
+// InvertOrientation_impl
+int Func_005b4730(int a0)
+{
+    S16 v59;
+    A64 v45;
+    A64 v39;
+    S12 v28;
+    S16 v26;
+    S16 v21;
+    float v11;
+    int v5;
+
+    v5 = Func_006aef20(a0);  // lua_gettop
+    if (!_lh_checkArgs((lua_State *)a0, 3, 3)) {
+        return 0;
+    }
+    v11 = Lua_ToNumberStrict(a0, 1, 0);
+    *(float *)((int)&v21 + 12) = Lua_ToNumberStrict(a0, 2, 0);
+    *(float *)((int)&v21 + 8) = Lua_ToNumberStrict(a0, 3, 0);
+    *(float *)((int)&v26 + 12) = v11;
+    (*(float *)&v21) = *(float *)((int)&v21 + 12);
+    *(float *)((int)&v21 + 4) = *(float *)((int)&v21 + 8);
+    (*(float *)&v26) = *(float *)((int)&v26 + 12);
+    *(float *)((int)&v26 + 4) = (*(float *)&v21);
+    *(float *)((int)&v26 + 8) = *(float *)((int)&v21 + 4);
+    *(int *)((int)&v59 + 12) = ((EMat4 *)((Unk *)Func_00692300((int)&v45, (int)&v26))->Func_006927c0((int)&v39))->ToEuler((int)&v28);
+    (*(float *)&v59) = *(float *)*(int *)((int)&v59 + 12);
+    *(float *)((int)&v59 + 4) = *(float *)(*(int *)((int)&v59 + 12) + 4);
+    *(float *)((int)&v59 + 8) = *(float *)(*(int *)((int)&v59 + 12) + 8);
+    Func_006af600(a0, (*(float *)&v59));  // lua_pushnumber
+    Func_006af600(a0, *(float *)((int)&v59 + 4));  // lua_pushnumber
+    Func_006af600(a0, *(float *)((int)&v59 + 8));  // lua_pushnumber
+    return 3;
+}
 
 // ShootEntityAtTarget_impl
 int Func_005b50b0(int a0)
@@ -409,6 +1007,143 @@ int Func_005b8f20(int a0)
     }
 }
 
+// FindNearestEntity_impl
+int Func_005b9d10(int a0)
+{
+    int v236;
+    S20 v232;
+    int v227;
+    int v223;
+    S20 v198;
+    int v194;
+    int v190;
+    int v148;
+    int v144;
+    int v140;
+    int v106;
+    int v102;
+    int v96;
+    S12 v85;
+    S12 v80;
+    S12 v43;
+    S12 v38;
+    S12 v34;
+    S512 v24;
+    int v19;
+    float v8;
+    int v157;
+    int v153;
+    int v117;
+    int v113;
+    int v94;
+    float v93;
+    int v92;
+    int v91;
+    S12 v83;
+    unsigned char v70;
+    float v59;
+    int v45;
+    float v39;
+    int v28;
+    float v26;
+    S12 v21;
+    int v11;
+    int v5;
+
+    v5 = Func_006aef20(a0);  // lua_gettop
+    if (!_lh_checkArgs((lua_State *)a0, 2, 4)) {
+        return 0;
+    }
+    v28 = Lua_LSOToEntity(a0, 1, 0, 0);
+    if (v28 == 0) {
+        return 0;
+    }
+    v59 = Lua_ToNumberStrict(a0, 2, 0);
+    v11 = (v5 >= 3 ? Lua_ToStringStrict(a0, 3, 1) : 0);
+    v94 = (v5 >= 4 ? Lua_LSOToEntity(a0, 4, 1, 0) : 0);
+    if (v11 != 0 && !*(char *)v11) {
+        v11 = 0;
+    }
+    v93 = (v59 < 0.0f ? 1e+11f : v59);
+    v106 = *(int *)(v28 + 16);
+    *(S12 *)&v21 = *(S12 *)(v106 + 64);
+    v140 = TlsGetValue(g_795868);
+    if (v140 != (int)&g_795870_c) {
+        v144 = 0;
+    }
+    if (v140 != 0) {
+        v148 = v140;
+        goto L_5b9e98;
+    }
+    v148 = (int)&g_795870_c;
+    L_5b9e98:;
+    v91 = 0;
+    ((Unk *)&v83)->Func_00408d40(v148);
+    v92 = ((Unk *)(*(int *)&v83))->Func_00408ca0(0, 4);
+    ((EDomain *)*(int *)(g_78bc20 + 0x81b4))->GetEntitiesWithinDistance((int)&v21, v93, 1, (int)&v92);
+    v45 = 0;
+    v26 = 1e+11f;
+    v39 = -1.0f;
+    if (v94 != 0) {
+        v190 = *(int *)(v28 + 16);
+        *(S12 *)&v38 = *(S12 *)(v190 + 64);
+        v194 = *(int *)(v94 + 16);
+        *(S12 *)&v34 = *(S12 *)(v194 + 64);
+        v39 = ((Unk *)((Unk *)&v34)->Func_00401e20((int)&v43, (int)&v38))->Func_004134e0();  // EVec3::Length
+    }
+    v70 = 0;
+    v117 = (int)&v92;
+    v113 = 0;
+    Space<24>();
+    for (; v223 = *(int *)(v117 + 4), Bool((int)((unsigned int)v113 < v223)); v113 = v113 + 1) {
+        v153 = *(int *)((Iter<0, 0, 4> *)&v117)->At();
+        if (v153 == v28) {
+            continue;
+        }
+        v157 = *(int *)(v153 + 12);
+        if (v157 != 0) {
+            Func_006afb00(a0, *(short *)(v157 + 32));  // lua_getref
+            Func_006af7b0(a0, "Type");  // lua_pushstring
+            Func_006af930(a0, -2);  // lua_gettable
+            if (!Func_006af240(a0, -1)) {  // lua_isstring
+                continue;
+            }
+            (int)strncpy((char *)(int)&v24, (const char *)Func_006af410(a0, -1), 0x200);  // lua_tostring
+            *(char *)((char *)&v24 + 511) = 0;
+            Func_006aef40(a0, -3);  // lua_settop
+            if (v11 != 0 && _stricmp((const char *)(int)&v24, (const char *)v11)) {
+                continue;
+            }
+            v227 = *(int *)(v153 + 16);
+            *(S12 *)&v80 = *(S12 *)(v227 + 64);
+            v8 = ((Unk *)((Unk *)&v80)->Func_00401e20((int)&v85, (int)&v21))->Func_004134e0();  // EVec3::Length
+            if (v153 == v94) {
+                v70 = 1;
+                continue;
+            }
+            if (v8 < v39 || (v8 == v39 && !v70)) {
+                continue;
+            }
+            if (v45 == 0 || v8 < v26) {
+                v45 = v153;
+                v26 = v8;
+            }
+        }
+    }
+    if (v45 != 0) {
+        v236 = *(int *)(v45 + 12);
+        Func_006afb00(a0, *(short *)(v236 + 32));  // lua_getref
+        v96 = 1;
+        ((Unk *)&v83)->Func_00408db0();
+        return v96;
+    } else {
+        v102 = 0;
+        ((Unk *)&v83)->Func_00408db0();
+        return v102;
+    }
+    return ((Unk *)&v83)->Func_00408db0();
+}
+
 int Func_005bb240(int a0, int a1)
 {
     int v11;
@@ -438,6 +1173,170 @@ int Class_00407c90::Func_005bb2a0()
         }
     }
     return Func_00408960(8, 0);
+}
+
+// foreach_lso
+int Func_005bb2f0(int a0)
+{
+    int v153;
+    int v117;
+    int v113;
+    int v94;
+    int v93;
+    int v92;
+    int v91;
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    unsigned char v39;
+    int v28;
+    S8 v26;
+    int v21;
+    unsigned char v11;
+    int v5;
+
+    v5 = Func_006aef20(a0);  // lua_gettop
+    if (!_lh_checkArgs((lua_State *)a0, 1, 3)) {
+        return 0;
+    }
+    if (v5 >= 2) {
+        if (Lua_ToNumberStrict(a0, 2, 1) != 0.0f) {
+            v113 = 1;
+        } else {
+            v113 = 0;
+        }
+        v117 = v113;
+    } else {
+        v117 = 0;
+    }
+    *(char *)((char *)&v26 + 7) = (unsigned char)v117;
+    v21 = a0;
+    v11 = v5 >= 3;
+    v91 = g_78bc20 + 0x9b48;
+    v28 = v91;
+    if (!K(0)) {
+        v153 = v70;
+        v153 = *(int *)(v28 + 16);
+    } else {
+        v153 = v83;
+        v153 = *(int *)(v28 + 20);
+    }
+    (*(int *)&v26) = v153;
+    for (; Bool((int)((*(int *)&v26) != 0)); v94 = (int)&v26, v93 = v28, v92 = *(int *)v94, *(int *)v94 = *(int *)*(int *)v94) {
+        v45 = *(int *)((*(int *)&v26) + 8);
+        Func_006af030(v21, 1);  // lua_pushvalue
+        if (v11) {
+            Func_006af030(v21, 3);  // lua_pushvalue
+        }
+        Lua_PushLSO((lua_State *)v21, (EScriptObject *)v45);
+        v59 = Func_006b08e0(v21, (int)(v11 != 0) + 1, 1);  // lua_call
+        v39 = Func_006af080(v21, -1) != 1;  // lua_type
+        Func_006aef40(v21, -2);  // lua_settop
+        if (v59 != 0) {
+            Lua_GetFrameInfo((lua_State *)a0);
+            return 0;
+        } else {
+            if (v39) {
+                Lua_PushLSO((lua_State *)v21, (EScriptObject *)v45);
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
+// foreach_entity_unsafe
+int Func_005bb4c0(int a0)
+{
+    S24 v140;
+    int v106;
+    S16 v102;
+    int v96;
+    int v85;
+    S12 v80;
+    int v43;
+    int v38;
+    int v34;
+    int v24;
+    int v19;
+    int v8;
+    int v157;
+    int v153;
+    int v117;
+    S8 v113;
+    int v94;
+    int v93;
+    unsigned char v92;
+    int v91;
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    int v9228;
+    int v28;
+    int v26;
+    int v21;
+    S12 v11;
+    int v5;
+
+    v5 = Func_006aef20(a0);  // lua_gettop
+    if (!_lh_checkArgs((lua_State *)a0, 1, 1)) {
+        return 0;
+    }
+    v28 = a0;
+    v8 = TlsGetValue(g_795868);
+    if (v8 != (int)&g_795870_c) {
+        v19 = 0;
+    }
+    if (v8 != 0) {
+        v24 = v8;
+        goto L_5bb533;
+    }
+    v24 = (int)&g_795870_c;
+    L_5bb533:;
+    v21 = 0;
+    ((Unk *)&v11)->Func_00408d40(v24);
+    v26 = ((Unk *)(*(int *)&v11))->Func_00408ca0(0, 4);
+    v34 = *(int *)(g_78bc20 + 0x1cc);
+    v38 = *(int *)v34;
+    v43 = *(int *)(v38 + 0x168);
+    ((EEntityIter *)&v70)->Construct(v43, 1, 0);
+    for (; v85 = v59, Bool((int)((unsigned int)v45 < ((unsigned int)*(int *)v85 >> 5 & 0x7ffffff))); ((Unk *)&v70)->Func_00420210()) {  // EEntityIter::operator++()
+        v96 = *(int *)((Iter<8, 8, 8> *)&v83)->At();
+        (*(int *)&v113) = v96;
+        ((Unk *)&v26)->Func_005bb710((int)&v113);
+    }
+    ((EEntityIter *)&v70)->Destruct();
+    v91 = (int)&v26;
+    v83 = 0;
+    for (; v106 = *(int *)(v91 + 4), Bool((int)((unsigned int)v83 < v106)); v83 = v83 + 1) {
+        v94 = *(int *)((Iter<0, 0, 8> *)&v91)->At();
+        Func_006af030(v28, 1);  // lua_pushvalue
+        if (!Lua_PushEntity(v28, v94, 1)) {
+            Func_006aef40(v28, -3);  // lua_settop
+            continue;
+        }
+        v93 = Func_006b08e0(v28, 1, 1);  // lua_call
+        v92 = Func_006af080(v28, -1) != 1;  // lua_type
+        Func_006aef40(v28, -2);  // lua_settop
+        if (v93 != 0) {
+            Lua_GetFrameInfo((lua_State *)a0);
+            v117 = 0;
+            ((Unk *)&v11)->Func_00408db0();
+            return v117;
+        } else {
+            if (v92) {
+                Lua_PushEntity(v28, v94, 0);
+                v153 = 1;
+                ((Unk *)&v11)->Func_00408db0();
+                return v153;
+            }
+        }
+    }
+    v157 = 0;
+    ((Unk *)&v11)->Func_00408db0();
+    return v157;
 }
 
 int Class_005bb710::Func_005bb710(int a0)
@@ -499,6 +1398,54 @@ int Func_005bc710(int a0)
         Func_006af700(a0, 0);  // lua_pushid
     }
     return 1;
+}
+
+// SetSkeletonScale_impl
+int Func_005bca70(int a0)
+{
+    int v92;
+    int v91;
+    float v83;
+    float v70;
+    float v59;
+    float v45;
+    float v39;
+    float v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v5 = Func_006aef20(a0);  // lua_gettop
+    if (!_lh_checkArgs((lua_State *)a0, 4, 5)) {
+        return 0;
+    }
+    v21 = Lua_LSOToMesh(a0, 1, 0);
+    if (v21 == 0) {
+        return 0;
+    }
+    v83 = Lua_ToNumberStrict(a0, 2, 0);
+    v70 = Lua_ToNumberStrict(a0, 3, 0);
+    v59 = Lua_ToNumberStrict(a0, 4, 0);
+    v45 = v83;
+    v39 = v70;
+    v28 = v59;
+    v11 = (v5 >= 5 ? (unsigned int)Lua_ToNumberStrict(a0, 5, 1) : 0);
+    if ((unsigned int)v11 < 0 || (unsigned int)v11 >= ((unsigned int)*(int *)(v21 + 84) >> 5 & 0x7ffffff)) {
+        v91 = *(int *)(v21 + 24);
+        v92 = *(int *)v91;
+        Lua_DoCallStackDump((lua_State *)a0, 0, 0);
+        return 0;
+    }
+    v26 = ((int *)*(int *)(v21 + 92))[v11];
+    if (v45 == *(float *)(v26 + 20) || v39 == *(float *)(v26 + 24) || v28 == *(float *)(v26 + 28)) {
+        return 0;
+    }
+    *(S12 *)(v26 + 20) = *(S12 *)&v45;
+    ((Bits8<0, 1> *)&*(unsigned char *)(v26 + 60))->v = 1;
+    ((ESkeleton *)v26)->Transform();
+    ((EMesh *)v21)->UpdateDynamicBoundingBox();
+    return 0;
 }
 
 // MakeDialogFile_impl

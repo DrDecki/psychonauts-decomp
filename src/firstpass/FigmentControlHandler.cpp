@@ -10,6 +10,8 @@ struct S52 { int m[13]; };
 
 // globals, named after their address
 extern char g_70a4e4_c;
+extern float g_78bbf0_f;
+extern float g_78bbf4_f;
 extern int g_78bbe8;
 extern int g_78bbec;
 extern int g_78bc20;
@@ -43,14 +45,19 @@ struct V11_iiii {
 struct Unk {
     int Func_00408960(int, int);
     int Func_00408bc0(int, int, int);
+    int Func_0042b7d0(int, int);
+    int Func_00445a90(float, float, float, float);
     int Func_004e5d70();
     int Func_004f2f40();
     int Func_004f2f50(int);
     int Func_004f2f80();
+    int Func_004f3460();
     int Func_004f6a90();
     int Func_004f6af0(int);
     int Func_006846c0(int, int, int, int, int, int);
 };
+
+int Func_00405930(int);
 
 class Class_00407c90 : public Unk {
 public:
@@ -72,11 +79,13 @@ public:
 class EControlHandler : public Unk {
 public:
     bool Activate(void *);
+    int Construct(GameApp *);
     bool Deactivate();
 };
 
 class EFigmentControlHandler : public Unk {
 public:
+    int Construct(GameApp *gameApp);
     int Func_004f2f40();
     int Func_004f2f50(int a0);
     void Destruct();
@@ -86,22 +95,26 @@ public:
     bool Activate(void *a0);
     void Startup();
     void resetZoom();
+    void HandleControls_Internal(Input &input);
     int getFigmentValue(int a0);
     static bool NewSelectionCallback();
     int getCurrentSelectionUnZoomedPosition(int a0);
     bool Deactivate();
 
     int m_0;
-    char pad4[0x22c];
+    char pad4[0x19];
+    unsigned char m_1d;
+    char pad1e[0x212];
     unsigned char m_230;
     unsigned char m_231;
     unsigned char m_232;
-    char pad233[0x5];
+    char pad233[0x1];
+    float m_234;
     float m_238;
     float m_23c;
     float m_240;
     int m_244;
-    char pad248[0x4];
+    float m_248;
     float m_24c;
     int m_250;
     unsigned char m_254;
@@ -146,6 +159,11 @@ public:
     int GetTextureHandle(unsigned int, ETexAnimInfo *);
 };
 
+class EListBase : public Unk {
+public:
+    int FindIndex(unsigned int);
+};
+
 class ERenderer : public Unk {
 public:
     int DeleteTexture(int, int);
@@ -164,6 +182,7 @@ public:
 class GameApp : public Unk {
 public:
     int OverrideIngameLoading(int);
+    int SetUIControlHandler(CONTROL_HANDLER_TYPE);
 };
 
 // EFigmentInfo::EFigmentInfo()
@@ -192,6 +211,160 @@ void EFigmentInfo::ParseData(const char *str)
     if (v5 != 0) {
         sscanf((const char *)v5, "self.GIOColNum=%d", (int)this + 4);
     }
+}
+
+// EFigmentControlHandler::EFigmentControlHandler(GameApp*)
+int EFigmentControlHandler::Construct(GameApp *gameApp)
+{
+    int v209;
+    int v205;
+    int v201;
+    int v176;
+    int v172;
+    int v167;
+    int v163;
+    int v127;
+    int v123;
+    int v88;
+    int v52;
+    int v216;
+    int v212;
+    int v189;
+    int v185;
+    int v181;
+    int v137;
+    int v133;
+    int v31;
+    int v25;
+    int v12;
+    int v7;
+    int v236;
+    int v232;
+    int v227;
+    S16 v223;
+    S16 v198;
+    S16 v194;
+    float v190;
+    float v148;
+    float v144;
+    float v140;
+    float v106;
+    float v102;
+    float v96;
+    float v85;
+    float v80;
+    float v43;
+    float v38;
+    float v34;
+    float v24;
+    float v19;
+    float v8;
+    float v157;
+    float v153;
+    float v117;
+    float v113;
+    float v94;
+    float v93;
+    float v92;
+    float v91;
+    float v83;
+    float v70;
+    float v59;
+    float v45;
+    float v39;
+    float v28;
+    float v26;
+    float v21;
+    float v11;
+    int v5;
+
+    ((EControlHandler *)this)->Construct(gameApp);
+    m_0 = (int)&g_70a4e4_c;
+    v227 = (int)this + 0x2b8;
+    ((Unk *)v227)->Func_0042b7d0(0, 0);
+    *(int *)(v227 + 8) = 0;
+    m_1d = 1;
+    m_28c = 0;
+    m_274 = 0.0f;
+    m_25c = 0;
+    m_254 = 0;
+    m_258 = 0;
+    m_26c = 0.0f;
+    m_250 = 0;
+    m_24c = 0.0f;
+    m_290 = 0;
+    m_248 = 0.0f;
+    v5 = 0;
+    for (; v5 < 4; v5 = v5 + 1) {
+        ((int *)((int)this + 0x294))[v5] = 0;
+    }
+    m_230 = 0;
+    m_231 = 0;
+    m_232 = 0;
+    m_240 = 0.0f;
+    m_2b4 = 0;
+    m_23c = 0.0f;
+    m_234 = 0.0f;
+    v28 = 1.0f;
+    v26 = 0.0f;
+    v21 = 0.4f;
+    v11 = 1.0f;
+    v7 = (int)this + 0x2b8;
+    v232 = ((Unk *)v7)->Func_00408bc0(16, 1, 0);
+    (v236 = (v232 << 4) + *(int *)(v7 + 8)) ? (*(S16 *)v236 = *(S16 *)&v28, v236) : 0;
+    v70 = 0.65882355f;
+    v59 = 1.0f;
+    v45 = 0.0f;
+    v39 = 1.0f;
+    v31 = (int)this + 0x2b8;
+    v12 = ((Unk *)v31)->Func_00408bc0(16, 1, 0);
+    (v25 = (v12 << 4) + *(int *)(v31 + 8)) ? (*(S16 *)v25 = *(S16 *)&v70, v25) : 0;
+    v93 = 0.6862745f;
+    v92 = 0.3764706f;
+    v91 = 1.0f;
+    v83 = 1.0f;
+    v181 = (int)this + 0x2b8;
+    v133 = ((Unk *)v181)->Func_00408bc0(16, 1, 0);
+    (v137 = (v133 << 4) + *(int *)(v181 + 8)) ? (*(S16 *)v137 = *(S16 *)&v93, v137) : 0;
+    v153 = 0.3647059f;
+    v117 = 0.34901962f;
+    v113 = 1.0f;
+    v94 = 1.0f;
+    v212 = (int)this + 0x2b8;
+    v185 = ((Unk *)v212)->Func_00408bc0(16, 1, 0);
+    (v189 = (v185 << 4) + *(int *)(v212 + 8)) ? (*(S16 *)v189 = *(S16 *)&v153, v189) : 0;
+    v24 = 0.8235294f;
+    v19 = 0.28235295f;
+    v8 = 1.0f;
+    v157 = 1.0f;
+    v88 = (int)this + 0x2b8;
+    v216 = ((Unk *)v88)->Func_00408bc0(16, 1, 0);
+    (v52 = (v216 << 4) + *(int *)(v88 + 8)) ? (*(S16 *)v52 = *(S16 *)&v24, v52) : 0;
+    v80 = 0.0f;
+    v43 = 0.8235294f;
+    v38 = 1.0f;
+    v34 = 1.0f;
+    v163 = (int)this + 0x2b8;
+    v123 = ((Unk *)v163)->Func_00408bc0(16, 1, 0);
+    (v127 = (v123 << 4) + *(int *)(v163 + 8)) ? (*(S16 *)v127 = *(S16 *)&v80, v127) : 0;
+    v106 = 0.0f;
+    v102 = 1.0f;
+    v96 = 0.68235296f;
+    v85 = 1.0f;
+    v176 = (int)this + 0x2b8;
+    v167 = ((Unk *)v176)->Func_00408bc0(16, 1, 0);
+    (v172 = (v167 << 4) + *(int *)(v176 + 8)) ? (*(S16 *)v172 = *(S16 *)&v106, v172) : 0;
+    v190 = 0.58431375f;
+    v148 = 1.0f;
+    v144 = 0.5647059f;
+    v140 = 1.0f;
+    v209 = (int)this + 0x2b8;
+    v201 = ((Unk *)v209)->Func_00408bc0(16, 1, 0);
+    (v205 = (v201 << 4) + *(int *)(v209 + 8)) ? (*(S16 *)v205 = *(S16 *)&v190, v205) : 0;
+    ((Unk *)((int)this + 0x2b8))->Func_004f6af0(((Unk *)&v194)->Func_00445a90(1.0f, 0.3019608f, 0.02745098f, 1.0f));
+    ((Unk *)((int)this + 0x2b8))->Func_004f6af0(((Unk *)&v198)->Func_00445a90(1.0f, 0.23137255f, 0.72156864f, 1.0f));
+    ((Unk *)((int)this + 0x2b8))->Func_004f6af0(((Unk *)&v223)->Func_00445a90(1.0f, 0.6666667f, 0.8784314f, 1.0f));
+    return (int)this;
 }
 
 int EFigmentControlHandler::Func_004f2f40()
@@ -331,6 +504,247 @@ void EFigmentControlHandler::resetZoom()
 {
     m_240 = 0.0f;
     m_24c = 2.5e+02f;
+}
+
+// EFigmentControlHandler::HandleControls_Internal(Input&)
+void EFigmentControlHandler::HandleControls_Internal(Input &input)
+{
+    float v106;
+    float v102;
+    int v96;
+    int v85;
+    int v80;
+    int v43;
+    int v38;
+    int v34;
+    int v24;
+    int v19;
+    int v8;
+    float v157;
+    float v153;
+    int v117;
+    int v113;
+    int v94;
+    float v93;
+    float v92;
+    int v91;
+    float v83;
+    float v70;
+    float v59;
+    int v45;
+    float v39;
+    float v28;
+    int v26;
+    float v21;
+    float v11;
+    int v5;
+
+    if (m_244 != -1 && *(unsigned char *)((int)&input + 28)) {
+        if (m_244 == 0) {
+            *(unsigned char *)((int)&input + 29) = 0;
+            *(unsigned char *)((int)&input + 28) = 1;
+        } else {
+            if (m_244 == 1) {
+                *(unsigned char *)((int)&input + 29) = 1;
+                *(unsigned char *)((int)&input + 28) = 0;
+            } else {
+                if (m_244 == 2) {
+                    *(unsigned char *)((int)&input + 22) = 49;
+                    *(unsigned char *)((int)&input + 28) = 0;
+                } else {
+                    if (m_244 == 3) {
+                        *(unsigned char *)((int)&input + 23) = 49;
+                        *(unsigned char *)((int)&input + 28) = 0;
+                    }
+                }
+            }
+        }
+    } else {
+        if ((unsigned char)Func_00405930(0x102) && *(unsigned char *)((int)&input + 28)) {
+            *(unsigned char *)((int)&input + 28) = 0;
+        }
+    }
+    if (*(unsigned char *)((int)&input + 29) && m_254) {
+        *(unsigned char *)((int)&input + 29) = 0;
+        *(unsigned char *)((int)&input + 28) = 1;
+    }
+    if (*(unsigned char *)((int)&input + 28) && m_238 >= g_78bbf4_f) {
+        m_254 = (m_254 ? 0 : 1);
+        m_26c = 0.0f;
+        if (m_254) {
+            Func_004f3460();  // EFigmentControlHandler::resetZoom()
+        }
+        *(unsigned char *)((int)&input + 28) = 0;
+    }
+    if (*(unsigned char *)((int)&input + 29) && !m_254) {
+        ((GameApp *)g_78bc20)->SetUIControlHandler((CONTROL_HANDLER_TYPE)(-1));
+        *(unsigned char *)((int)&input + 29) = 0;
+        return;
+    }
+    v83 = 1.1e+03f;
+    m_238 = m_238 + RetF(*(float *)(g_78bc20 + 0x14c) * 1e+03f);
+    m_234 = m_234 + RetF(*(float *)(g_78bc20 + 0x14c) * 1e+03f);
+    v11 = m_238 / v83;
+    if (v11 > 1.0f) {
+        v11 = 1.0f;
+    }
+    v92 = m_234 / 3e+02f;
+    if (v92 > 1.0f) {
+        v92 = 1.0f;
+    }
+    m_274 = (m_270 - m_274) * v11 + m_274;
+    v70 = 0.65f;
+    if (v11 < v70) {
+        return;
+    }
+    v39 = 0.1f;
+    v117 = ((EListBase *)(g_78bc20 + 0x20c))->FindIndex(*(int *)(g_78bc20 + 0x83ac) - 1);
+    v26 = *(int *)(v117 + 8);
+    v94 = (int)m_2a4 * (int)m_2a8;
+    v91 = m_25c / v94;
+    if ((m_25c % v94)) {
+        v91 = v91 + 1;
+    }
+    v21 = m_2a8 * g_78bbf0_f;
+    m_248 = (float)v91 * v21;
+    v102 = KD(m_270) / m_248;
+    v93 = (float)v91 * K((float)fabs(v102));
+    v93 = v93 + 1.0f;
+    v5 = (int)v93;
+    if (!m_254) {
+        if (*(unsigned char *)((int)&input + 23) > 48 && v11 > v70) {
+            v153 = m_270 - v21;
+            if (-m_248 < v153) {
+                m_270 = v153;
+                m_238 = 0.0f;
+                m_258 = v5 * v94;
+                v5 = v5 + 1;
+            }
+            *(unsigned char *)((int)&input + 23) = 0;
+        }
+        if (*(unsigned char *)((int)&input + 22) > 48 && v11 > v70) {
+            v157 = m_270 + v21;
+            if (v157 <= 0.0f) {
+                m_270 = v157;
+                m_238 = 0.0f;
+                m_258 = (v5 - 2) * v94;
+                v5 = v5 - 1;
+            }
+            *(unsigned char *)((int)&input + 22) = 0;
+        }
+    }
+    v28 = (float)*(int *)((int)&input + 12) / 1e+02f;
+    v59 = (float)*(int *)&input / 1e+02f;
+    v113 = v5 * v94;
+    v45 = v5 * v94 - v94;
+    m_2b4 = v45;
+    if (v113 > m_25c) {
+        v113 = m_25c;
+    }
+    v106 = RetF((float)fabs(v28));
+    if (v106 > (float)K((float)fabs(v59))) {
+        v59 = 0.0f;
+    } else {
+        v28 = 0.0f;
+    }
+    if ((float)(float)fabs(v28) < v39 && (float)(float)fabs(v59) < v39) {
+        if (*(int *)((int)&input + 76) == 0x4650) {
+            v59 = 1.0f;
+        } else {
+            if (*(int *)((int)&input + 76) == 0) {
+                v59 = -1.0f;
+            } else {
+                if (*(int *)((int)&input + 76) == 0x2328) {
+                    v28 = 1.0f;
+                } else {
+                    if (*(int *)((int)&input + 76) == 0x6978) {
+                        v28 = -1.0f;
+                    }
+                }
+            }
+        }
+    }
+    if ((float)(float)fabs(v28) > v39 && v92 == 1.0f) {
+        if (v28 > 0.0f) {
+            if (m_258 < v113 - 1) {
+                if (m_254) {
+                    v8 = m_258 / (int)m_2a8;
+                    v19 = m_258 - (int)m_2a8 * v8;
+                    if (v19 < (int)m_2a8 - 1) {
+                        m_258 = m_258 + 1;
+                    }
+                } else {
+                    m_258 = m_258 + 1;
+                }
+                ((V11_iiii *)*(int *)(g_78bc20 + 0x198))->Call(*(int *)(g_78bc20 + 0x8444), 0, 0);
+            }
+        } else {
+            if (v28 < 0.0f && m_258 > v45) {
+                if (m_254) {
+                    v24 = m_258 / (int)m_2a8;
+                    v34 = m_258 - (int)m_2a8 * v24;
+                    if (v34 > 0) {
+                        m_258 = m_258 - 1;
+                    }
+                } else {
+                    m_258 = m_258 - 1;
+                }
+                ((V11_iiii *)*(int *)(g_78bc20 + 0x198))->Call(*(int *)(g_78bc20 + 0x8444), 0, 0);
+            }
+        }
+        m_234 = 0.0f;
+    } else {
+        if ((float)(float)fabs(v59) > v39 && v92 == 1.0f) {
+            if (v59 > 0.0f) {
+                v38 = (int)m_2a8 + m_258;
+                if (v38 >= v113) {
+                    if (!m_254) {
+                        v43 = 1;
+                        for (; v43 < 4; v43 = v43 + 1) {
+                            v38 = m_258 - (int)m_2a8 * ((int)m_2a4 - v43);
+                            if (v38 >= v45) {
+                                m_258 = v38;
+                                ((V11_iiii *)*(int *)(g_78bc20 + 0x198))->Call(*(int *)(g_78bc20 + 0x8444), 0, 0);
+                                break;
+                            }
+                        }
+                    }
+                } else {
+                    m_258 = v38;
+                    ((V11_iiii *)*(int *)(g_78bc20 + 0x198))->Call(*(int *)(g_78bc20 + 0x8444), 0, 0);
+                }
+            } else {
+                if (v59 < 0.0f) {
+                    v80 = m_258 - (int)m_2a8;
+                    if (v80 < v45) {
+                        if (!m_254) {
+                            v85 = 1;
+                            for (; v85 < 4; v85 = v85 + 1) {
+                                v80 = (int)m_2a8 * ((int)m_2a4 - v85) + m_258;
+                                if (v80 < v113) {
+                                    m_258 = v80;
+                                    ((V11_iiii *)*(int *)(g_78bc20 + 0x198))->Call(*(int *)(g_78bc20 + 0x8444), 0, 0);
+                                }
+                            }
+                        }
+                    } else {
+                        m_258 = m_258 - (int)m_2a8;
+                        ((V11_iiii *)*(int *)(g_78bc20 + 0x198))->Call(*(int *)(g_78bc20 + 0x8444), 0, 0);
+                    }
+                }
+            }
+            m_234 = 0.0f;
+        }
+    }
+    if (m_254 && (v59 != 0.0f || v28 != 0.0f) && m_240 >= 3e+02f) {
+        m_240 = 0.0f;
+    }
+    v96 = 0;
+    for (; v96 < 12; v96 = v96 + 1) {
+        if (*(unsigned char *)((int)&input + v96 + 28)) {
+            *(unsigned char *)((int)&input + v96 + 28) = 0;
+        }
+    }
 }
 
 // EFigmentControlHandler::getFigmentValue(int)

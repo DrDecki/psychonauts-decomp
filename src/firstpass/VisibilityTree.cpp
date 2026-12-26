@@ -10,6 +10,11 @@ struct S60 { int m[15]; };
 
 __declspec(align(16)) struct A64 { int m[16]; };
 
+struct N4 {
+    char m[4];
+    void *operator new[](unsigned int size) { return _aligned_malloc(size, 16); }
+};
+
 // globals, named after their address
 extern char g_705540_c;
 extern char g_7914d0_c;
@@ -40,6 +45,8 @@ struct Unk {
     int Func_00418ca0(int, int, int, int);
     void Func_00489bb0(int, unsigned char);
     void Func_00489c50();
+    void Func_00489e20(int, int);
+    void Func_00489eb0();
     void Func_0048a130();
     int Func_0048a140();
     void Func_0048a170();
@@ -86,6 +93,28 @@ public:
 
     char pad0[0x14];
     int m_14;
+};
+
+class Class_00489e20 : public Unk {
+public:
+    void Func_00489e20(int a0, int a1);
+
+    char pad0[0x4];
+    int m_4;
+    char pad8[0x4];
+    int m_c;
+    int m_10;
+};
+
+class Class_00489eb0 : public Unk {
+public:
+    void Func_00489eb0();
+
+    char pad0[0x4];
+    int m_4;
+    char pad8[0x4];
+    int m_c;
+    int m_10;
 };
 
 class Class_0048a130 : public Unk {
@@ -214,11 +243,12 @@ class EVisibilityTree : public Unk {
 public:
     int Construct();
     void Destruct();
-    int TestLeafVisible(unsigned int);
+    int TestLeafVisible(unsigned int a0);
 
     int m_0;
     int m_4;
     int m_8;
+    int m_c;
 };
 
 class GameApp : public Unk {
@@ -245,6 +275,26 @@ void EVisibilityTree::Destruct()
     m_4 = 0;
     delete (D_0069cff0 *)m_0;
     m_0 = 0;
+}
+
+// EVisibilityTree::TestLeafVisible(unsigned int)
+int EVisibilityTree::TestLeafVisible(unsigned int a0)
+{
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    if ((unsigned int)m_c > a0) {
+        v11 = m_c;
+        v5 = a0;
+    } else {
+        v11 = a0;
+        v5 = m_c;
+    }
+    v21 = *(int *)(m_0 + 24) - v5;
+    v26 = m_8 - ((unsigned int)((v21 + 1) * v21) >> 1) + (v11 - v5);
+    return (int)((K(1 << (unsigned int)v26 % 32) & ((int *)*(int *)(m_4 + 4))[(unsigned int)v26 >> 5]) != 0);
 }
 
 // EVisibilityCache::EVisibilityCache()
@@ -318,6 +368,31 @@ bool Func_00489d00(int a0)
         ((Unk *)*(int *)(g_78bc20 + 0x1c4))->Func_00418ca0(((Unk *)&v11)->Func_00402040(a0), 0, (int)&g_7914d0_c, 0);
     }
     return true;
+}
+
+void Class_00489e20::Func_00489e20(int a0, int a1)
+{
+    m_10 = a0;
+    if (a0 == 0) {
+        m_c = 0;
+    } else {
+        m_c = ((unsigned int)(a0 - 1) >> 5) + 1;
+    }
+    if ((unsigned int)m_c <= 1) {
+        m_4 = (int)this + 8;
+        return;
+    }
+    m_4 = ((int)new N4[m_c]);
+}
+
+void Class_00489eb0::Func_00489eb0()
+{
+    int v5;
+
+    v5 = (unsigned int)m_10 % 32;
+    if ((unsigned int)m_c > 0 && v5 != 0) {
+        *(int *)AtN<4>(m_4 + -4, m_c) = *(int *)(m_c * 4 + (m_4 + -4)) & ~(-1 << v5);
+    }
 }
 
 // BitArray::BitArray(unsigned int, EMemType)

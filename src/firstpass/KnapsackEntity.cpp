@@ -8,6 +8,8 @@ struct S60 { int m[15]; };
 
 // globals, named after their address
 extern char g_713184_c;
+extern double g_703698_d;
+extern float g_703d0c_f;
 extern float g_780c08_f_a[];
 extern int g_78bc20;
 
@@ -27,6 +29,7 @@ struct Unk {
     int Func_00494c10();
     int Func_005eaad0();
     void Func_005eab60();
+    int Func_005eabc0(float);
     bool Func_005eaf50(int);
     bool Func_005eaf60();
     int Func_005eaf70(int);
@@ -71,6 +74,7 @@ public:
     int Construct(EDomain *, const char *);
     int Destruct();
     int InitEntity(EDomain *);
+    int ProcessFrame(float);
 };
 
 class EKnapsackEntity : public Unk {
@@ -84,6 +88,7 @@ public:
     int Destruct();
     void InitAnims();
     void deflect(float a0, float a1);
+    void ProcessFrame(float a0);
     void RequestRender();
 
     int m_0;
@@ -96,8 +101,9 @@ public:
     int m_70;
     char pad74[0x18];
     int m_8c;
-    char pad90[0x4];
+    float m_90;
     int m_94;
+    float m_98;
 };
 
 class EMesh : public Unk {
@@ -483,6 +489,91 @@ void EKnapsackEntity::deflect(float a0, float a1)
     *(float *)v11 = a0;
     *(float *)(v11 + 4) = a1;
     *(float *)(v11 + 8) = 0.0f;
+}
+
+// EKnapsackEntity::ProcessFrame(float)
+void EKnapsackEntity::ProcessFrame(float a0)
+{
+    float v157;
+    int v153;
+    float v117;
+    float v113;
+    int v94;
+    float v93;
+    float v92;
+    float v91;
+    float v83;
+    float v70;
+    float v59;
+    float v45;
+    float v39;
+    float v28;
+    int v26;
+    float v21;
+    float v11;
+    int v5;
+
+    ((EEntity *)this)->ProcessFrame(a0);
+    v21 = a0 * 0.001f;
+    ((Unk *)m_70)->Func_005eabc0(v21);  // CSpringMassSystem::Update(float)
+    v26 = m_70;
+    v5 = K(4) * 60 + *(int *)v26;
+    v11 = GetKnapsackConstant((KNAPSACK_CONSTANT)5);
+    m_98 = *(float *)v5 / v11;
+    v45 = m_98;
+    v28 = -K(1.0f);
+    if (v45 > v28) {
+        v39 = v45;
+    } else {
+        v39 = v28;
+    }
+    m_98 = 1.0f + (v39 < K(1.0f) ? v39 : 1.0f);
+    m_90 = -*(float *)(v5 + 4) / v11;
+    v83 = m_90;
+    v59 = -K(1.0f);
+    if (v83 > v59) {
+        v70 = v83;
+    } else {
+        v70 = v59;
+    }
+    v91 = 1.0f + (v70 < K(1.0f) ? v70 : 1.0f) * g_703698_d;
+    if (v91 > g_703d0c_f) {
+        v92 = 2.0f;
+        goto L_5eb8b3;
+    }
+    if (v91 < K(0.0f)) {
+        v92 = 0.0f;
+        goto L_5eb8b3;
+    }
+    v92 = v91;
+    L_5eb8b3:;
+    m_90 = v92;
+    if (m_6d) {
+        m_98 = 2.0f;
+        m_90 = 2.0f;
+    }
+    if (m_94 != 0) {
+        v93 = m_98 - 1.0f;
+        *(int *)&v93 = *(int *)&v93 & 0x7fffffff;
+        if (v93 > 0.01f) {
+            v113 = m_98;
+            v94 = m_94;
+            ((Unk *)v94)->Func_00494c10();
+            *(float *)(v94 + 8) = v113;
+            *(float *)(v94 + 16) = v113;
+        }
+    }
+    if (m_8c != 0) {
+        v117 = m_98 - 1.0f;
+        *(int *)&v117 = *(int *)&v117 & 0x7fffffff;
+        if (v117 > 0.01f) {
+            v157 = m_90;
+            v153 = m_8c;
+            ((Unk *)v153)->Func_00494c10();
+            *(float *)(v153 + 8) = v157;
+            *(float *)(v153 + 16) = v157;
+        }
+    }
 }
 
 // EKnapsackEntity::RequestRender()

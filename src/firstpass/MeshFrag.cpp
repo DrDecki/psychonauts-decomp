@@ -10,6 +10,8 @@ struct S28 { int m[7]; };
 struct S32 { int m[8]; };
 struct S13104 { int m[3276]; };
 
+__declspec(align(16)) struct A64 { int m[16]; };
+
 // globals, named after their address
 extern S12 g_7952b8_v3;
 extern S16 g_791508_v4;
@@ -19,33 +21,65 @@ extern char g_7048a0_c;
 extern char g_7836d0_c;
 extern char g_7836f0_c;
 extern char g_783730_c;
+extern char g_783770_c;
+extern char g_78377c_c;
 extern char g_7837ac_c;
 extern char g_791508_c;
 extern char g_7933e0_c;
 extern char g_7952b0_c;
 extern char g_7952c4_c;
+extern float g_7046d0_f;
+extern float g_7046d8_f;
+extern float g_7046ec_f;
+extern float g_7046f4_f;
+extern float g_7046f8_f;
+extern float g_783864_f_a[];
+extern float g_7838e0_f_a[];
+extern float g_7952bc_f;
+extern float g_7952c0_f;
 extern int g_7835cc_a[];
 extern int g_7835f0_a[];
 extern int g_783638_a[];
 extern int g_783680_a[];
 extern int g_783788;
+extern int g_783794;
+extern int g_78379c;
+extern int g_7837a0;
+extern int g_7837a4;
+extern int g_7837a8;
 extern int g_7837b0;
 extern int g_7837b4;
 extern int g_7837c4;
 extern int g_7837d4;
+extern int g_78382c;
+extern int g_783830;
+extern int g_783834_a[];
+extern int g_783894;
+extern int g_7838b0_a[];
+extern int g_783910;
+extern int g_78392c;
+extern int g_783930;
+extern int g_783930_a[];
 extern int g_783934;
+extern int g_783934_a[];
 extern int g_783938;
+extern int g_783980_a[];
 extern int g_783984;
+extern int g_783984_a[];
 extern int g_783988;
 extern int g_7839d4_a[];
 extern int g_783a24;
+extern int g_783a28;
 extern int g_78bc20;
 extern unsigned char g_7837b8_b;
 extern unsigned char g_7837c8_b;
 extern unsigned char g_7837c9_b;
 extern unsigned char g_7837d0_b;
 extern unsigned char g_7837d8_b;
+extern unsigned char g_783a2c_b;
 extern unsigned char g_783a2d_b;
+extern unsigned char g_783a2e_b;
+extern unsigned char g_78c7f4_b;
 
 // virtual functions of classes that are not known yet, the number is the slot in the vtable
 struct V0_ii {
@@ -89,10 +123,14 @@ struct Unk {
     int Func_00401dc0(int, int);
     int Func_00401e80(int, float);
     int Func_004021c0();
+    int Func_004130b0(int);
     int Func_004136d0(int, int);
     int Func_00413970();
     int Func_00418cb0(int, int);
     int Func_00429590();
+    int Func_0042b500();
+    int Func_00433e50(int, int);
+    int Func_00444b10(int);
     int Func_00444e00(int);
     int Func_00445230(int);
     int Func_00445520(int);
@@ -118,6 +156,7 @@ struct Unk {
     int Func_0044edf0(int);
     void Func_0044f020();
     void Func_004524d0();
+    int Func_00452730();
     int Func_00452a80();
     int Func_00453e00(int);
     int Func_00453e40(int);
@@ -143,6 +182,8 @@ float Func_00401640(float, float);
 float Func_00401850(int, int);
 int Func_00406bb0(int);
 int Func_00406bd0(int);
+int Func_00691e00(int, int);
+int Func_00691f40(int, int);
 int Func_006ed06e(int, int, int);
 int Func_006ed156(int, int, int);
 
@@ -333,6 +374,11 @@ public:
     int Func_00454990();
 };
 
+class DFMath : public Unk {
+public:
+    static bool TestIntersection_00696690(const EBox3 &, const EFrustum &);
+};
+
 class ECamera : public Unk {
 public:
     bool BoxVisible(S24, int, int);
@@ -349,6 +395,17 @@ class EGameTextureManager : public Unk {
 public:
     int GetTexture(unsigned int);
     int GetTextureHandle(unsigned int, ETexAnimInfo *);
+};
+
+class ELight : public Unk {
+public:
+    bool IsVisible();
+};
+
+class ELightManager : public Unk {
+public:
+    int GetStrongestLights(const EBox3 &, int, unsigned int, ELightBlock *, EMeshEntity *, EMeshEntity *);
+    int SortLightsByType(ELightBlock *);
 };
 
 class EMesh : public Unk {
@@ -377,6 +434,7 @@ public:
 
 class EMeshEntity : public Unk {
 public:
+    float GetCameraAlphaRadius();
     float GetCompoundAlpha();
     float GetCurInvisibilityForRendering();
     float GetDistortionScale();
@@ -386,6 +444,7 @@ public:
     int GetShadowTexture();
     float GetSolidColorIntensity();
     int GetStaticLightBlock();
+    int SetCombinedIrradiance(const EVec3 &);
     int SetDynamicLightBlock(ELightBlock *);
     int SetShadowTexture(unsigned int);
     int SetStaticLightBlock(ELightBlock *);
@@ -425,17 +484,22 @@ public:
     bool HasActiveAnims();
     bool HasActiveBlendAnims();
     int GetGeomShader(bool a0);
+    void renderAddLightingPasses();
     void renderAddShadowPasses();
     int renderLowLevel(unsigned int *a0, int a1, RENDERPASS a2, int a3, int a4);
     bool testValidMonitorFragment();
+    void addPreModulationPass(RENDERPASS a0);
+    void addPostModulationPass(RENDERPASS a0);
     void separateGlobalLighting();
     int getStaticLightBlock();
     int getDynamicLightBlock();
     void createBonePalette();
     int getLightRigTarget();
+    unsigned char runVisibilityTest(int a0);
     bool renderInlineEntityEffect();
     static bool getDebugColor(int a0, int a1);
     void getDebugTextureColor();
+    int getDebugModeColor();
     int Instantiate();
     float GetShaderLODFactor(float a0, float a1);
     int Destruct();
@@ -447,7 +511,8 @@ public:
     int RenderInlineDistortion(int);
     int RenderStencilOnly(STENCILONLYMODE);
     bool SoftwareBindSingleVert(unsigned int, VERTEX_NOTEX_NORM *, VERTEX_STREAM_BASIS *);
-    int addPostModulationPass(RENDERPASS);
+    int addPostModulationPass(int);
+    int addPreModulationPass(int);
     int generateBillboardMatrices(S12);
     int renderLowLevel(unsigned int *, int, RENDERPASS, unsigned int, int);
     int setDynamicStreams(unsigned int *, int &);
@@ -455,14 +520,16 @@ public:
     float m_0;
     float m_4;
     float m_8;
-    char padc[0x4];
+    int m_c;
     int m_10;
     int m_14;
     int m_18;
     int m_1c;
     int m_20;
     int m_24;
-    char pad28[0xc];
+    int m_28;
+    int m_2c;
+    char pad30[0x4];
     float m_34;
     float m_38;
     float m_3c;
@@ -530,6 +597,7 @@ public:
     int GetScreenImageTexture();
     int RenderColorClear(const EVec4 &, ERect *);
     int RenderUnitScreenTri();
+    unsigned char RenderVisibilityTestBox(int, int, int);
     int SetHWSkinningConstants(unsigned int);
     int SetMonitorChannelDimensions(int, unsigned int);
     int SetShaderColorBlit(const EVec2 &, const EVec2 &, const EVec2 &, const EVec4 &);
@@ -1926,6 +1994,344 @@ void Class_0044f020::Func_0044f020()
 {
 }
 
+// EMeshFrag::renderAddLightingPasses()
+void EMeshFrag::renderAddLightingPasses()
+{
+    int v58;
+    int v56;
+    int v54;
+    int v48;
+    int v46;
+    int v209;
+    int v205;
+    int v201;
+    int v176;
+    int v172;
+    float v167;
+    float v163;
+    float v127;
+    S12 v123;
+    int v88;
+    int v52;
+    int v216;
+    int v212;
+    int v189;
+    S8 v185;
+    int v181;
+    S24 v137;
+    S12 v133;
+    int v31;
+    float v25;
+    float v12;
+    float v7;
+    S12 v236;
+    S12 v232;
+    S12 v227;
+    S24 v223;
+    int v198;
+    S12 v194;
+    int v190;
+    int v148;
+    int v144;
+    int v140;
+    int v106;
+    int v102;
+    int v96;
+    int v85;
+    int v80;
+    int v43;
+    int v38;
+    int v34;
+    int v24;
+    int v19;
+    int v8;
+    float v157;
+    float v153;
+    float v117;
+    int v113;
+    S24 v94;
+    float v93;
+    float v92;
+    float v91;
+    float v83;
+    unsigned char v70;
+    unsigned char v59;
+    unsigned char v45;
+    unsigned char v39;
+    int v28;
+    unsigned char v26;
+    unsigned char v21;
+    bool v11;
+    bool v5;
+
+    v31 = *(int *)(g_78bc20 + 0x1cc);
+    v28 = *(int *)v31;
+    v11 = (*(int *)(m_10 + 168) & 0x20000) && m_3c > g_7046d8_f && *(unsigned char *)(g_78bc20 + 77) && *(int *)(g_78bc20 + 0x228) != 5;
+    v5 = (*(int *)(m_10 + 168) & 0x40000) && (m_3c > g_7046f4_f || *(float *)(*(int *)(m_10 + 152) + 12) > g_7046f8_f) && *(unsigned char *)(g_78bc20 + 79);
+    if (((Bits8<6, 1> *)&g_783a2d_b)->v && g_783794 != 0 && g_783984 == 1 && *(unsigned char *)(g_78bc20 + 162)) {
+        if (!((Bits8<3, 1> *)&g_783a2d_b)->v) {
+            v39 = 0;
+            if ((m_70 & 0x1000)) {
+                v83 = *(float *)(*(int *)(m_10 + 144) + 32) * GetShaderLODFactor(0.6f, 0.5f);
+                if (v83 == 0.0f) {
+                    g_783794 = *(int *)(m_10 + 56);
+                    g_7837a4 = *(int *)(m_10 + 64);
+                } else {
+                    if (v83 < 1.0f) {
+                        v39 = 1;
+                    }
+                }
+            }
+            if ((*(int *)(m_10 + 168) & 0x100000)) {
+                addPreModulationPass(13);
+                g_783984 = 0;
+                ((Bits8<1, 1> *)&g_783a2e_b)->v = 1;
+            } else {
+                if (v39) {
+                    addPreModulationPass(14);
+                    g_783984 = 0;
+                    ((Bits8<1, 1> *)&g_783a2e_b)->v = 1;
+                } else {
+                    if (g_7837a8 == 3 && g_7837a0 != 0) {
+                        addPreModulationPass(12);
+                        g_783984 = 0;
+                        ((Bits8<1, 1> *)&g_783a2e_b)->v = 1;
+                    }
+                }
+            }
+        }
+        if (!((Bits8<1, 1> *)&g_783a2e_b)->v) {
+            g_783984 = 3;
+        }
+        ((Bits8<0, 1> *)&g_783a2e_b)->v = 1;
+    }
+    ((Unk *)((Unk *)&g_78377c_c)->Func_00401dc0((int)&v133, (int)&g_783770_c))->Func_00401e80((int)&v194, 0.5f);
+    *(S12 *)&v189 = *(S12 *)&v194;
+    v181 = g_78bc20;
+    *(S12 *)(v181 + 0x304) = *(S12 *)&v189;
+    if (m_18 != 0) {
+        v216 = getLightRigTarget();
+        v212 = g_78bc20;
+        *(int *)(v212 + 0x300) = v216;
+    } else {
+        v52 = g_78bc20;
+        *(int *)(v52 + 0x300) = 0;
+    }
+    if (g_783984 == 1) {
+        g_78382c = getStaticLightBlock();
+        if (*(int *)(g_78382c + 96) == -1 || !*(unsigned char *)(g_78bc20 + 163) || *(unsigned char *)(g_78bc20 + 146)) {
+            v198 = m_18 != 0 ? ((V29_ii *)m_18)->Call((int)&v223) : (int)&g_783770_c;
+            *(S24 *)&v94 = *(S24 *)v198;
+            v113 = m_70 & 0x2000 ? 1 : 3;
+            v88 = *(int *)(g_78bc20 + 0x300);
+            ((ELightManager *)*(int *)(g_78bc20 + 0x1b8))->GetStrongestLights(*(const EBox3 *)&v94, 8, v113, (ELightBlock *)g_78382c, (EMeshEntity *)v88, (EMeshEntity *)(m_18));
+            ((ELightManager *)*(int *)(g_78bc20 + 0x1b8))->SortLightsByType((ELightBlock *)g_78382c);
+            if (m_18 != 0) {
+                v117 = 0.0f;
+                v153 = 0.0f;
+                v157 = 0.0f;
+                if (g_78c7f4_b) {
+                    v157 = 1.0f;
+                    v153 = 1.0f;
+                    v117 = 1.0f;
+                } else {
+                    *(S12 *)&v227 = *(S12 *)(g_78382c + 100);
+                    *(S12 *)&v157 = *(S12 *)((Unk *)&v227)->Func_00401e80((int)&v232, 0.75f);
+                }
+                if (v157 > K(1.0f)) {
+                    v127 = 1.0f;
+                    goto L_44f5e5;
+                }
+                if (v157 < g_7046d0_f) {
+                    v127 = 0.5f;
+                    goto L_44f5e5;
+                }
+                v127 = v157;
+                L_44f5e5:;
+                v157 = v127;
+                if (v153 > K(1.0f)) {
+                    v163 = 1.0f;
+                    goto L_44f633;
+                }
+                if (v153 < g_7046d0_f) {
+                    v163 = 0.5f;
+                    goto L_44f633;
+                }
+                v163 = v153;
+                L_44f633:;
+                v153 = v163;
+                if (v117 > K(1.0f)) {
+                    v167 = 1.0f;
+                    goto L_44f681;
+                }
+                if (v117 < g_7046d0_f) {
+                    v167 = 0.5f;
+                    goto L_44f681;
+                }
+                v167 = v117;
+                L_44f681:;
+                v117 = v167;
+                ((EMeshEntity *)m_18)->SetCombinedIrradiance(*(const EVec3 *)&v157);
+            }
+        }
+        *(S12 *)&v93 = g_7952b8_v3;
+        if (*(unsigned char *)(g_78bc20 + 75)) {
+            if (m_18 != 0) {
+                *(S12 *)&v93 = *(S12 *)((Unk *)m_18)->Func_00444b10((int)&v236);
+            }
+            if ((unsigned char)(v93 == *(float *)&g_7952b8_v3 && v92 == g_7952bc_f && v91 == g_7952c0_f ? 1 : 0) && *(int *)(m_10 + 164) & 8 && (v172 = *(int *)(g_78bc20 + 0x300), v172) == 0) {
+                v25 = 0.12f;
+                v12 = 0.12f;
+                v7 = 0.12f;
+                *(S12 *)&v93 = *(S12 *)&v25;
+            }
+        }
+        *(S12 *)(v28 + 16) = *(S12 *)&v93;
+    }
+    if (((Bits8<7, 1> *)&g_783a2d_b)->v && m_3c > g_7046ec_f) {
+        if ((*(int *)(m_10 + 168) & 0x800000) && g_78382c != 0 && !((Bits8<0, 1> *)&g_783a2e_b)->v && !((Bits8<3, 1> *)&g_783a2d_b)->v) {
+            v19 = 0;
+            for (; v19 < *(int *)(g_78382c + 96) && g_78392c < 3; v19 = v19 + 1) {
+                v176 = g_78382c;
+                g_783834_a[g_783894] = ((int *)v176)[v19];
+                g_783864_f_a[g_783894] = ((float *)(v176 + 48))[v19];
+                g_783894 = g_783894 + 1;
+                g_78392c = g_78392c + 1;
+                addPreModulationPass(9);
+            }
+        }
+        v8 = 0;
+        if ((m_70 & 0x4000) && !((Bits8<3, 1> *)&g_783a2d_b)->v) {
+            v201 = *(int *)(*(int *)(g_78bc20 + 0x1b8) + 64);
+            v24 = v201;
+            while (v24 != 0 && v8 < 2) {
+                v209 = *(int *)(g_78bc20 + 0x1b8) + 48;
+                v205 = v24;
+                v24 = *(int *)v24;
+                v34 = *(int *)(v205 + 8);
+                if (!((ELight *)v34)->IsVisible() || *(int *)(*(int *)(v34 + 120) + 20) != 0) {
+                    continue;
+                }
+                if (DFMath::TestIntersection_00696690(*(const EBox3 *)&g_783770_c, *(const EFrustum *)(((Unk *)v34)->Func_0042b500()))) {
+                    g_783834_a[g_783894] = v34;
+                    g_783864_f_a[g_783894] = 1.0f;
+                    g_783894 = g_783894 + 1;
+                    if (g_783a24 == 1 && g_783984 != 0) {
+                        Func_00452730();  // EMeshFrag::separateGlobalLighting()
+                        ((Bits8<1, 1> *)&g_783a2e_b)->v = 1;
+                    }
+                    addPreModulationPass(21);
+                    v8 = v8 + 1;
+                }
+            }
+        }
+        if ((m_70 & 0x2000)) {
+            g_783830 = getDynamicLightBlock();
+            v38 = 0;
+            v43 = 0;
+            for (; v43 < *(int *)(g_783830 + 96) && v38 < 2; v43 = v43 + 1) {
+                v80 = ((int *)g_783830)[v43];
+                if (((Bits8<2, 1> *)&g_783a2d_b)->v) {
+                    continue;
+                }
+                g_783834_a[g_783894] = v80;
+                g_783864_f_a[g_783894] = 1.0f;
+                g_783894 = g_783894 + 1;
+                v38 = v38 + 1;
+                if (!((Bits8<3, 1> *)&g_783a2d_b)->v && !(*(int *)(m_10 + 164) & 64)) {
+                    v85 = g_783980_a[g_783a24];
+                    addPreModulationPass(20);
+                    ((Bits8<1, 1> *)&g_783a2e_b)->v = 1;
+                } else {
+                    addPostModulationPass(20);
+                }
+            }
+        }
+    }
+    if ((*(int *)(m_10 + 168) & 0x80000) && g_783a24 == 1 && *(unsigned char *)(g_78bc20 + 74) && !(m_70 & 32)) {
+        g_783934 = 6;
+        g_783984 = 0;
+    }
+    if (((Bits8<6, 1> *)&g_783a2c_b)->v && *(unsigned char *)(g_78bc20 + 76) && !*(unsigned char *)(g_78bc20 + 115)) {
+        addPostModulationPass(5);
+    }
+    if (v5) {
+        if (g_78379c != 0) {
+            addPostModulationPass(25);
+        }
+        addPostModulationPass(19);
+    }
+    if (v11 && g_783984 == 1) {
+        g_783830 = getDynamicLightBlock();
+        if (g_78382c != 0) {
+            v96 = 0;
+            for (; v96 < *(int *)(g_78382c + 96); v96 = v96 + 1) {
+                v102 = ((int *)g_78382c)[v96];
+                if (!(*(int *)(v102 + 12) & 0x100) && *(int *)(v102 + 8) != 4 && g_783910 < 5) {
+                    v46 = g_78382c;
+                    g_7838b0_a[g_783910] = ((int *)v46)[v96];
+                    g_7838e0_f_a[g_783910] = ((float *)(v46 + 48))[v96];
+                    g_783910 = g_783910 + 1;
+                }
+            }
+        }
+        if (g_783830 != 0) {
+            v106 = 0;
+            for (; v106 < *(int *)(g_783830 + 96); v106 = v106 + 1) {
+                if (g_783910 < 5) {
+                    v48 = g_783830;
+                    g_7838b0_a[g_783910] = ((int *)v48)[v106];
+                    g_7838e0_f_a[g_783910] = ((float *)(v48 + 48))[v106];
+                    g_783910 = g_783910 + 1;
+                }
+            }
+        }
+    }
+    if (v11) {
+        if (g_783794 != 0) {
+            addPostModulationPass(18);
+        } else {
+            if ((*(int *)(m_10 + 168) & 64)) {
+                addPostModulationPass(17);
+            } else {
+                if (g_783910 != 0) {
+                    if ((*(int *)(m_10 + 168) & 0x800000) && ((Bits8<7, 1> *)&g_783a2d_b)->v) {
+                        v140 = 0;
+                        for (; v140 < g_783910 && v140 < 2; v140 = v140 + 1) {
+                            addPostModulationPass(16);
+                            g_783930 = g_783930 + 1;
+                        }
+                    }
+                    if (g_783910 > g_783930) {
+                        addPostModulationPass(15);
+                    }
+                }
+            }
+        }
+    }
+    if ((m_70 & 0x4000) && ((Bits8<7, 1> *)&g_783a2d_b)->v && m_3c > g_7046ec_f) {
+        v144 = 0;
+        v54 = *(int *)(*(int *)(g_78bc20 + 0x1b8) + 64);
+        v148 = v54;
+        while (v148 != 0 && v144 < 2) {
+            v58 = *(int *)(g_78bc20 + 0x1b8) + 48;
+            v56 = v148;
+            v148 = *(int *)v148;
+            v190 = *(int *)(v56 + 8);
+            if (!((ELight *)v190)->IsVisible() || *(int *)(*(int *)(v190 + 120) + 20) == 0) {
+                continue;
+            }
+            if (DFMath::TestIntersection_00696690(*(const EBox3 *)&g_783770_c, *(const EFrustum *)(((Unk *)v190)->Func_0042b500()))) {
+                g_783834_a[g_783894] = v190;
+                g_783864_f_a[g_783894] = 1.0f;
+                g_783894 = g_783894 + 1;
+                addPostModulationPass(21);
+                v144 = v144 + 1;
+            }
+        }
+    }
+}
+
 // EMeshFrag::renderAddShadowPasses()
 void EMeshFrag::renderAddShadowPasses()
 {
@@ -1953,7 +2359,7 @@ void EMeshFrag::renderAddShadowPasses()
             if (v45 != m_18) {
                 if (((ECamera *)v21)->BoxVisible(g_783770_x, m_40, 0) && ((EMeshEntity *)v26)->GetShadowTexture()) {
                     g_7839d4_a[g_783a24] = v26;
-                    addPostModulationPass((RENDERPASS)22);
+                    addPostModulationPass(22);
                     v11 = v11 + 1;
                 }
             }
@@ -1995,6 +2401,35 @@ bool EMeshFrag::testValidMonitorFragment()
         return false;
     }
     return true;
+}
+
+// EMeshFrag::addPreModulationPass(RENDERPASS)
+void EMeshFrag::addPreModulationPass(RENDERPASS a0)
+{
+    int v11;
+    int v5;
+
+    v11 = g_783930_a[g_783a24];
+    v5 = g_783980_a[g_783a24];
+    g_783930_a[g_783a24] = (int)a0;
+    g_783980_a[g_783a24] = v5;
+    g_783934_a[g_783a24] = v11;
+    g_783984_a[g_783a24] = 0;
+    g_783a24 = g_783a24 + 1;
+    if ((unsigned char)((int)a0 >= 9 && (int)a0 <= 21 ? 1 : 0)) {
+        g_783a28 = g_783a28 + 1;
+    }
+}
+
+// EMeshFrag::addPostModulationPass(RENDERPASS)
+void EMeshFrag::addPostModulationPass(RENDERPASS a0)
+{
+    g_783934_a[g_783a24] = (int)a0;
+    g_783984_a[g_783a24] = 0;
+    g_783a24 = g_783a24 + 1;
+    if ((unsigned char)((int)a0 >= 9 && (int)a0 <= 21 ? 1 : 0)) {
+        g_783a28 = g_783a28 + 1;
+    }
 }
 
 // EMeshFrag::separateGlobalLighting()
@@ -2078,6 +2513,52 @@ int EMeshFrag::getLightRigTarget()
         return m_18;
     }
     return 0;
+}
+
+// EMeshFrag::runVisibilityTest(int)
+unsigned char EMeshFrag::runVisibilityTest(int a0)
+{
+    int v117;
+    A64 v113;
+    A64 v94;
+    int v93;
+    A64 v92;
+    A64 v91;
+    S12 v83;
+    S12 v70;
+    S12 v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    S12 v11;
+    S12 v5;
+
+    (*(float *)&v5) = 0.0f;
+    *(float *)((int)&v5 + 4) = 7e+01f;
+    *(float *)((int)&v5 + 8) = 0.0f;
+    (*(float *)&v11) = 25.0f;
+    *(float *)((int)&v11 + 4) = 6e+01f;
+    *(float *)((int)&v11 + 8) = 25.0f;
+    v21 = m_c & 0xffff;
+    v26 = v21 + a0 + 32;
+    v28 = *(int *)(g_78bc20 + 0x818c);
+    v39 = *(int *)(v28 + 168);
+    v45 = ((EMesh *)v39)->GetInclusiveTrans();
+    memcpy((void *)&g_7836f0_c, (void *)v45, 64);
+    *(S12 *)&v59 = *(S12 *)&v11;
+    if (m_18 != 0 && ((EMeshEntity *)m_18)->GetCameraAlphaRadius() != 0.0f) {
+        (*(float *)&v70) = 1.0f;
+        *(float *)((int)&v70 + 4) = 1.0f;
+        *(float *)((int)&v70 + 8) = 1.0f;
+        ((Unk *)&v59)->Func_004130b0(((Unk *)&v70)->Func_00401e80((int)&v83, ((EMeshEntity *)m_18)->GetCameraAlphaRadius()));
+    }
+    v93 = ((Unk *)&g_7836f0_c)->Func_00433e50((int)&v92, Func_00691e00((int)&v91, (int)&v5));
+    memcpy((void *)&g_7836f0_c, (void *)v93, 64);
+    v117 = ((Unk *)&g_7836f0_c)->Func_00433e50((int)&v113, Func_00691f40((int)&v94, (int)&v59));
+    memcpy((void *)&g_7836f0_c, (void *)v117, 64);
+    return ((GameApp *)g_78bc20)->RenderVisibilityTestBox((int)&g_7836f0_c, v26, 1);
 }
 
 // EMeshFrag::renderInlineEntityEffect()
@@ -2231,6 +2712,61 @@ void EMeshFrag::getDebugTextureColor()
         _aligned_free((void *)v21);
         m_18 = 0;
     }
+}
+
+// EMeshFrag::getDebugModeColor()
+int EMeshFrag::getDebugModeColor()
+{
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    if (m_10 == m_c && (m_2c & 1)) {
+        v26 = m_c << 1;
+        v70 = m_28;
+        v39 = (int)_aligned_malloc(v26 * 116, 16);
+        v21 = v39;
+        if (v21 != 0) {
+            Func_006ed156(v21, m_18, m_c * 116);  // msvcr90.dll!memcpy
+            v45 = m_18;
+            _aligned_free((void *)v45);
+            m_18 = v21;
+            v28 = m_c;
+            for (; v28 < v26; v28 = v28 + 1) {
+                *(int *)(m_18 + v28 * 116 + 12) = 0;
+            }
+            m_c = v26;
+        }
+    }
+    v5 = m_20;
+    v11 = v5 * 116 + m_18;
+    for (; v5 < m_c; v5 = v5 + 1, v11 = v11 + 116) {
+        if (Bool((int)(*(int *)(v11 + 12) != 0))) {
+            continue;
+        }
+        v59 = v11;
+        v59 != 0 ? ((EMeshFrag *)v59)->Construct() : 0;
+        v83 = m_24;
+        m_24 = m_24 + 1;
+        *(int *)(v11 + 12) = K(v83 << 16) | v5 & 0xffff;
+        if (m_24 == 0) {
+            m_24 = -0x8000;
+        }
+        m_10 = m_10 + 1;
+        m_20 = v5 + 1;
+        if (m_14 < v5) {
+            m_14 = v5;
+        }
+        return *(int *)(v11 + 12);
+    }
+    return 0;
 }
 
 // EMeshAnimInfo::EMeshAnimInfo()

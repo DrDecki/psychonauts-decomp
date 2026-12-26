@@ -10,10 +10,12 @@ struct S24 { int m[6]; };
 struct S36 { int m[9]; };
 struct S60 { int m[15]; };
 struct S264 { int m[66]; };
+struct S512 { int m[128]; };
 
 // globals, named after their address
 extern char g_78d350_c;
-extern char g_78d388_c;
+extern float g_71c670_f;
+extern float g_71c674_f;
 extern int g_71c970_a[];
 extern int g_71c9c8_a[];
 extern int g_781d90;
@@ -155,25 +157,6 @@ struct W16_ii {
     virtual void v15();
     virtual int __stdcall Call(int);
 };
-struct W16_iiiiiii {
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-    virtual void v5();
-    virtual void v6();
-    virtual void v7();
-    virtual void v8();
-    virtual void v9();
-    virtual void v10();
-    virtual void v11();
-    virtual void v12();
-    virtual void v13();
-    virtual void v14();
-    virtual void v15();
-    virtual int __stdcall Call(int, int, int, int, int, int);
-};
 struct W18_iii {
     virtual void v0();
     virtual void v1();
@@ -238,6 +221,30 @@ struct W20_iiiii {
     virtual void v18();
     virtual void v19();
     virtual int __stdcall Call(int, int, int, int);
+};
+struct W21_iiii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual void v19();
+    virtual void v20();
+    virtual int __stdcall Call(int, int, int);
 };
 struct W23_iiiiiiiii {
     virtual void v0();
@@ -752,7 +759,6 @@ struct W118_iii {
 };
 
 extern "C" __declspec(dllimport) int __stdcall AdjustWindowRect(int, int, int);
-extern "C" __declspec(dllimport) int __stdcall GetDesktopWindow();
 extern "C" __declspec(dllimport) int __stdcall GetSystemMetrics(int);
 extern "C" __declspec(dllimport) int __stdcall GetWindowInfo(int, int);
 extern "C" __declspec(dllimport) int __stdcall GetWindowLongA(int, int);
@@ -781,7 +787,6 @@ struct Unk {
     void Func_0067adb0(int, int, int);
     void Func_0067bc70(int);
     bool Func_0067bc80();
-    bool Func_0067bc90(int, int);
     int Func_0067c1a0(int);
     void Func_0067c1f0(int);
     int Func_0067c570(int, int);
@@ -794,6 +799,7 @@ struct Unk {
     int Func_0067cc00(int);
     void Func_0067cc00(unsigned char);
     int Func_0067cd70(S12, int);
+    void Func_0067cd70(float, float, float, unsigned char);
     int Func_0067d0e0();
     int Func_0067d110();
     int Func_0067d140();
@@ -804,9 +810,9 @@ struct Unk {
     void Func_0067d2a0(int, int, int);
     int Func_0067d310();
     void Func_0067d330();
-    int Func_0067d370(int, int, int);
     void Func_0067d6e0(int);
     int Func_0067d730(int);
+    int Func_0067d760();
     int Func_0067d930(int);
     int Func_0067d960();
     int Func_0067db30(int);
@@ -817,7 +823,6 @@ struct Unk {
     int Func_00683de0();
 };
 
-int Func_00465670(int);
 int Func_004657e0(int);
 int __stdcall Func_0067a750(int, int, int, int, int, int);
 int __stdcall Func_0067a880(int, int);
@@ -831,6 +836,7 @@ int Func_0069c750(int, int, int);
 int __stdcall Func_006eccd6(int, int, int, int, int);
 int __stdcall Func_006eccee(int, int);
 int Func_006ed06e(int, int, int);
+int Func_006ed156(int, int, int);
 
 class Class_0067a480 : public Unk {
 public:
@@ -873,12 +879,12 @@ public:
     void Func_0067a9f0(int a0, int a1, int a2);
     void Func_0067adb0(int a0, int a1, int a2);
     bool Func_0067bc80();
-    bool Func_0067bc90(int a0, int a1);
     void Func_0067c1f0(int a0);
     int Func_0067c720();
     bool Func_0067c8d0();
     void Func_0067cbc0();
     void Func_0067cc00(unsigned char a0);
+    void Func_0067cd70(float a0, float a1, float a2, unsigned char a3);
     int Func_0067d110();
 
     char pad0[0x24];
@@ -888,9 +894,7 @@ public:
     int m_2c8;
     int m_2cc;
     unsigned char m_2d0;
-    char pad2d1[0x3];
-    float m_2d4;
-    char pad2d8[0xc];
+    char pad2d1[0x13];
     int m_2e4;
     char pad2e8[0x3d];
     unsigned char m_325;
@@ -899,11 +903,8 @@ public:
     int m_32c;
     char pad330[0x26c];
     int m_59c;
-    char pad5a0[0x109c];
-    int m_163c;
-    int m_1640;
+    char pad5a0[0x10a4];
     int m_1644;
-    unsigned char m_1648;
 };
 
 class Class_0067aa00 : public Unk {
@@ -1098,6 +1099,22 @@ public:
 
     char pad0[0x18];
     int m_18;
+};
+
+class Class_0067d760 : public Unk {
+public:
+    int Func_0067d760();
+
+    char pad0[0xc];
+    int m_c;
+    int m_10;
+    int m_14;
+    int m_18;
+    char pad1c[0x4];
+    int m_20;
+    int m_24;
+    int m_28;
+    int m_2c;
 };
 
 class Class_0067d930 : public Unk {
@@ -1630,61 +1647,6 @@ bool Class_0067a9e0::Func_0067bc80()
     return false;
 }
 
-bool Class_0067a9e0::Func_0067bc90(int a0, int a1)
-{
-    float v83;
-    float v70;
-    float v59;
-    int v45;
-    float v39;
-    float v28;
-    float v26;
-    int v21;
-    int v11;
-    int v5;
-
-    if (a0 == 0) {
-        a0 = GetDesktopWindow();
-    }
-    m_1644 = a0;
-    v11 = 1;
-    v45 = 0;
-    ((Unk *)((int)this + 0x2d8))->Func_0067d370(*(int *)m_24, v45, v11);
-    if (!Func_0067c8d0()) {
-        return false;
-    }
-    Func_0067c1f0(a1);
-    v5 = 66;
-    v5 = v5 | 4;
-    v21 = ((W16_iiiiiii *)*(int *)m_24)->Call(v45, v11, a0, v5, m_24 + 0x148, m_24 + 4);
-    if (v21 < 0) {
-        Func_00688e70(v21);
-        v5 = v5 & -65;
-        v5 = v5 | 32;
-        v21 = ((W16_iiiiiii *)*(int *)m_24)->Call(v45, v11, a0, v5, m_24 + 0x148, m_24 + 4);
-        if (v21 < 0) {
-            Func_00688e70(v21);
-            Func_004657e0(103);
-            return false;
-        }
-    }
-    Func_00465670(*(int *)(m_24 + 4));
-    ((Unk *)((int)this + 0x2d8))->Func_0067d6e0(*(int *)(m_24 + 4));
-    m_1648 = 0;
-    m_163c = 0;
-    m_1640 = 0;
-    Func_0067cc00(0);
-    ((W23_iiiiiiiii *)*(int *)(m_24 + 4))->Call(0x280, 0x1e0, 1, 1, 21, 0, (int)&g_78d388_c, 0);
-    v83 = m_2d4;
-    v70 = m_2d4;
-    v59 = m_2d4;
-    v39 = v83;
-    v28 = v70;
-    v26 = v59;
-    Func_0067cd70(*(S12 *)&v39, 1);
-    return true;
-}
-
 // ERenderer::EndPush(unsigned int*)
 void ERenderer::EndPush(unsigned int *a0)
 {
@@ -2050,6 +2012,74 @@ void Class_0067a9e0::Func_0067cc00(unsigned char a0)
     }
 }
 
+void Class_0067a9e0::Func_0067cd70(float a0, float a1, float a2, unsigned char a3)
+{
+    float v92;
+    float v91;
+    float v83;
+    int v70;
+    float v59;
+    float v45;
+    float v39;
+    float v28;
+    int v26;
+    S512 v21;
+    S512 v11;
+    S512 v5;
+
+    if (a0 > g_71c674_f) {
+        v39 = 2.5f;
+        goto L_67cdcc;
+    }
+    if (a0 < g_71c670_f) {
+        v39 = 0.25f;
+        goto L_67cdcc;
+    }
+    v39 = a0;
+    L_67cdcc:;
+    a0 = v39;
+    if (a1 > g_71c674_f) {
+        v45 = 2.5f;
+        goto L_67ce22;
+    }
+    if (a1 < g_71c670_f) {
+        v45 = 0.25f;
+        goto L_67ce22;
+    }
+    v45 = a1;
+    L_67ce22:;
+    a1 = v45;
+    if (a2 > g_71c674_f) {
+        v59 = 2.5f;
+        goto L_67ce78;
+    }
+    if (a2 < g_71c670_f) {
+        v59 = 0.25f;
+        goto L_67ce78;
+    }
+    v59 = a2;
+    L_67ce78:;
+    a2 = v59;
+    if (!a3) {
+        v70 = (int)this + 0x164c;
+        if ((bool)(a0 == *(float *)v70 && a1 == *(float *)(v70 + 4) && a2 == *(float *)(v70 + 8) ? 1 : 0)) {
+            return;
+        }
+    }
+    *(S12 *)((int)this + 0x164c) = *(S12 *)&*(int *)&a0;
+    v26 = 0;
+    for (; v26 < 0x100; v26 = v26 + 1) {
+        v28 = (float)v26 / 256.0f;
+        v83 = 1.0f / a0;
+        ((unsigned short *)&v21)[v26] = (unsigned short)((float)pow(v28, v83) * 65535.0f);
+        v91 = 1.0f / a1;
+        ((unsigned short *)&v11)[v26] = (unsigned short)((float)pow(v28, v91) * 65535.0f);
+        v92 = 1.0f / a2;
+        ((unsigned short *)&v5)[v26] = (unsigned short)((float)pow(v28, v92) * 65535.0f);
+    }
+    ((W21_iiii *)*(int *)(m_24 + 4))->Call(0, 1, (int)&v21);
+}
+
 int Class_0067d0e0::Func_0067d0e0()
 {
     return ((W4_i *)*(int *)(m_24 + 4))->Call();
@@ -2166,6 +2196,60 @@ int Class_0067d730::Func_0067d730(int a0)
 
     v5 = Func_0067db60(a0);
     return v5;
+}
+
+int Class_0067d760::Func_0067d760()
+{
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    if (m_10 == m_c && (m_2c & 1)) {
+        v26 = m_c << 1;
+        v70 = m_28;
+        v39 = (int)_aligned_malloc(v26 * 24, 16);
+        v21 = v39;
+        if (v21 != 0) {
+            Func_006ed156(v21, m_18, m_c * 24);  // msvcr90.dll!memcpy
+            v45 = m_18;
+            _aligned_free((void *)v45);
+            m_18 = v21;
+            v28 = m_c;
+            for (; v28 < v26; v28 = v28 + 1) {
+                *(int *)(v28 * 24 + m_18) = 0;
+            }
+            m_c = v26;
+        }
+    }
+    v5 = m_20;
+    v11 = v5 * 24 + m_18;
+    for (; v5 < m_c; v5 = v5 + 1, v11 = v11 + 24) {
+        if (Bool((int)(*(int *)v11 != 0))) {
+            continue;
+        }
+        v59 = v11;
+        v59 != 0 ? ((Unk *)v59)->Func_0067d140() : 0;
+        v83 = m_24;
+        m_24 = m_24 + 1;
+        *(int *)v11 = K(v83 << 16) | v5 & 0xffff;
+        if (m_24 == 0) {
+            m_24 = -0x8000;
+        }
+        m_10 = m_10 + 1;
+        m_20 = v5 + 1;
+        if (m_14 < v5) {
+            m_14 = v5;
+        }
+        return *(int *)v11;
+    }
+    return 0;
 }
 
 int Class_0067d930::Func_0067d930(int a0)

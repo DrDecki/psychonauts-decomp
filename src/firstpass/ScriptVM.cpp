@@ -8,6 +8,7 @@ struct S16 { int m[4]; };
 struct S20 { int m[5]; };
 struct S24 { int m[6]; };
 struct S32 { int m[8]; };
+struct S36 { int m[9]; };
 struct S60 { int m[15]; };
 struct S64 { int m[16]; };
 struct S100 { int m[25]; };
@@ -25,7 +26,12 @@ struct S1024 { int m[256]; };
 extern char g_703630_c;
 extern char g_703640_c;
 extern char g_703650_c;
+extern char g_7122b4_c;
+extern char g_712344_c;
+extern char g_712348_c;
+extern char g_71236c_c;
 extern char g_7834b4_c;
+extern char g_795870_c;
 extern float g_71213c_f;
 extern int g_780b10_a[];
 extern int g_781d90;
@@ -33,6 +39,7 @@ extern int g_78bc20;
 extern int g_78cbc0;
 extern int g_78cbc4;
 extern int g_78cbc8;
+extern int g_795868;
 extern unsigned char g_780b28_b;
 
 struct D_005c9900 {
@@ -45,9 +52,19 @@ struct D_005ca5e0 {
     void operator delete(void *p) { _aligned_free(p); }
 };
 
+struct D_005ca980 {
+    ~D_005ca980();
+    void operator delete(void *p) { _aligned_free(p); }
+};
+
 // virtual functions of classes that are not known yet, the number is the slot in the vtable
 struct V0_iiii {
     virtual int Call(int, int, int);
+};
+struct V2_iii {
+    virtual void v0();
+    virtual void v1();
+    virtual int Call(int, int);
 };
 struct V4_b {
     virtual void v0();
@@ -72,22 +89,30 @@ struct V5_iii {
     virtual int Call(int, int);
 };
 
+extern "C" __declspec(dllimport) int __stdcall TlsGetValue(int);
+
 // member functions of any class
 struct Unk {
     int Func_00408960(int, int);
     int Func_00408bc0(int, int, int);
+    int Func_00408ca0(int, int);
+    int Func_00408d40(int);
+    int Func_00408db0();
     int Func_0040ac00(int, int, int);
     int Func_0040acc0(int, int, int);
+    int Func_0040aeb0(int, int);
     int Func_0040afb0();
     int Func_0040ba30(int, int);
     int Func_00426da0(int);
     int Func_0042b7d0(int, int);
+    int Func_004845c0(int, int);
     int Func_00485280();
     int Func_004ea8a0(const char *, int);
     int Func_004ea8a0(int, int);
     void Func_005ca5e0();
     int Func_005ca650();
     void Func_005ca870();
+    int Func_005ca980();
     void Func_005ca9f0();
     int Func_005cab90();
     void Func_005caf20(int);
@@ -131,6 +156,9 @@ struct Unk {
 };
 
 int Func_00406ba0();
+int Func_0040a7c0(int, int, const char *, int, int);
+int Func_0040a7c0(int, int, int, int);
+int Func_0040a7c0(int, int, int, int, int);
 int Func_004207c0(int);
 int Func_00420850(int);
 bool Func_005ca8a0(int, int);
@@ -154,6 +182,7 @@ int Func_006aef40(int, int);
 int Func_006aef80(int, int);
 int Func_006af030(int, int);
 int Func_006af080(int, int);
+int Func_006af190(int, int);
 int Func_006af240(int, int);
 int Func_006af280(int, int);
 float Func_006af380(int, int);
@@ -174,6 +203,7 @@ int Func_006af990(int, int);
 int Func_006afa10(int, int, int);
 int Func_006afb00(int, int);
 int Func_006afba0(int);
+int Func_006afbf0(int, const char *);
 int Func_006afbf0(int, int);
 int Func_006afc90(int, int);
 int Func_006afcf0(int, int);
@@ -188,6 +218,9 @@ int Func_006b00a0(int, int);
 int Func_006b0180(int, int);
 int Func_006b0330(int, int);
 int Func_006b08e0(int, int, int);
+int Func_006b0970(int, int);
+int Func_006b0c00(int, int, int, const char *);
+int Func_006b0ca0(int, int);
 int Func_006b0cf0(int, const char *);
 int Func_006b0ef0(int, int);
 int Func_006b0f10(int, int);
@@ -199,6 +232,7 @@ int Func_006ed156(int, int, int);
 void Lua_DoCallStackDump(lua_State *, int, int);
 void ScriptVM_GCCallback(GCCALLBACK_REASON, lua_State *);
 int Lua_LSOToScriptObject(int, int, int, int);
+int ScriptVM_GCCallback(int, int);
 int sprintf_safe(int, int, const char *, int);
 
 class Class_00407c90 : public Unk {
@@ -292,7 +326,7 @@ public:
     void Func_005cd610(int a0);
 };
 
-class Class_005cdf30 : public Unk {
+class Class_005cdef0 : public Unk {
 public:
     int Func_005d0780();
 
@@ -375,6 +409,22 @@ public:
     int m_18;
 };
 
+class Class_005d4b40 : public Unk {
+public:
+    int Func_005d4b40();
+
+    char pad0[0xc];
+    int m_c;
+    int m_10;
+    int m_14;
+    int m_18;
+    char pad1c[0x4];
+    int m_20;
+    int m_24;
+    int m_28;
+    int m_2c;
+};
+
 class Class_005d4cf0 : public Unk {
 public:
     void Func_005d4cf0(int a0);
@@ -398,6 +448,7 @@ public:
 
 class EFileManager : public Unk {
 public:
+    bool Exists(const char *, EFileLoc);
     int GetFullPath(int, int, int, int);
 };
 
@@ -427,6 +478,7 @@ public:
     int Find(int, int);
     int RemoveAt(int);
     int RemoveHead();
+    int RemoveTail();
 };
 
 class ELoadSaveGame : public Unk {
@@ -442,6 +494,7 @@ public:
 
 class EScriptMessage : public Unk {
 public:
+    bool CleanupReferences();
     int Construct();
     int Createv(const char *, EScriptObject *, EScriptObject *, EMessagePriority, const char *, char *);
     int Destruct();
@@ -455,6 +508,7 @@ public:
     int GetName();
     int DebugGetName();
     void DelayedDelete();
+    void CleanupReferences();
     unsigned char IsA(const char *str);
     int GetEntityClass();
     bool AttachToEntity(EEntity *entity);
@@ -479,6 +533,7 @@ public:
     int SendMessage(const char *str, EScriptObject *scriptObject, const char *str2, EMessagePriority a3);
     static unsigned char CallMethodf(int, const char *, const char *, int, int);
     unsigned char GetTableValue_005cb440(const char *, int);
+    void Part_005caf90_1(int &a100, int &a101);
 
     int m_0;
     int m_4;
@@ -538,6 +593,7 @@ public:
     int Destruct();
     void onRunAllScripts(int a0);
     void MarkContainedTablesAsReadOnly(bool a0);
+    void ReadPackFile_005cccc0(EFileReader &fileReader);
     bool ReadPackFile_005cd2c0(const char *str, bool a1);
     int GetBaseClass(const char *str, const char *str2, bool a2);
     static bool ClassNameToFileName(const char *str, char *a1, const char *str2, bool a3);
@@ -549,10 +605,16 @@ public:
     int GetNumFreeThreads();
     int GetNumUsedThreads();
     void FreeUnusedThreads();
+    void SendStateMessageToAllScripts(SCRIPT_STATE_MESSAGE a0);
     void CreateTimer(EScriptObject *scriptObject, float a1, unsigned short a2, unsigned short a3, const char *str);
+    void KillAllTimers(EScriptObject *scriptObject);
+    void ProcessRemovals();
     static unsigned char CallFunctionf(int a0, int a1, int a2, int a3);
+    bool RunLuaCommands(const char *str, EScriptObject *scriptObject, int a2, unsigned int a3);
+    bool LoadAndRunLuaScript(const char *str, EScriptObject *scriptObject);
     int RegisterCutscene(EScriptObject *scriptObject);
     bool UnregisterCutscene(EScriptObject *scriptObject);
+    int UnloadingLevel();
     void DumpDoFileArray(bool a0);
     int DebugDumpBaseClassHash();
     bool CutsceneOverride();
@@ -572,6 +634,7 @@ public:
     void DebugRunCallHook(lua_State *L, lua_Debug *a1);
     void DebugInstallLineHook(bool a0);
     void DebugInstallCallHook(bool a0);
+    void DebugListAllScripts(EString &a0);
     int DebugGetLuaTableEntries(const char *str, int a1);
     unsigned char CheckOrCreateTable(EScriptObject *scriptObject, const char *str);
     unsigned char GetLuaTableFromName(const char *str, bool a1);
@@ -594,6 +657,7 @@ public:
     unsigned char GetScriptTableValueFromFloat(const EScriptObject *scriptObject, const char *str, int a2);
     unsigned char GetScriptTableValueFromId(const EScriptObject *scriptObject, const char *str, int a2);
     unsigned char GetScriptTableValue_005d25e0(const EScriptObject *scriptObject, const char *str, int a2);
+    int GetCallStack(int a0);
     void TableWriteToFile(EArray<EString> *a0, void **a1, const char *str, int a3, const char *str2);
     void tableWriteRecurse(EArray<EString> *a0, void **a1, char *a2, int a3, const char *str);
     void GetScriptNamesFromTable(EScriptObject *scriptObject, EArray<EString> *a1, const char *str, char *a3);
@@ -624,13 +688,20 @@ public:
     static int MakeClassNameCanonical_005cda30(int, int, int);
     int MarkContainedTablesAsReadOnly(int);
     int QueueScriptMessagev(int, int, int, int, int, int);
-    int ReadPackFile_005cccc0(EFileReader &);
+    int ReadPackFile_005cccc0(int);
+    int RemoveScript(int, int);
     int ReturnFreeThread(EScriptThread *);
     bool RunLuaCommands(const char *, EScriptObject *, float *, unsigned int);
     int TableWriteToFile(int, int, int, int, int);
     int tableWriteRecurse(int, int, int, int, int);
+    void Part_005ce2c0_1(int &v5, int a0, int v11);
+    void Part_005ce710_1(int &v5, int v11, int v21);
+    void Part_005cf580_1(int &v28, int &v39);
+    void Part_005d0940_1(int &a100, int a101);
+    void Part_005d0940_2(int a100, int a101);
 
-    char pad0[0x2];
+    char pad0[0x1];
+    unsigned char m_1;
     unsigned char m_2;
     unsigned char m_3;
     char pad4[0x4];
@@ -658,6 +729,11 @@ public:
     int m_2c8;
     char pad2cc[0x10];
     int m_2dc;
+};
+
+class EStream : public Unk {
+public:
+    int StreamString_2b(char *, int);
 };
 
 class GameApp : public Unk {
@@ -998,6 +1074,40 @@ void EScriptObject::DelayedDelete()
         (*(unsigned short *)&m_20) = 0;
     }
     m_1e = 1;
+}
+
+inline void EScriptObject::Part_005caf90_1(int &a100, int &a101)
+{
+    int v28;
+    int v26;
+    int v21;
+    S16 v11;
+    int v5;
+    v5 = *(int *)(a100 + 8);
+    if (((EScriptMessage *)v5)->CleanupReferences()) {
+        ((Unk *)&a101)->Func_005d4420();
+    } else {
+        v28 = (int)&a100;
+        v26 = a101;
+        v21 = *(int *)v28;
+        *(int *)v28 = *(int *)*(int *)v28;
+    }
+}
+
+// EScriptObject::CleanupReferences()
+void EScriptObject::CleanupReferences()
+{
+    int v11;
+    int v5;
+
+    if (m_0 != 0 && Bool((int)((*(int *)(m_0 + 100) & 3) != 0))) {
+        m_0 = 0;
+    }
+    v11 = (int)this + 4;
+    v5 = !K(0) ? (int)Enum(*(int *)(v11 + 16)) : (int)Enum(*(int *)(v11 + 20));
+    while (Bool((int)(v5 != 0))) {
+        Part_005caf90_1(v5, v11);
+    }
 }
 
 // EScriptObject::IsA(char const*) const
@@ -1449,6 +1559,174 @@ void EScriptVM::MarkContainedTablesAsReadOnly(bool a0)
     }
 }
 
+// EScriptVM::ReadPackFile(EFileReader&)
+void EScriptVM::ReadPackFile_005cccc0(EFileReader &fileReader)
+{
+    S16 v52;
+    int v216;
+    int v212;
+    S8 v189;
+    int v185;
+    int v181;
+    int v137;
+    int v133;
+    int v31;
+    int v25;
+    int v12;
+    S8 v7;
+    int v236;
+    int v232;
+    int v227;
+    S8 v223;
+    int v198;
+    int v194;
+    int v190;
+    int v148;
+    int v144;
+    int v140;
+    int v106;
+    int v102;
+    int v96;
+    int v85;
+    int v80;
+    int v43;
+    S12 v38;
+    S264 v34;
+    int v24;
+    int v19;
+    int v8;
+    int v157;
+    int v153;
+    int v117;
+    int v113;
+    int v94;
+    S256 v93;
+    int v92;
+    int v91;
+    S8 v83;
+    S60 v70;
+    S12 v59;
+    int v45;
+    int v39;
+    unsigned short v28;
+    unsigned short v26;
+    S264 v21;
+    unsigned short v11;
+    unsigned short v5;
+
+    ((Unk *)&fileReader)->Func_0040aeb0((int)&v28, 2);  // EFileReader::ReadBytes
+    if (v28 == 0xfcfc) {
+        ((Unk *)&fileReader)->Func_0040aeb0((int)&v5, 2);  // EFileReader::ReadBytes
+        ((Unk *)&fileReader)->Func_0040aeb0((int)&v11, 2);  // EFileReader::ReadBytes
+    } else {
+        v5 = 0;
+        v11 = v28;
+    }
+    v39 = 0;
+    for (; v39 < v11; v39 = v39 + 1) {
+        v96 = TlsGetValue(g_795868);
+        if (v96 != (int)&g_795870_c) {
+            v102 = 0;
+        }
+        if (v96 != 0) {
+            v106 = v96;
+            goto L_5ccd95;
+        }
+        v106 = (int)&g_795870_c;
+        L_5ccd95:;
+        ((Unk *)&v59)->Func_00408d40(v106);
+        ((EStream *)&fileReader)->StreamString_2b((char *)&v21, 0x104);
+        ((Unk *)&fileReader)->Func_0040aeb0((int)&v45, 4);  // EFileReader::ReadBytes
+        if (!((EHashBase *)((int)this + 0x2bc))->Find((const char *)&v21, 0)) {
+            v144 = TlsGetValue(g_795868);
+            if (v144 != (int)&g_795870_c) {
+                v148 = 0;
+            }
+            if (v144 != 0) {
+                v190 = v144;
+                goto L_5cce3a;
+            }
+            v190 = (int)&g_795870_c;
+            L_5cce3a:;
+            v194 = v45;
+            v80 = ((Unk *)v190)->Func_00408ca0(v194, 0);
+            v94 = v80;
+            v198 = v45;
+            ((V2_iii *)&fileReader)->Call(v94, K(1) * v198);
+            if (Func_006b0c00(m_8, v94, v45, "ReadLuaPackFile")) {  // lua_dobuffer
+                ((Unk *)&v59)->Func_00408db0();
+                continue;
+            }
+            EScriptVM::MakeClassNameCanonical_005cda30((int)&v21, (int)this + 12, 0x104);
+            ((Unk *)&v93)->Func_006a6b90((int)&v21, 46);
+            v227 = v91 + 1;
+            v113 = ((Unk *)&v93)->Func_006a6c80(v227 - 1);
+            Func_006af8c0(m_8, v113);  // lua_getglobal
+            if (Func_006b08e0(m_8, 0, 1)) {  // lua_call
+            } else {
+                v157 = ((Unk *)m_2dc)->Func_005d4d20(((Unk *)m_2dc)->Func_005d4b40());
+                v117 = Func_006aef20(m_8);  // lua_gettop
+                Func_006af030(m_8, -1);  // lua_pushvalue
+                MarkContainedTablesAsReadOnly(1);
+                Func_006aef40(m_8, v117);  // lua_settop
+                *(unsigned char *)(v157 + 4) = 0;
+                *(unsigned char *)(v157 + 5) = (((Bits8<5, 1> *)&*(unsigned char *)(g_78bc20 + 0x9035))->v ? 0 : 1);
+                *(int *)v157 = Func_006afe40(m_8, 1);  // lua_ref
+                v232 = m_2c8;
+                *(unsigned short *)(v157 + 6) = (unsigned short)v232;
+                v153 = ((EHashBase *)((int)this + 0x2bc))->Set((const char *)&v21, (void *)v157);
+            }
+            Func_006af5c0(m_8);  // lua_pushnil
+            Func_006afbf0(m_8, v113);  // lua_setglobal
+        } else {
+            v236 = v45;
+            ((V2_iii *)&fileReader)->Call(0, v236);
+        }
+        ((Unk *)&v59)->Func_00408db0();
+    }
+    ((Unk *)&fileReader)->Func_0040aeb0((int)&v26, 2);  // EFileReader::ReadBytes
+    v8 = 0;
+    for (; v8 < v26; v8 = v8 + 1) {
+        v12 = TlsGetValue(g_795868);
+        if (v12 != (int)&g_795870_c) {
+            v25 = 0;
+        }
+        if (v12 != 0) {
+            v31 = v12;
+            goto L_5cd15e;
+        }
+        v31 = (int)&g_795870_c;
+        L_5cd15e:;
+        ((Unk *)&v38)->Func_00408d40(v31);
+        if (v5 >= 1) {
+            ((EStream *)&fileReader)->StreamString_2b((char *)&v34, 0x104);
+        } else {
+            (int)strcpy_s((char *)(int)&v34, 0x104, "<unknown>");
+        }
+        ((Unk *)&fileReader)->Func_0040aeb0((int)&v19, 4);  // EFileReader::ReadBytes
+        v137 = TlsGetValue(g_795868);
+        if (v137 != (int)&g_795870_c) {
+            v181 = 0;
+        }
+        if (v137 != 0) {
+            v185 = v137;
+            goto L_5cd206;
+        }
+        v185 = (int)&g_795870_c;
+        L_5cd206:;
+        v212 = v19;
+        v85 = ((Unk *)v185)->Func_00408ca0(v212, 0);
+        v43 = v85;
+        v216 = v19;
+        ((V2_iii *)&fileReader)->Call(v43, K(1) * v216);
+        if (Func_006b0c00(m_8, v43, v19, "ReadLuaPackFileDoFile")) {  // lua_dobuffer
+            ((Unk *)&v38)->Func_00408db0();
+            continue;
+        }
+        ((Unk *)&v38)->Func_00408db0();
+    }
+}
+
 // EScriptVM::ReadPackFile(char const*, bool)
 bool EScriptVM::ReadPackFile_005cd2c0(const char *str, bool a1)
 {
@@ -1480,7 +1758,7 @@ bool EScriptVM::ReadPackFile_005cd2c0(const char *str, bool a1)
         v59 = v5;
         v45 = (K(1) - 1 ? 0 : 1);
         v113 = (int)&g_703630_c;
-        ReadPackFile_005cccc0(*(EFileReader *)&v113);
+        ReadPackFile_005cccc0((int)&v113);
         ((EFileStream *)&v113)->Destruct();
         return true;
     }
@@ -1692,6 +1970,34 @@ void EScriptVM::FreeUnusedThreads()
     }
 }
 
+inline void EScriptVM::Part_005ce2c0_1(int &v5, int a0, int v11)
+{
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    v21 = *(int *)(v5 + 8);
+    ((Unk *)v21)->Func_005cc6f0(a0);
+    v39 = (int)&v5;
+    v28 = v11;
+    v26 = *(int *)v39;
+    *(int *)v39 = *(int *)*(int *)v39;
+}
+
+// EScriptVM::SendStateMessageToAllScripts(SCRIPT_STATE_MESSAGE)
+void EScriptVM::SendStateMessageToAllScripts(SCRIPT_STATE_MESSAGE a0)
+{
+    int v11;
+    int v5;
+
+    v11 = (int)this + 0x114;
+    v5 = !K(0) ? (int)Enum(*(int *)(v11 + 16)) : (int)Enum(*(int *)(v11 + 20));
+    while (Bool((int)(v5 != 0))) {
+        ScriptVM_GCCallback(2, m_8);
+        Part_005ce2c0_1(v5, (int)a0, v11);
+    }
+}
+
 // EScriptVM::CreateTimer(EScriptObject*, float, unsigned short, unsigned short, char const*)
 void EScriptVM::CreateTimer(EScriptObject *scriptObject, float a1, unsigned short a2, unsigned short a3, const char *str)
 {
@@ -1712,6 +2018,57 @@ void EScriptVM::CreateTimer(EScriptObject *scriptObject, float a1, unsigned shor
     v11 = (int)_aligned_malloc(28, 16);
     v5 = v11 != 0 ? ((EScriptTimer *)v11)->Construct((int)this, (int)scriptObject, a1, a2, a3, (int)str) : 0;
     ((Unk *)m_12c)->Func_005d4470((int)&v5);
+}
+
+// EScriptVM::KillAllTimers(EScriptObject*)
+void EScriptVM::KillAllTimers(EScriptObject *scriptObject)
+{
+    int v11;
+    int v5;
+
+    v5 = ((unsigned int)*(int *)Slot(m_12c) >> 5 & 0x7ffffff) - 1;
+    while (v5 >= 0) {
+        v11 = ((int *)*(int *)(m_12c + 8))[v5];
+        if (Slot(*(int *)(v11 + 4)) == (int)scriptObject) {
+            ((Unk *)m_12c)->Func_005d44e0(v5);
+            delete (D_005ca980 *)v11;
+            Space<12>();
+            if (v5 == ((unsigned int)*(int *)Slot(m_12c) >> 5 & 0x7ffffff)) {
+                v5 = v5 - 1;
+            }
+        } else {
+            v5 = v5 - 1;
+        }
+    }
+}
+
+inline void EScriptVM::Part_005ce710_1(int &v5, int v11, int v21)
+{
+    int v39;
+    int v28;
+    int v26;
+    v39 = (int)&v5;
+    v28 = v11;
+    v26 = *(int *)v39;
+    *(int *)v39 = *(int *)*(int *)v39;
+    if (((Bits8<0, 1> *)&*(unsigned char *)(v21 + 28))->v && !Bool((int)(*(unsigned char *)(v21 + 30) != 0))) {
+        RemoveScript(v21, 1);
+    }
+}
+
+// EScriptVM::ProcessRemovals()
+void EScriptVM::ProcessRemovals()
+{
+    int v21;
+    int v11;
+    int v5;
+
+    v11 = (int)this + 0x114;
+    v5 = !K(0) ? (int)Enum(*(int *)(v11 + 16)) : (int)Enum(*(int *)(v11 + 20));
+    while (Bool((int)(v5 != 0))) {
+        v21 = *(int *)(v5 + 8);
+        Part_005ce710_1(v5, v11, v21);
+    }
 }
 
 // EScriptObject::CallMethodf(char const*, char const*, ...)
@@ -1759,6 +2116,75 @@ unsigned char EScriptVM::CallFunctionf(int a0, int a1, int a2, int a3)
     return v11;
 }
 
+// EScriptVM::RunLuaCommands(char const*, EScriptObject*, float*, unsigned int)
+bool EScriptVM::RunLuaCommands(const char *str, EScriptObject *scriptObject, int a2, unsigned int a3)
+{
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v11 = *(int *)(m_8 + 36);
+    v21 = *(int *)(m_8 + 32);
+    *(int *)(m_8 + 36) = 0;
+    *(int *)(m_8 + 32) = (int)scriptObject;
+    Func_006af8c0(m_8, "self");  // lua_getglobal
+    v5 = Func_006aef20(m_8);  // lua_gettop
+    if (scriptObject != 0) {
+        Func_006afb00(m_8, *(short *)((int)scriptObject + 32));  // lua_getref
+        Func_006afbf0(m_8, "self");  // lua_setglobal
+    } else {
+        Func_006af5c0(m_8);  // lua_pushnil
+        Func_006afbf0(m_8, "self");  // lua_setglobal
+    }
+    if (a3 != 0) {
+        v26 = Func_006b0c00(m_8, (int)str, a3, "buff");  // lua_dobuffer
+    } else {
+        v26 = Func_006b0ca0(m_8, (int)str);  // lua_dostring
+    }
+    *(int *)(m_8 + 36) = v11;
+    *(int *)(m_8 + 32) = v21;
+    if (a2 != 0) {
+        if (v26 == 0 && Func_006aef20(m_8) != v5 && Func_006af190(m_8, -1)) {  // lua_gettop, lua_isnumber
+            *(float *)a2 = Func_006af380(m_8, -1);  // lua_tonumber
+        } else {
+            *(float *)a2 = 0.0f;
+        }
+    }
+    Func_006aef40(m_8, v5);  // lua_settop
+    Func_006afbf0(m_8, "self");  // lua_setglobal
+    return Bool(v26 == 0);
+}
+
+// EScriptVM::LoadAndRunLuaScript(char const*, EScriptObject*)
+bool EScriptVM::LoadAndRunLuaScript(const char *str, EScriptObject *scriptObject)
+{
+    S264 v21;
+    int v11;
+    int v5;
+
+    sprintf_safe((int)&v21, 0x104, "workresource\\scripts\\%s.lua", (int)str);
+    if (!((EFileManager *)g_781d90)->Exists((const char *)&v21, (EFileLoc)1)) {
+        return false;
+    }
+    if (m_1) {
+        SingletonDFConsole::AddString("**************************");
+        SingletonDFConsole::AddString("Trying to reenter lua when script vm is already running....");
+        SingletonDFConsole::AddString("This is NOT allowed.");
+        SingletonDFConsole::AddString("If you see this error, tell Dave Immediately.");
+        SingletonDFConsole::AddString("**************************");
+        return false;
+    }
+    *(int *)(m_8 + 36) = 0;
+    *(int *)(m_8 + 32) = (int)scriptObject;
+    if (scriptObject != 0) {
+        Func_006afb00(m_8, *(short *)((int)scriptObject + 32));  // lua_getref
+        Func_006afbf0(m_8, "self");  // lua_setglobal
+    }
+    v5 = Func_006b0970(m_8, (int)&v21);  // lua_dofile
+    return (int)Bool(v5 != 0);
+}
+
 // EScriptVM::RegisterCutscene(EScriptObject*)
 int EScriptVM::RegisterCutscene(EScriptObject *scriptObject)
 {
@@ -1776,6 +2202,79 @@ bool EScriptVM::UnregisterCutscene(EScriptObject *scriptObject)
         return true;
     }
     return false;
+}
+
+inline void EScriptVM::Part_005cf580_1(int &v28, int &v39)
+{
+    int v83;
+    v83 = v28;
+    v28 = *(int *)v28;
+    v39 = *(int *)(v83 + 8);
+}
+
+// EScriptVM::UnloadingLevel()
+int EScriptVM::UnloadingLevel()
+{
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    ((Unk *)((int)this + 0x2a8))->Func_004845c0(0, 0);
+    while (!Bool((int)(m_258 == 0))) {
+        Space<12>();
+        ((EListBase *)((int)this + 0x258))->RemoveTail();
+    }
+    Space<4>();
+    v28 = Slot(m_124);
+    while (v28 != 0) {
+        Part_005cf580_1(v28, v39);
+        if (((Bits8<4, 1> *)&*(unsigned char *)(v39 + 28))->v) {
+            RemoveScript(v39, 1);
+        } else {
+            *(unsigned char *)(v39 + 29) = 1;
+            v45 = Func_006aef20(m_8);  // lua_gettop
+            Func_006afb00(m_8, *(short *)(v39 + 32));  // lua_getref
+            Func_006af7b0(m_8, "Parent");  // lua_pushstring
+            Func_006af990(m_8, -2);  // lua_rawget
+            while (Func_006af080(m_8, -1) == 4) {  // lua_type
+                Func_006af7b0(m_8, "Type");  // lua_pushstring
+                Func_006af990(m_8, -2);  // lua_rawget
+                v70 = Func_006af410(m_8, -1);  // lua_tostring
+                v59 = ((EHashBase *)((int)this + 0x2bc))->Find((const char *)v70, 0);
+                *(unsigned char *)(v59 + 4) = 1;
+                Func_006aef40(m_8, -2);  // lua_settop
+                Func_006af7b0(m_8, "Parent");  // lua_pushstring
+                Func_006af990(m_8, -2);  // lua_rawget
+            }
+            Func_006aef40(m_8, v45);  // lua_settop
+            while (!Bool((int)(*(int *)(v39 + 4) == 0))) {
+                delete (D_005c9900 *)((EListBase *)(v39 + 4))->RemoveHead();
+            }
+        }
+    }
+    v26 = (int)this + 0x2bc;
+    v21 = 0;
+    v11 = -1;
+    v5 = 0;
+    ((Unk *)&v26)->Func_005d45f0();
+    while (Bool((int)(v5 != 2))) {
+        if (!*(unsigned char *)(Slot(*(int *)(*(int *)(v26 + 8) + (v11 & 0x7fffffff) * 12 + 4)) + 4) && !*(unsigned char *)(Slot(*(int *)(*(int *)(v26 + 8) + (v11 & 0x7fffffff) * 12 + 4)) + 5)) {
+            Func_006b0070(m_8, *(int *)Slot(*(int *)(*(int *)(v26 + 8) + (v11 & 0x7fffffff) * 12 + 4)));  // lua_unref
+            ((Unk *)m_2dc)->Func_005d4cf0(*(int *)(Slot(*(int *)(*(int *)(v26 + 8) + (v11 & 0x7fffffff) * 12 + 4)) + 8));
+            ((Unk *)&v26)->Func_005d46a0();
+        } else {
+            Space<12>();
+            *(unsigned char *)(Slot(*(int *)(*(int *)(v26 + 8) + (v11 & 0x7fffffff) * 12 + 4)) + 4) = 0;
+            ((Unk *)&v26)->Func_005d45f0();
+        }
+    }
+    return CleanUp();
 }
 
 // EScriptVM::DumpDoFileArray(bool)
@@ -2125,7 +2624,7 @@ int EScriptVM::CleanUp()
     return ((EProfileOneShot *)&v26)->Destruct();
 }
 
-int Class_005cdf30::Func_005d0780()
+int Class_005cdef0::Func_005d0780()
 {
     return Func_006affb0(m_8, 1);  // lua_setgcthreshold
 }
@@ -2178,6 +2677,44 @@ void EScriptVM::DebugInstallCallHook(bool a0)
         Func_006b0ef0(m_8, a0 ? 0x5d07e0 : 0);  // lua_setcallhook
         m_3 = a0;
     }
+}
+
+inline void EScriptVM::Part_005d0940_1(int &a100, int a101)
+{
+    int v21;
+    int v11;
+    int v5;
+    v21 = (int)&a100;
+    v11 = a101;
+    v5 = *(int *)v21;
+    *(int *)v21 = *(int *)*(int *)v21;
+}
+
+inline void EScriptVM::Part_005d0940_2(int a100, int a101)
+{
+    int v5;
+    v5 = ((EScriptObject *)a100)->GetName();
+    ((Unk *)a101)->Func_004ea8a0(v5, -1);
+}
+
+// EScriptVM::DebugListAllScripts(EString&)
+void EScriptVM::DebugListAllScripts(EString &a0)
+{
+    int v21;
+    int v11;
+    int v5;
+
+    v11 = (int)this + 0x114;
+    v5 = !K(0) ? (int)Enum(*(int *)(v11 + 16)) : (int)Enum(*(int *)(v11 + 20));
+    for (; Bool((int)(v5 != 0)); Part_005d0940_1(v5, v11)) {
+        Space<20>();
+        v21 = *(int *)(v5 + 8);
+        Part_005d0940_2(v21, (int)&a0);
+        ((Unk *)&a0)->Func_004ea8a0((int)&g_7122b4_c, -1);
+        ((EScriptObject *)v21)->DebugAppendClassPath(a0);
+        ((Unk *)&a0)->Func_004ea8a0("\n", -1);
+    }
+    Space<56>();
 }
 
 // EScriptVM::DebugGetLuaTableEntries(char const*, int&)
@@ -2858,6 +3395,89 @@ unsigned char EScriptVM::GetScriptTableValue_005d25e0(const EScriptObject *scrip
     return v11;
 }
 
+// EScriptVM::GetCallStack(int)
+int EScriptVM::GetCallStack(int a0)
+{
+    S36 v96;
+    int v85;
+    int v80;
+    int v43;
+    int v38;
+    int v34;
+    int v24;
+    S12 v19;
+    S12 v8;
+    int v157;
+    int v153;
+    int v117;
+    S8 v113;
+    int v94;
+    int v93;
+    int v92;
+    int v91;
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    S12 v21;
+    int v11;
+    S64 v5;
+
+    ((Unk *)&v113)->Func_0042b7d0(26, 0);
+    v94 = 0;
+    v92 = a0;
+    v91 = 0;
+    while (Func_006b0f30(m_8, v92, (int)&v45)) {  // lua_getstack
+        if (!Func_006b12b0(m_8, "lnS", (int)&v45)) {  // lua_getinfo
+            v157 = 0;
+            ((Unk *)&v113)->Func_0040afb0();
+            ((Unk *)&v113)->Func_00408960(0, 0);
+            return v157;
+        }
+        if (v91 != 0) {
+            ((Unk *)&v113)->Func_004ea8a0((int)&g_71236c_c, -1);
+        }
+        if (v28 != 0) {
+            v43 = Func_0040a7c0((int)&v8, 0, "%s,%s", v28, v26);
+            ((Unk *)&v113)->Func_004ea8a0((v38 = *(int *)(v43 + 8), v38), (unsigned int)*(int *)v43 >> 5 & 0x7ffffff ? ((unsigned int)*(int *)v43 >> 5 & 0x7ffffff) - 1 : 0);
+            ((Unk *)&v8)->Func_0040afb0();
+            ((Unk *)&v8)->Func_00408960(0, 0);
+        } else {
+            ((Unk *)&v113)->Func_004ea8a0("Unknown,(unknown)", -1);
+        }
+        v85 = Func_0040a7c0((int)&v19, 0, (int)&g_712348_c, v11, v39);
+        ((Unk *)&v113)->Func_004ea8a0((v80 = *(int *)(v85 + 8), v80), (unsigned int)*(int *)v85 >> 5 & 0x7ffffff ? ((unsigned int)*(int *)v85 >> 5 & 0x7ffffff) - 1 : 0);
+        ((Unk *)&v19)->Func_0040afb0();
+        ((Unk *)&v19)->Func_00408960(0, 0);
+        v92 = v92 + 1;
+        v91 = v91 + 1;
+    }
+    if (v91 == 0) {
+        v24 = 0;
+        ((Unk *)&v113)->Func_0040afb0();
+        ((Unk *)&v113)->Func_00408960(0, 0);
+        return v24;
+    }
+    Func_0040a7c0((int)&v83, 0, (int)&g_712344_c, v91);
+    ((Unk *)&v83)->Func_005d29c0((int)&v113);
+    ((Unk *)&v83)->Func_005d43d0();
+    v93 = v59;
+    v59 = 0;
+    v153 = (unsigned int)v83 >> 5 & 0x7ffffff;
+    v83 = v83 & 31;
+    v117 = (unsigned int)v70 >> 1 & 0x7fffffff;
+    v70 = v70 & 1;
+    v34 = v93;
+    ((Unk *)&v83)->Func_0040afb0();
+    ((Unk *)&v83)->Func_00408960(0, 0);
+    ((Unk *)&v113)->Func_0040afb0();
+    ((Unk *)&v113)->Func_00408960(0, 0);
+    return v34;
+}
+
 int Class_00407c90::Func_005d29c0(int a0)
 {
     Func_004ea8a0(Slot(*(int *)(a0 + 8)), ((unsigned int)*(int *)a0 >> 5 & 0x7ffffff) ? ((unsigned int)*(int *)a0 >> 5 & 0x7ffffff) - 1 : 0);
@@ -3533,6 +4153,59 @@ void Class_005d4ad0::Func_005d4ad0()
         _aligned_free((void *)v21);
         m_18 = 0;
     }
+}
+
+int Class_005d4b40::Func_005d4b40()
+{
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    if (m_10 == m_c && (m_2c & 1)) {
+        v26 = m_c << 1;
+        v70 = m_28;
+        v39 = (int)_aligned_malloc(v26 * 12, 16);
+        v21 = v39;
+        if (v21 != 0) {
+            Func_006ed156(v21, m_18, m_c * 12);  // msvcr90.dll!memcpy
+            v45 = m_18;
+            _aligned_free((void *)v45);
+            m_18 = v21;
+            v28 = m_c;
+            for (; v28 < v26; v28 = v28 + 1) {
+                *(int *)(m_18 + v28 * 12 + 8) = 0;
+            }
+            m_c = v26;
+        }
+    }
+    v5 = m_20;
+    v11 = v5 * 12 + m_18;
+    for (; v5 < m_c; v5 = v5 + 1, v11 = v11 + 12) {
+        if (Bool((int)(*(int *)(v11 + 8) != 0))) {
+            continue;
+        }
+        v59 = v11;
+        v83 = m_24;
+        m_24 = m_24 + 1;
+        *(int *)(v11 + 8) = K(v83 << 16 | v5 & 0xffff);
+        if (m_24 == 0) {
+            m_24 = -0x8000;
+        }
+        m_10 = m_10 + 1;
+        m_20 = v5 + 1;
+        if (m_14 < v5) {
+            m_14 = v5;
+        }
+        return *(int *)(v11 + 8);
+    }
+    return 0;
 }
 
 void Class_005d4cf0::Func_005d4cf0(int a0)

@@ -4,6 +4,11 @@
 
 struct S8 { int m[2]; };
 
+struct N4 {
+    char m[4];
+    void *operator new[](unsigned int size) { return _aligned_malloc(size, 16); }
+};
+
 // globals, named after their address
 extern float g_7055c0_f;
 extern int g_78bc20;
@@ -70,9 +75,12 @@ class EBlendAnim : public Unk {
 public:
     void update(float a0);
     void updateBlend(float a0);
+    void dynamicBind(const EBlendShape &blendShape);
+    void quickBind(const EBlendShapeController &blendShapeController);
     void SetAutoBlend(bool a0, float a1);
     int Construct();
     void Destruct();
+    float GetAnimCompletion();
     void notifySkelAnim();
     void setSkelAnim(ESkelAnim *skelAnim);
     void sync(bool a0, float a1, float a2);
@@ -119,6 +127,11 @@ public:
     int m_18;
     int m_1c;
     int m_20;
+};
+
+class EBlendShape : public Unk {
+public:
+    int targetIndex(const char *);
 };
 
 class ESkelAnim : public Unk {
@@ -286,6 +299,58 @@ void EBlendAnim::updateBlend(float a0)
     }
 }
 
+// EBlendAnim::dynamicBind(EBlendShape const&)
+void EBlendAnim::dynamicBind(const EBlendShape &blendShape)
+{
+    int v21;
+    int v11;
+    int v5;
+
+    Func_0048d310();
+    m_112 = 1;
+    if (*(int *)(m_0 + 4) == 0) {
+        return;
+    }
+    v21 = m_120;
+    _aligned_free((void *)v21);
+    m_120 = 0;
+    m_120 = K((int)new N4[*(int *)m_0]);
+    v5 = 0;
+    for (; (unsigned int)v5 < *(int *)m_0; v5 = v5 + 1) {
+        v11 = ((EBlendShape *)&blendShape)->targetIndex((const char *)(Slot(*(int *)(v5 * 12 + *(int *)(m_0 + 4)))));
+        ((int *)m_120)[v5] = v11;
+    }
+}
+
+// EBlendAnim::quickBind(EBlendShapeController const&)
+void EBlendAnim::quickBind(const EBlendShapeController &blendShapeController)
+{
+    int v21;
+    int v11;
+    int v5;
+
+    Func_0048d310();
+    m_112 = 1;
+    if (*(int *)(m_0 + 4) == 0) {
+        return;
+    }
+    v21 = m_120;
+    _aligned_free((void *)v21);
+    m_120 = 0;
+    m_120 = ((int)new N4[*(int *)m_0]);
+    v5 = 0;
+    for (; (unsigned int)v5 < *(int *)m_0; v5 = v5 + 1) {
+        ((int *)m_120)[v5] = -1;
+        v11 = 0;
+        for (; (unsigned int)v11 < ((unsigned int)*(int *)&blendShapeController >> 5 & 0x7ffffff); v11 = v11 + 1) {
+            if (strcmp((const char *)(((int *)*(int *)((int)&blendShapeController + 8))[v11]), (const char *)(Slot(*(int *)(v5 * 12 + *(int *)(m_0 + 4))))) == 0) {
+                ((int *)m_120)[v5] = v11;
+                break;
+            }
+        }
+    }
+}
+
 // EBlendAnim::SetAutoBlend(bool, float)
 void EBlendAnim::SetAutoBlend(bool a0, float a1)
 {
@@ -336,6 +401,37 @@ void EBlendAnim::Destruct()
     }
     if (m_120 != 0) {
         _aligned_free((void *)Slot(m_120));
+    }
+}
+
+// EBlendAnim::GetAnimCompletion()
+float EBlendAnim::GetAnimCompletion()
+{
+    unsigned char v28;
+    float v26;
+    int v21;
+    int v11;
+    float v5;
+
+    v5 = 0.0f;
+    v28 = *(unsigned char *)(m_0 + 12);
+    if (!v28 || !SlotB(m_112)) {
+        return 0.0f;
+    }
+    v11 = 0;
+    for (; (unsigned int)v11 < *(int *)m_0; v11 = v11 + 1) {
+        v21 = ((int *)m_120)[v11];
+        if (v21 != -1) {
+            v26 = (float)(unsigned int)*(int *)(*(int *)(m_0 + 4) + v11 * 12 + 4) / 3e+01f;
+            if (v26 > v5) {
+                v5 = v26;
+            }
+        }
+    }
+    if (v5 > 0.0f) {
+        return (float)((float)fmod(RetF(m_104), v5) / v5);
+    } else {
+        return 1.0f;
     }
 }
 

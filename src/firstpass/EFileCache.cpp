@@ -7,7 +7,9 @@ struct S12 { int m[3]; };
 struct S20 { int m[5]; };
 
 // globals, named after their address
+extern char g_795d10_c;
 extern double g_781e98_d_a[];
+extern double g_781eb0_d;
 extern int g_781d90;
 
 // virtual functions of classes that are not known yet, the number is the slot in the vtable
@@ -43,6 +45,7 @@ struct Unk {
     bool Func_006ae420(int);
     bool Func_006ae4d0(int);
     int Func_006ae540(int);
+    int Func_006ae650(float);
 };
 
 int Func_006a6e10(int, int);
@@ -52,6 +55,11 @@ double StringDuplicateDebug(const char *);
 class Class_00490000 : public Unk {
 public:
     int Func_006ade00(int a0);
+};
+
+class Class_006a72b0 : public Unk {
+public:
+    int Func_006ae650(float a0);
 };
 
 class Class_006adfb0 : public Unk {
@@ -114,6 +122,11 @@ public:
 
     int m_0;
     int m_4;
+};
+
+class EFileManager : public Unk {
+public:
+    int GetUniqueFilename(float);
 };
 
 class EHashBase : public Unk {
@@ -369,4 +382,26 @@ int Class_006ae540::Func_006ae540(int a0)
 double StringDuplicateDebug(const char *str)
 {
     return g_781e98_d_a[(int)str];
+}
+
+int Class_006a72b0::Func_006ae650(float a0)
+{
+    double v39;
+    int v28;
+    int v26;
+    double v21;
+    int v11;
+    int v5;
+
+    if (g_781eb0_d <= 0.0f) {
+        return ((EFileManager *)this)->GetUniqueFilename(a0);
+    }
+    v5 = (int)&g_795d10_c;
+    v21 = a0 * a0;
+    v26 = 0;
+    for (; (unsigned int)v26 < 3; v26 = v26 + 1) {
+        v39 = ((double *)v5)[v26];
+        ((float *)(int)this)[v26] = ((float *)(int)this)[v26] * v39 + (double)a0 * (1.0f - v39);
+        ((float *)((int)this + 12))[v26] = ((float *)((int)this + 12))[v26] * v39 + (1.0f - v39) * v21;
+    }
 }

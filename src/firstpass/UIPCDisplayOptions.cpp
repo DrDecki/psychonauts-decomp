@@ -5,16 +5,31 @@
 struct S8 { int m[2]; };
 struct S12 { int m[3]; };
 struct S16 { int m[4]; };
+struct S28 { int m[7]; };
 struct S32 { int m[8]; };
 struct S48 { int m[12]; };
 struct S52 { int m[13]; };
 struct S256 { int m[64]; };
+struct S264 { int m[66]; };
 
 // globals, named after their address
+extern S16 g_78d318_v4;
 extern char g_71b6b4_c;
 extern char g_71b794_c;
+extern float g_71b598_f;
+extern float g_71b59c_f;
 extern float g_71b708_f;
 extern float g_71b70c_f;
+extern int g_77f604;
+extern int g_77f608;
+extern int g_77f60c;
+extern int g_77f610;
+extern int g_77f614;
+extern int g_77f618;
+extern int g_77f61c;
+extern int g_77f620;
+extern int g_77f624;
+extern int g_781d90;
 extern int g_78bc20;
 
 // classes with a virtual destructor, the number is its slot
@@ -73,6 +88,24 @@ struct V12_ii {
     virtual void v9();
     virtual void v10();
     virtual void v11();
+    virtual int Call(int);
+};
+struct V15_ii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
     virtual int Call(int);
 };
 struct V18_ii {
@@ -278,11 +311,15 @@ struct V21_is {
     virtual int Call(const char *);
 };
 
+extern "C" __declspec(dllimport) int __cdecl fclose(int);
+extern "C" __declspec(dllimport) int __cdecl fopen(int, const char *);
+
 // member functions of any class
 struct Unk {
     int Func_00408960(int, int);
     int Func_00408bc0(int, int, int);
     int Func_00666710(int);
+    int Func_00666800();
     int Func_006674a0(int);
     int Func_00668510(int, int);
     int Func_00668580(int, int);
@@ -331,10 +368,12 @@ public:
     int Construct();
     int Func_006674a0(int a0);
     int Destruct();
+    void WriteOptionsToDisk();
     bool MustResetDevice();
     int Open();
     int RefreshChoices();
     int Func_00668510(int a0, int a1);
+    void Part_00667900_1(int &v232, int x40);
 
     int m_0;
     char pad4[0x8c];
@@ -351,6 +390,12 @@ public:
     int m_b8;
     char padbc[0x4];
     int m_c0;
+};
+
+class EGameSettingsList : public Unk {
+public:
+    int FindSetting(int, int);
+    int WriteSettingsToFile(int);
 };
 
 class EGameTextureManager : public Unk {
@@ -377,6 +422,7 @@ public:
 
 class EPCControlsWidget : public Unk {
 public:
+    int Construct();
     int Func_00666710(int a0);
     int Destruct();
     void SetupSubMenus();
@@ -420,6 +466,244 @@ public:
     int Destruct();
     int Open();
 };
+
+// EPCControlsWidget::EPCControlsWidget()
+int EPCControlsWidget::Construct()
+{
+    int v48;
+    float v46;
+    float v209;
+    int v205;
+    float v201;
+    float v176;
+    int v172;
+    float v167;
+    float v163;
+    int v127;
+    float v123;
+    float v88;
+    int v52;
+    float v216;
+    float v212;
+    int v189;
+    float v185;
+    float v181;
+    float v137;
+    float v133;
+    float v31;
+    float v25;
+    float v12;
+    float v7;
+    S8 v236;
+    float v232;
+    float v227;
+    int v223;
+    float v198;
+    float v194;
+    S8 v190;
+    float v148;
+    float v144;
+    int v140;
+    float v106;
+    float v102;
+    S8 v96;
+    float v85;
+    float v80;
+    int v43;
+    float v38;
+    float v34;
+    S8 v24;
+    float v19;
+    float v8;
+    int v157;
+    float v153;
+    float v117;
+    S8 v113;
+    float v94;
+    float v93;
+    int v92;
+    float v91;
+    float v83;
+    S8 v70;
+    float v59;
+    float v45;
+    int v39;
+    float v28;
+    float v26;
+    int v21;
+    float v11;
+    float v5;
+    int v208;
+    float v204;
+    float v200;
+    int v179;
+    float v175;
+    float v171;
+    int v168;
+    float v164;
+    float v160;
+    int v126;
+    float v122;
+    float v82;
+    float v78;
+    float v71;
+    int v68;
+    int v51;
+    float v30;
+    int v29;
+
+    ((EWidgetMenu *)this)->Construct();
+    m_0 = (int)&g_71b6b4_c;
+    m_90 = 0;
+    m_94 = 0;
+    m_9c = 0;
+    m_a0 = 0;
+    m_a4 = 0;
+    m_a8 = 0;
+    v31 = 4e+02f;
+    v25 = 4e+02f;
+    v78 = v31;
+    v71 = v25;
+    ((EWidget *)this)->SetSize(*(const EVec2 *)&v78);
+    v137 = (6.4e+02f - g_71b598_f) * 0.5f;
+    v133 = (4.8e+02f - g_71b59c_f) * 0.5f;
+    v122 = v137;
+    v82 = v133;
+    ((EWidget *)this)->SetPos(*(const EVec2 *)&v122);
+    v126 = (int)_aligned_malloc(152, 16);
+    v51 = v126 != 0 ? ((ETextButton *)v126)->Construct(0) : 0;
+    ((V19_is *)v51)->Call("/GLPC029TO/");
+    v164 = 168.25f;
+    v160 = 328.75f;
+    ((V11_ii *)v51)->Call((int)&v164);
+    *(unsigned char *)(v51 + 148) = 0;
+    ((ETextButton *)v51)->SetSizeFromString();
+    ((EWidget *)this)->AddChild((EWidget *)v51);
+    m_90 = v51;
+    v168 = (int)_aligned_malloc(152, 16);
+    v51 = v168 != 0 ? ((ETextButton *)v168)->Construct(0) : 0;
+    ((V19_is *)v51)->Call("/GLPC034TO/");
+    v175 = 126.5f;
+    v171 = 49.25f;
+    ((V11_ii *)v51)->Call((int)&v175);
+    *(S16 *)(v51 + 60) = g_78d318_v4;
+    ((ETextButton *)v51)->SetSizeFromString();
+    ((EWidget *)this)->AddChild((EWidget *)v51);
+    v179 = (int)_aligned_malloc(152, 16);
+    v51 = v179 != 0 ? ((ETextButton *)v179)->Construct(0) : 0;
+    ((V19_is *)v51)->Call("/GLPC035TO/");
+    v204 = 210.76f;
+    v200 = 118.63f;
+    ((V11_ii *)v51)->Call((int)&v204);
+    ((ETextButton *)v51)->SetSizeFromString();
+    ((EWidget *)this)->AddChild((EWidget *)v51);
+    m_94 = v51;
+    v208 = (int)_aligned_malloc(152, 16);
+    v51 = v208 != 0 ? ((ETextButton *)v208)->Construct(0) : 0;
+    ((V19_is *)v51)->Call("/GLPC037TO/");
+    v11 = 210.13f;
+    v5 = 205.13f;
+    ((V11_ii *)v51)->Call((int)&v11);
+    ((ETextButton *)v51)->SetSizeFromString();
+    ((EWidget *)this)->AddChild((EWidget *)v51);
+    m_98 = v51;
+    v21 = (int)_aligned_malloc(152, 16);
+    v51 = v21 != 0 ? ((ETextButton *)v21)->Construct(0) : 0;
+    ((V19_is *)v51)->Call("/GLPC040TO/");
+    v28 = 210.88f;
+    v26 = 285.76f;
+    ((V11_ii *)v51)->Call((int)&v28);
+    ((ETextButton *)v51)->SetSizeFromString();
+    ((EWidget *)this)->AddChild((EWidget *)v51);
+    m_9c = v51;
+    v30 = 0.75f;
+    v29 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture("WorkResource/textures/MenuUI/Journal/Options_KeyboardIcon.dds", 1, 0);
+    v39 = (int)_aligned_malloc(152, 16);
+    v68 = v39 != 0 ? ((EBitmapButton *)v39)->Construct(((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(v29, 0)) : 0;
+    v59 = 88.01f;
+    v45 = 82.13f;
+    ((V11_ii *)v68)->Call((int)&v59);
+    ((V19_i *)v68)->Call();
+    v189 = ((V15_ii *)v68)->Call((int)&v70);
+    v185 = v30 * *(float *)v189;
+    v181 = v30 * *(float *)(v189 + 4);
+    v91 = v185;
+    v83 = v181;
+    ((V12_ii *)v68)->Call((int)&v91);
+    ((EWidget *)this)->AddChild((EWidget *)v68);
+    v29 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture("WorkResource/textures/MenuUI/Journal/Options_MouseIcon.dds", 1, 0);
+    v92 = (int)_aligned_malloc(152, 16);
+    v68 = v92 != 0 ? ((EBitmapButton *)v92)->Construct(((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(v29, 0)) : 0;
+    v94 = 140.38f;
+    v93 = 96.76f;
+    ((V11_ii *)v68)->Call((int)&v94);
+    ((V19_i *)v68)->Call();
+    v52 = ((V15_ii *)v68)->Call((int)&v113);
+    v216 = v30 * *(float *)v52;
+    v212 = v30 * *(float *)(v52 + 4);
+    v153 = v216;
+    v117 = v212;
+    ((V12_ii *)v68)->Call((int)&v153);
+    ((EWidget *)this)->AddChild((EWidget *)v68);
+    v29 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture("WorkResource/textures/MenuUI/Journal/Options_ControllerIconPC.dds", 1, 0);
+    v157 = (int)_aligned_malloc(152, 16);
+    v68 = v157 != 0 ? ((EBitmapButton *)v157)->Construct(((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(v29, 0)) : 0;
+    v19 = 100.76f;
+    v8 = 120.63f;
+    ((V11_ii *)v68)->Call((int)&v19);
+    ((V19_i *)v68)->Call();
+    v127 = ((V15_ii *)v68)->Call((int)&v24);
+    v123 = v30 * *(float *)v127;
+    v88 = v30 * *(float *)(v127 + 4);
+    v38 = v123;
+    v34 = v88;
+    ((V12_ii *)v68)->Call((int)&v38);
+    ((EWidget *)this)->AddChild((EWidget *)v68);
+    v29 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture("WorkResource/textures/MenuUI/Journal/Options_MouseIcon.dds", 1, 0);
+    v43 = (int)_aligned_malloc(152, 16);
+    v68 = v43 != 0 ? ((EBitmapButton *)v43)->Construct(((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(v29, 0)) : 0;
+    v85 = 80.88f;
+    v80 = 190.26f;
+    ((V11_ii *)v68)->Call((int)&v85);
+    ((V19_i *)v68)->Call();
+    v172 = ((V15_ii *)v68)->Call((int)&v96);
+    v167 = v30 * *(float *)v172;
+    v163 = v30 * *(float *)(v172 + 4);
+    v106 = v167;
+    v102 = v163;
+    ((V12_ii *)v68)->Call((int)&v106);
+    ((EWidget *)this)->AddChild((EWidget *)v68);
+    v29 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture("WorkResource/textures/MenuUI/Journal/Options_ControllerIconPC.dds", 1, 0);
+    v140 = (int)_aligned_malloc(152, 16);
+    v68 = v140 != 0 ? ((EBitmapButton *)v140)->Construct(((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(v29, 0)) : 0;
+    v148 = 128.38f;
+    v144 = 207.76f;
+    ((V11_ii *)v68)->Call((int)&v148);
+    ((V19_i *)v68)->Call();
+    v205 = ((V15_ii *)v68)->Call((int)&v190);
+    v201 = v30 * *(float *)v205;
+    v176 = v30 * *(float *)(v205 + 4);
+    v198 = v201;
+    v194 = v176;
+    ((V12_ii *)v68)->Call((int)&v198);
+    ((EWidget *)this)->AddChild((EWidget *)v68);
+    v29 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture("WorkResource/textures/MenuUI/Journal/Options_CameraIcon.dds", 1, 0);
+    v223 = (int)_aligned_malloc(152, 16);
+    v68 = v223 != 0 ? ((EBitmapButton *)v223)->Construct(((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(v29, 0)) : 0;
+    v232 = 123.5f;
+    v227 = 269.88f;
+    ((V11_ii *)v68)->Call((int)&v232);
+    ((V19_i *)v68)->Call();
+    v48 = ((V15_ii *)v68)->Call((int)&v236);
+    v46 = v30 * *(float *)v48;
+    v209 = v30 * *(float *)(v48 + 4);
+    v12 = v46;
+    v7 = v209;
+    ((V12_ii *)v68)->Call((int)&v12);
+    ((EWidget *)this)->AddChild((EWidget *)v68);
+    Func_00666800();  // EPCControlsWidget::SetupSubMenus()
+    return (int)this;
+}
 
 int EPCControlsWidget::Func_00666710(int a0)
 {
@@ -683,6 +967,134 @@ int EDisplayOptionsWidget::Destruct()
     m_0 = (int)&g_71b794_c;
     ((Unk *)((int)this + 184))->Func_006685f0();
     return ((EWidgetMenu *)this)->Destruct();
+}
+
+inline void EDisplayOptionsWidget::Part_00667900_1(int &v232, int x40)
+{
+    int x39;
+    x39 = g_78bc20 + 0x168;
+    v232 = ((EGameSettingsList *)x39)->FindSetting(x40, 0);
+}
+
+// EDisplayOptionsWidget::WriteOptionsToDisk()
+void EDisplayOptionsWidget::WriteOptionsToDisk()
+{
+    S28 v236;
+    int v232;
+    unsigned char v227;
+    int v223;
+    int v198;
+    S28 v194;
+    int v190;
+    unsigned char v148;
+    int v144;
+    int v140;
+    int v106;
+    unsigned char v102;
+    int v96;
+    int v85;
+    S28 v80;
+    int v43;
+    unsigned char v38;
+    int v34;
+    int v24;
+    int v19;
+    unsigned char v8;
+    int v157;
+    int v153;
+    int v117;
+    unsigned char v113;
+    int v94;
+    int v93;
+    S28 v92;
+    int v91;
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    float v26;
+    S264 v21;
+    int v11;
+    int v5;
+
+    _snprintf((char *)(int)&v21, 0x104, "%s\\DisplaySettings.ini", *(int *)(g_781d90 + 12));
+    v5 = *(int *)(*(int *)(g_78bc20 + 0x194) + 0x2c4);
+    v45 = g_77f604;
+    v39 = g_78bc20 + 0x168;
+    v28 = ((EGameSettingsList *)v39)->FindSetting(v45, 0);
+    if (v28 != 0) {
+        *(int *)(v28 + 12) = v5;
+        *(int *)(v28 + 4) = 2;
+    }
+    v5 = *(int *)(*(int *)(g_78bc20 + 0x194) + 0x2c8);
+    v83 = g_77f608;
+    v70 = g_78bc20 + 0x168;
+    v59 = ((EGameSettingsList *)v70)->FindSetting(v83, 0);
+    if (v59 != 0) {
+        *(int *)(v59 + 12) = v5;
+        *(int *)(v59 + 4) = 2;
+    }
+    v113 = *(unsigned char *)(*(int *)(g_78bc20 + 0x194) + 0x2d0);
+    v94 = g_77f60c;
+    v93 = g_78bc20 + 0x168;
+    v91 = ((EGameSettingsList *)v93)->FindSetting(v94, 0);
+    if (v91 != 0) {
+        *(unsigned char *)(v91 + 12) = v113;
+        *(int *)(v91 + 4) = 1;
+    }
+    v8 = *(unsigned char *)(g_78bc20 + 197);
+    v157 = g_77f610;
+    v153 = g_78bc20 + 0x168;
+    v117 = ((EGameSettingsList *)v153)->FindSetting(v157, 0);
+    if (v117 != 0) {
+        *(unsigned char *)(v117 + 12) = v8;
+        *(int *)(v117 + 4) = 1;
+    }
+    v38 = *(unsigned char *)(g_78bc20 + 198);
+    v34 = g_77f614;
+    v24 = g_78bc20 + 0x168;
+    v19 = ((EGameSettingsList *)v24)->FindSetting(v34, 0);
+    if (v19 != 0) {
+        *(unsigned char *)(v19 + 12) = v38;
+        *(int *)(v19 + 4) = 1;
+    }
+    v102 = *(unsigned char *)(g_78bc20 + 92);
+    v96 = g_77f618;
+    v85 = g_78bc20 + 0x168;
+    v43 = ((EGameSettingsList *)v85)->FindSetting(v96, 0);
+    if (v43 != 0) {
+        *(unsigned char *)(v43 + 12) = v102;
+        *(int *)(v43 + 4) = 1;
+    }
+    v148 = *(unsigned char *)(g_78bc20 + 81);
+    v144 = g_77f61c;
+    v140 = g_78bc20 + 0x168;
+    v106 = ((EGameSettingsList *)v140)->FindSetting(v144, 0);
+    if (v106 != 0) {
+        *(unsigned char *)(v106 + 12) = v148;
+        *(int *)(v106 + 4) = 1;
+    }
+    v227 = *(unsigned char *)(g_78bc20 + 94);
+    v223 = g_77f620;
+    v198 = g_78bc20 + 0x168;
+    v190 = ((EGameSettingsList *)v198)->FindSetting(v223, 0);
+    if (v190 != 0) {
+        *(unsigned char *)(v190 + 12) = v227;
+        *(int *)(v190 + 4) = 1;
+    }
+    v26 = *(float *)(*(int *)(g_78bc20 + 0x194) + 0x164c);
+    Part_00667900_1(v232, K(g_77f624));
+    if (v232 != 0) {
+        *(float *)(v232 + 12) = v26;
+        *(int *)(v232 + 4) = 3;
+    }
+    v11 = fopen((int)&v21, "w");
+    if (v11 != 0) {
+        ((EGameSettingsList *)(g_78bc20 + 0x168))->WriteSettingsToFile(v11);
+        fclose(v11);
+    }
 }
 
 // EDisplayOptionsWidget::MustResetDevice()

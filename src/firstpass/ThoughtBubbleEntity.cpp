@@ -5,6 +5,7 @@
 struct S8 { int m[2]; };
 struct S12 { int m[3]; };
 struct S16 { int m[4]; };
+struct S44 { int m[11]; };
 struct S64 { int m[16]; };
 
 __declspec(align(16)) struct A64 { int m[16]; };
@@ -17,10 +18,28 @@ extern char g_786c78_c;
 extern char g_7933e0_c;
 extern char g_7952b0_c;
 extern float g_703d14_f;
+extern float g_713eb0_f;
 extern float g_713ec8_f;
+extern float g_780de0_f;
+extern float g_780de4_f;
+extern float g_780de8_f;
+extern int g_77e8cc;
+extern int g_77e8f4;
 extern int g_77e934;
 extern int g_77ea38;
+extern int g_77ea3c;
+extern int g_77ea40;
+extern int g_77ea44;
+extern int g_77ea48;
+extern int g_77ea4c;
+extern int g_77ea50;
+extern int g_77ea54;
+extern int g_77ea5c;
 extern int g_77ea68;
+extern int g_77ea74;
+extern int g_77ea7c;
+extern int g_77ea80;
+extern int g_77ea84;
 extern int g_786c70;
 extern int g_786c88;
 extern int g_78bc20;
@@ -28,6 +47,26 @@ extern int g_78bc20;
 // virtual functions of classes that are not known yet, the number is the slot in the vtable
 struct V0_ii {
     virtual int Call(int);
+};
+struct V17_if {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual int Call(float);
 };
 struct V26_ii {
     virtual void v0();
@@ -283,11 +322,20 @@ struct V42_b {
 // member functions of any class
 struct Unk {
     int Func_00401dc0(int, int);
+    int Func_00401e20(int, int);
     int Func_004130b0(int);
+    int Func_00413100(int);
+    float Func_004134e0();
     int Func_00433e50(int, int);
     int Func_00438e00(int, const char *);
+    int Func_0043c020(float, float, float);
+    int Func_0045aaa0(int, float);
+    int Func_0047e110(float, float, float);
+    int Func_0049cc80(int, float, float, int, float, float, float, float, float, float);
     int Func_0049d8f0(int, float, float, int, float, float, float, float, float, float);
     int Func_00608f20(int);
+    int Func_0060eea0();
+    int Func_0060f080();
     int Func_0060f550(int);
     int Func_0060f590(int);
 };
@@ -295,6 +343,8 @@ struct Unk {
 int Func_004135c0(int, float, int);
 int Func_00691e00(int, int);
 int Func_00692060(int, float);
+int Func_00692140(int, float);
+int Func_00692220(int, float);
 
 class Class_0060f550 : public Unk {
 public:
@@ -379,8 +429,11 @@ public:
     int CleanupReferences();
     int Construct(EDomain *, const char *);
     int Destruct();
+    int GetActionNumber(const char *);
     bool InAction(int);
+    static bool InActions(int, int, int, int, int, int, int, int, int, int, int, int, int, int);
     int InitEntity(EDomain *);
+    int ProcessFrame(float);
     int RequestRender();
     unsigned char SetActionTable(const char *, int, int);
     int SetGlare(float, float);
@@ -404,6 +457,16 @@ public:
     int SetFlag(int, int);
 };
 
+class EQuat : public Unk {
+public:
+    int ToEuler(int);
+};
+
+class EScriptObject : public Unk {
+public:
+    static unsigned char CallMethodf(int, const char *, const char *, double, int);
+};
+
 class EScriptVM : public Unk {
 public:
     unsigned char SetScriptTableValueAsId(const EScriptObject *, const char *, int);
@@ -420,12 +483,14 @@ public:
     bool ResetThoughtBubble();
     void SetTrail(EBallTrailEntity *ballTrailEntity);
     void EnableTrail(bool a0);
+    void ProcessFrame(float a0);
     int CreateRollEmitter();
     int CreateSpiroEmitter();
     int CreateSubcloudEmitter(int a0);
     int CreateJumpEmitter();
     void RenderSpringyCircle();
     int RequestRender();
+    void RenderThoughtCloud();
     void RenderDoubleJump(float a0);
     int RenderAlignedRings(float a0);
     int RenderWhip();
@@ -433,6 +498,9 @@ public:
     int ProcessFrame_ParticleFX();
     void ProcessFrame_MoveLight();
     void ProcessFrame_DimLight();
+    int SetThinking(bool a0);
+    bool ProcessFrame_MaybeAttachToPlayer(float);
+    int ProcessFrame_UpdateSquish(float);
     int RenderScreenThoughtCloud();
 
     int m_0;
@@ -473,6 +541,7 @@ class GameApp : public Unk {
 public:
     int DelayedDelete_004fa190(EEntity *);
     int GetControlHandlerType();
+    int GetCurrentCamera();
 };
 
 // EThoughtBubbleEntity::EThoughtBubbleEntity(EDomain*, char const*)
@@ -693,6 +762,129 @@ void EThoughtBubbleEntity::EnableTrail(bool a0)
     }
 }
 
+// EThoughtBubbleEntity::ProcessFrame(float)
+void EThoughtBubbleEntity::ProcessFrame(float a0)
+{
+    S12 v236;
+    int v232;
+    int v227;
+    S12 v223;
+    int v198;
+    int v194;
+    unsigned char v190;
+    int v148;
+    int v144;
+    int v140;
+    int v106;
+    int v102;
+    int v96;
+    float v85;
+    S8 v80;
+    int v43;
+    S44 v38;
+    int v34;
+    int v24;
+    int v19;
+    int v8;
+    float v157;
+    float v153;
+    float v117;
+    S12 v113;
+    S12 v94;
+    S12 v93;
+    int v92;
+    S8 v91;
+    S12 v83;
+    S12 v70;
+    int v59;
+    S12 v45;
+    float v39;
+    float v28;
+    float v26;
+    int v21;
+    unsigned char v11;
+    int v5;
+
+    v26 = a0 * 0.001f;
+    v21 = m_10;
+    v8 = *(int *)(g_78bc20 + 0x818c);
+    v5 = *(int *)(v8 + 16);
+    v11 = ((GameApp *)g_78bc20)->GetControlHandlerType() == 1;
+    v19 = *(int *)(g_78bc20 + 0x818c);
+    v24 = *(int *)(v19 + 40);
+    if (v24 != *(int *)(g_78bc20 + 0x190)) {
+        v34 = *(int *)(g_78bc20 + 0x818c);
+        ((V17_if *)K(v34))->Call(a0);
+    }
+    ((EMeshEntity *)this)->ProcessFrame(a0);
+    ProcessFrame_MaybeAttachToPlayer(v26);
+    if (v26 != 0.0f) {
+        ((Unk *)((int)this + 0x12c))->Func_0045aaa0((int)&v45, v26);
+        *(S12 *)((int)this + 0x144) = *(S12 *)((Unk *)((Unk *)&v45)->Func_00401e20((int)&v70, (int)this + 0x138))->Func_0045aaa0((int)&v83, v26);
+        *(S12 *)((int)this + 0x138) = *(S12 *)&v45;
+        v43 = *(int *)(g_78bc20 + 0x818c);
+        v59 = ((EMeshEntity *)v43)->GetActionNumber(0);
+        if (v59 == g_77e8f4) {
+            v39 = ((Unk *)&v45)->Func_004134e0();  // EVec3::Length
+            v28 = g_780de0_f;
+        } else {
+            if (v59 == g_77e8cc) {
+                v39 = 0.0f;
+                v28 = g_780de4_f;
+            } else {
+                v39 = 0.0f;
+                v28 = g_780de8_f;
+            }
+        }
+        v85 = v26 * v28;
+        m_150 = (v39 - m_150) * (K(1.0f) < v85 ? 1.0f : v85) + m_150;
+    }
+    if (((EMeshEntity *)this)->InAction(g_77ea5c)) {
+        v96 = m_c;
+        EScriptObject::CallMethodf(v96, "onBubbleUpdate", "fi", m_150, 1);
+    } else {
+        if (EMeshEntity::InActions((int)this, g_77ea3c, g_77ea40, g_77ea44, g_77ea48, g_77ea4c, g_77ea50, g_77ea5c, g_77ea54, g_77ea74, g_77ea7c, g_77ea80, g_77ea84, 0)) {
+            v102 = m_c;
+            EScriptObject::CallMethodf(v102, "onBubbleUpdate", "fi", m_150, 0);
+        }
+    }
+    ProcessFrame_UpdateSquish(v26);
+    v106 = *(int *)(g_78bc20 + 0x818c);
+    v140 = *(int *)(v106 + 16);
+    v148 = K(0) >> 5;
+    v144 = 1 << (K(0) & 31);
+    v190 = (int)((((int *)(v140 + 148))[v148] & v144) != 0);
+    if (v190) {
+        if (m_17c) {
+            m_17c = 0;
+            ((V28_i *)m_124)->Call();
+        }
+        v194 = m_a8;
+        *(S12 *)&v92 = *(S12 *)(v194 + 156);
+        *(S12 *)((int)this + 0x160) = *(S12 *)&v92;
+    } else {
+        if (!m_17c) {
+            v198 = m_a8;
+            *(S12 *)&v93 = *(S12 *)(v198 + 156);
+            *(S12 *)((int)this + 0x16c) = *(S12 *)((Unk *)&v93)->Func_00401e20((int)&v94, (int)this + 0x160);
+            v227 = *(int *)(g_78bc20 + 0x818c);
+            v232 = *(int *)(v227 + 16);
+            ((Unk *)((int)this + 0x160))->Func_00413100(Func_004135c0((int)&v113, 3e+01f, v232 + 224));
+            m_17c = 1;
+            m_178 = KD(*(double *)(g_78bc20 + 0x150));
+        }
+    }
+    Func_0060eea0();  // EThoughtBubbleEntity::ProcessFrame_MoveLight()
+    Func_0060f080();  // EThoughtBubbleEntity::ProcessFrame_DimLight()
+    if (a0 > 0.0f) {
+        ProcessFrame_ParticleFX();
+    }
+    v157 = 0.0f;
+    v153 = 0.0f;
+    v117 = 0.0f;
+    *(S12 *)((int)this + 0x12c) = *(S12 *)&v157;
+}
+
 // EThoughtBubbleEntity::CreateRollEmitter()
 int EThoughtBubbleEntity::CreateRollEmitter()
 {
@@ -889,6 +1081,171 @@ void EThoughtBubbleEntity::RenderSpringyCircle()
 int EThoughtBubbleEntity::RequestRender()
 {
     return ((EMeshEntity *)this)->RequestRender();
+}
+
+// EThoughtBubbleEntity::RenderThoughtCloud()
+void EThoughtBubbleEntity::RenderThoughtCloud()
+{
+    int v46;
+    A64 v209;
+    A64 v205;
+    float v201;
+    int v176;
+    A64 v172;
+    A64 v167;
+    float v163;
+    int v127;
+    A64 v123;
+    A64 v88;
+    float v52;
+    S12 v216;
+    int v212;
+    A64 v189;
+    A64 v185;
+    float v181;
+    int v137;
+    A64 v133;
+    A64 v31;
+    float v25;
+    int v12;
+    A64 v7;
+    A64 v236;
+    float v232;
+    S12 v227;
+    int v223;
+    A64 v198;
+    A64 v194;
+    float v190;
+    int v148;
+    A64 v144;
+    A64 v140;
+    float v106;
+    int v102;
+    A64 v96;
+    A64 v85;
+    float v80;
+    S16 v43;
+    int v38;
+    A64 v34;
+    A64 v24;
+    float v19;
+    int v8;
+    A64 v157;
+    A64 v153;
+    float v117;
+    int v113;
+    A64 v94;
+    A64 v93;
+    float v92;
+    S12 v91;
+    S16 v83;
+    int v70;
+    int v59;
+    S12 v45;
+    int v39;
+    A64 v28;
+    S12 v26;
+    int v21;
+    S16 v11;
+    int v5;
+
+    (*(float *)&v11) = 1.0f;
+    *(float *)((int)&v11 + 4) = 1.0f;
+    *(float *)((int)&v11 + 8) = 1.0f;
+    *(float *)((int)&v11 + 12) = 0.25f;
+    v21 = ((EMesh *)m_a8)->FindJoint("bubbleJA_1");
+    ((Unk *)m_a8)->Func_00438e00((int)&v26, "bubbleJA_1");
+    Func_00691e00((int)&v28, (int)&v26);
+    v39 = ((GameApp *)g_78bc20)->GetCurrentCamera();
+    *(S12 *)&v45 = *(S12 *)(v39 + 8);
+    v59 = ((GameApp *)g_78bc20)->GetCurrentCamera();
+    v70 = v59 + 32;
+    (*(float *)&v83) = *(float *)v70;
+    *(float *)((int)&v83 + 4) = *(float *)(v70 + 4);
+    *(float *)((int)&v83 + 8) = *(float *)(v70 + 8);
+    *(float *)((int)&v83 + 12) = *(float *)(v70 + 12);
+    ((EQuat *)&v83)->ToEuler((int)&v91);
+    v92 = *(float *)((int)&v91 + 8);
+    if (v92 != 0.0f) {
+        v113 = ((Unk *)&v28)->Func_00433e50((int)&v94, Func_00692220((int)&v93, v92));
+        memcpy((void *)&v28, (void *)v113, 64);
+    }
+    v117 = *(float *)((int)&v91 + 4);
+    if (v117 != 0.0f) {
+        v8 = ((Unk *)&v28)->Func_00433e50((int)&v157, Func_00692140((int)&v153, v117));
+        memcpy((void *)&v28, (void *)v8, 64);
+    }
+    v19 = (*(float *)&v91);
+    if (v19 != 0.0f) {
+        v38 = ((Unk *)&v28)->Func_00433e50((int)&v34, Func_00692060((int)&v24, v19));
+        memcpy((void *)&v28, (void *)v38, 64);
+    }
+    *(float *)((int)&v43 + 12) = 1.0f;
+    if (v21 != 0) {
+        *(float *)((int)&v43 + 12) = *(float *)(v21 + 144);
+    }
+    ((V28_i *)m_110)->Call();
+    ((Unk *)&v28)->Func_0043c020(*(float *)((int)&v43 + 12), *(float *)((int)&v43 + 12), *(float *)((int)&v43 + 12));
+    ((Unk *)m_114)->Func_0049cc80((int)&v28, 5e+01f, 3e+01f, (int)&v11, 0.25f, 0.9f, 0.95f, 5.0f, 5.0f, 0.0f);
+    if (v21 != 0) {
+        ((Unk *)m_a8)->Func_00438e00((int)&v43, "bubbleJB_1");
+        memcpy((void *)&v28, (void *)&g_7933e0_c, 64);
+        ((Unk *)&v28)->Func_0047e110((*(float *)&v43), *(float *)((int)&v43 + 4), *(float *)((int)&v43 + 8));
+        v80 = *(float *)((int)&v91 + 8);
+        if (v80 != 0.0f) {
+            v102 = ((Unk *)&v28)->Func_00433e50((int)&v96, Func_00692220((int)&v85, v80));
+            memcpy((void *)&v28, (void *)v102, 64);
+        }
+        v106 = *(float *)((int)&v91 + 4);
+        if (v106 != 0.0f) {
+            v148 = ((Unk *)&v28)->Func_00433e50((int)&v144, Func_00692140((int)&v140, v106));
+            memcpy((void *)&v28, (void *)v148, 64);
+        }
+        v190 = (*(float *)&v91);
+        if (v190 != 0.0f) {
+            v223 = ((Unk *)&v28)->Func_00433e50((int)&v198, Func_00692060((int)&v194, v190));
+            memcpy((void *)&v28, (void *)v223, 64);
+        }
+        ((V38_iifi *)m_118)->Call((int)&v28, 12.0f, (int)&v11);
+        *(S12 *)&v43 = *(S12 *)((Unk *)m_a8)->Func_00438e00((int)&v227, "bubbleJC_1");
+        memcpy((void *)&v28, (void *)&g_7933e0_c, 64);
+        ((Unk *)&v28)->Func_0047e110((*(float *)&v43), *(float *)((int)&v43 + 4), *(float *)((int)&v43 + 8));
+        v232 = *(float *)((int)&v91 + 8);
+        if (v232 != 0.0f) {
+            v12 = ((Unk *)&v28)->Func_00433e50((int)&v7, Func_00692220((int)&v236, v232));
+            memcpy((void *)&v28, (void *)v12, 64);
+        }
+        v25 = *(float *)((int)&v91 + 4);
+        if (v25 != 0.0f) {
+            v137 = ((Unk *)&v28)->Func_00433e50((int)&v133, Func_00692140((int)&v31, v25));
+            memcpy((void *)&v28, (void *)v137, 64);
+        }
+        v181 = (*(float *)&v91);
+        if (v181 != 0.0f) {
+            v212 = ((Unk *)&v28)->Func_00433e50((int)&v189, Func_00692060((int)&v185, v181));
+            memcpy((void *)&v28, (void *)v212, 64);
+        }
+        ((V38_iifi *)m_11c)->Call((int)&v28, 8.0f, (int)&v11);
+        *(S12 *)&v43 = *(S12 *)((Unk *)m_a8)->Func_00438e00((int)&v216, "bubbleJD_1");
+        memcpy((void *)&v28, (void *)&g_7933e0_c, 64);
+        ((Unk *)&v28)->Func_0047e110((*(float *)&v43), *(float *)((int)&v43 + 4), *(float *)((int)&v43 + 8));
+        v52 = *(float *)((int)&v91 + 8);
+        if (v52 != 0.0f) {
+            v127 = ((Unk *)&v28)->Func_00433e50((int)&v123, Func_00692220((int)&v88, v52));
+            memcpy((void *)&v28, (void *)v127, 64);
+        }
+        v163 = *(float *)((int)&v91 + 4);
+        if (v163 != 0.0f) {
+            v176 = ((Unk *)&v28)->Func_00433e50((int)&v172, Func_00692140((int)&v167, v163));
+            memcpy((void *)&v28, (void *)v176, 64);
+        }
+        v201 = (*(float *)&v91);
+        if (v201 != 0.0f) {
+            v46 = ((Unk *)&v28)->Func_00433e50((int)&v209, Func_00692060((int)&v205, v201));
+            memcpy((void *)&v28, (void *)v46, 64);
+        }
+        ((V38_iifi *)m_120)->Call((int)&v28, 4.0f, (int)&v11);
+    }
 }
 
 // EThoughtBubbleEntity::RenderDoubleJump(float)
@@ -1215,6 +1572,50 @@ void EThoughtBubbleEntity::ProcessFrame_DimLight()
             m_17d = 0;
         }
     }
+}
+
+// EThoughtBubbleEntity::SetThinking(bool)
+int EThoughtBubbleEntity::SetThinking(bool a0)
+{
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    float v11;
+    float v5;
+
+    if (a0) {
+        v21 = m_114;
+        *(int *)(v21 + 0x120) = *(int *)(v21 + 0x120) | 0x40000;
+        v26 = m_a8;
+        ((EMesh *)v26)->SetMaterialFlagRecursive(16, 0, 0);
+        ((EEntity *)this)->SetEntityFlag(0x1000, 1);
+        v28 = *(int *)(g_78bc20 + 0x818c);
+        ((EEntity *)v28)->SetEntityFlag(0x1000, 1);
+        ((EEntity *)m_114)->SetEntityFlag(0x1000, 1);
+        ((EEntity *)m_118)->SetEntityFlag(0x1000, 1);
+        ((EEntity *)m_11c)->SetEntityFlag(0x1000, 1);
+        ((EEntity *)m_120)->SetEntityFlag(0x1000, 1);
+        ((EMeshEntity *)this)->SetGlare(g_713eb0_f, 0.0f);
+        v11 = 0.2f;
+        v5 = 0.2f;
+        return ((EMeshEntity *)this)->SetTexCoordTransVel(*(const EVec2 *)&v11);
+    }
+    v39 = m_114;
+    *(int *)(v39 + 0x120) = ~K(0x40000) & *(int *)(v39 + 0x120);
+    v45 = m_a8;
+    ((EMesh *)v45)->SetMaterialFlagRecursive(16, 0, 0);
+    ((EEntity *)this)->SetEntityFlag(0x1000, 0);
+    v59 = *(int *)(g_78bc20 + 0x818c);
+    ((EEntity *)v59)->SetEntityFlag(0x1000, 0);
+    ((EEntity *)m_114)->SetEntityFlag(0x1000, 0);
+    ((EEntity *)m_118)->SetEntityFlag(0x1000, 0);
+    ((EEntity *)m_11c)->SetEntityFlag(0x1000, 0);
+    ((EEntity *)m_120)->SetEntityFlag(0x1000, 0);
+    ((EMeshEntity *)this)->SetGlare(0.4f, 0.0f);
+    return ((EMeshEntity *)this)->SetTexCoordTransVel(*(const EVec2 *)&g_7952b0_c);
 }
 
 int Class_0060f550::Func_0060f550(int a0)

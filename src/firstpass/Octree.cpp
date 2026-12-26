@@ -47,6 +47,11 @@ int __stdcall Func_006ecd24(int, int, int);
 int __stdcall Func_006ecd2a(int, int);
 int Func_006ed06e(int, int, int);
 
+class Class_00494510 : public Unk {
+public:
+    void Func_0069f380(int a0);
+};
+
 class Class_0069f2d0 : public Unk {
 public:
     int Func_0069f2d0(int a0);
@@ -58,11 +63,6 @@ public:
 class Class_0069f320 : public Unk {
 public:
     int Func_0069f320(int a0, int a1);
-};
-
-class Class_0069f380 : public Unk {
-public:
-    void Func_0069f380(int a0);
 };
 
 class Class_0069f3b0 : public Unk {
@@ -80,6 +80,7 @@ public:
     int Construct(EMemType a0);
     int Destruct();
     void DeleteOldFormat();
+    bool recurseWalk2_nonsse(const WalkData &walkData, unsigned int a1, const EVec4 &vec4);
 
     S12 m_0;
     float m_c;
@@ -222,6 +223,42 @@ int Func_0069e6f0(int a0, int a1, int a2)
     *(float *)(a0 + 8) = v11;
     *(float *)(a0 + 12) = v5;
     return a0;
+}
+
+// EOctree::recurseWalk2_nonsse(WalkData const&, unsigned int, EVec4 const&)
+bool EOctree::recurseWalk2_nonsse(const WalkData &walkData, unsigned int a1, const EVec4 &vec4)
+{
+    int v26;
+    S16 v21;
+    int v11;
+    int v5;
+
+    if (*(int *)((int)&walkData + 32) != 0 && !(unsigned char)((int (*)(int, int))*(int *)((int)&walkData + 32))((int)&vec4, *(int *)((int)&walkData + 48))) {
+        return true;
+    }
+    v5 = 0;
+    for (; (unsigned int)v5 < 8; v5 = v5 + 1) {
+        v11 = (unsigned int)(*(int *)AtN<3>(m_20 + (int)a1 * 24, v5) << 8) >> 8;
+        if (v11 == 0x7fffff) {
+            continue;
+        }
+        Func_0069e6f0((int)&v21, v11, (int)&vec4);
+        if ((v11 & 0x400000)) {
+            if (v11 == 0x7fffff) {
+                continue;
+            }
+            v11 = v11 & -0x400001;
+            if (!(unsigned char)((int (*)(int, int, int, int, int))*(int *)((int)&walkData + 36))((int)&v21, *(int *)((int)&walkData + 48), m_24 != 0 ? ((int *)m_24)[v11] & 0x7ffff : 0, m_24 != 0 ? (unsigned int)((int *)m_24)[v11] >> 19 & 0x1fff : 0, v11)) {
+                return false;
+            }
+        } else {
+            v26 = (unsigned int)(*(int *)K(m_20 + (int)a1 * 24 + v5 * 3) << 8) >> 8;
+            if (!recurseWalk2_nonsse(walkData, v26, *(const EVec4 *)&v21)) {
+                return false;
+            }
+        }
+    }
+    return true;
 }
 
 bool Func_0069efb0(int a0, int a1)
@@ -390,7 +427,7 @@ int Class_0069f320::Func_0069f320(int a0, int a1)
     return a0;
 }
 
-void Class_0069f380::Func_0069f380(int a0)
+void Class_00494510::Func_0069f380(int a0)
 {
     S28 v5;
 

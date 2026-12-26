@@ -8,6 +8,7 @@ struct S16 { int m[4]; };
 struct S24 { int m[6]; };
 struct S28 { int m[7]; };
 struct S32 { int m[8]; };
+struct S36 { int m[9]; };
 struct S44 { int m[11]; };
 struct S48 { int m[12]; };
 struct S52 { int m[13]; };
@@ -29,6 +30,8 @@ extern int g_77ecfc;
 
 // member functions of any class
 struct Unk {
+    int Func_00401dc0(int, int);
+    int Func_00401e20(int, int);
     int Func_00401e80(int, float);
     int Func_00408960(int, int);
     int Func_00408bc0(int, int, int);
@@ -37,6 +40,7 @@ struct Unk {
     int Func_00445b80(int);
     int Func_004942e0(int, int);
     int Func_005f56d0();
+    int Func_005f5960();
     int Func_005f5fc0(int);
     int Func_005f6360();
     int Func_005f6750(float);
@@ -99,6 +103,15 @@ public:
     int m_8;
 };
 
+class ERBSpring : public Unk {
+public:
+    int Apply(const ERigidBody &rigidBody, const ERBState &rbState, Forces &forces);
+
+    char pad0[0x4];
+    float m_4;
+    float m_8;
+};
+
 class ERBTorqueSpring : public Unk {
 public:
     int Construct(float a0, float a1, float a2, float a3, float a4, float a5);
@@ -126,19 +139,33 @@ public:
     int Construct(EEntity *entity);
     int Destruct();
     int AddAffector(ERBAffector *rbAffector);
+    int ClearAffectors();
     void SetMass(float a0);
     void SetMassDistribution(const EVec3 &vec3);
+    void RecalculateTensor();
     void ApplyImpulse(const EVec3 &vec3, const EVec3 &vec3_2);
     void ApplyForces(const Forces &forces, float a1, const ERBState &rbState, ERBState &rbState2);
-    int ClearAffectors();
-    int RecalculateTensor();
 
     int m_0;
     char pad4[0x40];
     float m_44;
-    char pad48[0x50];
+    float m_48;
+    float m_4c;
+    float m_50;
+    float m_54;
+    float m_58;
+    float m_5c;
+    float m_60;
+    float m_64;
+    float m_68;
+    char pad6c[0x2c];
     int m_98;
     unsigned char m_9c;
+};
+
+class EVec3 : public Unk {
+public:
+    int Cross(int, int);
 };
 
 // ERigidBody::ERigidBody(EEntity*)
@@ -256,6 +283,30 @@ int ERigidBody::AddAffector(ERBAffector *rbAffector)
     return v5;
 }
 
+// ERigidBody::ClearAffectors()
+int ERigidBody::ClearAffectors()
+{
+    int v28;
+    S24 v26;
+    int v21;
+    int v11;
+    S8 v5;
+
+    v5.m[0] = (int)this + 144;
+    v5.m[1] = 0;
+    for (; Bool((int)((unsigned int)v5.m[1] < ((unsigned int)*(int *)v5.m[0] >> 5 & 0x7ffffff))); v5.m[1] = v5.m[1] + 1) {
+        v11 = *(int *)((Iter<0, 8, 4> *)&v5)->At();
+        _aligned_free((void *)v11);
+    }
+    v28 = (int)this + 144;
+    if (K(1)) {
+        v21 = 0;
+        for (; (unsigned int)v21 < ((unsigned int)*(int *)v28 >> 5 & 0x7ffffff); v21 = v21 + 1) {
+        }
+    }
+    return ((Unk *)v28)->Func_00408960(4, 0);
+}
+
 // ERigidBody::SetMass(float)
 void ERigidBody::SetMass(float a0)
 {
@@ -263,14 +314,42 @@ void ERigidBody::SetMass(float a0)
     if (m_44 <= 0.0f) {
         m_44 = 1e+01f;
     }
-    RecalculateTensor();
+    Func_005f5960();  // ERigidBody::RecalculateTensor()
 }
 
 // ERigidBody::SetMassDistribution(EVec3 const&)
 void ERigidBody::SetMassDistribution(const EVec3 &vec3)
 {
     *(S12 *)((int)this + 108) = *(S12 *)&vec3;
-    RecalculateTensor();
+    Func_005f5960();  // ERigidBody::RecalculateTensor()
+}
+
+// ERigidBody::RecalculateTensor()
+void ERigidBody::RecalculateTensor()
+{
+    float v59;
+    float v45;
+    float v39;
+    S12 v28;
+    float v26;
+    float v21;
+    float v11;
+    float v5;
+
+    v5 = m_44 / 3.0f;
+    ((Unk *)((int)this + 108))->Func_00413050((int)&v26, (int)this + 108);
+    m_48 = (v21 + v11) * v5;
+    m_4c = (v26 + v11) * v5;
+    m_50 = (v26 + v21) * v5;
+    m_54 = 1.0f / m_48;
+    m_58 = 1.0f / m_4c;
+    m_5c = 1.0f / m_50;
+    v39 = m_48;
+    m_60 = RetF((float)sqrt(v39));
+    v45 = m_4c;
+    m_64 = RetF((float)sqrt(v45));
+    v59 = m_50;
+    m_68 = KD((float)sqrt(v59));
 }
 
 // ERigidBody::ApplyImpulse(EVec3 const&, EVec3 const&)
@@ -350,6 +429,57 @@ int Class_005f6360::Func_005f6360()
     *(float *)(v5 + 4) = 0.0f;
     *(float *)(v5 + 8) = 0.0f;
     return (int)this;
+}
+
+// ERBSpring::Apply(ERigidBody const&, ERBState const&, Forces&)
+int ERBSpring::Apply(const ERigidBody &rigidBody, const ERBState &rbState, Forces &forces)
+{
+    int v38;
+    S12 v34;
+    S12 v24;
+    S36 v19;
+    float v8;
+    float v157;
+    S12 v153;
+    int v117;
+    S36 v113;
+    int v94;
+    S60 v93;
+    S12 v92;
+    S12 v91;
+    S12 v83;
+    S12 v70;
+    S12 v59;
+    float v45;
+    float v39;
+    float v28;
+    S12 v26;
+    S12 v21;
+    S12 v11;
+    S12 v5;
+
+    ((Unk *)((Unk *)((int)&rbState + 24))->Func_004942e0((int)&v26, (int)this + 12))->Func_00401dc0((int)&v21, (int)&rbState);
+    v45 = -1.0f;
+    v39 = -1.0f;
+    v28 = -1.0f;
+    v94 = (int)this + 24;
+    if ((unsigned char)(*(float *)v94 == v45 && *(float *)(v94 + 4) == v39 && *(float *)(v94 + 8) == v28 ? 1 : 0)) {
+        *(S12 *)((int)this + 24) = *(S12 *)&v21;
+    }
+    ((Unk *)((Unk *)((int)this + 24))->Func_00401e20((int)&v59, (int)&v21))->Func_00401e80((int)&v5, m_4);
+    v117 = ((Unk *)&v21)->Func_00401e20((int)&v70, (int)&rbState);
+    ((EVec3 *)((int)&rbState + 52))->Cross((int)&v83, v117);
+    ((Unk *)&v83)->Func_00401dc0((int)&v11, (int)&rbState + 12);
+    v157 = m_4 * *(float *)((int)&rigidBody + 68);
+    __asm { fld v157
+    fsqrt
+    fstp v157 }
+    v8 = v157;
+    ((Unk *)&v5)->Func_004130b0(((Unk *)((Unk *)&v11)->Func_00401e80((int)&v91, m_8))->Func_00401e80((int)&v92, (float)(v8 * -2.0f)));
+    ((Unk *)((int)&forces + 12))->Func_004130b0((int)&v5);
+    v38 = ((Unk *)&v21)->Func_00401e20((int)&v19, (int)&rbState);
+    ((EVec3 *)v38)->Cross((int)&v24, (int)&v5);
+    return ((Unk *)&forces)->Func_004130b0((int)&v24);
 }
 
 // ERBTorqueSpring::ERBTorqueSpring(EQuat, float, float)

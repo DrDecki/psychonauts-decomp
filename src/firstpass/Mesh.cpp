@@ -8,9 +8,11 @@ struct S16 { int m[4]; };
 struct S20 { int m[5]; };
 struct S24 { int m[6]; };
 struct S28 { int m[7]; };
+struct S32 { int m[8]; };
 struct S48 { int m[12]; };
 struct S60 { int m[15]; };
 struct S64 { int m[16]; };
+struct S192 { int m[48]; };
 struct S256 { int m[64]; };
 
 __declspec(align(16)) struct A64 { int m[16]; };
@@ -21,13 +23,19 @@ extern char g_7035e0_c;
 extern char g_7035fc_c;
 extern char g_703e2c_c;
 extern char g_7832d0_c;
+extern char g_783390_c;
 extern char g_7933e0_c;
 extern float g_783380_f;
 extern int g_782f24;
 extern int g_7832c0;
+extern int g_783450;
 extern int g_78bc20;
 
 // virtual functions of classes that are not known yet, the number is the slot in the vtable
+struct V1_i {
+    virtual void v0();
+    virtual int Call();
+};
 struct V3_i {
     virtual void v0();
     virtual void v1();
@@ -45,11 +53,15 @@ struct V5_iif {
 
 // member functions of any class
 struct Unk {
+    int Func_00401e20(int, int);
     int Func_00408960(int, int);
+    float Func_004134e0();
     int Func_004136d0(int, int);
     int Func_00413970();
     int Func_00413b50(int);
     int Func_00413c30(int);
+    int Func_004156d0(int);
+    unsigned char Func_004158a0(int);
     int Func_0042b500();
     int Func_0042b7d0(int, int);
     int Func_0042e2a0(int);
@@ -66,6 +78,7 @@ struct Unk {
     int Func_00438900(int);
     int Func_00438d80(int, int);
     int Func_00438e00(int, int);
+    int Func_00439da0();
     int Func_00439f10();
     int Func_00439fb0();
     int Func_00439fd0(bool);
@@ -104,6 +117,7 @@ struct Unk {
 
 int Func_0043b5d0(int, int, int);
 void Func_0043b5d0(int, int, unsigned char);
+bool Func_0043c180(int, int, int, int);
 int Func_004946b0(int, int, int, float, int);
 int Func_00691e00(int, int);
 int Func_00692300(int, int);
@@ -148,7 +162,7 @@ public:
     unsigned char m_94;
 };
 
-class Class_004387f0 : public Unk {
+class Class_004385e0 : public Unk {
 public:
     int Func_0043a360(int a0);
 
@@ -236,6 +250,7 @@ public:
 
 class DFMath : public Unk {
 public:
+    static float Distance_00693710(const EVec3 &, const ELine3 &, float *);
     static float Distance_00694520(const EVec3 &, const EBox3 &);
     static bool TestIntersection_00696690(const EBox3 &, const EFrustum &);
 };
@@ -258,6 +273,11 @@ public:
 class ECamera : public Unk {
 public:
     bool BoxVisible(S24, int, int);
+};
+
+class ECollide : public Unk {
+public:
+    int TransformBy(int, int);
 };
 
 class ECollisionManager : public Unk {
@@ -285,6 +305,7 @@ public:
 
 class ELight : public Unk {
 public:
+    int InvalidateCachedData();
     bool IsVisible();
     int SetEnabled(int);
 };
@@ -317,14 +338,17 @@ public:
     unsigned char RunAffectors(float a0);
     bool HasCollision();
     unsigned char CheckForContainment(const EVec3 &vec3, bool a1);
+    unsigned char CheckForCollision(int a0);
     void StartAnimation(int a0, bool a1);
     void StopAnimation(bool a0);
     bool IsMeshAnimDone();
     void SetMeshFragFlagRecursive(int a0, unsigned char a1, int a2);
+    void SetMaterialFlagRecursive(int a0, unsigned char a1, int a2);
     void SetPosition(const EVec3 &vec3);
     int SetRotation_00439cc0(const EEuler &euler);
     int SetRotationRad(const EEuler &euler);
     void SetScale(const EVec3 &vec3);
+    void InvalidateCachedPositions();
     void InvalidateCachedLights();
     void InvalidateCachedData();
     void EnableLights(bool a0);
@@ -335,6 +359,7 @@ public:
     void updateBlendAnim(float a0);
     void getBlendWeights(int a0);
     void UpdateTriggers();
+    int Instantiate();
     void CreateBlendShapeController();
     void SetBaseTexture(unsigned int a0, unsigned int a1, bool a2);
     int GetBaseTexture();
@@ -352,7 +377,7 @@ public:
     int GetInclusiveTrans();
     int GetJointFromID(int);
     unsigned char GetLODForCamera(ECamera *);
-    int InvalidateCachedPositions();
+    int SetMaterialFlagRecursive(int, int, int);
     int SetMeshFragFlagRecursive(int, int, int);
     int SetRotation_00439c10(const EMat4 &);
     int StartAnimation(int, int);
@@ -409,6 +434,7 @@ class EMeshFrag : public Unk {
 public:
     int GetTexturePlayMode();
     int InvalidateCachedLights();
+    int InvalidateCachedPositions();
     bool IsAdditiveBlended();
     int SetBaseTexture(int, int, int);
     int SetTexturePlayMode(ANIMTEXMODE, float, int);
@@ -1168,7 +1194,7 @@ void EMesh::UpdateDynamicBoundingBox()
         ((Unk *)((int)this + 28))->Func_00413b50((int)&v39);
     }
     if (!SphereLineCollision((int)this + 28, (int)&v11, 1.0f) || !SphereLineCollision((int)this + 40, (int)&v5, 1.0f)) {
-        InvalidateCachedPositions();
+        Func_00439da0();  // EMesh::InvalidateCachedPositions()
     }
 }
 
@@ -1336,6 +1362,45 @@ unsigned char EMesh::CheckForContainment(const EVec3 &vec3, bool a1)
     return ((ECollisionTree *)*(int *)(m_18 + 128))->CheckForContainment((int)&v5, a1);
 }
 
+// EMesh::CheckForCollision(ECollide&)
+unsigned char EMesh::CheckForCollision(int a0)
+{
+    int v28;
+    int v26;
+    S32 v21;
+    int v11;
+    unsigned char v5;
+
+    v5 = 0;
+    if (*(int *)(m_18 + 128) != 0) {
+        if (!(g_783450 & 1)) {
+            g_783450 = g_783450 | 1;
+            ((Unk *)&g_783390_c)->Func_004156d0(0);
+        }
+        v11 = a0;
+        if (!InclusiveTransIsIdentity()) {
+            *(S192 *)&g_783390_c = *(S192 *)a0;
+            v11 = (int)&g_783390_c;
+            ((ECollide *)v11)->TransformBy(GetInvInclusiveTrans(), 0);
+        }
+        v28 = v11 + 20;
+        v26 = v11 + 8;
+        if ((unsigned char)(*(float *)v26 == *(float *)v28 && *(float *)(v26 + 4) == *(float *)(v28 + 4) && *(float *)(v26 + 8) == *(float *)(v28 + 8) ? 1 : 0) && !(*(int *)(a0 + 56) & 0x200)) {
+            return v5;
+        }
+        v5 = !((Unk *)*(int *)(m_18 + 128))->Func_004158a0(v11) && !v5 ? 0 : 1;
+        if (v5) {
+            if (v11 != a0) {
+                *(S192 *)a0 = *(S192 *)v11;
+                ((ECollide *)a0)->TransformBy(GetInclusiveTrans(), 1);
+            }
+            *(int *)(a0 + 140) = (int)this;
+            *(int *)(a0 + 168) = m_14;
+        }
+    }
+    return v5;
+}
+
 // EMesh::StartAnimation(int, bool)
 void EMesh::StartAnimation(int a0, bool a1)
 {
@@ -1451,6 +1516,33 @@ void EMesh::SetMeshFragFlagRecursive(int a0, unsigned char a1, int a2)
     }
 }
 
+// EMesh::SetMaterialFlagRecursive(int, bool, unsigned int)
+void EMesh::SetMaterialFlagRecursive(int a0, unsigned char a1, int a2)
+{
+    int v21;
+    int v11;
+    int v5;
+
+    v5 = 0;
+    for (; (unsigned int)v5 < ((unsigned int)m_3c >> 5 & 0x7ffffff); v5 = v5 + 1) {
+        v11 = ((int *)m_44)[v5];
+        if (a2 != 0) {
+            if ((*(int *)(v11 + 108) != 0 ? *(int *)(v11 + 108) : *(int *)(*(int *)(v11 + 16) + 40)) != a2) {
+                continue;
+            }
+        }
+        if (a1) {
+            *(int *)(*(int *)(v11 + 16) + 168) = *(int *)(*(int *)(v11 + 16) + 168) | a0;
+        } else {
+            *(int *)(*(int *)(v11 + 16) + 168) = *(int *)(*(int *)(v11 + 16) + 168) & ~a0;
+        }
+    }
+    v21 = 0;
+    for (; (unsigned int)v21 < ((unsigned int)m_48 >> 5 & 0x7ffffff); v21 = v21 + 1) {
+        ((EMesh *)((int *)m_50)[v21])->SetMaterialFlagRecursive(a0, a1, 0);
+    }
+}
+
 // EMesh::SetPosition(EVec3 const&)
 void EMesh::SetPosition(const EVec3 &vec3)
 {
@@ -1493,6 +1585,46 @@ void EMesh::SetScale(const EVec3 &vec3)
     *(S12 *)((int)this + 0x1b0) = *(S12 *)&vec3;
 }
 
+// EMesh::InvalidateCachedPositions()
+void EMesh::InvalidateCachedPositions()
+{
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    m_94 = ((Bits8<0, 7> *)&m_94)->v;
+    ((Bits8<0, 1> *)&m_95)->v = 0;
+    ((Bits8<1, 1> *)&m_95)->v = 0;
+    ((Bits8<6, 1> *)&m_94)->v = 0;
+    if (((int)this + 0x1f4)) {
+        ((Unk *)((int)this + 0x1f4))->Func_00489c50();
+    }
+    v39 = m_70;
+    v5 = v39;
+    while (v5 != 0) {
+        v45 = v5;
+        v5 = *(int *)v5;
+        v11 = *(int *)(v45 + 8);
+        ((ELight *)v11)->InvalidateCachedData();
+    }
+    v21 = 0;
+    for (; (unsigned int)v21 < ((unsigned int)m_3c >> 5 & 0x7ffffff); v21 = v21 + 1) {
+        ((EMeshFrag *)((int *)m_44)[v21])->InvalidateCachedPositions();
+    }
+    v26 = 0;
+    for (; (unsigned int)v26 < ((unsigned int)m_54 >> 5 & 0x7ffffff); v26 = v26 + 1) {
+        ((Bits8<0, 1> *)&*(unsigned char *)(*(int *)IxA<92, 4>((int)this, v26) + 60))->v = 1;
+    }
+    v28 = 0;
+    for (; (unsigned int)v28 < ((unsigned int)m_48 >> 5 & 0x7ffffff); v28 = v28 + 1) {
+        ((Unk *)((int *)m_50)[v28])->Func_00439da0();  // EMesh::InvalidateCachedPositions()
+    }
+}
+
 // EMesh::InvalidateCachedLights()
 void EMesh::InvalidateCachedLights()
 {
@@ -1515,7 +1647,7 @@ void EMesh::InvalidateCachedLights()
 // EMesh::InvalidateCachedData()
 void EMesh::InvalidateCachedData()
 {
-    InvalidateCachedPositions();
+    Func_00439da0();  // EMesh::InvalidateCachedPositions()
     Func_00439f10();  // EMesh::InvalidateCachedLights()
 }
 
@@ -1609,7 +1741,7 @@ void EMesh::UpdateTriggers()
     }
 }
 
-int Class_004387f0::Func_0043a360(int a0)
+int Class_004385e0::Func_0043a360(int a0)
 {
     int v59;
     int v45;
@@ -1646,6 +1778,53 @@ int Class_004387f0::Func_0043a360(int a0)
         ((Unk *)v59)->Func_0069a980(a0, ((EMesh *)this)->GetInclusiveTrans());
         return a0;
     }
+}
+
+// EMesh::Instantiate()
+int EMesh::Instantiate()
+{
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    float v39;
+    float v28;
+    float v26;
+    int v21;
+    int v11;
+    S8 v5;
+
+    m_4 = m_4 + 1;
+    if (m_4 == 1) {
+        if (m_10 == 0) {
+            v59 = (int)this + 0x1b0;
+            *(float *)v59 = 1.0f;
+            *(float *)(v59 + 4) = 1.0f;
+            *(float *)(v59 + 8) = 1.0f;
+            v70 = (int)this + 156;
+            *(float *)v70 = 0.0f;
+            *(float *)(v70 + 4) = 0.0f;
+            *(float *)(v70 + 8) = 0.0f;
+            v83 = (int)this + 176;
+            memcpy((void *)v83, (void *)&g_7933e0_c, 64);
+            v5.m[0] = (int)this + 84;
+            v5.m[1] = 0;
+            for (; Bool((int)((unsigned int)v5.m[1] < ((unsigned int)*(int *)v5.m[0] >> 5 & 0x7ffffff))); v5.m[1] = v5.m[1] + 1) {
+                v39 = 1.0f;
+                v28 = 1.0f;
+                v26 = 1.0f;
+                *(S12 *)(*(int *)((Iter<0, 8, 4> *)&v5)->At() + 20) = *(S12 *)&v39;
+            }
+        }
+        v11 = 0;
+        for (; (unsigned int)v11 < ((unsigned int)m_48 >> 5 & 0x7ffffff); v11 = v11 + 1) {
+            v21 = ((int *)m_50)[v11];
+            ((V1_i *)v21)->Call();
+        }
+        return (int)this;
+    }
+    v45 = (int)_aligned_malloc(0x210, 16);
+    return v45 != 0 ? ((EMesh *)v45)->Construct_00435630(*(EMesh *)this) : 0;
 }
 
 // EMesh::operator=(EModel&)
@@ -2130,4 +2309,48 @@ void Class_0043c020::Func_0043c020(float a0, float a1, float a2)
     m_34 = v21;
     m_38 = v11;
     m_3c = v5;
+}
+
+bool Func_0043c180(int a0, int a1, int a2, int a3)
+{
+    float v94;
+    float v93;
+    float v92;
+    float v91;
+    float v83;
+    S20 v70;
+    S12 v59;
+    S12 v45;
+    S12 v39;
+    float v28;
+    float v26;
+    float v21;
+    float v11;
+    float v5;
+
+    *(S12 *)&v45 = *(S12 *)a1;
+    ((Memb<24, S12> *)&v59)->Set(*(S12 *)a2);
+    v26 = DFMath::Distance_00693710(*(const EVec3 *)a0, *(const ELine3 *)&v45, (float *)&v5);
+    if (v26 > *(float *)(a0 + 12)) {
+        return false;
+    }
+    if (v5 <= 0.0f) {
+        return false;
+    }
+    v28 = ((Unk *)((Unk *)a2)->Func_00401e20((int)&v59, a1))->Func_004134e0();  // EVec3::Length
+    if (v28 <= 0.0f) {
+        return false;
+    }
+    v83 = *(float *)(a0 + 12);
+    v94 = v26 * v26;
+    v91 = KD(RetF(v83 * v83)) - v94;
+    v21 = (v91 > K(0.0f) ? v91 : 0.0f);
+    v92 = v21;
+    __asm { fld v92
+    fsqrt
+    fstp v92 }
+    v11 = v92;
+    v93 = KD(v5 - KD(v11) / v28);
+    *(float *)a3 = K(0.0f) > v93 ? 0.0f : v93;
+    return *(float *)a3 <= 1.0f;
 }

@@ -15,12 +15,144 @@ __declspec(align(16)) struct A64 { int m[16]; };
 
 // globals, named after their address
 extern char g_786c60_c;
+extern char g_7878d0_c;
 extern char g_791508_c;
 extern char g_7933e0_c;
 extern char g_7952b0_c;
+extern int g_77eaac;
+extern int g_77eab0;
+extern int g_780af4;
 extern int g_783a30;
 extern int g_78bc20;
 extern int g_78c9fc;
+
+// virtual functions of classes that are not known yet, the number is the slot in the vtable
+struct V38_iifi {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual void v19();
+    virtual void v20();
+    virtual void v21();
+    virtual void v22();
+    virtual void v23();
+    virtual void v24();
+    virtual void v25();
+    virtual void v26();
+    virtual void v27();
+    virtual void v28();
+    virtual void v29();
+    virtual void v30();
+    virtual void v31();
+    virtual void v32();
+    virtual void v33();
+    virtual void v34();
+    virtual void v35();
+    virtual void v36();
+    virtual void v37();
+    virtual int Call(int, float, int);
+};
+struct V39_iiffi {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual void v19();
+    virtual void v20();
+    virtual void v21();
+    virtual void v22();
+    virtual void v23();
+    virtual void v24();
+    virtual void v25();
+    virtual void v26();
+    virtual void v27();
+    virtual void v28();
+    virtual void v29();
+    virtual void v30();
+    virtual void v31();
+    virtual void v32();
+    virtual void v33();
+    virtual void v34();
+    virtual void v35();
+    virtual void v36();
+    virtual void v37();
+    virtual void v38();
+    virtual int Call(int, float, float, int);
+};
+struct V40_iiiffii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual void v19();
+    virtual void v20();
+    virtual void v21();
+    virtual void v22();
+    virtual void v23();
+    virtual void v24();
+    virtual void v25();
+    virtual void v26();
+    virtual void v27();
+    virtual void v28();
+    virtual void v29();
+    virtual void v30();
+    virtual void v31();
+    virtual void v32();
+    virtual void v33();
+    virtual void v34();
+    virtual void v35();
+    virtual void v36();
+    virtual void v37();
+    virtual void v38();
+    virtual void v39();
+    virtual int Call(int, int, float, float, int, int);
+};
 
 // member functions of any class
 struct Unk {
@@ -30,7 +162,11 @@ struct Unk {
     int Func_0040bb00();
     int Func_00418c80(int, int, int, int);
     int Func_00418cb0(int, int);
+    int Func_00418df0(int, float, int, int);
+    int Func_00418e00(int, float, float, float, int, int);
+    int Func_00433e50(int, int);
     int Func_00455500();
+    int Func_0047e110(float, float, float);
     int Func_00492720();
     int Func_0057ba10(int);
 };
@@ -40,6 +176,8 @@ void Func_00570100();
 int Func_00570510(int);
 int Func_005706e0(int);
 int Func_00570870(int);
+int Func_005709e0(int);
+int Func_00570d60(int);
 int Func_00571120();
 int Func_00571bf0(int);
 int Func_00571f70(int);
@@ -47,10 +185,21 @@ void Func_00572040(int);
 int Func_005739b0(int);
 int Func_00573d40(int);
 int Func_00574280(int);
+int Func_00575380(int);
+int Func_00575410(int);
 int Func_005762a0(int);
 void Func_005765d0();
+int Func_0057b1c0(int);
+int Func_0057b440(int);
+int Func_0057b6e0(int);
 int Func_0057c050(int);
 int Func_0057c2d0(int);
+int Func_0057ec10(int);
+int Func_00691e00(int, int);
+int Func_00692060(int, float);
+int Func_00692140(int, float);
+int Func_00692220(int, float);
+int Func_00692300(int, int);
 int Func_006aef20(int);
 int Func_006aef40(int, int);
 int Func_006af080(int, int);
@@ -316,6 +465,144 @@ int Func_00570870(int a0)
     return 0;
 }
 
+// DrawCircle_impl
+int Func_005709e0(int a0)
+{
+    int v38;
+    A64 v34;
+    A64 v24;
+    float v19;
+    int v8;
+    A64 v157;
+    A64 v153;
+    float v117;
+    int v113;
+    A64 v94;
+    A64 v93;
+    float v92;
+    A64 v91;
+    float v83;
+    S16 v70;
+    float v59;
+    S16 v45;
+    float v39;
+    float v28;
+    S16 v26;
+    float v21;
+    float v11;
+    int v5;
+
+    v5 = Func_006aef20(a0);  // lua_gettop
+    if (!_lh_checkArgs((lua_State *)a0, 12, 12)) {
+        return 0;
+    }
+    v11 = Lua_ToNumberStrict(a0, 1, 0);
+    v21 = Lua_ToNumberStrict(a0, 2, 0);
+    *(float *)((int)&v26 + 12) = Lua_ToNumberStrict(a0, 3, 0);
+    (*(float *)&v26) = v11;
+    *(float *)((int)&v26 + 4) = v21;
+    *(float *)((int)&v26 + 8) = *(float *)((int)&v26 + 12);
+    v28 = Lua_ToNumberStrict(a0, 4, 0);
+    v39 = Lua_ToNumberStrict(a0, 5, 0);
+    *(float *)((int)&v45 + 12) = Lua_ToNumberStrict(a0, 6, 0);
+    (*(float *)&v45) = v28;
+    *(float *)((int)&v45 + 4) = v39;
+    *(float *)((int)&v45 + 8) = *(float *)((int)&v45 + 12);
+    v59 = Lua_ToNumberStrict(a0, 7, 0);
+    Lua_ToColor((int)&v70, a0, 8, 0);
+    v83 = Lua_ToNumberStrict(a0, 12, 0);
+    memcpy((void *)&v91, (void *)&g_7933e0_c, 64);
+    v92 = (*(float *)&v45);
+    if (v92 != 0.0f) {
+        v113 = ((Unk *)&v91)->Func_00433e50((int)&v94, Func_00692060((int)&v93, v92));
+        memcpy((void *)&v91, (void *)v113, 64);
+    }
+    v117 = *(float *)((int)&v45 + 4);
+    if (v117 != 0.0f) {
+        v8 = ((Unk *)&v91)->Func_00433e50((int)&v157, Func_00692140((int)&v153, v117));
+        memcpy((void *)&v91, (void *)v8, 64);
+    }
+    v19 = *(float *)((int)&v45 + 8);
+    if (v19 != 0.0f) {
+        v38 = ((Unk *)&v91)->Func_00433e50((int)&v34, Func_00692220((int)&v24, v19));
+        memcpy((void *)&v91, (void *)v38, 64);
+    }
+    ((Unk *)&v91)->Func_0047e110((*(float *)&v26), *(float *)((int)&v26 + 4), *(float *)((int)&v26 + 8));
+    ((Unk *)*(int *)(g_78bc20 + 0x1c4))->Func_00418df0((int)&v91, v59, (int)&v70, 0);
+    return 0;
+}
+
+// DrawCylinder_impl
+int Func_00570d60(int a0)
+{
+    int v80;
+    A64 v43;
+    A64 v38;
+    float v34;
+    int v24;
+    A64 v19;
+    A64 v8;
+    float v157;
+    int v153;
+    A64 v117;
+    A64 v113;
+    float v94;
+    A64 v93;
+    float v92;
+    S16 v91;
+    float v83;
+    float v70;
+    float v59;
+    S16 v45;
+    float v39;
+    float v28;
+    S16 v26;
+    float v21;
+    float v11;
+    int v5;
+
+    v5 = Func_006aef20(a0);  // lua_gettop
+    if (!_lh_checkArgs((lua_State *)a0, 14, 14)) {
+        return 0;
+    }
+    v11 = Lua_ToNumberStrict(a0, 1, 0);
+    v21 = Lua_ToNumberStrict(a0, 2, 0);
+    *(float *)((int)&v26 + 12) = Lua_ToNumberStrict(a0, 3, 0);
+    (*(float *)&v26) = v11;
+    *(float *)((int)&v26 + 4) = v21;
+    *(float *)((int)&v26 + 8) = *(float *)((int)&v26 + 12);
+    v28 = Lua_ToNumberStrict(a0, 4, 0);
+    v39 = Lua_ToNumberStrict(a0, 5, 0);
+    *(float *)((int)&v45 + 12) = Lua_ToNumberStrict(a0, 6, 0);
+    (*(float *)&v45) = v28;
+    *(float *)((int)&v45 + 4) = v39;
+    *(float *)((int)&v45 + 8) = *(float *)((int)&v45 + 12);
+    v59 = Lua_ToNumberStrict(a0, 7, 0);
+    v70 = Lua_ToNumberStrict(a0, 8, 0);
+    v83 = Lua_ToNumberStrict(a0, 9, 0);
+    Lua_ToColor((int)&v91, a0, 10, 0);
+    v92 = Lua_ToNumberStrict(a0, 14, 0);
+    memcpy((void *)&v93, (void *)&g_7933e0_c, 64);
+    v94 = (*(float *)&v45);
+    if (v94 != 0.0f) {
+        v153 = ((Unk *)&v93)->Func_00433e50((int)&v117, Func_00692060((int)&v113, v94));
+        memcpy((void *)&v93, (void *)v153, 64);
+    }
+    v157 = *(float *)((int)&v45 + 4);
+    if (v157 != 0.0f) {
+        v24 = ((Unk *)&v93)->Func_00433e50((int)&v19, Func_00692140((int)&v8, v157));
+        memcpy((void *)&v93, (void *)v24, 64);
+    }
+    v34 = *(float *)((int)&v45 + 8);
+    if (v34 != 0.0f) {
+        v80 = ((Unk *)&v93)->Func_00433e50((int)&v43, Func_00692220((int)&v38, v34));
+        memcpy((void *)&v93, (void *)v80, 64);
+    }
+    ((Unk *)&v93)->Func_0047e110((*(float *)&v26), *(float *)((int)&v26 + 4), *(float *)((int)&v26 + 8));
+    ((Unk *)*(int *)(g_78bc20 + 0x1c4))->Func_00418e00((int)&v93, v59, v70, v83, (int)&v91, 0);
+    return 0;
+}
+
 // DebugDumpCollisionMem_impl
 int Func_00571120()
 {
@@ -578,6 +865,50 @@ int Func_00574280(int a0)
     return v26;
 }
 
+// FragDebug_CanSee_impl
+int Func_00575410(int a0)
+{
+    int v26;
+    int v21;
+    int v11;
+    bool v5;
+
+    v11 = Func_006aef20(a0);  // lua_gettop
+    if (!_lh_checkArgs((lua_State *)a0, 1, 1)) {
+        return 0;
+    }
+    v5 = Lua_ToNumberStrict(a0, 1, 0) != 0.0f;
+    if (g_77eaac < 0 || g_77eab0 < 0) {
+        return 0;
+    }
+    if (v5) {
+        v21 = g_77eab0 - g_77eaac;
+        if (v21 > 1) {
+            g_780af4 = g_77eab0;
+            g_77eab0 = v21 / 2 + g_77eaac;
+        } else {
+            goto L_57553c;
+        }
+    } else {
+        if (g_780af4 >= 0) {
+            g_77eab0 = g_780af4;
+            g_780af4 = -1;
+            v26 = g_77eab0 - g_77eaac;
+            if (v26 > 1) {
+                g_780af4 = g_77eab0;
+                g_77eaac = v26 / 2 + g_77eaac;
+            } else {
+                goto L_57553c;
+            }
+        } else {
+            Func_00575380(a0);  // FragDebug_Reset_impl
+        }
+    }
+    return 0;
+    L_57553c:;
+    return 0;
+}
+
 // SetupWaterTextures_impl
 int Func_005762a0(int a0)
 {
@@ -655,6 +986,171 @@ int Func_005762a0(int a0)
 
 void Func_005765d0()
 {
+}
+
+// LPEDrawWaveyCircle_impl
+int Func_0057b1c0(int a0)
+{
+    A64 v94;
+    A64 v93;
+    A64 v92;
+    S12 v91;
+    S16 v83;
+    float v70;
+    S16 v59;
+    float v45;
+    float v39;
+    S16 v28;
+    float v26;
+    float v21;
+    int v11;
+    int v5;
+
+    v5 = Func_006aef20(a0);  // lua_gettop
+    if (!_lh_checkArgs((lua_State *)a0, 12, 12)) {
+        return 0;
+    }
+    v11 = Lua_LSOToEntity(a0, 1, 0, (int)&g_786c60_c);
+    if (v11 == 0) {
+        return 0;
+    }
+    v21 = Lua_ToNumberStrict(a0, 2, 0);
+    v26 = Lua_ToNumberStrict(a0, 3, 0);
+    *(float *)((int)&v28 + 12) = Lua_ToNumberStrict(a0, 4, 0);
+    (*(float *)&v28) = v21;
+    *(float *)((int)&v28 + 4) = v26;
+    *(float *)((int)&v28 + 8) = *(float *)((int)&v28 + 12);
+    v39 = Lua_ToNumberStrict(a0, 5, 0);
+    v45 = Lua_ToNumberStrict(a0, 6, 0);
+    *(float *)((int)&v59 + 12) = Lua_ToNumberStrict(a0, 7, 0);
+    (*(float *)&v59) = v39;
+    *(float *)((int)&v59 + 4) = v45;
+    *(float *)((int)&v59 + 8) = *(float *)((int)&v59 + 12);
+    v70 = Lua_ToNumberStrict(a0, 8, 0);
+    Lua_ToColor((int)&v83, a0, 9, 0);
+    (*(float *)&v91) = (*(float *)&v59);
+    *(float *)((int)&v91 + 4) = *(float *)((int)&v59 + 4);
+    *(float *)((int)&v91 + 8) = *(float *)((int)&v59 + 8);
+    ((Unk *)Func_00691e00((int)&v94, (int)&v28))->Func_00433e50((int)&v93, Func_00692300((int)&v92, (int)&v91));
+    ((V38_iifi *)v11)->Call((int)&v93, v70, (int)&v83);
+    return 0;
+}
+
+// LPEDrawWaveyEllipse_impl
+int Func_0057b440(int a0)
+{
+    A64 v113;
+    A64 v94;
+    A64 v93;
+    S12 v92;
+    S16 v91;
+    float v83;
+    float v70;
+    S16 v59;
+    float v45;
+    float v39;
+    S16 v28;
+    float v26;
+    float v21;
+    int v11;
+    int v5;
+
+    v5 = Func_006aef20(a0);  // lua_gettop
+    if (!_lh_checkArgs((lua_State *)a0, 13, 13)) {
+        return 0;
+    }
+    v11 = Lua_LSOToEntity(a0, 1, 0, (int)&g_786c60_c);
+    if (v11 == 0) {
+        return 0;
+    }
+    v21 = Lua_ToNumberStrict(a0, 2, 0);
+    v26 = Lua_ToNumberStrict(a0, 3, 0);
+    *(float *)((int)&v28 + 12) = Lua_ToNumberStrict(a0, 4, 0);
+    (*(float *)&v28) = v21;
+    *(float *)((int)&v28 + 4) = v26;
+    *(float *)((int)&v28 + 8) = *(float *)((int)&v28 + 12);
+    v39 = Lua_ToNumberStrict(a0, 5, 0);
+    v45 = Lua_ToNumberStrict(a0, 6, 0);
+    *(float *)((int)&v59 + 12) = Lua_ToNumberStrict(a0, 7, 0);
+    (*(float *)&v59) = v39;
+    *(float *)((int)&v59 + 4) = v45;
+    *(float *)((int)&v59 + 8) = *(float *)((int)&v59 + 12);
+    v70 = Lua_ToNumberStrict(a0, 8, 0);
+    v83 = Lua_ToNumberStrict(a0, 9, 0);
+    Lua_ToColor((int)&v91, a0, 10, 0);
+    (*(float *)&v92) = (*(float *)&v59);
+    *(float *)((int)&v92 + 4) = *(float *)((int)&v59 + 4);
+    *(float *)((int)&v92 + 8) = *(float *)((int)&v59 + 8);
+    ((Unk *)Func_00691e00((int)&v113, (int)&v28))->Func_00433e50((int)&v94, Func_00692300((int)&v93, (int)&v92));
+    ((V39_iiffi *)v11)->Call((int)&v94, v70, v83, (int)&v91);
+    return 0;
+}
+
+// LPEDrawWaveyHelix_impl
+int Func_0057b6e0(int a0)
+{
+    S16 v19;
+    S12 v8;
+    A64 v157;
+    A64 v153;
+    A64 v117;
+    A64 v113;
+    S12 v94;
+    S16 v93;
+    int v92;
+    float v91;
+    float v83;
+    float v70;
+    S16 v59;
+    float v45;
+    float v39;
+    S16 v28;
+    float v26;
+    float v21;
+    int v11;
+    int v5;
+
+    v5 = Func_006aef20(a0);  // lua_gettop
+    if (!_lh_checkArgs((lua_State *)a0, 15, 15)) {
+        return 0;
+    }
+    v11 = Lua_LSOToEntity(a0, 1, 0, (int)&g_786c60_c);
+    if (v11 == 0) {
+        return 0;
+    }
+    v21 = Lua_ToNumberStrict(a0, 2, 0);
+    v26 = Lua_ToNumberStrict(a0, 3, 0);
+    *(float *)((int)&v28 + 12) = Lua_ToNumberStrict(a0, 4, 0);
+    (*(float *)&v28) = v21;
+    *(float *)((int)&v28 + 4) = v26;
+    *(float *)((int)&v28 + 8) = *(float *)((int)&v28 + 12);
+    v39 = Lua_ToNumberStrict(a0, 5, 0);
+    v45 = Lua_ToNumberStrict(a0, 6, 0);
+    *(float *)((int)&v59 + 12) = Lua_ToNumberStrict(a0, 7, 0);
+    (*(float *)&v59) = v39;
+    *(float *)((int)&v59 + 4) = v45;
+    *(float *)((int)&v59 + 8) = *(float *)((int)&v59 + 12);
+    v70 = Lua_ToNumberStrict(a0, 8, 0);
+    v83 = Lua_ToNumberStrict(a0, 9, 0);
+    v91 = Lua_ToNumberStrict(a0, 10, 0);
+    v92 = (int)Lua_ToNumberStrict(a0, 11, 0);
+    Lua_ToColor((int)&v93, a0, 12, 0);
+    (*(float *)&v94) = (*(float *)&v59);
+    *(float *)((int)&v94 + 4) = *(float *)((int)&v59 + 4);
+    *(float *)((int)&v94 + 8) = *(float *)((int)&v59 + 8);
+    ((Unk *)Func_00691e00((int)&v153, (int)&v28))->Func_00433e50((int)&v117, Func_00692300((int)&v113, (int)&v94));
+    memcpy((void *)&v157, (void *)&g_7933e0_c, 64);
+    *(S12 *)&v8 = *(S12 *)&v28;
+    *(float *)((int)&v8 + 4) = *(float *)((int)&v8 + 4) + v91;
+    memcpy((void *)&v157, (void *)&g_7933e0_c, 64);
+    ((Unk *)&v157)->Func_0047e110((*(float *)&v8), *(float *)((int)&v8 + 4), *(float *)((int)&v8 + 8));
+    *(int *)((int)&v19 + 12) = *(int *)(g_78bc20 + 0x818c);
+    ((Unk *)*(int *)((int)&v19 + 12))->Func_0057ba10((int)&v19);
+    (*(float *)&v157) = (*(float *)&v19);
+    *(float *)((int)&v157 + 4) = *(float *)((int)&v19 + 4);
+    *(float *)((int)&v157 + 8) = *(float *)((int)&v19 + 8);
+    ((V40_iiiffii *)v11)->Call((int)&v117, (int)&v157, v70, v83, v92, (int)&v93);
+    return 0;
 }
 
 int Class_0057ba10::Func_0057ba10(int a0)
@@ -813,5 +1309,36 @@ int Func_0057c2d0(int a0)
     v11 = 1.0f;
     Func_0041c5c0((int)&v93, *(int *)(v91 + 236));
     ((ELineParticleEntity *)v91)->DrawCurve((EVec3 *)&v70, v83, 10, *(const EVec4 *)&v93, 0, 0);
+    return 0;
+}
+
+// PESetGlare_impl
+int Func_0057ec10(int a0)
+{
+    unsigned char v26;
+    int v21;
+    int v11;
+    bool v5;
+
+    v21 = Func_006aef20(a0);  // lua_gettop
+    if (!_lh_checkArgs((lua_State *)a0, 2, 3)) {
+        return 0;
+    }
+    v11 = Lua_LSOToEntity(a0, 1, 0, (int)&g_7878d0_c);
+    if (v11 == 0) {
+        return 0;
+    }
+    v5 = Lua_ToNumberStrict(a0, 2, 0) != 0.0f;
+    v26 = (unsigned char)(v21 >= 3 ? (Lua_ToNumberStrict(a0, 3, 1) != 0.0f ? 1 : 0) : 0);
+    if (v5) {
+        *(int *)(v11 + 0x120) = *(int *)(v11 + 0x120) | 0x80000;
+    } else {
+        *(int *)(v11 + 0x120) = ~K(0x80000) & *(int *)(v11 + 0x120);
+    }
+    if (v5 && v26) {
+        *(int *)(v11 + 0x120) = *(int *)(v11 + 0x120) | 0x100000;
+    } else {
+        *(int *)(v11 + 0x120) = ~K(0x100000) & *(int *)(v11 + 0x120);
+    }
     return 0;
 }

@@ -10,10 +10,13 @@ extern int g_78bc20;
 
 // member functions of any class
 struct Unk {
+    int Func_004cf990(int, int);
+    int Func_004d4ab0(int);
     void Func_00549100(int);
     int Func_006a12d0(float, float);
 };
 
+float Func_00401850(int, int);
 float Func_00549170(float, float, float, float);
 int Func_0069fd70(int, int, int);
 
@@ -25,6 +28,11 @@ public:
     float m_4;
     float m_8;
     float m_c;
+};
+
+class DFMath : public Unk {
+public:
+    static float Distance_00693920(const EVec3 &, const EFastSeg3 &, float *);
 };
 
 class ECamera : public Unk {
@@ -80,6 +88,90 @@ void ECamera::SetRailCameraPaths(unsigned int a0, unsigned int a1)
     m_a3c = a0;
     m_a40 = a1;
     m_a54 = GetIdealT();
+}
+
+// ECamera::GetIdealT()
+float ECamera::GetIdealT()
+{
+    float v38;
+    int v34;
+    int v24;
+    int v19;
+    int v8;
+    int v157;
+    float v153;
+    float v117;
+    S12 v113;
+    S12 v94;
+    S12 v93;
+    S12 v92;
+    float v91;
+    int v83;
+    int v70;
+    float v59;
+    float v45;
+    int v39;
+    float v28;
+    float v26;
+    float v21;
+    float v11;
+    S12 v5;
+
+    v39 = ((Unk *)*(int *)(g_78bc20 + 0x8f9c))->Func_004d4ab0(m_a40);
+    if (v39 == 0) {
+        return 0.0f;
+    }
+    Func_004cf990((int)&v5, 1);
+    v28 = 1e+09f;
+    v70 = -1;
+    v83 = 0;
+    for (; v83 < *(int *)(v39 + 32); v83 = v83 + 1) {
+        v157 = v83 * 36 + *(int *)(v39 + 28);
+        v117 = Func_00401850(v157, (int)&v5);
+        __asm { fld v117
+        fsqrt
+        fstp v117 }
+        v153 = v117;
+        v91 = v153;
+        if (v91 < v28) {
+            v28 = v91;
+            v70 = v83;
+        }
+    }
+    if (v70 >= 1) {
+        v19 = v70 * 36 + *(int *)(v39 + 28);
+        v8 = (v70 - 1) * 36 + *(int *)(v39 + 28);
+        *(S12 *)&v93 = *(S12 *)v8;
+        ((Memb<12, S12> *)&v93)->Set(*(S12 *)v19);
+        v26 = DFMath::Distance_00693920(*(const EVec3 *)&v5, *(const EFastSeg3 *)&v93, (float *)&v59);
+    } else {
+        v26 = 1e+09f;
+    }
+    if (v70 < *(int *)(v39 + 32) - 1) {
+        v34 = (v70 + 1) * 36 + *(int *)(v39 + 28);
+        v24 = v70 * 36 + *(int *)(v39 + 28);
+        *(S12 *)&v113 = *(S12 *)v24;
+        ((Memb<20, S12> *)&v153)->Set(*(S12 *)v34);
+        v11 = DFMath::Distance_00693920(*(const EVec3 *)&v5, *(const EFastSeg3 *)&v113, (float *)&v21);
+    } else {
+        v11 = 1e+09f;
+    }
+    if (v26 < v11) {
+        v45 = *(float *)(*(int *)(v39 + 28) + v70 * 36 + 32) * v59 + (double)*(float *)(*(int *)(v39 + 28) + (v70 - 1) * 36 + 32) * (1.0f - v59);
+    } else {
+        v45 = *(float *)(*(int *)(v39 + 28) + (v70 + 1) * 36 + 32) * v21 + *(float *)(*(int *)(v39 + 28) + v70 * 36 + 32) * (double)(1.0f - v21);
+    }
+    if (v45 > K(1.0f)) {
+        v38 = 1.0f;
+        goto L_5490f2;
+    }
+    if (v45 < K(0.0f)) {
+        v38 = 0.0f;
+        goto L_5490f2;
+    }
+    v38 = v45;
+    L_5490f2:;
+    return v38;
 }
 
 void Class_00549100::Func_00549100(int a0)

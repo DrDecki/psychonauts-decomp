@@ -2,6 +2,7 @@
 
 #include "firstpass.h"
 
+struct S4 { int m[1]; };
 struct S8 { int m[2]; };
 struct S12 { int m[3]; };
 struct S16 { int m[4]; };
@@ -15,9 +16,13 @@ struct S44 { int m[11]; };
 struct S52 { int m[13]; };
 struct S56 { int m[14]; };
 struct S60 { int m[15]; };
+struct S100 { int m[25]; };
+struct S104 { int m[26]; };
+struct S128 { int m[32]; };
 struct S144 { int m[36]; };
 struct S256 { int m[64]; };
 struct S264 { int m[66]; };
+struct S304 { int m[76]; };
 struct S1024 { int m[256]; };
 struct S5924 { int m[1481]; };
 
@@ -26,6 +31,7 @@ extern char g_709828_c;
 extern char g_70abbc_c;
 extern char g_70b068_c;
 extern char g_782f4c_c;
+extern char g_782f80_c;
 extern char g_78bd18_c;
 extern char g_791490_c;
 extern char g_79155c_c;
@@ -46,6 +52,9 @@ extern int g_77f62c;
 extern int g_77f630;
 extern int g_77f634;
 extern int g_77f638;
+extern int g_77f63c;
+extern int g_77f640;
+extern int g_77f64c;
 extern int g_781d90;
 extern int g_783a30;
 extern int g_78bc10;
@@ -55,7 +64,14 @@ extern int g_78be1c;
 extern int g_78be28;
 extern int g_78cd9c;
 extern int g_78cda0;
+extern unsigned char g_7817cf_b;
+extern unsigned char g_78bc24_b;
 extern unsigned char g_78be20_b;
+
+struct D_00423160 {
+    ~D_00423160();
+    void operator delete(void *p) { _aligned_free(p); }
+};
 
 struct D_004f27d0 {
     ~D_004f27d0();
@@ -67,6 +83,13 @@ struct D_00507cb0 {
     void operator delete(void *p) { _aligned_free(p); }
 };
 
+// classes that are only known from new, the number is the size
+struct Q_00507be0_48 {
+    Q_00507be0_48(const char *, int, int, int);
+    void *operator new(size_t size) { return _aligned_malloc(size, 16); }
+    char m[48];
+};
+
 // classes with a virtual destructor, the number is its slot
 struct DV0 {
     virtual ~DV0();
@@ -74,8 +97,27 @@ struct DV0 {
 };
 
 // virtual functions of classes that are not known yet, the number is the slot in the vtable
+struct V0_isii {
+    virtual int Call(const char *, int, int);
+};
 struct V0_ii {
     virtual int Call(int);
+};
+struct V1_i {
+    virtual void v0();
+    virtual int Call();
+};
+struct V2_i {
+    virtual void v0();
+    virtual void v1();
+    virtual int Call();
+};
+struct V4_b {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual bool Call();
 };
 struct V4_bi {
     virtual void v0();
@@ -122,6 +164,20 @@ struct V8_is {
     virtual void v7();
     virtual int Call(const char *);
 };
+struct V11_ii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual int Call(int);
+};
 struct V12_iii {
     virtual void v0();
     virtual void v1();
@@ -136,6 +192,21 @@ struct V12_iii {
     virtual void v10();
     virtual void v11();
     virtual int Call(int, int);
+};
+struct V12_iiii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual int Call(int, int, int);
 };
 struct V13_if {
     virtual void v0();
@@ -153,6 +224,22 @@ struct V13_if {
     virtual void v12();
     virtual int Call(float);
 };
+struct V13_bi {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual bool Call(int);
+};
 struct V14_i {
     virtual void v0();
     virtual void v1();
@@ -169,6 +256,45 @@ struct V14_i {
     virtual void v12();
     virtual void v13();
     virtual int Call();
+};
+struct V14_ii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual int Call(int);
+};
+struct V19_if {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual int Call(float);
 };
 struct V22_i {
     virtual void v0();
@@ -194,6 +320,96 @@ struct V22_i {
     virtual void v20();
     virtual void v21();
     virtual int Call();
+};
+struct V26_i {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual void v19();
+    virtual void v20();
+    virtual void v21();
+    virtual void v22();
+    virtual void v23();
+    virtual void v24();
+    virtual void v25();
+    virtual int Call();
+};
+struct V27_i {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual void v19();
+    virtual void v20();
+    virtual void v21();
+    virtual void v22();
+    virtual void v23();
+    virtual void v24();
+    virtual void v25();
+    virtual void v26();
+    virtual int Call();
+};
+struct V28_b {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual void v19();
+    virtual void v20();
+    virtual void v21();
+    virtual void v22();
+    virtual void v23();
+    virtual void v24();
+    virtual void v25();
+    virtual void v26();
+    virtual void v27();
+    virtual bool Call();
 };
 struct V28_i {
     virtual void v0();
@@ -522,6 +738,9 @@ extern "C" __declspec(dllimport) int __stdcall GlobalMemoryStatus(int);
 extern "C" __declspec(dllimport) int __stdcall LeaveCriticalSection(int);
 extern "C" __declspec(dllimport) int __stdcall Sleep(int);
 extern "C" __declspec(dllimport) int __cdecl _vsnprintf(int, int, int, int);
+extern "C" __declspec(dllimport) int __cdecl fclose(int);
+extern "C" __declspec(dllimport) int __cdecl fopen(int, const char *);
+extern "C" __declspec(dllimport) int __cdecl isalpha(int);
 
 // member functions of any class
 struct Unk {
@@ -532,19 +751,24 @@ struct Unk {
     int Func_0040ba30(const char *, int);
     int Func_0040ba30(int, int);
     int Func_0040bb00();
+    int Func_0040bef0(int);
     int Func_00413970();
     int Func_00418e20();
     int Func_00418e30();
     int Func_00418e80();
     int Func_00418e90();
+    int Func_00420210();
     int Func_00422f80(int);
     int Func_004297f0();
     int Func_0042b7d0(int, int);
     int Func_0042efd0();
     int Func_004458e0(int, int);
+    int Func_00446180(int);
     int Func_00446330();
+    int Func_00446390(float);
     int Func_0045a480(int, int);
     int Func_0046df00(int, int);
+    bool Func_0047f350();
     int Func_00484550(int, int);
     int Func_0048a2d0();
     int Func_004cad80();
@@ -555,6 +779,9 @@ struct Unk {
     int Func_004facd0();
     int Func_004faf30();
     int Func_004faf40();
+    int Func_004fb260();
+    int Func_004fb380();
+    int Func_004fb3d0();
     void Func_004fbd30();
     void Func_004ffa40(int, unsigned char);
     void Func_00501630();
@@ -580,6 +807,7 @@ struct Unk {
     bool Func_00507420(int, int, unsigned char);
     bool Func_005074c0(int, int, int);
     bool Func_005074c0(int, int, unsigned char);
+    void Func_00507560();
     void Func_005075f0();
     int Func_00507860();
     void Func_005078c0(int, int);
@@ -590,8 +818,11 @@ struct Unk {
     void Func_00507930();
     bool Func_00507940();
     int Func_00507a50(int);
+    bool Func_00507b80(int);
     bool Func_00507b80(unsigned char);
+    bool Func_00507bb0(int);
     bool Func_00507bb0(unsigned char);
+    int Func_00507be0(const char *, int, int, int);
     int Func_00507be0(int, int, int, int);
     void Func_00507cb0();
     bool Func_00507f80(int, int);
@@ -603,6 +834,7 @@ struct Unk {
     int Func_00509d50();
     int Func_00517bf0();
     bool Func_00517cf0();
+    int Func_005d0780();
     int Func_005d40b0(int, int);
     int Func_00651a60();
     int Func_00652de0();
@@ -611,6 +843,8 @@ struct Unk {
     int Func_0067fb50();
     int Func_0067fb60();
     int Func_006846c0(int, int, int, int, int, int);
+    bool Func_006aaef0();
+    int Func_006aaf30(int, int, int);
 };
 
 int Func_00402700();
@@ -621,6 +855,8 @@ int Func_00405b30(int, int);
 int Func_00405b90(int);
 int Func_00405c20();
 bool Func_00405d50(int);
+int Func_00406ba0();
+int Func_0040a7c0(int, int, const char *, int);
 int Func_0041c510(int);
 int Func_0041f450(int, int);
 bool Func_00465440();
@@ -631,6 +867,8 @@ void Func_00504270();
 bool Func_00504650(int, int, int, int);
 int Func_00507f40(int, int, int);
 int Func_005cfee0(int, const char *, int, int, const char *, int);
+int Func_005cfee0(int, const char *, int, int, int);
+int Func_006a6f20(int);
 int Func_006ed06e(int, int, int);
 int Func_006ed156(int, int, int);
 void InitDbgCollideStats();
@@ -640,6 +878,7 @@ int sprintf_safe(char *, int, const char *, int);
 int Lua_DoCallStackDump(lua_State *, int, int);
 unsigned char PCGameApp_IsSteamEnabled();
 int sprintf_safe(int, int, const char *, int);
+int sprintf_safe(int, int, const char *, int, int);
 
 class Class_00407c90 : public Unk {
 public:
@@ -719,24 +958,6 @@ public:
     float m_c;
 };
 
-class Class_00506e90 : public Unk {
-public:
-    void Func_00506e90();
-
-    char pad0[0xe5];
-    unsigned char m_e5;
-    char pade6[0x87f2];
-    int m_88d8;
-    char pad88dc[0x119];
-    unsigned char m_89f5;
-    char pad89f6[0x262];
-    unsigned char m_8c58;
-    char pad8c59[0x3dc];
-    unsigned char m_9035;
-    char pad9036[0xce6];
-    int m_9d1c;
-};
-
 class Class_00507000 : public Unk {
 public:
     int Func_00507000(int a0, unsigned char a1);
@@ -784,6 +1005,13 @@ public:
 class Class_005074c0 : public Unk {
 public:
     bool Func_005074c0(int a0, int a1, unsigned char a2);
+};
+
+class Class_00507560 : public Unk {
+public:
+    void Func_00507560();
+
+    int m_0;
 };
 
 class Class_005075f0 : public Unk {
@@ -889,6 +1117,17 @@ public:
     int m_18;
 };
 
+class E2DLinesManager : public Unk {
+public:
+    int RequestRender();
+};
+
+class EBitmap : public Unk {
+public:
+    int Construct();
+    bool Init(int, int, int, int, int);
+};
+
 class ECamera : public Unk {
 public:
     int Init(CAMERATYPE);
@@ -897,11 +1136,22 @@ public:
 class EControlHandler : public Unk {
 public:
     static bool PauseControls(int, int);
+    static int StaticInit();
 };
 
 class EDebugHooks : public Unk {
 public:
     int Construct();
+};
+
+class EDecalManager : public Unk {
+public:
+    bool RestoreSize();
+};
+
+class EDialogChoiceControlHandler : public Unk {
+public:
+    int PreloadLevelTexture();
 };
 
 class EDialogManager : public Unk {
@@ -920,11 +1170,19 @@ public:
 class EEntity : public Unk {
 public:
     unsigned char GetValue_004218e0(const char *, int &);
+    int IsSimulationCulled();
+};
+
+class EEntityIter : public Unk {
+public:
+    int Construct(int, int, int);
+    int Destruct();
 };
 
 class EFigmentControlHandler : public Unk {
 public:
     int OffscreenRender();
+    int RequestRender();
     int SetupAssets();
     int UnloadAssets();
 };
@@ -936,7 +1194,16 @@ public:
 
 class EFileManager : public Unk {
 public:
+    int AddReadPath(int, int);
+    bool Exists(const char *, EFileLoc);
     int GetDirectory(EArray<EString> &, const char *, const char *, EFileLoc);
+};
+
+class EFont : public Unk {
+public:
+    int Construct();
+    int Destruct();
+    bool Load(const char *);
 };
 
 class EFreezeManager : public Unk {
@@ -947,13 +1214,17 @@ public:
 class EGameSettingsList : public Unk {
 public:
     int FindSetting(int, int);
+    int ReadSettingsFromFile(int);
 };
 
 class EGameTextureManager : public Unk {
 public:
     int AddProceduralTexture(int, int, const char *);
+    int AddTexture(const char *, unsigned int, EBitmap *);
     int DeleteTexture(int, int);
     int FindTextureByHandle(unsigned int);
+    int GetTextureHandle(unsigned int, ETexAnimInfo *);
+    int PurgeTextures(int);
     bool ReadPackFile_00483320(int, int);
     int ValidateTextures();
 };
@@ -963,9 +1234,25 @@ public:
     int Construct(const char *);
 };
 
+class EHashBase : public Unk {
+public:
+    int Find(const char *, void *);
+};
+
+class EHealthBar : public Unk {
+public:
+    int ResetHealth();
+};
+
+class EISACTSoundManager : public Unk {
+public:
+    int Construct(int, int);
+};
+
 class EInGamePage : public Unk {
 public:
     void Func_004fbd30();
+    bool IsMapAvailable();
 
     char pad0[0x140];
     float m_140;
@@ -975,24 +1262,61 @@ public:
 class EIngameCreditsInterface : public Unk {
 public:
     int EndCredits();
+    int HandleControls(Input &);
+    int Render();
     int SetupAssets();
+};
+
+class ELevelPage : public Unk {
+public:
+    int AddLevelToPreferences(char *);
 };
 
 class EListBase : public Unk {
 public:
+    int AddTail_006a5300(void *);
     int Construct(int);
     int FindIndex(unsigned int);
+    int RemoveAll();
 };
 
 class ELoadSaveGame : public Unk {
 public:
+    bool CanSaveGameInSlot(int, const char *, int);
+    int Frame();
     int LoadLuaSaveableStateFromString(EString &);
+    unsigned char LoadTableToGame(int);
+    int Save(const char *, int, int);
     int SaveLuaSaveableStateToString(EString &);
+};
+
+class ELoadingScreen : public Unk {
+public:
+    static int DisplayLoadingScreen();
+    static int DisplayLoadingTextOneshot();
+    static int HideLoadingScreen();
+};
+
+class ELogFile : public Unk {
+public:
+    int CloseLog();
+    int Construct();
+    int Destruct();
+    bool OpenLog(int, int);
+};
+
+class EMemFile : public Unk {
+public:
+    int Construct();
+    int Destruct();
+    bool Open(int, int, int, int);
+    int ReadString(char *, int);
 };
 
 class EMeshManager : public Unk {
 public:
     static bool Initialize();
+    int LoadMesh(const char *, DATATYPE);
     int ReadPackFile_00455320(const char *);
 };
 
@@ -1000,6 +1324,8 @@ class EMessageBoxManager : public Unk {
 public:
     int AddMessageBox(int, int, int, int);
     int GetMsgBoxResult(unsigned int, char *);
+    int Handle_controls(Input *);
+    int RenderAll();
 };
 
 class EParticleManager : public Unk {
@@ -1008,9 +1334,20 @@ public:
     int StartRender();
 };
 
+class EPhysics : public Unk {
+public:
+    unsigned char SetAbsTrans(const EMat4 &, unsigned int);
+};
+
+class EPlayerEntity : public Unk {
+public:
+    int Reset();
+};
+
 class EPrefs : public Unk {
 public:
     int Construct();
+    int ReadPrefs();
 
     unsigned char m_0;
     unsigned char m_1;
@@ -1034,6 +1371,13 @@ public:
     unsigned char m_13;
 };
 
+class EProfileControlHandler : public Unk {
+public:
+    int CheckForCorruptMessage();
+    int CheckForDeleteProfileconfirmation();
+    int CheckForOverwriteProfileconfirmation();
+};
+
 class EProfileOneShot : public Unk {
 public:
     int Construct(const char *);
@@ -1045,14 +1389,28 @@ public:
     int Construct();
 };
 
+class ERankupCheering : public Unk {
+public:
+    int SetCheerToBling();
+};
+
+class ERecordPlayback : public Unk {
+public:
+    int OverrideAttractMode();
+    int Playback(Input *, float *);
+    int Record(const Input &, float);
+};
+
 class ERenderPatchManager : public Unk {
 public:
     int ResetFrame();
+    bool RestoreSize();
 };
 
 class ERenderSplineManager : public Unk {
 public:
     int ResetFrame();
+    bool RestoreSize();
 };
 
 class ERenderer : public Unk {
@@ -1062,6 +1420,8 @@ public:
     int EndSwap(int);
     int LockVertexBuffer(unsigned int, unsigned int, unsigned int, unsigned int);
     int RestoreRenderTarget();
+    bool RestoreSize();
+    int SetRenderTarget(unsigned int, unsigned int, CUBEMAPFACE);
     int UnlockVertexBuffer(unsigned int);
 };
 
@@ -1070,24 +1430,37 @@ public:
     unsigned char DeleteAllDialog(int);
 };
 
+class EScreenFade : public Unk {
+public:
+    int InitScreenFade(int, const char *, int, const char *, float, int, int);
+    int PreProcess();
+};
+
 class EScriptObject : public Unk {
 public:
     static unsigned char CallMethodf(int, const char *, int);
     int DelayedDelete();
     unsigned char GetTableValue_005cb410(const char *, float &);
+    unsigned char GetTableValue_005cb440(const char *, int &);
 };
 
 class EScriptVM : public Unk {
 public:
     static unsigned char CallFunctionf(int, const char *, const char *, int, int, int);
+    unsigned char CheckOrCreateTable(EScriptObject *, const char *);
     int Construct();
+    int CreateScriptObject(int, const char *, int, int, int, int, int, int);
+    int FindScriptByName(const char *);
     unsigned char GetScriptTableValue_005d25e0(const EScriptObject *, const char *, const char **);
     bool ReadPackFile_005cd2c0(int, int);
     bool RunLuaCommands(const char *, EScriptObject *, float *, unsigned int);
+    int SendStateMessageToAllScripts(SCRIPT_STATE_MESSAGE);
 };
 
 class ESlideshowControlHandler : public Unk {
 public:
+    int OffscreenBlurr();
+    int RequestRender();
     int SetupAssets();
     int UnloadAssets();
 };
@@ -1100,7 +1473,14 @@ public:
 class ESpriteManager : public Unk {
 public:
     int DrawAll(const EVec2 *, const EVec2 *);
+    int PreprocessAll();
     int ResetFrame();
+    bool RestoreSize();
+};
+
+class ETKControlHandler : public Unk {
+public:
+    int LoadMeshes(const char *);
 };
 
 class EText3DManager : public Unk {
@@ -1112,10 +1492,24 @@ public:
 class ETiming : public Unk {
 public:
     int Construct();
+    float LatchSubTimer(const char *);
+};
+
+class ETutorialBoxManager : public Unk {
+public:
+    int Handle_Controls(Input *);
+    int RenderAll();
 };
 
 class EUIMenu : public Unk {
 public:
+    int DrawMenus();
+    int DrawMouseCursor(unsigned int);
+    int FindMenu(const char *);
+    int Handle_Controls(Input *);
+    int OffScreenRender(const Input *);
+    int ReInit();
+    int ResetAttractModeTimer();
     int ShowInGame(int);
     int StartUp(const char *);
 };
@@ -1123,6 +1517,7 @@ public:
 class EUserInterfaceManager : public Unk {
 public:
     int Construct();
+    int PauseModeFrame();
 };
 
 class GameApp : public Unk {
@@ -1148,6 +1543,7 @@ public:
     int ResetFrame();
     void SetDelayedStartMusic();
     void SetDelayedStartAmbFx();
+    bool InGameMenuInitFrame();
     bool InGameMenuRenderFrame();
     unsigned char RenderFrame();
     void CleanupReferences();
@@ -1156,6 +1552,7 @@ public:
     unsigned char SetSkyBox(const char *str, unsigned int a1);
     void LoadIndividualPackFiles(const char *str, bool a1);
     int RebootLuaAndEntities();
+    void loadLevel();
     bool InitInput(void *a0);
     int IsJoystickPresent(int a0);
     void UpdateInput(Input *input, Input *input2);
@@ -1163,9 +1560,11 @@ public:
     unsigned char SetControlHandler(CONTROL_HANDLER_TYPE a0, void *a1);
     int GetControlHandlerByType(CONTROL_HANDLER_TYPE a0);
     int GetControlHandlerType();
+    void InitSound(void *a0);
     void InitSoundFiles(void *a0);
     void ShutdownSound();
     static void DisplayText(int a0, int a1, int a2, int a3, int a4, int a5);
+    int LoadFont(const char *str);
     void SetControlsFromCurrentCamera();
     int GetSavedGamesDirectory(EArray<EString> &a0);
     static bool RendererInputCallback();
@@ -1178,6 +1577,7 @@ public:
     void ReplaceButtonTokens(char *a0);
     void AddProceduralTextOnMeshEntity(int a0, int a1, int a2, int a3, int a4, int a5, int a6, int a7, float a8, float a9);
     int UnloadTextMeshTextures();
+    int DumpEntityInfo();
     void SetUIControlHandler(CONTROL_HANDLER_TYPE a0);
     bool InControlHandler(CONTROL_HANDLER_TYPE a0);
     void OverrideIngameLoading(bool a0);
@@ -1186,6 +1586,7 @@ public:
     void ui_assetSwap();
     void UpdateCheatCodes(Input *input);
     float GetPlayedTimeSecs();
+    void Func_00506e90();
     void UpdateRumble(int a0);
     void Func_005078c0(int a0, int a1);
     void Func_005078d0();
@@ -1210,23 +1611,33 @@ public:
     int InitEntities();
     bool InitPixelShaders();
     bool InitVertexShaders();
+    int LoadIndividualPackFiles(int, int);
+    int LoadLocalizedTextBank(const char *);
+    unsigned char LoadPackFile(int, int);
     int LoadSoundData(const char *, int, int);
     int LoadSoundData(int, int, int);
     int RenderSceneGeometry();
     int RenderSceneOverlays();
     int RenderSpriteOverlays();
     int ReplaceButtonTokens(int);
+    int ResetCameras();
     int SetActiveSkyBox(unsigned int);
     int SetCameraType_004fa400(int, int);
     int SetRenderCamera(ECamera *);
+    int ShowDebugMemory(int, int);
+    int ShowMemoryDumpInfo(DisplayTextHelper &);
     int ShutdownEntities();
     bool ShutdownPixelShaders();
     bool ShutdownVertexShaders();
     int UpdateVisibilityQuerys();
+    int processLevelFigments();
     int renderMonitorsToTexture();
     int renderProjectedLightsToTexture();
     int renderProjectedShadowsToTexture();
     int renderReflections(int, int);
+    int requestRenderDebugScreen(DisplayTextHelper &);
+    int unloadLevel();
+    void Part_005036b0_1(int &v28);
 
     int m_0;
     char pad4[0xc];
@@ -1253,7 +1664,10 @@ public:
     unsigned char m_ca;
     unsigned char m_cb;
     unsigned char m_cc;
-    char padcd[0x18];
+    char padcd[0x10];
+    unsigned char m_dd;
+    unsigned char m_de;
+    char paddf[0x6];
     unsigned char m_e5;
     char pade6[0x3];
     unsigned char m_e9;
@@ -1264,7 +1678,7 @@ public:
     char pad120[0x24];
     int m_144;
     float m_148;
-    char pad14c[0x4];
+    float m_14c;
     double m_150;
     double m_158;
     double m_160;
@@ -1281,7 +1695,7 @@ public:
     int m_1b4;
     char pad1b8[0x4];
     int m_1bc;
-    char pad1c0[0x4];
+    int m_1c0;
     int m_1c4;
     int m_1c8;
     int m_1cc;
@@ -1291,7 +1705,8 @@ public:
     int m_1dc;
     int m_1e0;
     int m_1e4;
-    char pad1e8[0x18];
+    char pad1e8[0x14];
+    int m_1fc;
     int m_200;
     unsigned char m_204;
     unsigned char m_205;
@@ -1300,7 +1715,9 @@ public:
     unsigned char m_208;
     unsigned char m_209;
     unsigned char m_20a;
-    char pad20b[0x1d];
+    char pad20b[0x1];
+    int m_20c;
+    char pad210[0x18];
     int m_228;
     int m_22c;
     int m_230;
@@ -1435,7 +1852,10 @@ public:
     int m_8298;
     int m_829c;
     int m_82a0;
-    char pad82a4[0x70];
+    unsigned char m_82a4;
+    char pad82a5[0xa];
+    unsigned char m_82af;
+    char pad82b0[0x64];
     int m_8314;
     int m_8318;
     int m_831c;
@@ -1447,7 +1867,8 @@ public:
     int m_83a8;
     int m_83ac;
     int m_83b0;
-    char pad83b4[0x8];
+    int m_83b4;
+    char pad83b8[0x4];
     int m_83bc;
     int m_83c0;
     int m_83c4;
@@ -1531,11 +1952,19 @@ public:
     int m_88fc;
     char pad8900[0x2c];
     int m_892c;
-    char pad8930[0x2c];
+    char pad8930[0x4];
+    int m_8934;
+    char pad8938[0x18];
+    int m_8950;
+    char pad8954[0x8];
     int m_895c;
-    char pad8960[0x304];
+    char pad8960[0x95];
+    unsigned char m_89f5;
+    char pad89f6[0x262];
+    unsigned char m_8c58;
+    char pad8c59[0xb];
     int m_8c64;
-    char pad8c68[0x4];
+    int m_8c68;
     int m_8c6c;
     int m_8c70;
     char pad8c74[0x8];
@@ -1563,7 +1992,8 @@ public:
     unsigned char m_956d;
     char pad956e[0x2];
     int m_9570;
-    char pad9574[0x2];
+    unsigned char m_9574;
+    char pad9575[0x1];
     unsigned char m_9576;
     unsigned char m_9577;
     unsigned char m_9578;
@@ -1582,7 +2012,9 @@ public:
     char pad9894[0x4];
     unsigned short m_9898;
     unsigned char m_989a;
-    char pad989b[0x31];
+    char pad989b[0x3];
+    unsigned char m_989e;
+    char pad989f[0x2d];
     unsigned char m_98cc;
     char pad98cd[0x31];
     unsigned char m_98fe;
@@ -1642,6 +2074,12 @@ public:
     int m_9e04;
 };
 
+class SingletonDFConsole : public Unk {
+public:
+    static int AddString(const char *);
+    static int AddStringf(const char *, int);
+};
+
 // _KillDeadzone(float, float)
 float _KillDeadzone(float a0, float a1)
 {
@@ -1695,6 +2133,328 @@ int EPrefs::Construct()
         m_13 = 0;
     }
     return (int)this;
+}
+
+// EPrefs::ReadPrefs()
+int EPrefs::ReadPrefs()
+{
+    unsigned char v148;
+    S52 v144;
+    int v140;
+    int v106;
+    unsigned char v102;
+    unsigned char v96;
+    unsigned char v85;
+    unsigned char v80;
+    unsigned char v43;
+    unsigned char v38;
+    unsigned char v34;
+    unsigned char v24;
+    unsigned char v19;
+    unsigned char v8;
+    unsigned char v157;
+    unsigned char v153;
+    unsigned char v117;
+    unsigned char v113;
+    int v94;
+    int v93;
+    int v92;
+    S8 v91;
+    int v83;
+    S304 v70;
+    S304 v59;
+    int v45;
+    int v39;
+    S24 v28;
+    S304 v26;
+    int v21;
+    int v11;
+    S8 v5;
+
+    ((ELogFile *)&v5)->Construct();
+    v11 = (int)"../psychonauts.ini";
+    v21 = Func_004f8f00();
+    if (((ELogFile *)&v5)->OpenLog(v11, 0)) {
+        v39 = ((ELogFile *)&v5)->CloseLog();
+        v93 = (int)_aligned_malloc(v39, 16);
+        v45 = v93;
+        ((Unk *)&v5)->Func_006aaf30(v45, 1, v39);
+        ((Unk *)&v5)->Func_006aaef0();
+        ((EMemFile *)&v28)->Construct();
+        if (!((EMemFile *)&v28)->Open(v45, v39, 0, 1)) {
+            v94 = v45;
+            _aligned_free((void *)v94);
+            ((EMemFile *)&v28)->Destruct();
+            return ((ELogFile *)&v5)->Destruct();
+        }
+        while (((EMemFile *)&v28)->ReadString((char *)&v70, 0x12c)) {
+            if (!isalpha(*(char *)&v70)) {
+                continue;
+            }
+            sscanf((const char *)(int)&v70, "%s %s", (int)&v59, (int)&v26);
+            if (!_stricmp((const char *)(int)&v59, "sound")) {
+                m_0 = (int)(*(char *)&v26 != 48);
+                continue;
+            }
+            if (!_stricmp((const char *)(int)&v59, "debug_server")) {
+                m_1 = (int)(*(char *)&v26 != 48);
+                continue;
+            }
+            if (!_stricmp((const char *)(int)&v59, "main_menu")) {
+                m_2 = (int)(*(char *)&v26 != 48);
+                continue;
+            }
+            if (!_stricmp((const char *)(int)&v59, "ingame_menu")) {
+                m_3 = (int)(*(char *)&v26 != 48);
+                continue;
+            }
+            if (!_stricmp((const char *)(int)&v59, "demo_build")) {
+                m_4 = (int)(*(char *)&v26 != 48);
+                continue;
+            }
+            if (!_stricmp((const char *)(int)&v59, "start_log")) {
+                m_6 = (int)(*(char *)&v26 != 48);
+                continue;
+            }
+            if (!_stricmp((const char *)(int)&v59, "wait_for_connect")) {
+                m_b = (int)(*(char *)&v26 != 48);
+                continue;
+            }
+            if (!_stricmp((const char *)(int)&v59, "manage_sounds")) {
+                m_c = (int)(*(char *)&v26 != 48);
+                continue;
+            }
+            if (!_stricmp((const char *)(int)&v59, "dvd_environment")) {
+                m_f = (int)(*(char *)&v26 != 48);
+                continue;
+            }
+            if (!_stricmp((const char *)(int)&v59, "production_loading")) {
+                m_10 = (int)(*(char *)&v26 != 48);
+                continue;
+            }
+            if (!_stricmp((const char *)(int)&v59, "oxm_build")) {
+                m_5 = (int)(*(char *)&v26 != 48);
+                continue;
+            }
+            if (!_stricmp((const char *)(int)&v59, "simple_debug_combo")) {
+                *(unsigned char *)(g_78bc20 + 183) = (int)(*(char *)&v26 != 48);
+                continue;
+            }
+            if (!_stricmp((const char *)(int)&v59, "dead_lso_break")) {
+                *(unsigned char *)(g_78bc20 + 153) = (int)(*(char *)&v26 != 48);
+                continue;
+            }
+            if (!_stricmp((const char *)(int)&v59, "rumble_pack")) {
+                *(unsigned char *)(g_78bc20 + 184) = (int)(*(char *)&v26 != 48);
+                continue;
+            }
+            *(unsigned char *)(g_78bc20 + 185) = *(unsigned char *)(g_78bc20 + 184);
+            if (!_stricmp((const char *)(int)&v59, "compress_bumpmaps")) {
+                *(unsigned char *)(g_78bc20 + 188) = (int)(*(char *)&v26 != 48);
+                continue;
+            }
+            if (!_stricmp((const char *)(int)&v59, "auto_reduce_textures")) {
+                *(unsigned char *)(g_78bc20 + 189) = (int)(*(char *)&v26 != 48);
+                continue;
+            }
+            if (!_stricmp((const char *)(int)&v59, "auto_reduce_break")) {
+                *(unsigned char *)(g_78bc20 + 190) = (int)(*(char *)&v26 != 48);
+                continue;
+            }
+            if (!_stricmp((const char *)(int)&v59, "showtargets")) {
+                *(unsigned char *)(g_78bc20 + 63) = (int)(*(char *)&v26 != 48);
+                continue;
+            }
+            if (!_stricmp((const char *)(int)&v59, "buildtext")) {
+                *(unsigned char *)(g_78bc20 + 196) = (int)(*(char *)&v26 != 48);
+                continue;
+            }
+            if (!_stricmp((const char *)(int)&v59, "attractmode")) {
+                *(unsigned char *)(g_78bc20 + 215) = (int)(*(char *)&v26 != 48);
+                continue;
+            }
+            if (!_stricmp((const char *)(int)&v59, "no_hud")) {
+                *(unsigned char *)(g_78bc20 + 214) = (int)(*(char *)&v26 != 48);
+                continue;
+            }
+            if (!_stricmp((const char *)(int)&v59, "print_memdump")) {
+                *(unsigned char *)(g_78bc20 + 222) = (int)(*(char *)&v26 != 48);
+                continue;
+            }
+            if (!_stricmp((const char *)(int)&v59, "break_on_rawstring")) {
+                m_e = (int)(*(char *)&v26 != 48);
+                continue;
+            }
+            if (!_stricmp((const char *)(int)&v59, "debug_sound_streams")) {
+                m_11 = (int)(*(char *)&v26 != 48);
+                continue;
+            }
+            if (!_stricmp((const char *)(int)&v59, "showperformanceinfo") && *(char *)&v26 != 48) {
+                *(int *)(g_78bc20 + 44) = 1;
+                continue;
+            }
+            if (!_stricmp((const char *)(int)&v59, "showmemoryinfo") && *(char *)&v26 != 48) {
+                *(int *)(g_78bc20 + 44) = 3;
+                continue;
+            }
+            if (!_stricmp((const char *)(int)&v59, "showmemoryinfodeltas") && *(char *)&v26 != 48) {
+                *(int *)(g_78bc20 + 44) = 4;
+                continue;
+            }
+            if (!_stricmp((const char *)(int)&v59, "showplayerinfo") && *(char *)&v26 != 48) {
+                *(int *)(g_78bc20 + 44) = 7;
+                continue;
+            }
+            if (!_stricmp((const char *)(int)&v59, "showcamerainfo") && *(char *)&v26 != 48) {
+                *(int *)(g_78bc20 + 44) = 8;
+                continue;
+            }
+            if (!_stricmp((const char *)(int)&v59, "cacheshaders")) {
+                g_7817cf_b = (int)(*(char *)&v26 != 48);
+                continue;
+            }
+            if (!_stricmp((const char *)(int)&v59, "rendering_cutscene")) {
+                m_a = (int)(*(char *)&v26 != 48);
+                continue;
+            }
+            if (!_stricmp((const char *)(int)&v59, "subtitles")) {
+                *(unsigned char *)(g_78bc20 + 186) = (int)(*(char *)&v26 != 48);
+                continue;
+            }
+            if (!_stricmp((const char *)(int)&v59, "first_half_demo")) {
+                *(unsigned char *)(g_78bc20 + 231) = (int)(*(char *)&v26 != 48);
+                continue;
+            }
+            if (!_stricmp((const char *)(int)&v59, "TT_Localization")) {
+                v113 = *(char *)&v26 != 48;
+                *(unsigned char *)((K(6) << 3) + 0x7957b8) = v113;
+                continue;
+            }
+            if (!_stricmp((const char *)(int)&v59, "TT_Physics")) {
+                v117 = *(char *)&v26 != 48;
+                *(unsigned char *)((K(7) << 3) + 0x7957b8) = v117;
+                continue;
+            }
+            if (!_stricmp((const char *)(int)&v59, "TT_Anim")) {
+                v153 = *(char *)&v26 != 48;
+                *(unsigned char *)((K(8) << 3) + 0x7957b8) = v153;
+                continue;
+            }
+            if (!_stricmp((const char *)(int)&v59, "TT_Render")) {
+                v157 = *(char *)&v26 != 48;
+                *(unsigned char *)((K(9) << 3) + 0x7957b8) = v157;
+                continue;
+            }
+            if (!_stricmp((const char *)(int)&v59, "TT_Script")) {
+                v8 = *(char *)&v26 != 48;
+                *(unsigned char *)((K(10) << 3) + 0x7957b8) = v8;
+                continue;
+            }
+            if (!_stricmp((const char *)(int)&v59, "TT_Action")) {
+                v19 = *(char *)&v26 != 48;
+                *(unsigned char *)((K(11) << 3) + 0x7957b8) = v19;
+                continue;
+            }
+            if (!_stricmp((const char *)(int)&v59, "TT_Camera")) {
+                v24 = *(char *)&v26 != 48;
+                *(unsigned char *)((K(12) << 3) + 0x7957b8) = v24;
+                continue;
+            }
+            if (!_stricmp((const char *)(int)&v59, "TT_Sound")) {
+                v34 = *(char *)&v26 != 48;
+                *(unsigned char *)((K(13) << 3) + 0x7957b8) = v34;
+                continue;
+            }
+            if (!_stricmp((const char *)(int)&v59, "TT_Mesh")) {
+                v38 = *(char *)&v26 != 48;
+                *(unsigned char *)((K(14) << 3) + 0x7957b8) = v38;
+                continue;
+            }
+            if (!_stricmp((const char *)(int)&v59, "TT_dubois")) {
+                v43 = *(char *)&v26 != 48;
+                *(unsigned char *)((K(15) << 3) + 0x7957b8) = v43;
+                continue;
+            }
+            if (!_stricmp((const char *)(int)&v59, "TT_Jon")) {
+                v80 = *(char *)&v26 != 48;
+                *(unsigned char *)((K(16) << 3) + 0x7957b8) = v80;
+                continue;
+            }
+            if (!_stricmp((const char *)(int)&v59, "TT_Lance")) {
+                v85 = *(char *)&v26 != 48;
+                *(unsigned char *)((K(17) << 3) + 0x7957b8) = v85;
+                continue;
+            }
+            if (!_stricmp((const char *)(int)&v59, "TT_Wavey")) {
+                v96 = *(char *)&v26 != 48;
+                *(unsigned char *)((K(18) << 3) + 0x7957b8) = v96;
+                continue;
+            }
+            if (!_stricmp((const char *)(int)&v59, "TT_Wilson")) {
+                v102 = *(char *)&v26 != 48;
+                *(unsigned char *)((K(19) << 3) + 0x7957b8) = v102;
+                continue;
+            }
+            if (!_stricmp((const char *)(int)&v59, "script_debug")) {
+                m_7 = (int)(*(char *)&v26 != 48);
+                continue;
+            }
+            if (!_stricmp((const char *)(int)&v59, "texture_debug")) {
+                m_8 = (int)(*(char *)&v26 != 48);
+                continue;
+            }
+            if (!_stricmp((const char *)(int)&v59, "anim_debug")) {
+                m_9 = (int)(*(char *)&v26 != 48);
+                continue;
+            }
+            if (strcmp((const char *)(&v59), (const char *)("language")) == 0) {
+                if (!_stricmp((const char *)(int)&v26, "french")) {
+                    v21 = 1;
+                } else {
+                    if (!_stricmp((const char *)(int)&v26, "german")) {
+                        v21 = 2;
+                    } else {
+                        if (!_stricmp((const char *)(int)&v26, "english")) {
+                            v21 = 0;
+                        } else {
+                            if (!_stricmp((const char *)(int)&v26, "nonsense")) {
+                                v21 = 0;
+                            }
+                        }
+                    }
+                }
+                continue;
+            }
+            if (strcmp((const char *)(&v59), (const char *)("prepend_resource_dir")) == 0) {
+                Func_0040a7c0((int)&v91, 0, "D:/%s", (int)&v26);
+                v106 = v83;
+                if (((EFileManager *)g_781d90)->Exists((const char *)v106, (EFileLoc)9)) {
+                    v140 = v83;
+                    ((EFileManager *)g_781d90)->AddReadPath(v140, 1);
+                }
+                ((Unk *)&v91)->Func_0040afb0();
+                ((Unk *)&v91)->Func_00408960(0, 0);
+                continue;
+            }
+            if (strcmp((const char *)(&v59), (const char *)("mesh_debug")) == 0) {
+                v148 = *(char *)&v26 != 48;
+                *(unsigned char *)((K(14) << 3) + 0x7957b8) = v148;
+                continue;
+            }
+        }
+        ((EMemFile *)&v28)->Destruct();
+    }
+    ((GameApp *)g_78bc20)->GetLanguageString(v21);
+    m_2 = 1;
+    if (!m_f) {
+        v92 = ((V0_isii *)g_781d90)->Call("Levels/CAKC.plb", 0x400, 0);
+        if (v92 == 0) {
+            m_f = 1;
+        } else {
+            ((V1_i *)v92)->Call();
+        }
+    }
+    return ((ELogFile *)&v5)->Destruct();
 }
 
 int Func_004f8f00()
@@ -2475,6 +3235,186 @@ void GameApp::SetDelayedStartAmbFx()
     }
 }
 
+// GameApp::InGameMenuInitFrame()
+bool GameApp::InGameMenuInitFrame()
+{
+    float v223;
+    int v198;
+    int v194;
+    int v190;
+    int v148;
+    int v144;
+    int v140;
+    unsigned char v106;
+    unsigned char v102;
+    unsigned char v96;
+    unsigned char v85;
+    int v80;
+    unsigned char v43;
+    unsigned char v38;
+    unsigned char v34;
+    unsigned char v24;
+    float v19;
+    unsigned char v8;
+    unsigned char v157;
+    unsigned char v153;
+    unsigned char v117;
+    float v113;
+    S128 v94;
+    int v93;
+    int v92;
+    unsigned char v91;
+    unsigned char v83;
+    unsigned char v70;
+    unsigned char v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    ((V12_iii *)this)->Call((int)this + 0x8294, (int)this + 0x8314);
+    ResetFrame();
+    Func_004fb260();  // GameApp::ResetRenderStatistics()
+    m_8474 = 0;
+    m_8475 = 0;
+    m_8476 = 0;
+    m_8490 = 0;
+    m_8491 = 0;
+    m_8492 = 0;
+    m_8494 = 0;
+    ((EListBase *)((int)this + 0x8fa4))->RemoveAll();
+    ((EListBase *)((int)this + 0x8fbc))->RemoveAll();
+    ((EListBase *)((int)this + 0x8fd4))->RemoveAll();
+    ((EListBase *)((int)this + 0x8fec))->RemoveAll();
+    ((EListBase *)((int)this + 0x9004))->RemoveAll();
+    v91 = InControlHandler((CONTROL_HANDLER_TYPE)19);
+    v70 = InControlHandler((CONTROL_HANDLER_TYPE)17);
+    if (((Bits8<2, 1> *)&m_9035)->v) {
+        v92 = ((V14_i *)this)->Call();
+        if (!((V11_ii *)this)->Call(v92 - 1)) {
+            ((V26_i *)this)->Call();
+        }
+        if (!m_9d14) {
+            ((V27_i *)this)->Call();
+        }
+        Func_00506e90();
+    }
+    v59 = ((V28_b *)this)->Call();
+    if (m_9579 && ((Bits8<2, 1> *)&m_9035)->v) {
+        v113 = m_9e00;
+        if (v113 != 0.0f) {
+            if (v59 || !m_9d14) {
+                v117 = *(unsigned char *)(m_895c + 8);
+                if (!v117 || !m_9d14) {
+                    m_9038 = m_9038 - RetF(m_14c * 1e+03f);
+                }
+                if (m_9038 <= 0.0f) {
+                    m_9038 = 0.0f;
+                    m_8394 = 1;
+                }
+            } else {
+                v19 = m_9e00;
+                m_9038 = v19;
+            }
+        }
+    }
+    if (m_8c6c != 0 && (v24 = *(unsigned char *)(m_8c6c + 26), v24)) {
+        if (m_82a4 || m_82af) {
+            ((ERecordPlayback *)m_8c6c)->OverrideAttractMode();
+        }
+        ((ERecordPlayback *)m_8c6c)->Playback((Input *)((int)this + 0x8294), (float *)((int)this + 0x14c));
+    } else {
+        m_14c = ((ETiming *)((int)this + 0x8904))->LatchSubTimer("Main") * 0.001f;
+        if (m_8c6c != 0 && (v34 = *(unsigned char *)(m_8c6c + 25), v34)) {
+            ((ERecordPlayback *)m_8c6c)->Record(*(const Input *)((int)this + 0x8294), m_14c);
+        }
+    }
+    m_158 = m_14c + m_158;
+    m_190 = m_190 + 1;
+    ((Unk *)m_194)->Func_0067e5e0();
+    if (v70) {
+        ((ESlideshowControlHandler *)m_88d4)->OffscreenBlurr();
+    }
+    ((Unk *)&v94)->Func_004ea720();  // EControlState::EControlState
+    v93 = m_9d14 ? (int)this + 0x8294 : (int)&v94;
+    ((EUIMenu *)m_8c64)->OffScreenRender((const Input *)v93);
+    ((Unk *)m_194)->Func_0067e630();
+    ((ESpriteManager *)m_1a4)->ResetFrame();
+    ((Unk *)*(int *)(g_78bc20 + 0x1b0))->Func_00446330();
+    ((EText3DManager *)m_1a8)->ResetFrame();
+    v83 = 1;
+    v85 = *(unsigned char *)(m_895c + 8);
+    if (!v85) {
+        ((EUIMenu *)m_8c64)->DrawMouseCursor(m_1fc);
+    }
+    ((EUserInterfaceManager *)((int)this + 0x8930))->PauseModeFrame();
+    if (Bool((int)(*(int *)(*(int *)(m_88d8 + 4) + 16) > 0))) {
+        ((EMessageBoxManager *)m_88d8)->Handle_controls((Input *)((int)this + 0x8294));
+        ((EMessageBoxManager *)m_88d8)->RenderAll();
+        v83 = 0;
+    } else {
+        if (Bool((int)(*(int *)(*(int *)(m_88dc + 8) + 16) > 0))) {
+            if (m_9d14) {
+                ((ETutorialBoxManager *)m_88dc)->Handle_Controls((Input *)((int)this + 0x8294));
+            }
+            ((ETutorialBoxManager *)m_88dc)->RenderAll();
+            v83 = 0;
+        } else {
+            v96 = *(unsigned char *)(m_895c + 8);
+            if (v96) {
+                ((EIngameCreditsInterface *)m_895c)->HandleControls(*(Input *)((int)this + 0x8294));
+                ((EIngameCreditsInterface *)m_895c)->Render();
+                v83 = 0;
+            }
+        }
+    }
+    if (m_8234 != 0) {
+        ((V14_ii *)m_8234)->Call((int)this + 0x8294);
+        v83 = 0;
+    }
+    if (v83 && m_9d14) {
+        ((EUIMenu *)m_8c64)->Handle_Controls((Input *)((int)this + 0x8294));
+    }
+    v140 = m_8c64;
+    if (Bool(*(int *)v140 != 0) && !v70 && !v91) {
+        ((EUIMenu *)m_8c64)->DrawMenus();
+    } else {
+        v144 = *(int *)(m_8c64 + 0x1d0);
+        ((Unk *)v144)->Func_004fbd30();
+        v148 = *(int *)(m_8c64 + 0x1d0);
+        *(float *)(v148 + 0x154) = 1.0f;
+    }
+    ((ESlideshowControlHandler *)m_88d4)->RequestRender();
+    ((EFigmentControlHandler *)m_88cc)->RequestRender();
+    if (InControlHandler((CONTROL_HANDLER_TYPE)12)) {
+        v190 = m_88c4;
+        ((EProfileControlHandler *)v190)->CheckForCorruptMessage();
+        ((EProfileControlHandler *)v190)->CheckForDeleteProfileconfirmation();
+        ((EProfileControlHandler *)v190)->CheckForOverwriteProfileconfirmation();
+    }
+    v198 = m_83b4;
+    v45 = (int)&g_709828_c;
+    v39 = (int)this;
+    v28 = v198;
+    v26 = 50;
+    v21 = 45;
+    v11 = 15;
+    v194 = ((EListBase *)((int)this + 0x20c))->FindIndex(v198 - 1);
+    v5 = *(int *)(v194 + 8);
+    requestRenderDebugScreen(*(DisplayTextHelper *)&v45);
+    ((EScreenFade *)m_8c68)->PreProcess();
+    ((ESpriteManager *)m_1a4)->PreprocessAll();
+    ((E2DLinesManager *)m_8c84)->RequestRender();
+    ((Unk *)*(int *)(g_78bc20 + 0x1b0))->Func_00446390(0.0f);
+    ((ELoadSaveGame *)m_8c80)->Frame();
+    v223 = m_14c;
+    ((V19_if *)*(int *)(g_78bc20 + 0x198))->Call(v223);
+    return true;
+}
+
 void EInGamePage::Func_004fbd30()
 {
     m_140 = m_140 + RetF(*(float *)(g_78bc20 + 0x14c) * 1e+03f);
@@ -2772,6 +3712,449 @@ int GameApp::RebootLuaAndEntities()
     return ((Unk *)&v5)->Func_00408960(0, 0);
 }
 
+// GameApp::loadLevel()
+void GameApp::loadLevel()
+{
+    float v54;
+    S36 v48;
+    S60 v46;
+    int v209;
+    S24 v205;
+    int v201;
+    int v176;
+    S8 v172;
+    int v167;
+    int v163;
+    int v127;
+    S8 v123;
+    int v88;
+    int v52;
+    int v216;
+    S8 v212;
+    int v189;
+    int v185;
+    int v181;
+    S8 v137;
+    int v133;
+    int v31;
+    int v25;
+    S8 v12;
+    int v7;
+    int v236;
+    int v232;
+    int v227;
+    int v223;
+    int v198;
+    int v194;
+    int v190;
+    int v148;
+    int v144;
+    int v140;
+    int v106;
+    int v102;
+    int v96;
+    int v85;
+    int v80;
+    unsigned char v43;
+    int v38;
+    int v34;
+    int v24;
+    int v19;
+    int v8;
+    int v157;
+    int v153;
+    int v117;
+    int v113;
+    int v94;
+    int v93;
+    int v92;
+    int v91;
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+    int v208;
+    int v204;
+    int v200;
+    int v179;
+    int v175;
+    float v171;
+    float v168;
+    float v164;
+    float v160;
+    float v126;
+    float v122;
+    float v82;
+    float v78;
+    float v71;
+    float v68;
+    float v51;
+    int v30;
+    int v29;
+    int v219;
+    S28 v215;
+    S12 v211;
+    S28 v188;
+    S12 v184;
+    int v180;
+    int v138;
+    int v134;
+    int v130;
+    int v89;
+    int v65;
+    S52 v60;
+    S264 v37;
+    S264 v32;
+    S264 v20;
+    int v9;
+    unsigned char v237;
+    S4 v233;
+    S28 v226;
+    S12 v222;
+    S28 v197;
+    S12 v193;
+    int v149;
+    S104 v145;
+    int v141;
+    int v109;
+    unsigned char v105;
+    float v101;
+    float v84;
+    float v81;
+    float v79;
+    unsigned char v76;
+    S304 v57;
+    int v49;
+    int v17;
+    int v13;
+    int v158;
+    int v154;
+    unsigned char v150;
+    int v116;
+    int v112;
+    int v42;
+    int v40;
+    S104 v10;
+    int v4;
+    int v2;
+
+    v150 = ((Bits8<2, 1> *)&m_9035)->v;
+    (int)strncpy((char *)(int)&v10, (const char *)((int)this + 0x98cc), 100);
+    *(char *)((char *)&v10 + 99) = 0;
+    Func_005016e0((int)this + 0x9901, (int)&v145);
+    if (((Bits8<2, 1> *)&m_9035)->v) {
+        ELoadingScreen::DisplayLoadingTextOneshot();
+        unloadLevel();
+        RebootLuaAndEntities();
+    }
+    v76 = 1;
+    if (*(unsigned char *)m_8c80) {
+        ((ELoadSaveGame *)m_8c80)->LoadTableToGame(1);
+        *(unsigned char *)m_8c80 = 0;
+        v76 = 0;
+        v149 = *(int *)(*(int *)(g_78bc20 + 0x818c) + 12);
+        Func_005cfee0(v149, "Loading", 0, 1, 0);
+    }
+    ResetFrame();
+    ((ERenderer *)m_194)->RestoreSize();
+    ((ESpriteManager *)m_1a4)->RestoreSize();
+    ((EDecalManager *)m_1c0)->RestoreSize();
+    ((Unk *)m_1a8)->Func_0047f350();
+    ((ERenderSplineManager *)m_1d0)->RestoreSize();
+    ((ERenderPatchManager *)m_1d4)->RestoreSize();
+    v175 = m_1c4;
+    if (*(int *)v175 != 0) {
+        ((Unk *)*(int *)v175)->Func_00507b80(0);
+    }
+    v179 = m_1c8;
+    if (*(int *)v179 != 0) {
+        ((Unk *)*(int *)v179)->Func_00507bb0(0);
+    }
+    ((Unk *)m_1b0)->Func_00446180(0);
+    Func_00406ba0();
+    Func_005016e0((int)this + 0x9901, (int)this + 0x98cc);
+    Func_005016a0((int)this + 0x98cc);
+    (int)strncpy((char *)((int)this + 0x989a), (const char *)((int)this + 0x98cc), 4);
+    if (strlen((const char *)((int)this + 0x98cc)) >= 4) {
+        m_989e = 0;
+    }
+    if (((V13_bi *)*(int *)(g_78bc20 + 0x198))->Call(*(int *)(g_78bc20 + 0x842c))) {
+        ((V12_iiii *)*(int *)(g_78bc20 + 0x198))->Call(*(int *)(g_78bc20 + 0x842c), 0, 0);
+    }
+    ((Unk *)m_20)->Func_00501630();
+    ResetCameras();
+    SingletonDFConsole::AddStringf("Loading new level '%s'", (int)this + 0x98cc);
+    v116 = ((EUIMenu *)m_8c64)->FindMenu("LevelMenu");
+    if (v116 != 0 && !m_9579) {
+        ((ELevelPage *)v116)->AddLevelToPreferences((char *)((int)this + 0x98cc));
+    }
+    (int)strncpy((char *)(int)&v57, "saved.", 7);
+    (int)strncat((char *)(int)&v57, (const char *)((int)this + 0x989a), 0x126);
+    v200 = *(int *)(m_818c + 12);
+    ((EScriptVM *)((int)this + 0x9a34))->CheckOrCreateTable((EScriptObject *)v200, (const char *)&v57);
+    ((EGameTextureManager *)m_19c)->PurgeTextures(1);
+    m_8468 = 0;
+    ELoadingScreen::DisplayLoadingScreen();
+    if (m_de) {
+        v5 = *(int *)(g_78bc20 + 0x83b4);
+        v208 = g_78bc20;
+        ((DisplayTextHelper *)&v197)->Construct((GameApp *)v208, v5, 50, 45, 15);
+        (*(int *)&v197) = (int)&g_70b068_c;
+        v204 = (int)&v193;
+        ((Unk *)v204)->Func_0040af40(26, 0);
+        ShowMemoryDumpInfo(*(DisplayTextHelper *)&v197);
+        v11 = (int)&v193;
+        ((Unk *)v11)->Func_0040afb0();
+        ((Unk *)v11)->Func_00408960(0, 0);
+    } else {
+        if (!m_dd) {
+            v28 = *(int *)(g_78bc20 + 0x83b4);
+            v26 = g_78bc20;
+            ((DisplayTextHelper *)&v226)->Construct((GameApp *)v26, v28, 50, 45, 15);
+            (*(int *)&v226) = (int)&g_70b068_c;
+            v21 = (int)&v222;
+            ((Unk *)v21)->Func_0040af40(26, 0);
+            ((GameApp *)g_78bc20)->ShowDebugMemory((int)&v226, 0);
+            v39 = (int)&v222;
+            ((Unk *)v39)->Func_0040afb0();
+            ((Unk *)v39)->Func_00408960(0, 0);
+        }
+    }
+    v45 = 0;
+    v59 = 0;
+    for (; v59 < 10; v59 = v59 + 1) {
+        v45 = v45 + ((int *)(m_194 + 40))[v59];
+    }
+    v70 = *(int *)(m_194 + 88);
+    v158 = v45 + v70;
+    v92 = m_194;
+    v83 = *(int *)(v92 + 136);
+    v91 = 0;
+    for (; v91 < 10; v91 = v91 + 1) {
+        v83 = v83 + ((int *)(v92 + 96))[v91];
+    }
+    v2 = v83;
+    (int)strncpy((char *)(int)&v233, (const char *)((int)this + 0x98cc), 2);
+    *(char *)((char *)&v233 + 2) = 0;
+    LoadLocalizedTextBank((const char *)&v233);
+    if (!LoadPackFile((int)this + 0x98cc, 0)) {
+        LoadIndividualPackFiles((int)this + 0x98cc, 0);
+        v237 = ((EDomain *)m_81b4)->LoadDomain_0041f070((const char *)((int)this + 0x9901), (DATATYPE)2);
+        if (!v237) {
+            ((EUIMenu *)m_8c64)->ReInit();
+        }
+    }
+    processLevelFigments();
+    m_845c = 1.0f;
+    Func_004fb380();  // GameApp::SetDelayedStartMusic()
+    Func_004fb3d0();  // GameApp::SetDelayedStartAmbFx()
+    ((Bits8<2, 1> *)&m_9035)->v = 0;
+    m_9900 = 0;
+    ((Unk *)&g_782f80_c)->Func_0040bef0(m_81b4);
+    v93 = m_818c;
+    ((EPlayerEntity *)v93)->Reset();
+    v94 = *(int *)(m_818c + 16);
+    ((EPhysics *)v94)->SetAbsTrans(*(const EMat4 *)&g_7933e0_c, 11);
+    v71 = 0.0f;
+    v68 = 1.0f;
+    v51 = 0.0f;
+    v113 = *(int *)(m_818c + 16);
+    *(S12 *)(v113 + 236) = *(S12 *)&v71;
+    ((ETKControlHandler *)m_8240)->LoadMeshes((const char *)((int)this + 0x989a));
+    SetControlHandler((CONTROL_HANDLER_TYPE)(-1), 0);
+    EControlHandler::StaticInit();
+    v112 = 0;
+    for (; (unsigned int)v112 < 20; v112 = v112 + 1) {
+        ((V2_i *)((int *)((int)this + 0x8244))[v112])->Call();
+    }
+    SingletonDFConsole::AddString("Initializing level script (if there is one)");
+    (int)strncpy((char *)(int)&v20, (const char *)((int)this + 0x98cc), 0x104);
+    (int)_strlwr((char *)(int)&v20);
+    sprintf_safe((int)&v32, 0x104, "scripts/%.2s/%s.lua", (int)this + 0x98cc, (int)this + 0x98cc);
+    sprintf_safe((int)&v37, 0x104, "%.2s.%s", (int)&v20, (int)this + 0x98cc);
+    if (!((EHashBase *)((int)this + 0x9cf0))->Find((const char *)&v37, 0) && !((EFileManager *)g_781d90)->Exists((const char *)&v32, (EFileLoc)1)) {
+        (int)strncpy((char *)(int)&v37, "global.DefaultLevelScript", 0x104);
+    }
+    ((EScriptVM *)((int)this + 0x9a34))->CreateScriptObject((int)&v37, "LevelScript", 0, 0, 0, 1, 0, 1);
+    if (m_9580) {
+        (int)strncpy((char *)(int)&v60, (const char *)((int)this + 0x98cc), 50);
+        Func_006a6f20((int)&v60);
+        LoadSoundData((int)&v60, 0, 0);
+    }
+    SetControlHandler((CONTROL_HANDLER_TYPE)0, 0);
+    ((Bits8<2, 1> *)&m_9035)->v = 1;
+    m_845c = 0.5f;
+    Func_004fb380();  // GameApp::SetDelayedStartMusic()
+    Func_004fb3d0();  // GameApp::SetDelayedStartAmbFx()
+    v117 = 0;
+    v153 = 0;
+    for (; v153 < 10; v153 = v153 + 1) {
+        v117 = v117 + ((int *)(m_194 + 40))[v153];
+    }
+    v157 = *(int *)(m_194 + 88);
+    v154 = v117 + v157;
+    v24 = m_194;
+    v8 = *(int *)(v24 + 136);
+    v19 = 0;
+    for (; v19 < 10; v19 = v19 + 1) {
+        v8 = v8 + ((int *)(v24 + 96))[v19];
+    }
+    v17 = v8;
+    v34 = *(int *)(g_78bc20 + 0x8c80);
+    v38 = (int)&((S5924 *)(v34 + 20))[*(int *)(v34 + 12)];
+    v43 = *(unsigned char *)(v38 + 0x16f8);
+    if (v43 && !m_9579 && v76 && _stricmp((const char *)((int)this + 0x989a), "MCBB") && _stricmp((const char *)((int)this + 0x989a), "CABU") && _stricmp((const char *)((int)this + 0x989a), "STMU")) {
+        v80 = *(int *)(g_78bc20 + 0x8c80);
+        if (!*(unsigned char *)(v80 + *(int *)(v80 + 12) * 0x1724 + 0x244) && ((ELoadSaveGame *)*(int *)(g_78bc20 + 0x8c80))->CanSaveGameInSlot(0, "Autosave", 0)) {
+            ((ELoadSaveGame *)*(int *)(g_78bc20 + 0x8c80))->Save("Autosave", 0, 1);
+        }
+    }
+    ((EScriptVM *)((int)this + 0x9a34))->SendStateMessageToAllScripts((SCRIPT_STATE_MESSAGE)1);
+    m_9a30 = 1;
+    ((EScriptVM *)((int)this + 0x9a34))->SendStateMessageToAllScripts((SCRIPT_STATE_MESSAGE)2);
+    m_9a30 = 2;
+    ELoadingScreen::HideLoadingScreen();
+    ((Unk *)((int)this + 0x9a34))->Func_005d0780();
+    ((EScriptVM *)((int)this + 0x9a34))->SendStateMessageToAllScripts((SCRIPT_STATE_MESSAGE)3);
+    v85 = 0;
+    v96 = 0;
+    for (; v96 < 10; v96 = v96 + 1) {
+        v85 = v85 + ((int *)(m_194 + 40))[v96];
+    }
+    v102 = *(int *)(m_194 + 88);
+    v13 = v85 + v102;
+    v144 = m_194;
+    v106 = *(int *)(v144 + 136);
+    v140 = 0;
+    for (; v140 < 10; v140 = v140 + 1) {
+        v106 = v106 + ((int *)(v144 + 96))[v140];
+    }
+    v42 = v106;
+    g_78bc24_b = 1;
+    Func_00406ba0();
+    v148 = m_1cc;
+    v109 = *(int *)v148;
+    if (*(int *)(v109 + 232) == 0) {
+        v65 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture("Workresource\\Textures\\Cubemaps\\default_reflection.dds", 0, 0);
+        *(int *)(v109 + 232) = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(v65, 0);
+    }
+    ((EHealthBar *)m_8934)->ResetHealth();
+    m_9898 = 15;
+    v126 = 0.0f;
+    v122 = 0.0f;
+    v82 = 0.0f;
+    v78 = 0.0f;
+    v171 = 0.0f;
+    v168 = 0.0f;
+    v164 = 0.0f;
+    v160 = 1.0f;
+    ((EScreenFade *)m_8c68)->InitScreenFade((int)&v171, "", (int)&v126, "", 0.5f, 0, 50);
+    ((ETiming *)((int)this + 0x8904))->LatchSubTimer("Main");
+    ((EUIMenu *)m_8c64)->ResetAttractModeTimer();
+    ((ERenderer *)m_194)->SetRenderTarget(m_812c, 0, (CUBEMAPFACE)0);
+    v101 = 0.0f;
+    v84 = 0.0f;
+    v81 = 0.0f;
+    v79 = 0.0f;
+    ((ERenderer *)m_194)->ClearRenderTarget((int)&v101, 1, 0, 0, 1.0f);
+    v190 = *(int *)(*(int *)(g_78bc20 + 0x8c64) + 0x1d0);
+    v105 = ((EInGamePage *)v190)->IsMapAvailable();
+    if (v105) {
+        if (g_783a30 == 0) {
+            EMeshManager::Initialize();
+        }
+        v194 = g_783a30;
+        v89 = ((EMeshManager *)v194)->LoadMesh("WorkResource\\Levels\\CA_Campgrounds\\CA_MAP.plb", (DATATYPE)4);
+        if (g_783a30 == 0) {
+            EMeshManager::Initialize();
+        }
+        v198 = g_783a30;
+        v180 = ((EMeshManager *)v198)->LoadMesh("WorkResource\\Levels\\CA_Campgrounds\\CA_MAP_CABHoverlay.plb", (DATATYPE)4);
+        if (g_783a30 == 0) {
+            EMeshManager::Initialize();
+        }
+        v223 = g_783a30;
+        v134 = ((EMeshManager *)v223)->LoadMesh("WorkResource\\Levels\\CA_Campgrounds\\CA_MAP_CAGPoverlay.plb", (DATATYPE)4);
+        if (g_783a30 == 0) {
+            EMeshManager::Initialize();
+        }
+        v227 = g_783a30;
+        v130 = ((EMeshManager *)v227)->LoadMesh("WorkResource\\Levels\\CA_Campgrounds\\CA_MAP_CAMAoverlay.plb", (DATATYPE)4);
+        if (g_783a30 == 0) {
+            EMeshManager::Initialize();
+        }
+        v232 = g_783a30;
+        v138 = ((EMeshManager *)v232)->LoadMesh("WorkResource\\Levels\\CA_Campgrounds\\CA_MAP_CAREoverlay.plb", (DATATYPE)4);
+        v25 = m_8c64 + 112;
+        v236 = ((Unk *)v25)->Func_00408bc0(4, 1, 0);
+        v7 = *(int *)(v25 + 8) + v236 * 4;
+        v7 != 0 ? (*(int *)v7 = v89, v7) : 0;
+        v181 = m_8c64 + 112;
+        v31 = ((Unk *)v181)->Func_00408bc0(4, 1, 0);
+        v133 = *(int *)(v181 + 8) + v31 * 4;
+        v133 != 0 ? (*(int *)v133 = v180, v133) : 0;
+        v216 = m_8c64 + 112;
+        v185 = ((Unk *)v216)->Func_00408bc0(4, 1, 0);
+        v189 = *(int *)(v216 + 8) + v185 * 4;
+        v189 != 0 ? (*(int *)v189 = v134, v189) : 0;
+        v127 = m_8c64 + 112;
+        v52 = ((Unk *)v127)->Func_00408bc0(4, 1, 0);
+        v88 = *(int *)(v127 + 8) + v52 * 4;
+        v88 != 0 ? (*(int *)v88 = v130, v88) : 0;
+        v176 = m_8c64 + 112;
+        v163 = ((Unk *)v176)->Func_00408bc0(4, 1, 0);
+        v167 = *(int *)(v176 + 8) + v163 * 4;
+        v167 != 0 ? (*(int *)v167 = v138, v167) : 0;
+    } else {
+        v209 = m_8c64 + 112;
+        if (K(1)) {
+            v201 = 0;
+            for (; (unsigned int)v201 < ((unsigned int)*(int *)v209 >> 5 & 0x7ffffff); v201 = v201 + 1) {
+            }
+        }
+        ((Unk *)v209)->Func_00408960(4, 0);
+    }
+    if (m_de) {
+        ((DebugTextHelper *)&v188)->Construct((GameApp *)g_78bc20, *(int *)(g_78bc20 + 0x83b4));
+        ShowMemoryDumpInfo(*(DisplayTextHelper *)&v188);
+        ((Unk *)&v184)->Func_0040bb00();
+    } else {
+        if (!m_dd) {
+            ((DebugTextHelper *)&v215)->Construct((GameApp *)g_78bc20, *(int *)(g_78bc20 + 0x83b4));
+            ((GameApp *)g_78bc20)->ShowDebugMemory((int)&v215, 0);
+            ((Unk *)&v211)->Func_0040bb00();
+        }
+    }
+    ((EDialogChoiceControlHandler *)m_88d0)->PreloadLevelTexture();
+    m_9a30 = 3;
+    ((Unk *)((int)this + 0x9a34))->Func_005d0780();
+    if (*(unsigned char *)(g_78bc20 + 0x9579)) {
+        m_903c = 2e+04f;
+        v54 = m_9e00;
+        m_9038 = v54;
+    } else {
+        m_903c = 1e+05f;
+    }
+    v40 = ((EScriptVM *)((int)this + 0x9a34))->FindScriptByName("Global");
+    if (v40 != 0) {
+        v219 = 0;
+        v30 = 0;
+        v29 = 0;
+        ((EScriptObject *)v40)->GetTableValue_005cb440("saved.Global.bTelekinesisAvailable", *(int *)&v219);
+        ((EScriptObject *)v40)->GetTableValue_005cb440("saved.Global.bFirestartingAvailable", *(int *)&v30);
+        ((EScriptObject *)v40)->GetTableValue_005cb440("saved.Global.bInvisibilityAvailable", *(int *)&v29);
+        if (v219 == 1 || v30 == 1 || v29 == 1) {
+            ((ERankupCheering *)m_8950)->SetCheerToBling();
+        }
+    }
+}
+
 void Class_00501630::Func_00501630()
 {
     Func_006ed06e(m_c, 0, 128);  // msvcr90.dll!memset
@@ -2897,6 +4280,155 @@ int GameApp::GetControlHandlerType()
     }
 }
 
+// GameApp::InitSound(void*)
+void GameApp::InitSound(void *a0)
+{
+    unsigned char v12;
+    int v7;
+    unsigned char v236;
+    int v232;
+    S28 v227;
+    int v223;
+    unsigned char v198;
+    int v194;
+    int v190;
+    unsigned char v148;
+    int v144;
+    S28 v140;
+    int v106;
+    unsigned char v102;
+    int v96;
+    int v85;
+    unsigned char v80;
+    int v43;
+    S28 v38;
+    int v34;
+    unsigned char v24;
+    int v19;
+    S28 v8;
+    int v157;
+    unsigned char v153;
+    int v117;
+    int v113;
+    int v94;
+    int v93;
+    int v92;
+    int v91;
+    S264 v83;
+    float v70;
+    float v59;
+    float v45;
+    unsigned char v39;
+    unsigned char v28;
+    float v26;
+    unsigned char v21;
+    int v11;
+    unsigned char v5;
+
+    _snprintf((char *)(int)&v83, 0x104, "%s\\AudioSettings.ini", *(int *)(g_781d90 + 12));
+    v11 = fopen((int)&v83, "r");
+    if (v11 != 0) {
+        ((EGameSettingsList *)((int)this + 0x17c))->ReadSettingsFromFile(v11);
+        fclose(v11);
+    }
+    v39 = 1;
+    v93 = g_77f63c;
+    v92 = ((EGameSettingsList *)((int)this + 0x17c))->FindSetting(v93, 0);
+    if (v92 != 0) {
+        v39 = *(unsigned char *)(v92 + 12);
+    }
+    if (!*(unsigned char *)(g_78bc20 + 0x9587)) {
+        v39 = 0;
+    }
+    v91 = (int)_aligned_malloc(0x4b8, 16);
+    m_198 = v91 != 0 ? ((EISACTSoundManager *)v91)->Construct(m_9574, v39) : 0;
+    v5 = 1;
+    v113 = g_77f64c;
+    v94 = ((EGameSettingsList *)((int)this + 0x17c))->FindSetting(v113, 0);
+    if (v94 != 0) {
+        v5 = *(unsigned char *)(v94 + 12);
+    }
+    v153 = v5;
+    v117 = m_198;
+    *(unsigned char *)(v117 + 0x46f) = v153;
+    v19 = g_77f628;
+    v157 = ((EGameSettingsList *)((int)this + 0x17c))->FindSetting(v19, 0);
+    if (v157 != 0) {
+        v70 = *(float *)(v157 + 12);
+        v24 = 1;
+        goto L_502ab1;
+    }
+    v24 = 0;
+    L_502ab1:;
+    if (v24) {
+        ((V42_iff *)m_198)->Call(v70, 0.0f);
+    }
+    v43 = g_77f62c;
+    v34 = ((EGameSettingsList *)((int)this + 0x17c))->FindSetting(v43, 0);
+    if (v34 != 0) {
+        v59 = *(float *)(v34 + 12);
+        v80 = 1;
+        goto L_502b40;
+    }
+    v80 = 0;
+    L_502b40:;
+    if (v80) {
+        ((V40_iff *)m_198)->Call(v59, 0.0f);
+    }
+    v96 = g_77f630;
+    v85 = ((EGameSettingsList *)((int)this + 0x17c))->FindSetting(v96, 0);
+    if (v85 != 0) {
+        v26 = *(float *)(v85 + 12);
+        v102 = 1;
+        goto L_502bcd;
+    }
+    v102 = 0;
+    L_502bcd:;
+    if (v102) {
+        ((V39_iff *)m_198)->Call(v26, 0.0f);
+    }
+    v144 = g_77f634;
+    v106 = ((EGameSettingsList *)((int)this + 0x17c))->FindSetting(v144, 0);
+    if (v106 != 0) {
+        v45 = *(float *)(v106 + 12);
+        v148 = 1;
+        goto L_502c5a;
+    }
+    v148 = 0;
+    L_502c5a:;
+    if (v148) {
+        ((V41_iff *)m_198)->Call(v45, 0.0f);
+    }
+    v28 = 1;
+    v194 = g_77f638;
+    v190 = ((EGameSettingsList *)((int)this + 0x17c))->FindSetting(v194, 0);
+    if (v190 != 0) {
+        v28 = *(unsigned char *)(v190 + 12);
+        v198 = 1;
+        goto L_502ceb;
+    }
+    v198 = 0;
+    L_502ceb:;
+    if (v198) {
+        m_ba = v28;
+    }
+    v21 = 1;
+    v232 = g_77f640;
+    v223 = ((EGameSettingsList *)((int)this + 0x17c))->FindSetting(v232, 0);
+    if (v223 != 0) {
+        v21 = *(unsigned char *)(v223 + 12);
+        v236 = 1;
+        goto L_502d5c;
+    }
+    v236 = 0;
+    L_502d5c:;
+    if (v236) {
+        v12 = v21;
+        v7 = m_198;
+        *(unsigned char *)(v7 + 0x46d) = v12;
+    }
+}
+
 // GameApp::InitSoundFiles(void*)
 void GameApp::InitSoundFiles(void *a0)
 {
@@ -2964,6 +4496,45 @@ void GameApp::DisplayText(int a0, int a1, int a2, int a3, int a4, int a5)
     v5 = (int)&a5;
     ((GameApp *)a0)->DisplayTextv(a1, a2, a3, (const char *)a4, (char *)v5);
     v5 = 0;
+}
+
+inline void GameApp::Part_005036b0_1(int &v28)
+{
+    int v59;
+    v59 = (int)_aligned_malloc(36, 16);
+    v28 = v59 != 0 ? ((EBitmap *)v59)->Construct() : 0;
+}
+
+// GameApp::LoadFont(char const*)
+int GameApp::LoadFont(const char *str)
+{
+    int v45;
+    int v39;
+    int v28;
+    unsigned short v26;
+    unsigned short v21;
+    int v11;
+    int v5;
+
+    v45 = (int)_aligned_malloc(0x134, 16);
+    v11 = v45 != 0 ? ((EFont *)v45)->Construct() : 0;
+    if (!((EFont *)v11)->Load(str)) {
+        delete (D_00423160 *)v11;
+        return 0;
+    }
+    Part_005036b0_1(v28);
+    v26 = *(unsigned short *)(v11 + 0x110);
+    v21 = *(unsigned short *)(v11 + 0x112);
+    v39 = (int)(Slot(*(int *)(v11 + 0x118)) != 3) - 1 & 6;
+    ((EBitmap *)v28)->Init(v26, v21, v39, Slot(*(int *)(v11 + 0x10c)), 0);
+    v5 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture((const char *)(Slot(*(int *)(v11 + 0x130))), 1, (EBitmap *)v28);
+    *(int *)(v11 + 0x11c) = v5;
+    if (*(int *)(v11 + 0x10c) != 0) {
+        _aligned_free((void *)Slot(*(int *)(v11 + 0x10c)));
+        *(int *)(v11 + 0x10c) = 0;
+    }
+    ((EListBase *)((int)this + 0x20c))->AddTail_006a5300((void *)v11);
+    return Slot(m_20c);
 }
 
 // GameApp::SetControlsFromCurrentCamera()
@@ -3543,6 +5114,90 @@ int Class_005061a0::Func_005061a0(float a0)
     return (int)this;
 }
 
+// GameApp::DumpEntityInfo()
+int GameApp::DumpEntityInfo()
+{
+    int v227;
+    S12 v223;
+    int v198;
+    int v194;
+    int v190;
+    S12 v148;
+    int v144;
+    int v140;
+    int v106;
+    S12 v102;
+    int v96;
+    int v85;
+    int v80;
+    int v43;
+    int v38;
+    int v34;
+    int v24;
+    int v19;
+    int v8;
+    S8 v157;
+    int v153;
+    int v117;
+    int v113;
+    int v94;
+    int v93;
+    int v92;
+    int v91;
+    int v83;
+    S8 v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v85 = m_1cc;
+    v5 = *(int *)v85;
+    v11 = 0;
+    v96 = *(int *)(v5 + 0x168);
+    ((EEntityIter *)&v39)->Construct(v96, 1, 0);
+    for (; v106 = v28, Bool((int)((unsigned int)v26 < ((unsigned int)*(int *)v106 >> 5 & 0x7ffffff))); ((Unk *)&v39)->Func_00420210()) {  // EEntityIter::operator++()
+        v59 = *(int *)((Iter<4, 8, 8> *)&v39)->At();
+        if ((unsigned char)((unsigned int)*(int *)(v59 + 100) >> 5 & 1) || !((V4_b *)v59)->Call() || (unsigned char)((EEntity *)v59)->IsSimulationCulled()) {
+            continue;
+        }
+        v45 = v59;
+        v140 = *(int *)(v45 + 16);
+        *(S12 *)&v83 = *(S12 *)(v140 + 64);
+        v11 = v11 + 1;
+    }
+    ((EEntityIter *)&v39)->Destruct();
+    v91 = 0;
+    v144 = *(int *)(v5 + 0x168);
+    ((EEntityIter *)&v113)->Construct(v144, 1, 0);
+    for (; v190 = v94, Bool((int)((unsigned int)v93 < ((unsigned int)*(int *)v190 >> 5 & 0x7ffffff))); ((Unk *)&v113)->Func_00420210()) {  // EEntityIter::operator++()
+        v153 = *(int *)((Iter<4, 8, 8> *)&v113)->At();
+        if ((unsigned char)((unsigned int)*(int *)(v153 + 100) >> 5 & 1) || !((V4_b *)v153)->Call() || !(unsigned char)((EEntity *)v153)->IsSimulationCulled()) {
+            continue;
+        }
+        v117 = v153;
+        v194 = *(int *)(v117 + 16);
+        *(S12 *)&v8 = *(S12 *)(v194 + 64);
+        v91 = v91 + 1;
+    }
+    ((EEntityIter *)&v113)->Destruct();
+    v19 = 0;
+    v198 = *(int *)(v5 + 0x168);
+    ((EEntityIter *)&v43)->Construct(v198, 1, 0);
+    for (; v227 = v38, Bool((int)((unsigned int)v34 < ((unsigned int)*(int *)v227 >> 5 & 0x7ffffff))); ((Unk *)&v43)->Func_00420210()) {  // EEntityIter::operator++()
+        v80 = *(int *)((Iter<4, 8, 8> *)&v43)->At();
+        if ((unsigned char)((unsigned int)*(int *)(v80 + 100) >> 5 & 1) || ((V4_b *)v80)->Call()) {
+            continue;
+        }
+        v19 = v19 + 1;
+    }
+    return ((EEntityIter *)&v43)->Destruct();
+}
+
 // GameApp::SetUIControlHandler(CONTROL_HANDLER_TYPE)
 void GameApp::SetUIControlHandler(CONTROL_HANDLER_TYPE a0)
 {
@@ -3712,14 +5367,14 @@ float GameApp::GetPlayedTimeSecs()
     return v11;
 }
 
-void Class_00506e90::Func_00506e90()
+void GameApp::Func_00506e90()
 {
     int v21;
     unsigned char v11;
     int v5;
 
     v21 = *(int *)(g_78bc20 + 0x8c64);
-    if (Bool(*(int *)v21 != 0) || ((GameApp *)this)->InControlHandler((CONTROL_HANDLER_TYPE)12) || SlotB(m_89f5) || SlotB(m_8c58)) {
+    if (Bool(*(int *)v21 != 0) || InControlHandler((CONTROL_HANDLER_TYPE)12) || SlotB(m_89f5) || SlotB(m_8c58)) {
         return;
     }
     v5 = 4;
@@ -3728,7 +5383,7 @@ void Class_00506e90::Func_00506e90()
         Sleep(100);
         if (!(g_78be28 = g_78be28 - 1)) {
             Func_00517bf0();
-            ((GameApp *)this)->CopyFrameBuffer();
+            CopyFrameBuffer();
         }
     } else {
         if (!v11) {
@@ -3925,6 +5580,12 @@ bool Class_005074c0::Func_005074c0(int a0, int a1, unsigned char a2)
             return false;
         }
     }
+}
+
+void Class_00507560::Func_00507560()
+{
+    delete (D_00507cb0 *)m_0;
+    m_0 = (int)new Q_00507be0_48("SplinePaths", 0x100, 0, 0);
 }
 
 void Class_005075f0::Func_005075f0()

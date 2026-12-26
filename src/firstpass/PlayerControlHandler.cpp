@@ -2,16 +2,21 @@
 
 #include "firstpass.h"
 
+struct S8 { int m[2]; };
 struct S12 { int m[3]; };
 struct S16 { int m[4]; };
 struct S32 { int m[8]; };
 struct S36 { int m[9]; };
 struct S60 { int m[15]; };
+struct S64 { int m[16]; };
+
+__declspec(align(16)) struct A64 { int m[16]; };
 
 // globals, named after their address
 extern char g_70de8c_c;
 extern float g_70de78_f;
 extern float g_70de7c_f;
+extern float g_78bb18_f;
 extern int g_77e8cc;
 extern int g_77e8dc;
 extern int g_77e8e0;
@@ -64,6 +69,31 @@ extern int g_78bc20;
 extern unsigned char g_78bb05_b;
 
 // virtual functions of classes that are not known yet, the number is the slot in the vtable
+struct V8_is {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual int Call(const char *);
+};
+struct V11_iiii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual int Call(int, int, int);
+};
 struct V12_iiii {
     virtual void v0();
     virtual void v1();
@@ -104,12 +134,48 @@ struct V22_ii {
     virtual void v21();
     virtual int Call(int);
 };
+struct V32_iiii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual void v19();
+    virtual void v20();
+    virtual void v21();
+    virtual void v22();
+    virtual void v23();
+    virtual void v24();
+    virtual void v25();
+    virtual void v26();
+    virtual void v27();
+    virtual void v28();
+    virtual void v29();
+    virtual void v30();
+    virtual void v31();
+    virtual int Call(int, int, int);
+};
 
 // member functions of any class
 struct Unk {
     int Func_00401dc0(int, int);
     int Func_00401e80(int, float);
     int Func_004130b0(int);
+    int Func_00433e50(int, int);
     int Func_00438e00(int, const char *);
     int Func_00445de0(int);
     int Func_00445e40(int);
@@ -134,8 +200,10 @@ bool Func_0053b750(int, int);
 void Func_0053d9f0(int, int);
 float Func_00541220(float, float, float, float, float);
 int Func_005cfee0(int, const char *, int, int, int);
+int Func_00692140(int, float);
+float Func_0069be00(int, int, int);
 
-class Class_00541880 : public Unk {
+class Class_004e6c70 : public Unk {
 public:
     int Func_00541bd0(int a0, unsigned char a1, int a2);
 };
@@ -149,11 +217,13 @@ class EControlHandler : public Unk {
 public:
     bool Activate(void *);
     int AdjustAnims_004e6c70(const EVec3 &);
+    int AdjustAnims_004e6dd0(const EMat4 &);
     int CleanupReferences();
     static int ClearButtonBuffer();
     int Construct(GameApp *);
     int ControlsNeedBothHands(int);
     bool Deactivate();
+    float GetPlayerControlInputWorldSpace_004e7db0(int, int, int, int);
     bool InAction(int);
     bool InActionType(const char *);
     static bool InActions(int, int, int, int);
@@ -175,6 +245,8 @@ public:
 
 class EMeshEntity : public Unk {
 public:
+    int DisableAllDeltaTransAnims();
+    int FindNextInterestingTarget(EEntity *, const EVec3 *, unsigned int);
     int GetActionName(int);
     int GetActionNumber(const char *);
     int ResetIdleAnimationTimer();
@@ -184,6 +256,7 @@ public:
 class EPhysics : public Unk {
 public:
     bool SafeSetAbsPosition(int, int, int);
+    unsigned char SetRelRotation(int, int);
 };
 
 class EPlayerControlHandler : public Unk {
@@ -199,6 +272,7 @@ public:
     int onActionChanged(int a0, int a1);
     void SetMusicState(int a0);
     bool RecentlyHitWall();
+    void HC_Targeting(EHandleControlsHelper &handleControlsHelper);
     bool HC_Move(EHandleControlsHelper &handleControlsHelper, float a1, const EVec3 &vec3, float a3);
     void HC_PsiBlastCharge(Input &input);
     void HC_MeleePress(EHandleControlsHelper &handleControlsHelper);
@@ -207,12 +281,17 @@ public:
     bool BeginPsiFloat();
     void EndPsiFloat();
     int CleanupReferences();
+    int TransitionToHangFromAbove();
+    void TransitionToHangFromBelow();
     bool HC_LedgeMaybeDismount(EHandleControlsHelper &handleControlsHelper, float a1, const EVec3 &vec3);
     void detachFromLedge(bool a0);
     int HC_MoveAnim(int, float, int, int, int);
     int HC_TurnAnim(EHandleControlsHelper &, float, const EVec3 &, float, int, bool &, bool &);
     int WalkAccelerateTo(EHandleControlsHelper &, const EVec3 &, float, float);
     int detachFromLedge(int);
+    void Part_0053fa30_1(int v5, int v11);
+    void Part_0053fa30_2(int v21);
+    void Part_0053fa30_3(int v21);
 
     int m_0;
     char pad4[0x14];
@@ -221,7 +300,9 @@ public:
     float m_224;
     char pad228[0x8];
     float m_230;
-    char pad234[0x44];
+    float m_234;
+    int m_238;
+    char pad23c[0x3c];
     float m_278;
     char pad27c[0x4];
     int m_280;
@@ -285,6 +366,11 @@ public:
 class EVec3 : public Unk {
 public:
     float Dot(const EVec3 &);
+};
+
+class GameApp : public Unk {
+public:
+    int GetCurrentCamera();
 };
 
 // EPlayerControlHandler::EPlayerControlHandler(GameApp*)
@@ -512,6 +598,122 @@ bool EPlayerControlHandler::RecentlyHitWall()
 
     v5 = *(double *)(g_78bc20 + 0x150);
     return KD(v5) - m_28c < 0.1f;
+}
+
+// EPlayerControlHandler::HC_Targeting(EHandleControlsHelper&)
+void EPlayerControlHandler::HC_Targeting(EHandleControlsHelper &handleControlsHelper)
+{
+    int v96;
+    int v85;
+    unsigned char v80;
+    int v43;
+    unsigned char v38;
+    int v34;
+    int v24;
+    int v19;
+    int v8;
+    float v157;
+    int v153;
+    unsigned char v117;
+    unsigned char v113;
+    int v94;
+    int v93;
+    int v92;
+    float v91;
+    float v83;
+    float v70;
+    float v59;
+    int v45;
+    unsigned char v39;
+    int v28;
+    unsigned char v26;
+    int v21;
+    unsigned char v11;
+    unsigned char v5;
+
+    v26 = *(unsigned char *)(*(int *)((int)&handleControlsHelper + 32) + 0x184);
+    v21 = *(int *)(*(int *)((int)&handleControlsHelper + 32) + 128);
+    v11 = *(unsigned char *)(*(int *)((int)&handleControlsHelper + 28) + 34);
+    v5 = *(unsigned char *)(*(int *)((int)&handleControlsHelper + 28) + 22) > 0;
+    if (Func_004e6010()) {
+        ((EPlayerEntity *)*(int *)((int)&handleControlsHelper + 32))->SetZLock(0);
+        return;
+    }
+    v113 = *(unsigned char *)(*(int *)((int)&handleControlsHelper + 32) + 0x184);
+    if (v113) {
+        v39 = 0;
+        if (!v5 || !Func_0053b750((int)this, (int)&v39)) {
+            ((EPlayerEntity *)*(int *)((int)&handleControlsHelper + 32))->SetZLock(0);
+            if (!v39) {
+                g_78bb05_b = 1;
+                *(unsigned char *)(*(int *)((int)&handleControlsHelper + 28) + 22) = 0;
+                *(unsigned char *)(*(int *)((int)&handleControlsHelper + 28) + 34) = 0;
+            } else {
+                v45 = ((EMeshEntity *)*(int *)((int)&handleControlsHelper + 32))->FindNextInterestingTarget(0, 0, 0);
+                if (v45 != 0) {
+                    ((V32_iiii *)*(int *)((int)&handleControlsHelper + 32))->Call(v45, 1, 1);
+                } else {
+                    ((V32_iiii *)*(int *)((int)&handleControlsHelper + 32))->Call(0, 1, 1);
+                }
+                ((EPlayerEntity *)*(int *)((int)&handleControlsHelper + 32))->SetZLock(1);
+            }
+        }
+    } else {
+        if (v5 && Func_0053b6d0((int)this)) {
+            ((EPlayerEntity *)*(int *)((int)&handleControlsHelper + 32))->SetZLock(1);
+        }
+    }
+    v117 = *(unsigned char *)(*(int *)((int)&handleControlsHelper + 32) + 0x184);
+    if (v117) {
+        v153 = ((GameApp *)g_78bc20)->GetCurrentCamera();
+        SetAt<Bits8<0, 1>, 0xa38>(v153, 1);
+        v157 = KD(m_2ac) - *(float *)((int)&handleControlsHelper + 20);
+        m_2ac = K(0.0f) > v157 ? 0.0f : v157;
+        if (m_2ac == 0.0f) {
+            v59 = 0.0f;
+            v70 = 0.0f;
+            v83 = 0.0f;
+            v91 = ((EControlHandler *)this)->GetPlayerControlInputWorldSpace_004e7db0(*(int *)((int)&handleControlsHelper + 28), (int)&v83, 1, 0);
+            if (v91 > 0.4f) {
+                v8 = *(int *)(*(int *)((int)&handleControlsHelper + 32) + 128);
+                v92 = v8 != 0 && Bool((int)((*(int *)((v19 = *(int *)(*(int *)((int)&handleControlsHelper + 32) + 128), v19) + 4) & 0x400000) != 0)) ? 0x400000 : 0x400800;
+                v24 = *(int *)(*(int *)((int)&handleControlsHelper + 32) + 128);
+                v93 = ((EMeshEntity *)*(int *)((int)&handleControlsHelper + 32))->FindNextInterestingTarget((EEntity *)v24, (const EVec3 *)&v83, v92);
+                v34 = *(int *)(*(int *)((int)&handleControlsHelper + 32) + 128);
+                if (v93 == v34 || v93 == 0) {
+                } else {
+                    ((V32_iiii *)*(int *)((int)&handleControlsHelper + 32))->Call(v93, 1, 1);
+                }
+                m_2ac = 0.25f;
+            }
+        }
+    }
+    v28 = 0;
+    if (v26 && !(v38 = *(unsigned char *)(*(int *)((int)&handleControlsHelper + 32) + 0x184), v38)) {
+        ((EEntity *)*(int *)((int)&handleControlsHelper + 32))->GetValue_004218e0("bClairOn", *(int *)&v28);
+        if ((v43 = *(int *)(*(int *)((int)&handleControlsHelper + 32) + 128), v43) != 0 && v28 == 0) {
+            ((V11_iiii *)*(int *)(g_78bc20 + 0x198))->Call(*(int *)(g_78bc20 + 0x843c), 0, 0);
+        }
+        return;
+    }
+    if (!v26 && (v80 = *(unsigned char *)(*(int *)((int)&handleControlsHelper + 32) + 0x184), v80)) {
+        ((EEntity *)*(int *)((int)&handleControlsHelper + 32))->GetValue_004218e0("bClairOn", *(int *)&v28);
+        if (v28 == 0) {
+            if ((v85 = *(int *)(*(int *)((int)&handleControlsHelper + 32) + 128), v85) != 0) {
+                ((V11_iiii *)*(int *)(g_78bc20 + 0x198))->Call(*(int *)(g_78bc20 + 0x8438), 0, 0);
+            } else {
+                v94 = ((V8_is *)*(int *)(g_78bc20 + 0x198))->Call("Recenter");
+                ((V11_iiii *)*(int *)(g_78bc20 + 0x198))->Call(v94, 0, 0);
+            }
+        }
+        return;
+    }
+    if (v21 != (v96 = *(int *)(*(int *)((int)&handleControlsHelper + 32) + 128), v96)) {
+        ((EEntity *)*(int *)((int)&handleControlsHelper + 32))->GetValue_004218e0("bClairOn", *(int *)&v28);
+        if (v28 == 0) {
+            ((V11_iiii *)*(int *)(g_78bc20 + 0x198))->Call(*(int *)(g_78bc20 + 0x8440), 0, 0);
+        }
+    }
 }
 
 bool Func_0053b6d0(int a0)
@@ -790,6 +992,188 @@ int EPlayerControlHandler::CleanupReferences()
     return ((EControlHandler *)this)->CleanupReferences();
 }
 
+// EPlayerControlHandler::TransitionToHangFromAbove()
+int EPlayerControlHandler::TransitionToHangFromAbove()
+{
+    S12 v144;
+    S12 v140;
+    S12 v106;
+    double v102;
+    int v96;
+    int v85;
+    int v80;
+    int v43;
+    int v38;
+    int v34;
+    int v24;
+    int v19;
+    int v8;
+    int v157;
+    int v153;
+    int v117;
+    int v113;
+    A64 v94;
+    int v93;
+    A64 v92;
+    int v91;
+    int v83;
+    float v70;
+    S16 v59;
+    float v45;
+    float v39;
+    S16 v28;
+    S12 v26;
+    A64 v21;
+    int v11;
+    int v5;
+
+    v5 = Func_004e5d90();
+    v11 = *(int *)(v5 + 16);
+    *(S64 *)&v21 = *(S64 *)(v11 + 16);
+    ((EPhysics *)v11)->SafeSetAbsPosition(Func_00541bd0((int)&v26, 0, 0), 3, 0);
+    *(S16 *)&v28 = *(S16 *)(v11 + 0x174);
+    v39 = -(*(float *)&v28);
+    v45 = -*(float *)((int)&v28 + 4);
+    *(float *)((int)&v59 + 12) = -*(float *)((int)&v28 + 8);
+    (*(float *)&v59) = v39;
+    *(float *)((int)&v59 + 4) = v45;
+    *(float *)((int)&v59 + 8) = *(float *)((int)&v59 + 12);
+    v70 = Func_0069be00(v11 + 200, (int)&v59, v11 + 224);
+    if (*(int *)(v11 + 184) != 0) {
+        v83 = *(int *)(v11 + 184);
+    } else {
+        v83 = v11 + 16;
+    }
+    v91 = v83;
+    v93 = Func_00692140((int)&v92, v70);
+    ((Unk *)v91)->Func_00433e50((int)&v94, v93);
+    ((EPhysics *)v11)->SetRelRotation((int)&v94, 0);
+    ((EControlHandler *)this)->AdjustAnims_004e6dd0(*(const EMat4 *)&v21);
+    ((EMeshEntity *)v5)->SetNewActionEx_00440b30(g_77e93c, 0, 1, 0);
+    v113 = *(int *)(v11 + 160);
+    if (v113 != 0 && Slot(*(int *)(v113 + 12)) != 0) {
+        v117 = *(int *)(v5 + 12);
+        v153 = *(int *)(v113 + 12);
+        Func_005cfee0(v153, "PlayerMountTop", v117, 0, 0);
+    }
+    v157 = v11 + 148;
+    v8 = K(0) >> 5;
+    v19 = 1 << (K(0) & 31);
+    ((int *)v157)[v8] = ~v19 & ((int *)v157)[v8];
+    v24 = v11 + 148;
+    v34 = K(5) >> 5;
+    v38 = 1 << (K(5) & 31);
+    ((int *)v24)[v34] = ((int *)v24)[v34] | v38;
+    v43 = v11 + 148;
+    v80 = K(6) >> 5;
+    v85 = 1 << (K(6) & 31);
+    ((int *)v43)[v80] = ((int *)v43)[v80] | v85;
+    v102 = *(double *)(g_78bc20 + 0x150);
+    m_230 = v102;
+    m_234 = 0.0f;
+    (*(float *)&v106) = 0.0f;
+    *(float *)((int)&v106 + 4) = 0.0f;
+    *(float *)((int)&v106 + 8) = 0.0f;
+    *(S12 *)((int)this + 0x23c) = *(S12 *)&v106;
+    (*(float *)&v140) = 0.0f;
+    *(float *)((int)&v140 + 4) = 0.0f;
+    *(float *)((int)&v140 + 8) = 0.0f;
+    *(S12 *)((int)this + 0x248) = *(S12 *)&v140;
+    m_238 = 0;
+    (*(float *)&v144) = 0.0f;
+    *(float *)((int)&v144 + 4) = 0.0f;
+    *(float *)((int)&v144 + 8) = 0.0f;
+    *(S12 *)(v11 + 104) = *(S12 *)&v144;
+    return ((EPsiBlastManager *)*(int *)(g_78bc20 + 0x81a4))->StandDown();
+}
+
+inline void EPlayerControlHandler::Part_0053fa30_1(int v5, int v11)
+{
+    int v38;
+    int v34;
+    v34 = *(int *)(v5 + 12);
+    v38 = *(int *)(v11 + 12);
+    Func_005cfee0(v38, "PlayerAttach", v34, 0, 0);
+}
+
+inline void EPlayerControlHandler::Part_0053fa30_2(int v21)
+{
+    int v24;
+    int v19;
+    int v8;
+    v24 = v21 + 148;
+    v19 = K(14) >> 5;
+    v8 = 1 << (K(14) & 31);
+    ((int *)v24)[v19] = ~v8 & ((int *)v24)[v19];
+}
+
+inline void EPlayerControlHandler::Part_0053fa30_3(int v21)
+{
+    int v157;
+    int v153;
+    int v117;
+    v157 = v21 + 148;
+    v153 = K(20) >> 5;
+    v117 = 1 << (K(20) & 31);
+    ((int *)v157)[v153] = ~v117 & ((int *)v157)[v153];
+}
+
+// EPlayerControlHandler::TransitionToHangFromBelow()
+void EPlayerControlHandler::TransitionToHangFromBelow()
+{
+    int v113;
+    int v94;
+    int v93;
+    float v92;
+    float v91;
+    float v83;
+    float v70;
+    float v59;
+    float v45;
+    float v39;
+    float v28;
+    float v26;
+    int v21;
+    int v11;
+    int v5;
+
+    if (EControlHandler::InActions((int)this, g_77e9a4, g_77e9a8, 0)) {
+        return;
+    }
+    v5 = Func_004e5d90();
+    v21 = *(int *)(v5 + 16);
+    ((EMeshEntity *)v5)->DisableAllDeltaTransAnims();
+    ((EMeshEntity *)v5)->SetNewActionEx_00440b30(g_77e948, 0, 1, 0);
+    v113 = v21 + 148;
+    v94 = K(6) >> 5;
+    v93 = 1 << (K(6) & 31);
+    ((int *)v113)[v94] = ((int *)v113)[v94] | v93;
+    ((V11_iiii *)*(int *)(g_78bc20 + 0x198))->Call(*(int *)(g_78bc20 + 0x8410), 0, 0);
+    g_78bb18_f = (float)(*(double *)(g_78bc20 + 0x150) * 1e+03f) + 3e+02f;
+    m_230 = KD(*(double *)(g_78bc20 + 0x150));
+    m_234 = 0.0f;
+    v39 = 0.0f;
+    v28 = 0.0f;
+    v26 = 0.0f;
+    *(S12 *)((int)this + 0x23c) = *(S12 *)&v39;
+    v70 = 0.0f;
+    v59 = 0.0f;
+    v45 = 0.0f;
+    *(S12 *)((int)this + 0x248) = *(S12 *)&v70;
+    m_238 = 0;
+    Part_0053fa30_3(v21);
+    Part_0053fa30_2(v21);
+    v92 = 0.0f;
+    v91 = 0.0f;
+    v83 = 0.0f;
+    *(S12 *)(v21 + 104) = *(S12 *)&v92;
+    v11 = *(int *)(v21 + 160);
+    if (v11 != 0 && Slot(*(int *)(v11 + 12)) != 0) {
+        Part_0053fa30_1(v5, v11);
+    }
+    ((EPsiBlastManager *)*(int *)(g_78bc20 + 0x81a4))->StandDown();
+}
+
 float Func_00541220(float a0, float a1, float a2, float a3, float a4)
 {
     float v59;
@@ -913,7 +1297,7 @@ void EPlayerControlHandler::detachFromLedge(bool a0)
     }
 }
 
-int Class_00541880::Func_00541bd0(int a0, unsigned char a1, int a2)
+int Class_004e6c70::Func_00541bd0(int a0, unsigned char a1, int a2)
 {
     S32 v94;
     S60 v93;

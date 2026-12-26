@@ -15,6 +15,7 @@ extern char g_7143cc_c;
 extern char g_714410_c;
 extern char g_7933e0_c;
 extern double g_703698_d;
+extern float g_7037a4_f;
 extern float g_780ed4_f;
 extern float g_78d0bc_f;
 extern float g_78d0c8_f;
@@ -50,6 +51,7 @@ struct Unk {
 };
 
 int Func_00692220(int, float);
+int Func_00692300(int, int);
 
 class Class_0046f5c0 : public Unk {
 public:
@@ -106,6 +108,11 @@ public:
     bool SetPhysics(EPhysics *);
 };
 
+class EMat4 : public Unk {
+public:
+    int ToEuler(int);
+};
+
 class EMesh : public Unk {
 public:
     int SetRotation_00439cc0(const EEuler &);
@@ -143,13 +150,15 @@ public:
     int InitEntity(EDomain *domain);
     bool ResetPhysics();
     bool Reset();
+    bool InitTrapeze();
     float GetLeftWidth();
     float GetRightWidth();
     void SetWidth(float a0);
-    bool InitTrapeze();
 
     int m_0;
-    char pad4[0xa4];
+    char pad4[0xc];
+    int m_10;
+    char pad14[0x94];
     int m_a8;
     char padac[0x64];
     float m_110;
@@ -246,6 +255,73 @@ bool ETrapezeEntity::Reset()
 {
     m_118 = 0;
     return InitTrapeze();
+}
+
+// ETrapezeEntity::InitTrapeze()
+bool ETrapezeEntity::InitTrapeze()
+{
+    int v157;
+    int v153;
+    A64 v117;
+    int v113;
+    S16 v94;
+    S12 v93;
+    S12 v92;
+    int v91;
+    int v83;
+    float v70;
+    float v59;
+    float v45;
+    float v39;
+    float v28;
+    float v26;
+    int v21;
+    int v11;
+    int v5;
+
+    if (m_118) {
+        return true;
+    }
+    v5 = m_a8;
+    if (*(int *)(*(int *)(v5 + 24) + 128) == 0) {
+        return false;
+    }
+    v11 = m_a8;
+    v21 = *(int *)(*(int *)(v11 + 24) + 128) + 32;
+    v26 = *(float *)(v21 + 16);
+    *(int *)&v26 = *(int *)&v26 & 0x7fffffff;
+    v28 = v26;
+    v39 = *(float *)(v21 + 4);
+    *(int *)&v39 = *(int *)&v39 & 0x7fffffff;
+    v45 = v39;
+    if (v45 < v28) {
+        v59 = v45;
+    } else {
+        v59 = v28;
+    }
+    if (g_7037a4_f > v59) {
+        v70 = 5e+01f;
+    } else {
+        v70 = v59;
+    }
+    v83 = m_10;
+    *(float *)(v83 + 0x1c0) = v70;
+    m_110 = *(float *)(v21 + 8);
+    m_114 = *(float *)(v21 + 20);
+    v91 = m_a8;
+    *(int *)((int)&v93 + 8) = ((EMat4 *)(v91 + 176))->ToEuler((int)&v92);
+    *(float *)((int)&v94 + 12) = *(float *)*(int *)((int)&v93 + 8);
+    (*(float *)&v93) = *(float *)(*(int *)((int)&v93 + 8) + 4);
+    *(float *)((int)&v93 + 4) = *(float *)(*(int *)((int)&v93 + 8) + 8);
+    (*(float *)&v94) = *(float *)((int)&v94 + 12);
+    *(float *)((int)&v94 + 4) = (*(float *)&v93);
+    *(float *)((int)&v94 + 8) = *(float *)((int)&v93 + 4);
+    v113 = m_10;
+    v153 = Func_00692300((int)&v117, (int)&v94);
+    v157 = v113 + 0x180;
+    memcpy((void *)v157, (void *)v153, 64);
+    m_118 = 1;
+    return true;
 }
 
 int Class_00614ae0::Func_00614ae0(int a0)

@@ -12,27 +12,45 @@ extern float g_703a58_f;
 extern float g_7109e0_f;
 extern int g_78bc20;
 
+// virtual functions of classes that are not known yet, the number is the slot in the vtable
+struct V4_b {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual bool Call();
+};
+
 // member functions of any class
 struct Unk {
     int Func_00408ca0(int, int);
+    int Func_00420210();
     int Func_005926f0(int);
+    int Func_005d0780();
+    int Func_005d40b0(const char *, int);
 };
 
+int Func_00503950();
 int Func_00590810(int);
 int Func_00591020(int);
 int Func_00591590(int);
 int Func_005918e0(int);
 bool Func_005925a0(int, int, int);
+int Func_005931b0(int);
 int Func_00593bf0(int);
 int Func_005943d0(int);
 int Func_00594790(int);
 int Func_00595500(int);
 void Func_00597d50();
+int Func_0059f860(int, int);
+void Func_0059f970(int, int);
+int Func_0059fa80();
 int Func_006aef20(int);
 int Func_006aef40(int, int);
 int Func_006af080(int, int);
 float Func_006af380(int, int);
 int Func_006af3d0(int, int);
+int Func_006af600(int, float);
 int Func_006af7b0(int, const char *);
 int Func_006af930(int, int);
 int Func_006afa10(int, int, int);
@@ -42,6 +60,7 @@ bool Lua_GetLSOPosition(lua_State *, int, EVec3 &);
 int Lua_LSOToMeshEntity(int, int, int);
 int Lua_ToColor(int, int, int, int);
 float Lua_ToNumberStrict(int, int, int);
+int Lua_ToStringStrict(int, int, int);
 bool _lh_checkArgs(lua_State *, int, int);
 
 class Class_005926f0 : public Unk {
@@ -51,6 +70,12 @@ public:
     char pad0[0x4];
     int m_4;
     int m_8;
+};
+
+class EEntityIter : public Unk {
+public:
+    int Construct(int, int, int);
+    int Destruct();
 };
 
 class ELightManager : public Unk {
@@ -70,6 +95,9 @@ public:
 class GameApp : public Unk {
 public:
     int InvalidateCachedData();
+    int KillRumble();
+    unsigned char PlayVideo(int, int, int, float, int, int);
+    static bool RendererInputCallback();
 };
 
 // SetShadowColor_impl
@@ -407,6 +435,54 @@ int Class_005926f0::Func_005926f0(int a0)
     return v11;
 }
 
+// PlayVideo_impl
+int Func_005931b0(int a0)
+{
+    int v70;
+    int v59;
+    float v45;
+    int v39;
+    int v28;
+    unsigned char v26;
+    int v21;
+    unsigned char v11;
+    int v5;
+
+    v5 = Func_006aef20(a0);  // lua_gettop
+    if (!_lh_checkArgs((lua_State *)a0, 1, 4)) {
+        return 0;
+    }
+    v28 = Lua_ToStringStrict(a0, 1, 0);
+    if (v5 >= 2) {
+        if (Lua_ToNumberStrict(a0, 2, 1) != 0.0f) {
+            v59 = 1;
+        } else {
+            v59 = 0;
+        }
+        v70 = v59;
+    } else {
+        v70 = 0;
+    }
+    v11 = (unsigned char)v70;
+    v21 = (v5 >= 3 ? (unsigned int)Lua_ToNumberStrict(a0, 3, 1) : 0);
+    v26 = (unsigned char)(v5 >= 4 ? (Lua_ToNumberStrict(a0, 4, 1) != 0.0f ? 1 : 0) : 0);
+    v39 = *(int *)(g_78bc20 + 0x9a30);
+    if (v39 == 1) {
+        ((Unk *)(g_78bc20 + 0x9a34))->Func_005d40b0("PlayVideo called before PostBeginLevel", 0);
+        Func_006af600(a0, 1.0f);  // lua_pushnumber
+        return 1;
+    }
+    ((GameApp *)g_78bc20)->KillRumble();
+    ((Unk *)(g_78bc20 + 0x9a34))->Func_005d0780();
+    ((Bits8<0, 1> *)&*(unsigned char *)(g_78bc20 + 0x9035))->v = 0;
+    ((Bits8<1, 1> *)&*(unsigned char *)(g_78bc20 + 0x9035))->v = 1;
+    v45 = *(float *)(*(int *)(g_78bc20 + 0x198) + 0x470);
+    ((GameApp *)g_78bc20)->PlayVideo(v28, (int)&Func_00503950, v11, v45, v21, v26);  // GameApp::RendererInputCallback()
+    GameApp::RendererInputCallback();
+    Func_006af600(a0, (float)((Bits8<0, 1> *)&*(unsigned char *)(g_78bc20 + 0x9035))->v);  // lua_pushnumber
+    return 1;
+}
+
 // SetEntityColor_impl
 int Func_00593bf0(int a0)
 {
@@ -731,4 +807,86 @@ int Func_00595500(int a0)
 
 void Func_00597d50()
 {
+}
+
+void Func_0059f970(int a0, int a1)
+{
+    int v157;
+    int v153;
+    int v117;
+    int v113;
+    int v94;
+    int v93;
+    int v92;
+    int v91;
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v11 = a0 + 28;
+    if (!K(0)) {
+        v153 = v28;
+        v153 = *(int *)(v11 + 16);
+    } else {
+        v153 = v39;
+        v153 = *(int *)(v11 + 20);
+    }
+    v5 = v153;
+    for (; Bool((int)(v5 != 0)); v70 = (int)&v5, v59 = v11, v45 = *(int *)v70, *(int *)v70 = *(int *)*(int *)v70) {
+        v83 = *(int *)(v5 + 8);
+        Func_0059f860(v83, a1 + 1);
+    }
+    v26 = a0 + 4;
+    if (!K(0)) {
+        v157 = v91;
+        v157 = *(int *)(v26 + 16);
+    } else {
+        v157 = v92;
+        v157 = *(int *)(v26 + 20);
+    }
+    v21 = v157;
+    for (; Bool((int)(v21 != 0)); v113 = (int)&v21, v94 = v26, v93 = *(int *)v113, *(int *)v113 = *(int *)*(int *)v113) {
+        v117 = *(int *)(v21 + 8);
+        Func_0059f970(v117, a1 + 1);
+    }
+}
+
+int Func_0059fa80()
+{
+    int v91;
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    S12 v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    Func_0059f970(*(int *)(g_78bc20 + 0x81b4), 1);
+    ((EEntityIter *)&v26)->Construct(*(int *)(g_78bc20 + 0x81b4), 1, 0);
+    for (; v45 = v21, Bool((int)((unsigned int)v11 < ((unsigned int)*(int *)v45 >> 5 & 0x7ffffff))); ((Unk *)&v26)->Func_00420210()) {  // EEntityIter::operator++()
+        v91 = v59;
+        v91 = *(int *)((Iter<4, 8, 8> *)&v26)->At();
+        if (!((V4_b *)v91)->Call()) {
+            continue;
+        }
+        v28 = *(int *)((Iter<4, 8, 8> *)&v26)->At();
+        v70 = *(int *)(v28 + 168);
+        if (v70 == 0) {
+            continue;
+        }
+        v83 = *(int *)(v28 + 168);
+        Func_0059f860(v83, 1);
+    }
+    return ((EEntityIter *)&v26)->Destruct();
 }

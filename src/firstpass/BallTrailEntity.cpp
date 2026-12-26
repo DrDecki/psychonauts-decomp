@@ -55,9 +55,14 @@ struct V27_isi {
 
 // member functions of any class
 struct Unk {
+    int Func_00401dc0(int, int);
+    int Func_00401e20(int, int);
+    int Func_00401e80(int, float);
     int Func_00408960(int, int);
     int Func_00408bc0(int, int, int);
     int Func_0040acc0(int, int, int);
+    int Func_00413150(float);
+    float Func_004134e0();
     int Func_005e8560();
     int Func_005e8600(int);
     int Func_005e8940(int);
@@ -68,6 +73,7 @@ struct Unk {
 };
 
 int Func_005e95b0(int, int, int);
+int _ExpSlerp(int, int, int, int, float, float);
 
 class Class_00407c90 : public Unk {
 public:
@@ -333,6 +339,37 @@ int Class_005e8870::Func_005e8940(int a0)
     v5 = m_110;
     v11 = *(int *)(v5 + 16);
     *(S12 *)a0 = *(S12 *)(v11 + 64);
+    return a0;
+}
+
+// _ExpSlerp(EVec3 const&, EVec3 const&, EVec3 const&, float, float)
+int _ExpSlerp(int a0, int a1, int a2, int a3, float a4, float a5)
+{
+    float v92;
+    S56 v91;
+    float v83;
+    S56 v70;
+    S12 v59;
+    S12 v45;
+    S12 v39;
+    S12 v28;
+    S12 v26;
+    float v21;
+    S12 v11;
+    S12 v5;
+
+    v21 = ((Unk *)((Unk *)a2)->Func_00401e20((int)&v28, a1))->Func_004134e0();  // EVec3::Length
+    ((Unk *)a1)->Func_00401dc0((int)&v26, ((Unk *)a3)->Func_00401e80((int)&v39, v21));
+    ((Unk *)a2)->Func_00401e20((int)&v5, a1);
+    v83 = a5 * a4;
+    if (K(1.0f) < v83) {
+        v92 = 1.0f;
+    } else {
+        v92 = v83;
+    }
+    ((Unk *)&v5)->Func_00401dc0((int)&v11, ((Unk *)((Unk *)&v26)->Func_00401e20((int)&v45, a2))->Func_00401e80((int)&v59, v92));
+    ((Unk *)&v11)->Func_00413150((v21 / (((Unk *)&v11)->Func_004134e0() + 1e-05f)));  // EVec3::Length
+    ((Unk *)a1)->Func_00401dc0(a0, (int)&v11);
     return a0;
 }
 

@@ -14,7 +14,10 @@ struct S60 { int m[15]; };
 
 // globals, named after their address
 extern double g_703698_d;
+extern double g_71d648_d;
+extern float g_703df0_f;
 extern float g_71d63c_f;
+extern float g_71d650_f;
 
 // member functions of any class
 struct Unk {
@@ -77,8 +80,10 @@ public:
     static float SqrDistance_00694020(const ELine3 &line3, const ELine3 &line3_2, int a2, int a3);
     static float Distance_006941c0(const ELine3 &line3, const ELine3 &line3_2, float *a2, float *a3);
     static float SqrDistance_00694200(const ELine3 &line3, const EFastSeg3 &fastSeg3, int a2, int a3);
+    static float Distance_00694480(const EVec3 &vec3, const ESphere &sphere);
     static float SqrDistance_006944f0(const EVec3 &vec3, const EBox3 &box3);
     static float Distance_00694520(const EVec3 &vec3, const EBox3 &box3);
+    static float SqrDistance_00694550(const EBox3 &box3, const EBox3 &box3_2);
     static float Distance_00694690(const EBox3 &box3, const EBox3 &box3_2);
     static bool TestIntersection_006946c0(const EFastSeg3 &fastSeg3, float a1, const EBox3 &box3);
     static bool FindIntersection_00694730(const EFastSeg3 &fastSeg3, float a1, const EBox3 &box3, float &a3);
@@ -88,6 +93,7 @@ public:
     static bool TestIntersection_00694ca0(const ESeg3 &seg3, const ESphere &sphere);
     static bool FindIntersection_00694cc0(const ESeg3 &seg3, const ESphere &sphere, int a2);
     static bool FindIntersectionCullBackfacing_00694db0(const ESeg3 &seg3, const ESphere &sphere, int a2);
+    static bool FindIntersection_00694ea0(const EVec3 &vec3, const EVec3 &vec3_2, float a2, const EBox3 &box3, int a4, int a5);
     static int FindIntersection_00695400(const ETri3 &tri3, const ESphere &sphere, int a2, int a3, int a4);
     static bool TestIntersection_00695fe0(const ESphere &sphere, const EBox3 &box3);
     static bool TestIntersection_00696190(const EBox3 &box3, const ECube &cube);
@@ -103,7 +109,6 @@ public:
     static float SqrDistance_00693750(const EVec3 &, const ESeg3 &, float *);
     static float SqrDistance_00693860(const EVec3 &, const EFastSeg3 &, float *);
     static float SqrDistance_00694020(const ELine3 &, const ELine3 &, float *, float *);
-    static float SqrDistance_00694550(const EBox3 &, const EBox3 &);
 };
 
 class ECamera : public Unk {
@@ -353,6 +358,204 @@ float DFMath::Distance_00693920(const EVec3 &vec3, const EFastSeg3 &fastSeg3, fl
     return v11;
 }
 
+float Func_00693960(int a0, int a1, int a2, int a3)
+{
+    float v34;
+    float v24;
+    S36 v19;
+    float v8;
+    float v157;
+    float v153;
+    float v117;
+    float v113;
+    float v94;
+    float v93;
+    float v92;
+    float v91;
+    float v83;
+    float v70;
+    S12 v59;
+    S12 v45;
+    S12 v39;
+    float v28;
+    float v26;
+    S12 v21;
+    float v11;
+    float v5;
+
+    *(S12 *)&v59 = *(S12 *)a1;
+    ((Unk *)(a1 + 12))->Func_00401e20((int)&v45, a1);
+    ((Unk *)(a1 + 24))->Func_00401e20((int)&v39, a1);
+    ((Unk *)&v59)->Func_00401e20((int)&v21, a0);
+    v70 = ((Unk *)&v45)->Func_00422a10();
+    v93 = ((EVec3 *)&v45)->Dot(*(const EVec3 *)&v39);
+    v91 = ((Unk *)&v39)->Func_00422a10();
+    v92 = ((EVec3 *)&v21)->Dot(*(const EVec3 *)&v45);
+    v83 = ((EVec3 *)&v21)->Dot(*(const EVec3 *)&v39);
+    v26 = ((Unk *)&v21)->Func_00422a10();
+    v24 = KD(v70 * v91) - v93 * v93;
+    *(int *)&v24 = *(int *)&v24 & 0x7fffffff;
+    v28 = v24;
+    v11 = v93 * v83 - v91 * v92;
+    v94 = v93 * v92 - v70 * v83;
+    if (v11 + v94 <= v28) {
+        if (v11 < 0.0f) {
+            if (v94 < 0.0f) {
+                if (v92 < 0.0f) {
+                    v94 = 0.0f;
+                    if (-v92 >= v70) {
+                        v11 = 1.0f;
+                        v5 = v92 * g_703698_d + v70 + v26;
+                    } else {
+                        v11 = -v92 / v70;
+                        v5 = v92 * v11 + v26;
+                    }
+                } else {
+                    v11 = 0.0f;
+                    if (v83 >= 0.0f) {
+                        v94 = 0.0f;
+                        v5 = v26;
+                    } else {
+                        if (-v83 >= v91) {
+                            v94 = 1.0f;
+                            v5 = v83 * g_703698_d + v91 + v26;
+                        } else {
+                            v94 = -v83 / v91;
+                            v5 = v83 * v94 + v26;
+                        }
+                    }
+                }
+            } else {
+                v11 = 0.0f;
+                if (v83 >= 0.0f) {
+                    v94 = 0.0f;
+                    v5 = v26;
+                } else {
+                    if (-v83 >= v91) {
+                        v94 = 1.0f;
+                        v5 = v83 * g_703698_d + v91 + v26;
+                    } else {
+                        v94 = -v83 / v91;
+                        v5 = v83 * v94 + v26;
+                    }
+                }
+            }
+        } else {
+            if (v94 < 0.0f) {
+                v94 = 0.0f;
+                if (v92 >= 0.0f) {
+                    v11 = 0.0f;
+                    v5 = v26;
+                } else {
+                    if (-v92 >= v70) {
+                        v11 = 1.0f;
+                        v5 = v92 * g_703698_d + v70 + v26;
+                    } else {
+                        v11 = -v92 / v70;
+                        v5 = v92 * v11 + v26;
+                    }
+                }
+            } else {
+                v113 = 1.0f / v28;
+                v11 = v11 * v113;
+                v94 = v94 * v113;
+                v5 = (v70 * v11 + v93 * v94 + v92 * g_703698_d) * v11 + (v93 * v11 + v91 * v94 + v83 * g_703698_d) * v94 + v26;
+            }
+        }
+    } else {
+        if (v11 < 0.0f) {
+            v157 = v93 + v92;
+            v8 = v91 + v83;
+            if (v8 > v157) {
+                v153 = v8 - v157;
+                v117 = KD(v70) - v93 * g_703698_d + v91;
+                if (v153 >= v117) {
+                    v11 = 1.0f;
+                    v94 = 0.0f;
+                    v5 = v92 * g_703698_d + v70 + v26;
+                } else {
+                    v11 = v153 / v117;
+                    v94 = 1.0f - v11;
+                    v5 = (v70 * v11 + v93 * v94 + v92 * g_703698_d) * v11 + (v93 * v11 + v91 * v94 + v83 * g_703698_d) * v94 + v26;
+                }
+            } else {
+                v11 = 0.0f;
+                if (v8 <= 0.0f) {
+                    v94 = 1.0f;
+                    v5 = v83 * g_703698_d + v91 + v26;
+                } else {
+                    if (v83 >= 0.0f) {
+                        v94 = 0.0f;
+                        v5 = v26;
+                    } else {
+                        v94 = -v83 / v91;
+                        v5 = v83 * v94 + v26;
+                    }
+                }
+            }
+        } else {
+            if (v94 < 0.0f) {
+                v157 = v93 + v83;
+                v8 = v70 + v92;
+                if (v8 > v157) {
+                    v153 = v8 - v157;
+                    v117 = KD(v70) - v93 * g_703698_d + v91;
+                    if (v153 >= v117) {
+                        v94 = 1.0f;
+                        v11 = 0.0f;
+                        v5 = v83 * g_703698_d + v91 + v26;
+                    } else {
+                        v94 = v153 / v117;
+                        v11 = 1.0f - v94;
+                        v5 = (v70 * v11 + v93 * v94 + v92 * g_703698_d) * v11 + (v93 * v11 + v91 * v94 + v83 * g_703698_d) * v94 + v26;
+                    }
+                } else {
+                    v94 = 0.0f;
+                    if (v8 <= 0.0f) {
+                        v11 = 1.0f;
+                        v5 = v92 * g_703698_d + v70 + v26;
+                    } else {
+                        if (v92 >= 0.0f) {
+                            v11 = 0.0f;
+                            v5 = v26;
+                        } else {
+                            v11 = -v92 / v70;
+                            v5 = v92 * v11 + v26;
+                        }
+                    }
+                }
+            } else {
+                v153 = v91 + v83 - v93 - v92;
+                if (v153 <= 0.0f) {
+                    v11 = 0.0f;
+                    v94 = 1.0f;
+                    v5 = v83 * g_703698_d + v91 + v26;
+                } else {
+                    v117 = KD(v70) - v93 * g_703698_d + v91;
+                    if (v153 >= v117) {
+                        v11 = 1.0f;
+                        v94 = 0.0f;
+                        v5 = v92 * g_703698_d + v70 + v26;
+                    } else {
+                        v11 = v153 / v117;
+                        v94 = 1.0f - v11;
+                        v5 = (v70 * v11 + v93 * v94 + v92 * g_703698_d) * v11 + (v93 * v11 + v91 * v94 + v83 * g_703698_d) * v94 + v26;
+                    }
+                }
+            }
+        }
+    }
+    if (a2 != 0) {
+        *(float *)a2 = v11;
+    }
+    if (a3 != 0) {
+        *(float *)a3 = v94;
+    }
+    v34 = v5;
+    *(int *)&v34 = *(int *)&v34 & 0x7fffffff;
+    return v34;
+}
+
 // DFMath::SqrDistance(ELine3 const&, ELine3 const&, float*, float*)
 float DFMath::SqrDistance_00694020(const ELine3 &line3, const ELine3 &line3_2, int a2, int a3)
 {
@@ -492,6 +695,28 @@ float DFMath::SqrDistance_00694200(const ELine3 &line3, const EFastSeg3 &fastSeg
     return v5;
 }
 
+// DFMath::Distance(EVec3 const&, ESphere const&)
+float DFMath::Distance_00694480(const EVec3 &vec3, const ESphere &sphere)
+{
+    float v26;
+    float v21;
+    float v11;
+    float v5;
+
+    v5 = Func_00401850((int)&vec3, (int)&sphere);
+    v11 = *(float *)((int)&sphere + 12);
+    if (v5 < RetF(v11 * v11)) {
+        return 0.0f;
+    } else {
+        v21 = v5;
+        __asm { fld v21
+        fsqrt
+        fstp v21 }
+        v26 = v21;
+        return (v26 - *(float *)((int)&sphere + 12));
+    }
+}
+
 // DFMath::SqrDistance(EVec3 const&, EBox3 const&)
 float DFMath::SqrDistance_006944f0(const EVec3 &vec3, const EBox3 &box3)
 {
@@ -514,6 +739,19 @@ float DFMath::Distance_00694520(const EVec3 &vec3, const EBox3 &box3)
     fstp v5 }
     v11 = v5;
     return v11;
+}
+
+// DFMath::SqrDistance(EBox3 const&, EBox3 const&)
+float DFMath::SqrDistance_00694550(const EBox3 &box3, const EBox3 &box3_2)
+{
+    float v21;
+    float v11;
+    float v5;
+
+    v5 = (*(float *)&box3 > *(float *)((int)&box3_2 + 12) ? *(float *)&box3 - *(float *)((int)&box3_2 + 12) : ((*(float *)&box3_2 > *(float *)((int)&box3 + 12) ? *(float *)&box3_2 - *(float *)((int)&box3 + 12) : 0.0f)));
+    v11 = (*(float *)((int)&box3 + 4) > *(float *)((int)&box3_2 + 16) ? *(float *)((int)&box3 + 4) - *(float *)((int)&box3_2 + 16) : ((*(float *)((int)&box3_2 + 4) > *(float *)((int)&box3 + 16) ? *(float *)((int)&box3_2 + 4) - *(float *)((int)&box3 + 16) : 0.0f)));
+    v21 = (*(float *)((int)&box3 + 8) > *(float *)((int)&box3_2 + 20) ? *(float *)((int)&box3 + 8) - *(float *)((int)&box3_2 + 20) : ((*(float *)((int)&box3_2 + 8) > *(float *)((int)&box3 + 20) ? *(float *)((int)&box3_2 + 8) - *(float *)((int)&box3 + 20) : 0.0f)));
+    return (v5 * v5 + v11 * v11 + v21 * v21);
 }
 
 // DFMath::Distance(EBox3 const&, EBox3 const&)
@@ -772,6 +1010,62 @@ bool DFMath::FindIntersectionCullBackfacing_00694db0(const ESeg3 &seg3, const ES
     v5 = v59;
     *(float *)a2 = v21 - v5;
     return *(float *)a2 < *(float *)((int)&seg3 + 36);
+}
+
+// DFMath::FindIntersection(EVec3 const&, EVec3 const&, float, EBox3 const&, float&, float&)
+bool DFMath::FindIntersection_00694ea0(const EVec3 &vec3, const EVec3 &vec3_2, float a2, const EBox3 &box3, int a4, int a5)
+{
+    float v70;
+    float v59;
+    float v45;
+    float v39;
+    float v28;
+    float v26;
+    int v21;
+    float v11;
+    float v5;
+
+    v11 = g_71d650_f;
+    v5 = g_703df0_f;
+    v21 = 0;
+    for (; v21 < 3; v21 = v21 + 1) {
+        v26 = 1.0f / ((float *)&vec3_2)[v21];
+        v39 = (((float *)((int)&box3 + 12))[v21] - ((float *)&vec3)[v21] + g_71d648_d) * v26;
+        v28 = (((float *)&box3)[v21] - ((float *)&vec3)[v21] + g_71d648_d) * v26;
+        if (v39 > v28) {
+            v45 = v39;
+            v39 = v28;
+            v28 = v45;
+        }
+        if (v39 > v11) {
+            v11 = v39;
+        }
+        if (v28 < v5) {
+            v5 = v28;
+        }
+        if (v11 > v5) {
+            return false;
+        }
+        if (v11 > a2) {
+            return false;
+        }
+        if (v5 < 0.0f) {
+            return false;
+        }
+    }
+    if (K(0.0f) > v11) {
+        v59 = 0.0f;
+    } else {
+        v59 = v11;
+    }
+    *(float *)a4 = v59;
+    if (a2 < v5) {
+        v70 = a2;
+    } else {
+        v70 = v5;
+    }
+    *(float *)a5 = v70;
+    return true;
 }
 
 // DFMath::FindIntersection(ETri3 const&, ESphere const&, float*, float*, float*)

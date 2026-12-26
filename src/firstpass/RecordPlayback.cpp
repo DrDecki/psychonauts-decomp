@@ -94,6 +94,7 @@ class ERecordPlayback : public Unk {
 public:
     int AttractModeRecord(const char *str);
     int OverrideAttractMode();
+    void InitRecord(const char *str, int a1);
     int reset();
     void initRandomInterfaceLogs(const char *str, bool a1);
     void AttractModePlaybackUseSavedGame(const char *str);
@@ -109,6 +110,8 @@ public:
     void xtraPlayback(unsigned char *a0, int a1);
     int initPlaybackAttractMode(const char *);
     int initRecordAttractMode(const char *);
+    void Part_0054c2c0_1();
+    void Part_0054c2c0_2(float &v5);
 
     int m_0;
     char pad4[0x1];
@@ -117,12 +120,13 @@ public:
     int m_8;
     char padc[0x5];
     unsigned char m_11;
-    char pad12[0x2];
+    char pad12[0x1];
+    unsigned char m_13;
     unsigned char m_14;
     unsigned char m_15;
     char pad16[0x1];
     unsigned char m_17;
-    char pad18[0x1];
+    unsigned char m_18;
     unsigned char m_19;
     unsigned char m_1a;
     char pad1b[0x105];
@@ -170,6 +174,74 @@ int ERecordPlayback::OverrideAttractMode()
 {
     Func_0054d930();  // ERecordPlayback::StopPlayback()
     return ((GameApp *)g_78bc20)->ReturnToStartMenu();
+}
+
+inline void ERecordPlayback::Part_0054c2c0_1()
+{
+    int v92;
+    int v91;
+    v92 = g_78bc20 + 0x190;
+    v91 = m_120;
+    ((V3_iii *)v91)->Call(v92, K(4) * K(1));
+}
+
+inline void ERecordPlayback::Part_0054c2c0_2(float &v5)
+{
+    int v83;
+    v83 = m_120;
+    ((V3_iii *)v83)->Call((int)&v5, K(4) * K(1));
+}
+
+// ERecordPlayback::InitRecord(char const*, char const*)
+void ERecordPlayback::InitRecord(const char *str, int a1)
+{
+    int v70;
+    int v59;
+    int v45;
+    S248 v39;
+    int v28;
+    unsigned char v26;
+    unsigned char v21;
+    int v11;
+    float v5;
+
+    m_18 = 0;
+    m_5 = 0;
+    if (a1 != 0) {
+        (int)strncpy((char *)(int)&v39, (const char *)str, 255);
+        v26 = 0;
+        _snprintf((char *)(int)&v39, 255, "d:\\workresource\\InputRecord\\%s_Release.paf", (int)str);
+        v26 = 0;
+        m_5 = 1;
+        ((Unk *)g_78bc20)->Func_004ffa40(a1, 0);
+    } else {
+        a1 = (int)"NONE";
+        _snprintf((char *)(int)&v39, 255, "d:\\workresource\\InputRecord\\%s_Build_%04i.paf", (int)str, g_70a810);
+        v26 = 0;
+    }
+    if (m_1a == 1) {
+        Func_0054d930();  // ERecordPlayback::StopPlayback()
+    }
+    Func_0054d3c0();  // ERecordPlayback::Close()
+    m_120 = ((V0_iiii *)g_781d90)->Call((int)&v39, 0xb00, 9);
+    if (m_120 == 0) {
+        m_13 = 1;
+        m_19 = 0;
+        return;
+    } else {
+        m_19 = 1;
+    }
+    v11 = strlen((const char *)a1);
+    v45 = m_120;
+    ((V3_iii *)v45)->Call((int)&v11, K(4) * K(1));
+    v70 = v11;
+    v59 = m_120;
+    ((V3_iii *)v59)->Call(a1, K(1) * v70);
+    v5 = KD(*(double *)(g_78bc20 + 0x150));
+    Part_0054c2c0_2(v5);
+    Part_0054c2c0_1();
+    m_18 = 0;
+    reset();
 }
 
 // ERecordPlayback::reset()

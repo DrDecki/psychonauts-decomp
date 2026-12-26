@@ -14,6 +14,7 @@ public:
     int Construct();
     void Destruct();
     void Reset();
+    bool Init(int a0, int a1, unsigned int a2, const char *str, bool a4);
     int Depth();
     int Resize(int a0, int a1);
     bool Init(int, int, int, int, int);
@@ -73,6 +74,35 @@ void EBitmap::Reset()
     m_8 = 0;
     m_c = -1;
     m_10 = -1;
+}
+
+// EBitmap::Init(long, long, unsigned int, char const*, bool)
+bool EBitmap::Init(int a0, int a1, unsigned int a2, const char *str, bool a4)
+{
+    int v5;
+
+    m_16 = 0;
+    m_18 = 1;
+    m_c = a2;
+    m_10 = a2;
+    v5 = Depth();
+    if (str == 0 || a4) {
+        m_0 = K((int)_aligned_malloc(a0 * a1 * (v5 / 8), 16));
+        if (a4) {
+            Func_006ed156(m_0, (int)str, a0 * a1 * (v5 / 8));  // msvcr90.dll!memcpy
+        }
+    } else {
+        m_0 = (int)str;
+        m_15 = 1;
+    }
+    m_4 = a0;
+    m_8 = a1;
+    if (a2 == 0 || a2 == 3 || a2 == 2) {
+        m_14 = 1;
+    } else {
+        m_14 = 0;
+    }
+    return true;
 }
 
 // EBitmap::Depth()

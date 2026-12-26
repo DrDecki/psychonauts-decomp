@@ -2,6 +2,7 @@
 
 #include "firstpass.h"
 
+struct S8 { int m[2]; };
 struct S12 { int m[3]; };
 struct S16 { int m[4]; };
 struct S24 { int m[6]; };
@@ -28,6 +29,7 @@ struct Unk {
     int Func_00408ca0(int, int);
     int Func_00408d40(int);
     int Func_00408db0();
+    int Func_0040a7f0(float);
     int Func_0040a980(int, int);
     int Func_0040a980(int, unsigned char);
     int Func_0040a9f0();
@@ -43,6 +45,7 @@ struct Unk {
     int Func_0040af10(int);
     int Func_0040af40(int, int);
     void Func_0040afb0();
+    bool Func_0040b9a0();
     int Func_006a6ad0(int, int);
 };
 
@@ -91,8 +94,10 @@ public:
     int Preload(const char *str, float a1, unsigned int a2);
     void Release(const ESkelAnimShared *skelAnimShared);
     void PurgeOneAnim(const char *str);
+    void SafePurgeCache(bool a0);
     int SqueezeCache(bool a0);
     bool RemoveBestItem();
+    int BlockOnReloadQueue();
     void Get_0040a9f0();
     int AdjustMemoryUsage(int);
     int Get_00409a40(const char *, float, unsigned int);
@@ -126,6 +131,7 @@ public:
     int Construct(EMemType);
     int Destruct();
     int Remove(const char *, void *);
+    int RemoveAll();
     int RemoveFromBucket(unsigned int, unsigned int);
 };
 
@@ -376,6 +382,38 @@ void EAnimManager::PurgeOneAnim(const char *str)
     }
 }
 
+// EAnimManager::SafePurgeCache(bool)
+void EAnimManager::SafePurgeCache(bool a0)
+{
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v26 = (int)this + 12;
+    v21 = 0;
+    v11 = -1;
+    v5 = 0;
+    ((Unk *)&v26)->Func_0040aa50();
+    while (Bool((int)(v5 != 2))) {
+        v28 = *(int *)(*(int *)(v26 + 8) + (v11 & 0x7fffffff) * 12 + 4);
+        if (!((ESkelAnimShared *)v28)->GetRefCount() || a0) {
+            ((Unk *)&v26)->Func_0040ab40();
+            Space<12>();
+            AdjustMemoryUsage(-Slot(*(int *)(v28 + 32)));
+            if (!((ESkelAnimShared *)v28)->GetRefCount()) {
+                delete (D_00496050 *)v28;
+            }
+        } else {
+            ((Unk *)&v26)->Func_0040aa50();
+        }
+    }
+    if (a0) {
+        ((EHashBase *)((int)this + 12))->RemoveAll();
+    }
+}
+
 // EAnimManager::SqueezeCache(bool)
 int EAnimManager::SqueezeCache(bool a0)
 {
@@ -460,6 +498,19 @@ bool EAnimManager::RemoveBestItem()
     } else {
         return false;
     }
+}
+
+// EAnimManager::BlockOnReloadQueue()
+int EAnimManager::BlockOnReloadQueue()
+{
+    S8 v5;
+
+    v5.m[0] = (int)this;
+    v5.m[1] = 0;
+    for (; Bool((int)((unsigned int)v5.m[1] < ((unsigned int)*(int *)v5.m[0] >> 5 & 0x7ffffff))); v5.m[1] = v5.m[1] + 1) {
+        ((Unk *)*(int *)((Iter<0, 8, 4> *)&v5)->At())->Func_0040b9a0();
+    }
+    return Func_0040a7f0(0.0f);
 }
 
 int Func_0040a7c0(int a0, int a1, int a2, int a3)

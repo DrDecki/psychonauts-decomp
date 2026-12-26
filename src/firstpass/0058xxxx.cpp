@@ -7,16 +7,21 @@ struct S12 { int m[3]; };
 struct S16 { int m[4]; };
 struct S20 { int m[5]; };
 struct S24 { int m[6]; };
+struct S30 { char m[30]; };
 struct S32 { int m[8]; };
+struct S36 { int m[9]; };
 struct S40 { int m[10]; };
+struct S48 { int m[12]; };
 struct S60 { int m[15]; };
 
 __declspec(align(16)) struct A64 { int m[16]; };
 
 // globals, named after their address
 extern char g_78cfa4_c;
+extern char g_795870_c;
 extern int g_78bc20;
 extern int g_78cfb4;
+extern int g_795868;
 extern unsigned char g_780b00_b;
 
 // virtual functions of classes that are not known yet, the number is the slot in the vtable
@@ -36,14 +41,21 @@ struct V5_if {
     virtual int Call(float);
 };
 
+extern "C" __declspec(dllimport) int __stdcall TlsGetValue(int);
+
 // member functions of any class
 struct Unk {
+    int Func_00401dc0(int, int);
     int Func_00401e20(int, int);
     int Func_00401e80(int, float);
     int Func_00408960(int, int);
+    int Func_00408d40(int);
+    int Func_00408db0();
     int Func_0040da60(int, int);
     int Func_004136d0(int, int);
     int Func_004156d0(int);
+    int Func_00445de0(int);
+    int Func_00445e40(int);
     int Func_00531920(int, int);
     int Func_00531a40(int);
     int Func_00581100(int);
@@ -59,16 +71,23 @@ int Func_005831c0(int, int, int, int, int, int, int, int, int);
 int Func_005840c0(int);
 bool Func_00584210(int, int, int, int);
 int Func_00584520(int);
+int Func_005846f0(int);
+int Func_00584b70(int);
 int Func_005854d0(int);
 int Func_00585b80(int);
 int Func_00585d70(int);
 int Func_00586800(int);
 int Func_00586970(int);
+int Func_00586c70(int);
+int Func_00587010(int);
 int Func_005874d0(int);
 int Func_00587640(int);
 int Func_00587960(int);
+int Func_00588310(int);
 int Func_005884b0(int);
+int Func_00588e70(int);
 int Func_00588ff0(int);
+int Func_00589880(int);
 int Func_00589b70(int);
 int Func_00589ed0(int);
 void Func_0058a4d0();
@@ -76,16 +95,19 @@ int Func_0058d680(int);
 void Func_0058f480();
 int Func_0058ff20(int);
 int Func_006aef20(int);
+int Func_006af030(int, int);
 int Func_006af080(int, int);
 float Func_006af380(int, int);
 int Func_006af5c0(int);
 int Func_006af600(int, float);
 int Func_006af650(int, bool);
 int Func_006afb00(int, int);
+int Func_006aff60(int, int, int);
 int Lua_GetFrameInfo(lua_State *);
 int Lua_LSOToEntity(int, int, int, int);
 int Lua_LSOToMesh(int, int, int);
 bool Lua_PushEntity(int, int, int);
+int Lua_PushTableVector(lua_State *, const EVec3 &, const char *);
 int Lua_PushVector(lua_State *, const EVec3 &);
 float Lua_ToNumberStrict(int, int, int);
 int Lua_ToStringStrict(int, int, int);
@@ -120,6 +142,11 @@ public:
     static int ClearCollisionHistory();
 };
 
+class ECollisionManager : public Unk {
+public:
+    int MultiCheckCollision(ECollide &);
+};
+
 class EDomain : public Unk {
 public:
     unsigned char CheckForCollision(ECollide &);
@@ -141,13 +168,22 @@ public:
     bool ConnectNavLinks(int, int, int);
     bool DisconnectNavLink(ENavLink *);
     int FindNavLink(const char *);
+    bool IsReachable_0045e850(ENavQuery *);
     int ListObstacles(int);
     int RenderReachable_0045c8a0(int, int);
+};
+
+class ENavQuery : public Unk {
+public:
+    int Construct();
+    int Init(EMesh *, EMesh *, ENavMesh *, ENavMesh *, int, int, int, int, float, EVec3 *, EVec3 *, EVec3 *, EEntity *, EEntity *, unsigned int, int);
 };
 
 class EPhysics : public Unk {
 public:
     void SetNavGroup(unsigned int a0);
+    static int DoCubeGravity(const EBox3 &, float);
+    int GetCollisionType();
     int SetBase(int, int);
     int SetCollision(const ESphere *, int);
     int SetFlag(int, int);
@@ -380,6 +416,343 @@ int Func_00584520(int a0)
         Func_006af600(a0, 0.0f);  // lua_pushnumber
     }
     return 1;
+}
+
+// IsPathToEntitySolid_impl
+int Func_005846f0(int a0)
+{
+    unsigned char v205;
+    unsigned char v201;
+    unsigned char v176;
+    unsigned char v172;
+    int v167;
+    int v163;
+    int v127;
+    int v123;
+    int v88;
+    int v52;
+    int v216;
+    int v212;
+    int v189;
+    int v185;
+    S24 v181;
+    int v137;
+    S48 v133;
+    float v31;
+    float v25;
+    float v12;
+    int v7;
+    unsigned char v236;
+    unsigned char v232;
+    unsigned char v227;
+    unsigned char v223;
+    float v198;
+    int v194;
+    int v190;
+    int v148;
+    int v144;
+    int v140;
+    float v106;
+    float v102;
+    float v96;
+    int v85;
+    unsigned char v80;
+    unsigned char v43;
+    unsigned char v38;
+    unsigned char v34;
+    int v24;
+    int v19;
+    int v8;
+    int v157;
+    int v153;
+    int v117;
+    float v113;
+    float v94;
+    float v93;
+    unsigned char v92;
+    unsigned char v91;
+    unsigned char v83;
+    unsigned char v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    unsigned char v26;
+    unsigned char v21;
+    unsigned char v11;
+    unsigned char v5;
+
+    v39 = Func_006aef20(a0);  // lua_gettop
+    if (!_lh_checkArgs((lua_State *)a0, 2, 5)) {
+        return 0;
+    }
+    v153 = Lua_LSOToEntity(a0, 1, 0, 0);
+    if (v153 == 0) {
+        return 0;
+    }
+    v194 = Lua_LSOToEntity(a0, 2, 0, 0);
+    if (v194 == 0) {
+        return 0;
+    }
+    if (v39 >= 3) {
+        if (Lua_ToNumberStrict(a0, 3, 1) != 0.0f) {
+            v88 = 1;
+        } else {
+            v88 = 0;
+        }
+        v123 = v88;
+    } else {
+        v123 = 0;
+    }
+    v83 = (unsigned char)v123;
+    if (v39 >= 4) {
+        v127 = (int)Lua_ToNumberStrict(a0, 4, 1);
+    } else {
+        v127 = 0;
+    }
+    v85 = v127;
+    if (v39 >= 5) {
+        if (Lua_ToNumberStrict(a0, 5, 1) != 0.0f) {
+            v163 = 1;
+        } else {
+            v163 = 0;
+        }
+        v167 = v163;
+    } else {
+        v167 = 1;
+    }
+    v5 = (unsigned char)v167;
+    v34 = 0;
+    v70 = 0;
+    v144 = 0;
+    v189 = *(int *)(g_78bc20 + 0x1cc);
+    v117 = *(int *)v189;
+    v24 = *(int *)(v117 + 0x168);
+    v19 = ((EScene *)v117)->GetNavMesh();
+    v190 = v19;
+    v140 = v19;
+    v8 = 0;
+    v59 = 0;
+    v157 = 255;
+    v93 = 0.0f;
+    v94 = 0.0f;
+    v113 = 0.0f;
+    Func_005831c0(v24, v153, (int)&v113, 0, (int)&v8, (int)&v190, (int)&v157, (int)&v28, v83);
+    v45 = 255;
+    v96 = 0.0f;
+    v102 = 0.0f;
+    v106 = 0.0f;
+    Func_005831c0(v24, v194, (int)&v106, 0, (int)&v59, (int)&v140, (int)&v45, (int)&v148, v83);
+    if (v157 != 255 && v45 != 255) {
+        v31 = 0.0f;
+        v25 = 0.0f;
+        v12 = 0.0f;
+        v198 = 3e+01f;
+        v212 = *(int *)(v153 + 16);
+        if (((EPhysics *)v212)->GetCollisionType() == 1 || ((EPhysics *)(v216 = *(int *)(v153 + 16), v216))->GetCollisionType() == 2) {
+            v52 = *(int *)(v153 + 16);
+            v185 = v52 + (K(0) << 4) + 0x140;
+            v198 = *(float *)(v185 + 12);
+        }
+        ((ENavQuery *)&v181)->Construct();
+        v7 = 1;
+        if (v5) {
+            v7 = v7 | 4;
+        }
+        ((ENavQuery *)&v181)->Init((EMesh *)v8, (EMesh *)v59, (ENavMesh *)v190, (ENavMesh *)v140, v157, v28, v45, v148, v198, (EVec3 *)&v113, (EVec3 *)&v106, (EVec3 *)&v31, (EEntity *)v153, (EEntity *)v194, v7, v85);
+        if (v190 != 0) {
+            v172 = ((ENavMesh *)v190)->IsReachable_0045e850((ENavQuery *)&v181);
+        } else {
+            v172 = 0;
+        }
+        v223 = v172;
+        if (v223) {
+            Func_006af600(a0, 1.0f);  // lua_pushnumber
+            return 1;
+        } else {
+            if ((v137 & 2)) {
+                Func_006af600(a0, -1.0f);  // lua_pushnumber
+                return 1;
+            } else {
+                Func_006af600(a0, 0.0f);  // lua_pushnumber
+                Lua_PushVector((lua_State *)a0, *(const EVec3 *)&v31);
+                return 4;
+            }
+        }
+    } else {
+        Func_006af600(a0, 2.0f);  // lua_pushnumber
+        return 1;
+    }
+}
+
+// IsPathToPositionSolid_impl
+int Func_00584b70(int a0)
+{
+    unsigned char v48;
+    unsigned char v46;
+    unsigned char v209;
+    unsigned char v205;
+    int v201;
+    int v176;
+    int v172;
+    int v167;
+    int v163;
+    int v127;
+    int v123;
+    int v88;
+    int v52;
+    int v216;
+    float v212;
+    float v189;
+    float v185;
+    int v181;
+    S24 v137;
+    int v133;
+    S48 v31;
+    float v25;
+    float v12;
+    float v7;
+    int v236;
+    unsigned char v232;
+    unsigned char v227;
+    unsigned char v223;
+    unsigned char v198;
+    float v194;
+    int v190;
+    int v148;
+    int v144;
+    int v140;
+    int v106;
+    int v102;
+    int v96;
+    S8 v85;
+    int v80;
+    int v43;
+    int v38;
+    float v34;
+    float v24;
+    float v19;
+    unsigned char v8;
+    unsigned char v157;
+    unsigned char v153;
+    unsigned char v117;
+    float v113;
+    float v94;
+    float v93;
+    int v92;
+    unsigned char v91;
+    unsigned char v83;
+    unsigned char v70;
+    unsigned char v59;
+    int v45;
+    int v39;
+    int v28;
+    unsigned char v26;
+    unsigned char v21;
+    unsigned char v11;
+    unsigned char v5;
+
+    v39 = Func_006aef20(a0);  // lua_gettop
+    if (!_lh_checkArgs((lua_State *)a0, 4, 7)) {
+        return 0;
+    }
+    v43 = Lua_LSOToEntity(a0, 1, 0, 0);
+    if (v43 == 0) {
+        return 0;
+    }
+    v212 = Lua_ToNumberStrict(a0, 2, 0);
+    v189 = Lua_ToNumberStrict(a0, 3, 0);
+    v185 = Lua_ToNumberStrict(a0, 4, 0);
+    v113 = v212;
+    v94 = v189;
+    v93 = v185;
+    if (v39 >= 5) {
+        if (Lua_ToNumberStrict(a0, 5, 1) != 0.0f) {
+            v163 = 1;
+        } else {
+            v163 = 0;
+        }
+        v167 = v163;
+    } else {
+        v167 = 0;
+    }
+    v153 = (unsigned char)v167;
+    if (v39 >= 6) {
+        v172 = (int)Lua_ToNumberStrict(a0, 6, 1);
+    } else {
+        v172 = 0;
+    }
+    v106 = v172;
+    if (v39 >= 7) {
+        if (Lua_ToNumberStrict(a0, 7, 1) != 0.0f) {
+            v176 = 1;
+        } else {
+            v176 = 0;
+        }
+        v201 = v176;
+    } else {
+        v201 = 1;
+    }
+    v5 = (unsigned char)v201;
+    v216 = *(int *)(g_78bc20 + 0x1cc);
+    v38 = *(int *)v216;
+    v102 = *(int *)(v38 + 0x168);
+    v96 = ((EScene *)v38)->GetNavMesh();
+    v190 = v96;
+    v144 = v96;
+    (*(int *)&v85) = 0;
+    v92 = 0;
+    *(char *)((char *)&v85 + 7) = 0;
+    v59 = 0;
+    v140 = 0;
+    v80 = 255;
+    v19 = 0.0f;
+    v24 = 0.0f;
+    v34 = 0.0f;
+    Func_005831c0(v102, v43, (int)&v34, 0, (int)&v85, (int)&v190, (int)&v80, (int)&v28, v153);
+    v45 = 255;
+    v52 = *(int *)(v43 + 16);
+    v117 = Func_00584210((int)&v113, (int)&v45, (int)&v148, v52 + 224);
+    if (v80 != 255 && v45 != 255) {
+        v25 = 0.0f;
+        v12 = 0.0f;
+        v7 = 0.0f;
+        v194 = 3e+01f;
+        v88 = *(int *)(v43 + 16);
+        if (((EPhysics *)v88)->GetCollisionType() == 1 || ((EPhysics *)(v123 = *(int *)(v43 + 16), v123))->GetCollisionType() == 2) {
+            v127 = *(int *)(v43 + 16);
+            v181 = v127 + (K(0) << 4) + 0x140;
+            v194 = *(float *)(v181 + 12);
+        }
+        ((ENavQuery *)&v137)->Construct();
+        v236 = 1;
+        if (v5) {
+            v236 = v236 | 4;
+        }
+        ((ENavQuery *)&v137)->Init((EMesh *)((*(int *)&v85)), (EMesh *)v92, (ENavMesh *)v190, (ENavMesh *)v144, v80, v28, v45, v148, v194, (EVec3 *)&v34, (EVec3 *)&v113, (EVec3 *)&v25, (EEntity *)v43, 0, v236, v106);
+        if (v190 != 0) {
+            v205 = ((ENavMesh *)v190)->IsReachable_0045e850((ENavQuery *)&v137);
+        } else {
+            v205 = 0;
+        }
+        v198 = v205;
+        if (v198) {
+            Func_006af600(a0, 1.0f);  // lua_pushnumber
+            return 1;
+        } else {
+            if ((v133 & 2)) {
+                Func_006af600(a0, -1.0f);  // lua_pushnumber
+                return 1;
+            } else {
+                Func_006af600(a0, 0.0f);  // lua_pushnumber
+                Lua_PushVector((lua_State *)a0, *(const EVec3 *)&v25);
+                return 4;
+            }
+        }
+    } else {
+        Func_006af600(a0, 2.0f);  // lua_pushnumber
+        return 1;
+    }
 }
 
 // SlerpVectors_impl
@@ -680,6 +1053,211 @@ int Func_00586970(int a0)
     return 0;
 }
 
+// CheckForCollision_impl
+int Func_00586c70(int a0)
+{
+    int v181;
+    int v137;
+    int v133;
+    int v31;
+    S8 v25;
+    S60 v12;
+    float v7;
+    float v236;
+    float v232;
+    float v227;
+    float v223;
+    float v198;
+    float v194;
+    float v190;
+    float v148;
+    int v144;
+    unsigned char v140;
+    unsigned char v106;
+    unsigned char v102;
+    unsigned char v96;
+    int v85;
+    int v80;
+    int v43;
+    int v38;
+    S12 v34;
+    S32 v24;
+    float v19;
+    int v8;
+    int v157;
+    int v153;
+    float v117;
+    S12 v113;
+    S60 v94;
+    S24 v93;
+    int v92;
+    S20 v91;
+    int v83;
+    float v70;
+    float v59;
+    float v45;
+    int v39;
+    float v28;
+    float v26;
+    float v21;
+    float v11;
+    float v5;
+
+    v39 = Func_006aef20(a0);  // lua_gettop
+    if (!_lh_checkArgs((lua_State *)a0, 6, 10)) {
+        return 0;
+    }
+    v227 = Lua_ToNumberStrict(a0, 1, 0);
+    v223 = Lua_ToNumberStrict(a0, 2, 0);
+    v198 = Lua_ToNumberStrict(a0, 3, 0);
+    v28 = v227;
+    v26 = v223;
+    v21 = v198;
+    v7 = Lua_ToNumberStrict(a0, 4, 0);
+    v236 = Lua_ToNumberStrict(a0, 5, 0);
+    v232 = Lua_ToNumberStrict(a0, 6, 0);
+    v70 = v7;
+    v59 = v236;
+    v45 = v232;
+    v80 = (v39 >= 7 ? (int)Lua_ToNumberStrict(a0, 7, 1) : 0);
+    v11 = (v39 >= 8 ? Lua_ToNumberStrict(a0, 8, 1) : 0.0f);
+    v85 = (v39 >= 9 ? Lua_LSOToEntity(a0, 9, 1, 0) : 0);
+    v5 = (v39 >= 10 ? Lua_ToNumberStrict(a0, 10, 1) : 0.0f);
+    ((Unk *)&v43)->Func_004156d0(0);
+    ((Unk *)&v43)->Func_0040da60((int)&v28, (int)&v70);
+    v8 = v8 | v80;
+    v153 = 1;
+    v117 = v11;
+    v19 = v5;
+    v38 = v85;
+    v83 = *(int *)((v133 = *(int *)(v31 = *(int *)(g_78bc20 + 0x1cc), v31), v133) + 0x168);
+    v96 = ((EDomain *)v83)->CheckForCollision(*(ECollide *)&v43);
+    Func_006af650(a0, (int)(v96 != 0));  // lua_pushint
+    Lua_PushVector((lua_State *)a0, *(const EVec3 *)&v24);
+    v144 = (v96 ? (int)&v93 : (v194 = 0.0f, v190 = 0.0f, v148 = 0.0f, (int)&v194));
+    Lua_PushVector((lua_State *)a0, *(const EVec3 *)v144);
+    if (v92 != 0 && (v137 = *(int *)(v92 + 12), v137) != 0) {
+        Func_006afb00(a0, *(short *)((v181 = *(int *)(v92 + 12), v181) + 32));  // lua_getref
+    } else {
+        Func_006af5c0(a0);  // lua_pushnil
+    }
+    return 8;
+}
+
+// MultiCheckCollision_impl
+int Func_00587010(int a0)
+{
+    float v181;
+    S36 v137;
+    S12 v133;
+    S16 v31;
+    int v25;
+    int v12;
+    int v7;
+    int v236;
+    int v232;
+    int v227;
+    S8 v223;
+    S60 v198;
+    float v194;
+    float v190;
+    float v148;
+    float v144;
+    float v140;
+    float v106;
+    S12 v102;
+    int v96;
+    int v85;
+    S12 v80;
+    int v43;
+    int v38;
+    int v34;
+    int v24;
+    float v19;
+    float v8;
+    float v157;
+    int v153;
+    int v117;
+    S12 v113;
+    S32 v94;
+    float v93;
+    int v92;
+    int v91;
+    int v83;
+    float v70;
+    S60 v59;
+    S60 v45;
+    int v39;
+    float v28;
+    float v26;
+    float v21;
+    float v11;
+    float v5;
+
+    v39 = Func_006aef20(a0);  // lua_gettop
+    if (!_lh_checkArgs((lua_State *)a0, 7, 12)) {
+        return 0;
+    }
+    v144 = Lua_ToNumberStrict(a0, 1, 0);
+    v140 = Lua_ToNumberStrict(a0, 2, 0);
+    v106 = Lua_ToNumberStrict(a0, 3, 0);
+    v28 = v144;
+    v26 = v140;
+    v21 = v106;
+    v194 = Lua_ToNumberStrict(a0, 4, 0);
+    v190 = Lua_ToNumberStrict(a0, 5, 0);
+    v148 = Lua_ToNumberStrict(a0, 6, 0);
+    v19 = v194;
+    v8 = v190;
+    v157 = v148;
+    v34 = (v39 >= 8 ? (unsigned int)Lua_ToNumberStrict(a0, 8, 1) : 0);
+    v11 = (v39 >= 9 ? Lua_ToNumberStrict(a0, 9, 1) : 0.0f);
+    v38 = (v39 >= 10 ? Lua_LSOToEntity(a0, 10, 1, 0) : 0);
+    v5 = (v39 >= 11 ? Lua_ToNumberStrict(a0, 11, 1) : 0.0f);
+    ((Unk *)&v153)->Func_004156d0(0);
+    ((Unk *)&v153)->Func_0040da60((int)&v28, (int)&v19);
+    v92 = v92 | v34;
+    v83 = 1;
+    v70 = v11;
+    v93 = v5;
+    v117 = v38;
+    v227 = *(int *)(g_78bc20 + 0x1cc);
+    v232 = *(int *)v227;
+    v236 = *(int *)(v232 + 0x168);
+    v24 = *(int *)v236;
+    v7 = TlsGetValue(g_795868);
+    if (v7 != (int)&g_795870_c) {
+        v12 = 0;
+    }
+    if (v7 != 0) {
+        v25 = v7;
+        goto L_5872ea;
+    }
+    v25 = (int)&g_795870_c;
+    L_5872ea:;
+    ((Unk *)&v80)->Func_00408d40(v25);
+    v43 = ((ECollisionManager *)v24)->MultiCheckCollision(*(ECollide *)&v153);
+    v85 = v43;
+    for (; v85 != 0; v85 = *(int *)(v85 + 36)) {
+        Func_006af030(a0, 7);  // lua_pushvalue
+        v96 = 4;
+        if (v39 >= 12) {
+            Func_006af030(a0, 12);  // lua_pushvalue
+            v96 = v96 + 1;
+        }
+        Func_006af600(a0, *(float *)(v85 + 8));  // lua_pushnumber
+        v181 = *(float *)(v85 + 8);
+        ((Unk *)((Unk *)&v113)->Func_00401e80((int)&v31, K(1.0f - v181)))->Func_00401dc0((int)&v102, ((Unk *)&v94)->Func_00401e80((int)&v133, v181));
+        Space<8>();
+        Lua_PushTableVector((lua_State *)a0, *(const EVec3 *)&v102, "g_TempVec1");
+        Lua_PushTableVector((lua_State *)a0, *(const EVec3 *)(v85 + 24), "g_TempVec2");
+        Lua_PushEntity(a0, *(int *)(v85 + 20), 0);
+        Func_006aff60(a0, v96, 0);  // lua_rawcall
+    }
+    ((Unk *)&v80)->Func_00408db0();
+    return 0;
+}
+
 // SetSwitchableCollisionEnable_impl
 int Func_005874d0(int a0)
 {
@@ -831,6 +1409,63 @@ int Func_00587960(int a0)
     return 1;
 }
 
+// SetEntityCollideCylinder_impl
+int Func_00588310(int a0)
+{
+    int v8;
+    int v157;
+    float v153;
+    float v117;
+    float v113;
+    float v94;
+    float v93;
+    float v92;
+    float v91;
+    int v83;
+    int v70;
+    S12 v59;
+    float v45;
+    int v39;
+    float v28;
+    int v26;
+    float v21;
+    int v11;
+    float v5;
+
+    v11 = Func_006aef20(a0);  // lua_gettop
+    if (!_lh_checkArgs((lua_State *)a0, 3, 3)) {
+        return 0;
+    }
+    v70 = Lua_LSOToEntity(a0, 1, 0, 0);
+    if (v70 == 0) {
+        return 0;
+    }
+    v91 = Lua_ToNumberStrict(a0, 2, 0);
+    v5 = Lua_ToNumberStrict(a0, 3, 0);
+    v157 = *(int *)(g_78bc20 + 0x818c);
+    if (v70 == v157) {
+        return 0;
+    }
+    v83 = 1;
+    v94 = 0.0f;
+    v93 = v91;
+    v92 = 0.0f;
+    *(S12 *)&v59 = *(S12 *)&v94;
+    v45 = v91;
+    v153 = 0.0f;
+    v117 = 0.0f;
+    v113 = 0.0f;
+    *(S12 *)&v39 = *(S12 *)&v153;
+    v21 = v91;
+    if (v5 > KD(v91 * 2.5f)) {
+        v28 = v5 - v91;
+        v83 = 2;
+    }
+    v8 = *(int *)(v70 + 16);
+    ((EPhysics *)v8)->SetCollision((const ESphere *)&v59, v83);
+    return 0;
+}
+
 // SetEntityCollideSphere_impl
 int Func_005884b0(int a0)
 {
@@ -940,6 +1575,37 @@ int Func_005884b0(int a0)
     return 0;
 }
 
+// SetPhysicsState_impl
+int Func_00588e70(int a0)
+{
+    S30 v28;
+    unsigned char v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v5 = Func_006aef20(a0);  // lua_gettop
+    if (!_lh_checkArgs((lua_State *)a0, 2, 3)) {
+        return 0;
+    }
+    v11 = Lua_LSOToEntity(a0, 1, 0, 0);
+    if (v11 == 0) {
+        return 0;
+    }
+    v21 = (unsigned int)Lua_ToNumberStrict(a0, 2, 0);
+    if (Func_006af080(a0, 2) == 1) {  // lua_type
+        Lua_GetFrameInfo((lua_State *)a0);
+        return 0;
+    }
+    v26 = (unsigned char)(v5 >= 3 ? (Lua_ToNumberStrict(a0, 3, 1) != 0.0f ? 1 : 0) : 1);
+    if (v26) {
+        ((Unk *)v11)->Func_00445de0(v21);
+    } else {
+        ((Unk *)v11)->Func_00445e40(v21);
+    }
+    return 0;
+}
+
 // GetPhysicsState_impl
 int Func_00588ff0(int a0)
 {
@@ -970,6 +1636,68 @@ int Func_00588ff0(int a0)
     v39 = (int)((((int *)(v45 + 148))[v28] & v26) != 0);
     Func_006af650(a0, (int)(v39 != 0));  // lua_pushint
     return 1;
+}
+
+// CubeGravityForAll_impl
+int Func_00589880(int a0)
+{
+    int v80;
+    int v43;
+    int v38;
+    S24 v34;
+    float v24;
+    float v19;
+    float v8;
+    S12 v157;
+    float v153;
+    float v117;
+    float v113;
+    S12 v94;
+    float v93;
+    float v92;
+    float v91;
+    float v83;
+    float v70;
+    float v59;
+    S12 v45;
+    float v39;
+    float v28;
+    float v26;
+    float v21;
+    int v11;
+    float v5;
+
+    v11 = Func_006aef20(a0);  // lua_gettop
+    if (!_lh_checkArgs((lua_State *)a0, 5, 5)) {
+        return 0;
+    }
+    v24 = Lua_ToNumberStrict(a0, 1, 0);
+    v19 = Lua_ToNumberStrict(a0, 2, 0);
+    v8 = Lua_ToNumberStrict(a0, 3, 0);
+    v28 = v24;
+    v26 = v19;
+    v21 = v8;
+    v39 = Lua_ToNumberStrict(a0, 4, 0);
+    v5 = Lua_ToNumberStrict(a0, 5, 0);
+    v93 = v39;
+    v92 = v39;
+    v91 = v39;
+    v153 = v39;
+    v117 = v39;
+    v113 = v39;
+    v80 = ((Unk *)&v28)->Func_00401dc0((int)&v94, (int)&v93);
+    v43 = ((Unk *)&v28)->Func_00401e20((int)&v157, (int)&v153);
+    v59 = 0.0f;
+    v70 = 0.0f;
+    v83 = 0.0f;
+    v38 = (int)&v45;
+    *(float *)(v38 + 8) = 0.0f;
+    *(float *)(v38 + 4) = 0.0f;
+    *(float *)v38 = 0.0f;
+    *(S12 *)&v83 = *(S12 *)v43;
+    ((Memb<4, S12> *)&v59)->Set(*(S12 *)v80);
+    EPhysics::DoCubeGravity(*(const EBox3 *)&v83, v5);
+    return 0;
 }
 
 // SetMass_impl

@@ -7,9 +7,30 @@ struct S32 { int m[8]; };
 struct S48 { int m[12]; };
 struct S304 { int m[76]; };
 
+struct N4 {
+    char m[4];
+    void *operator new[](unsigned int size) { return _aligned_malloc(size, 16); }
+};
+
 // globals, named after their address
 extern char g_717654_c;
+extern float g_78d120_f;
+extern float g_78d124_f;
+extern int g_780fb8;
+extern int g_780fbc;
+extern int g_780fc0;
+extern int g_780fc4;
+extern int g_780fc8;
+extern int g_780fcc;
+extern int g_780fd0;
+extern int g_780fd4;
+extern int g_780fd8;
 extern int g_780fdc_a[];
+extern int g_780ff0;
+extern int g_780ff4;
+extern int g_780ff8;
+extern int g_780ffc;
+extern int g_781000;
 extern int g_78bc20;
 
 struct D_0062a9c0 {
@@ -101,11 +122,16 @@ struct Unk {
     bool Func_006270a0();
     int Func_00627380();
     int Func_00627d70();
+    int Func_00628100(int);
     int Func_00628b90(int, int);
     int Func_00628c70();
+    int Func_00629410(const char *, const char *, int);
+    int Func_00629410(int, const char *, int);
+    int Func_00629490();
     int Func_0062a800(int, int);
     int Func_0062a800(int, unsigned char);
     int Func_0062a870(int, unsigned char);
+    int Func_0062a8f0(const char *, int, int, int);
     int Func_0062a8f0(int, int, int, int);
     void Func_0062a9c0();
     int Func_0062aa70();
@@ -176,6 +202,7 @@ public:
 class EGameTextureManager : public Unk {
 public:
     int AddTexture(const char *, unsigned int, EBitmap *);
+    int GetTextureHandle(unsigned int, ETexAnimInfo *);
 };
 
 class EInGameDebugPage : public Unk {
@@ -194,6 +221,7 @@ public:
     void DebugDecrementColumnSelection();
     int RenderMenu();
     void DrawMenu();
+    int StartUp(EMenuPage *menuPage);
     int AdddCustomTabItem(const char *str, const char *str2, const char *str3);
     int ClearCustomTab();
     void ReInit();
@@ -228,18 +256,27 @@ public:
     void Handle_ControlsInt(Input *input);
     void AcceptSettings();
     int Construct();
+    int SetPageName(const char *);
+    int SetParentName(const char *);
+    int StartUp(EMenuPage *);
 
     char pad0[0x100];
     int m_100;
 };
 
+class ERenderer : public Unk {
+public:
+    int GetTextureDimensions(unsigned int, unsigned int &, unsigned int &);
+};
+
 class ETab : public Unk {
 public:
     int Construct();
+    void InitTab(const char *str, int a1);
     int GetItem(int a0);
     int GetTextureId(bool a0);
     void Shutdown();
-    int InitTab(const char *, int);
+    int InitTab(int, int);
     int ItemSelected(int, int);
     int NewItem();
 
@@ -256,6 +293,7 @@ public:
     int Construct();
     int GetTab(const char *str);
     int InsertTab(const char *str);
+    void InitTabCtrl(int a0);
     void ItemSelected(int a0, int a1);
     int GetTabNumItems(int a0);
     void Shutdown();
@@ -263,13 +301,13 @@ public:
 
     char pad0[0x4];
     int m_4;
-    char pad8[0x4];
+    int m_8;
     int m_c;
     int m_10;
     int m_14;
     int m_18;
     int m_1c;
-    char pad20[0x4];
+    float m_20;
     float m_24;
 };
 
@@ -279,10 +317,12 @@ public:
     void Init_00629370(const char *str, const char *str2, TAB_STYLE a2);
     void Init_00629410(const char *str, const char *str2, int a2);
     void Init_00629440(const char *str, const char *str2, const char *str3);
+    void UpdateState();
+    int Init_00629370(const char *, const char *, int);
+    int Init_00629370(int, const char *, int);
     int Init_00629370(int, int, int);
     int Init_00629440(int, int, int);
     int ProcessSelection();
-    int UpdateState();
 
     char pad0[0x4];
     int m_4;
@@ -295,6 +335,11 @@ public:
     int m_20;
     int m_24;
     int m_28;
+};
+
+class GameApp : public Unk {
+public:
+    int GetCurrentCamera();
 };
 
 // EInGameDebugPage::EInGameDebugPage()
@@ -458,6 +503,89 @@ void EInGameDebugPage::DrawMenu()
     ((ETabCtrl *)m_130)->DrawTabs(m_134, m_138, m_f0);
 }
 
+// EInGameDebugPage::StartUp(EMenuPage*)
+int EInGameDebugPage::StartUp(EMenuPage *menuPage)
+{
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v28 = (int)_aligned_malloc(40, 16);
+    m_130 = v28 != 0 ? ((ETabCtrl *)v28)->Construct() : 0;
+    m_e4 = K(5) - 1;
+    m_f4 = 0;
+    ((EMenuPage *)this)->SetParentName("InGameMenu");
+    ((EMenuPage *)this)->SetPageName("DebugPage");
+    ((Unk *)m_130)->Func_00628100(5);  // ETabCtrl::InitTabCtrl(int)
+    m_13c = ((ETabCtrl *)m_130)->InsertTab("Custom");
+    ((ETabItem *)((ETab *)m_13c)->NewItem())->Init_00629370("Empty", "Empty", 2);
+    v5 = ((ETabCtrl *)m_130)->InsertTab("Debug");
+    ((Unk *)((ETab *)v5)->NewItem())->Func_00629410("Allow Debug Display", "Enable/disable all debug display", 143);  // ETabItem::Init(char const*, char const*, bool EDebugHooks::*)
+    ((Unk *)((ETab *)v5)->NewItem())->Func_00629410("Simple Debug Combo", "Enable/disable quick debug buttons", 139);  // ETabItem::Init(char const*, char const*, bool EDebugHooks::*)
+    ((Unk *)((ETab *)v5)->NewItem())->Func_00629410("Player Only", "Enable/Disable simulation of non-player entities", 180);  // ETabItem::Init(char const*, char const*, bool EDebugHooks::*)
+    ((Unk *)((ETab *)v5)->NewItem())->Func_00629410("NPC Debug", "Non player Debug", 147);  // ETabItem::Init(char const*, char const*, bool EDebugHooks::*)
+    ((Unk *)((ETab *)v5)->NewItem())->Func_00629410("Show Trigger Vol", "Display trigger volumes", 44);  // ETabItem::Init(char const*, char const*, bool EDebugHooks::*)
+    ((ETabItem *)((ETab *)v5)->NewItem())->Init_00629370(g_780fb8, "Display entity labels", 1);
+    ((Unk *)((ETab *)v5)->NewItem())->Func_00629410("Show Domains", "", 28);  // ETabItem::Init(char const*, char const*, bool EDebugHooks::*)
+    ((Unk *)((ETab *)v5)->NewItem())->Func_00629410("Show Targets", "", 19);  // ETabItem::Init(char const*, char const*, bool EDebugHooks::*)
+    ((Unk *)((ETab *)v5)->NewItem())->Func_00629410("Show Skel", "Draw skeleton", 23);  // ETabItem::Init(char const*, char const*, bool EDebugHooks::*)
+    ((Unk *)((ETab *)v5)->NewItem())->Func_00629410("Show Skel Only", "Draw skeleton only (no skin)", 24);  // ETabItem::Init(char const*, char const*, bool EDebugHooks::*)
+    ((ETabItem *)((ETab *)v5)->NewItem())->Init_00629370("----", "none", 2);
+    ((Unk *)((ETab *)v5)->NewItem())->Func_00629410("Invul on/off", "Enable/disable invul mode", 18);  // ETabItem::Init(char const*, char const*, bool EDebugHooks::*)
+    ((Unk *)((ETab *)v5)->NewItem())->Func_00629410("Show Nav Path", "Display nav path", 91);  // ETabItem::Init(char const*, char const*, bool EDebugHooks::*)
+    ((Unk *)((ETab *)v5)->NewItem())->Func_00629410("Collision Wireframe", "Display wireframe for collision geometry", 22);  // ETabItem::Init(char const*, char const*, bool EDebugHooks::*)
+    ((Unk *)((ETab *)v5)->NewItem())->Func_00629410("Collision Spheres", "Display collision spheres", 17);  // ETabItem::Init(char const*, char const*, bool EDebugHooks::*)
+    ((Unk *)((ETab *)v5)->NewItem())->Func_00629410("Rumble on/off", "Enable/disable controller rumble", 140);  // ETabItem::Init(char const*, char const*, bool EDebugHooks::*)
+    ((Unk *)((ETab *)v5)->NewItem())->Func_00629410("Show Decals", "Enable/disable decals", 52);  // ETabItem::Init(char const*, char const*, bool EDebugHooks::*)
+    ((Unk *)((ETab *)v5)->NewItem())->Func_00629410("Debug Decals", "Display decals in red for debug", 80);  // ETabItem::Init(char const*, char const*, bool EDebugHooks::*)
+    ((Unk *)((ETab *)v5)->NewItem())->Func_00629410("Show Particles", "Enable/disable particles", 39);  // ETabItem::Init(char const*, char const*, bool EDebugHooks::*)
+    ((Unk *)((ETab *)v5)->NewItem())->Func_00629410("Show Dynamic Decals", "Enable/disable dynamic decals", 53);  // ETabItem::Init(char const*, char const*, bool EDebugHooks::*)
+    v21 = ((ETabCtrl *)m_130)->InsertTab("Options");
+    ((ETabItem *)((ETab *)v21)->NewItem())->Init_00629370("Fly Camera", "Enable/disable fly camera mode", 2);
+    ((ETabItem *)((ETab *)v21)->NewItem())->Init_00629370("Sphere Camera", "Enable/disable sphere camera mode", 2);
+    ((ETabItem *)((ETab *)v21)->NewItem())->Init_00629370("Drop Player", "Drop player and release cam fly mode", 3);
+    ((ETabItem *)((ETab *)v21)->NewItem())->Init_00629370(g_780fd0, "Cycle the debug LOD level", 1);
+    ((ETabItem *)((ETab *)v21)->NewItem())->Init_00629370(g_780fc4, "Cycle the debug timing pages", 1);
+    ((ETabItem *)((ETab *)v21)->NewItem())->Init_00629370(g_780fc8, "Cycle the debug timing width", 1);
+    ((Unk *)((ETab *)v21)->NewItem())->Func_00629410(g_780fcc, "Sort timers by hier or self time", 172);  // ETabItem::Init(char const*, char const*, bool EDebugHooks::*)
+    ((Unk *)((ETab *)v21)->NewItem())->Func_00629410("No HUD", "Enable/disable persistent HUD", 170);  // ETabItem::Init(char const*, char const*, bool EDebugHooks::*)
+    ((ETabItem *)((ETab *)v21)->NewItem())->Init_00629370("----", "none", 2);
+    ((ETabItem *)((ETab *)v21)->NewItem())->Init_00629370("----", "none", 2);
+    ((ETabItem *)((ETab *)v21)->NewItem())->Init_00629370("----", "none", 2);
+    ((ETabItem *)((ETab *)v21)->NewItem())->Init_00629370(g_780fc0, "Cycle the debug info pages", 1);
+    ((ETabItem *)((ETab *)v21)->NewItem())->Init_00629370(g_780fbc, "Cycle the geometry display", 1);
+    ((ETabItem *)((ETab *)v21)->NewItem())->Init_00629370(g_780fd4, "Cycle highlighted surface", 1);
+    ((ETabItem *)((ETab *)v21)->NewItem())->Init_00629370(g_780fd8, "Cycle trigger or material number, if hilighting surface triggers or materials", 1);
+    v26 = ((ETabCtrl *)m_130)->InsertTab("Render");
+    ((Unk *)((ETab *)v26)->NewItem())->Func_00629410("Render Wireframe", "Display wireframe for rendered geometry", 21);  // ETabItem::Init(char const*, char const*, bool EDebugHooks::*)
+    ((Unk *)((ETab *)v26)->NewItem())->Func_00629410("Enable Lights", "Enable/disable lights", 30);  // ETabItem::Init(char const*, char const*, bool EDebugHooks::*)
+    ((Unk *)((ETab *)v26)->NewItem())->Func_00629410("Enable Ambient Light", "Enable/disable ambient light", 31);  // ETabItem::Init(char const*, char const*, bool EDebugHooks::*)
+    ((Unk *)((ETab *)v26)->NewItem())->Func_00629410("Enable Diffuse Light", "Enable/disable diffuse light", 32);  // ETabItem::Init(char const*, char const*, bool EDebugHooks::*)
+    ((Unk *)((ETab *)v26)->NewItem())->Func_00629410("Enable Specular Light", "Enable/disable specular light", 33);  // ETabItem::Init(char const*, char const*, bool EDebugHooks::*)
+    ((Unk *)((ETab *)v26)->NewItem())->Func_00629410("Enable Reflections", "Enable/disable reflections", 35);  // ETabItem::Init(char const*, char const*, bool EDebugHooks::*)
+    ((Unk *)((ETab *)v26)->NewItem())->Func_00629410("Enable Glare", "Enable/disable glare effects", 48);  // ETabItem::Init(char const*, char const*, bool EDebugHooks::*)
+    ((Unk *)((ETab *)v26)->NewItem())->Func_00629410("Enable Bumpmaps", "Enable/disable bumpmaps", 37);  // ETabItem::Init(char const*, char const*, bool EDebugHooks::*)
+    ((Unk *)((ETab *)v26)->NewItem())->Func_00629410("Enable Detail Maps", "Enable/disable detail maps", 59);  // ETabItem::Init(char const*, char const*, bool EDebugHooks::*)
+    ((Unk *)((ETab *)v26)->NewItem())->Func_00629410("Visibility Tree Culling", "Enable/disable use of visibility tree for culling", 117);  // ETabItem::Init(char const*, char const*, bool EDebugHooks::*)
+    ((ETabItem *)((ETab *)v26)->NewItem())->Init_00629370("----", "none", 2);
+    ((Unk *)((ETab *)v26)->NewItem())->Func_00629410("Debug Lights", "Debug display of lighting", 71);  // ETabItem::Init(char const*, char const*, bool EDebugHooks::*)
+    ((Unk *)((ETab *)v26)->NewItem())->Func_00629410("Debug Normals", "Debug display of normals for rendered geometry", 108);  // ETabItem::Init(char const*, char const*, bool EDebugHooks::*)
+    ((Unk *)((ETab *)v26)->NewItem())->Func_00629410("Debug Mesh Frags", "Render each mesh fragment in a different color", 87);  // ETabItem::Init(char const*, char const*, bool EDebugHooks::*)
+    ((Unk *)((ETab *)v26)->NewItem())->Func_00629410("Debug Bumpmaps", "Debug display of bumpmaps", 76);  // ETabItem::Init(char const*, char const*, bool EDebugHooks::*)
+    ((Unk *)((ETab *)v26)->NewItem())->Func_00629410("Debug Shadows", "Debug display of shadows", 81);  // ETabItem::Init(char const*, char const*, bool EDebugHooks::*)
+    ((Unk *)((ETab *)v26)->NewItem())->Func_00629410("Debug Glare", "Debug display of glow/glare effects", 78);  // ETabItem::Init(char const*, char const*, bool EDebugHooks::*)
+    ((Unk *)((ETab *)v26)->NewItem())->Func_00629410("Debug Light Ranges", "Debug display of light range spheres", 98);  // ETabItem::Init(char const*, char const*, bool EDebugHooks::*)
+    ((Unk *)((ETab *)v26)->NewItem())->Func_00629410("Debug Influences", "Debug display of influences on animated meshes", 99);  // ETabItem::Init(char const*, char const*, bool EDebugHooks::*)
+    ((Unk *)((ETab *)v26)->NewItem())->Func_00629410("Debug Visibility Tree", "Debug display of visibility tree nodes", 56);  // ETabItem::Init(char const*, char const*, bool EDebugHooks::*)
+    v11 = ((ETabCtrl *)m_130)->InsertTab("Misc");
+    ((ETabItem *)((ETab *)v11)->NewItem())->Init_00629370(g_780ff4, "Returns game to level menu", 3);
+    ((ETabItem *)((ETab *)v11)->NewItem())->Init_00629370(g_780ff0, "Exit game", 3);
+    ((ETabItem *)((ETab *)v11)->NewItem())->Init_00629370(g_780ff8, "Pause Game", 2);
+    return ((EMenuPage *)this)->StartUp(menuPage);
+}
+
 // EInGameDebugPage::AdddCustomTabItem(char const*, char const*, char const*)
 int EInGameDebugPage::AdddCustomTabItem(const char *str, const char *str2, const char *str3)
 {
@@ -599,10 +727,26 @@ int ETabCtrl::InsertTab(const char *str)
         return 0;
     }
     v11 = ((Unk *)m_4)->Func_0062aca0(v5);
-    ((ETab *)v11)->InitTab(str, m_c);
+    ((ETab *)v11)->InitTab((int)str, m_c);
     ((int *)m_10)[m_c] = v5;
     m_c = m_c + 1;
     return v11;
+}
+
+// ETabCtrl::InitTabCtrl(int)
+void ETabCtrl::InitTabCtrl(int a0)
+{
+    int v11;
+    int v5;
+
+    v11 = (int)_aligned_malloc(48, 16);
+    m_4 = v11 != 0 ? ((Unk *)v11)->Func_0062a8f0("Tab Ctrl", a0, 0, 15) : 0;
+    m_10 = ((int)new N4[a0]);
+    v5 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture("Workresource\\Textures\\MenuUi\\Debug\\TabItemOff.tga", 1, 0);
+    m_8 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(v5, 0);
+    m_14 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture("Workresource\\Textures\\UI\\arrow.tga", 1, 0);
+    m_18 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture("Workresource\\Textures\\UI\\arrow.tga", 1, 0);
+    m_20 = 0.0f;
 }
 
 // ETabCtrl::ItemSelected(int, int)
@@ -672,6 +816,33 @@ int ETab::Construct()
     return (int)this;
 }
 
+// ETab::InitTab(char const*, int)
+void ETab::InitTab(const char *str, int a1)
+{
+    int v59;
+    float v45;
+    float v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v26 = g_780ffc;
+    v28 = g_781000;
+    m_2c = (int)str;
+    m_28 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture((const char *)v28, 1, 0);
+    m_24 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture((const char *)v26, 1, 0);
+    m_20 = a1;
+    v21 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(m_28, 0);
+    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetTextureDimensions(v21, *(unsigned int *)&v11, *(unsigned int *)&v5);
+    v59 = (int)this + 4;
+    v45 = g_78d120_f * K((float)(unsigned int)v11);
+    v39 = g_78d124_f * KD((float)(unsigned int)v5);
+    *(float *)v59 = v45;
+    *(float *)(v59 + 4) = v39;
+}
+
 // ETab::GetItem(int)
 int ETab::GetItem(int a0)
 {
@@ -717,7 +888,7 @@ void ETabItem::Init_00629370(const char *str, const char *str2, TAB_STYLE a2)
     m_1c = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture((const char *)v5, 1, 0);
     (int)strncpy((char *)((int)this + 44), (const char *)str2, 255);
     m_4 = -1;
-    UpdateState();
+    Func_00629490();  // ETabItem::UpdateState()
 }
 
 // ETabItem::Init(char const*, char const*, bool EDebugHooks::*)
@@ -725,7 +896,7 @@ void ETabItem::Init_00629410(const char *str, const char *str2, int a2)
 {
     Init_00629370((int)str, (int)str2, 2);
     m_4 = a2;
-    UpdateState();
+    Func_00629490();  // ETabItem::UpdateState()
 }
 
 // ETabItem::Init(char const*, char const*, char const*)
@@ -737,7 +908,45 @@ void ETabItem::Init_00629440(const char *str, const char *str2, const char *str3
         Init_00629370((int)str, (int)str, 4);
     }
     m_28 = (int)str3;
-    UpdateState();
+    Func_00629490();  // ETabItem::UpdateState()
+}
+
+// ETabItem::UpdateState()
+void ETabItem::UpdateState()
+{
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    if (m_8 != 2) {
+        return;
+    }
+    if (m_4 != -1) {
+        m_18 = *(unsigned char *)(g_78bc20 + m_4 + 44);
+        return;
+    }
+    v21 = m_24;
+    if (strcmp((const char *)(v21), (const char *)(g_780ff8)) == 0) {
+        m_18 = (unsigned char)(*(float *)(g_78bc20 + 0x100) == 0.0f ? 1 : 0);
+        return;
+    }
+    v26 = m_24;
+    if (strcmp((const char *)(v26), (const char *)("Fly Camera")) == 0) {
+        v28 = ((GameApp *)g_78bc20)->GetCurrentCamera();
+        v5 = *(int *)v28;
+        m_18 = (int)(v5 == 0);
+        return;
+    }
+    v39 = m_24;
+    if (strcmp((const char *)(v39), (const char *)("Sphere Camera")) == 0) {
+        v45 = ((GameApp *)g_78bc20)->GetCurrentCamera();
+        v11 = *(int *)v45;
+        m_18 = (int)(v11 == 5);
+    }
 }
 
 int Class_0062a800::Func_0062a800(int a0, unsigned char a1)

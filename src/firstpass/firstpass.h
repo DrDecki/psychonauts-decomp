@@ -3,6 +3,7 @@
 // but most types are only guesses from the instructions (nearly every pointer is an int)
 // and globals and members are named after their address or offset. Functions with a real
 // name have their real parameter types too, both are from the Linux version of the game.
+// Part_00401234_1 is a piece of function 00401234 that was an inline function.
 // A function moves to src/game once somebody has worked out what it does.
 #ifndef FIRSTPASS_H
 #define FIRSTPASS_H
@@ -67,6 +68,30 @@ template <int N> inline int AtN(int p, int i) { return (int)((Sz<N> *)p + i); }
 // new for an array element with an empty constructor
 inline void *operator new(size_t, void *p) { return p; }
 struct E0 { int x; E0() {} };
+
+// delete for something without a destructor
+struct FR { int x; void operator delete(void *p) { _aligned_free(p); } };
+template <int OFF, int SIZE> inline int IxA(int list, int i) { return *(int *)(list + OFF) + i * SIZE; }
+template <int OFF, int SIZE> struct IxT { char pad[OFF]; Sz<SIZE> *p; };
+template <int SIZE> struct IxT<0, SIZE> { Sz<SIZE> *p; };
+template <int OFF, int SIZE> inline int IxB(int list, int i) { return (int)&((IxT<OFF, SIZE> *)list)->p[i]; }
+// a position in a list: the list and the index are members, K bytes behind the start
+template <int K, int OFF, int SIZE> struct Iter { char pad[K]; int list; int i; int At() { return (int)&((IxT<OFF, SIZE> *)list)->p[i]; } };
+template <int OFF, int SIZE> struct Iter<0, OFF, SIZE> { int list; int i; int At() { return (int)&((IxT<OFF, SIZE> *)list)->p[i]; } };
+// a member at K that is set through a member function
+template <int K, class T> struct Memb { char pad[K]; T v; void Set(const T &x) { v = x; } };
+// a list that grows when something is added
+struct ListV { int size, more, data; int Func_00408bc0(int element, int count, int flags); };
+template <class T> struct List : ListV { void Add(const T &x) { int i = Func_00408bc0(sizeof(T), 1, 0); new (&((T *)data)[i]) T(x); } };
+// random numbers
+struct Rnd {
+    int Func_006a3c70();
+    float Get(float scale) { return (float)Func_006a3c70() * scale; }
+    float RangeA(float a, float b) { return a + (b - a) * Get(3.051851e-05f); }
+    float RangeB(float a, float b) { return (b - a) * Get(3.051851e-05f) + a; }
+    float RangeC(float a, float b) { return Get(3.051851e-05f) * (b - a) + a; }
+    float RangeD(float a, float b) { return a + Get(3.051851e-05f) * (b - a); }
+};
 
 #include "types.h"
 

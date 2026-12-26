@@ -11,11 +11,17 @@ struct S40 { int m[10]; };
 struct S44 { int m[11]; };
 struct S48 { int m[12]; };
 struct S60 { int m[15]; };
+struct S88 { int m[22]; };
 
 // globals, named after their address
 extern char g_7834b4_c;
 extern char g_791490_c;
+extern char g_791508_c;
+extern char g_7952b0_c;
+extern double g_703698_d;
 extern float g_70d44c_f;
+extern float g_70d458_f;
+extern float g_78c828_f;
 extern int g_7834c4;
 extern int g_78bc20;
 extern int g_78c7f0;
@@ -86,6 +92,7 @@ struct V27_iii {
     virtual int Call(int, int);
 };
 
+extern "C" __declspec(dllimport) int __stdcall CreateThread(int, int, int, int, int, int);
 extern "C" __declspec(dllimport) int __stdcall EnterCriticalSection(int);
 extern "C" __declspec(dllimport) int __stdcall GetExitCodeThread(int, int);
 extern "C" __declspec(dllimport) int __stdcall LeaveCriticalSection(int);
@@ -93,9 +100,12 @@ extern "C" __declspec(dllimport) int __stdcall TlsSetValue(int, int);
 
 // member functions of any class
 struct Unk {
+    int Func_004021c0();
     int Func_00408960(int, int);
     int Func_00408bc0(int, int, int);
     float Func_004134e0();
+    int Func_00418a90(int, int);
+    int Func_00418b70(int, float);
     int Func_004b4ab0(int, int);
     int Func_004b4c50(int, int);
     int Func_004b4cc0();
@@ -183,6 +193,7 @@ struct Unk {
     int Func_0052cef0(int);
     int Func_0052cf60(int);
     int Func_0052cfe0(int);
+    int Func_0052e5d0(float);
     void Func_005318c0(int);
     void Func_00531920(int, int);
     int Func_00531a40(int);
@@ -197,6 +208,8 @@ struct Unk {
     int Func_006a4ac0(int);
     int Func_006a4b70();
 };
+
+int Func_0052d370();
 
 class Class_00407c90 : public Unk {
 public:
@@ -691,6 +704,11 @@ public:
     int getSplineController();
 };
 
+class EFont : public Unk {
+public:
+    float DisplayText2(float, float, int, int, int, int, int, int, float, int, int, float, int);
+};
+
 class EGameTextureManager : public Unk {
 public:
     int DeleteTexture(int, int);
@@ -703,17 +721,25 @@ public:
     float GetSaylineHeightOffset();
 };
 
+class EListBase : public Unk {
+public:
+    int FindIndex(unsigned int);
+};
+
 class ELoadingScreen : public Unk {
 public:
     int Construct();
     int Destruct();
     static bool InitLoadingScreen();
     static bool DestroyLoadingScreen();
+    static void DisplayLoadingScreen();
     static void HideLoadingScreen();
     static void TriggerAutosaveMessage();
     static int __stdcall ThreadMain(void *a0);
     int DeinitRun();
     void updateMessageBoxes(float a0);
+    void updateLoadingText(float a0);
+    int BlitTextureAlphaMaskedForWipe(unsigned int a0, unsigned int a1, unsigned int a2, BLENDMODE a3, float a4);
     void updateCALevelLoadScreen(int a0);
     void updateLLLevelLoadScreen(int a0);
     void updateASLevelLoadScreen(int a0);
@@ -721,9 +747,9 @@ public:
     int loadMesh(const char *str, const char *str2, const char *str3, const EVec3 &vec3);
     void initMentalLevelLoadScreen();
     static void DisplayLoadingTextOneshot();
+    int InitRun();
     int RunLoadingScreenMentalWorld();
     int RunLoadingScreenRealWorld();
-    int updateLoadingText(float);
 
     int m_0;
     char pad4[0x4];
@@ -775,8 +801,13 @@ public:
 
 class ERenderer : public Unk {
 public:
+    int GetTextureDimensions(unsigned int, unsigned int &, unsigned int &);
     int Present(int);
     int RestoreRenderTarget();
+    int SetPixelShaderConstant(int, const EVec4 *, int);
+    int SetRenderState(ERenderState *);
+    int SetRenderTarget(unsigned int, unsigned int, CUBEMAPFACE);
+    int SetVertexShader(unsigned int);
 };
 
 class EScene : public Unk {
@@ -806,6 +837,8 @@ public:
     int BlitTexture(int, int, int, int, int, int, float, int, int);
     int GetScreenImageTexture();
     int LookupLocalizedString(const char *);
+    int RenderUnitScreenTri();
+    int SetShaderAlphaCombineBlit(int, int, int, int, int, int, int, int, int);
 };
 
 float Class_0052aab0::Func_0052aab0()
@@ -2594,6 +2627,19 @@ bool ELoadingScreen::DestroyLoadingScreen()
     return true;
 }
 
+// ELoadingScreen::DisplayLoadingScreen()
+void ELoadingScreen::DisplayLoadingScreen()
+{
+    int v5;
+
+    if (g_78c7f0 == 0) {
+        return;
+    }
+    *(unsigned char *)(g_78c7f0 + 80) = 0;
+    ((ELoadingScreen *)g_78c7f0)->InitRun();
+    *(int *)(g_78c7f0 + 76) = CreateThread(0, 0, (int)&Func_0052d370, 0, 0, (int)&v5);  // ELoadingScreen::ThreadMain(void*)
+}
+
 // ELoadingScreen::HideLoadingScreen()
 void ELoadingScreen::HideLoadingScreen()
 {
@@ -2739,6 +2785,135 @@ void ELoadingScreen::updateMessageBoxes(float a0)
             m_d8 = 0;
         }
     }
+}
+
+// ELoadingScreen::updateLoadingText(float)
+void ELoadingScreen::updateLoadingText(float a0)
+{
+    S48 v157;
+    float v153;
+    S16 v117;
+    S16 v113;
+    int v94;
+    int v93;
+    int v92;
+    float v91;
+    float v83;
+    int v70;
+    float v59;
+    int v45;
+    float v39;
+    S16 v28;
+    int v26;
+    int v21;
+    float v11;
+    float v5;
+
+    v59 = 3.2e+02f;
+    v11 = 4.3e+02f;
+    v5 = 1.25f;
+    v91 = 1.0f;
+    v83 = 1.0f;
+    v45 = 5;
+    v21 = 2;
+    v70 = ((EListBase *)(g_78bc20 + 0x20c))->FindIndex(*(int *)(g_78bc20 + 0x83ac) - 1);
+    v26 = *(int *)(v70 + 8);
+    g_78c828_f = g_78c828_f + a0;
+    ((EFont *)v26)->DisplayText2(v59, v11, (int)this + 92, 8, (int)this + 148, 0, (int)&v91, 6, 0.0f, 0, 0, 0.0f, 0);
+    v92 = 1;
+    for (; v92 <= 5; v92 = v92 + 1) {
+        ((EFont *)v26)->DisplayText2(v59, (float)((float)v92 + v11), (int)this + 92, 8, (int)this + 164, 0, (int)&v91, 5, 0.0f, 0, 0, 0.0f, 0);
+    }
+    v153 = KD(g_703698_d * g_70d458_f) / v5 * g_78c828_f;
+    v39 = KD((float)(double)sin(v153));
+    v39 = v39 * 0.5f + 0.5f;
+    ((Unk *)((Unk *)((int)this + 180))->Func_00418b70((int)&v113, v39))->Func_00418a90((int)&v28, ((Unk *)((int)this + 196))->Func_00418b70((int)&v117, (float)(1.0f - v39)));
+    v93 = -2;
+    for (; v93 < 2; v93 = v93 + 1) {
+        v94 = -2;
+        for (; v94 < 7; v94 = v94 + 1) {
+            ((EFont *)v26)->DisplayText2((float)((float)v93 + v59), (float)((float)v94 + v11), (int)this + 92, 8, (int)&v28, 0, (int)&v91, 4, 0.0f, 0, 0, 0.0f, 0);
+        }
+    }
+}
+
+// ELoadingScreen::BlitTextureAlphaMaskedForWipe(unsigned int, unsigned int, unsigned int, BLENDMODE, float)
+int ELoadingScreen::BlitTextureAlphaMaskedForWipe(unsigned int a0, unsigned int a1, unsigned int a2, BLENDMODE a3, float a4)
+{
+    float v223;
+    float v198;
+    float v194;
+    float v190;
+    unsigned char v144;
+    unsigned char v140;
+    int v106;
+    int v102;
+    int v96;
+    S16 v85;
+    int v80;
+    unsigned char v43;
+    unsigned char v38;
+    unsigned char v34;
+    unsigned char v24;
+    int v19;
+    unsigned char v8;
+    unsigned char v157;
+    unsigned char v153;
+    unsigned char v117;
+    S88 v113;
+    unsigned char v93;
+    bool v92;
+    float v91;
+    float v83;
+    float v70;
+    float v59;
+    int v45;
+    int v39;
+    float v28;
+    float v26;
+    int v21;
+    float v11;
+    float v5;
+
+    ((Unk *)&v102)->Func_004021c0();
+    v80 = 1;
+    v96 = (int)a3;
+    v43 = 0;
+    v38 = 0;
+    v157 = (int)((int)a3 != 2);
+    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetRenderState((ERenderState *)&v102);
+    if (a1 == -1) {
+        ((ERenderer *)*(int *)(g_78bc20 + 0x194))->RestoreRenderTarget();
+    } else {
+        ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetRenderTarget(a1, 0, (CUBEMAPFACE)0);
+    }
+    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetTextureDimensions(a0, *(unsigned int *)&v106, *(unsigned int *)&v45);
+    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetTextureDimensions(a1, *(unsigned int *)&v21, *(unsigned int *)&v39);
+    v92 = a0 == -1 && *(int *)(g_78bc20 + 0x224) & 2 && !(v140 = *(unsigned char *)(*(int *)(g_78bc20 + 0x194) + 0x5a3), v140);
+    if (v92) {
+        v106 = v106 << 1;
+    }
+    v194 = (float)(unsigned int)v106;
+    v190 = (float)(unsigned int)v45;
+    v11 = v194;
+    v5 = v190;
+    v223 = (float)(unsigned int)v21;
+    v198 = (float)(unsigned int)v39;
+    v28 = v223;
+    v26 = v198;
+    ((GameApp *)g_78bc20)->SetShaderAlphaCombineBlit(a0, a2, (int)&v11, (int)&v28, (int)&g_7952b0_c, (int)&v28, (int)&g_791508_c, 0, 0);
+    v91 = 0.0f;
+    v83 = 0.0f;
+    v70 = 0.5f;
+    v59 = a4;
+    if (a4 < 0.0f) {
+        v59 = -v59;
+        ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetVertexShader(*(int *)(g_78bc20 + 0x809c));
+    } else {
+        ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetVertexShader(*(int *)(g_78bc20 + 0x80a0));
+    }
+    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetPixelShaderConstant(0, (const EVec4 *)&v91, 1);
+    return ((GameApp *)g_78bc20)->RenderUnitScreenTri();
 }
 
 // ELoadingScreen::updateCALevelLoadScreen(float)
@@ -3029,7 +3204,7 @@ void ELoadingScreen::DisplayLoadingTextOneshot()
     ((Unk *)*(int *)(g_78bc20 + 0x194))->Func_0067e5e0();
     ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->ResetFrame();
     ((GameApp *)g_78bc20)->BlitTexture(((GameApp *)g_78bc20)->GetScreenImageTexture(), -1, 2, 0, 0, 0, 0.0f, 0, 0);
-    ((ELoadingScreen *)g_78c7f0)->updateLoadingText(0.0f);
+    ((Unk *)g_78c7f0)->Func_0052e5d0(0.0f);  // ELoadingScreen::updateLoadingText(float)
     ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->PreprocessAll();
     ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->DrawAll(0, 0);
     ((Unk *)*(int *)(g_78bc20 + 0x194))->Func_0067e630();

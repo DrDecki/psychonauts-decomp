@@ -51,10 +51,15 @@ struct Unk {
     int Func_004136d0(int, int);
     int Func_004137f0(int, int);
     int Func_00433b50(int, int);
+    int Func_004d4f50(int, int);
     int Func_00697db0(int);
     int Func_00697e60(int);
     void Func_00699cd0(int, int);
+    void Func_00699fb0(int, int, int);
+    void Func_0069a4a0(int, float, int, int);
     int Func_0069a980(int, int);
+    int Func_0069ac00(int, int);
+    void Func_0069b070(int);
     bool Func_0069b4c0(int);
     int Func_0069b570(int, int);
     int Func_0069b6d0(int, int);
@@ -120,6 +125,30 @@ public:
     int m_c;
 };
 
+class Class_00699fb0 : public Unk {
+public:
+    void Func_00699fb0(int a0, int a1, int a2);
+
+    float m_0;
+    float m_4;
+    float m_8;
+    float m_c;
+    float m_10;
+    float m_14;
+};
+
+class Class_0069a4a0 : public Unk {
+public:
+    void Func_0069a4a0(int a0, float a1, int a2, int a3);
+
+    float m_0;
+    float m_4;
+    float m_8;
+    float m_c;
+    float m_10;
+    float m_14;
+};
+
 class Class_0069a980 : public Unk {
 public:
     int Func_0069a980(int a0, int a1);
@@ -130,6 +159,25 @@ public:
     float m_c;
     float m_10;
     float m_14;
+};
+
+class Class_0069ac00 : public Unk {
+public:
+    int Func_0069ac00(int a0, int a1);
+
+    float m_0;
+    float m_4;
+    float m_8;
+    float m_c;
+    float m_10;
+    float m_14;
+};
+
+class Class_0069b070 : public Unk {
+public:
+    void Func_0069b070(int a0);
+
+    S12 m_0;
 };
 
 class Class_0069b4c0 : public Unk {
@@ -895,6 +943,343 @@ void Class_00413250::Func_00699cd0(int a0, int a1)
     }
 }
 
+void Class_00699fb0::Func_00699fb0(int a0, int a1, int a2)
+{
+    float v201;
+    float v176;
+    float v172;
+    float v167;
+    float v163;
+    float v127;
+    float v123;
+    float v88;
+    float v52;
+    float v216;
+    float v212;
+    float v189;
+    float v185;
+    float v181;
+    float v137;
+    float v133;
+    float v31;
+    float v25;
+    float v12;
+    float v7;
+    float v236;
+    float v232;
+    float v227;
+    float v223;
+    float v198;
+    float v194;
+    float v190;
+    float v148;
+    float v144;
+    float v140;
+    float v106;
+    float v102;
+    float v96;
+    float v85;
+    float v80;
+    float v43;
+    S12 v38;
+    S12 v34;
+    float v24;
+    float v19;
+    float v8;
+    float v157;
+    float v153;
+    float v117;
+    float v113;
+    float v94;
+    float v93;
+    float v92;
+    float v91;
+    float v83;
+    float v70;
+    float v59;
+    float v45;
+    float v39;
+    float v28;
+    float v26;
+    float v21;
+    float v11;
+    float v5;
+    float v208;
+    float v204;
+    float v200;
+    float v179;
+    float v175;
+    float v171;
+    float v168;
+    float v164;
+    float v160;
+    float v126;
+    float v122;
+    float v82;
+    float v78;
+    float v71;
+    float v68;
+    float v51;
+    float v30;
+    float v29;
+
+    ((Unk *)((Unk *)((int)this + 12))->Func_00401dc0((int)&v34, (int)this))->Func_00401e80((int)&v51, 0.5f);
+    switch (a0) {
+    case 1:
+        v85 = v51;
+        v80 = m_10;
+        v43 = m_14;
+        v78 = v85;
+        v71 = v80;
+        v68 = v43;
+        v106 = m_0;
+        v102 = m_4;
+        v96 = m_8;
+        v126 = v106;
+        v122 = v102;
+        v82 = v96;
+        *(S12 *)a1 = *(S12 *)&v126;
+        *(S12 *)(a1 + 12) = *(S12 *)&v78;
+        v148 = m_c;
+        v144 = m_10;
+        v140 = m_14;
+        v168 = v148;
+        v164 = v144;
+        v160 = v140;
+        v198 = v51;
+        v194 = m_4;
+        v190 = m_8;
+        v179 = v198;
+        v175 = v194;
+        v171 = v190;
+        *(S12 *)a2 = *(S12 *)&v179;
+        *(S12 *)(a2 + 12) = *(S12 *)&v168;
+        return;
+    case 2:
+        v232 = m_c;
+        v227 = v30;
+        v223 = m_14;
+        v208 = v232;
+        v204 = v227;
+        v200 = v223;
+        v12 = m_0;
+        v7 = m_4;
+        v236 = m_8;
+        v21 = v12;
+        v11 = v7;
+        v5 = v236;
+        *(S12 *)a1 = *(S12 *)&v21;
+        *(S12 *)(a1 + 12) = *(S12 *)&v208;
+        v133 = m_c;
+        v31 = m_10;
+        v25 = m_14;
+        v39 = v133;
+        v28 = v31;
+        v26 = v25;
+        v185 = m_0;
+        v181 = v30;
+        v137 = m_8;
+        v70 = v185;
+        v59 = v181;
+        v45 = v137;
+        *(S12 *)a2 = *(S12 *)&v70;
+        *(S12 *)(a2 + 12) = *(S12 *)&v39;
+        return;
+    case 3:
+        v216 = m_c;
+        v212 = m_10;
+        v189 = v29;
+        v92 = v216;
+        v91 = v212;
+        v83 = v189;
+        v123 = m_0;
+        v88 = m_4;
+        v52 = m_8;
+        v113 = v123;
+        v94 = v88;
+        v93 = v52;
+        *(S12 *)a1 = *(S12 *)&v113;
+        *(S12 *)(a1 + 12) = *(S12 *)&v92;
+        v167 = m_c;
+        v163 = m_10;
+        v127 = m_14;
+        v157 = v167;
+        v153 = v163;
+        v117 = v127;
+        v201 = m_0;
+        v176 = m_4;
+        v172 = v29;
+        v24 = v201;
+        v19 = v176;
+        v8 = v172;
+        *(S12 *)a2 = *(S12 *)&v24;
+        *(S12 *)(a2 + 12) = *(S12 *)&v157;
+    }
+}
+
+void Class_0069a4a0::Func_0069a4a0(int a0, float a1, int a2, int a3)
+{
+    float v114;
+    float v110;
+    float v67;
+    float v58;
+    float v56;
+    float v54;
+    float v48;
+    float v46;
+    float v209;
+    float v205;
+    float v201;
+    float v176;
+    float v172;
+    float v167;
+    float v163;
+    float v127;
+    float v123;
+    float v88;
+    float v52;
+    float v216;
+    float v212;
+    float v189;
+    float v185;
+    float v181;
+    float v137;
+    float v133;
+    float v31;
+    float v25;
+    float v12;
+    float v7;
+    float v236;
+    float v232;
+    float v227;
+    float v223;
+    float v198;
+    float v194;
+    float v190;
+    float v148;
+    float v144;
+    float v140;
+    float v106;
+    float v102;
+    float v96;
+    float v85;
+    float v80;
+    float v43;
+    float v38;
+    float v34;
+    float v24;
+    float v19;
+    float v8;
+    float v157;
+    float v153;
+    float v117;
+    float v113;
+    float v94;
+    float v93;
+    float v92;
+    float v91;
+    float v83;
+    float v70;
+    float v59;
+    float v45;
+    float v39;
+    float v28;
+    float v26;
+    float v21;
+    float v11;
+    float v5;
+
+    switch (a0) {
+    case 1:
+        v5 = m_c * a1 + (double)m_0 * (1.0f - a1);
+        v12 = m_10;
+        v7 = m_14;
+        v39 = v5;
+        v28 = v12;
+        v26 = v7;
+        v133 = m_0;
+        v31 = m_4;
+        v25 = m_8;
+        v70 = v133;
+        v59 = v31;
+        v45 = v25;
+        *(S12 *)a2 = *(S12 *)&v70;
+        *(S12 *)(a2 + 12) = *(S12 *)&v39;
+        v185 = m_c;
+        v181 = m_10;
+        v137 = m_14;
+        v92 = v185;
+        v91 = v181;
+        v83 = v137;
+        v212 = m_4;
+        v189 = m_8;
+        v113 = v5;
+        v94 = v212;
+        v93 = v189;
+        *(S12 *)a3 = *(S12 *)&v113;
+        *(S12 *)(a3 + 12) = *(S12 *)&v92;
+        return;
+    case 2:
+        v11 = m_10 * a1 + (double)m_4 * (1.0f - a1);
+        v52 = m_c;
+        v216 = m_14;
+        v157 = v52;
+        v153 = v11;
+        v117 = v216;
+        v127 = m_0;
+        v123 = m_4;
+        v88 = m_8;
+        v24 = v127;
+        v19 = v123;
+        v8 = v88;
+        *(S12 *)a2 = *(S12 *)&v24;
+        *(S12 *)(a2 + 12) = *(S12 *)&v157;
+        v172 = m_c;
+        v167 = m_10;
+        v163 = m_14;
+        v43 = v172;
+        v38 = v167;
+        v34 = v163;
+        v201 = m_0;
+        v176 = m_8;
+        v96 = v201;
+        v85 = v11;
+        v80 = v176;
+        *(S12 *)a3 = *(S12 *)&v96;
+        *(S12 *)(a3 + 12) = *(S12 *)&v43;
+        a3 + 12;
+        return;
+    case 3:
+        v21 = m_14 * a1 + (double)m_8 * (1.0f - a1);
+        v209 = m_c;
+        v205 = m_10;
+        v140 = v209;
+        v106 = v205;
+        v102 = v21;
+        v54 = m_0;
+        v48 = m_4;
+        v46 = m_8;
+        v190 = v54;
+        v148 = v48;
+        v144 = v46;
+        *(S12 *)a2 = *(S12 *)&v190;
+        *(S12 *)(a2 + 12) = *(S12 *)&v140;
+        v67 = m_c;
+        v58 = m_10;
+        v56 = m_14;
+        v223 = v67;
+        v198 = v58;
+        v194 = v56;
+        v114 = m_0;
+        v110 = m_4;
+        v236 = v114;
+        v232 = v110;
+        v227 = v21;
+        *(S12 *)a3 = *(S12 *)&v236;
+        *(S12 *)(a3 + 12) = *(S12 *)&v223;
+    }
+}
+
 int Class_0069a980::Func_0069a980(int a0, int a1)
 {
     int v157;
@@ -976,6 +1361,252 @@ int Class_0069a980::Func_0069a980(int a0, int a1)
     *(S12 *)a0 = *(S12 *)&v21;
     *(S12 *)(a0 + 12) = *(S12 *)&v92;
     return a0;
+}
+
+int Class_0069ac00::Func_0069ac00(int a0, int a1)
+{
+    int v54;
+    S48 v48;
+    float v46;
+    float v209;
+    float v205;
+    S48 v201;
+    float v176;
+    float v172;
+    float v167;
+    S48 v163;
+    float v127;
+    float v123;
+    float v88;
+    S48 v52;
+    float v216;
+    float v212;
+    float v189;
+    S48 v185;
+    float v181;
+    float v137;
+    float v133;
+    S48 v31;
+    float v25;
+    float v12;
+    float v7;
+    S48 v236;
+    float v232;
+    float v227;
+    float v223;
+    S48 v198;
+    float v194;
+    float v190;
+    float v148;
+    int v144;
+    int v140;
+    S12 v106;
+    float v102;
+    float v96;
+    float v85;
+    S12 v80;
+    float v43;
+    float v38;
+    float v34;
+    S12 v24;
+    float v19;
+    float v8;
+    float v157;
+    S12 v153;
+    float v117;
+    float v113;
+    float v94;
+    S12 v93;
+    float v92;
+    float v91;
+    float v83;
+    S12 v70;
+    float v59;
+    float v45;
+    float v39;
+    S12 v28;
+    float v26;
+    float v21;
+    float v11;
+    S12 v5;
+    float v208;
+    float v204;
+    float v200;
+    S12 v179;
+    int v175;
+    S8 v171;
+    int v168;
+    S8 v164;
+    int v160;
+    S8 v126;
+    int v122;
+    S8 v82;
+    int v78;
+    S8 v71;
+    int v68;
+    S8 v51;
+    int v30;
+    S8 v29;
+
+    v144 = 8;
+    v140 = (int)&v179;
+    while ((v144 = v144 - 1) >= 0) {
+        *(float *)(v140 + 8) = 0.0f;
+        *(float *)(v140 + 4) = 0.0f;
+        *(float *)v140 = 0.0f;
+        v140 = v140 + 12;
+    }
+    v194 = m_0;
+    v190 = m_4;
+    v148 = m_8;
+    v208 = v194;
+    v204 = v190;
+    v200 = v148;
+    *(S12 *)&v179 = *(S12 *)((Unk *)a1)->Func_004d4f50((int)&v5, (int)&v208);
+    v232 = m_0;
+    v227 = m_4;
+    v223 = m_14;
+    v26 = v232;
+    v21 = v227;
+    v11 = v223;
+    *(S12 *)&v175 = *(S12 *)((Unk *)a1)->Func_004d4f50((int)&v28, (int)&v26);
+    v25 = m_0;
+    v12 = m_10;
+    v7 = m_8;
+    v59 = v25;
+    v45 = v12;
+    v39 = v7;
+    *(S12 *)&v168 = *(S12 *)((Unk *)a1)->Func_004d4f50((int)&v70, (int)&v59);
+    v181 = m_0;
+    v137 = m_10;
+    v133 = m_14;
+    v92 = v181;
+    v91 = v137;
+    v83 = v133;
+    *(S12 *)&v160 = *(S12 *)((Unk *)a1)->Func_004d4f50((int)&v93, (int)&v92);
+    v216 = m_c;
+    v212 = m_4;
+    v189 = m_8;
+    v117 = v216;
+    v113 = v212;
+    v94 = v189;
+    *(S12 *)&v122 = *(S12 *)((Unk *)a1)->Func_004d4f50((int)&v153, (int)&v117);
+    v127 = m_c;
+    v123 = m_4;
+    v88 = m_14;
+    v19 = v127;
+    v8 = v123;
+    v157 = v88;
+    *(S12 *)&v78 = *(S12 *)((Unk *)a1)->Func_004d4f50((int)&v24, (int)&v19);
+    v176 = m_c;
+    v172 = m_10;
+    v167 = m_8;
+    v43 = v176;
+    v38 = v172;
+    v34 = v167;
+    *(S12 *)&v68 = *(S12 *)((Unk *)a1)->Func_004d4f50((int)&v80, (int)&v43);
+    v46 = m_c;
+    v209 = m_10;
+    v205 = m_14;
+    v102 = v46;
+    v96 = v209;
+    v85 = v205;
+    *(S12 *)&v30 = *(S12 *)((Unk *)a1)->Func_004d4f50((int)&v106, (int)&v102);
+    *(float *)(a0 + 8) = 0.0f;
+    *(float *)(a0 + 4) = 0.0f;
+    *(float *)a0 = 0.0f;
+    v54 = a0 + 12;
+    *(float *)(v54 + 8) = 0.0f;
+    *(float *)(v54 + 4) = 0.0f;
+    *(float *)v54 = 0.0f;
+    ((Unk *)a0)->Func_00699cd0((int)&v179, 8);
+    return a0;
+}
+
+void Class_0069b070::Func_0069b070(int a0)
+{
+    int v236;
+    int v232;
+    int v227;
+    int v223;
+    int v198;
+    int v194;
+    int v190;
+    int v148;
+    S12 v144;
+    S60 v140;
+    S60 v106;
+    S12 v102;
+    S12 v96;
+    S12 v85;
+    S12 v80;
+    S12 v43;
+    S12 v38;
+    S12 v34;
+    S12 v24;
+    S12 v19;
+    S12 v8;
+    S12 v157;
+    S12 v153;
+    float v117;
+    float v113;
+    float v94;
+    float v93;
+    float v92;
+    float v91;
+    float v83;
+    float v70;
+    float v59;
+    S12 v45;
+    float v39;
+    float v28;
+    float v26;
+    float v21;
+    float v11;
+    float v5;
+
+    ((Unk *)((Unk *)((int)this + 12))->Func_00401dc0((int)&v96, (int)this))->Func_00401e80((int)&v19, 0.5f);
+    ((Unk *)a0)->Func_004136d0((int)&v153, (int)&v19);  // EMat4::TransformPoint
+    ((Unk *)((Unk *)((int)this + 12))->Func_00401e20((int)&v102, (int)this))->Func_00401e80((int)&v117, 0.5f);
+    ((Unk *)a0)->Func_00401e80((int)&v8, v117);
+    ((Unk *)(a0 + 16))->Func_00401e80((int)&v157, v113);
+    ((Unk *)(a0 + 32))->Func_00401e80((int)&v45, v94);
+    ((Unk *)((Unk *)&v8)->Func_00401dc0((int)&v24, (int)&v157))->Func_00401dc0((int)&v39, (int)&v45);
+    ((Unk *)((Unk *)&v8)->Func_00401dc0((int)&v34, (int)&v157))->Func_00401e20((int)&v93, (int)&v45);
+    ((Unk *)((Unk *)&v8)->Func_00401e20((int)&v38, (int)&v157))->Func_00401dc0((int)&v21, (int)&v45);
+    ((Unk *)((Unk *)&v157)->Func_00401e20((int)&v43, (int)&v8))->Func_00401dc0((int)&v83, (int)&v45);
+    *(int *)&v39 = *(int *)&v39 & 0x7fffffff;
+    v148 = (int)&v28;
+    *(int *)v148 = *(int *)v148 & 0x7fffffff;
+    v190 = (int)&v26;
+    *(int *)v190 = *(int *)v190 & 0x7fffffff;
+    *(int *)&v93 = *(int *)&v93 & 0x7fffffff;
+    v194 = (int)&v92;
+    *(int *)v194 = *(int *)v194 & 0x7fffffff;
+    v198 = (int)&v91;
+    *(int *)v198 = *(int *)v198 & 0x7fffffff;
+    *(int *)&v21 = *(int *)&v21 & 0x7fffffff;
+    v223 = (int)&v11;
+    *(int *)v223 = *(int *)v223 & 0x7fffffff;
+    v227 = (int)&v5;
+    *(int *)v227 = *(int *)v227 & 0x7fffffff;
+    *(int *)&v83 = *(int *)&v83 & 0x7fffffff;
+    v232 = (int)&v70;
+    *(int *)v232 = *(int *)v232 & 0x7fffffff;
+    v236 = (int)&v59;
+    *(int *)v236 = *(int *)v236 & 0x7fffffff;
+    v39 = v39 > v93 ? v39 : v93;
+    v39 = v39 > v21 ? v39 : v21;
+    v39 = v39 > v83 ? v39 : v83;
+    v28 = v28 > v92 ? v28 : v92;
+    v28 = v28 > v11 ? v28 : v11;
+    v28 = v28 > v70 ? v28 : v70;
+    v26 = v26 > v91 ? v26 : v91;
+    v26 = v26 > v5 ? v26 : v5;
+    v26 = v26 > v59 ? v26 : v59;
+    *(S12 *)((int)this + 12) = *(S12 *)((Unk *)&v153)->Func_00401dc0((int)&v80, (int)&v39);
+    m_0 = *(S12 *)((Unk *)&v153)->Func_00401e20((int)&v85, (int)&v39);
+    Space<24>();
 }
 
 bool Class_0069b4c0::Func_0069b4c0(int a0)

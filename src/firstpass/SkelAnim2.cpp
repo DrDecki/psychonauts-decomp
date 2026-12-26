@@ -2,9 +2,22 @@
 
 #include "firstpass.h"
 
+struct S12 { int m[3]; };
+
+struct N6 {
+    char m[6];
+    void *operator new[](unsigned int size) { return _aligned_malloc(size, 16); }
+};
+
 // globals, named after their address
+extern S12 g_7952b8_v3;
 extern float g_705690_f;
+extern float g_795318_f;
+extern float g_79531c_f;
+extern float g_795320_f;
+extern float g_795324_f;
 extern int g_782f24;
+extern int g_782f28;
 extern int g_782f44;
 extern int g_782f48;
 
@@ -12,6 +25,7 @@ extern int g_782f48;
 struct Unk {
     int Func_0048d2f0(int);
     void Func_00494c10();
+    int Func_00494db0();
     int Func_00495390();
     int Func_00495ad0();
     int Func_005e5d70(float);
@@ -49,6 +63,7 @@ public:
 class EBlendAnim : public Unk {
 public:
     int setSkelAnim(ESkelAnim *);
+    int sync(int, float, float);
 };
 
 class EListBase : public Unk {
@@ -58,11 +73,13 @@ public:
 
 class ESkelAnim : public Unk {
 public:
+    int Construct(const ESkelAnimShared *skelAnimShared, EJoint *joint);
     void Destruct();
     bool HasAnims(unsigned char a0);
     bool GetAnims(unsigned char a0, int a1, int a2);
     void StartBlendOut(float a0);
     void NotifyDone();
+    unsigned char ProcessFrame(float a0);
     void SetFlags(unsigned int a0);
     void setBlendAnim(EBlendAnim *blendAnim);
     void unsetBlendAnim();
@@ -77,26 +94,123 @@ public:
     void UpdateEventAnim();
     void HACK_SetAnimCompletionName(const char *str);
     int HACK_GetAnimCompletionName();
+    int SetFlags(int);
+    void Part_004948a0_1();
+    void Part_004948a0_2();
+    void Part_004948a0_3();
 
-    char pad0[0x4];
+    float m_0;
     int m_4;
     float m_8;
     unsigned char m_c;
     unsigned char m_d;
     unsigned char m_e;
     unsigned char m_f;
-    char pad10[0x28];
+    float m_10;
+    char pad14[0x1c];
+    int m_30;
+    int m_34;
     int m_38;
     int m_3c;
     int m_40;
-    char pad44[0x4];
+    int m_44;
     unsigned char m_48;
-    char pad49[0xb];
+    char pad49[0x3];
+    float m_4c;
+    float m_50;
     float m_54;
     float m_58;
     int m_5c;
     int m_60;
 };
+
+class ESkelAnimShared : public Unk {
+public:
+    unsigned short GetLoadedDeltaTransLength();
+    unsigned char GetNumJoints();
+    int GetNumLoadedJoints();
+};
+
+class ESkeleton : public Unk {
+public:
+    int deactivatePreceedingAnims(ESkelAnim *);
+};
+
+inline void ESkelAnim::Part_004948a0_1()
+{
+    int v28;
+    v28 = (int)this + 32;
+    *(float *)v28 = g_795318_f;
+    *(float *)(v28 + 4) = g_79531c_f;
+    *(float *)(v28 + 8) = g_795320_f;
+    *(float *)(v28 + 12) = g_795324_f;
+}
+
+inline void ESkelAnim::Part_004948a0_2()
+{
+    int v26;
+    v26 = (int)this + 32;
+    *(float *)v26 = 0.0f;
+    *(float *)(v26 + 4) = 0.0f;
+    *(float *)(v26 + 8) = 0.0f;
+    *(float *)(v26 + 12) = 1.0f;
+}
+
+inline void ESkelAnim::Part_004948a0_3()
+{
+    int v21;
+    v21 = (int)this + 20;
+    *(float *)(v21 + 8) = 0.0f;
+    *(float *)(v21 + 4) = 0.0f;
+    *(float *)v21 = 0.0f;
+}
+
+// ESkelAnim::ESkelAnim(ESkelAnimShared const*, EJoint*)
+int ESkelAnim::Construct(const ESkelAnimShared *skelAnimShared, EJoint *joint)
+{
+    int v5;
+
+    m_4 = (int)skelAnimShared;
+    m_c = 0;
+    Part_004948a0_3();
+    Part_004948a0_2();
+    m_30 = *(int *)((int)joint + 168);
+    m_34 = (int)joint;
+    m_38 = 0;
+    m_3c = 0;
+    m_44 = 0;
+    ((Bits8<2, 2> *)&m_f)->v = 0;
+    m_40 = 0;
+    m_8 = 0.0f;
+    m_0 = 0.0f;
+    m_4c = 1.0f;
+    m_50 = 1.0f;
+    m_54 = 1e+04f;
+    m_58 = 0.0f;
+    ((Bits8<0, 1> *)&m_f)->v = 1;
+    ((Bits8<1, 1> *)&m_48)->v = 0;
+    ((Bits8<4, 1> *)&m_48)->v = 0;
+    ((Bits8<5, 1> *)&m_48)->v = 0;
+    ((Bits8<3, 1> *)&m_48)->v = 0;
+    ((Bits8<6, 1> *)&m_48)->v = 0;
+    ((Bits8<2, 1> *)&m_48)->v = 0;
+    ((Bits8<0, 1> *)&m_48)->v = 0;
+    m_48 = ((Bits8<0, 7> *)&m_48)->v;
+    ((Bits8<1, 1> *)&m_f)->v = 0;
+    Part_004948a0_1();
+    *(S12 *)((int)this + 20) = g_7952b8_v3;
+    m_5c = 0;
+    m_c = SlotB(*(unsigned char *)((int)joint + 172));
+    m_d = ((ESkelAnimShared *)m_4)->GetNumJoints();
+    m_e = ((ESkelAnimShared *)m_4)->GetNumLoadedJoints();
+    m_60 = K((int)new N6[m_d]);
+    g_782f48 = m_d * 6 + g_782f48;
+    SetFlags(*(int *)(Slot(m_4) + 20));
+    m_40 = ParW(*(unsigned short *)((int)skelAnimShared + 38));
+    g_782f44 = g_782f44 + 1;
+    v5 = m_4;
+    return (int)this;
+}
 
 // ESkelAnim::~ESkelAnim()
 void ESkelAnim::Destruct()
@@ -181,6 +295,119 @@ void ESkelAnim::NotifyDone()
     if (v5 != 0) {
         Func_005cfee0(v5, "AnimCompleted", 0, 0, "s", HACK_GetAnimCompletionName());
     }
+}
+
+// ESkelAnim::ProcessFrame(float)
+unsigned char ESkelAnim::ProcessFrame(float a0)
+{
+    float v153;
+    float v117;
+    float v113;
+    float v94;
+    float v93;
+    float v92;
+    float v91;
+    float v83;
+    float v70;
+    unsigned char v59;
+    unsigned char v45;
+    unsigned char v39;
+    float v28;
+    int v26;
+    int v21;
+    unsigned short v11;
+    unsigned char v5;
+
+    v39 = 0;
+    v26 = m_30;
+    v21 = *(int *)(v26 + 12);
+    v5 = !((Bits8<3, 1> *)&m_48)->v && !((Bits8<4, 1> *)&m_48)->v ? true : false;
+    g_782f28 = g_782f28 + 1;
+    m_e = ((ESkelAnimShared *)m_4)->GetNumLoadedJoints();
+    if (a0 != 0.0f && ((Bits8<3, 1> *)&m_48)->v && m_0 > 0.0f) {
+        if (((Bits8<0, 1> *)&m_f)->v) {
+            v39 = 1;
+            v83 = m_0 - m_54 * a0;
+            m_0 = K(0.0f) > v83 ? 0.0f : v83;
+            ((Bits8<0, 1> *)&m_f)->v = m_0 != 0.0f ? true : false;
+            if (!((Bits8<0, 1> *)&m_f)->v) {
+                Func_00494db0();  // ESkelAnim::NotifyDone()
+            }
+        }
+    } else {
+        if (((Bits8<4, 1> *)&m_48)->v) {
+            v39 = 1;
+        } else {
+            if (a0 != 0.0f && m_0 < m_50) {
+                v39 = 1;
+                v92 = m_50;
+                v91 = m_54 * a0 + m_0;
+                m_0 = v92 < v91 ? v92 : v91;
+                if (m_0 >= 1.0f) {
+                    if (((Bits8<1, 1> *)&*(unsigned char *)(m_4 + 104))->v) {
+                        m_0 = m_50 - g_705690_f;
+                    } else {
+                        ((ESkeleton *)v26)->deactivatePreceedingAnims((ESkelAnim *)this);
+                    }
+                }
+            }
+        }
+    }
+    v11 = ((ESkelAnimShared *)m_4)->GetLoadedDeltaTransLength();
+    if ((float)v11 >= m_8) {
+        m_10 = m_8;
+    } else {
+        v94 = m_10;
+        v93 = (float)v11;
+        m_10 = v94 > v93 ? v94 : v93;
+    }
+    v28 = m_8;
+    if (((Bits8<5, 1> *)&m_48)->v) {
+    } else {
+        if (((Bits8<6, 1> *)&m_48)->v && m_0 < m_50) {
+        } else {
+            v113 = *(float *)(v21 + 0x1d8);
+            m_8 = a0 * 3e+01f * v113 * m_4c + m_8;
+        }
+    }
+    if ((float)m_40 <= m_8) {
+        if (((Bits8<0, 1> *)&m_48)->v) {
+            while ((float)m_40 <= m_8 && m_40 != 0) {
+                m_8 = m_8 - (float)m_40;
+            }
+        } else {
+            v59 = ((Bits8<1, 1> *)&*(unsigned char *)(m_4 + 104))->v;
+            v45 = (float)m_40 > v28 ? true : false;
+            if (v45 && !v59) {
+                if (((Bits8<7, 1> *)&m_48)->v) {
+                    v70 = m_8 - (float)m_40;
+                    if (m_8 != v28) {
+                        v117 = KD(m_10) - v70;
+                        m_10 = K(0.0f) > v117 ? 0.0f : v117;
+                    }
+                }
+                ((Bits8<3, 1> *)&m_48)->v = ((Bits8<2, 1> *)&m_48)->v;
+                if (!((Bits8<3, 1> *)&m_48)->v) {
+                    Func_00494db0();  // ESkelAnim::NotifyDone()
+                }
+                v39 = 1;
+            }
+            m_8 = (float)m_40;
+            if (v59) {
+                v153 = m_8 - 0.01f;
+                m_8 = K(0.0f) > v153 ? 0.0f : v153;
+            }
+        }
+    } else {
+        v39 = 1;
+    }
+    if (m_38 != 0) {
+        ((EBlendAnim *)m_38)->sync(((Bits8<0, 1> *)&m_f)->v, ((Bits8<0, 1> *)&m_48)->v ? m_58 : 1.0f, (float)(m_8 / 3e+01f));
+    }
+    if (v39) {
+        m_58 = 0.0f;
+    }
+    return v39;
 }
 
 // ESkelAnim::SetFlags(unsigned int)

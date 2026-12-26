@@ -23,6 +23,7 @@ struct D_0047a8e0 {
 // member functions of any class
 struct Unk {
     int Func_00479060();
+    int Func_0047a810(const char *, int, int, int);
     int Func_0047a810(int, int, int, int);
     void Func_0047a8e0();
     void Func_0047ab70();
@@ -119,16 +120,19 @@ public:
 
 class ERenderSplineManager : public Unk {
 public:
+    int Construct();
     void Destruct();
     void ResetFrame();
     bool RestoreSize();
 
     int m_0;
     int m_4;
+    int m_8;
 };
 
 class ERenderer : public Unk {
 public:
+    int CreateVertexBuffer(int, int, int, const char *);
     int DeleteVertexBuffer(unsigned int);
 };
 
@@ -159,6 +163,26 @@ void ERenderSpline::Destruct()
     v5 = m_4;
     _aligned_free((void *)v5);
     m_4 = 0;
+}
+
+// ERenderSplineManager::ERenderSplineManager()
+int ERenderSplineManager::Construct()
+{
+    int v21;
+    int v11;
+    int v5;
+
+    v11 = (int)_aligned_malloc(48, 16);
+    m_0 = v11 != 0 ? ((Unk *)v11)->Func_0047a810("Render Splines", 4, 1, 23) : 0;
+    m_8 = 0;
+    v21 = (int)_aligned_malloc(16, 16);
+    m_4 = v21;
+    v5 = 0;
+    for (; v5 < 2; v5 = v5 + 1) {
+        ((int *)m_4)[v5 << 1] = ((ERenderer *)*(int *)(g_78bc20 + 0x194))->CreateVertexBuffer(3, 0x1f9c, 2, "renderSpline Geom");
+        *(int *)((v5 << 1) * 4 + (m_4 + 4)) = ((ERenderer *)*(int *)(g_78bc20 + 0x194))->CreateVertexBuffer(9, 0x1f9c, 2, "renderSpline UVs");
+    }
+    return (int)this;
 }
 
 // ERenderSplineManager::~ERenderSplineManager()

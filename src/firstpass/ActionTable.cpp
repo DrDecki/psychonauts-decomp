@@ -21,6 +21,13 @@ struct D_00407c20 {
     void operator delete(void *p) { _aligned_free(p); }
 };
 
+// virtual functions of classes that are not known yet, the number is the slot in the vtable
+struct V2_iii {
+    virtual void v0();
+    virtual void v1();
+    virtual int Call(int, int);
+};
+
 // member functions of any class
 struct Unk {
     int Func_00407b00();
@@ -42,6 +49,7 @@ struct Unk {
 
 int Func_00406bb0(int);
 int Func_00406bd0(int);
+int Func_00407760(int, int, int);
 bool Func_00407870(int, int, int, int);
 int Func_00408b80(int, int, int);
 int Func_00408c60(int, int, int);
@@ -173,6 +181,48 @@ class EErrorManager : public Unk {
 public:
     bool SafeOutputDebugString(const char *);
 };
+
+int Func_00407760(int a0, int a1, int a2)
+{
+    int v59;
+    int v45;
+    char v39;
+    char v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v26 = *(int *)(a0 + 16) + *(int *)(a0 + 24);
+    v21 = 0;
+    v45 = *(int *)(a0 + 20);
+    v59 = *(int *)(a0 + 24);
+    v11 = v45 - v59;
+    v5 = 0;
+    while ((unsigned int)v21 < v11 && (unsigned int)v5 < a2) {
+        v28 = *(unsigned char *)(v26 + v21);
+        if (!v28 || v28 == 10 || v28 == 13) {
+            break;
+        }
+        *(unsigned char *)(a1 + v5) = v28;
+        v21 = v21 + 1;
+        v5 = v5 + 1;
+    }
+    if (v5 == a2) {
+        v5 = v5 - 1;
+    }
+    *(unsigned char *)(a1 + v5) = 0;
+    v5 = v5 + 1;
+    while ((unsigned int)v21 < v11) {
+        v39 = *(unsigned char *)(v26 + v21);
+        if (v39 && v39 != 10 && v39 != 13) {
+            break;
+        }
+        v21 = v21 + 1;
+    }
+    ((V2_iii *)a0)->Call(0, v21);
+    return v5;
+}
 
 bool Func_00407870(int a0, int a1, int a2, int a3)
 {

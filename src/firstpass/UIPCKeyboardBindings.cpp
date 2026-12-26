@@ -198,11 +198,13 @@ struct Unk {
 };
 
 bool Func_004059b0(int, int, int);
+int Func_00405b10(int, int);
 int Func_00405b30(int, int);
 int Func_00405b70(int);
 int Func_00405b80(int);
 int Func_00405b90(int);
 int Func_00651990(int, float, int, int, int, int);
+int Func_006686e0();
 bool InputPressed(PHYSICAL_INPUT, bool, void *);
 
 class Class_00407c90 : public Unk {
@@ -284,6 +286,7 @@ public:
     int Func_00668790(int a0);
     int Destruct();
     void Render();
+    void OnClicked(EWidget *widget);
     void BindAction(PHYSICAL_INPUT a0);
     int BindAction(int);
 
@@ -382,6 +385,7 @@ public:
     int Destruct();
     int DrawCurveyBox(EBox2 &, const EVec4 &);
     int DrawSpriteInBox(int, int, int, int, int, float);
+    int OnClicked(EWidget *);
     int Render();
     int ScaleBox(EBox2 &, const EVec2 &);
     int SetFontSize(const EVec2 &);
@@ -492,6 +496,18 @@ void EKBTextButton::Render()
         v94 = *(int *)(g_78bc20 + 0x8c84);
         *(unsigned char *)(v94 + 49) = 0;
     }
+}
+
+// EKBTextButton::OnClicked(EWidget*)
+void EKBTextButton::OnClicked(EWidget *widget)
+{
+    if (g_78d254_b) {
+        return;
+    }
+    ((EWidget *)this)->OnClicked(widget);
+    Func_00405b10((int)&Func_006686e0, (int)this);  // InputPressed(PHYSICAL_INPUT, bool, void*)
+    g_78d254_b = 1;
+    m_a0 = 1;
 }
 
 // EKBTextButton::BindAction(PHYSICAL_INPUT)

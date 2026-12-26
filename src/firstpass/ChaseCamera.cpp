@@ -10,6 +10,7 @@ struct S36 { int m[9]; };
 struct S44 { int m[11]; };
 struct S52 { int m[13]; };
 struct S56 { int m[14]; };
+struct S120 { int m[30]; };
 
 // globals, named after their address
 extern S12 g_7952b8_v3;
@@ -18,9 +19,13 @@ extern float g_708708_f;
 extern float g_70870c_f;
 extern float g_708710_f;
 extern float g_708714_f;
+extern float g_708758_f;
+extern float g_70875c_f;
 extern float g_708760_f;
 extern float g_70876c_f;
+extern float g_7087b4_f;
 extern float g_7087b8_f;
+extern float g_7087dc_f;
 extern int g_78bc20;
 
 // member functions of any class
@@ -99,7 +104,9 @@ public:
     float getCompoundIdealRadius();
     float getCompoundIdealAltitude();
     float getMinRadius();
+    bool testLineOfSight(const EVec3 &vec3, float a1);
     void updateBoundedTargetPosition(const EVec3 &vec3);
+    int findVisibleSphericalNear(int a0, int a1);
     void clearLineOfSightState();
     bool testAutoRotateMode();
     int CartesianToQuaternion(const EVec3 &);
@@ -462,6 +469,48 @@ float ECamera::getMinRadius()
     return v11 < v5 ? v11 : v5;
 }
 
+// ECamera::testLineOfSight(EVec3 const&, float)
+bool ECamera::testLineOfSight(const EVec3 &vec3, float a1)
+{
+    S12 v157;
+    float v153;
+    S12 v117;
+    float v113;
+    S12 v94;
+    S12 v93;
+    float v92;
+    float v91;
+    float v83;
+    S12 v70;
+    float v59;
+    float v45;
+    float v39;
+    S12 v28;
+    S12 v26;
+    S12 v21;
+    S12 v11;
+    S12 v5;
+
+    ((Unk *)Func_004cf990((int)&v26, 1))->Func_00401dc0((int)&v21, Func_004d15e0((int)&v28, (int)&vec3));
+    v113 = KD(g_708758_f) - g_7087dc_f;
+    v59 = 0.0f;
+    v45 = 0.0f;
+    v39 = v113;
+    ((Unk *)((int)this + 0x8e0))->Func_00401dc0((int)&v11, Func_004d16b0((int)&v70, (int)&v59));
+    v153 = K(g_70875c_f - g_7087dc_f);
+    v92 = 0.0f;
+    v91 = 0.0f;
+    v83 = v153;
+    ((Unk *)((int)this + 0x8e0))->Func_00401dc0((int)&v5, Func_004d16b0((int)&v93, (int)&v92));
+    if (!TestSceneCollision(*(const EVec3 *)&v11, *(const EVec3 *)&v21, a1, 0, 0, 0, 0)) {
+        return true;
+    }
+    if (!TestSceneCollision(*(const EVec3 *)&v5, *(const EVec3 *)&v21, a1, 0, 0, 0, 0)) {
+        return true;
+    }
+    return false;
+}
+
 // ECamera::updateBoundedTargetPosition(EVec3 const&)
 void ECamera::updateBoundedTargetPosition(const EVec3 &vec3)
 {
@@ -558,6 +607,181 @@ void ECamera::updateBoundedTargetPosition(const EVec3 &vec3)
     Func_004d19d0((int)&v5, (int)this + 0x8c8, (int)&v11, 45.0f, 2);
     v113 = (*(float *)&v5) == g_7087b8_f ? (int)&v11 : (int)&v5;
     *(S12 *)((int)this + 0x8e0) = *(S12 *)v113;
+}
+
+// ECamera::findVisibleSphericalNear(EVec3 const&)
+int ECamera::findVisibleSphericalNear(int a0, int a1)
+{
+    float v181;
+    float v137;
+    float v133;
+    S120 v31;
+    float v25;
+    float v12;
+    float v7;
+    S24 v236;
+    float v232;
+    float v227;
+    float v223;
+    S12 v198;
+    S12 v194;
+    S12 v190;
+    S12 v148;
+    S12 v144;
+    S12 v140;
+    S12 v106;
+    S12 v102;
+    S12 v96;
+    float v85;
+    float v80;
+    float v43;
+    float v38;
+    float v34;
+    float v24;
+    float v19;
+    float v8;
+    float v157;
+    float v153;
+    unsigned char v117;
+    unsigned char v113;
+    unsigned char v94;
+    unsigned char v93;
+    float v92;
+    float v91;
+    float v83;
+    float v70;
+    float v59;
+    float v45;
+    float v39;
+    float v28;
+    float v26;
+    float v21;
+    float v11;
+    float v5;
+
+    v92 = 1.8e+02f;
+    v157 = 1e+01f;
+    v153 = 1.0f;
+    v45 = 3e+01f;
+    v11 = 3.0f;
+    v21 = 1.0f;
+    if (testLineOfSight(*(const EVec3 *)a1, 35.0f)) {
+        *(S12 *)a0 = *(S12 *)a1;
+        return a0;
+    }
+    v5 = v157;
+    v91 = v11;
+    v93 = 0;
+    v59 = 0.0f;
+    v70 = 0.0f;
+    v83 = 0.0f;
+    v26 = 0.0f;
+    v28 = 0.0f;
+    v39 = 0.0f;
+    while (!v93 && v5 < v92) {
+        v8 = 0.0f;
+        for (; !v93 && v91 - v11 + g_7087b4_f > v8; v8 = v8 + v11) {
+            v19 = 1.0f;
+            for (; !v93 && -1.0f - g_7087b4_f < v19; v19 = v19 - 2.0f) {
+                v24 = 1.0f;
+                for (; !v93 && -1.0f - g_7087b4_f < v24; v24 = v24 - 2.0f) {
+                    v83 = 0.0f;
+                    v70 = v24 * v5;
+                    v59 = v19 * v8;
+                    v227 = RetF(-v45 - *(float *)(a1 + 8));
+                    v223 = KD(v45) - *(float *)(a1 + 8);
+                    if (v59 > v223) {
+                        v232 = v223;
+                        goto L_4e462c;
+                    }
+                    if (v59 < v227) {
+                        v232 = v227;
+                        goto L_4e462c;
+                    }
+                    v232 = v59;
+                    L_4e462c:;
+                    v59 = v232;
+                    if (testLineOfSight(*(const EVec3 *)(((Unk *)((Unk *)a1)->Func_00401dc0((int)&v96, (int)&v83))->Func_004e5410((int)&v102)), 35.0f)) {
+                        v93 = 1;
+                    }
+                }
+                if (v8 == 0.0f) {
+                    break;
+                }
+            }
+        }
+        v34 = 0.0f;
+        for (; !v93 && v5 - v157 + g_7087b4_f > v34; v34 = v34 + v157) {
+            v38 = 1.0f;
+            for (; !v93 && -1.0f - g_7087b4_f < v38; v38 = v38 - 2.0f) {
+                v43 = 1.0f;
+                for (; !v93 && -1.0f - g_7087b4_f < v43; v43 = v43 - 2.0f) {
+                    v83 = 0.0f;
+                    v70 = v38 * v34;
+                    v59 = v43 * v91;
+                    v12 = K(-v45 - *(float *)(a1 + 8));
+                    v7 = KD(v45) - *(float *)(a1 + 8);
+                    if (v59 > v7) {
+                        v25 = v7;
+                        goto L_4e47c6;
+                    }
+                    if (v59 < v12) {
+                        v25 = v12;
+                        goto L_4e47c6;
+                    }
+                    v25 = v59;
+                    L_4e47c6:;
+                    v59 = v25;
+                    if (testLineOfSight(*(const EVec3 *)(((Unk *)((Unk *)a1)->Func_00401dc0((int)&v106, (int)&v83))->Func_004e5410((int)&v140)), 35.0f)) {
+                        v93 = 1;
+                    }
+                }
+                if (v34 == 0.0f) {
+                    break;
+                }
+            }
+        }
+        if (v93) {
+            break;
+        }
+        v5 = v5 + v157;
+        v91 = v91 + v11;
+    }
+    if (v93) {
+        if (v59 != 0.0f) {
+            *(S12 *)&v39 = *(S12 *)&v83;
+            v26 = v26 - v11 * (v59 == 0.0f ? 0.0f : v59 > 0.0f ? 1.0f : -1.0f);
+            v80 = v21;
+            for (; v80 < v11; v80 = v80 + v21) {
+                v26 = v21 * (v59 == 0.0f ? 0.0f : v59 > 0.0f ? 1.0f : -1.0f) + v26;
+                if (testLineOfSight(*(const EVec3 *)(((Unk *)((Unk *)a1)->Func_00401dc0((int)&v144, (int)&v39))->Func_004e5410((int)&v148)), 35.0f)) {
+                    *(S12 *)&v83 = *(S12 *)&v39;
+                    break;
+                }
+            }
+        }
+        if (v70 != 0.0f) {
+            *(S12 *)&v39 = *(S12 *)&v83;
+            v28 = v28 - v157 * (v70 == 0.0f ? 0.0f : v70 > 0.0f ? 1.0f : -1.0f);
+            v85 = v153;
+            for (; v85 < v157; v85 = v85 + v153) {
+                v28 = v153 * (v70 == 0.0f ? 0.0f : v70 > 0.0f ? 1.0f : -1.0f) + v28;
+                if (testLineOfSight(*(const EVec3 *)(((Unk *)((Unk *)a1)->Func_00401dc0((int)&v190, (int)&v39))->Func_004e5410((int)&v194)), 35.0f)) {
+                    *(S12 *)&v83 = *(S12 *)&v39;
+                    break;
+                }
+            }
+        }
+        ((Unk *)((Unk *)a1)->Func_00401dc0((int)&v198, (int)&v83))->Func_004e5410(a0);
+        return a0;
+    }
+    v181 = 1e+09f;
+    v137 = 1e+09f;
+    v133 = 1e+09f;
+    *(float *)a0 = v181;
+    *(float *)(a0 + 4) = v137;
+    *(float *)(a0 + 8) = v133;
+    return a0;
 }
 
 // ECamera::clearLineOfSightState()

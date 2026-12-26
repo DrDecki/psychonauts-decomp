@@ -5,9 +5,11 @@
 struct S8 { int m[2]; };
 struct S12 { int m[3]; };
 struct S16 { int m[4]; };
+struct S20 { int m[5]; };
 struct S24 { int m[6]; };
 struct S28 { int m[7]; };
 struct S32 { int m[8]; };
+struct S36 { int m[9]; };
 struct S40 { int m[10]; };
 struct S44 { int m[11]; };
 struct S48 { int m[12]; };
@@ -27,8 +29,10 @@ extern char g_7054d4_c;
 extern char g_782f80_c;
 extern char g_786b90_c;
 extern char g_786bc8_c;
+extern char g_791508_c;
 extern char g_7933e0_c;
 extern char g_7952b0_c;
+extern char g_795870_c;
 extern float g_786ba4_f;
 extern float g_786ba8_f;
 extern float g_786bac_f;
@@ -37,12 +41,17 @@ extern float g_786bb4_f;
 extern float g_786bb8_f;
 extern float g_786bbc_f;
 extern float g_786bc0_f;
+extern int g_77eeb0;
+extern int g_77eeb4;
 extern int g_783a30;
 extern int g_786ba0;
 extern int g_786bc4;
 extern int g_786bd0;
 extern int g_78bc1c;
 extern int g_78bc20;
+extern int g_795868;
+extern unsigned short g_786bd4_w;
+extern unsigned short g_786bd6_w;
 
 struct D_004865b0 {
     ~D_004865b0();
@@ -52,6 +61,18 @@ struct D_004865b0 {
 // virtual functions of classes that are not known yet, the number is the slot in the vtable
 struct V0_ii {
     virtual int Call(int);
+};
+struct V2_bi {
+    virtual void v0();
+    virtual void v1();
+    virtual bool Call(int);
+};
+struct V4_i {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual int Call();
 };
 struct V10_iii {
     virtual void v0();
@@ -82,6 +103,8 @@ struct V12_i {
     virtual int Call();
 };
 
+extern "C" __declspec(dllimport) int __stdcall TlsGetValue(int);
+
 // member functions of any class
 struct Unk {
     int Func_00401dc0(int, int);
@@ -89,7 +112,14 @@ struct Unk {
     int Func_00401e80(int, float);
     int Func_00408960(int, int);
     int Func_00408bc0(int, int, int);
+    int Func_00408ca0(int, int);
+    int Func_00408d40(int);
+    int Func_00408db0();
     int Func_0040ac00(int, int, int);
+    int Func_0040ca80(int, int, int, int, int, int);
+    int Func_0040cb10();
+    int Func_0040cc40();
+    int Func_00412e60(int);
     int Func_004136d0(int, int);
     int Func_00413970();
     int Func_00413a90(int);
@@ -100,11 +130,15 @@ struct Unk {
     int Func_00437bd0();
     int Func_0043a360(int);
     int Func_004458e0(int, int);
+    int Func_0046dcc0();
     int Func_0046df00(int, int);
     int Func_0046dfe0();
     int Func_00485630(int);
+    int Func_00485720();
+    bool Func_004858a0(int);
     void Func_00485c50(int);
     int Func_00485c70();
+    bool Func_00485d50(int);
     int Func_004865b0();
     int Func_00486620(int);
     int Func_00486750();
@@ -127,6 +161,7 @@ int Func_004857d0(int, int);
 void Func_00488100(int);
 int Func_00488b60(int, int, int);
 int Func_005cfee0(int, int, int, int, int, int, int);
+int Func_005cfee0(int, int, int, int, int, int, int, double, double, double);
 int Func_006a6e10(int, int);
 int Func_006a6e30(int, int, int);
 
@@ -150,6 +185,11 @@ public:
 
     char pad0[0x2c];
     int m_2c;
+};
+
+class Class_00485d50 : public Unk {
+public:
+    bool Func_00485d50(int a0);
 };
 
 class Class_00486780 : public Unk {
@@ -249,17 +289,24 @@ public:
 class ETriggerBase : public Unk {
 public:
     static int Get(unsigned int a0);
+    static void onUnloadLevel1();
+    static void onUnloadLevel2();
+    static void StaticCleanupReferences();
     int Construct();
     void Reset();
     void NotifyMoved(const EBox3 &box3);
     int Func_00485630(int a0);
     int Destruct();
     void Init(const ETriggerBase &triggerBase);
+    void CleanupReferences();
     int Describe(char *a0, int a1);
+    bool Func_004858a0(int a0);
+    bool UnregisterListener(EScriptObject *scriptObject);
     void SetCollisionManager(ECollisionManager *collisionManager);
     void SetSleeping(bool a0);
+    void RequestRenderListenerNames(const char *str, const EVec3 &vec3);
     int Init(int);
-    int RequestRenderListenerNames(const char *, const EVec3 &);
+    int RequestRenderListenerNames(const char *, int);
     int SetCollisionManager(int);
     int SetSleeping(int);
 
@@ -268,7 +315,8 @@ public:
     int m_8;
     unsigned short m_c;
     unsigned short m_e;
-    char pad10[0xc];
+    int m_10;
+    char pad14[0x8];
     int m_1c;
     int m_20;
     int m_24;
@@ -359,15 +407,22 @@ public:
     void Func_00485c50(int a0);
     int Func_00485c70();
     int RegisterListener(EScriptObject *scriptObject);
+    unsigned char HasInContents(EEntity *entity);
     void Reset();
+    int NotifyMoved(const EBox3 &box3);
+    void CleanupReferences();
+    void AddEntity(EEntity *entity, EVec3 *vec3);
+    void RemoveEntity(EEntity *entity, EVec3 *vec3);
+    void BroadcastEnterExit(const char *str, EEntity *entity, EVec3 *vec3);
     int SendOneEnterExit(EScriptObject *scriptObject, const char *str, EEntity *entity);
-    int AddEntity(EEntity *, EVec3 *);
-    int RemoveEntity(EEntity *, EVec3 *);
+    int AddEntity(int, int);
+    int BroadcastEnterExit(int, int, int);
+    int RemoveEntity(int, int);
 
     int m_0;
     char pad4[0x1c];
     int m_20;
-    char pad24[0x4];
+    int m_24;
     int m_28;
     char pad2c[0x4];
     int m_30;
@@ -382,6 +437,89 @@ int ETriggerBase::Get(unsigned int a0)
         return *(int *)(g_786bd0 + (unsigned short)(a0 & 0x7fff) * 8);
     } else {
         return 0;
+    }
+}
+
+// ETriggerBase::onUnloadLevel1()
+void ETriggerBase::onUnloadLevel1()
+{
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    S8 v5;
+
+    v5.m[0] = (int)&g_786bc8_c;
+    v5.m[1] = -1;
+    v26 = ((Unk *)&v5)->Func_00488a30();
+    for (; Bool((int)((unsigned int)v5.m[1] < ((unsigned int)*(int *)v5.m[0] >> 5 & 0x7ffffff))); ((Unk *)&v5)->Func_00488a30()) {
+        v28 = ((Iter<0, 8, 8> *)&v5)->At();
+        v39 = *(int *)(*(int *)v28 + 28);
+        if (v39 == 4) {
+            v21 = *(int *)((Iter<0, 8, 8> *)&v5)->At();
+            v11 = v21;
+            if (v11 != 0) {
+                v45 = ((V0_ii *)v11)->Call(1);
+            } else {
+                v45 = 0;
+            }
+            *(int *)((Iter<0, 8, 8> *)&v5)->At() = 0;
+        }
+    }
+}
+
+// ETriggerBase::onUnloadLevel2()
+void ETriggerBase::onUnloadLevel2()
+{
+    int v45;
+    S24 v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v11 = (int)&g_786bc8_c;
+    v5 = -1;
+    v28 = ((Unk *)&v11)->Func_00488a30();
+    for (; Bool((int)((unsigned int)v5 < ((unsigned int)*(int *)v11 >> 5 & 0x7ffffff))); ((Unk *)&v11)->Func_00488a30()) {
+        if (*(int *)((Iter<0, 8, 8> *)&v11)->At() == 0) {
+            continue;
+        }
+        v26 = *(int *)((Iter<0, 8, 8> *)&v11)->At();
+        v21 = v26;
+        if (v21 != 0) {
+            v45 = ((V0_ii *)v21)->Call(1);
+        } else {
+            v45 = 0;
+        }
+        *(int *)((Iter<0, 8, 8> *)&v11)->At() = 0;
+    }
+    if (K(0)) {
+        *(int *)&g_786bc8_c = *(int *)&g_786bc8_c & 31;
+    } else {
+        ((Unk *)&g_786bc8_c)->Func_00408960(8, 0);
+    }
+    g_786bd6_w = 0x7fff;
+    g_786bd4_w = 0;
+}
+
+// ETriggerBase::StaticCleanupReferences()
+void ETriggerBase::StaticCleanupReferences()
+{
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v11 = (int)&g_786bc8_c;
+    v5 = -1;
+    v21 = ((Unk *)&v11)->Func_00488a30();
+    for (; Bool((int)((unsigned int)v5 < ((unsigned int)*(int *)v11 >> 5 & 0x7ffffff))); ((Unk *)&v11)->Func_00488a30()) {
+        v26 = *(int *)((Iter<0, 8, 8> *)&v11)->At();
+        ((V4_i *)v26)->Call();
     }
 }
 
@@ -457,10 +595,78 @@ void ETriggerBase::Init(const ETriggerBase &triggerBase)
     SetCollisionManager(*(int *)((int)&triggerBase + 36));
 }
 
+// ETriggerBase::CleanupReferences()
+void ETriggerBase::CleanupReferences()
+{
+    S20 v21;
+    int v11;
+    S8 v5;
+
+    v5.m[0] = (int)this + 16;
+    v5.m[1] = 0;
+    for (; Bool((int)((unsigned int)v5.m[1] < ((unsigned int)*(int *)v5.m[0] >> 5 & 0x7ffffff))); v5.m[1] = v5.m[1] + 1) {
+        v11 = ((Iter<0, 8, 4> *)&v5)->At();
+        if (Bool((int)(*(unsigned char *)(*(int *)v11 + 30) != 0))) {
+            ((Unk *)&v5)->Func_00488ab0();
+            v5.m[1] = v5.m[1] - 1;
+        }
+    }
+}
+
 // ETriggerBase::Describe(char*, int) const
 int ETriggerBase::Describe(char *a0, int a1)
 {
     return _snprintf((char *)a0, a1, "generic trigger");
+}
+
+bool ETriggerBase::Func_004858a0(int a0)
+{
+    int v28;
+    S32 v26;
+    int v21;
+    int v11;
+    S8 v5;
+
+    if (a0 == 0) {
+        return false;
+    }
+    v5.m[0] = (int)this + 16;
+    v5.m[1] = 0;
+    for (; Bool((int)((unsigned int)v5.m[1] < ((unsigned int)*(int *)v5.m[0] >> 5 & 0x7ffffff))); v5.m[1] = v5.m[1] + 1) {
+        if (*(int *)((Iter<0, 8, 4> *)&v5)->At() == a0) {
+            ((EScriptObject *)a0)->GetName();
+            return false;
+        }
+    }
+    if (!((unsigned int)m_10 >> 5 & 0x7ffffff)) {
+        ((ECollisionManager *)m_24)->Update_0040c530((ETriggerBase *)this);
+    }
+    v28 = (int)this + 16;
+    v11 = ((Unk *)v28)->Func_00408bc0(4, 1, 0);
+    v21 = *(int *)(v28 + 8) + v11 * 4;
+    v21 != 0 ? (*(int *)v21 = a0, v21) : 0;
+    return true;
+}
+
+// ETriggerBase::UnregisterListener(EScriptObject*)
+bool ETriggerBase::UnregisterListener(EScriptObject *scriptObject)
+{
+    S8 v21;
+    S60 v11;
+    S8 v5;
+
+    if (scriptObject == 0) {
+        return false;
+    }
+    v5.m[0] = (int)this + 16;
+    v5.m[1] = 0;
+    for (; Bool((int)((unsigned int)v5.m[1] < ((unsigned int)*(int *)v5.m[0] >> 5 & 0x7ffffff))); v5.m[1] = v5.m[1] + 1) {
+        if (*(int *)((Iter<0, 8, 4> *)&v5)->At() == (int)scriptObject) {
+            ((Unk *)&v5)->Func_00488ab0();
+            return true;
+        }
+    }
+    return false;
 }
 
 // ETriggerBase::SetCollisionManager(ECollisionManager*)
@@ -495,6 +701,45 @@ void ETriggerBase::SetSleeping(bool a0)
     }
 }
 
+// ETriggerBase::RequestRenderListenerNames(char const*, EVec3 const&) const
+void ETriggerBase::RequestRenderListenerNames(const char *str, const EVec3 &vec3)
+{
+    int v92;
+    int v91;
+    int v83;
+    int v70;
+    float v59;
+    S8 v45;
+    float v39;
+    int v28;
+    int v26;
+    float v21;
+    float v11;
+    float v5;
+
+    v83 = ((EListBase *)(g_78bc20 + 0x20c))->FindIndex(2);
+    v26 = *(int *)(v83 + 8);
+    v39 = 2e+01f;
+    v21 = (float)(unsigned int)((unsigned int)m_10 >> 5 & 0x7ffffff);
+    v11 = 0.0f;
+    v5 = -v21 * v39 * 0.5f;
+    ((EFont *)v26)->Display3dText(vec3, str, 0.5f, 4e+03f, *(const EVec4 *)&g_791508_c, *(const EVec2 *)&v11, 1);
+    v28 = 1;
+    v45.m[0] = (int)this + 16;
+    v45.m[1] = 0;
+    for (; Bool((int)((unsigned int)v45.m[1] < ((unsigned int)*(int *)v45.m[0] >> 5 & 0x7ffffff))); v45.m[1] = v45.m[1] + 1) {
+        v70 = *(int *)&v11;
+        *(int *)&v59 = *(int *)&v5;
+        v59 = (float)v28 * v39 + v59;
+        v91 = ((Iter<0, 8, 4> *)&v45)->At();
+        if (!Bool((int)(*(unsigned char *)(*(int *)v91 + 30) != 0))) {
+            v92 = ((Iter<0, 8, 4> *)&v45)->At();
+            ((EFont *)v26)->Display3dText(vec3, (const char *)(((EScriptObject *)*(int *)v92)->GetName()), 0.5f, 4e+03f, *(const EVec4 *)&g_791508_c, *(const EVec2 *)&v70, 1);
+        }
+        v28 = v28 + 1;
+    }
+}
+
 // ETriggerWithContents::ETriggerWithContents()
 int ETriggerWithContents::Construct()
 {
@@ -506,7 +751,7 @@ int ETriggerWithContents::Construct()
 
 void ETriggerWithContents::Func_00485c50(int a0)
 {
-    RemoveEntity((EEntity *)a0, 0);
+    RemoveEntity(a0, 0);
 }
 
 int ETriggerWithContents::Func_00485c70()
@@ -527,11 +772,253 @@ int ETriggerWithContents::RegisterListener(EScriptObject *scriptObject)
     return (int)this;
 }
 
+// ETriggerWithContents::HasInContents(EEntity*) const
+unsigned char ETriggerWithContents::HasInContents(EEntity *entity)
+{
+    S8 v11;
+    unsigned char v5;
+
+    v5 = Func_004858a0((int)entity);
+    if (v5) {
+        v11.m[0] = (int)this + 40;
+        v11.m[1] = 0;
+        for (; Bool((int)((unsigned int)v11.m[1] < ((unsigned int)*(int *)v11.m[0] >> 5 & 0x7ffffff))); v11.m[1] = v11.m[1] + 1) {
+            SendOneEnterExit((EScriptObject *)entity, (const char *)g_77eeb0, (EEntity *)(*(int *)((Iter<0, 8, 4> *)&v11)->At()));
+        }
+    }
+    return v5;
+}
+
+bool Class_00485d50::Func_00485d50(int a0)
+{
+    S8 v5;
+
+    v5.m[0] = (int)this + 40;
+    v5.m[1] = 0;
+    for (; Bool((int)((unsigned int)v5.m[1] < ((unsigned int)*(int *)v5.m[0] >> 5 & 0x7ffffff))); v5.m[1] = v5.m[1] + 1) {
+        if (a0 == *(int *)((Iter<0, 8, 4> *)&v5)->At()) {
+            return true;
+        }
+    }
+    return false;
+}
+
 // ETriggerWithContents::Reset()
 void ETriggerWithContents::Reset()
 {
     while (((unsigned int)m_28 >> 5 & 0x7ffffff)) {
-        RemoveEntity((EEntity *)(*(int *)(m_30 + (K(0) << 2))), 0);
+        RemoveEntity(*(int *)(m_30 + (K(0) << 2)), 0);
+    }
+}
+
+// ETriggerWithContents::NotifyMoved(EBox3 const&)
+int ETriggerWithContents::NotifyMoved(const EBox3 &box3)
+{
+    S8 v190;
+    int v148;
+    S8 v144;
+    int v140;
+    int v106;
+    int v102;
+    int v96;
+    int v85;
+    int v80;
+    int v43;
+    S16 v38;
+    int v34;
+    int v24;
+    int v19;
+    int v8;
+    int v157;
+    int v153;
+    int v117;
+    int v113;
+    int v94;
+    int v93;
+    int v92;
+    int v91;
+    unsigned char v83;
+    S8 v70;
+    int v59;
+    int v45;
+    int v39;
+    S12 v28;
+    S36 v26;
+    int v21;
+    S12 v11;
+    int v5;
+
+    v113 = TlsGetValue(g_795868);
+    if (v113 != (int)&g_795870_c) {
+        v117 = 0;
+    }
+    if (v113 != 0) {
+        v153 = v113;
+        goto L_485e35;
+    }
+    v153 = (int)&g_795870_c;
+    L_485e35:;
+    v157 = m_24;
+    ((Unk *)&v26)->Func_0040ca80(v157, (int)&box3, 1, v153, -1, 0);  // ECollisionManager::CollideeInfo::Iter::Iter(ECollisionManager*, EBox3 const&, ECollideeType, EMemStack&, unsigned int, bool)
+    v8 = TlsGetValue(g_795868);
+    if (v8 != (int)&g_795870_c) {
+        v19 = 0;
+    }
+    if (v8 != 0) {
+        v24 = v8;
+        goto L_485e9b;
+    }
+    v24 = (int)&g_795870_c;
+    L_485e9b:;
+    v39 = 0;
+    ((Unk *)&v28)->Func_00408d40(v24);
+    v45 = ((Unk *)(*(int *)&v28))->Func_00408ca0(0, 4);
+    for (; Bool((int)(v21 != -1)); ((Unk *)&v26)->Func_0040cc40()) {  // ECollisionManager::CollideeInfo::Iter::Advance()
+        v59 = *(int *)(*(int *)((*(int *)&v26) + 16) + v5 * 12 + 4);
+        v34 = *(int *)(v59 + 16);
+        if (!Bool((int)((K(128) & *(int *)(v34 + 84)) != 0))) {
+            continue;
+        }
+        if (((V2_bi *)this)->Call(v59)) {
+            ((Unk *)&v45)->Func_00412e60((int)&v59);
+        }
+    }
+    v70.m[0] = (int)this + 40;
+    v70.m[1] = 0;
+    for (; Bool((int)((unsigned int)v70.m[1] < ((unsigned int)*(int *)v70.m[0] >> 5 & 0x7ffffff))); v70.m[1] = v70.m[1] + 1) {
+        v83 = 0;
+        v92 = (int)&v45;
+        v91 = 0;
+        for (; v43 = *(int *)(v92 + 4), Bool((int)((unsigned int)v91 < v43)); v91 = v91 + 1) {
+            v80 = ((Iter<0, 8, 4> *)&v70)->At();
+            if (*(int *)v80 == *(int *)((Iter<0, 0, 4> *)&v92)->At()) {
+                *(int *)((Iter<0, 0, 4> *)&v92)->At() = 0;
+                v83 = 1;
+                break;
+            }
+        }
+        if (!v83) {
+            BroadcastEnterExit(g_77eeb4, *(int *)((Iter<0, 8, 4> *)&v70)->At(), 0);
+            ((Unk *)v70.m[0])->Func_00488b10(v70.m[1], 1);
+            v70.m[1] = v70.m[1] - 1;
+        }
+    }
+    v94 = (int)&v45;
+    v93 = 0;
+    for (; v85 = *(int *)(v94 + 4), Bool((int)((unsigned int)v93 < v85)); v93 = v93 + 1) {
+        if (*(int *)((Iter<0, 0, 4> *)&v94)->At() != 0) {
+            v96 = ((Iter<0, 0, 4> *)&v94)->At();
+            v148 = (int)this + 40;
+            v102 = ((Unk *)v148)->Func_00408bc0(4, 1, 0);
+            if (K(1)) {
+                v106 = v102;
+                for (; v106 < v102 + 1; v106 = v106 + 1) {
+                    v140 = *(int *)(v148 + 8) + v106 * 4;
+                }
+            }
+            ((int *)m_30)[v102] = *(int *)v96;
+            BroadcastEnterExit(g_77eeb0, *(int *)((Iter<0, 0, 4> *)&v94)->At(), 0);
+        }
+    }
+    ((Unk *)&v28)->Func_00408db0();
+    return ((Unk *)&v26)->Func_0040cb10();  // ECollisionManager::CollideeInfo::Iter::~Iter()
+}
+
+// ETriggerWithContents::CleanupReferences()
+void ETriggerWithContents::CleanupReferences()
+{
+    S20 v21;
+    int v11;
+    S8 v5;
+
+    Func_00485720();  // ETriggerBase::CleanupReferences()
+    v5.m[0] = (int)this + 40;
+    v5.m[1] = 0;
+    for (; Bool((int)((unsigned int)v5.m[1] < ((unsigned int)*(int *)v5.m[0] >> 5 & 0x7ffffff))); v5.m[1] = v5.m[1] + 1) {
+        v11 = ((Iter<0, 8, 4> *)&v5)->At();
+        if (Bool((int)((*(int *)(*(int *)v11 + 100) & 3) != 0))) {
+            ((Unk *)&v5)->Func_0046dcc0();
+            v5.m[1] = v5.m[1] - 1;
+        }
+    }
+}
+
+// ETriggerWithContents::AddEntity(EEntity*, EVec3*)
+void ETriggerWithContents::AddEntity(EEntity *entity, EVec3 *vec3)
+{
+    int v39;
+    S32 v28;
+    int v26;
+    int v21;
+    S8 v11;
+    unsigned char v5;
+
+    v5 = 0;
+    v11.m[0] = (int)this + 40;
+    v11.m[1] = 0;
+    for (; Bool((int)((unsigned int)v11.m[1] < ((unsigned int)*(int *)v11.m[0] >> 5 & 0x7ffffff))); v11.m[1] = v11.m[1] + 1) {
+        if (*(int *)((Iter<0, 8, 4> *)&v11)->At() == (int)entity) {
+            v5 = 1;
+            break;
+        }
+    }
+    if (!v5) {
+        v39 = (int)this + 40;
+        v21 = ((Unk *)v39)->Func_00408bc0(4, 1, 0);
+        v26 = *(int *)(v39 + 8) + v21 * 4;
+        v26 != 0 ? (*(int *)v26 = (int)entity, v26) : 0;
+        BroadcastEnterExit(g_77eeb0, (int)entity, (int)vec3);
+    }
+}
+
+// ETriggerWithContents::RemoveEntity(EEntity*, EVec3*)
+void ETriggerWithContents::RemoveEntity(EEntity *entity, EVec3 *vec3)
+{
+    S8 v26;
+    S60 v21;
+    S8 v11;
+    unsigned char v5;
+
+    v5 = 0;
+    v11.m[0] = (int)this + 40;
+    v11.m[1] = 0;
+    for (; Bool((int)((unsigned int)v11.m[1] < ((unsigned int)*(int *)v11.m[0] >> 5 & 0x7ffffff))); v11.m[1] = v11.m[1] + 1) {
+        if (*(int *)((Iter<0, 8, 4> *)&v11)->At() == (int)entity) {
+            ((Unk *)&v11)->Func_0046dcc0();
+            v5 = 1;
+            break;
+        }
+    }
+    if (v5) {
+        BroadcastEnterExit(g_77eeb4, (int)entity, (int)vec3);
+    }
+}
+
+// ETriggerWithContents::BroadcastEnterExit(char const*, EEntity*, EVec3*) const
+void ETriggerWithContents::BroadcastEnterExit(const char *str, EEntity *entity, EVec3 *vec3)
+{
+    int v28;
+    S8 v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v5 = ((V12_i *)this)->Call();
+    v11 = vec3 != 0 ? (int)"SHfff" : (int)"SH";
+    if (v5 == 0) {
+        v5 = m_20;
+        v11 = vec3 != 0 ? (int)"HHfff" : (int)"HH";
+    }
+    v21 = entity != 0 ? (int)Enum(*(int *)((int)entity + 12)) : 0;
+    v26.m[0] = (int)this + 16;
+    v26.m[1] = 0;
+    for (; Bool((int)((unsigned int)v26.m[1] < ((unsigned int)*(int *)v26.m[0] >> 5 & 0x7ffffff))); v26.m[1] = v26.m[1] + 1) {
+        v28 = *(int *)((Iter<0, 8, 4> *)&v26)->At();
+        if (vec3 != 0) {
+            Func_005cfee0(v28, (int)str, v21, 0, v11, v5, Slot(m_20), *(float *)vec3, *(float *)((int)vec3 + 4), *(float *)((int)vec3 + 8));
+        } else {
+            Func_005cfee0(v28, (int)str, v21, 0, v11, v5, Slot(m_20));
+        }
     }
 }
 
@@ -908,10 +1395,10 @@ void ETriggerSphere::ProcessIntersection(const ESweepHitQuery &sweepHitQuery, in
     v91 = m_4c + v11;
     v5 = ((Unk *)((Unk *)&v21)->Func_00401e20((int)&v39, (int)this + 64))->Func_00422a10() < (float)(v91 * v91) ? true : false;
     if (v5) {
-        ((ETriggerWithContents *)this)->AddEntity((EEntity *)(*(int *)&sweepHitQuery), 0);
+        ((ETriggerWithContents *)this)->AddEntity(*(int *)&sweepHitQuery, 0);
         return;
     }
-    ((ETriggerWithContents *)this)->RemoveEntity((EEntity *)(*(int *)&sweepHitQuery), 0);
+    ((ETriggerWithContents *)this)->RemoveEntity(*(int *)&sweepHitQuery, 0);
 }
 
 // ETriggerSphere::GetCollisionBoundingBox() const
@@ -1131,7 +1618,7 @@ int ETriggerMesh::RequestRender()
     v21 = *(int *)(*(int *)(m_34 + 24) + 128);
     ((ECollisionTree *)v21)->RequestRender(*(const EMat4 *)v11, (COLLISIONPOLYSTYLE)0, *(const EVec4 *)&g_786bb4_f, 0);
     ((ECollisionTree *)v21)->RequestRender(*(const EMat4 *)v11, (COLLISIONPOLYSTYLE)3, *(const EVec4 *)&g_786ba4_f, 0);
-    return ((ETriggerBase *)this)->RequestRenderListenerNames("Mesh Trig", *(const EVec3 *)(v11 + 48));
+    return ((ETriggerBase *)this)->RequestRenderListenerNames("Mesh Trig", v11 + 48);
 }
 
 int Class_00407c90::Func_004888e0()

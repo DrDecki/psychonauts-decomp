@@ -23,15 +23,23 @@ extern char g_707174_c;
 extern char g_7878a8_c;
 extern char g_7878b8_c;
 extern char g_7878c4_c;
+extern char g_7878d0_c;
 extern float g_703a74_f;
+extern float g_707130_f;
+extern float g_707134_f;
+extern float g_707138_f;
+extern float g_70713c_f;
 extern float g_707144_f;
 extern float g_70714c_f;
 extern float g_786cf0_f;
 extern float g_7878e4_f;
+extern float g_7878f0_f;
+extern float g_7878f4_f;
 extern int g_787868;
 extern int g_78786c;
 extern int g_787870;
 extern int g_787874;
+extern int g_787878;
 extern int g_78787c;
 extern int g_787880;
 extern int g_787884;
@@ -40,6 +48,11 @@ extern int g_78788c;
 extern int g_787898;
 extern int g_7878a0;
 extern int g_78bc20;
+
+struct D_004b4df0 {
+    ~D_004b4df0();
+    void operator delete(void *p) { _aligned_free(p); }
+};
 
 // classes with a virtual destructor, the number is its slot
 struct DV0 {
@@ -69,6 +82,38 @@ struct V8_b {
     virtual void v5();
     virtual void v6();
     virtual void v7();
+    virtual bool Call();
+};
+struct V29_b {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual void v19();
+    virtual void v20();
+    virtual void v21();
+    virtual void v22();
+    virtual void v23();
+    virtual void v24();
+    virtual void v25();
+    virtual void v26();
+    virtual void v27();
+    virtual void v28();
     virtual bool Call();
 };
 struct V31_i {
@@ -105,6 +150,42 @@ struct V31_i {
     virtual void v30();
     virtual int Call();
 };
+struct V33_i {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual void v19();
+    virtual void v20();
+    virtual void v21();
+    virtual void v22();
+    virtual void v23();
+    virtual void v24();
+    virtual void v25();
+    virtual void v26();
+    virtual void v27();
+    virtual void v28();
+    virtual void v29();
+    virtual void v30();
+    virtual void v31();
+    virtual void v32();
+    virtual int Call();
+};
 
 // member functions of any class
 struct Unk {
@@ -119,6 +200,9 @@ struct Unk {
     int Func_004139f0(int, float);
     int Func_00413a90(int);
     int Func_00413e20(int, float);
+    int Func_00420210();
+    bool Func_00420920(int);
+    float Func_00422a10();
     int Func_00454830(int);
     int Func_0049c0e0(int);
     int Func_004a5f40(int);
@@ -150,6 +234,7 @@ struct Unk {
     int Func_004b4cc0();
     int Func_004b4d20(int, int, int, int);
     void Func_004b4df0();
+    int Func_004b4e90();
     void Func_004b5070();
     void Func_004b5110(int, int, int);
     int Func_004fa580(int);
@@ -164,6 +249,7 @@ bool Func_004adce0(int, int);
 int Func_004aedb0(int, int);
 int Func_004b5250(float, float, float, float);
 int Func_006ed06e(int, int, int);
+int Func_006ed156(int, int, int);
 int RGBA_Lerp(unsigned int, unsigned int, float);
 int RGBA_Sub(unsigned int, unsigned int);
 
@@ -363,6 +449,22 @@ public:
     int m_18;
 };
 
+class Class_004b4e90 : public Unk {
+public:
+    int Func_004b4e90();
+
+    char pad0[0xc];
+    int m_c;
+    int m_10;
+    int m_14;
+    int m_18;
+    char pad1c[0x4];
+    int m_20;
+    int m_24;
+    int m_28;
+    int m_2c;
+};
+
 class Class_004b5070 : public Unk {
 public:
     void Func_004b5070();
@@ -378,6 +480,7 @@ public:
 
 class ECamera : public Unk {
 public:
+    float CalculateScreenDiagonal(const EBox3 &);
     int CalculateScreenRect(int, int);
 };
 
@@ -385,6 +488,12 @@ class EEntity : public Unk {
 public:
     int CleanupReferences();
     int Construct(EDomain *, const char *);
+    int Destruct();
+};
+
+class EEntityIter : public Unk {
+public:
+    int Construct(int, int, int);
     int Destruct();
 };
 
@@ -423,6 +532,7 @@ public:
     void SetNumStages(unsigned int a0);
     void SetTexAnimInfo(int a0, int a1, int a2, float a3, bool a4);
     void GetTexAnimInfo(int a0, int a1, int a2, int a3);
+    float CalcVisibility(const EBox3 &box3);
     void SetInitialParticles(int a0);
     void SetMaxStartOffset(float a0);
     void SetStartColor(float a0, float a1, float a2, float a3);
@@ -526,9 +636,11 @@ public:
 class EParticleManager : public Unk {
 public:
     int Construct();
+    void Destruct();
     void Shutdown();
     static void StaticCleanupReferences();
     int GetMemUsage();
+    int DebugDumpParticles(bool a0, bool a1);
     void ResetFrame();
     void StartRender();
     int DrawEmitter_004aee00(int a0);
@@ -546,6 +658,7 @@ public:
     int DrawRotatedQuadSprites(EParticleEmitterEntity *, int, int, int, unsigned int **);
     int InterleaveEmitters(EParticleEmitterEntity *);
     int SetRenderState(EParticleEmitterEntity *);
+    void Part_004ad0d0_1();
 
     int m_0;
     int m_4;
@@ -586,6 +699,9 @@ public:
 
 class SingletonDFConsole : public Unk {
 public:
+    static int AddStringf(const char *, double);
+    static int AddStringf(const char *, int);
+    static int AddStringf(const char *, int, int);
     static int AddStringf(const char *, int, int, int, int, int);
 };
 
@@ -963,6 +1079,54 @@ void EParticleEmitterEntity::GetTexAnimInfo(int a0, int a1, int a2, int a3)
     *(int *)a1 = 0;
     *(int *)a2 = 0;
     *(float *)a3 = 0.0f;
+}
+
+// EParticleEmitterEntity::CalcVisibility(EBox3 const&)
+float EParticleEmitterEntity::CalcVisibility(const EBox3 &box3)
+{
+    float v92;
+    S12 v91;
+    int v83;
+    int v70;
+    S12 v59;
+    S12 v45;
+    S12 v39;
+    float v28;
+    float v26;
+    float v21;
+    float v11;
+    float v5;
+
+    v5 = ((ECamera *)((GameApp *)g_78bc20)->GetRenderCamera())->CalculateScreenDiagonal(box3);
+    if (v5 <= g_707134_f) {
+        v21 = 0.0f;
+    } else {
+        if (v5 < g_707130_f) {
+            v21 = (v5 - g_707134_f) * g_7878f0_f;
+        } else {
+            v21 = 1.0f;
+        }
+    }
+    v70 = ((GameApp *)g_78bc20)->GetRenderCamera();
+    *(S12 *)&v45 = *(S12 *)(v70 + 8);
+    v83 = m_10;
+    *(S12 *)&v39 = *(S12 *)(v83 + 64);
+    v26 = ((Unk *)((Unk *)&v39)->Func_00401e20((int)&v59, (int)&v45))->Func_00422a10();
+    if (v26 >= KD((float)(g_70713c_f * g_70713c_f))) {
+        v11 = 0.0f;
+    } else {
+        if (v26 > KD((float)(g_707138_f * g_707138_f))) {
+            v92 = v26;
+            __asm { fld v92
+            fsqrt
+            fstp v92 }
+            v28 = v92;
+            v11 = 1.0f - (v28 - g_707138_f) * g_7878f4_f;
+        } else {
+            v11 = 1.0f;
+        }
+    }
+    return v11 > v21 ? v11 : v21;
 }
 
 int EMeshEmitterEntity::Func_004a6950(int a0)
@@ -1576,6 +1740,31 @@ int EParticleManager::Construct()
     return (int)this;
 }
 
+inline void EParticleManager::Part_004ad0d0_1()
+{
+    int v21;
+    int v11;
+    v21 = 4;
+    v11 = (int)this + 172;
+    v11 = K(68) * v21 + v11;
+    while ((v21 = v21 - 1) >= 0) {
+        v11 = v11 - 68;
+    }
+}
+
+// EParticleManager::~EParticleManager()
+void EParticleManager::Destruct()
+{
+    int v5;
+
+    v5 = m_4;
+    _aligned_free((void *)v5);
+    m_4 = 0;
+    delete (D_004b4df0 *)m_0;
+    m_0 = 0;
+    Part_004ad0d0_1();
+}
+
 // EParticleManager::Shutdown()
 void EParticleManager::Shutdown()
 {
@@ -1598,6 +1787,60 @@ void EParticleManager::StaticCleanupReferences()
 int EParticleManager::GetMemUsage()
 {
     return g_78786c * 20 + (g_787870 << 5) + (g_787874 << 6);
+}
+
+// EParticleManager::DebugDumpParticles(bool, bool)
+int EParticleManager::DebugDumpParticles(bool a0, bool a1)
+{
+    unsigned char v113;
+    int v94;
+    int v93;
+    int v92;
+    int v91;
+    S12 v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    SingletonDFConsole::AddStringf("Num emitters = %d\n", g_787868);
+    SingletonDFConsole::AddStringf("Allocations", g_787868);
+    SingletonDFConsole::AddStringf("===========", g_787868);
+    SingletonDFConsole::AddStringf("\tNormal particles = %d (%d line)", g_78786c, g_787878);
+    SingletonDFConsole::AddStringf("\tRotated particles = %d", g_787870);
+    SingletonDFConsole::AddStringf("\tAnimated particles = %d\n", g_787874);
+    SingletonDFConsole::AddStringf("Total mem usage = %.2f MB", (float)(unsigned int)GetMemUsage() / 1048576.0f);
+    v45 = *(int *)(g_78bc20 + 0x1cc);
+    v59 = *(int *)v45;
+    v70 = *(int *)(v59 + 0x168);
+    v5 = v70;
+    ((EEntityIter *)&v28)->Construct(v5, 1, 0);
+    for (; v91 = v26, Bool((int)((unsigned int)v21 < ((unsigned int)*(int *)v91 >> 5 & 0x7ffffff))); ((Unk *)&v28)->Func_00420210()) {  // EEntityIter::operator++()
+        v92 = *(int *)((Iter<4, 8, 8> *)&v28)->At();
+        v93 = *(int *)(v92 + 28);
+        if (v93 == (int)&g_7878d0_c) {
+            v113 = 1;
+        } else {
+            if (K(0)) {
+                v113 = 0;
+            } else {
+                v94 = *(int *)(v92 + 28);
+                v113 = ((Unk *)v94)->Func_00420920((int)&g_7878d0_c);  // EEntity::EClassInfo::IsSubclassOf(EEntity::EClassInfo const*) const
+            }
+        }
+        if (v113) {
+            v39 = *(int *)((Iter<4, 8, 8> *)&v28)->At();
+            if ((!a0 || ((V29_b *)v39)->Call()) && (!a1 || Slot(*(int *)(v39 + 168)) != 0)) {
+                ((V33_i *)v39)->Call();
+            }
+        }
+    }
+    return ((EEntityIter *)&v28)->Destruct();
 }
 
 bool Func_004adce0(int a0, int a1)
@@ -2310,6 +2553,60 @@ void Class_004b4df0::Func_004b4df0()
         _aligned_free((void *)v21);
         m_18 = 0;
     }
+}
+
+int Class_004b4e90::Func_004b4e90()
+{
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    if (m_10 == m_c && (m_2c & 1)) {
+        v26 = m_c << 1;
+        v70 = m_28;
+        v39 = (int)_aligned_malloc(v26 * 20, 16);
+        v21 = v39;
+        if (v21 != 0) {
+            Func_006ed156(v21, m_18, m_c * 20);  // msvcr90.dll!memcpy
+            v45 = m_18;
+            _aligned_free((void *)v45);
+            m_18 = v21;
+            v28 = m_c;
+            for (; v28 < v26; v28 = v28 + 1) {
+                *(int *)(v28 * 20 + m_18) = 0;
+            }
+            m_c = v26;
+        }
+    }
+    v5 = m_20;
+    v11 = v5 * 20 + m_18;
+    for (; v5 < m_c; v5 = v5 + 1, v11 = v11 + 20) {
+        if (Bool((int)(*(int *)v11 != 0))) {
+            continue;
+        }
+        v59 = v11;
+        v59 != 0 ? (memset(&*(S20 *)v59, 0, 20), v59) : 0;
+        v83 = m_24;
+        m_24 = m_24 + 1;
+        *(int *)v11 = K(v83 << 16 | v5 & 0xffff);
+        if (m_24 == 0) {
+            m_24 = -0x8000;
+        }
+        m_10 = m_10 + 1;
+        m_20 = v5 + 1;
+        if (m_14 < v5) {
+            m_14 = v5;
+        }
+        return *(int *)v11;
+    }
+    return 0;
 }
 
 void Class_004b5070::Func_004b5070()

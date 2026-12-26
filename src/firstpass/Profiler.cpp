@@ -24,19 +24,15 @@ int StringToLower(double);
 class Class_006a72b0 : public Unk {
 public:
     int Func_006a72b0();
+    void Func_006a73f0();
+
+    char pad0[0x68];
+    int m_68;
 };
 
 class Class_006a7310 : public Unk {
 public:
     float Func_006a7310(int a0, int a1);
-};
-
-class Class_006a73f0 : public Unk {
-public:
-    void Func_006a73f0();
-
-    char pad0[0x68];
-    int m_68;
 };
 
 class EFileManager : public Unk {
@@ -106,7 +102,7 @@ int Func_006a7390(int a0, int a1)
     return 0;
 }
 
-void Class_006a73f0::Func_006a73f0()
+void Class_006a72b0::Func_006a73f0()
 {
     int v11;
     double v5;

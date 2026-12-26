@@ -2217,6 +2217,7 @@ int Func_006a6f20(int);
 int Func_006ecd7e(int);
 int Func_006ecd84(int, int);
 int Func_006ed06e(int, int, int);
+int Func_006ed156(int, int, int);
 
 class Class_00407c90 : public Unk {
 public:
@@ -2269,6 +2270,22 @@ public:
     int m_4;
     char pad8[0x14];
     int m_1c;
+};
+
+class Class_006901b0 : public Unk {
+public:
+    int Func_006901b0();
+
+    char pad0[0xc];
+    int m_c;
+    int m_10;
+    int m_14;
+    int m_18;
+    char pad1c[0x4];
+    int m_20;
+    int m_24;
+    int m_28;
+    int m_2c;
 };
 
 class Class_00690410 : public Unk {
@@ -2355,6 +2372,7 @@ public:
     void ResumeNonMenu();
     void PauseNonBubble();
     void ResumeNonBubble();
+    void SetDesiredCategoryVolume(SOUNDCATEGORY a0, float a1, float a2);
     void SetCategoryVolume(SOUNDCATEGORY a0, float a1);
     void SetMusicVolume(float a0, float a1);
     void SetFXVolume(float a0, float a1);
@@ -3374,6 +3392,31 @@ void EISACTSoundManager::ResumeNonBubble()
     ((V32_ii *)this)->Call(6);
     ((V32_ii *)this)->Call(7);
     ((V32_ii *)this)->Call(9);
+}
+
+// EISACTSoundManager::SetDesiredCategoryVolume(SOUNDCATEGORY, float, float)
+void EISACTSoundManager::SetDesiredCategoryVolume(SOUNDCATEGORY a0, float a1, float a2)
+{
+    float v11;
+    float v5;
+
+    if (!((V18_b *)this)->Call()) {
+        return;
+    }
+    v5 = a1;
+    if (a1 > g_71d22c_f) {
+        v11 = (float)log10(a1) * 2e+01f;
+        v11 = g_781c48_f_a[(int)a0] + (m_34 ? g_781c78_f_a[(int)a0] : 0.0f) + v11;
+        a1 = (float)(double)RetF(pow(K(1e+01f), (float)(v11 * 0.05f)));
+    } else {
+        v11 = -5e+03f;
+    }
+    g_781cd8_f_a[(int)a0] = a1;
+    g_793354_f_a[(int)a0] = a2;
+    if (a2 > 0.0f) {
+        return;
+    }
+    ((V38_iif *)this)->Call((int)a0, a1);
 }
 
 // EISACTSoundManager::SetCategoryVolume(SOUNDCATEGORY, float)
@@ -4401,6 +4444,60 @@ int Class_00407c90::Func_00690150()
     }
     Func_00408960(4, 0);
     return Func_00408960(0, 0);
+}
+
+int Class_006901b0::Func_006901b0()
+{
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    if (m_10 == m_c && (m_2c & 1)) {
+        v26 = m_c << 1;
+        v70 = m_28;
+        v39 = (int)_aligned_malloc(v26 * 20, 16);
+        v21 = v39;
+        if (v21 != 0) {
+            Func_006ed156(v21, m_18, m_c * 20);  // msvcr90.dll!memcpy
+            v45 = m_18;
+            _aligned_free((void *)v45);
+            m_18 = v21;
+            v28 = m_c;
+            for (; v28 < v26; v28 = v28 + 1) {
+                *(int *)(v28 * 20 + m_18) = 0;
+            }
+            m_c = v26;
+        }
+    }
+    v5 = m_20;
+    v11 = v5 * 20 + m_18;
+    for (; v5 < m_c; v5 = v5 + 1, v11 = v11 + 20) {
+        if (Bool((int)(*(int *)v11 != 0))) {
+            continue;
+        }
+        v59 = v11;
+        v59 != 0 ? ((ELoopingSound *)v59)->Construct() : 0;
+        v83 = m_24;
+        m_24 = m_24 + 1;
+        *(int *)v11 = K(v83 << 16) | v5 & 0xffff;
+        if (m_24 == 0) {
+            m_24 = -0x8000;
+        }
+        m_10 = m_10 + 1;
+        m_20 = v5 + 1;
+        if (m_14 < v5) {
+            m_14 = v5;
+        }
+        return *(int *)v11;
+    }
+    return 0;
 }
 
 void Class_00690410::Func_00690410()

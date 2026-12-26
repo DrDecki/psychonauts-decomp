@@ -7,8 +7,10 @@ struct S12 { int m[3]; };
 struct S16 { int m[4]; };
 struct S20 { int m[5]; };
 struct S24 { int m[6]; };
+struct S28 { int m[7]; };
 struct S32 { int m[8]; };
 struct S36 { int m[9]; };
+struct S40 { int m[10]; };
 struct S44 { int m[11]; };
 struct S48 { int m[12]; };
 struct S60 { int m[15]; };
@@ -19,6 +21,8 @@ extern char g_704dfc_c;
 extern char g_704e34_c;
 extern char g_791508_c;
 extern float g_704dc4_f;
+extern float g_704dcc_f;
+extern float g_704dd0_f;
 extern float g_704e90_f;
 extern float g_786af8_f;
 extern float g_786afc_f;
@@ -37,9 +41,12 @@ extern float g_786b2c_f;
 extern float g_786b30_f;
 extern float g_786b34_f;
 extern float g_786b3c_f;
+extern int g_704dd8_a[];
 extern int g_704eb8_a[];
 extern int g_77ecac;
 extern int g_77ecfc;
+extern int g_77edc0;
+extern int g_77edc4;
 extern int g_786b38;
 extern int g_786b40;
 extern int g_78bc1c;
@@ -76,13 +83,19 @@ struct Unk {
     int Func_004130b0(int);
     int Func_00413100(int);
     int Func_00413150(float);
+    float Func_00413310();
     int Func_00413410(int);
+    float Func_00413530();
+    int Func_004138a0(int, int);
     int Func_004156d0(int);
+    int Func_00418b70(int, float);
     int Func_00418c80(int, int, int, int);
     int Func_00418c90(int, int, int, int);
     int Func_00418cb0(int, int);
     int Func_00445a90(float, float, float, float);
     int Func_00466d50();
+    int Func_00470480(int, int);
+    int Func_004709e0(int, float, unsigned char);
     int Func_00470d90(int);
     int Func_00475e50(float);
     int Func_00475ea0(int, float);
@@ -91,7 +104,18 @@ struct Unk {
 int Func_004135c0(int, float, int);
 int Phys_DrawHitAsSphere(ECollide &);
 void Phys_DrawHitAsTri(const ECollide &, int, bool);
-int Phys_DrawShadeLine(const EVec3 &, const EVec3 &, const EVec4 &);
+void Phys_DrawShadeLine(const EVec3 &, const EVec3 &, const EVec4 &);
+int Phys_DrawShadeLine(int, int, int);
+
+class Class_0046ca80 : public Unk {
+public:
+    int Func_004709e0(int a0, float a1, unsigned char a2);
+};
+
+class Class_00470480 : public Unk {
+public:
+    int Func_00470480(int a0, int a1);
+};
 
 class Class_00475e50 : public Unk {
 public:
@@ -152,9 +176,11 @@ class EPlayerPhysicsInt : public Unk {
 public:
     int Construct(EEntity *entity);
     int Func_00470d90(int a0);
+    int SetupDefaultCollision();
     int Move_PlayerGenericAir(EMat4 &mat4, float a1);
     int Move_Tightrope(EMat4 &mat4, int a1);
     int Move_Rail(EMat4 &mat4, float a1);
+    int Move_Canoe(EMat4 &mat4, float a1);
     int Move_Cantilever(EMat4 &mat4, float a1);
     int End(float a0);
     bool Collide_TryAutoMount(int a0, int a1, const EVec3 &vec3);
@@ -167,7 +193,6 @@ public:
     void handleMount(const ECollide &collide);
     void setHitEntityAndFlag(EEntity *entity, PhysicsStateFlag a1);
     void Collide_OOW_Kludge(EMat4 &mat4);
-    int SetupDefaultCollision();
     int handleHangPlane(int);
     int setHitEntityAndFlag(int, int);
 
@@ -181,10 +206,19 @@ public:
     int m_a4;
     char pada8[0xc];
     int m_b4;
-    char padb8[0x78];
+    char padb8[0x58];
+    int m_110;
+    char pad114[0x1c];
     float m_130;
-    char pad134[0x74];
+    char pad134[0x3c];
+    int m_170;
+    char pad174[0x34];
     int m_1a8;
+};
+
+class ERenderPatch : public Unk {
+public:
+    int Construct();
 };
 
 class EVec3 : public Unk {
@@ -197,6 +231,30 @@ class RailControlHandler : public Unk {
 public:
     int AlterDesiredHeight(float);
 };
+
+// Phys_DrawShadeLine(EVec3 const&, EVec3 const&, EVec4 const&)
+void Phys_DrawShadeLine(const EVec3 &vec3, const EVec3 &vec3_2, const EVec4 &vec4)
+{
+    S16 v91;
+    S60 v83;
+    S12 v70;
+    S12 v59;
+    S12 v45;
+    S12 v39;
+    S16 v28;
+    int v26;
+    int v21;
+    S12 v11;
+    int v5;
+
+    v21 = 3;
+    ((Unk *)&vec3_2)->Func_00401e20((int)&v11, (int)&vec3);
+    v5 = (int)&v11;
+    v26 = 0;
+    for (; v26 < 3; v26 = v26 + 1) {
+        ((Unk *)*(int *)(g_78bc20 + 0x1c4))->Func_00418c80(((Unk *)&vec3)->Func_00401dc0((int)&v70, Func_004135c0((int)&v59, K((float)v26 / 3.0f), v5)), ((Unk *)&vec3)->Func_00401dc0((int)&v45, Func_004135c0((int)&v39, KD((float)K(v26 + 1) / 3.0f), v5)), ((Unk *)&vec4)->Func_00418b70((int)&v28, RetF((float)K(v26 + 1) * 0.39999998f / 3.0f + 0.6f)), 0);
+    }
+}
 
 // Phys_DrawHitAsTri(ECollide const&, int, bool)
 void Phys_DrawHitAsTri(const ECollide &collide, int a1, bool a2)
@@ -339,7 +397,7 @@ int Phys_DrawHitAsSphere(ECollide &collide)
     v45 = 1.0f;
     v39 = 0.0f;
     v28 = 1.0f;
-    Phys_DrawShadeLine(*(const EVec3 *)((int)&collide + 8), *(const EVec3 *)((int)&collide + 20), *(const EVec4 *)&v26);
+    Phys_DrawShadeLine((int)&collide + 8, (int)&collide + 20, (int)&v26);
     v19 = *(float *)((int)&collide + 68);
     v8 = *(int *)(g_78bc20 + 0x1c4);
     *(S12 *)&v157 = *(S12 *)((int)&collide + 20);
@@ -465,6 +523,54 @@ void EPlayerPhysics::GetTriangleTop(unsigned char a0)
     ((V6_i *)this)->Call();
 }
 
+int Class_00470480::Func_00470480(int a0, int a1)
+{
+    S44 v94;
+    int v93;
+    int v92;
+    S8 v91;
+    S40 v83;
+    S12 v70;
+    int v59;
+    S12 v45;
+    S28 v39;
+    S12 v28;
+    S12 v26;
+    S12 v21;
+    int v11;
+    S12 v5;
+
+    *(S12 *)&v5 = *(S12 *)((int)this + 224);
+    ((ERenderPatch *)&v45)->Construct();
+    v11 = a1;
+    v93 = 3;
+    v92 = (int)&v28;
+    while ((v93 = v93 - 1) >= 0) {
+        *(float *)(v92 + 8) = 0.0f;
+        *(float *)(v92 + 4) = 0.0f;
+        *(float *)v92 = 0.0f;
+        v92 = v92 + 12;
+    }
+    v59 = 0;
+    for (; v59 < 3; v59 = v59 + 1) {
+        *(S12 *)((int)&v28 + v59 * 12) = *(S12 *)((Unk *)(g_704dd8_a[v59] * 12 + v11))->Func_00401e20((int)&v70, v59 * 12 + v11);
+    }
+    memcpy((void *)&v45, (void *)((Unk *)&v83)->Func_004138a0(v11, v11 + 12), 40);
+    if ((double)((Unk *)&v26)->Func_00413530() < ((Unk *)&v21)->Func_00413530()) {
+        if (((EVec3 *)&v26)->Dot(*(const EVec3 *)&v5) > 0.0f) {
+            ((Unk *)&v45)->Func_004130b0((int)&v26);
+            ((Unk *)&v39)->Func_004130b0((int)&v26);
+        }
+    } else {
+        if (((EVec3 *)&v21)->Dot(*(const EVec3 *)&v5) < 0.0f) {
+            ((Unk *)&v45)->Func_00413100((int)&v21);
+            ((Unk *)&v39)->Func_00413100((int)&v21);
+        }
+    }
+    memcpy((void *)a0, (void *)&v45, 40);
+    return a0;
+}
+
 // EPlayerPhysics::PlaneAlignTop(float, float)
 bool EPlayerPhysics::PlaneAlignTop(float a0, float a1)
 {
@@ -472,6 +578,83 @@ bool EPlayerPhysics::PlaneAlignTop(float a0, float a1)
 
     AlignToTriangleTop((int)&v5, (int)this + 0x184, a0, a1, -1.0f);
     return ((EPhysics *)this)->SafeSetAbsPosition((int)&v5, 3, 0);
+}
+
+int Class_0046ca80::Func_004709e0(int a0, float a1, unsigned char a2)
+{
+    S36 v144;
+    int v140;
+    S8 v106;
+    S60 v102;
+    int v96;
+    int v85;
+    S8 v80;
+    S12 v43;
+    S12 v38;
+    S12 v34;
+    S12 v24;
+    S12 v19;
+    S12 v8;
+    int v157;
+    S40 v153;
+    S12 v117;
+    int v113;
+    S12 v94;
+    S12 v93;
+    S12 v92;
+    S12 v91;
+    int v83;
+    S12 v70;
+    float v59;
+    int v45;
+    S12 v39;
+    S12 v28;
+    S12 v26;
+    float v21;
+    int v11;
+    S8 v5;
+
+    *(S12 *)&v11 = *(S12 *)((int)this + 224);
+    ((ERenderPatch *)&v39)->Construct();
+    v83 = (int)this + 0x184;
+    v96 = 3;
+    v85 = (int)&v93;
+    while ((v96 = v96 - 1) >= 0) {
+        *(float *)(v85 + 8) = 0.0f;
+        *(float *)(v85 + 4) = 0.0f;
+        *(float *)v85 = 0.0f;
+        v85 = v85 + 12;
+    }
+    v113 = 0;
+    for (; v113 < 3; v113 = v113 + 1) {
+        *(S12 *)((int)&v93 + v113 * 12) = *(S12 *)((Unk *)(g_704dd8_a[v113] * 12 + v83))->Func_00401e20((int)&v117, v113 * 12 + v83);
+    }
+    memcpy((void *)&v39, (void *)((Unk *)&v153)->Func_004138a0(v83, v83 + 12), 40);
+    v157 = (double)((Unk *)&v92)->Func_00413530() < ((Unk *)&v91)->Func_00413530() ? ((Unk *)&v92)->Func_00401e80((int)&v8, 0.5f) : ((Unk *)&v91)->Func_00401e80((int)&v19, -0.5f);
+    *(S12 *)&v94 = *(S12 *)v157;
+    ((Unk *)&v39)->Func_004130b0((int)&v94);
+    ((Unk *)&v28)->Func_004130b0((int)&v94);
+    *(S12 *)&v24 = *(S12 *)((int)this + 64);
+    v140 = ((Unk *)&v24)->Func_00401e20((int)&v34, (int)&v39);
+    v59 = ((EVec3 *)&v26)->Dot(*(const EVec3 *)v140);
+    if (a2) {
+        if (v59 > v21) {
+            v59 = v21;
+            goto L_470c22;
+        }
+        if (v59 < K(0.0f)) {
+            v59 = 0.0f;
+            goto L_470c22;
+        }
+        v59 = v59;
+    }
+    L_470c22:;
+    ((Unk *)&v39)->Func_00401dc0((int)&v70, Func_004135c0((int)&v38, v59, (int)&v26));
+    v45 = (int)this + 0x174;
+    ((Unk *)&v70)->Func_004130b0(((Unk *)v45)->Func_00401e80((int)&v43, a1));
+    ((EPhysics *)this)->SafeSetAbsPosition((int)&v70, 3, 0);
+    memcpy((void *)a0, (void *)&v39, 40);
+    return a0;
 }
 
 // EPlayerPhysicsInt::EPlayerPhysicsInt(EEntity*)
@@ -509,6 +692,63 @@ int EPlayerPhysicsInt::Func_00470d90(int a0)
         _aligned_free((void *)(int)this);
     }
     return (int)this;
+}
+
+// EPlayerPhysicsInt::SetupDefaultCollision()
+int EPlayerPhysicsInt::SetupDefaultCollision()
+{
+    float v43;
+    float v38;
+    float v34;
+    float v24;
+    float v19;
+    float v8;
+    float v157;
+    float v153;
+    float v117;
+    int v113;
+    S8 v94;
+    float v93;
+    float v92;
+    float v91;
+    float v83;
+    int v70;
+    S8 v59;
+    float v45;
+    float v39;
+    float v28;
+    float v26;
+    int v21;
+    S8 v11;
+    float v5;
+
+    v8 = 42.0f;
+    v39 = 0.0f;
+    v28 = v8;
+    v26 = 0.0f;
+    v19 = 42.0f;
+    *(S12 *)&v21 = *(S12 *)&v39;
+    v5 = v19;
+    *(S16 *)((int)this + 0x140) = *(S16 *)&v21;
+    v24 = K(g_704dc4_f - g_704dcc_f);
+    v92 = 0.0f;
+    v91 = v24;
+    v83 = 0.0f;
+    v34 = 4e+01f;
+    *(S12 *)&v70 = *(S12 *)&v92;
+    v45 = v34;
+    *(S16 *)((int)this + 0x150) = *(S16 *)&v70;
+    v38 = -g_704dd0_f;
+    v157 = 0.0f;
+    v153 = v38;
+    v117 = 0.0f;
+    v43 = 5e+01f;
+    *(S12 *)&v113 = *(S12 *)&v157;
+    v93 = v43;
+    *(S16 *)((int)this + 0x160) = *(S16 *)&v113;
+    m_170 = 2;
+    m_110 = 2;
+    return ((EPhysics *)this)->UpdateCollision();
 }
 
 // EPlayerPhysicsInt::Move_PlayerGenericAir(EMat4&, float)
@@ -577,6 +817,39 @@ int EPlayerPhysicsInt::Move_Rail(EMat4 &mat4, float a1)
         v26 = 0.0f;
         v21 = 0.0f;
         *(S12 *)((int)this + 128) = *(S12 *)&v28;
+    }
+    return 0;
+}
+
+// EPlayerPhysicsInt::Move_Canoe(EMat4&, float)
+int EPlayerPhysicsInt::Move_Canoe(EMat4 &mat4, float a1)
+{
+    int v59;
+    S12 v45;
+    float v39;
+    float v28;
+    S20 v26;
+    S12 v21;
+    S12 v11;
+    float v5;
+
+    *(S12 *)&v11 = *(S12 *)((int)this + 104);
+    v5 = ((Unk *)&v11)->Func_00413310();  // EVec3::Normalize
+    if (v5 > 0.0f) {
+        v39 = KD(v5) - (double)a1 * (*(float *)g_77edc0 * v5);
+        v28 = *(float *)g_77edc4;
+        if (v39 > v28) {
+            v5 = v28;
+            goto L_4723d6;
+        }
+        if (v39 < K(0.0f)) {
+            v5 = 0.0f;
+            goto L_4723d6;
+        }
+        v5 = v39;
+        L_4723d6:;
+        v59 = Func_004135c0((int)&v21, v5, (int)&v11);
+        *(S12 *)((int)this + 104) = *(S12 *)v59;
     }
     return 0;
 }

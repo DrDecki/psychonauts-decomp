@@ -10,13 +10,67 @@ struct S200 { int m[50]; };
 // globals, named after their address
 extern char g_70f334_c;
 extern char g_78cfa4_c;
+extern float g_70f32c_f;
+extern int g_77e9ec;
+extern int g_77e9f8;
 extern int g_78bc20;
+extern int g_78c994;
 extern int g_78cfb4;
 extern unsigned char g_78c990_b;
 
 // virtual functions of classes that are not known yet, the number is the slot in the vtable
 struct V0_ii {
     virtual int Call(int);
+};
+struct V12_iiii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual int Call(int, int, int);
+};
+struct V32_iiii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual void v19();
+    virtual void v20();
+    virtual void v21();
+    virtual void v22();
+    virtual void v23();
+    virtual void v24();
+    virtual void v25();
+    virtual void v26();
+    virtual void v27();
+    virtual void v28();
+    virtual void v29();
+    virtual void v30();
+    virtual void v31();
+    virtual int Call(int, int, int);
 };
 struct V50_isfii {
     virtual void v0();
@@ -75,7 +129,10 @@ struct V50_isfii {
 // member functions of any class
 struct Unk {
     float Func_00413310();
+    int Func_00421e00();
+    int Func_0046de70(int);
     int Func_004e5d70();
+    int Func_004e5d90();
     int Func_00507660(int);
     int Func_00560d00();
     int Func_00560d10();
@@ -86,20 +143,48 @@ struct Unk {
 unsigned char Func_005642a0(int, int, int);
 bool Func_00564390(int);
 
+class EBubbleControlHandler : public Unk {
+public:
+    bool IsPowerReady_Int(int, const char *, const char *, const char *, int);
+};
+
+class ECamera : public Unk {
+public:
+    int SetSecondaryTarget(int, int, int);
+    int SetTertiaryTarget(EMeshEntity *);
+};
+
 class EControlHandler : public Unk {
 public:
     int CleanupReferences();
     int Construct(GameApp *);
+    bool Deactivate();
+    bool InAction(int);
 };
 
 class EEntity : public Unk {
 public:
+    unsigned char GetValue_004218e0(const char *, int &);
     int SetEntityFlag(int, int);
     int getSplineController();
 };
 
+class ELightManager : public Unk {
+public:
+    int DeleteLight(ELight *);
+    int UnregisterLight(ELight *);
+};
+
+class EMeshEntity : public Unk {
+public:
+    int LoadAnim(const char *, float, int, int);
+    int SetAlpha(float, float);
+    bool SetNewActionEx_00440b30(int, int, int, int);
+};
+
 class EPhysics : public Unk {
 public:
+    int Collide_UnsetFlags();
     unsigned char SetAbsRotation_0046f2d0(int, int, int, int);
     int SetFlag(int, int);
 };
@@ -107,6 +192,11 @@ public:
 class EScriptObject : public Unk {
 public:
     unsigned char GetTableValue_005cb440(const char *, int);
+};
+
+class EScriptVM : public Unk {
+public:
+    int QueueScriptMessage_005cff50(const char *, const char *, EScriptObject *, EScriptObject *, EMessagePriority);
 };
 
 class ETKControlHandler : public Unk {
@@ -120,12 +210,15 @@ public:
     void CreateClaws();
     void DestroyClaws();
     void LevelCleanup();
+    bool Deactivate();
     bool IsActivationPressed(const Input &input, int a1);
+    bool ShouldCancel(const Input &input);
     int GetTKValue(EMeshEntity *meshEntity);
     void LoadMeshes(const char *str);
     void UnloadMeshes(const char *str);
     bool ActivateClaw();
     void SetAmbientPitch(float a0);
+    bool IsActivationPressed(int, int);
 
     int m_0;
     char pad4[0x22c];
@@ -143,7 +236,7 @@ public:
     unsigned char m_259;
     char pad25a[0xe];
     int m_268;
-    char pad26c[0x4];
+    int m_26c;
     int m_270;
     int m_274;
 };
@@ -151,6 +244,7 @@ public:
 class ETelekinesisEntity : public Unk {
 public:
     int LoadMeshes(const char *);
+    bool SetState(TKState);
     int UnloadMeshes(const char *);
 };
 
@@ -162,6 +256,7 @@ public:
 class GameApp : public Unk {
 public:
     int DelayedDelete_004fa190(EEntity *);
+    int GetCurrentCamera();
 };
 
 // ETKControlHandler::ETKControlHandler(GameApp*)
@@ -314,6 +409,96 @@ void ETKControlHandler::LevelCleanup()
     }
 }
 
+// ETKControlHandler::Deactivate()
+bool ETKControlHandler::Deactivate()
+{
+    unsigned char v38;
+    int v34;
+    int v24;
+    float v19;
+    int v8;
+    int v157;
+    unsigned char v153;
+    unsigned char v117;
+    unsigned char v113;
+    unsigned char v94;
+    int v93;
+    int v92;
+    int v91;
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    ((EControlHandler *)this)->Deactivate();
+    if (g_78c994 != 0) {
+        ((ELightManager *)*(int *)(g_78bc20 + 0x1b8))->UnregisterLight((ELight *)g_78c994);
+        ((ELightManager *)*(int *)(g_78bc20 + 0x1b8))->DeleteLight((ELight *)g_78c994);
+        g_78c994 = 0;
+    }
+    v5 = *(int *)(m_23c + 0x110);
+    if (g_78c990_b) {
+        if (v5 != 7) {
+            ((ETelekinesisEntity *)m_23c)->SetState((TKState)7);
+        }
+    } else {
+        if (v5 != 8 && v5 != 9) {
+            v21 = *(int *)(m_23c + 0x11c);
+            v11 = 0;
+            if (v21 != 0) {
+                v26 = *(int *)(v21 + 12);
+                if (v26 != 0) {
+                    v28 = *(int *)(v21 + 12);
+                    ((EScriptVM *)(g_78bc20 + 0x9a34))->QueueScriptMessage_005cff50("TKRelease", "2", (EScriptObject *)v28, 0, (EMessagePriority)0);
+                    ((EEntity *)v21)->GetValue_004218e0("Telekinesis", *(int *)&v11);
+                }
+                v39 = *(int *)(v21 + 16);
+                if ((*(int *)(v39 + 184) != 0 ? *(int *)(*(int *)(v39 + 184) + 64) : 0) == (v59 = *(int *)((v45 = *(int *)(m_23c + 0x128), v45) + 16), v59)) {
+                    ((Unk *)v21)->Func_00421e00();
+                    v70 = *(int *)(v21 + 16);
+                    ((Unk *)v70)->Func_0046de70(0);
+                }
+            }
+            ((ETelekinesisEntity *)m_23c)->SetState((TKState)7);
+            v83 = *(int *)(m_23c + 0x128);
+            ((EMeshEntity *)v83)->SetAlpha(0.0f, (float)(g_70f32c_f * 0.5f));
+            v91 = *(int *)(m_23c + 0x124);
+            ((EMeshEntity *)v91)->SetAlpha(0.0f, (float)(g_70f32c_f * 0.5f));
+            if (v11 != 3) {
+                v92 = *(int *)(m_23c + 0x128);
+                v19 = 0.0f;
+                v8 = 0;
+                v157 = -1;
+                v153 = 0;
+                v117 = 0;
+                v93 = 0;
+                ((EMeshEntity *)v92)->LoadAnim("Anims/DartNew/MeleeArms/TK/Drop.jan", 0.0f, 0, (int)&v19);
+            }
+        }
+    }
+    if (!((EControlHandler *)this)->InAction(g_77e9f8)) {
+        ((EMeshEntity *)Func_004e5d90())->SetNewActionEx_00440b30(g_77e9ec, 0, 1, 0);
+    }
+    v24 = Func_004e5d90();
+    v34 = *(int *)(v24 + 16);
+    ((EPhysics *)v34)->Collide_UnsetFlags();
+    ((ECamera *)((GameApp *)g_78bc20)->GetCurrentCamera())->SetSecondaryTarget(m_268, m_26c, 1);
+    ((ECamera *)((GameApp *)g_78bc20)->GetCurrentCamera())->SetTertiaryTarget((EMeshEntity *)(m_270));
+    v38 = *(unsigned char *)(m_23c + 0x2a0);
+    if (v38) {
+        ((V32_iiii *)Func_004e5d90())->Call(0, 1, 1);
+    }
+    ((V12_iiii *)*(int *)(g_78bc20 + 0x198))->Call(*(int *)(g_78bc20 + 0x841c), 0, 0);
+    m_274 = 0;
+    return true;
+}
+
 // ETKControlHandler::IsActivationPressed(Input const&, EPsiPower)
 bool ETKControlHandler::IsActivationPressed(const Input &input, int a1)
 {
@@ -324,6 +509,43 @@ bool ETKControlHandler::IsActivationPressed(const Input &input, int a1)
         return true;
     }
     return false;
+}
+
+// ETKControlHandler::ShouldCancel(Input const&)
+bool ETKControlHandler::ShouldCancel(const Input &input)
+{
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    float v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    if (*(unsigned char *)((int)&input + 29)) {
+        return true;
+    }
+    if (!m_255 && (*(unsigned char *)((int)&input + 28) || IsActivationPressed((int)&input, 1) || m_259) && (v11 = *(int *)(m_23c + 0x11c), v11) != 0 && ((v21 = *(int *)(m_23c + 0x110), v21) == 6 || (v26 = *(int *)(m_23c + 0x110), v26) == 4)) {
+        return true;
+    }
+    v5 = *(int *)(g_78bc20 + 0x823c);
+    if (IsActivationPressed((int)&input, 6)) {
+        v39 = 0;
+        v28 = 1.0f;
+        if (v39 == 0) {
+            v39 = (int)&v28;
+        }
+        ((EBubbleControlHandler *)v5)->IsPowerReady_Int(6, "PsiShieldDuration", "PsiShieldDuration", "lastShieldActivation", v39);
+        if ((bool)(*(float *)v39 > 0.0f ? 1 : 0)) {
+            return true;
+        }
+    }
+    if (!m_255 || *(unsigned char *)((int)&input + 21) > 32 && (v45 = *(int *)(v5 + K(1) * 116 + 0x2e4), v45) == 1 || *(unsigned char *)((int)&input + 18) > 32 && (v59 = *(int *)(v5 + K(0) * 116 + 0x2e4), v59) == 1 || *(unsigned char *)((int)&input + 23) > 32 && (v70 = *(int *)(v5 + K(2) * 116 + 0x2e4), v70) == 1) {
+        return false;
+    }
+    return true;
 }
 
 unsigned char Func_005642a0(int a0, int a1, int a2)

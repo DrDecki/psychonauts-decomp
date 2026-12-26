@@ -9,10 +9,25 @@ struct S24 { int m[6]; };
 struct S60 { int m[15]; };
 struct S104 { int m[26]; };
 
+struct N268 {
+    char m[268];
+    void *operator new[](unsigned int size) { return _aligned_malloc(size, 16); }
+};
+
 // globals, named after their address
 extern float g_7021cc_f;
 extern float g_703a04_f;
+extern int g_781d90;
 extern int g_78bc20;
+
+// virtual functions of classes that are not known yet, the number is the slot in the vtable
+struct V0_isii {
+    virtual int Call(const char *, int, int);
+};
+struct V1_i {
+    virtual void v0();
+    virtual int Call();
+};
 
 // member functions of any class
 struct Unk {
@@ -20,6 +35,7 @@ struct Unk {
     int Func_00408bc0(int, int, int);
     int Func_0040af40(int, int);
     int Func_0040ba30(int, int);
+    int Func_004202b0(int, int);
     int Func_00423220(int);
     int Func_00426da0(int);
     void Func_00426e00(int);
@@ -31,6 +47,7 @@ int Func_00426ee0(int);
 int Func_006ed156(int, int, int);
 unsigned char IsLongIcon(const char *);
 int get_line_count(int);
+int get_line_count(char **);
 
 class Class_00407c90 : public Unk {
 public:
@@ -55,10 +72,16 @@ public:
     unsigned short m_2;
 };
 
+class EFile : public Unk {
+public:
+    int ReadAndAlloc_006a9760(EArray<unsigned char> &);
+};
+
 class EFont : public Unk {
 public:
     int Construct();
     void Destruct();
+    int loadSpecialIcons();
     float GetStringHeight(const char *str, int a1, int a2);
     int GetCharRects(unsigned char a0);
     int GetBaseline(unsigned char a0);
@@ -70,6 +93,7 @@ public:
     float DisplayText2(float, float, int, int, int, int, int, int, float, int, int, float, int);
     int GetCharRects(int);
     int GetIconDimensions(float &, float &);
+    void Part_00423320_1(S8 &v39, int v28, unsigned char v70, int &v5, int &v11);
 
     int m_0;
     char pad4[0x100];
@@ -215,6 +239,66 @@ int get_line_count(int a0)
         *(int *)a0 = *(int *)a0 + 1;
     }
     return v5;
+}
+
+inline void EFont::Part_00423320_1(S8 &v39, int v28, unsigned char v70, int &v5, int &v11)
+{
+    int v93;
+    int v92;
+    v92 = ((Unk *)&v39)->Func_00408bc0(1, 1, 0);
+    (v93 = v28 + v92) ? (*(unsigned char *)v93 = v70, v93) : 0;
+    v5 = v28;
+    v11 = 0;
+}
+
+// EFont::loadSpecialIcons()
+int EFont::loadSpecialIcons()
+{
+    unsigned char v70;
+    int v59;
+    int v45;
+    S8 v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    Space<4>();
+    ((Unk *)&v39)->Func_004202b0(0, 0);
+    v21 = ((V0_isii *)g_781d90)->Call("WorkResource\\Textures\\icons\\UI_Icons\\IconPrefsPC.ini", 0x400, 1);
+    if (v21 == 0) {
+        m_124 = 0;
+        ((Unk *)&v39)->Func_00426fa0();
+        return ((Unk *)&v39)->Func_00408960(0, 0);
+    }
+    ((EFile *)v21)->ReadAndAlloc_006a9760(*(EArray<unsigned char> *)&v39);
+    ((V1_i *)v21)->Call();
+    v70 = 0;
+    Part_00423320_1(v39, v28, v70, v5, v11);
+    m_124 = get_line_count((char **)&v5);
+    Space<8>();
+    m_120 = K((int)new N268[m_124]);
+    v5 = v28;
+    v26 = 0;
+    while (v11 = Func_00426ee0((int)&v5), v11 != 0) {
+        v59 = (int)strtok((char *)v11, ",");
+        if (v59 == 0) {
+            break;
+        }
+        v45 = (int)strtok((char *)0, ",");
+        while (*(char *)v45 == 32) {
+            v45 = v45 + 1;
+        }
+        if (v45 == 0) {
+            break;
+        }
+        ((EUIIcon *)(v26 * 0x10c + m_120))->Load((const char *)v59, (const char *)v45);
+        v26 = v26 + 1;
+    }
+    ((Unk *)&v39)->Func_00426fa0();
+    return ((Unk *)&v39)->Func_00408960(0, 0);
+    Space<52>();
 }
 
 // EFont::GetStringHeight(char const*, int&, int&)

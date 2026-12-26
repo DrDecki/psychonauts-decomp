@@ -2,8 +2,15 @@
 
 #include "firstpass.h"
 
+struct S8 { int m[2]; };
+struct S12 { int m[3]; };
+struct S16 { int m[4]; };
+
+__declspec(align(16)) struct A64 { int m[16]; };
+
 // globals, named after their address
 extern char g_7130d4_c;
+extern char g_7933e0_c;
 extern float g_7130b8_f;
 extern int g_78bc20;
 
@@ -14,6 +21,7 @@ struct D_005ea4f0 {
 
 // member functions of any class
 struct Unk {
+    int Func_00418b70(int, float);
     int Func_005e9920(int);
     int Func_005ea420(const char *, int, int, int);
     int Func_005ea420(int, int, int, int);
@@ -25,6 +33,7 @@ struct Unk {
 };
 
 int Func_005cfee0(int, const char *, int, int, int);
+int Func_006ed156(int, int, int);
 
 class Class_005ea420 : public Unk {
 public:
@@ -52,6 +61,22 @@ public:
     int m_18;
 };
 
+class Class_005ea590 : public Unk {
+public:
+    int Func_005ea590();
+
+    char pad0[0xc];
+    int m_c;
+    int m_10;
+    int m_14;
+    int m_18;
+    char pad1c[0x4];
+    int m_20;
+    int m_24;
+    int m_28;
+    int m_2c;
+};
+
 class Class_005ea800 : public Unk {
 public:
     int Func_005ea800(int a0);
@@ -67,6 +92,7 @@ public:
     int Construct(EDomain *, const char *);
     int Destruct();
     unsigned char GetValue_004217f0(const char *, float &);
+    int ProcessFrame(float);
     int SetEntityFlag(int, int);
 };
 
@@ -80,6 +106,7 @@ public:
     int Init();
     void AddEntity(EMeshEntity *meshEntity, float a1);
     void RemoveEntity(EMeshEntity *meshEntity);
+    void ProcessFrame(float a0);
     int EndInvisibility();
     void CleanupReferences();
 
@@ -94,6 +121,8 @@ public:
 
 class EMeshEntity : public Unk {
 public:
+    float GetCurInvisibility();
+    float GetIdealInvisibility();
     int SetIdealInvisibility(float);
 };
 
@@ -255,6 +284,84 @@ void EInvisibilityEntity::RemoveEntity(EMeshEntity *meshEntity)
     }
 }
 
+// EInvisibilityEntity::ProcessFrame(float)
+void EInvisibilityEntity::ProcessFrame(float a0)
+{
+    int v38;
+    int v34;
+    S16 v24;
+    S16 v8;
+    int v157;
+    int v153;
+    S8 v117;
+    double v113;
+    int v94;
+    int v93;
+    int v92;
+    int v83;
+    int v70;
+    double v59;
+    int v45;
+    int v39;
+    S16 v28;
+    int v26;
+    float v21;
+    double v11;
+    A64 v5;
+
+    memcpy((void *)&v5, (void *)&g_7933e0_c, 64);
+    ((EEntity *)this)->ProcessFrame(a0);
+    v11 = *(double *)(g_78bc20 + 0x150);
+    v21 = v11;
+    v26 = 0;
+    v26 = *(int *)(m_70 + 24);
+    *(int *)((int)&v28 + 12) = 0;
+    for (; *(int *)((int)&v28 + 12) <= *(int *)(m_70 + 20); *(int *)((int)&v28 + 12) = *(int *)((int)&v28 + 12) + 1, v26 = v26 + 12) {
+        if (Bool((int)(*(int *)v26 != 0)) && *(float *)(v26 + 8) <= v21) {
+            if (*(int *)(v26 + 4) != 0) {
+                *(float *)((int)&v28 + 8) = ((EMeshEntity *)*(int *)(v26 + 4))->GetIdealInvisibility();
+                ((EMeshEntity *)*(int *)(v26 + 4))->SetIdealInvisibility(0.0f);
+                *(int *)((int)&v28 + 4) = *(int *)(g_78bc20 + 0x818c);
+                if (*(int *)(v26 + 4) == *(int *)((int)&v28 + 4) && *(float *)((int)&v28 + 8) > 0.0f) {
+                    (*(float *)&v28) = 0.0f;
+                    v39 = *(int *)(g_78bc20 + 0x818c);
+                    ((EEntity *)v39)->GetValue_004217f0("InvisibilityCoolDown", *(float *)&v28);
+                    v59 = *(double *)(g_78bc20 + 0x150);
+                    v70 = *(int *)(g_78bc20 + 0x818c);
+                    v83 = *(int *)(v70 + 12);
+                    ((EScriptObject *)v83)->SetTableValue_005cb4d0("lastInvisibilityActivation", ((*(float *)&v28) + v59));
+                    v92 = *(int *)(g_78bc20 + 0x818c);
+                    v93 = *(int *)(v92 + 12);
+                    Func_005cfee0(v93, "InvisibilityEnded", 0, 0, 0);
+                }
+            }
+            ((Unk *)m_70)->Func_005ea760(v26);
+        }
+    }
+    v94 = *(int *)(g_78bc20 + 0x818c);
+    if (((EMeshEntity *)v94)->GetCurInvisibility() == 0.0f) {
+        return;
+    }
+    v113 = *(double *)(g_78bc20 + 0x150);
+    *(float *)((int)&v117 + 4) = KD(v113) - m_74;
+    (*(float *)&v117) = 15.0f;
+    v153 = *(int *)(g_78bc20 + 0x818c);
+    v157 = *(int *)(v153 + 12);
+    ((EScriptVM *)(g_78bc20 + 0x9a34))->GetScriptTableValue_005d2390((const EScriptObject *)v157, "InvisibilityDuration", *(float *)&v117);
+    (*(float *)&v8) = 1.0f;
+    *(float *)((int)&v8 + 4) = 1.0f;
+    *(float *)((int)&v8 + 8) = 1.0f;
+    *(float *)((int)&v8 + 12) = 1.0f;
+    if ((*(float *)&v117) - 5.0f < *(float *)((int)&v117 + 4)) {
+        *(S16 *)&v8 = *(S16 *)((Unk *)&v8)->Func_00418b70((int)&v24, (((*(float *)&v117) - *(float *)((int)&v117 + 4)) / 5.0f));
+    }
+    if (*(float *)((int)&v117 + 4) > (*(float *)&v117)) {
+        return;
+    }
+    v34 = *(int *)(g_78bc20 + 0x818c);
+    v38 = *(int *)(v34 + 168);
+}
+
 // EInvisibilityEntity::EndInvisibility()
 int EInvisibilityEntity::EndInvisibility()
 {
@@ -337,6 +444,60 @@ void Class_005ea4f0::Func_005ea4f0()
         _aligned_free((void *)v21);
         m_18 = 0;
     }
+}
+
+int Class_005ea590::Func_005ea590()
+{
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    if (m_10 == m_c && (m_2c & 1)) {
+        v26 = m_c << 1;
+        v70 = m_28;
+        v39 = (int)_aligned_malloc(v26 * 12, 16);
+        v21 = v39;
+        if (v21 != 0) {
+            Func_006ed156(v21, m_18, m_c * 12);  // msvcr90.dll!memcpy
+            v45 = m_18;
+            _aligned_free((void *)v45);
+            m_18 = v21;
+            v28 = m_c;
+            for (; v28 < v26; v28 = v28 + 1) {
+                *(int *)(v28 * 12 + m_18) = 0;
+            }
+            m_c = v26;
+        }
+    }
+    v5 = m_20;
+    v11 = v5 * 12 + m_18;
+    for (; v5 < m_c; v5 = v5 + 1, v11 = v11 + 12) {
+        if (Bool((int)(*(int *)v11 != 0))) {
+            continue;
+        }
+        v59 = v11;
+        v59 != 0 ? (memset(&*(S12 *)v59, 0, 12), v59) : 0;
+        v83 = m_24;
+        m_24 = m_24 + 1;
+        *(int *)v11 = K(v83 << 16 | v5 & 0xffff);
+        if (m_24 == 0) {
+            m_24 = -0x8000;
+        }
+        m_10 = m_10 + 1;
+        m_20 = v5 + 1;
+        if (m_14 < v5) {
+            m_14 = v5;
+        }
+        return *(int *)v11;
+    }
+    return 0;
 }
 
 int Class_005ea800::Func_005ea800(int a0)

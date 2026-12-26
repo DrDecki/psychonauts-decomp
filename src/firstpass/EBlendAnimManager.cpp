@@ -8,14 +8,25 @@ struct S60 { int m[15]; };
 struct S260 { int m[65]; };
 struct S264 { int m[66]; };
 
+struct N2 {
+    char m[2];
+    void *operator new[](unsigned int size) { return _aligned_malloc(size, 16); }
+};
+
 // globals, named after their address
 extern int g_781d90;
+
+struct D_0048d0d0 {
+    ~D_0048d0d0();
+    void operator delete(void *p) { _aligned_free(p); }
+};
 
 // member functions of any class
 struct Unk {
     bool Func_0040b9a0();
     bool Func_0040b9f0();
     bool Func_0048ee50(int);
+    bool Func_0048eec0(int);
     int Func_0048efe0(int, int);
     int Func_0048f730();
     int Func_0048fae0(const char *, int, int, int);
@@ -34,6 +45,8 @@ struct Unk {
     void Func_004903c0();
     int Func_00490430();
     void Func_00490460();
+    void Func_00490490(int);
+    int Func_006aaf30(int, int, int);
 };
 
 int Func_006a6e10(int, int);
@@ -91,16 +104,7 @@ public:
     int m_c;
 };
 
-class Class_00490370 : public Unk {
-public:
-    void Func_00490370();
-
-    char pad0[0x4];
-    int m_4;
-    int m_8;
-};
-
-class Class_004903c0 : public Unk {
+class Class_004902b0 : public Unk {
 public:
     void Func_004903c0();
 
@@ -110,6 +114,15 @@ public:
     int m_c;
     int m_10;
     int m_14;
+};
+
+class Class_00490370 : public Unk {
+public:
+    void Func_00490370();
+
+    char pad0[0x4];
+    int m_4;
+    int m_8;
 };
 
 class Class_00490430 : public Unk {
@@ -128,9 +141,19 @@ public:
     int m_4;
 };
 
+class Class_00490490 : public Unk {
+public:
+    void Func_00490490(int a0);
+
+    int m_0;
+    int m_4;
+};
+
 class EBlendAnim : public Unk {
 public:
     int Construct();
+    int Destruct();
+    int notifySkelAnim();
 };
 
 class EBlendAnimManager : public Unk {
@@ -138,6 +161,7 @@ public:
     int Construct();
     int getBlendAnimCacheRef(const char *str);
     int getBlendAnim(const char *str);
+    bool releaseBlendAnim(EBlendAnim *blendAnim);
     bool purgeBlendAnim(const char *str);
     void GetMemUsage();
     int StartAsyncRequest();
@@ -147,6 +171,7 @@ public:
     void DoWork(int a0);
     void FinishAsyncRequests();
     int loadBlendAnim(const char *);
+    void Part_0048f660_1(int a0);
 
     char pad0[0x4];
     int m_4;
@@ -244,6 +269,26 @@ int EBlendAnimManager::getBlendAnim(const char *str)
         }
     }
     return v11;
+}
+
+inline void EBlendAnimManager::Part_0048f660_1(int a0)
+{
+    int v11;
+    v11 = *(int *)a0;
+    *(int *)(v11 + 32) = *(int *)(v11 + 32) - 1;
+}
+
+// EBlendAnimManager::releaseBlendAnim(EBlendAnim*)
+bool EBlendAnimManager::releaseBlendAnim(EBlendAnim *blendAnim)
+{
+    Space<8>();
+    Func_0048eec0((int)blendAnim);
+    ((EBlendAnim *)blendAnim)->notifySkelAnim();
+    if (!*(unsigned char *)((int)blendAnim + 0x110)) {
+        Part_0048f660_1((int)blendAnim);
+    }
+    delete (D_0048d0d0 *)blendAnim;
+    return true;
 }
 
 // EBlendAnimManager::purgeBlendAnim(char const*)
@@ -499,7 +544,7 @@ void Class_00490370::Func_00490370()
     }
 }
 
-void Class_004903c0::Func_004903c0()
+void Class_004902b0::Func_004903c0()
 {
     int v5;
 
@@ -526,5 +571,21 @@ void Class_00490460::Func_00490460()
     if (m_4 != 0) {
         v5 = m_4;
         _aligned_free((void *)v5);
+    }
+}
+
+void Class_00490490::Func_00490490(int a0)
+{
+    int v21;
+    unsigned short v11;
+    int v5;
+
+    ((Unk *)a0)->Func_006aaf30((int)&v5, 4, 1);
+    m_0 = v5;
+    m_4 = K((int)new N2[v5]);
+    v21 = 0;
+    for (; (unsigned int)v21 < m_0; v21 = v21 + 1) {
+        ((Unk *)a0)->Func_006aaf30((int)&v11, 4, 1);
+        ((unsigned short *)m_4)[v21] = v11;
     }
 }

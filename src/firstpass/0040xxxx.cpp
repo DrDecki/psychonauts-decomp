@@ -35,15 +35,19 @@ extern char g_782008_c;
 extern char g_782130_c;
 extern char g_782420_c;
 extern char g_782820_c;
+extern char g_782e78_c;
 extern char g_782ef4_c;
 extern char g_782ef8_c;
 extern char g_7933e0_c;
 extern char g_795870_c;
 extern float g_7020d8_f;
+extern float g_77e068_f;
+extern float g_77e06c_f;
 extern float g_77e070_f;
 extern float g_77e074_f;
 extern float g_782f04_f;
 extern float g_782f08_f;
+extern int g_77e064;
 extern int g_77e078;
 extern int g_77e080_a[];
 extern int g_782420_a[];
@@ -338,6 +342,8 @@ extern int g_782ef0;
 extern int g_782ef4;
 extern int g_782ef8;
 extern int g_782efc;
+extern int g_782f0c;
+extern int g_782f10;
 extern int g_782f14;
 extern int g_782f18;
 extern int g_78bc20;
@@ -413,6 +419,19 @@ struct W8_isi {
     virtual void v6();
     virtual void v7();
     virtual int __stdcall Call(const char *, int);
+};
+struct W10_iiiii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual int __stdcall Call(int, int, int, int);
 };
 struct W11_ii {
     virtual void v0();
@@ -491,6 +510,7 @@ void Func_004017c0(int, int, int);
 float Func_00401850(int, int);
 float Func_004018b0(int, int);
 float Func_004018e0(int, int);
+bool Func_00401940(int, int);
 bool Func_00401990(int, int);
 bool Func_00401a30(int, int, int, int);
 bool Func_00401a70(int, int, int, int);
@@ -516,7 +536,8 @@ int Func_004038b0(float, float, float);
 int Func_00403960(int, int);
 void Func_00403a10(int);
 void Func_00403a90(int);
-int Func_00403ad0(int);
+void Func_00403ad0(int);
+int Func_00403b80(int);
 void Func_00403b80(unsigned char);
 void Func_00403c20();
 void Func_00403d20();
@@ -530,6 +551,7 @@ void Func_004053e0(float);
 float Func_00405430();
 unsigned char Func_00405440();
 void Func_00405450(int, int);
+int Func_00405470(int, int);
 void Func_00405470(int, unsigned char);
 void Func_00405550(int);
 void Func_00405590();
@@ -560,6 +582,7 @@ int Func_00406930(int, int, int);
 void Func_00406ba0();
 int Func_00406bb0(int);
 void Func_00406bd0(int);
+bool Func_00465440();
 int Func_006ed06e(int, int, int);
 
 class Class_004010b0 : public Unk {
@@ -917,6 +940,11 @@ float EVec3::Dot(const EVec3 &vec3)
     return m_0 * *(float *)&vec3 + m_4 * *(float *)((int)&vec3 + 4) + m_8 * *(float *)((int)&vec3 + 8);
 }
 
+bool Func_00401940(int a0, int a1)
+{
+    return Func_00401850(a0, a1) < (float)(*(float *)(a1 + 12) * *(float *)(a1 + 12));
+}
+
 bool Func_00401990(int a0, int a1)
 {
     return *(float *)a0 >= *(float *)a1 && *(float *)a0 <= *(float *)(a1 + 12) && *(float *)(a0 + 4) >= *(float *)(a1 + 4) && *(float *)(a0 + 4) <= *(float *)(a1 + 16) && *(float *)(a0 + 8) >= *(float *)(a1 + 8) && *(float *)(a0 + 8) <= *(float *)(a1 + 20);
@@ -1184,6 +1212,89 @@ int __stdcall Func_00402b00(int a0, int a1)
     return 0;
 }
 
+int Func_00402ea0(int a0)
+{
+    float v113;
+    int v94;
+    unsigned char v93;
+    unsigned char v92;
+    unsigned char v91;
+    unsigned char v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    unsigned char v28;
+    unsigned char v26;
+    unsigned char v21;
+    unsigned char v11;
+    int v5;
+
+    Func_006ed06e((int)&g_782e78_c, 0, 120);  // msvcr90.dll!memset
+    g_782f02_b = 0;
+    Func_006ed06e(a0, 0, 80);  // msvcr90.dll!memset
+    g_782f0c = 0;
+    g_782f10 = 0;
+    g_782f04_f = 0.0f;
+    g_782f08_f = 0.0f;
+    if (!Func_00465440()) {
+        return -0x7fffbffb;
+    }
+    v5 = 6;
+    v45 = ((W10_iiiii *)g_782efc)->Call(20, (int)&g_782e78_c, (int)&v5, 0);
+    v39 = 100;
+    v11 = 128;
+    if (v45 == -0x7ff8ffe2) {
+        g_782f01_b = 0;
+        if (Func_00465440()) {
+            Func_00403b80(1);
+        }
+        return -0x7fffbffb;
+    } else {
+        Func_00403b80(1);
+    }
+    v59 = 0;
+    for (; (unsigned int)v59 < v5; v59 = v59 + 1) {
+        v70 = v59 * 20 + (int)&g_782e78_c;
+        v83 = (int)((*(int *)(v70 + 4) & 128) != 0);
+        v94 = 0;
+        switch (*(int *)v70) {
+        case 12:
+            v94 = 0x102;
+            break;
+        case 13:
+            v94 = 0x103;
+            break;
+        case 14:
+            v94 = 0x104;
+            break;
+        case 15:
+            v94 = 0x105;
+            break;
+        case 16:
+            v94 = 0x106;
+            break;
+        case 0:
+            g_782f0c = *(int *)(v70 + 4);
+            break;
+        case 4:
+            g_782f10 = *(int *)(v70 + 4);
+        }
+        if (v94 != 0) {
+            Func_00405470(v94, v83);
+        }
+    }
+    if (g_782f0c != 0 || g_782f10 != 0) {
+        g_782f02_b = 1;
+        v113 = (g_77e06c_f - g_77e068_f) * g_77e070_f + g_77e068_f;
+        g_782f04_f = (float)g_782f0c * v113;
+        g_782f08_f = (float)g_782f10 * v113;
+        *(int *)(a0 + 8) = (int)((float)K(g_782f0c * g_77e064) * v113);
+        *(int *)(a0 + 20) = (int)((float)K(g_782f10 * g_77e064) * v113);
+    }
+    return 0;
+}
+
 bool Func_00403500(int a0, int a1, int a2)
 {
     int v70;
@@ -1292,6 +1403,39 @@ int Func_00403660(int a0, int a1, int a2)
     return 0;
 }
 
+int Func_004038b0(float a0, float a1, float a2)
+{
+    float v45;
+    float v39;
+    float v28;
+    float v26;
+    float v21;
+    float v11;
+    float v5;
+
+    v5 = 1.0f / (1.0f - g_77e074_f);
+    v11 = a0;
+    *(int *)&v11 = *(int *)&v11 & 0x7fffffff;
+    v21 = v11;
+    v26 = KD(v21) - a1;
+    if (K(0.0f) > v26) {
+        v28 = 0.0f;
+    } else {
+        v28 = v26;
+    }
+    if (a0 == 0.0f) {
+        v39 = 0.0f;
+    } else {
+        if (a0 > 0.0f) {
+            v45 = 1.0f;
+        } else {
+            v45 = -1.0f;
+        }
+        v39 = v45;
+    }
+    return (int)(v28 * v5 * v39 * a2);
+}
+
 int Func_00403960(int a0, int a1)
 {
     int v21;
@@ -1345,6 +1489,33 @@ void Func_00403a90(int a0)
     v5 = 0;
     for (; v5 < 12; v5 = v5 + 1) {
         *(unsigned char *)(a0 + v5 + 52) = *(unsigned char *)(a0 + v5 + 64);
+    }
+}
+
+void Func_00403ad0(int a0)
+{
+    int v28;
+    int v26;
+    bool v21;
+    bool v11;
+    int v5;
+
+    v5 = 0;
+    for (; v5 < 12; v5 = v5 + 1) {
+        v21 = K(*(unsigned char *)(a0 + v5 + 52));
+        v11 = K(*(unsigned char *)(a0 + v5 + 64));
+        if (v11 && !v21) {
+            v26 = 1;
+        } else {
+            v26 = 0;
+        }
+        *(unsigned char *)(a0 + v5 + 28) = (unsigned char)v26;
+        if (v21 && !v11) {
+            v28 = 1;
+        } else {
+            v28 = 0;
+        }
+        *(unsigned char *)(a0 + v5 + 40) = (unsigned char)v28;
     }
 }
 

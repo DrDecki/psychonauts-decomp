@@ -4,6 +4,7 @@
 
 struct S4 { int m[1]; };
 struct S8 { int m[2]; };
+struct S16 { int m[4]; };
 struct S24 { int m[6]; };
 struct S32 { int m[8]; };
 struct S48 { int m[12]; };
@@ -128,6 +129,7 @@ public:
     void SetCurrentSaylineTexture(unsigned int a0);
     unsigned char IsDialogDone_005dd940(unsigned short a0);
     unsigned char IsDialogDone_005dd990(EScriptObject *scriptObject);
+    unsigned short InsertMesh(int a0, int a1, int a2, unsigned char a3, int a4, int a5, int a6, int a7, float a8, int a9, int a10, int a11, int a12);
     void AttractModeReset();
     void SetCurrentSaylineLineTime(float a0);
     unsigned char DeleteAllDialog(int);
@@ -169,6 +171,8 @@ public:
     void SetEntity(EScriptObject *scriptObject);
     void ProcessFrame();
     void SetText(const char *str, int a1, float a2, int a3, int a4);
+    int SetEntity(int);
+    int SetText(int, int, float, int, int);
 
     char pad0[0x4];
     float m_4;
@@ -195,9 +199,15 @@ public:
     unsigned char GetTableValue_005cb470(const char *, const char **);
 };
 
+class EScriptVM : public Unk {
+public:
+    unsigned char GetScriptTableValue_005d2390(const EScriptObject *, const char *, float &);
+};
+
 class GameApp : public Unk {
 public:
     int LoadLocalizedTextBank(const char *);
+    int LookupLocalizedString(const char *);
 };
 
 // ESayLineDisplayManager::ESayLineDisplayManager()
@@ -372,6 +382,145 @@ unsigned char ESayLineDisplayManager::IsDialogDone_005dd990(EScriptObject *scrip
         }
     }
     return 1;
+}
+
+// ESayLineDisplayManager::InsertMesh(EScriptObject*, char const*, unsigned long, bool, EVec4 const&, EVec4 const&, EVec4 const&, EVec2 const&, float, int, int, EVec2)
+unsigned short ESayLineDisplayManager::InsertMesh(int a0, int a1, int a2, unsigned char a3, int a4, int a5, int a6, int a7, float a8, int a9, int a10, int a11, int a12)
+{
+    int v227;
+    float v223;
+    float v198;
+    int v194;
+    float v190;
+    float v148;
+    int v144;
+    int v140;
+    int v106;
+    int v102;
+    int v96;
+    float v85;
+    float v80;
+    int v43;
+    int v38;
+    int v34;
+    float v24;
+    float v19;
+    float v8;
+    float v157;
+    int v153;
+    int v117;
+    int v113;
+    unsigned char v94;
+    int v93;
+    int v92;
+    int v91;
+    int v83;
+    float v70;
+    float v59;
+    float v45;
+    int v39;
+    float v28;
+    float v26;
+    float v21;
+    float v11;
+    int v5;
+
+    m_94 = 0;
+    if (!*(unsigned char *)(g_78bc20 + 186) || (v94 = *(unsigned char *)(g_78bc20 + 0x8c58), v94)) {
+        return 0xffff;
+    }
+    *(S16 *)&v28 = *(S16 *)a4;
+    m_84 = 0.0f;
+    a1 = ((GameApp *)g_78bc20)->LookupLocalizedString((const char *)a1);
+    if (a0 != 0) {
+        v39 = 1;
+        v113 = g_78bc20 + 0x9a34;
+        v39 = ((EScriptVM *)v113)->GetScriptTableValue_005d2390((const EScriptObject *)a0, "TalkColor_R", *(float *)&v70) & v39;
+        v117 = g_78bc20 + 0x9a34;
+        v39 = ((EScriptVM *)v117)->GetScriptTableValue_005d2390((const EScriptObject *)a0, "TalkColor_G", *(float *)&v59) & v39;
+        v153 = g_78bc20 + 0x9a34;
+        if ((v39 = ((EScriptVM *)v153)->GetScriptTableValue_005d2390((const EScriptObject *)a0, "TalkColor_B", *(float *)&v45) & v39)) {
+            v24 = v70 / 255.0f;
+            v19 = v59 / 255.0f;
+            v8 = v45 / 255.0f;
+            v157 = *(float *)(a4 + 12);
+            v28 = v24;
+            v26 = v19;
+            v21 = v8;
+            v11 = v157;
+        }
+    }
+    v5 = 0;
+    DeleteAllDialog(1);
+    v83 = 0;
+    for (; v83 < 1; v83 = v83 + 1) {
+        if (((int *)((int)this + 60))[v83] == 0) {
+            continue;
+        }
+        v34 = *(int *)(((int *)((int)this + 60))[v83] + 88);
+        if (v34 == a0) {
+            v38 = ((int *)((int)this + 60))[v83];
+            *(S16 *)(v38 + 56) = *(S16 *)&v28;
+            v43 = ((int *)((int)this + 60))[v83];
+            *(S16 *)(v43 + 72) = *(S16 *)a5;
+            v102 = ((int *)((int)this + 60))[v83];
+            v96 = v102 + 48;
+            v85 = *(float *)a7;
+            v80 = *(float *)(a7 + 4);
+            *(float *)v96 = v85;
+            *(float *)(v96 + 4) = v80;
+            ((ESayLineEntity *)((int *)((int)this + 60))[v83])->SetText(a1, a2, a8, a9, 0);
+            v106 = ((int *)((int)this + 60))[v83];
+            *(unsigned char *)(v106 + 96) = a3;
+            v140 = ((int *)((int)this + 60))[v83];
+            *(int *)(v140 + 28) = a10;
+            v144 = ((int *)((int)this + 60))[v83];
+            *(S8 *)(v144 + 40) = *(S8 *)&a11;
+            return (unsigned short)v83;
+        }
+    }
+    v5 = 0;
+    v91 = 0;
+    for (; v91 < 1; v91 = v91 + 1) {
+        if (((int *)((int)this + 60))[v91] == 0) {
+            v93 = (int)_aligned_malloc(104, 16);
+            v92 = v93 != 0 ? ((ESayLineEntity *)v93)->Construct() : 0;
+            ((int *)((int)this + 60))[v91] = v92;
+            v5 = ((int *)((int)this + 60))[v91];
+            if (v5 == 0) {
+                return 0xffff;
+            }
+            ((ESayLineEntity *)v5)->SetEntity(a0);
+            *(S16 *)(v5 + 56) = *(S16 *)&v28;
+            *(S16 *)(v5 + 72) = *(S16 *)a5;
+            v194 = v5 + 48;
+            v190 = *(float *)a7;
+            v148 = *(float *)(a7 + 4);
+            *(float *)v194 = v190;
+            *(float *)(v194 + 4) = v148;
+            *(unsigned char *)(v5 + 96) = a3;
+            ((ESayLineEntity *)v5)->SetText(a1, a2, a8, a9, 0);
+            *(int *)(v5 + 28) = a10;
+            *(S8 *)(v5 + 40) = *(S8 *)&a11;
+            return (unsigned short)v91;
+        } else {
+            v5 = ((int *)((int)this + 60))[v91];
+            ((ESayLineEntity *)v5)->SetEntity(a0);
+            *(S16 *)(v5 + 56) = *(S16 *)&v28;
+            *(S16 *)(v5 + 72) = *(S16 *)a5;
+            v227 = v5 + 48;
+            v223 = *(float *)a7;
+            v198 = *(float *)(a7 + 4);
+            *(float *)v227 = v223;
+            *(float *)(v227 + 4) = v198;
+            ((ESayLineEntity *)v5)->SetText(a1, a2, a8, a9, 0);
+            *(unsigned char *)(v5 + 96) = a3;
+            *(int *)(v5 + 28) = a10;
+            *(S8 *)(v5 + 40) = *(S8 *)&a11;
+            return (unsigned short)v91;
+        }
+    }
+    return 0xffff;
 }
 
 // Bezier3(float, EVec2, EVec2, EVec2)

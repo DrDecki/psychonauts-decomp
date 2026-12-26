@@ -2,6 +2,13 @@
 
 #include "firstpass.h"
 
+struct S8 { int m[2]; };
+
+struct N4 {
+    char m[4];
+    void *operator new[](unsigned int size) { return _aligned_malloc(size, 16); }
+};
+
 struct D_0047f470 {
     ~D_0047f470();
     void operator delete(void *p) { _aligned_free(p); }
@@ -13,6 +20,7 @@ struct Unk {
     int Func_0047f3a0(const char *, int, int, int);
     int Func_0047f3a0(int, int, int, int);
     void Func_0047f470();
+    int Func_0047f510();
     void Func_0047f6e0();
     int Func_0047f780(int);
     void Func_0047f7b0(int, int, int);
@@ -24,6 +32,7 @@ struct Unk {
     int Func_0047fad0();
 };
 
+int Func_0047f370();
 int Func_006ed06e(int, int, int);
 int Func_006ed156(int, int, int);
 
@@ -58,6 +67,22 @@ public:
     char pad0[0x14];
     int m_14;
     int m_18;
+};
+
+class Class_0047f510 : public Unk {
+public:
+    int Func_0047f510();
+
+    char pad0[0xc];
+    int m_c;
+    int m_10;
+    int m_14;
+    int m_18;
+    char pad1c[0x4];
+    int m_20;
+    int m_24;
+    int m_28;
+    int m_2c;
 };
 
 class Class_0047f6e0 : public Unk {
@@ -108,6 +133,7 @@ class EText3DManager : public Unk {
 public:
     int Construct();
     void Destruct();
+    void PreprocessAll();
     void ResetFrame();
     static int RestoreSize(int a0, int a1);
 
@@ -137,6 +163,34 @@ void EText3DManager::Destruct()
     m_0 = 0;
     _aligned_free((void *)Slot(m_4));
     m_4 = 0;
+}
+
+// EText3DManager::PreprocessAll()
+void EText3DManager::PreprocessAll()
+{
+    int v21;
+    int v11;
+    int v5;
+
+    if (*(int *)(m_0 + 16) == 0) {
+        return;
+    }
+    if (m_4 == 0 || (unsigned int)*(int *)(m_0 + 12) > 1) {
+        v21 = m_4;
+        _aligned_free((void *)v21);
+        m_4 = 0;
+        m_4 = K((int)new N4[*(int *)(m_0 + 12)]);
+    }
+    m_8 = 0;
+    v5 = 0;
+    v11 = Elem<24, 76>(m_0, v5);
+    for (; v5 <= *(int *)(m_0 + 20); v5 = v5 + 1, v11 = v11 + 76) {
+        if (Bool((int)(*(int *)v11 != 0))) {
+            ((int *)m_4)[m_8] = *(int *)v11;
+            m_8 = m_8 + 1;
+        }
+    }
+    ((Unk *)m_0)->Func_0047f7b0(m_4, m_8, (int)&Func_0047f370);  // EText3DManager::RestoreSize()
 }
 
 // EText3DManager::ResetFrame()
@@ -205,6 +259,61 @@ void Class_0047f470::Func_0047f470()
         _aligned_free((void *)v21);
         m_18 = 0;
     }
+}
+
+int Class_0047f510::Func_0047f510()
+{
+    int v91;
+    S8 v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    if (m_10 == m_c && (m_2c & 1)) {
+        v26 = m_c << 1;
+        v70 = m_28;
+        v39 = (int)_aligned_malloc(v26 * 76, 16);
+        v21 = v39;
+        if (v21 != 0) {
+            Func_006ed156(v21, m_18, m_c * 76);  // msvcr90.dll!memcpy
+            v45 = m_18;
+            _aligned_free((void *)v45);
+            m_18 = v21;
+            v28 = m_c;
+            for (; v28 < v26; v28 = v28 + 1) {
+                *(int *)(v28 * 76 + m_18) = 0;
+            }
+            m_c = v26;
+        }
+    }
+    v5 = m_20;
+    v11 = v5 * 76 + m_18;
+    for (; v5 < m_c; v5 = v5 + 1, v11 = v11 + 76) {
+        if (Bool((int)(*(int *)v11 != 0))) {
+            continue;
+        }
+        v59 = v11;
+        v59 != 0 ? ((Unk *)v59)->Func_0047fad0() : 0;
+        v91 = m_24;
+        m_24 = m_24 + 1;
+        *(int *)v11 = K(v91 << 16 | v5 & 0xffff);
+        if (m_24 == 0) {
+            m_24 = -0x8000;
+        }
+        m_10 = m_10 + 1;
+        m_20 = v5 + 1;
+        if (m_14 < v5) {
+            m_14 = v5;
+        }
+        return *(int *)v11;
+    }
+    return 0;
 }
 
 void Class_0047f6e0::Func_0047f6e0()

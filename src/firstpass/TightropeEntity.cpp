@@ -2,11 +2,13 @@
 
 #include "firstpass.h"
 
+struct S8 { int m[2]; };
 struct S12 { int m[3]; };
 struct S16 { int m[4]; };
 struct S24 { int m[6]; };
 struct S32 { int m[8]; };
 struct S40 { int m[10]; };
+struct S48 { int m[12]; };
 struct S72 { int m[18]; };
 
 // globals, named after their address
@@ -16,6 +18,7 @@ extern double g_78d050_d;
 extern float g_7036c4_f;
 extern float g_7037e0_f;
 extern float g_704fa4_f;
+extern float g_780e40_f;
 extern int g_77ecfc;
 extern int g_78bc20;
 
@@ -26,10 +29,12 @@ struct Unk {
     int Func_00401e80(int, float);
     int Func_004130b0(int);
     float Func_00413310();
+    int Func_00413410(int);
     int Func_004136d0(int, int);
     int Func_00431dc0(int, float, int);
     int Func_00433b50(int, int);
     int Func_0060fa20(int, int);
+    int Func_0060fae0(float, int);
     int Func_006101a0(int);
     int Func_006101d0(int);
     int Func_00610220(int);
@@ -85,7 +90,7 @@ public:
 
 class DampedSpring : public Unk {
 public:
-    int Integrate(float, int);
+    void Integrate(float a0, int a1);
 };
 
 class EEntity : public Unk {
@@ -100,6 +105,7 @@ public:
     int Construct(EDomain *, const char *);
     int Destruct();
     int ProcessFrame(float);
+    int RequestRender();
 };
 
 class EPhysics : public Unk {
@@ -123,6 +129,7 @@ public:
     void SetParametricPos(float a0, const EVec3 &vec3);
     void SetRazPosition(float a0);
     void ReadInitData(const EEntityInitData &entityInitData);
+    void RequestRender();
     int DrawSinusoid(const EVec3 &vec3, const EVec3 &vec3_2, const EVec3 &vec3_3);
     int DrawSegments(const EVec3 *vec3, unsigned int a1, bool a2);
     bool IsCantilever();
@@ -132,7 +139,8 @@ public:
     int DrawSegments(int, int, int);
 
     int m_0;
-    char pad4[0xc];
+    int m_4;
+    char pad8[0x8];
     int m_10;
     char pad14[0x54];
     int m_68;
@@ -183,6 +191,109 @@ int Class_0060fa20::Func_0060fa20(int a0, int a1)
     v11 = -*(float *)(a1 + 12) * m_4 * v5 + -*(float *)(a1 + 8) * m_8 * v5 + *(float *)g_77ecfc;
     *(S16 *)a0 = *(S16 *)&v28;
     return a0;
+}
+
+// DampedSpring::Integrate(float, DampedSpring::Integrator)
+void DampedSpring::Integrate(float a0, int a1)
+{
+    int v52;
+    int v216;
+    int v212;
+    int v189;
+    int v185;
+    int v181;
+    int v137;
+    int v133;
+    int v31;
+    S16 v25;
+    S16 v12;
+    S16 v7;
+    S16 v236;
+    S16 v232;
+    S16 v227;
+    S16 v223;
+    S16 v198;
+    S16 v194;
+    S16 v190;
+    S16 v148;
+    S16 v144;
+    S16 v140;
+    S16 v106;
+    S16 v102;
+    S16 v96;
+    S16 v85;
+    S16 v80;
+    S16 v43;
+    S16 v38;
+    S16 v34;
+    S16 v24;
+    S16 v19;
+    S16 v8;
+    S16 v157;
+    float v153;
+    float v117;
+    float v113;
+    float v94;
+    float v93;
+    float v92;
+    float v91;
+    float v83;
+    float v70;
+    float v59;
+    float v45;
+    float v39;
+    float v28;
+    float v26;
+    float v21;
+    float v11;
+    S16 v5;
+
+    switch (a1) {
+    case 0:
+        v137 = Func_0060fff0((int)&v8, Func_0060fa20((int)&v157, (int)this + 12), a0);
+        v133 = (int)this + 12;
+        v31 = 0;
+        for (; (unsigned int)v31 < 4; v31 = v31 + 1) {
+            ((float *)v133)[v31] = ((float *)v133)[v31] + ((float *)v137)[v31];
+        }
+        return;
+    case 1:
+        Func_00610050((int)&v5, (int)this + 12, Func_0060fff0((int)&v24, Func_0060fa20((int)&v19, (int)this + 12), (float)(a0 * 0.5f)));
+        v189 = Func_0060fff0((int)&v38, Func_0060fa20((int)&v34, (int)&v5), a0);
+        v185 = (int)this + 12;
+        v181 = 0;
+        for (; (unsigned int)v181 < 4; v181 = v181 + 1) {
+            ((float *)v185)[v181] = ((float *)v185)[v181] + ((float *)v189)[v181];
+        }
+        return;
+    case 2:
+        v153 = 0.0f;
+        v117 = 0.0f;
+        v113 = 0.0f;
+        v94 = 0.0f;
+        v93 = 0.0f;
+        v92 = 0.0f;
+        v91 = 0.0f;
+        v83 = 0.0f;
+        v70 = 0.0f;
+        v59 = 0.0f;
+        v45 = 0.0f;
+        v39 = 0.0f;
+        v28 = 0.0f;
+        v26 = 0.0f;
+        v21 = 0.0f;
+        v11 = 0.0f;
+        *(S16 *)&v153 = *(S16 *)Func_0060ff90((int)&v80, a0, Func_0060fa20((int)&v43, (int)this + 12));
+        *(S16 *)&v93 = *(S16 *)Func_0060ff90((int)&v106, a0, Func_0060fa20((int)&v102, Func_00610050((int)&v96, (int)this + 12, Func_0060fff0((int)&v85, (int)&v153, 0.5f))));
+        *(S16 *)&v70 = *(S16 *)Func_0060ff90((int)&v190, a0, Func_0060fa20((int)&v148, Func_00610050((int)&v144, (int)this + 12, Func_0060fff0((int)&v140, (int)&v93, 0.5f))));
+        *(S16 *)&v28 = *(S16 *)Func_0060ff90((int)&v223, a0, Func_0060fa20((int)&v198, Func_00610050((int)&v194, (int)this + 12, (int)&v70)));
+        v52 = Func_0060fff0((int)&v25, Func_00610050((int)&v12, Func_00610050((int)&v7, Func_00610050((int)&v236, (int)&v153, Func_0060ff90((int)&v232, 2.0f, (int)&v93)), Func_0060ff90((int)&v227, 2.0f, (int)&v70)), (int)&v28), 0.16666667f);
+        v216 = (int)this + 12;
+        v212 = 0;
+        for (; (unsigned int)v212 < 4; v212 = v212 + 1) {
+            ((float *)v216)[v212] = ((float *)v216)[v212] + ((float *)v52)[v212];
+        }
+    }
 }
 
 int Func_0060ff90(int a0, float a1, int a2)
@@ -357,7 +468,7 @@ void ETightropeEntity::ProcessFrame(float a0)
     if (!m_110) {
         return;
     }
-    ((DampedSpring *)((int)this + 0x114))->Integrate(g_704fa4_f < v5 ? 0.05f : v5, 1);
+    ((Unk *)((int)this + 0x114))->Func_0060fae0(g_704fa4_f < v5 ? 0.05f : v5, 1);  // DampedSpring::Integrate(float, DampedSpring::Integrator)
 }
 
 int Class_00610420::Func_00610420(int a0, float a1)
@@ -487,6 +598,144 @@ void ETightropeEntity::ReadInitData(const EEntityInitData &entityInitData)
         *(float *)(m_68 + 4) = 9e+01f;
         v5 = m_10;
         ((EPhysics *)v5)->UpdateCollision();
+    }
+}
+
+// ETightropeEntity::RequestRender()
+void ETightropeEntity::RequestRender()
+{
+    S12 v163;
+    int v127;
+    S12 v123;
+    int v88;
+    int v52;
+    int v216;
+    int v212;
+    int v189;
+    int v185;
+    int v181;
+    int v137;
+    S24 v133;
+    int v31;
+    int v25;
+    S48 v12;
+    int v7;
+    int v236;
+    int v232;
+    int v227;
+    int v223;
+    int v198;
+    int v194;
+    int v190;
+    int v148;
+    S12 v144;
+    S12 v140;
+    S12 v106;
+    S12 v102;
+    S12 v96;
+    S12 v85;
+    S12 v80;
+    float v43;
+    float v38;
+    float v34;
+    int v24;
+    S12 v19;
+    int v8;
+    S8 v157;
+    S12 v153;
+    S12 v117;
+    S12 v113;
+    int v94;
+    S8 v93;
+    int v92;
+    S8 v91;
+    int v83;
+    S8 v70;
+    S12 v59;
+    S12 v45;
+    S12 v39;
+    int v28;
+    int v26;
+    S8 v21;
+    int v11;
+    int v5;
+
+    if (m_68 == 0) {
+        ((EMeshEntity *)this)->RequestRender();
+        return;
+    }
+    v148 = *(int *)(g_78bc20 + 0x1cc);
+    v11 = *(int *)v148;
+    if (!(v5 = m_4 & 1)) {
+        return;
+    }
+    m_4 = m_4 & -2;
+    ((EMeshEntity *)this)->RequestRender();
+    m_4 = m_4 | v5;
+    if (m_134 >= 0.0f) {
+        v190 = *(int *)(g_78bc20 + 0x818c);
+        v194 = *(int *)(v190 + 16);
+        *(S12 *)&v26 = *(S12 *)(v194 + 224);
+        v28 = 0;
+        for (; (unsigned int)v28 < ((unsigned int)*(int *)(m_68 + 188) >> 5 & 0x7ffffff) - 1; v28 = v28 + 1) {
+            v227 = m_68;
+            v198 = v28 * 12 + *(int *)(v227 + 196);
+            v223 = *(int *)(*(int *)v227 + 16);
+            ((Unk *)(v223 + 16))->Func_004136d0((int)&v39, v198);  // EMat4::TransformPoint
+            v7 = m_68;
+            v232 = (v28 + 1) * 12 + *(int *)(v7 + 196);
+            v236 = *(int *)(*(int *)v7 + 16);
+            ((Unk *)(v236 + 16))->Func_004136d0((int)&v59, v232);  // EMat4::TransformPoint
+            ((Unk *)&v59)->Func_00401e20((int)&v45, (int)&v39);
+            if ((float)(unsigned int)v28 <= m_134 && (float)(unsigned int)(v28 + 1) > m_134) {
+                ((Unk *)((Unk *)&v45)->Func_00413410((int)&v96))->Func_00401e80((int)&v117, g_780e40_f);
+                Func_00610420((int)&v153, m_134);
+                v31 = 4;
+                v25 = (int)&v113;
+                while ((v31 = v31 - 1) >= 0) {
+                    *(float *)(v25 + 8) = 0.0f;
+                    *(float *)(v25 + 4) = 0.0f;
+                    *(float *)v25 = 0.0f;
+                    v25 = v25 + 12;
+                }
+                *(S12 *)&v113 = *(S12 *)&v39;
+                *(S12 *)&v94 = *(S12 *)((Unk *)&v153)->Func_00401e20((int)&v102, (int)&v117);
+                *(S12 *)&v92 = *(S12 *)((Unk *)&v153)->Func_00401dc0((int)&v106, (int)&v117);
+                *(S12 *)&v83 = *(S12 *)&v59;
+                DrawSegments((int)&v113, 4, 1);
+            } else {
+                v181 = 2;
+                v137 = (int)&v19;
+                while ((v181 = v181 - 1) >= 0) {
+                    *(float *)(v137 + 8) = 0.0f;
+                    *(float *)(v137 + 4) = 0.0f;
+                    *(float *)v137 = 0.0f;
+                    v137 = v137 + 12;
+                }
+                *(S12 *)&v19 = *(S12 *)&v39;
+                *(S12 *)&v8 = *(S12 *)&v59;
+                DrawSegments((int)&v19, 2, 0);
+            }
+        }
+    } else {
+        v24 = 0;
+        for (; (unsigned int)v24 < ((unsigned int)*(int *)(m_68 + 188) >> 5 & 0x7ffffff) - 1; v24 = v24 + 1) {
+            v212 = m_68;
+            v185 = v24 * 12 + *(int *)(v212 + 196);
+            v189 = *(int *)(*(int *)v212 + 16);
+            ((Unk *)(v189 + 16))->Func_004136d0((int)&v80, v185);  // EMat4::TransformPoint
+            v88 = m_68;
+            v216 = (v24 + 1) * 12 + *(int *)(v88 + 196);
+            v52 = *(int *)(*(int *)v88 + 16);
+            ((Unk *)(v52 + 16))->Func_004136d0((int)&v85, v216);  // EMat4::TransformPoint
+            v43 = 0.0f;
+            v38 = 0.0f;
+            v34 = 0.0f;
+            ((Unk *)&v43)->Func_004130b0(Func_004135c0((int)&v140, m_120, (int)this + 0x138));
+            v127 = m_10;
+            ((Unk *)&v43)->Func_004130b0(Func_004135c0((int)&v144, m_128, v127 + 224));
+            DrawSinusoid(*(const EVec3 *)&v80, *(const EVec3 *)&v85, *(const EVec3 *)&v43);
+        }
     }
 }
 

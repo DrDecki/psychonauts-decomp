@@ -8,12 +8,18 @@ struct S16 { int m[4]; };
 struct S32 { int m[8]; };
 struct S52 { int m[13]; };
 struct S56 { int m[14]; };
+struct S256 { int m[64]; };
 
 // globals, named after their address
+extern S16 g_79155c_v4;
+extern char g_78cd6c_c;
+extern char g_791508_c;
 extern char g_7915fc_c;
 extern float g_712660_f;
+extern float g_712664_f;
 extern float g_78cd64_f;
 extern float g_78cd6c_f;
+extern float g_78cd70_f;
 extern int g_78bc20;
 extern unsigned short g_708a2c_w;
 
@@ -37,7 +43,7 @@ struct Unk {
     int Func_005daac0(int, int, int, float, int, int, int, unsigned char, int, int);
 };
 
-class Class_005daac0 : public Unk {
+class Class_005da730 : public Unk {
 public:
     int Func_005daac0(int a0, int a1, int a2, float a3, int a4, int a5, int a6, unsigned char a7, int a8, int a9);
 };
@@ -70,9 +76,13 @@ public:
     unsigned char IsDialogLineDone(unsigned short a0);
     int SetProximityHint(const char *str, bool a1);
     void SetCollectedItemsText(const char *str, bool a1);
+    void renderCollectedItemsText();
+    void RenderTextBox(int a0, EVec2 *vec2, EArray<EString> *a2, int a3, const EVec2 &vec2_2, unsigned int a5, bool a6, unsigned int a7, int *a8);
     int DrawTextBackground(float a0, float a1, float a2, float a3, int a4, float a5);
     bool IsPrintMessageDone();
     void PrintProductionNote(const char *str);
+    int DrawTextBackground(int, int, float, float, int, float);
+    int DrawTextBackgroundLineEmitter(int, int, float, float, float);
     int RenderTextBox(int, int, int, int, int, int, int, int, int);
 
     int m_0;
@@ -100,12 +110,17 @@ public:
     int m_2d4;
     float m_2d8;
     unsigned char m_2dc;
-    char pad2dd[0xf];
+    char pad2dd[0x3];
+    int m_2e0;
+    char pad2e4[0x4];
+    int m_2e8;
     float m_2ec;
 };
 
 class EFont : public Unk {
 public:
+    float DisplayText2(float, float, int, int, int, int, int, int, float, int, int, float, int);
+    float GetStringHeight(const char *, int &, int &);
     int TextLength(const char *);
     float WordWrap(const char *, float, EArray<EString> &, float);
 };
@@ -127,6 +142,11 @@ public:
 class ESayLineDisplayManager : public Unk {
 public:
     unsigned char IsDialogDone_005dd940(int);
+};
+
+class EScriptVM : public Unk {
+public:
+    bool InCutscene();
 };
 
 class ESpriteManager : public Unk {
@@ -364,7 +384,43 @@ void EDialogManager::SetCollectedItemsText(const char *str, bool a1)
     m_2c6 = a1;
 }
 
-int Class_005daac0::Func_005daac0(int a0, int a1, int a2, float a3, int a4, int a5, int a6, unsigned char a7, int a8, int a9)
+// EDialogManager::renderCollectedItemsText()
+void EDialogManager::renderCollectedItemsText()
+{
+    float v70;
+    float v59;
+    int v45;
+    int v39;
+    int v28;
+    float v26;
+    int v21;
+    int v11;
+    float v5;
+
+    if ((!m_2c6 && ((EScriptVM *)Slot(g_78bc20 + 0x9a34))->InCutscene()) || SlotB(*(unsigned char *)(*(int *)(g_78bc20 + 0x88d0) + 0x279))) {
+        return;
+    }
+    v39 = ((EListBase *)(g_78bc20 + 0x20c))->FindIndex(m_2d4 - 1);
+    v21 = *(int *)(v39 + 8);
+    v5 = g_78cd70_f * 28.0f;
+    v26 = 0.0f;
+    v45 = 0;
+    for (; (unsigned int)v45 < ((unsigned int)m_2e0 >> 5 & 0x7ffffff); v45 = v45 + 1) {
+        ((EFont *)v21)->GetStringHeight((const char *)(K(*(int *)(K(v45 * 12 + m_2e8) + 8))), *(int *)&v11, *(int *)&v28);
+        if (v45 == 0) {
+            v26 = (float)v11 + v26;
+        } else {
+            v26 = v26 + v5;
+        }
+    }
+    v26 = (float)v28 + v26;
+    v26 = v26 / 2.0f;
+    v70 = SlotF(4.7e+02f - m_2ec);
+    v59 = 2.8e+02f - v26;
+    RenderTextBox(m_2d4, (int)&v70, (int)this + 0x2e0, 0, (int)&g_78cd6c_c, 0, 0, 1, 0);
+}
+
+int Class_005da730::Func_005daac0(int a0, int a1, int a2, float a3, int a4, int a5, int a6, unsigned char a7, int a8, int a9)
 {
     S56 v28;
     int v26;
@@ -379,6 +435,158 @@ int Class_005daac0::Func_005daac0(int a0, int a1, int a2, float a3, int a4, int 
     ((EDialogManager *)this)->RenderTextBox(a0, a1, (int)&v11, a4, a5, a6, a7, a8, a9);
     ((Unk *)&v11)->Func_00485280();
     return ((Unk *)&v11)->Func_00408960(0, 0);
+}
+
+// EDialogManager::RenderTextBox(int, EVec2*, EArray<EString>*, EVec4 const*, EVec2 const&, unsigned int, bool, unsigned int, int*)
+void EDialogManager::RenderTextBox(int a0, EVec2 *vec2, EArray<EString> *a2, int a3, const EVec2 &vec2_2, unsigned int a5, bool a6, unsigned int a7, int *a8)
+{
+    float v123;
+    int v88;
+    int v52;
+    int v216;
+    int v212;
+    float v189;
+    float v185;
+    float v181;
+    float v137;
+    float v133;
+    float v31;
+    float v25;
+    float v12;
+    S12 v7;
+    float v236;
+    S256 v232;
+    int v227;
+    float v223;
+    int v198;
+    float v194;
+    S16 v190;
+    int v148;
+    int v144;
+    unsigned char v140;
+    unsigned char v106;
+    unsigned char v102;
+    unsigned char v96;
+    int v85;
+    int v80;
+    int v43;
+    S256 v38;
+    float v34;
+    int v24;
+    int v19;
+    int v8;
+    float v157;
+    float v153;
+    float v117;
+    int v113;
+    float v94;
+    float v93;
+    int v92;
+    float v91;
+    int v83;
+    float v70;
+    unsigned char v59;
+    float v45;
+    float v39;
+    float v28;
+    float v26;
+    float v21;
+    int v11;
+    float v5;
+
+    v8 = ((EListBase *)(g_78bc20 + 0x20c))->FindIndex(a0 - 1);
+    v11 = *(int *)(v8 + 8);
+    v21 = *(float *)((int)vec2 + 4);
+    v93 = v21;
+    v91 = *(float *)vec2;
+    v5 = v91;
+    v157 = g_712664_f * *(float *)((int)&vec2_2 + 4);
+    if (a3 == 0) {
+        a3 = (int)&g_791508_c;
+    }
+    v117 = 0.0f;
+    v26 = 0.0f;
+    v45 = 0.0f;
+    v59 = 1;
+    v39 = 0.0f;
+    v24 = (int)a2;
+    v19 = 0;
+    for (; Bool((int)((unsigned int)v19 < ((unsigned int)*(int *)v24 >> 5 & 0x7ffffff))); v19 = v19 + 1) {
+        v212 = v19 * 12 + *(int *)(v24 + 8);
+        v216 = *(int *)(v212 + 8);
+        (int)strncpy((char *)(int)&v38, (const char *)v216, 255);
+        *(char *)((char *)&v38 + 254) = 0;
+        v34 = (float)(unsigned int)((EFont *)v11)->TextLength((const char *)&v38) * *(float *)&vec2_2;
+        if (v34 > v117) {
+            v117 = v34;
+        }
+    }
+    if (a5 == 1) {
+        v91 = v91 - v117 / 2.0f;
+    } else {
+        v5 = v117 / 2.0f + v5;
+    }
+    v113 = 0;
+    v83 = 0;
+    v92 = a3;
+    v80 = (int)a2;
+    v43 = 0;
+    for (; Bool((int)((unsigned int)v43 < ((unsigned int)*(int *)v80 >> 5 & 0x7ffffff))); v43 = v43 + 1) {
+        v52 = v43 * 12 + *(int *)(v80 + 8);
+        v88 = *(int *)(v52 + 8);
+        (int)strncpy((char *)(int)&v232, (const char *)v88, 255);
+        *(char *)((char *)&v232 + 254) = 0;
+        v148 = 0;
+        v144 = 0;
+        v140 = 0;
+        v106 = 0;
+        v85 = 0;
+        if (a8 != 0) {
+            v148 = (int)a8;
+            v144 = v83;
+            v140 = 0;
+            v106 = 0;
+            v85 = 0;
+            v113 = (int)&v190;
+            if (*(int *)a8 == v83) {
+                v123 = *(float *)(a3 + 12);
+                v133 = 0.9f;
+                v31 = 0.9f;
+                v25 = 0.9f;
+                v12 = v123;
+                v92 = (int)&v133;
+            } else {
+                v92 = a3;
+            }
+        }
+        *(S16 *)&v7 = g_79155c_v4;
+        v236 = *(float *)(v92 + 12);
+        ((EFont *)v11)->DisplayText2(v91, v93, (int)&v232, 1, v92, (int)&v7, (int)&vec2_2, a7 + 1, 0.0f, 0, 0, 0.0f, v113);
+        v93 = v93 + v157;
+        v223 = (float)(unsigned int)((EFont *)v11)->TextLength((const char *)&v232) * *(float *)&vec2_2;
+        ((EFont *)v11)->GetStringHeight((const char *)&v232, *(int *)&v198, *(int *)&v227);
+        v194 = (float)v198 * *(float *)((int)&vec2_2 + 4);
+        v39 = (float)v227 * *(float *)((int)&vec2_2 + 4);
+        v26 = v26 + (v59 ? v194 : v157);
+        if (v59) {
+            v45 = (float)v198 * *(float *)((int)&vec2_2 + 4);
+            v59 = 0;
+        }
+        v83 = v83 + 1;
+    }
+    v26 = v26 + v39;
+    v153 = (float)(unsigned int)((unsigned int)*(int *)a2 >> 5 & 0x7ffffff);
+    v94 = *(float *)((int)&vec2_2 + 4) * 12.0f;
+    v28 = v94 * 2.0f + v26;
+    v70 = v21 - v45 - v94;
+    v181 = v91;
+    v137 = v70;
+    DrawTextBackground(*(int *)&v181, *(int *)&v137, v117, v28, a7, *(float *)(a3 + 12));
+    if (a6) {
+        v189 = v5 - v94 * 2.0f;
+        v185 = v153 * v94 + v70;
+        DrawTextBackgroundLineEmitter(*(int *)&v189, *(int *)&v185, v117, v28, *(float *)(a3 + 12));
+    }
 }
 
 // EDialogManager::DrawTextBackground(EVec2, float, float, unsigned int, float)

@@ -2,6 +2,7 @@
 
 #include "firstpass.h"
 
+struct S8 { int m[2]; };
 struct S12 { int m[3]; };
 struct S28 { int m[7]; };
 struct S32 { int m[8]; };
@@ -17,7 +18,16 @@ extern int g_781d90;
 extern int g_783a30;
 extern int g_78bc20;
 
+// classes with a virtual destructor, the number is its slot
+struct DV0 {
+    virtual ~DV0();
+    void operator delete(void *p) { _aligned_free(p); }
+};
+
 // virtual functions of classes that are not known yet, the number is the slot in the vtable
+struct V0_ii {
+    virtual int Call(int);
+};
 struct V0_iiii {
     virtual int Call(int, int, int);
 };
@@ -40,8 +50,10 @@ struct Unk {
     int Func_0040bb00();
     int Func_0043b710(int, int);
     int Func_0043b780();
+    int Func_0043b7e0(int, int);
     void Func_00454f00(int);
     int Func_00455500();
+    int Func_004555b0();
     int Func_005d40b0(int, int);
 };
 
@@ -87,6 +99,7 @@ public:
     static void Destroy();
     int LoadMesh(const char *str, int a1);
     bool PreloadMesh(const char *str, DATATYPE a1);
+    int PurgeCache(bool a0);
     void ReadPackFile_00455200(EFileReader &fileReader);
     void ReadPackFile_00455320(const char *str);
     void DumpDebugInfo();
@@ -259,6 +272,47 @@ void Class_00454f00::Func_00454f00(int a0)
     v11 != 0 ? (*(int *)v11 = a0, v11) : 0;
     v28 = a0;
     *(int *)(v28 + 8) = -1;
+}
+
+// EMeshManager::PurgeCache(bool)
+int EMeshManager::PurgeCache(bool a0)
+{
+    S8 v45;
+    int v39;
+    unsigned char v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v26 = (int)this;
+    v21 = 0;
+    v11 = -1;
+    v5 = 0;
+    ((Unk *)&v26)->Func_00455500();
+    while (Bool((int)(v5 != 2))) {
+        v39 = *(int *)(*(int *)(v26 + 8) + (v11 & 0x7fffffff) * 12 + 4);
+        v28 = 0;
+        if ((*(int *)(*(int *)(v39 + 24) + 4) != 0 && *(int *)(*(int *)(v39 + 24) + 4) != 1) || a0) {
+            v28 = 1;
+        }
+        if (*(int *)(*(int *)(v39 + 24) + 4) == 0 && Slot(*(int *)(v39 + 4)) == 0) {
+            v28 = 1;
+        }
+        if (v28) {
+            delete (DV0 *)v39;
+            ((Unk *)&v26)->Func_004555b0();
+        } else {
+            ((Unk *)&v26)->Func_00455500();
+        }
+    }
+    v45.m[0] = (int)this + 32;
+    v45.m[1] = 0;
+    for (; Bool((int)((unsigned int)v45.m[1] < ((unsigned int)*(int *)v45.m[0] >> 5 & 0x7ffffff))); v45.m[1] = v45.m[1] + 1) {
+        delete (DV0 *)*(int *)((Iter<0, 8, 4> *)&v45)->At();
+    }
+    Space<48>();
+    return ((Unk *)((int)this + 32))->Func_0043b7e0(0, 0);
 }
 
 // EMeshManager::ReadPackFile(EFileReader&)

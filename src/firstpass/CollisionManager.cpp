@@ -32,6 +32,8 @@ extern float g_783004_f;
 extern float g_783008_f;
 extern int g_782f64;
 extern int g_782f68;
+extern int g_782f6c;
+extern int g_782f70;
 extern int g_782f74;
 extern int g_782f7c;
 extern int g_78bc20;
@@ -44,6 +46,25 @@ struct V5_ii {
     virtual void v2();
     virtual void v3();
     virtual void v4();
+    virtual int Call(int);
+};
+struct V6_iii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual int Call(int, int);
+};
+struct V7_ii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
     virtual int Call(int);
 };
 struct V8_i {
@@ -82,6 +103,30 @@ struct V11_i {
     virtual void v9();
     virtual void v10();
     virtual int Call();
+};
+struct V21_bi {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual void v19();
+    virtual void v20();
+    virtual bool Call(int);
 };
 
 extern "C" __declspec(dllimport) int __stdcall CloseHandle(int);
@@ -125,6 +170,7 @@ struct Unk {
     int Func_0040d000();
     int Func_0040da60(int, int);
     void Func_0040e580(int);
+    int Func_0040e5d0(int);
     int Func_0040e720(int);
     int Func_0040e840(int);
     int Func_00410d00();
@@ -177,10 +223,13 @@ struct Unk {
     int Func_00413e20(int, float);
     int Func_00414770(int, int);
     int Func_00414990(int, int);
+    int Func_004182a0(int, int, int, int, int);
     int Func_00418c80(int, int, int, int);
+    bool Func_00420920(int);
     int Func_00467520(int, int);
     int Func_0067a530(int, int);
     int Func_00692e80(int, int);
+    int Func_00697370(int);
     int Func_006976d0(int, int);
     int Func_00699cd0(int, int);
 };
@@ -198,6 +247,8 @@ void Func_004116e0(int, int, int);
 int Func_00412f30(int, int, int);
 int Func_00412f60(int, int, int);
 int Func_004135c0(int, float, int);
+int Func_00420850(int);
+int Func_004857d0(int, int);
 int Func_006aad00(int);
 
 class Class_00407c90 : public Unk {
@@ -323,12 +374,27 @@ public:
     int m_8c;
 };
 
+class Class_0040da60 : public Unk {
+public:
+    int Func_0040da60(int a0, int a1);
+
+    char pad0[0x2c];
+    float m_2c;
+    char pad30[0x8];
+    int m_38;
+};
+
 class Class_0040e580 : public Unk {
 public:
     void Func_0040e580(int a0);
 
     char pad0[0x40];
     int m_40;
+};
+
+class Class_0040e5d0 : public Unk {
+public:
+    int Func_0040e5d0(int a0);
 };
 
 class Class_0040e720 : public Unk {
@@ -671,15 +737,22 @@ public:
 class ECollide : public Unk {
 public:
     bool GetInterpolatedNormal(unsigned int a0, int a1, int a2);
+    void ApplyPushDist();
     void TransformBy(const EMat4 &mat4, bool a1);
+    bool QuickCullEntity(const EEntity *entity);
     int Construct(int a0);
     void GetNavPoly(int a0, int a1);
     void GetBoundingBox();
     int Construct(EEntity *);
 
-    char pad0[0x2c];
+    int m_0;
+    int m_4;
+    char pad8[0x24];
     float m_2c;
-    char pad30[0x10];
+    char pad30[0x4];
+    float m_34;
+    int m_38;
+    char pad3c[0x4];
     int m_40;
     char pad44[0x34];
     int m_78;
@@ -707,16 +780,20 @@ public:
     void GetBucketsForInsert_0040c5e0(EEntity *entity, ETempArray<unsigned short> &a1);
     void GetBucketsForInsert_0040c650(const EBox3 &box3, ETempArray<unsigned short> &a1);
     int GetBucketsForQuery_0040c980(const ECollide &collide, ETempArray<unsigned short> &a1);
+    void RefreshTriggersFor(EPhysics *physics, bool a1);
     unsigned char LineCheck(const EVec3 &vec3, const EVec3 &vec3_2, int a2, EEntity *entity, float a4);
     int MultiCheckCollision(ECollide &collide);
+    void Collide_OneSphere_Entities(ECollide &collide);
+    int MultiCollide_Entities(ECollide &collide, EHitResult *hitResult);
     int MultiCollide_Domain(ECollide &collide, EHitResult *hitResult);
+    int Collide_Spheres_Cache(ECollide &collide, ETriCache &triCache, int a2);
     void RequestRender();
     int AddFragments(int, int);
     unsigned char CheckCollision(ECollide &);
-    int Collide_OneSphere_Entities(ECollide &);
+    int Collide_OneSphere_Cache(ECollide &, ETriCache &, bool &);
+    int Collide_OneSphere_Entities(int);
     int GetBucketsForInsert_0040c650(int, int);
     int GetBucketsForQuery_0040c9b0(const EBox3 &, ETempArray<unsigned short> &);
-    int MultiCollide_Entities(ECollide &, EHitResult *);
     int RemoveFragments(int);
     int RequestRenderCell(int, int, int);
     int Update_0040c410(int);
@@ -732,8 +809,11 @@ public:
     char pad24[0x4];
     unsigned short m_28;
     char pad2a[0x2];
-    int m_2c;
+    float m_2c;
     unsigned char m_30;
+    char pad31[0xf];
+    int m_40;
+    float m_44;
 };
 
 class ECollisionTree : public Unk {
@@ -744,6 +824,11 @@ public:
 class EDomain : public Unk {
 public:
     int GetCollisionMesh();
+};
+
+class EEntity : public Unk {
+public:
+    int CheckForCollision_new(ECollide &, EHitResult *);
 };
 
 class EErrorManager : public Unk {
@@ -776,6 +861,7 @@ public:
     unsigned char CheckForCollision(ECollide &);
     int CheckForCollision_new(ECollide &, EHitResult *);
     int GetInclusiveTrans();
+    int GetInvInclusiveTrans();
     bool HasCollision();
     unsigned char InclusiveTransIsIdentity();
 };
@@ -821,6 +907,7 @@ public:
     void onDomainChange(EDomain *domain, EDomain *domain2);
     void ReportResult(const ECollide &collide, bool a1);
     void AutoTune();
+    void AddMesh(int a0);
     void Fill(const ESphere &sphere);
     int AddMesh(EMesh *);
     int Fill(int);
@@ -836,7 +923,8 @@ public:
     float m_1c;
     char pad20[0x90];
     int m_b0;
-    char padb4[0x18];
+    char padb4[0x14];
+    int m_c8;
     int m_cc;
 };
 
@@ -1048,7 +1136,7 @@ int ECollisionManager::Construct(bool a0)
     ((Unk *)((int)this + 8))->Func_004129d0(13);
     ((Unk *)((int)this + 24))->Func_00412aa0(13);
     m_28 = a0 ? 0 : 0x800;
-    m_2c = 0;
+    (*(int *)&m_2c) = 0;
     m_30 = a0;
     if (a0) {
     } else {
@@ -1143,7 +1231,7 @@ void ECollisionManager::Register_0040bf90(EEntity *entity)
     v5 = (int)(*(int *)((int)entity + 104) != 0) + 1;
     v26 = Func_00412f60(12, (int)this + 8, (int)&v21);
     v11 = v26 != 0 ? (*(unsigned short *)v26 = (unsigned short)v5, *(unsigned short *)(v26 + 2) = 0xffff, *(int *)(v26 + 4) = (int)entity, *(int *)(v26 + 8) = 0, v26) : 0;
-    *(int *)(v11 + 8) = m_2c;
+    *(int *)(v11 + 8) = (*(int *)&m_2c);
     *(unsigned short *)((int)entity + 38) = v21;
     Update_0040c410((int)entity);
 }
@@ -1179,7 +1267,7 @@ void ECollisionManager::Register_0040c0c0(ETriggerBase *triggerBase)
     }
     v21 = Func_00412f60(12, (int)this + 8, (int)&v11);
     v5 = v21 != 0 ? (*(unsigned short *)v21 = 3, *(unsigned short *)(v21 + 2) = 0xffff, *(int *)(v21 + 4) = (int)triggerBase, *(int *)(v21 + 8) = 0, v21) : 0;
-    *(int *)(v5 + 8) = m_2c;
+    *(int *)(v5 + 8) = (*(int *)&m_2c);
     *(unsigned short *)((int)triggerBase + 12) = v11;
     Update_0040c530((int)triggerBase);
 }
@@ -1487,6 +1575,90 @@ void Class_0040cb60::Func_0040cb60(int a0)
     }
 }
 
+// ECollisionManager::RefreshTriggersFor(EPhysics*, bool)
+void ECollisionManager::RefreshTriggersFor(EPhysics *physics, bool a1)
+{
+    int v106;
+    int v102;
+    int v96;
+    int v85;
+    int v80;
+    int v43;
+    S8 v38;
+    float v34;
+    float v24;
+    float v19;
+    S36 v8;
+    int v157;
+    S12 v153;
+    int v117;
+    S36 v113;
+    int v94;
+    S12 v93;
+    int v92;
+    S12 v91;
+    int v83;
+    S8 v70;
+    int v59;
+    S8 v45;
+    float v39;
+    float v28;
+    S16 v26;
+    int v21;
+    S24 v11;
+    int v5;
+
+    if (m_30) {
+        return;
+    }
+    v5 = *(int *)((int)physics + 80);
+    ((Unk *)physics)->Func_00467520((int)&v11, 0);
+    if (a1) {
+        Func_004857d0((int)&v26, v5);
+        v21 = (int)&v26;
+        ((Unk *)&v91)->Func_0040d000();
+        (*(int *)&v91) = v5;
+        *(S12 *)&v83 = *(S12 *)v21;
+        v34 = 0.0f;
+        v24 = 0.0f;
+        v19 = 0.0f;
+        *(S12 *)&v59 = *(S12 *)&v34;
+        v39 = 1.0f;
+        v28 = *(float *)(v21 + 12);
+        v43 = TlsGetValue(g_795868);
+        if (v43 != (int)&g_795870_c) {
+            v80 = 0;
+        }
+        if (v43 != 0) {
+            v85 = v43;
+            goto L_40ce99;
+        }
+        v85 = (int)&g_795870_c;
+        L_40ce99:;
+        ((Unk *)&v113)->Func_0040ca80((int)this, (int)&v11, 3, v85, -1, 0);  // ECollisionManager::CollideeInfo::Iter::Iter(ECollisionManager*, EBox3 const&, ECollideeType, EMemStack&, unsigned int, bool)
+        for (; Bool((int)(v94 != -1)); ((Unk *)&v113)->Func_0040cc40()) {  // ECollisionManager::CollideeInfo::Iter::Advance()
+            ((V6_iii *)*(int *)(*(int *)(*(int *)&v113 + 16) + K(v92) * 12 + 4))->Call((int)&v91, 1);
+        }
+        ((Unk *)&v113)->Func_0040cb10();  // ECollisionManager::CollideeInfo::Iter::~Iter()
+        return;
+    }
+    v96 = TlsGetValue(g_795868);
+    if (v96 != (int)&g_795870_c) {
+        v102 = 0;
+    }
+    if (v96 != 0) {
+        v106 = v96;
+        goto L_40cf69;
+    }
+    v106 = (int)&g_795870_c;
+    L_40cf69:;
+    ((Unk *)&v8)->Func_0040ca80((int)this, (int)&v11, 3, v106, -1, 0);  // ECollisionManager::CollideeInfo::Iter::Iter(ECollisionManager*, EBox3 const&, ECollideeType, EMemStack&, unsigned int, bool)
+    for (; Bool((int)(v157 != -1)); ((Unk *)&v8)->Func_0040cc40()) {  // ECollisionManager::CollideeInfo::Iter::Advance()
+        ((V7_ii *)*(int *)(IxA<16, 12>(*(int *)&v8, v117) + 4))->Call(v5);
+    }
+    ((Unk *)&v8)->Func_0040cb10();  // ECollisionManager::CollideeInfo::Iter::~Iter()
+}
+
 int Class_0040d000::Func_0040d000()
 {
     int v11;
@@ -1648,6 +1820,32 @@ unsigned char ECollisionManager::LineCheck(const EVec3 &vec3, const EVec3 &vec3_
     return CheckCollision(*(ECollide *)a2);
 }
 
+int Class_0040da60::Func_0040da60(int a0, int a1)
+{
+    S20 v45;
+    int v39;
+    S12 v28;
+    float v26;
+    float v21;
+    float v11;
+    S12 v5;
+
+    *(S12 *)((int)this + 8) = *(S12 *)a0;
+    *(S12 *)((int)this + 20) = *(S12 *)a1;
+    *(S12 *)((int)this + 32) = *(S12 *)((Unk *)((int)this + 20))->Func_00401e20((int)&v5, (int)this + 8);
+    m_38 = m_38 & -0x201;
+    v26 = 0.0f;
+    v21 = 0.0f;
+    v11 = 0.0f;
+    v39 = (int)this + 32;
+    if ((bool)(*(float *)v39 == v26 && *(float *)(v39 + 4) == v21 && *(float *)(v39 + 8) == v11 ? 0 : 1)) {
+        m_2c = ((Unk *)((int)this + 32))->Func_00413310();  // EVec3::Normalize
+    } else {
+        m_2c = 0.0f;
+    }
+    return (int)this;
+}
+
 // ECollisionManager::MultiCheckCollision(ECollide&)
 int ECollisionManager::MultiCheckCollision(ECollide &collide)
 {
@@ -1659,6 +1857,25 @@ int ECollisionManager::MultiCheckCollision(ECollide &collide)
     return v5;
 }
 
+// ECollisionManager::Collide_OneSphere_Entities(ECollide&)
+void ECollisionManager::Collide_OneSphere_Entities(ECollide &collide)
+{
+    int v21;
+    int v11;
+    int v5;
+
+    v5 = (int)this + ((int)&collide << 4) + 72;
+    ((Unk *)((int)this + 8))->Func_004130b0(v5);
+    ((Unk *)((int)this + 20))->Func_004130b0(v5);
+    m_44 = *(float *)(v5 + 12);
+    m_40 = 1;
+    v21 = (int)this + 20;
+    v11 = (int)this + 8;
+    if ((unsigned char)(*(float *)v11 == *(float *)v21 && *(float *)(v11 + 4) == *(float *)(v21 + 4) && *(float *)(v11 + 8) == *(float *)(v21 + 8) ? 1 : 0)) {
+        m_2c = 0.0f;
+    }
+}
+
 void Class_0040e580::Func_0040e580(int a0)
 {
     int v5;
@@ -1667,6 +1884,55 @@ void Class_0040e580::Func_0040e580(int a0)
     ((Unk *)((int)this + 8))->Func_00413100(v5);
     ((Unk *)((int)this + 20))->Func_00413100(v5);
     m_40 = 2;
+}
+
+int Class_0040e5d0::Func_0040e5d0(int a0)
+{
+    int v91;
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    S24 v28;
+    S36 v26;
+    int v21;
+    S12 v11;
+    int v5;
+
+    if ((*(int *)(a0 + 56) & 64)) {
+        return 0;
+    }
+    if (!(*(int *)(a0 + 56) & 7) && (*(int *)(a0 + 56) & 8)) {
+        return 0;
+    }
+    v39 = 1;
+    ((Unk *)a0)->Func_00412440((int)&v28);
+    v59 = TlsGetValue(g_795868);
+    if (v59 != (int)&g_795870_c) {
+        v70 = 0;
+    }
+    if (v59 != 0) {
+        v83 = v59;
+        goto L_40e652;
+    }
+    v83 = (int)&g_795870_c;
+    L_40e652:;
+    ((Unk *)&v26)->Func_0040ca80((int)this, (int)&v28, 1, v83, -1, 0);  // ECollisionManager::CollideeInfo::Iter::Iter(ECollisionManager*, EBox3 const&, ECollideeType, EMemStack&, unsigned int, bool)
+    for (; Bool((int)(v21 != -1)); ((Unk *)&v26)->Func_0040cc40()) {  // ECollisionManager::CollideeInfo::Iter::Advance()
+        v91 = v5 * 12 + *(int *)((*(int *)&v26) + 16);
+        if (((ECollide *)a0)->QuickCullEntity((const EEntity *)(*(int *)(v91 + 4)))) {
+            g_782f6c = g_782f6c + 1;
+        } else {
+            g_782f70 = g_782f70 + 1;
+            if (((V21_bi *)*(int *)(IxA<16, 12>(*(int *)&v26, v5) + 4))->Call(a0)) {
+                v39 = 2;
+            }
+        }
+    }
+    v45 = v39;
+    ((Unk *)&v26)->Func_0040cb10();  // ECollisionManager::CollideeInfo::Iter::~Iter()
+    return v45;
 }
 
 int Class_0040e720::Func_0040e720(int a0)
@@ -1692,7 +1958,7 @@ int Class_0040e720::Func_0040e720(int a0)
     v5 = -1;
     v59 = 0;
     for (; v59 < v26; v59 = v59 + 1) {
-        ((ECollisionManager *)&v45)->Collide_OneSphere_Entities(*(ECollide *)v59);
+        ((ECollisionManager *)&v45)->Collide_OneSphere_Entities(v59);
         v70 = Func_0040e840((int)&v45);
         if (v70 == 2) {
             v5 = v59;
@@ -1732,6 +1998,129 @@ int Class_0040e720::Func_0040e840(int a0)
         v5 = 2;
     }
     return v5;
+}
+
+// ECollisionManager::MultiCollide_Entities(ECollide&, EHitResult*)
+int ECollisionManager::MultiCollide_Entities(ECollide &collide, EHitResult *hitResult)
+{
+    S8 v194;
+    int v190;
+    int v148;
+    int v144;
+    S32 v140;
+    int v106;
+    int v102;
+    int v96;
+    int v85;
+    int v80;
+    int v43;
+    int v38;
+    int v34;
+    int v24;
+    int v19;
+    int v8;
+    int v157;
+    int v153;
+    int v117;
+    int v113;
+    int v94;
+    int v93;
+    S24 v92;
+    int v91;
+    int v83;
+    S12 v70;
+    S36 v59;
+    int v45;
+    S12 v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    S12 v5;
+
+    v153 = TlsGetValue(g_795868);
+    if (v153 != (int)&g_795870_c) {
+        v157 = 0;
+    }
+    if (v153 != 0) {
+        v8 = v153;
+        goto L_40e92a;
+    }
+    v8 = (int)&g_795870_c;
+    L_40e92a:;
+    v26 = *(int *)(v8 + 148) > 0 ? ((int *)(v8 + 16))[*(int *)(v8 + 148)] : 0;
+    v19 = TlsGetValue(g_795868);
+    if (v19 != (int)&g_795870_c) {
+        v24 = 0;
+    }
+    if (v19 != 0) {
+        v34 = v19;
+        goto L_40e9b6;
+    }
+    v34 = (int)&g_795870_c;
+    L_40e9b6:;
+    v11 = 0;
+    ((Unk *)&v5)->Func_00408d40(v34);
+    v21 = ((Unk *)(*(int *)&v5))->Func_00408ca0(0, 4);
+    ((Unk *)&collide)->Func_00412440((int)&v92);
+    v38 = TlsGetValue(g_795868);
+    if (v38 != (int)&g_795870_c) {
+        v43 = 0;
+    }
+    if (v38 != 0) {
+        v80 = v38;
+        goto L_40ea32;
+    }
+    v80 = (int)&g_795870_c;
+    L_40ea32:;
+    ((Unk *)&v59)->Func_0040ca80((int)this, (int)&v92, 1, v80, -1, 0);  // ECollisionManager::CollideeInfo::Iter::Iter(ECollisionManager*, EBox3 const&, ECollideeType, EMemStack&, unsigned int, bool)
+    v85 = TlsGetValue(g_795868);
+    if (v85 != (int)&g_795870_c) {
+        v96 = 0;
+    }
+    if (v85 != 0) {
+        v102 = v85;
+        goto L_40ea9e;
+    }
+    v102 = (int)&g_795870_c;
+    L_40ea9e:;
+    v83 = 0;
+    ((Unk *)&v70)->Func_00408d40(v102);
+    v91 = ((Unk *)(*(int *)&v70))->Func_00408ca0(0, 4);
+    for (; Bool((int)(v45 != -1)); ((Unk *)&v59)->Func_0040cc40()) {  // ECollisionManager::CollideeInfo::Iter::Advance()
+        v106 = v28 * 12 + *(int *)((*(int *)&v59) + 16);
+        if (((ECollide *)&collide)->QuickCullEntity((const EEntity *)(*(int *)(v106 + 4)))) {
+            g_782f6c = g_782f6c + 1;
+        } else {
+            g_782f70 = g_782f70 + 1;
+            ((Unk *)&v91)->Func_00412e60(AtN<12>(*(int *)((*(int *)&v59) + 16) + 4, v28));
+        }
+    }
+    ((Unk *)&v91)->Func_00412ed0((int)&v21);
+    ((Unk *)&v70)->Func_00408db0();
+    ((Unk *)&v59)->Func_0040cb10();  // ECollisionManager::CollideeInfo::Iter::~Iter()
+    ((Unk *)v26)->Func_00411070(0);
+    v94 = (int)&v21;
+    v93 = 0;
+    for (; v144 = *(int *)(v94 + 4), Bool((int)((unsigned int)v93 < v144)); v93 = v93 + 1) {
+        v148 = ((Iter<0, 0, 4> *)&v94)->At();
+        v113 = ((EEntity *)*(int *)v148)->CheckForCollision_new(collide, 0);
+        if (v113 != 0) {
+            v190 = (int)&hitResult;
+            while (K(1)) {
+                if (*(int *)v190 == 0 || *(float *)(*(int *)v190 + 8) > *(float *)(v113 + 8)) {
+                    *(int *)(v113 + 36) = *(int *)v190;
+                    *(int *)v190 = v113;
+                    break;
+                } else {
+                    v190 = *(int *)v190 + 36;
+                }
+            }
+        }
+    }
+    v117 = (int)hitResult;
+    ((Unk *)&v5)->Func_00408db0();
+    return v117;
 }
 
 // ECollisionManager::MultiCollide_Domain(ECollide&, EHitResult*)
@@ -2056,6 +2445,149 @@ void ETriCache::AutoTune()
     Fill((int)&v117);
 }
 
+// ETriCache::AddMesh(EMesh*)
+void ETriCache::AddMesh(int a0)
+{
+    S8 v216;
+    int v212;
+    S8 v189;
+    int v185;
+    int v181;
+    float v137;
+    int v133;
+    S20 v31;
+    int v25;
+    int v12;
+    int v7;
+    int v236;
+    int v232;
+    int v227;
+    int v223;
+    int v198;
+    int v194;
+    int v190;
+    int v148;
+    int v144;
+    int v140;
+    int v106;
+    S12 v102;
+    int v96;
+    S8 v85;
+    float v80;
+    S12 v43;
+    S12 v38;
+    S12 v34;
+    S36 v24;
+    float v19;
+    S8 v8;
+    S12 v157;
+    S12 v153;
+    S12 v117;
+    S12 v113;
+    int v94;
+    int v93;
+    int v92;
+    S12 v91;
+    int v83;
+    int v70;
+    S12 v59;
+    int v45;
+    float v39;
+    float v28;
+    float v26;
+    float v21;
+    int v11;
+    int v5;
+
+    if (a0 == 0) {
+        return;
+    }
+    v70 = *(int *)(*(int *)(a0 + 24) + 128);
+    if (v70 == 0) {
+        return;
+    }
+    v106 = TlsGetValue(g_795868);
+    if (v106 != (int)&g_795870_c) {
+        v140 = 0;
+    }
+    if (v106 != 0) {
+        v144 = v106;
+        goto L_40fb81;
+    }
+    v144 = (int)&g_795870_c;
+    L_40fb81:;
+    ((Unk *)&v59)->Func_00408d40(v144);
+    v5 = 0;
+    v26 = 0.0f;
+    v28 = 0.0f;
+    v39 = 0.0f;
+    if (((EMesh *)a0)->InclusiveTransIsIdentity()) {
+        *(S16 *)&v39 = *(S16 *)((int)this + 16);
+    } else {
+        v5 = ((EMesh *)a0)->GetInclusiveTrans();
+        v190 = ((EMesh *)a0)->GetInvInclusiveTrans();
+        ((Unk *)v190)->Func_004136d0((int)&v157, (int)this + 16);  // EMat4::TransformPoint
+        *(S12 *)&v39 = *(S12 *)&v157;
+        *(S12 *)&v19 = *(S12 *)(a0 + 0x1b0);
+        v21 = m_1c / v19;
+    }
+    v194 = TlsGetValue(g_795868);
+    if (v194 != (int)&g_795870_c) {
+        v198 = 0;
+    }
+    if (v194 != 0) {
+        v223 = v194;
+        goto L_40fc95;
+    }
+    v223 = (int)&g_795870_c;
+    L_40fc95:;
+    ((Unk *)v70)->Func_004182a0((int)&v39, v223, m_4, (int)&v11, (int)&v45);
+    v83 = 0;
+    for (; v83 < v45; v83 = v83 + 1) {
+        v92 = ((int *)v11)[v83];
+        v93 = v92 * 20 + *(int *)(v70 + 12);
+        ((Unk *)v70)->Func_00414770((int)&v153, v92);
+        if (v5 != 0) {
+            ((Unk *)v5)->Func_004136d0((int)&v34, (int)&v113);  // EMat4::TransformPoint
+            ((Unk *)v5)->Func_004136d0((int)&v38, (int)&v117);  // EMat4::TransformPoint
+            ((Unk *)v5)->Func_004136d0((int)&v43, (int)&v153);  // EMat4::TransformPoint
+            v232 = 3;
+            v227 = (int)&v24;
+            while ((v232 = v232 - 1) >= 0) {
+                *(float *)(v227 + 8) = 0.0f;
+                *(float *)(v227 + 4) = 0.0f;
+                *(float *)v227 = 0.0f;
+                v227 = v227 + 12;
+            }
+            *(S12 *)&v24 = *(S12 *)&v43;
+            ((Memb<12, S12> *)&v24)->Set(*(S12 *)&v38);
+            ((Memb<48, S12> *)&v38)->Set(*(S12 *)&v34);
+            memcpy((void *)&v153, (void *)&v24, 36);
+        }
+        v25 = (int)this + 192;
+        v236 = ((Unk *)K(v25))->Func_00408bc0(12, 1, 0);
+        if (K(1)) {
+            v7 = v236;
+            for (; v7 < v236 + 1; v7 = v7 + 1) {
+                v12 = v7 * 12 + *(int *)(v25 + 8);
+            }
+        }
+        v94 = v236 * 12 + m_c8;
+        *(int *)v94 = a0;
+        *(int *)(v94 + 8) = v92;
+        ((Unk *)&v153)->Func_00697370((int)&v91);
+        v137 = ((Unk *)&v91)->Func_004134e0();  // EVec3::Length
+        *(S12 *)&v96 = *(S12 *)(v133 = ((Unk *)&v91)->Func_00401dc0((int)&v102, (int)&v153), v133);
+        v80 = v137;
+        v212 = (int)this + 180;
+        v181 = ((Unk *)v212)->Func_00408bc0(16, 1, 0);
+        (v185 = (v181 << 4) + *(int *)(v212 + 8)) ? (*(S16 *)v185 = *(S16 *)&v96, v185) : 0;
+    }
+    a0 = -0x21520ff1;
+    v5 = -0x21520ff1;
+    ((Unk *)&v59)->Func_00408db0();
+}
+
 // ETriCache::Fill(ESphere const&)
 void ETriCache::Fill(const ESphere &sphere)
 {
@@ -2123,6 +2655,57 @@ void ETriCache::Fill(const ESphere &sphere)
     }
     ((Unk *)&v28)->Func_0040cb10();  // ECollisionManager::CollideeInfo::Iter::~Iter()
     ((Unk *)&v39)->Func_00408db0();
+}
+
+// ECollisionManager::Collide_Spheres_Cache(ECollide&, ETriCache&, bool&)
+int ECollisionManager::Collide_Spheres_Cache(ECollide &collide, ETriCache &triCache, int a2)
+{
+    S16 v83;
+    int v70;
+    unsigned char v59;
+    int v45;
+    S64 v39;
+    int v28;
+    S8 v26;
+    S60 v21;
+    S60 v11;
+    int v5;
+
+    *(unsigned char *)a2 = 0;
+    if (!*(unsigned char *)(g_78bc20 + 206)) {
+        return 0;
+    }
+    if (!(*(int *)((int)&collide + 56) & 7)) {
+        return 0;
+    }
+    if (*(float *)((int)&triCache + 28) == 0.0f) {
+        return 0;
+    }
+    *(S192 *)&v39 = *(S192 *)&collide;
+    v5 = -1;
+    *(unsigned char *)a2 = 1;
+    v45 = 0;
+    for (; v45 < *(int *)((int)&collide + 120); v45 = v45 + 1) {
+        ((ECollisionManager *)&v39)->Collide_OneSphere_Entities(v45);
+        v70 = Collide_OneSphere_Cache(*(ECollide *)&v39, triCache, *(bool *)&v59);
+        *(bool *)a2 = *(unsigned char *)a2 && v59;
+        if (v70 == 2) {
+            v5 = v45;
+        } else {
+            if (v70 == 0) {
+                return 0;
+            }
+        }
+        ((Unk *)&v39)->Func_0040e580(v45);
+    }
+    if (v5 == -1) {
+        return 1;
+    } else {
+        v28 = *(int *)((int)&collide + 64);
+        memcpy((void *)&collide, (void *)&v39, 192);
+        *(int *)((int)&collide + 128) = v5;
+        return 2;
+    }
 }
 
 int Class_00410d00::Func_00410d00()
@@ -2400,6 +2983,21 @@ void EHitResult::TransformBy(const EMat4 &mat4)
     *(S12 *)((int)this + 24) = *(S12 *)&v5;
 }
 
+// ECollide::ApplyPushDist()
+void ECollide::ApplyPushDist()
+{
+    S24 v26;
+    float v21;
+    S12 v11;
+    S12 v5;
+
+    if (m_34 > 0.0f && !(m_38 & 0x200)) {
+        v21 = KD(m_2c) - m_34;
+        m_2c = K(0.0f) > v21 ? 0.0f : v21;
+        *(S12 *)((int)this + 20) = *(S12 *)((Unk *)((int)this + 8))->Func_00401dc0((int)&v11, Func_004135c0((int)&v5, m_2c, (int)this + 32));
+    }
+}
+
 // ECollide::TransformBy(EMat4 const&, bool)
 void ECollide::TransformBy(const EMat4 &mat4, bool a1)
 {
@@ -2424,6 +3022,92 @@ void ECollide::TransformBy(const EMat4 &mat4, bool a1)
         *(S12 *)((int)this + 156) = *(S12 *)((Unk *)((Unk *)&mat4)->Func_004137f0((int)&v39, (int)this + 156))->Func_00413410((int)&v45);
         *(S16 *)((int)this + 176) = *(S16 *)((Unk *)&mat4)->Func_00692e80((int)&v59, (int)this + 176);
     }
+}
+
+// ECollide::QuickCullEntity(EEntity const*)
+bool ECollide::QuickCullEntity(const EEntity *entity)
+{
+    unsigned char v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v5 = *(int *)((int)entity + 16);
+    if (!Bool((int)((K(1) & *(int *)(v5 + 84)) != 0)) || Bool((int)((K(0x2000) & *(int *)(v5 + 84)) != 0))) {
+        return true;
+    }
+    if (!Bool((int)((*(int *)((int)entity + 4) & 1) != 0))) {
+        return true;
+    }
+    if ((unsigned char)((unsigned int)*(int *)((int)entity + 100) >> 5 & 1)) {
+        return true;
+    }
+    if (!(m_38 & 7) && *(int *)(v5 + 0x110) == 4) {
+        return true;
+    }
+    if ((m_38 & 32) && *(int *)(v5 + 0x110) == 4 && !Bool((int)((K(0x400) & *(int *)(v5 + 84)) != 0))) {
+        return true;
+    }
+    if ((m_38 & 8) && (*(int *)(v5 + 0x110) == 2 || *(int *)(v5 + 0x110) == 3 || *(int *)(v5 + 0x110) == 1)) {
+        return true;
+    }
+    if ((m_38 & 128) && Bool((int)((*(int *)((int)entity + 4) & 2) != 0))) {
+        return true;
+    }
+    if ((m_38 & 16)) {
+        v45 = *(int *)((int)entity + 28);
+        if (*(int *)(v45 + 4) == 6) {
+            v70 = 1;
+        } else {
+            if (K(1)) {
+                v70 = 0;
+            } else {
+                v59 = *(int *)((int)entity + 28);
+                v70 = ((Unk *)v59)->Func_00420920(Func_00420850(6));  // EEntity::EClassInfo::IsSubclassOf(EEntity::EClassInfo const*) const
+            }
+        }
+        if (v70) {
+            return true;
+        }
+    }
+    if ((int)entity == m_4 || (int)entity == m_0) {
+        return true;
+    }
+    if (m_0 != 0) {
+        if ((*(int *)(v5 + 92) != 0 ? (int)Enum(*(int *)(*(int *)(v5 + 92) + 80)) : 0) == m_0) {
+            return true;
+        }
+    }
+    if ((m_38 & -0x10000000 & K(*(int *)(K(*(int *)((int)entity + 16)) + 84)))) {
+        return true;
+    }
+    if (m_0 != 0) {
+        v26 = *(int *)(m_0 + 16);
+        while (v39 = *(int *)(v26 + 184) != 0 ? *(int *)(*(int *)(v26 + 184) + 64) : 0, v39 != 0) {
+            v26 = v39;
+        }
+        v28 = v5;
+        while (v39 = *(int *)(v28 + 184) != 0 ? *(int *)(*(int *)(v28 + 184) + 64) : 0, v39 != 0) {
+            v28 = v39;
+        }
+        if (v26 == v28) {
+            return true;
+        }
+        if (Slot(*(int *)(K(*(int *)((int)entity + 16)) + 252)) == m_0) {
+            return true;
+        }
+        v21 = K(*(int *)(K(*(int *)((int)entity + 16)) + 84)) & 0xf000000;
+        v11 = (Slot(*(int *)(K(*(int *)(m_0 + 16)) + 84)) & -0x10000000) << 4;
+        if ((v21 & v11)) {
+            return true;
+        }
+    }
+    return false;
 }
 
 int Class_004121d0::Func_004121d0()

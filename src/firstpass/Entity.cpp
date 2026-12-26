@@ -17,10 +17,12 @@ __declspec(align(16)) struct A64 { int m[16]; };
 // globals, named after their address
 extern char g_7038e4_c;
 extern char g_7831f8_c;
+extern char g_795870_c;
 extern int g_7831f0;
 extern int g_7831f4;
 extern int g_783200;
 extern int g_78bc20;
+extern int g_795868;
 
 struct D_00420ce0 {
     ~D_00420ce0();
@@ -169,6 +171,30 @@ struct V17_if {
     virtual void v15();
     virtual void v16();
     virtual int Call(float);
+};
+struct V21_bi {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual void v19();
+    virtual void v20();
+    virtual bool Call(int);
 };
 struct V51_iiii {
     virtual void v0();
@@ -458,12 +484,15 @@ struct V60_iii {
     virtual int Call(int, int);
 };
 
+extern "C" __declspec(dllimport) int __stdcall TlsGetValue(int);
+
 // member functions of any class
 struct Unk {
     int Func_00401e20(int, int);
     int Func_00401e80(int, float);
     int Func_00408960(int, int);
     int Func_00408bc0(int, int, int);
+    int Func_00408ca0(int, int);
     int Func_00413150(float);
     int Func_004136d0(int, int);
     int Func_00418770(int, int);
@@ -480,6 +509,7 @@ struct Unk {
     int Func_00421e20();
     void Func_004223f0();
     void Func_00422650();
+    int Func_00422720(int, int);
     void Func_00422720(int, unsigned char);
     void Func_004228c0();
     void Func_00422920();
@@ -539,14 +569,6 @@ public:
     int Func_00421e20();
 };
 
-class Class_004223f0 : public Unk {
-public:
-    void Func_004223f0();
-
-    char pad0[0x10];
-    int m_10;
-};
-
 class Class_00422a10 : public Unk {
 public:
     float Func_00422a10();
@@ -604,6 +626,11 @@ public:
     int Func_00422f80(int a0);
 };
 
+class ECollisionManager : public Unk {
+public:
+    int Collide_OneSphere_Entities(ECollide &);
+};
+
 class EEntity : public Unk {
 public:
     int Construct(EDomain *domain, const char *str);
@@ -620,6 +647,7 @@ public:
     void SetOwnerDomain(EDomain *domain);
     void SetDomainIsSleeping(bool a0);
     int onDomainSleep();
+    void onDomainChange(EDomain *domain);
     int PlaySoundCue(unsigned int a0, bool a1, bool a2);
     void PlaySoundCueWithBabble(int a0, unsigned char a1);
     bool AttachScript(const char *str, const char *str2, const char *str3, bool a3, bool a4, bool a5);
@@ -639,6 +667,7 @@ public:
     void SetEntityFlag(ENTITYFLAG a0, bool a1);
     bool ResetPhysics();
     int SetupDefaultCollision();
+    int CheckForCollision_new(ECollide &collide, int a1);
     int CheckForIntersection_00422280(const ESphere &sphere, int a1);
     void onCollide(EEntity *entity, const EVec3 &vec3, int a2, unsigned int a3, bool a4);
     void onSupporting(EEntity *entity);
@@ -654,6 +683,7 @@ public:
     int SetEntityFlag(int, int);
     int SetOwnerDomain(int);
     bool SetPhysics(EPhysics *);
+    void Part_00421240_1(int a0, int v5);
 
     int m_0;
     int m_4;
@@ -684,7 +714,9 @@ class EEntityIter : public Unk {
 public:
     int Construct(EDomain *domain, bool a1, bool a2);
     int Destruct();
+    void RecurseMarkDomain(EDomain *domain, bool a1);
     int RecurseMarkDomain(int, int);
+    void Part_004206c0_1(int &v5, int v11, unsigned char a1);
 
     int m_0;
     int m_4;
@@ -698,13 +730,20 @@ public:
     void Register(EEntity *entity);
     void Unregister(EEntity *entity);
     unsigned short GetFreeIndex();
+    void AddFreeIndex(unsigned short a0);
     int AddFreeIndex(int);
     int Register(int);
     int Unregister(int);
 
-    char pad0[0x8];
+    int m_0;
+    char pad4[0x4];
     int m_8;
     unsigned short m_c;
+};
+
+class EHitResult : public Unk {
+public:
+    int CopyResults(const ECollide &, float);
 };
 
 class ELineCollision : public Unk {
@@ -728,7 +767,11 @@ public:
 
 class EMeshEntity : public Unk {
 public:
+    void Func_004223f0();
     int SetDetailCullingAlpha(float);
+
+    char pad0[0x10];
+    int m_10;
 };
 
 class EPhysics : public Unk {
@@ -744,6 +787,7 @@ public:
 
 class EScriptObject : public Unk {
 public:
+    static unsigned char CallMethodf(int, const char *, const char *, int, int);
     bool CanHandleMessage(const char *);
     unsigned char IsA(const char *);
 };
@@ -814,6 +858,34 @@ unsigned short EEntityManager::GetFreeIndex()
     }
 }
 
+// EEntityManager::AddFreeIndex(unsigned short)
+void EEntityManager::AddFreeIndex(unsigned short a0)
+{
+    S24 v26;
+    S60 v21;
+    int v11;
+    unsigned short v5;
+
+    ((Bits8<0, 1> *)&*(unsigned char *)IxA<8, 8>((int)this, a0))->v = 1;
+    *(unsigned short *)(m_8 + a0 * 8 + 2) = m_c;
+    m_c = a0;
+    if (a0 == ((unsigned int)m_0 >> 5 & 0x7ffffff) - 1) {
+        v5 = a0;
+        while (v5 && ((Bits8<0, 1> *)&*(unsigned char *)(K(m_8 + K(v5) * 8) + -8))->v) {
+            v5--;
+        }
+        v11 = (int)this + 12;
+        while (*(unsigned short *)v11 != 0xffff) {
+            if (*(unsigned short *)v11 < v5) {
+                v11 = m_8 + *(unsigned short *)v11 * 8 + 2;
+            } else {
+                *(unsigned short *)v11 = *(unsigned short *)(m_8 + *(unsigned short *)v11 * 8 + 2);
+            }
+        }
+        Func_00422720(v5, 1);
+    }
+}
+
 // EEntityIter::EEntityIter(EDomain*, bool, bool)
 int EEntityIter::Construct(EDomain *domain, bool a1, bool a2)
 {
@@ -846,6 +918,30 @@ int EEntityIter::Destruct()
         }
         *(unsigned char *)(m_0 + 64) = 0;
     }
+}
+
+inline void EEntityIter::Part_004206c0_1(int &v5, int v11, unsigned char a1)
+{
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    for (; Bool((int)(v5 != 0)); v39 = (int)&v5, v28 = v11, v26 = *(int *)v39, *(int *)v39 = *(int *)*(int *)v39) {
+        v45 = *(int *)(v5 + 8);
+        RecurseMarkDomain(v45, a1);
+    }
+}
+
+// EEntityIter::RecurseMarkDomain(EDomain*, bool)
+void EEntityIter::RecurseMarkDomain(EDomain *domain, bool a1)
+{
+    int v11;
+    int v5;
+
+    *(unsigned char *)((int)domain + 64) = a1;
+    v11 = (int)domain + 4;
+    v5 = !K(0) ? (int)Enum(*(int *)(v11 + 16)) : (int)Enum(*(int *)(v11 + 20));
+    Part_004206c0_1(v5, v11, a1);
 }
 
 // EEntity::EClassInfo::EClassInfo(char const*, EntityType, EEntity* (*)(EDomain*, char const*), EEntity::EClassInfo const*)
@@ -1115,6 +1211,33 @@ int EEntity::onDomainSleep()
 {
     ((V1_ii *)(int)Enum(m_10))->Call((unsigned int)m_64 >> 5 & 1);
     return ((V60_iii *)*(int *)(g_78bc20 + 0x198))->Call((int)this, (unsigned int)m_64 >> 5 & 1);
+}
+
+inline void EEntity::Part_00421240_1(int a0, int v5)
+{
+    int v26;
+    int v21;
+    v21 = *(int *)(m_34 + 68);
+    v26 = *(int *)(a0 + 68);
+    EScriptObject::CallMethodf(v5, "onDomainChange", "ss", v26, v21);
+}
+
+// EEntity::onDomainChange(EDomain*)
+void EEntity::onDomainChange(EDomain *domain)
+{
+    int v11;
+    int v5;
+
+    v11 = m_10;
+    if (v11 != 0) {
+        ((V2_iii *)(int)Enum(m_10))->Call((int)domain, m_34);
+    }
+    if (domain != 0 && m_34 != 0) {
+        v5 = m_c;
+        if (v5 != 0) {
+            Part_00421240_1((int)domain, v5);
+        }
+    }
 }
 
 // EEntity::PlaySoundCue(unsigned int, bool, bool)
@@ -1454,6 +1577,72 @@ int EEntity::SetupDefaultCollision()
     return ((V6_i *)m_10)->Call();
 }
 
+// EEntity::CheckForCollision_new(ECollide&, EHitResult*)
+int EEntity::CheckForCollision_new(ECollide &collide, int a1)
+{
+    int v93;
+    S8 v92;
+    int v91;
+    int v83;
+    int v70;
+    int v59;
+    unsigned char v45;
+    int v39;
+    int v28;
+    S8 v26;
+    float v21;
+    int v11;
+    S8 v5;
+
+    *(S12 *)&v11 = *(S12 *)((int)&collide + 20);
+    v21 = *(float *)((int)&collide + 44);
+    switch (*(int *)((int)&collide + 64)) {
+    case 1:
+        if (((V21_bi *)this)->Call((int)&collide)) {
+            break;
+            break;
+        } else {
+            return 0;
+        }
+    case 2:
+        *(S12 *)&v28 = *(S12 *)((int)&collide + 8);
+        v39 = 0;
+        for (; v39 < *(int *)((int)&collide + 120); v39 = v39 + 1) {
+            ((ECollisionManager *)&collide)->Collide_OneSphere_Entities(*(ECollide *)v39);
+            v45 = ((V21_bi *)this)->Call((int)&collide);
+            *(S12 *)((int)&collide + 8) = *(S12 *)&v28;
+            *(S12 *)((int)&collide + 20) = *(S12 *)&v11;
+            *(int *)((int)&collide + 64) = 2;
+            if (v45) {
+                *(int *)((int)&collide + 128) = v39;
+                goto L_4221b5;
+            }
+        }
+        return 0;
+    default:
+        return 0;
+    }
+    L_4221b5:;
+    if (a1 == 0) {
+        v70 = TlsGetValue(g_795868);
+        if (v70 != (int)&g_795870_c) {
+            v83 = 0;
+        }
+        if (v70 != 0) {
+            v91 = v70;
+            goto L_4221f5;
+        }
+        v91 = (int)&g_795870_c;
+        L_4221f5:;
+        v59 = ((Unk *)v91)->Func_00408ca0(40, 0);
+        a1 = v59 != 0 ? (v93 = v59 + 24, *(float *)(v93 + 8) = 0.0f, *(float *)(v93 + 4) = 0.0f, *(float *)v93 = 0.0f, v59) : 0;
+    }
+    ((EHitResult *)a1)->CopyResults(*(const ECollide *)&collide, v21);
+    *(S12 *)((int)&collide + 20) = *(S12 *)&v11;
+    *(float *)((int)&collide + 44) = v21;
+    return a1;
+}
+
 // EEntity::CheckForIntersection(ESphere const&, EHitResult*)
 int EEntity::CheckForIntersection_00422280(const ESphere &sphere, int a1)
 {
@@ -1478,7 +1667,7 @@ int EEntity::CheckForIntersection_00422280(const ESphere &sphere, int a1)
     return a1;
 }
 
-void Class_004223f0::Func_004223f0()
+void EMeshEntity::Func_004223f0()
 {
     int v11;
     int v5;

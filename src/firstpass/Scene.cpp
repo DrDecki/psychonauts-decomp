@@ -3,8 +3,10 @@
 #include "firstpass.h"
 
 struct S12 { int m[3]; };
+struct S16 { int m[4]; };
 
 // globals, named after their address
+extern S16 g_791508_v4;
 extern char g_703630_c;
 extern char g_703640_c;
 extern char g_703650_c;
@@ -23,6 +25,11 @@ struct D_0045b110 {
 
 struct D_0047b060 {
     ~D_0047b060();
+    void operator delete(void *p) { _aligned_free(p); }
+};
+
+struct D_004896e0 {
+    ~D_004896e0();
     void operator delete(void *p) { _aligned_free(p); }
 };
 
@@ -54,6 +61,7 @@ struct V18_i {
 
 // member functions of any class
 struct Unk {
+    int Func_0047b130();
     bool Func_0047c5f0(int);
     bool Func_00489a30();
     int Func_004fa580(int);
@@ -104,19 +112,66 @@ class EScene : public Unk {
 public:
     int Construct();
     int Destruct();
+    void Reset();
     void SetMotionBlurState(MOTIONBLURSTATE a0, float a1);
     int AddRuntimeReferenceToList(EDomain *domain, char *a1);
+    void SwapDomainsInRuntimeReferences(EDomain *domain, EDomain *domain2);
     unsigned char LoadSceneInto_0047b8e0(EDomain *domain, const char *str, bool a2, DATATYPE a3);
     int RequestRender(RENDERMODE a0, int a1);
     void Update(float a0, float a1);
     int FindMesh(const char *str);
     int GetNavMesh();
     bool LoadSceneInto_0047b980(int, int, int, int);
-    int Reset();
+    int SetMotionBlurState(int, float);
+    void Part_0047b130_1();
+    void Part_0047b130_2();
+    void Part_0047b130_3();
+    void Part_0047b130_4();
+    void Part_0047b130_5();
+    void Part_0047b130_6();
+    void Part_0047b130_7();
+    void Part_0047b840_1(int &v5, int v11);
 
     char pad0[0x4];
     int m_4;
-    char pad8[0xe0];
+    float m_8;
+    float m_c;
+    char pad10[0xc];
+    unsigned char m_1c;
+    unsigned char m_1d;
+    char pad1e[0xe];
+    float m_2c;
+    float m_30;
+    float m_34;
+    float m_38;
+    unsigned char m_3c;
+    char pad3d[0x13];
+    float m_50;
+    float m_54;
+    int m_58;
+    float m_5c;
+    char pad60[0xc];
+    int m_6c;
+    unsigned char m_70;
+    char pad71[0x13];
+    int m_84;
+    unsigned char m_88;
+    char pad89[0x7];
+    float m_90;
+    float m_94;
+    float m_98;
+    float m_9c;
+    char pada0[0x18];
+    int m_b8;
+    float m_bc;
+    float m_c0;
+    float m_c4;
+    float m_c8;
+    float m_cc;
+    int m_d0;
+    char padd4[0x10];
+    unsigned char m_e4;
+    char pade5[0x3];
     int m_e8;
     unsigned char m_ec;
     unsigned char m_ed;
@@ -133,13 +188,22 @@ public:
     float m_114;
     float m_118;
     int m_11c;
-    char pad120[0x14];
+    int m_120;
+    int m_124;
+    float m_128;
+    float m_12c;
+    unsigned char m_130;
+    char pad131[0x3];
     float m_134;
     float m_138;
     float m_13c;
     int m_140;
     int m_144;
-    char pad148[0x17];
+    char pad148[0x10];
+    int m_158;
+    unsigned char m_15c;
+    unsigned char m_15d;
+    unsigned char m_15e;
     unsigned char m_15f;
     unsigned char m_160;
     char pad161[0x3];
@@ -159,6 +223,11 @@ public:
 
     int m_0;
     int m_4;
+};
+
+class EVisibilityTree : public Unk {
+public:
+    int Destruct();
 };
 
 class GameApp : public Unk {
@@ -241,19 +310,146 @@ int EScene::Construct()
     v5 = (int)_aligned_malloc(132, 16);
     m_164 = v5 != 0 ? ((EDomain *)v5)->Construct((EScene *)this, 0) : 0;
     m_168 = m_164;
-    Reset();
+    Func_0047b130();  // EScene::Reset()
     return (int)this;
 }
 
 // EScene::~EScene()
 int EScene::Destruct()
 {
-    Reset();
+    Func_0047b130();  // EScene::Reset()
     delete (D_0041c720 *)m_164;
     m_164 = 0;
     delete (D_0045b110 *)m_184;
     m_184 = 0;
     return ((EListBase *)((int)this + 0x16c))->Destruct();
+}
+
+inline void EScene::Part_0047b130_1()
+{
+    int v45;
+    v45 = (int)this + 172;
+    *(float *)v45 = 0.9f;
+    *(float *)(v45 + 4) = 0.7f;
+    *(float *)(v45 + 8) = 0.0f;
+}
+
+inline void EScene::Part_0047b130_2()
+{
+    int v39;
+    v39 = (int)this + 160;
+    *(float *)v39 = 0.0f;
+    *(float *)(v39 + 4) = 0.0f;
+    *(float *)(v39 + 8) = 0.0f;
+}
+
+inline void EScene::Part_0047b130_3()
+{
+    int v28;
+    v28 = (int)this + 116;
+    *(float *)v28 = 0.0f;
+    *(float *)(v28 + 4) = 0.0f;
+    *(float *)(v28 + 8) = 0.0f;
+    *(float *)(v28 + 12) = 0.4f;
+}
+
+inline void EScene::Part_0047b130_4()
+{
+    int v26;
+    v26 = (int)this + 96;
+    *(float *)v26 = 1.0f;
+    *(float *)(v26 + 4) = 1.0f;
+    *(float *)(v26 + 8) = 1.0f;
+}
+
+inline void EScene::Part_0047b130_5()
+{
+    int v21;
+    v21 = (int)this + 64;
+    *(float *)v21 = 1.0f;
+    *(float *)(v21 + 4) = 1.0f;
+    *(float *)(v21 + 8) = 1.0f;
+    *(float *)(v21 + 12) = 0.6f;
+}
+
+inline void EScene::Part_0047b130_6()
+{
+    int v11;
+    v11 = (int)this + 32;
+    *(float *)v11 = 1.0f;
+    *(float *)(v11 + 4) = 1.0f;
+    *(float *)(v11 + 8) = 1.0f;
+}
+
+inline void EScene::Part_0047b130_7()
+{
+    int v5;
+    v5 = (int)this + 16;
+    *(float *)v5 = 0.0f;
+    *(float *)(v5 + 4) = 0.0f;
+    *(float *)(v5 + 8) = 0.0f;
+}
+
+// EScene::Reset()
+void EScene::Reset()
+{
+    m_4 = 0;
+    m_8 = 1e+01f;
+    m_c = 5e+04f;
+    Part_0047b130_7();
+    m_1c = 0;
+    m_1d = 0;
+    Part_0047b130_6();
+    m_2c = 2e+03f;
+    m_30 = 2e+04f;
+    m_34 = 3e+02f;
+    m_38 = -3e+03f;
+    m_3c = 0;
+    Part_0047b130_5();
+    m_50 = 0.5f;
+    m_54 = 0.3f;
+    m_58 = *(int *)(g_78bc20 + 0x8148);
+    m_5c = 1e+01f;
+    Part_0047b130_4();
+    m_6c = 0;
+    m_70 = 0;
+    Part_0047b130_3();
+    m_84 = 3;
+    m_88 = 1;
+    m_90 = 0.0f;
+    m_94 = 1.0f;
+    m_98 = 1.0f;
+    m_9c = 1.0f;
+    Part_0047b130_2();
+    Part_0047b130_1();
+    m_d0 = 5;
+    *(S16 *)((int)this + 212) = g_791508_v4;
+    m_b8 = 0;
+    m_c4 = 0.05f;
+    m_c8 = 0.05f;
+    m_cc = 0.5f;
+    m_bc = 0.002f;
+    m_c0 = 0.002f;
+    m_e4 = 1;
+    SetMotionBlurState(0, 0.0f);
+    m_120 = 0;
+    m_124 = *(int *)(g_78bc20 + 0x814c);
+    m_128 = 3.0f;
+    m_12c = 0.02f;
+    m_130 = 0;
+    m_134 = 0.0f;
+    m_138 = 0.0f;
+    m_13c = 0.0f;
+    m_144 = 0;
+    m_158 = 1;
+    m_15c = 1;
+    m_15d = 0;
+    m_15e = 150;
+    m_e8 = 0;
+    if (m_140 != 0) {
+        delete (D_004896e0 *)m_140;
+        m_140 = 0;
+    }
 }
 
 // EScene::SetMotionBlurState(MOTIONBLURSTATE, float)
@@ -344,6 +540,33 @@ int EScene::AddRuntimeReferenceToList(EDomain *domain, char *a1)
         v11 = 0;
     }
     return ((EListBase *)((int)this + 0x16c))->AddTail_006a5300((void *)v11);
+}
+
+inline void EScene::Part_0047b840_1(int &v5, int v11)
+{
+    int v59;
+    int v45;
+    int v39;
+    v59 = (int)&v5;
+    v45 = v11;
+    v39 = *(int *)v59;
+    *(int *)v59 = *(int *)*(int *)v59;
+}
+
+// EScene::SwapDomainsInRuntimeReferences(EDomain*, EDomain*)
+void EScene::SwapDomainsInRuntimeReferences(EDomain *domain, EDomain *domain2)
+{
+    int v11;
+    int v5;
+
+    v11 = (int)this + 0x16c;
+    v5 = !K(0) ? (int)Enum(*(int *)(v11 + 16)) : (int)Enum(*(int *)(v11 + 20));
+    while (Bool((int)(v5 != 0))) {
+        if (*(int *)Slot(*(int *)(v5 + 8)) == (int)domain) {
+            *(int *)Slot(*(int *)(v5 + 8)) = (int)domain2;
+        }
+        Part_0047b840_1(v5, v11);
+    }
 }
 
 // EScene::LoadSceneInto(EDomain*, char const*, bool, DATATYPE)

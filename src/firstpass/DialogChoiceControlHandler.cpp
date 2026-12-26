@@ -18,6 +18,8 @@ struct S504 { int m[126]; };
 // globals, named after their address
 extern char g_7124cc_c;
 extern char g_786c78_c;
+extern float g_712440_f;
+extern float g_712444_f;
 extern float g_712458_f;
 extern int g_786c88;
 extern int g_78bb10;
@@ -268,6 +270,7 @@ struct Unk {
     int Func_005d5f10();
     int Func_005d8fe0();
     void Func_005d9030();
+    int Func_005d9240(int);
     void Func_005d9340(int);
     int Func_005d9390(int, int);
     int Func_005d9390(int, unsigned char);
@@ -281,6 +284,7 @@ struct Unk {
     int Func_005d9700(int);
 };
 
+bool Func_00405db0(int);
 int Func_00536b90(int, int, int);
 int Func_006ed156(int, int, int);
 int getnextline(int);
@@ -304,14 +308,6 @@ public:
 
     char pad0[0x1c];
     unsigned char m_1c;
-};
-
-class Class_005d5f10 : public Unk {
-public:
-    void Func_005d9030();
-
-    char pad0[0x2c0];
-    unsigned char m_2c0;
 };
 
 class Class_005d9340 : public Unk {
@@ -373,12 +369,14 @@ public:
     void CleanupReferences();
     bool Activate(void *a0);
     void ResetDialogBubble();
+    void HandleControls_Internal(Input &input);
     void PreloadLevelTexture();
     void Render();
     void RecalculateSelection();
     bool Deactivate();
     void AddDisplayTexture(const char *str);
     int AddDialogLine(const char *str);
+    void Func_005d9030();
     int InitDialogBubble(bool a0, bool a1, bool a2);
     void DialogSelected(int a0);
     int RenderDialogBubble();
@@ -812,6 +810,132 @@ void EDialogChoiceControlHandler::ResetDialogBubble()
     Func_005d9030();
 }
 
+// EDialogChoiceControlHandler::HandleControls_Internal(Input&)
+void EDialogChoiceControlHandler::HandleControls_Internal(Input &input)
+{
+    int v43;
+    double v38;
+    double v34;
+    double v24;
+    double v19;
+    int v8;
+    int v157;
+    int v153;
+    int v117;
+    int v113;
+    int v94;
+    int v93;
+    int v92;
+    int v91;
+    int v83;
+    int v70;
+    int v59;
+    double v45;
+    double v39;
+    double v28;
+    int v26;
+    int v21;
+    unsigned char v11;
+    int v5;
+
+    if (m_278 && m_279) {
+        v19 = *(double *)(g_78bc20 + 0x158);
+        v28 = v19 - m_280;
+        if (g_712444_f + m_2c4 < v28) {
+            Func_005d5f10();  // EDialogChoiceControlHandler::ResetDialogBubble()
+        }
+        return;
+    }
+    v5 = 25;
+    v21 = -1;
+    if (*(int *)&input > 25 || *(int *)((int)&input + 76) == 0x4650) {
+        v21 = 1;
+    } else {
+        if (*(int *)&input < -25 || *(int *)((int)&input + 76) == 0) {
+            v21 = 0;
+        }
+    }
+    v11 = 1;
+    if (m_27c == v21 && v21 != -1) {
+        v45 = m_288 == 1 ? g_712440_f / 2.5f : K(0.45f);
+        v24 = *(double *)(g_78bc20 + 0x158);
+        v39 = v24 - m_280;
+        if (v39 < v45) {
+            v11 = 0;
+        } else {
+            m_288 = 1;
+            v34 = *(double *)(g_78bc20 + 0x158);
+            m_280 = v34;
+        }
+    } else {
+        m_27c = v21;
+        m_288 = 0;
+        v38 = *(double *)(g_78bc20 + 0x158);
+        m_280 = v38;
+    }
+    if (v11) {
+        v59 = ((unsigned int)m_230 >> 5 & 0x7ffffff) - 1;
+        if (v21 == 1) {
+            if (m_268 < v59) {
+                m_268 = m_268 + 1;
+                ((V11_iiii *)*(int *)(g_78bc20 + 0x198))->Call(*(int *)(g_78bc20 + 0x8444), 0, 0);
+                v70 = 0;
+                v83 = 0;
+                for (; v83 < m_268; v83 = v83 + 1) {
+                    v91 = (v83 << 5) + m_238;
+                    v70 = ((unsigned int)*(int *)v91 >> 5 & 0x7ffffff) + v70;
+                }
+                if (v70 - m_2c8 == 4) {
+                    v92 = (m_268 << 5) + m_238;
+                    m_2c8 = ((unsigned int)*(int *)v92 >> 5 & 0x7ffffff) + m_2c8 + -1;
+                } else {
+                    if (v70 - m_2c8 > 4) {
+                        m_2c8 = v70 - 4;
+                        v93 = (m_268 << 5) + m_238;
+                        m_2c8 = ((unsigned int)*(int *)v93 >> 5 & 0x7ffffff) + m_2c8 + -1;
+                    }
+                }
+            }
+        } else {
+            if (v21 == 0) {
+                if (m_268 > 0) {
+                    m_268 = m_268 - 1;
+                    ((V11_iiii *)*(int *)(g_78bc20 + 0x198))->Call(*(int *)(g_78bc20 + 0x8444), 0, 0);
+                }
+                v94 = 0;
+                v113 = 0;
+                for (; v113 < m_268; v113 = v113 + 1) {
+                    v117 = (v113 << 5) + m_238;
+                    v94 = ((unsigned int)*(int *)v117 >> 5 & 0x7ffffff) + v94;
+                }
+                if (v94 <= m_2c8 && m_2c8 > 0) {
+                    m_2c8 = v94;
+                }
+            }
+        }
+        if (*(unsigned char *)((int)&input + 28) || Func_00405db0(0)) {
+            Func_005d9240(m_268);  // EDialogChoiceControlHandler::DialogSelected(int)
+        }
+        if (*(unsigned char *)((int)&input + 29)) {
+            m_268 = v59;
+            v153 = 0;
+            v157 = 0;
+            for (; v157 < v59; v157 = v157 + 1) {
+                v8 = (v157 << 5) + m_238;
+                v153 = ((unsigned int)*(int *)v8 >> 5 & 0x7ffffff) + v153;
+            }
+            m_2c8 = v153 - 4;
+            v43 = (v59 << 5) + m_238;
+            m_2c8 = ((unsigned int)*(int *)v43 >> 5 & 0x7ffffff) + m_2c8 + -1;
+            if (m_2c8 < 0) {
+                m_2c8 = 0;
+            }
+            m_2c4 = 0.1f;
+            Func_005d9240(m_268);  // EDialogChoiceControlHandler::DialogSelected(int)
+        }
+    }
+}
+
 // EDialogChoiceControlHandler::PreloadLevelTexture()
 void EDialogChoiceControlHandler::PreloadLevelTexture()
 {
@@ -946,7 +1070,7 @@ int Class_00484550::Func_005d8fe0()
     return (int)this;
 }
 
-void Class_005d5f10::Func_005d9030()
+void EDialogChoiceControlHandler::Func_005d9030()
 {
     int v21;
     S24 v11;

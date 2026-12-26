@@ -10,6 +10,7 @@ struct S24 { int m[6]; };
 struct S28 { int m[7]; };
 struct S32 { int m[8]; };
 struct S36 { int m[9]; };
+struct S48 { int m[12]; };
 struct S60 { int m[15]; };
 
 __declspec(align(16)) struct A64 { int m[16]; };
@@ -17,15 +18,33 @@ __declspec(align(16)) struct A64 { int m[16]; };
 // globals, named after their address
 extern S16 g_791508_v4;
 extern S16 g_791518_v4;
+extern char g_782f80_c;
 extern char g_7832a4_c;
 extern char g_7832b0_c;
+extern char g_791528_c;
+extern char g_791538_c;
 extern char g_7933e0_c;
 extern char g_795870_c;
+extern double g_703698_d;
+extern float g_703dcc_f;
 extern float g_703df0_f;
 extern int g_7832ac;
 extern int g_7832b8;
+extern int g_78bc1c;
+extern int g_78bc20;
 extern int g_795868;
 extern unsigned char g_793520_b;
+
+// virtual functions of classes that are not known yet, the number is the slot in the vtable
+struct V6_i {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual int Call();
+};
 
 extern "C" __declspec(dllimport) int __stdcall TlsGetValue(int);
 
@@ -37,18 +56,26 @@ struct Unk {
     int Func_00408960(int, int);
     int Func_00408bc0(int, int, int);
     int Func_00408ca0(int, int);
+    int Func_00408d40(int);
+    int Func_00408db0();
+    int Func_004130b0(int);
     int Func_00413410(int);
+    float Func_004134e0();
     int Func_004136d0(int, int);
     int Func_004137f0(int, int);
     int Func_00413970();
     int Func_00418770(int, int);
+    int Func_00418c80(int, int, int, int);
+    int Func_00418c90(int, int, int, int);
+    int Func_00420ce0();
+    int Func_00422920();
     int Func_004304e0();
     int Func_00431a00(int);
     int Func_00431dc0(int, float, int);
+    int Func_00431ea0(int, int, int);
     int Func_00431ea0(int, int, unsigned char);
+    int Func_00432000(int, int, unsigned char, float, float, float);
     int Func_00432380(int, float, int);
-    int Func_00432a00(int, float);
-    int Func_00432ca0(int, float);
     int Func_00433730(int, int);
     int Func_00433730(int, unsigned char);
     void Func_004337a0(int, unsigned char);
@@ -63,18 +90,21 @@ struct Unk {
     int Func_00433e50(int, int);
     int Func_006927c0(int);
     int Func_0069b070(int);
+    int Func_0069bc40(int, int);
 };
 
 bool FindIntersection_004333b0(const ELine3 &, const ELineCollision &, int, int, int, bool);
 bool FindIntersection_004334f0(const ESphere &, const ELineCollision &, int, int, bool);
 float Func_00401850(int, int);
+int Func_004135c0(int, float, int);
 int Func_0041f450(int, int);
 float Func_00433620(int, int, int, int, int);
 float Func_00433620(int, int, int, int, unsigned char);
 int Func_00434400(int);
-int Func_00434b70(int);
+int Func_00434710(int);
 int Func_00434ef0(int);
 int Func_00435070(int);
+int Func_00435260(int);
 int Func_006932d0(int, int, int);
 int Func_006aef20(int);
 int Func_006af600(int, float);
@@ -82,7 +112,9 @@ int Func_006ed06e(int, int, int);
 bool TestIntersection(const ESphere &, const ELineCollision &, bool);
 bool FindIntersection_004333b0(int, int, int, int, int, int);
 bool FindIntersection_004334f0(int, int, int, int, int);
+int Lua_GetFrameInfo(lua_State *);
 int Lua_LSOToEntity(int, int, int, int);
+bool Lua_PushLSO(lua_State *, EScriptObject *);
 int Lua_PushVector(lua_State *, const EVec3 &);
 float Lua_ToNumberStrict(int, int, int);
 bool _lh_checkArgs(lua_State *, int, int);
@@ -102,6 +134,21 @@ public:
     int Func_004304e0();
 };
 
+class Class_00431500 : public Unk {
+public:
+    int Func_00431dc0(int a0, float a1, int a2);
+    int Func_00431ea0(int a0, int a1, unsigned char a2);
+    int Func_00432380(int a0, float a1, int a2);
+
+    int m_0;
+    char pad4[0xc0];
+    int m_c4;
+    char padc8[0xc];
+    int m_d4;
+    char padd8[0x4];
+    int m_dc;
+};
+
 class Class_00431a00 : public Unk {
 public:
     int Func_00431a00(int a0);
@@ -109,50 +156,20 @@ public:
     int m_0;
 };
 
-class Class_00431dc0 : public Unk {
+class Class_00432000 : public Unk {
 public:
-    int Func_00431dc0(int a0, float a1, int a2);
+    int Func_00432000(int a0, int a1, unsigned char a2, float a3, float a4, float a5);
 
-    int m_0;
-    char pad4[0xc0];
-    int m_c4;
-};
-
-class Class_00431ea0 : public Unk {
-public:
-    int Func_00431ea0(int a0, int a1, unsigned char a2);
-
-    char pad0[0xd4];
-    int m_d4;
-    char padd8[0x4];
-    int m_dc;
-};
-
-class Class_00432380 : public Unk {
-public:
-    int Func_00432380(int a0, float a1, int a2);
-};
-
-class Class_00432a00 : public Unk {
-public:
-    int Func_00432a00(int a0, float a1);
-
-    int m_0;
-    char pad4[0xb8];
+    char pad0[0xbc];
     int m_bc;
     char padc0[0x4];
     int m_c4;
-};
-
-class Class_00432ca0 : public Unk {
-public:
-    int Func_00432ca0(int a0, float a1);
-
-    int m_0;
-    char pad4[0xc4];
-    int m_c8;
-    char padcc[0x4];
-    int m_d0;
+    char padc8[0x18];
+    int m_e0;
+    char pade4[0x4];
+    int m_e8;
+    int m_ec;
+    unsigned char m_f0;
 };
 
 class Class_00433730 : public Unk {
@@ -171,6 +188,13 @@ public:
     int m_0;
     int m_4;
     int m_8;
+};
+
+class Class_00433b50 : public Unk {
+public:
+    int Func_00433b50(int a0, int a1);
+
+    S12 m_0;
 };
 
 class Class_00433c40 : public Unk {
@@ -237,6 +261,11 @@ public:
     static bool TestIntersection_00695fe0(const ESphere &, const EBox3 &);
 };
 
+class ECollisionManager : public Unk {
+public:
+    int CheckSplines(const ESphere &, EEntity *);
+};
+
 class ELineCollision : public Unk {
 public:
     int Construct(EEntity *entity);
@@ -248,11 +277,15 @@ public:
     int SetRadius(float a0);
     int CheckForIntersection_00430dd0(const ESphere &sphere, int a1);
     int CheckForIntersection_00430fa0(const ELine3 &line3, int a1);
+    void RequestRenderSpline(const EVec3 &vec3, float a1, float a2, float a3);
+    int ParametricToSegment(float a0, int a1, int a2);
+    void ParametricToInfoTCB(float a0, int a1, int a2, int a3, unsigned int *a4);
     float DistanceToParametric(float a0);
     float GetUnsmoothedNormal(int a0);
     int GetSmoothedNormal(int a0, float a1, int a2);
-    int AddSkip(int);
+    float GetDistanceBetween(float a0, float a1);
     int CalculateTCBTangents();
+    int Init(int, int, int, int, int);
     int ParametricToInfoTCB(float, EVec3 *, EVec3 *, EVec3 *, unsigned int *);
     int ParametricToSegment(float, float &, unsigned int *);
     int RecalculateBounds(int);
@@ -277,6 +310,11 @@ public:
     int m_e8;
     int m_ec;
     unsigned char m_f0;
+};
+
+class EScriptObject : public Unk {
+public:
+    unsigned char IsA(const char *);
 };
 
 class EVec3 : public Unk {
@@ -490,6 +528,140 @@ int ELineCollision::CheckForIntersection_00430fa0(const ELine3 &line3, int a1)
     return a1;
 }
 
+// ELineCollision::RequestRenderSpline(EVec3 const&, float, float, float)
+void ELineCollision::RequestRenderSpline(const EVec3 &vec3, float a1, float a2, float a3)
+{
+    S12 v209;
+    int v205;
+    S36 v201;
+    int v176;
+    S12 v172;
+    int v167;
+    S24 v163;
+    int v127;
+    int v123;
+    int v88;
+    S48 v52;
+    int v216;
+    int v212;
+    float v189;
+    int v185;
+    float v181;
+    int v137;
+    int v133;
+    S12 v31;
+    S12 v25;
+    S12 v12;
+    S12 v7;
+    S12 v236;
+    S12 v232;
+    S12 v227;
+    S12 v223;
+    S12 v198;
+    S12 v194;
+    S12 v190;
+    S12 v148;
+    S12 v144;
+    S12 v140;
+    float v106;
+    S12 v102;
+    S12 v96;
+    int v85;
+    S12 v80;
+    float v43;
+    float v38;
+    float v34;
+    float v24;
+    float v19;
+    int v8;
+    int v157;
+    float v153;
+    float v117;
+    float v113;
+    float v94;
+    int v93;
+    int v92;
+    float v91;
+    float v83;
+    float v70;
+    float v59;
+    float v45;
+    float v39;
+    float v28;
+    float v26;
+    float v21;
+    float v11;
+    float v5;
+
+    if (a1 < 0.0f) {
+        a1 = 0.0f;
+    }
+    if (a2 < 0.0f) {
+        v133 = (unsigned int)m_e0 >> 5 & 0x7ffffff;
+        a2 = ((float *)(m_e8 + -4))[v133];
+    }
+    if (a3 <= 0.0f) {
+        v137 = (unsigned int)m_e0 >> 5 & 0x7ffffff;
+        v181 = ((float *)(m_e8 + -4))[v137];
+        a3 = v181 / ((float)(unsigned int)(((unsigned int)m_bc >> 5 & 0x7ffffff) - 1) * 8.0f);
+    }
+    v189 = KD(KD(a2) - a1) / a3;
+    __asm { fld v189
+    fistp v185 }
+    v212 = v185;
+    v93 = v212;
+    v92 = 0;
+    v59 = 1.0f;
+    v45 = 1.0f;
+    v39 = 1.0f;
+    v28 = 1.0f;
+    v26 = 1.0f;
+    v21 = 0.5f;
+    v11 = 0.5f;
+    v5 = 1.0f;
+    v94 = 0.0f;
+    v113 = 0.0f;
+    v117 = 0.0f;
+    v70 = 0.0f;
+    v83 = 0.0f;
+    v91 = 0.0f;
+    v216 = (unsigned int)m_e0 >> 5 & 0x7ffffff;
+    v153 = ((float *)(m_e8 + -4))[v216];
+    v8 = 0;
+    for (; (unsigned int)v8 < v93; v8 = v8 + 1) {
+        v24 = (float)(unsigned int)v8 * a3 + a1;
+        v19 = v24 + a3;
+        v34 = 0.0f;
+        v38 = 0.0f;
+        v43 = 0.0f;
+        ParametricToInfoTCB(v24, (EVec3 *)&v43, (EVec3 *)&v117, (EVec3 *)&v91, (unsigned int *)&v92);
+        ((Unk *)&v43)->Func_004130b0((int)&vec3);
+        ((Unk *)Func_00432380((int)&v140, v19, (int)&v92))->Func_00401dc0((int)&v80, (int)&vec3);
+        ((Unk *)g_78bc1c)->Func_00418c80((int)&v43, (int)&v80, (int)&v59 + ((v8 & 1) << 4), 0);
+        ((Unk *)g_78bc1c)->Func_00418c80((int)&v43, ((Unk *)&v43)->Func_00401dc0((int)&v190, ((Unk *)((Unk *)&v91)->Func_00401e80((int)&v144, v153))->Func_00401e80((int)&v148, 1e+01f)), (int)&g_791538_c, 0);
+    }
+    v88 = m_0;
+    v123 = *(int *)(v88 + 16);
+    v157 = v123 + 16;
+    v85 = 0;
+    for (; (unsigned int)v85 < ((unsigned int)m_bc >> 5 & 0x7ffffff) - 1; v85 = v85 + 1) {
+        v106 = 0.2f;
+        v127 = v85 * 12 + m_c4;
+        ((Unk *)v157)->Func_004136d0((int)&v194, v127);  // EMat4::TransformPoint
+        ((Unk *)&v194)->Func_00401dc0((int)&v96, (int)&vec3);
+        v167 = ((Unk *)Func_00431ea0((int)&v198, v85, 0))->Func_00401e80((int)&v223, v106);
+        ((Unk *)v157)->Func_004137f0((int)&v102, v167);
+        ((Unk *)g_78bc1c)->Func_00418c90((int)&v96, ((Unk *)&v96)->Func_00401dc0((int)&v227, (int)&v102), (int)&g_791528_c, 0);
+        v176 = (v85 + 1) * 12 + m_c4;
+        ((Unk *)v157)->Func_004136d0((int)&v232, v176);  // EMat4::TransformPoint
+        *(S12 *)&v96 = *(S12 *)((Unk *)&v232)->Func_00401dc0((int)&v236, (int)&vec3);
+        v205 = ((Unk *)Func_00431ea0((int)&v7, v85 + 1, 1))->Func_00401e80((int)&v12, v106);
+        ((Unk *)v157)->Func_004137f0((int)&v25, v205);
+        *(S12 *)&v102 = *(S12 *)&v25;
+        ((Unk *)g_78bc1c)->Func_00418c90(((Unk *)&v96)->Func_00401e20((int)&v31, (int)&v102), (int)&v96, (int)&g_791528_c, 0);
+    }
+}
+
 int Class_00431a00::Func_00431a00(int a0)
 {
     A64 v21;
@@ -504,7 +676,78 @@ int Class_00431a00::Func_00431a00(int a0)
     return a0;
 }
 
-int Class_00431dc0::Func_00431dc0(int a0, float a1, int a2)
+// ELineCollision::ParametricToSegment(float, float&, unsigned int*) const
+int ELineCollision::ParametricToSegment(float a0, int a1, int a2)
+{
+    float v83;
+    float v70;
+    int v59;
+    float v45;
+    float v39;
+    int v28;
+    float v26;
+    float v21;
+    float v11;
+    int v5;
+
+    if (a0 < 0.0f) {
+        *(float *)a1 = 0.0f;
+        return 0;
+    }
+    if (m_ec == 2) {
+        if ((float)(unsigned int)(((unsigned int)m_bc >> 5 & 0x7ffffff) - 1) <= a0) {
+            *(float *)a1 = 1.0f;
+            return ((unsigned int)m_bc >> 5 & 0x7ffffff) - 2;
+        } else {
+            *(float *)a1 = a0 - (float)(unsigned int)(unsigned int)a0;
+            return (unsigned int)a0;
+        }
+    }
+    if (a2 == 0) {
+        v5 = 1;
+        for (; (unsigned int)v5 < ((unsigned int)m_e0 >> 5 & 0x7ffffff); v5 = v5 + 1) {
+            if (a0 < *(float *)IxA<232, 4>((int)this, v5)) {
+                v21 = ((float *)(m_e8 + -4))[v5];
+                v11 = ((float *)m_e8)[v5];
+                *(float *)a1 = (a0 - v21) / (v11 - v21);
+                return v5 - 1;
+            }
+        }
+        *(float *)a1 = 1.0f;
+        return ((unsigned int)m_bc >> 5 & 0x7ffffff) - 2;
+    } else {
+        v26 = ((float *)m_e8)[*(int *)a2];
+        if (a0 < v26) {
+            v28 = *(int *)a2;
+            for (; v28 > 0; v28 = v28 - 1) {
+                if (a0 >= *(float *)K(m_e8 + -4 + v28 * 4)) {
+                    v45 = ((float *)(m_e8 + -4))[v28];
+                    v39 = ((float *)m_e8)[v28];
+                    *(float *)a1 = (a0 - v45) / (v39 - v45);
+                    *(int *)a2 = v28 - 1;
+                    return *(int *)a2;
+                }
+            }
+            *(float *)a1 = 0.0f;
+            return 0;
+        } else {
+            v59 = *(int *)a2;
+            for (; (unsigned int)v59 < ((unsigned int)m_e0 >> 5 & 0x7ffffff); v59 = v59 + 1) {
+                if (a0 < *(float *)AtN<4>(m_e8, v59)) {
+                    v83 = ((float *)(m_e8 + -4))[v59];
+                    v70 = ((float *)m_e8)[v59];
+                    *(float *)a1 = (a0 - v83) / (v70 - v83);
+                    return v59 - 1;
+                }
+            }
+            *(float *)a1 = 1.0f;
+            *(int *)a2 = ((unsigned int)m_bc >> 5 & 0x7ffffff) - 2;
+            return *(int *)a2;
+        }
+    }
+}
+
+int Class_00431500::Func_00431dc0(int a0, float a1, int a2)
 {
     S28 v92;
     int v91;
@@ -530,7 +773,7 @@ int Class_00431dc0::Func_00431dc0(int a0, float a1, int a2)
     return a0;
 }
 
-int Class_00431ea0::Func_00431ea0(int a0, int a1, unsigned char a2)
+int Class_00431500::Func_00431ea0(int a0, int a1, unsigned char a2)
 {
     if (!((unsigned int)m_d4 >> 5 & 0x7ffffff)) {
         ((ELineCollision *)this)->CalculateTCBTangents();
@@ -539,7 +782,64 @@ int Class_00431ea0::Func_00431ea0(int a0, int a1, unsigned char a2)
     return a0;
 }
 
-int Class_00432380::Func_00432380(int a0, float a1, int a2)
+int Class_00432000::Func_00432000(int a0, int a1, unsigned char a2, float a3, float a4, float a5)
+{
+    S12 v19;
+    float v8;
+    int v157;
+    float v153;
+    int v117;
+    int v113;
+    int v94;
+    S60 v93;
+    S12 v92;
+    S12 v91;
+    S12 v83;
+    S12 v70;
+    float v59;
+    float v45;
+    int v39;
+    S12 v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v39 = (unsigned int)a1 > 0 ? a1 - 1 : m_f0 ? ((unsigned int)m_bc >> 5 & 0x7ffffff) - 2 : a1;
+    v5 = (unsigned int)a1 < ((unsigned int)m_bc >> 5 & 0x7ffffff) - 1 ? a1 + 1 : m_f0 ? 1 : a1;
+    v11 = v39 * 12 + m_c4;
+    v26 = a1 * 12 + m_c4;
+    v21 = v5 * 12 + m_c4;
+    if (a2) {
+        a5 = -a5;
+    }
+    ((Unk *)Func_004135c0((int)&v83, (float)((1.0f - a3) * (1.0f + a4) * (1.0f - a5) * 0.5f), ((Unk *)v26)->Func_00401e20((int)&v70, v11)))->Func_00401dc0((int)&v28, Func_004135c0((int)&v92, (float)((1.0f - a3) * (1.0f - a4) * (1.0f + a5) * 0.5f), ((Unk *)v21)->Func_00401e20((int)&v91, v26)));
+    if (m_ec == 2) {
+        *(S12 *)a0 = *(S12 *)&v28;
+        return a0;
+    } else {
+        v94 = m_e8 + a1 * 4;
+        v59 = *(float *)v94 - *(float *)IxB<232, 4>((int)this, v39);
+        v113 = m_e8 + v5 * 4;
+        v45 = *(float *)v113 - *(float *)Elem<232, 4>((int)this, a1);
+        if (m_f0) {
+            if (v59 < 0.0f) {
+                v117 = (unsigned int)m_e0 >> 5 & 0x7ffffff;
+                v153 = ((float *)(m_e8 + -4))[v117];
+                v59 = v59 + v153;
+            }
+            if (v45 < 0.0f) {
+                v157 = (unsigned int)m_e0 >> 5 & 0x7ffffff;
+                v8 = ((float *)(m_e8 + -4))[v157];
+                v45 = v45 + v8;
+            }
+        }
+        Func_004135c0(a0, (float)((a2 ? v59 : v45) * g_703698_d / (v59 + v45)), (int)&v28);
+        return a0;
+    }
+}
+
+int Class_00431500::Func_00432380(int a0, float a1, int a2)
 {
     float v21;
     float v11;
@@ -551,6 +851,88 @@ int Class_00432380::Func_00432380(int a0, float a1, int a2)
     ((ELineCollision *)this)->ParametricToInfoTCB(a1, (EVec3 *)&v21, 0, 0, (unsigned int *)a2);
     *(S12 *)a0 = *(S12 *)&v21;
     return a0;
+}
+
+// ELineCollision::ParametricToInfoTCB(float, EVec3*, EVec3*, EVec3*, unsigned int*) const
+void ELineCollision::ParametricToInfoTCB(float a0, int a1, int a2, int a3, unsigned int *a4)
+{
+    int v185;
+    S48 v181;
+    int v137;
+    S48 v133;
+    S60 v31;
+    S60 v25;
+    int v12;
+    int v7;
+    int v236;
+    S12 v232;
+    S12 v227;
+    S12 v223;
+    S12 v198;
+    S12 v194;
+    S12 v190;
+    S12 v148;
+    S12 v144;
+    S12 v140;
+    S12 v106;
+    S12 v102;
+    S12 v96;
+    S12 v85;
+    S12 v80;
+    S12 v43;
+    S12 v38;
+    S12 v34;
+    S12 v24;
+    S12 v19;
+    S12 v8;
+    S12 v157;
+    S12 v153;
+    S12 v117;
+    S12 v113;
+    float v94;
+    float v93;
+    int v92;
+    int v91;
+    float v83;
+    float v70;
+    float v59;
+    float v45;
+    int v39;
+    float v28;
+    float v26;
+    S12 v21;
+    int v11;
+    S12 v5;
+
+    v59 = 0.0f;
+    v70 = 0.0f;
+    v83 = 0.0f;
+    v91 = ParametricToSegment(a0, *(float *)&v93, a4);
+    v26 = v93 * v93;
+    v28 = v26 * v93;
+    v11 = v91 * 12 + m_c4;
+    v39 = (v91 + 1) * 12 + m_c4;
+    Func_00431ea0((int)&v5, v91, 0);
+    Func_00431ea0((int)&v21, v91 + 1, 1);
+    v236 = m_0;
+    v92 = (v7 = *(int *)(v236 + 16), v7) + 16;
+    v45 = 1.0f / (*(float *)(v12 = m_e8 + v91 * 4 + 4, v12) - *(float *)IxA<232, 4>((int)this, v91));
+    if (a1 != 0) {
+        v94 = v26 * 3.0f - v28 * g_703698_d;
+        ((Unk *)((Unk *)((Unk *)Func_004135c0((int)&v157, (float)(1.0f - v94), v11))->Func_00401dc0((int)&v19, Func_004135c0((int)&v8, v94, v39)))->Func_00401dc0((int)&v34, Func_004135c0((int)&v24, (float)(KD(v28) - v26 * g_703698_d + v93), (int)&v5)))->Func_00401dc0((int)&v113, Func_004135c0((int)&v38, (float)(v28 - v26), (int)&v21));
+        ((Unk *)v92)->Func_004136d0((int)&v43, (int)&v113);  // EMat4::TransformPoint
+        *(S12 *)a1 = *(S12 *)&v43;
+    }
+    if (a2 != 0) {
+        ((Unk *)((Unk *)Func_004135c0((int)&v85, (float)(v26 * -6.0f + v93 * 6.0f), ((Unk *)v39)->Func_00401e20((int)&v80, v11)))->Func_00401dc0((int)&v102, Func_004135c0((int)&v96, (float)(v26 * 3.0f - v93 * 4.0f + 1.0f), (int)&v5)))->Func_00401dc0((int)&v117, Func_004135c0((int)&v106, (float)(v26 * 3.0f - v93 * g_703698_d), (int)&v21));
+        ((Unk *)v92)->Func_004137f0((int)&v144, (v137 = ((Unk *)&v117)->Func_00401e80((int)&v140, v45), v137));
+        *(S12 *)a2 = *(S12 *)&v144;
+    }
+    if (a3 != 0) {
+        ((Unk *)((Unk *)Func_004135c0((int)&v190, (float)(v93 * -12.0f + 6.0f), ((Unk *)v39)->Func_00401e20((int)&v148, v11)))->Func_00401dc0((int)&v198, Func_004135c0((int)&v194, (float)(v93 * 6.0f - 4.0f), (int)&v5)))->Func_00401dc0((int)&v153, Func_004135c0((int)&v223, (float)(v93 * 6.0f - 2.0f), (int)&v21));
+        ((Unk *)v92)->Func_004137f0((int)&v232, (v185 = ((Unk *)&v153)->Func_00401e80((int)&v227, (float)(v45 * v45)), v185));
+        *(S12 *)a3 = *(S12 *)&v232;
+    }
 }
 
 // ELineCollision::DistanceToParametric(float) const
@@ -619,97 +1001,6 @@ float ELineCollision::GetUnsmoothedNormal(int a0)
     return v28;
 }
 
-int Class_00432a00::Func_00432a00(int a0, float a1)
-{
-    int v140;
-    S12 v106;
-    int v102;
-    int v96;
-    S16 v85;
-    S60 v80;
-    int v43;
-    S12 v38;
-    int v34;
-    S12 v24;
-    int v19;
-    int v8;
-    int v157;
-    int v153;
-    S12 v117;
-    int v113;
-    int v94;
-    S12 v93;
-    S12 v92;
-    S12 v91;
-    S12 v83;
-    S12 v70;
-    S12 v59;
-    S12 v45;
-    S12 v39;
-    int v28;
-    float v26;
-    float v21;
-    float v11;
-    float v5;
-
-    v28 = ((ELineCollision *)this)->ParametricToSegment(a1, *(float *)&v5, 0);
-    if (v5 > 0.5f) {
-        v28 = v28 + 1;
-        v5 = v5 - 1.0f;
-    }
-    v11 = 0.0f;
-    v21 = 0.0f;
-    v26 = 0.0f;
-    if (v28 == 0) {
-        v94 = K(0) * 12 + m_c4;
-        v113 = K(1) * 12 + m_c4;
-        *(S12 *)&v26 = *(S12 *)((Unk *)v113)->Func_00401e20((int)&v59, v94);
-    } else {
-        if (v28 == ((unsigned int)m_bc >> 5 & 0x7ffffff) - 1) {
-            v153 = (unsigned int)m_bc >> 5 & 0x7ffffff;
-            v157 = (v153 - 2) * 12 + m_c4;
-            v8 = (unsigned int)m_bc >> 5 & 0x7ffffff;
-            v19 = (v8 - 1) * 12 + m_c4;
-            *(S12 *)&v26 = *(S12 *)((Unk *)v19)->Func_00401e20((int)&v70, v157);
-        } else {
-            v5 = v5 + 0.5f;
-            v34 = (v28 - 1) * 12 + m_c4;
-            ((Unk *)(v28 * 12 + m_c4))->Func_00401e20((int)&v39, v34);
-            v43 = v28 * 12 + m_c4;
-            ((Unk *)((v28 + 1) * 12 + m_c4))->Func_00401e20((int)&v45, v43);
-            *(S12 *)&v26 = *(S12 *)((Unk *)((Unk *)&v39)->Func_00401e80((int)&v83, (float)(1.0f - v5)))->Func_00401dc0((int)&v92, ((Unk *)&v45)->Func_00401e80((int)&v91, v5));
-        }
-    }
-    v96 = m_0;
-    v102 = *(int *)(v96 + 16);
-    v140 = ((Unk *)&v26)->Func_00433b50((int)&v93, 0);
-    ((Unk *)(v102 + 16))->Func_004137f0(a0, v140);
-    return a0;
-}
-
-int Class_00432ca0::Func_00432ca0(int a0, float a1)
-{
-    S12 v39;
-    int v28;
-    int v26;
-    int v21;
-    int v11;
-    int v5;
-
-    if (!((unsigned int)m_c8 >> 5 & 0x7ffffff)) {
-        *(float *)a0 = 0.0f;
-        *(float *)(a0 + 4) = 1.0f;
-        *(float *)(a0 + 8) = 0.0f;
-        return a0;
-    }
-    v11 = ((ELineCollision *)this)->ParametricToSegment(a1, *(float *)&v5, 0);
-    v21 = v11 * 12 + m_d0;
-    v26 = m_0;
-    v28 = *(int *)(v26 + 16);
-    ((Unk *)(v28 + 16))->Func_004137f0(a0, v21);
-    return a0;
-}
-
 // ELineCollision::GetSmoothedNormal(float, unsigned int*) const
 int ELineCollision::GetSmoothedNormal(int a0, float a1, int a2)
 {
@@ -764,6 +1055,61 @@ int ELineCollision::GetSmoothedNormal(int a0, float a1, int a2)
     v157 = ((Unk *)&v26)->Func_00433b50((int)&v91, 0);
     ((Unk *)(v117 + 16))->Func_004137f0(a0, v157);
     return a0;
+}
+
+// ELineCollision::GetDistanceBetween(float, float) const
+float ELineCollision::GetDistanceBetween(float a0, float a1)
+{
+    float v93;
+    float v92;
+    int v91;
+    int v83;
+    float v70;
+    int v59;
+    float v45;
+    float v39;
+    int v28;
+    int v26;
+    float v21;
+    int v11;
+    unsigned char v5;
+
+    v5 = 0;
+    if (a0 > a1) {
+        v5 = 1;
+        v45 = a0;
+        a0 = a1;
+        a1 = v45;
+    }
+    a0 = K(0.0f) > a0 ? 0.0f : a0;
+    v59 = (unsigned int)m_bc >> 5 & 0x7ffffff;
+    v70 = (float)(unsigned int)(v59 - 1);
+    a1 = v70 < a1 ? v70 : a1;
+    v26 = (unsigned int)a0;
+    v11 = (unsigned int)a1;
+    if ((float)(unsigned int)v11 != a1) {
+        v11 = v11 + 1;
+    }
+    v21 = 0.0f;
+    v28 = v26;
+    for (; (unsigned int)v28 < v11; v28 = v28 + 1) {
+        v83 = (v28 + 1) * 12 + m_c4;
+        v91 = v28 * 12 + m_c4;
+        v92 = Func_00401850(v91, v83);
+        __asm { fld v92
+        fsqrt
+        fstp v92 }
+        v93 = v92;
+        v39 = v93;
+        v21 = v21 + v39;
+        if (v28 == v26) {
+            v21 = v21 - (a0 - (float)(unsigned int)v26) * v39;
+        }
+        if (v28 == v11 - 1) {
+            v21 = v21 - ((float)(unsigned int)v11 - a1) * v39;
+        }
+    }
+    return v5 ? -v21 : v21;
 }
 
 // TestIntersection(ESphere const&, ELineCollision const&, bool)
@@ -1016,6 +1362,43 @@ void Class_00407c90::Func_004339b0(int a0, unsigned char a1)
     }
 }
 
+int Class_00433b50::Func_00433b50(int a0, int a1)
+{
+    float v45;
+    float v39;
+    float v28;
+    float v26;
+    float v21;
+    float v11;
+    float v5;
+
+    v5 = (*(float *)&m_0) * (*(float *)&m_0) + F(float, 0x4) * F(float, 0x4) + F(float, 0x8) * F(float, 0x8);
+    if (g_703dcc_f * g_703dcc_f > v5) {
+        if (a1 != 0) {
+            *(float *)a1 = 0.0f;
+        }
+        *(S12 *)a0 = m_0;
+        return a0;
+    } else {
+        v26 = v5;
+        __asm { fld v26
+        fsqrt
+        fstp v26 }
+        v21 = v26;
+        v11 = 1.0f / v21;
+        if (a1 != 0) {
+            *(float *)a1 = v21;
+        }
+        v45 = v11 * (*(float *)&m_0);
+        v39 = v11 * K(F(float, 0x4));
+        v28 = v11 * KD(F(float, 0x8));
+        *(float *)a0 = v45;
+        *(float *)(a0 + 4) = v39;
+        *(float *)(a0 + 8) = v28;
+        return a0;
+    }
+}
+
 int Class_00433c40::Func_00433c40(int a0, float a1)
 {
     float v70;
@@ -1213,58 +1596,150 @@ int Func_00434400(int a0)
     return 0;
 }
 
-// Spline_AddSkip_impl
-int Func_00434b70(int a0)
+// CreateTightropeCollision_impl
+int Func_00434710(int a0)
 {
+    int v181;
+    int v137;
+    int v133;
+    int v31;
+    int v25;
+    int v12;
+    float v7;
+    S16 v236;
+    int v232;
+    int v227;
+    int v223;
+    int v198;
+    S12 v194;
+    int v190;
+    int v148;
+    int v144;
+    int v140;
+    float v106;
+    float v102;
+    float v96;
+    float v85;
+    float v80;
+    float v43;
+    int v38;
+    int v34;
+    int v24;
+    int v19;
+    int v8;
+    S12 v157;
+    float v153;
+    float v117;
+    float v113;
+    S8 v94;
+    int v93;
     float v92;
     float v91;
     float v83;
     int v70;
-    float v59;
+    S8 v59;
     int v45;
-    int v39;
+    S12 v39;
     int v28;
     float v26;
-    int v21;
-    int v11;
-    int v5;
+    float v21;
+    float v11;
+    float v5;
 
-    v5 = Func_006aef20(a0);  // lua_gettop
-    if (!_lh_checkArgs((lua_State *)a0, 2, 3)) {
+    v28 = Func_006aef20(a0);  // lua_gettop
+    if (!_lh_checkArgs((lua_State *)a0, 8, 9)) {
         return 0;
     }
-    v11 = Lua_LSOToEntity(a0, 1, 0, 0);
-    if (v11 == 0) {
+    v70 = Lua_LSOToEntity(a0, 1, 0, 0);
+    if (v70 == 0) {
         return 0;
     }
-    v59 = Lua_ToNumberStrict(a0, 2, 0);
-    if (v5 >= 3) {
-        v83 = Lua_ToNumberStrict(a0, 3, 1);
-    } else {
-        v83 = v59;
-    }
-    v26 = v83;
-    v21 = *(int *)(v11 + 104);
-    if (v21 == 0) {
+    v38 = *(int *)(v70 + 12);
+    if (!((EScriptObject *)v38)->IsA("global.props.Tightrope")) {
+        Lua_GetFrameInfo((lua_State *)a0);
         return 0;
     }
-    if (v59 < v26) {
-        v91 = v59;
+    v85 = Lua_ToNumberStrict(a0, 2, 0);
+    v80 = Lua_ToNumberStrict(a0, 3, 0);
+    v43 = Lua_ToNumberStrict(a0, 4, 0);
+    v26 = v85;
+    v21 = v80;
+    v11 = v43;
+    v106 = Lua_ToNumberStrict(a0, 5, 0);
+    v102 = Lua_ToNumberStrict(a0, 6, 0);
+    v96 = Lua_ToNumberStrict(a0, 7, 0);
+    v92 = v106;
+    v91 = v102;
+    v83 = v96;
+    if (v28 >= 8) {
+        v7 = Lua_ToNumberStrict(a0, 8, 1);
     } else {
-        v91 = v26;
+        v7 = 9e+01f;
     }
-    v45 = ((ELineCollision *)v21)->ParametricToSegment(v91, *(float *)&v28, 0);
-    if (v59 > v26) {
-        v92 = v59;
+    v5 = v7;
+    ((Unk *)&v94)->Func_00418770(0, 0);
+    ((Unk *)&v59)->Func_00418770(0, 0);
+    v140 = ((Unk *)&v94)->Func_00408bc0(12, 1, 0);
+    if ((v144 = v140 * 12 + v93)) {
+        *(S12 *)v144 = *(S12 *)&v26;
+        v12 = v144;
     } else {
-        v92 = v26;
+        v12 = 0;
     }
-    v39 = ((ELineCollision *)v21)->ParametricToSegment(v92, *(float *)&v28, 0);
-    v70 = v45;
-    for (; (unsigned int)v70 <= v39; v70 = v70 + 1) {
-        ((ELineCollision *)v21)->AddSkip(v70);
+    v148 = ((Unk *)&v94)->Func_00408bc0(12, 1, 0);
+    if ((v190 = v148 * 12 + v93)) {
+        *(S12 *)v190 = *(S12 *)&v92;
+        v25 = v190;
+    } else {
+        v25 = 0;
     }
-    return 0;
+    v153 = 0.0f;
+    v117 = 1.0f;
+    v113 = 0.0f;
+    ((Unk *)&v153)->Func_0069bc40((int)&v39, ((Unk *)&v92)->Func_00401e20((int)&v157, (int)&v26));
+    v198 = ((Unk *)&v59)->Func_00408bc0(12, 1, 0);
+    if ((v223 = v198 * 12 + v45)) {
+        *(S12 *)v223 = *(S12 *)&v39;
+        v31 = v223;
+    } else {
+        v31 = 0;
+    }
+    v227 = ((Unk *)&v59)->Func_00408bc0(12, 1, 0);
+    if ((v232 = v227 * 12 + v45)) {
+        *(S12 *)v232 = *(S12 *)&v39;
+        v133 = v232;
+    } else {
+        v133 = 0;
+    }
+    if (*(int *)(v70 + 104) != 0) {
+        v19 = *(int *)(v70 + 104);
+        v8 = v19;
+        if (v8 != 0) {
+            ((Unk *)v8)->Func_00420ce0();
+            if ((K(1) & 1)) {
+                _aligned_free((void *)v8);
+            }
+            v137 = v8;
+        } else {
+            v137 = 0;
+        }
+    }
+    v24 = (int)_aligned_malloc(0x100, 16);
+    if (v24 != 0) {
+        v181 = ((ELineCollision *)v24)->Construct((EEntity *)v70);
+    } else {
+        v181 = 0;
+    }
+    *(int *)(v70 + 104) = v181;
+    *(float *)(*(int *)(v70 + 104) + 4) = v5;
+    ((ELineCollision *)*(int *)(v70 + 104))->Init((int)&v94, (int)&v59, 2, 0, 0);
+    ((V6_i *)v70)->Call();
+    v34 = 0;
+    ((Unk *)&v59)->Func_00422920();
+    ((Unk *)&v59)->Func_00408960(0, 0);
+    ((Unk *)&v94)->Func_00422920();
+    ((Unk *)&v94)->Func_00408960(0, 0);
+    return v34;
 }
 
 // Spline_GetRight_impl
@@ -1359,4 +1834,94 @@ int Func_00435070(int a0)
     v92 = Func_00433620((int)&v28, v39, (int)&v91, (int)&v83, 1);
     Func_006af600(a0, ((ELineCollision *)v39)->GetT_00430690(v91, v83));  // lua_pushnumber
     return 1;
+}
+
+// Spline_FindClosest_impl
+int Func_00435260(int a0)
+{
+    S24 v106;
+    int v102;
+    S20 v96;
+    int v85;
+    int v80;
+    int v43;
+    int v38;
+    int v34;
+    float v24;
+    float v19;
+    float v8;
+    int v157;
+    int v153;
+    S12 v117;
+    float v113;
+    float v94;
+    S12 v93;
+    int v92;
+    S12 v91;
+    float v83;
+    float v70;
+    S12 v59;
+    float v45;
+    float v39;
+    float v28;
+    float v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v11 = Func_006aef20(a0);  // lua_gettop
+    if (!_lh_checkArgs((lua_State *)a0, 3, 3)) {
+        return 0;
+    }
+    v24 = Lua_ToNumberStrict(a0, 1, 0);
+    v19 = Lua_ToNumberStrict(a0, 2, 0);
+    v8 = Lua_ToNumberStrict(a0, 3, 0);
+    v39 = v24;
+    v28 = v19;
+    v26 = v8;
+    v34 = TlsGetValue(g_795868);
+    if (v34 != (int)&g_795870_c) {
+        v38 = 0;
+    }
+    if (v34 != 0) {
+        v43 = v34;
+        goto L_435317;
+    }
+    v43 = (int)&g_795870_c;
+    L_435317:;
+    ((Unk *)&v91)->Func_00408d40(v43);
+    *(S12 *)&v59 = *(S12 *)&v39;
+    v45 = 5.0f;
+    v85 = *(int *)(g_78bc20 + 0x818c);
+    v5 = ((ECollisionManager *)&g_782f80_c)->CheckSplines(*(const ESphere *)&v59, (EEntity *)v85);
+    v21 = 0;
+    v83 = -1.0f;
+    v70 = 1e+06f;
+    while (v5 != 0) {
+        v92 = *(int *)(v5 + 4);
+        if (v92 != 0) {
+            v113 = ((ELineCollision *)v92)->GetT_00430620(*(const EHitResult *)v5);
+            ((Unk *)v92)->Func_00431dc0((int)&v93, v113, 0);
+            v94 = ((Unk *)((Unk *)&v93)->Func_00401e20((int)&v117, (int)&v59))->Func_004134e0();  // EVec3::Length
+            if (v94 < v70) {
+                v21 = *(int *)v92;
+                v83 = v113;
+                v70 = v94;
+            }
+        }
+        v5 = *(int *)(v5 + 36);
+    }
+    if (v21 != 0) {
+        v102 = *(int *)(v21 + 12);
+        Lua_PushLSO((lua_State *)a0, (EScriptObject *)v102);
+        Func_006af600(a0, v83);  // lua_pushnumber
+        v153 = 2;
+        ((Unk *)&v91)->Func_00408db0();
+        return v153;
+    } else {
+        v157 = 0;
+        ((Unk *)&v91)->Func_00408db0();
+        return v157;
+    }
+    return ((Unk *)&v91)->Func_00408db0();
 }

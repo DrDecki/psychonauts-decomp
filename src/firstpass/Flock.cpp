@@ -3,6 +3,8 @@
 #include "firstpass.h"
 
 struct S12 { int m[3]; };
+struct S24 { int m[6]; };
+struct S40 { int m[10]; };
 struct S52 { int m[13]; };
 struct S60 { int m[15]; };
 struct S160 { int m[40]; };
@@ -46,8 +48,10 @@ public:
     void ConvergeBoid(unsigned int a0);
     void AvoidBoid(unsigned int a0);
     void AvoidObstacles(unsigned int a0);
+    void AvoidFences(unsigned int a0);
     void MatchFlockDir(unsigned int a0);
     void LimitBoids();
+    void SetupFence(int a0, float a1, float a2, float a3, float a4);
     int AvoidBoid(int);
     int AvoidObstacles(int);
     int ConvergeBoid(int);
@@ -350,6 +354,68 @@ void EFlock::AvoidObstacles(unsigned int a0)
     }
 }
 
+// EFlock::AvoidFences(unsigned int)
+void EFlock::AvoidFences(unsigned int a0)
+{
+    S24 v153;
+    S12 v117;
+    S12 v113;
+    float v94;
+    float v93;
+    float v92;
+    float v91;
+    float v83;
+    float v70;
+    int v59;
+    float v45;
+    float v39;
+    float v28;
+    float v26;
+    float v21;
+    float v11;
+    float v5;
+
+    v5 = 2e+02f;
+    v11 = 0.0f;
+    v21 = 0.0f;
+    v26 = 0.0f;
+    v28 = 0.0f;
+    v39 = 0.0f;
+    v45 = 0.0f;
+    v59 = 0;
+    for (; (unsigned int)v59 < (*(int *)&m_8); v59 = v59 + 1) {
+        *(S12 *)&v26 = *(S12 *)((Unk *)(int)&((S160 *)((int)this + 48))[a0])->Func_00401e20((int)&v113, (int)&((S40 *)((int)this + 0x1630))[v59]);
+        v21 = 0.0f;
+        *(S12 *)&v45 = *(S12 *)((Unk *)&v26)->Func_00401dc0((int)&v117, (int)&((S160 *)((int)this + 60))[a0]);
+        v39 = 0.0f;
+        v70 = ((EVec3 *)&v26)->Dot(*(const EVec3 *)((int)&((S40 *)((int)this + 0x163c))[v59]));
+        v83 = ((EVec3 *)&v45)->Dot(*(const EVec3 *)((int)&((S40 *)((int)this + 0x163c))[v59]));
+        if (-v5 <= v83 && v83 < v5) {
+            v91 = ((EVec3 *)&v45)->Dot(*(const EVec3 *)((int)&((S40 *)((int)this + 0x1648))[v59]));
+            if (v91 >= 0.0f && v91 < *(float *)((int)this + v59 * 40 + 0x1654)) {
+                v92 = ((EVec3 *)(int)&((S160 *)((int)this + 72))[a0])->Dot(*(const EVec3 *)((int)&((S40 *)((int)this + 0x1648))[v59]));
+                v94 = 1.0f;
+                v94 = v83 < 0.0f ? -1.0f : 1.0f;
+                v93 = v83;
+                if (v93 >= 0.0f) {
+                    v94 = (v5 - v93) * (v5 - v93);
+                } else {
+                    v94 = -(v5 + v93) * (v5 + v93);
+                }
+                if ((v92 < 0.0f ? -1.0f : 1.0f) < 0.0f) {
+                    v94 = v94 * 0.01f;
+                    *(float *)((int)this + a0 * 160 + 72) = *(float *)((int)this + a0 * 160 + 72) - v94 * *(float *)((int)this + a0 * 160 + 160);
+                    *(float *)((int)this + a0 * 160 + 80) = *(float *)((int)this + a0 * 160 + 80) - v94 * *(float *)((int)this + a0 * 160 + 168);
+                } else {
+                    v94 = v94 * 0.01f;
+                    *(float *)((int)this + a0 * 160 + 72) = *(float *)((int)this + a0 * 160 + 72) + v94 * *(float *)((int)this + a0 * 160 + 160);
+                    *(float *)((int)this + a0 * 160 + 80) = *(float *)((int)this + a0 * 160 + 80) - v94 * *(float *)((int)this + a0 * 160 + 168);
+                }
+            }
+        }
+    }
+}
+
 // EFlock::MatchFlockDir(unsigned int)
 void EFlock::MatchFlockDir(unsigned int a0)
 {
@@ -443,4 +509,33 @@ void EFlock::LimitBoids()
             *(S12 *)(int)&((S160 *)((int)this + 160))[v5] = *(S12 *)((EVec3 *)(int)&((S160 *)((int)this + 172))[v5])->Cross((int)&v93, (int)&((S160 *)((int)this + 184))[v5]);
         }
     }
+}
+
+// EFlock::SetupFence(int, float, float, float, float)
+void EFlock::SetupFence(int a0, float a1, float a2, float a3, float a4)
+{
+    float v28;
+    float v26;
+    float v21;
+    float v11;
+    float v5;
+
+    v26 = a3 - a1;
+    v21 = a4 - a2;
+    v11 = (float)(double)RetF(sqrt((float)(v26 * v26 + v21 * v21)));
+    if (v11 != 0.0f) {
+        v26 = v26 / v11;
+        v21 = v21 / v11;
+        v5 = v21;
+        v28 = -v26;
+    } else {
+        return;
+    }
+    *(float *)((int)this + a0 * 40 + 0x1630) = a1;
+    *(float *)((int)this + a0 * 40 + 0x1638) = a2;
+    *(float *)((int)this + a0 * 40 + 0x1648) = v26;
+    *(float *)((int)this + a0 * 40 + 0x1650) = v21;
+    *(float *)((int)this + a0 * 40 + 0x163c) = v5;
+    *(float *)((int)this + a0 * 40 + 0x1644) = v28;
+    *(float *)((int)this + a0 * 40 + 0x1654) = v11;
 }

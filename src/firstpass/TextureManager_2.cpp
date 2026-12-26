@@ -5,7 +5,13 @@
 struct S12 { int m[3]; };
 struct S40 { int m[10]; };
 struct S60 { int m[15]; };
+struct S256 { int m[64]; };
 struct S3072 { int m[768]; };
+
+struct N4 {
+    char m[4];
+    void *operator new[](unsigned int size) { return _aligned_malloc(size, 16); }
+};
 
 // globals, named after their address
 extern int g_78bc20;
@@ -13,17 +19,31 @@ extern int g_78bc20;
 // member functions of any class
 struct Unk {
     float Func_00413310();
+    float Func_00428c80();
+    int Func_00484fe0(int);
+    int Func_00485010(int, int, int);
     int Func_006846c0(int, int, int, int, int, int);
     int Func_00684e50(int, int, int, int, int);
 };
 
+int Func_00484480();
 int Func_00485150(int);
 int Func_004851f0(int, int);
 
+class EGameTexture : public Unk {
+public:
+    int GetTextureFormatString();
+    int GetTextureSize();
+};
+
 class EGameTextureManager : public Unk {
 public:
+    void DumpTextureInfo(bool a0);
     int PalettizeBumpmap(unsigned int a0, int a1, int a2);
     int getNearestNormalTableEntry(const EVec3 &, const EVec3 *, float *);
+
+    char pad0[0x20];
+    int m_20;
 };
 
 class ERenderer : public Unk {
@@ -34,6 +54,55 @@ public:
     int GetTextureFormat(unsigned int);
     int GetTextureLevelCount(unsigned int);
 };
+
+// EGameTextureManager::DumpTextureInfo(bool)
+void EGameTextureManager::DumpTextureInfo(bool a0)
+{
+    S256 v91;
+    float v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v26 = ((int)new N4[*(int *)(m_20 + 16)]);
+    v28 = 0;
+    v5 = 0;
+    v11 = Elem<24, 40>(m_20, v5);
+    for (; v5 <= *(int *)(m_20 + 20); v5 = v5 + 1, v11 = v11 + 40) {
+        if (!Bool((int)(*(int *)v11 != 0))) {
+            continue;
+        }
+        ((int *)v26)[v28] = *(int *)v11;
+        v28 = v28 + 1;
+    }
+    ((Unk *)m_20)->Func_00485010(v26, v28, (int)&Func_00484480);
+    v21 = 0;
+    v5 = 0;
+    for (; v5 < v28; v5 = v5 + 1) {
+        v39 = ((int *)v26)[v5];
+        v11 = ((Unk *)m_20)->Func_00484fe0(v39);
+        ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetTextureDimensions(*(int *)*(int *)(v11 + 4), *(unsigned int *)&v70, *(unsigned int *)&v59);
+        v45 = ((EGameTexture *)v11)->GetTextureSize();
+        v21 = v21 + v45;
+        v83 = a0 ? ((Unk *)v11)->Func_00428c80() : 0.0f;
+        if (a0) {
+            if (v83 != 0.0f) {
+                _snprintf((char *)(int)&v91, 0x100, "%i tex/cm", (unsigned int)v83);
+            } else {
+                _snprintf((char *)(int)&v91, 0x100, "unknown");
+            }
+            ((EGameTexture *)v11)->GetTextureFormatString();
+        } else {
+            ((EGameTexture *)v11)->GetTextureFormatString();
+        }
+    }
+}
 
 // EGameTextureManager::PalettizeBumpmap(unsigned int, float*, float*)
 int EGameTextureManager::PalettizeBumpmap(unsigned int a0, int a1, int a2)

@@ -10,9 +10,16 @@ struct S44 { int m[11]; };
 struct S56 { int m[14]; };
 struct S60 { int m[15]; };
 
+struct N4 {
+    char m[4];
+    void *operator new[](unsigned int size) { return _aligned_malloc(size, 16); }
+};
+
 // globals, named after their address
 extern char g_795908_c;
 extern double g_795a28_d;
+extern int g_781d60_a[];
+extern int g_781d8c;
 
 extern "C" __declspec(dllimport) int __stdcall MultiByteToWideChar(int, int, int, int, int, int);
 extern "C" __declspec(dllimport) int __cdecl _vsnprintf(int, int, int, int);
@@ -95,17 +102,20 @@ public:
     int Construct(EMemType a0);
     int Destruct();
     int GetMemUsage();
+    int Rehash(int a0);
     int RemoveAll();
     int Remove(const char *str, void *a1);
     int FindEntry(const char *str, int a1);
     int FindEntry(const char *, unsigned int *);
     static int HashKey(const char *);
     int Rehash(unsigned int);
+    void Part_006a61c0_1();
 
-    char pad0[0x4];
+    int m_0;
     int m_4;
     int m_8;
-    char padc[0xc];
+    int m_c;
+    char pad10[0x8];
     int m_18;
     int m_1c;
 };
@@ -141,6 +151,63 @@ int EHashBase::GetMemUsage()
     v5 = v5 + m_1c * 4;
     v5 = ((unsigned int)m_4 >> 1 & 0x7fffffff) * 12 + v5;
     return v5;
+}
+
+inline void EHashBase::Part_006a61c0_1()
+{
+    int v5;
+    v5 = m_0 & 31;
+}
+
+// EHashBase::Rehash(unsigned int)
+int EHashBase::Rehash(int a0)
+{
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v11 = m_18;
+    v5 = m_1c;
+    if (a0 == 0) {
+        v21 = Slot(m_c);
+        v26 = 0;
+        for (; (unsigned int)v26 < 12; v26 = v26 + 1) {
+            if ((unsigned int)g_781d60_a[v26] > v21) {
+                a0 = g_781d60_a[v26];
+                break;
+            }
+        }
+        if (a0 == 0) {
+            a0 = g_781d8c;
+        }
+    }
+    if (a0 == v5) {
+        return m_1c;
+    }
+    m_1c = a0;
+    Part_006a61c0_1();
+    m_18 = ((int)new N4[m_1c]);
+    Func_006ed06e(m_18, 255, m_1c << 2);  // msvcr90.dll!memset
+    v28 = 0;
+    for (; (unsigned int)v28 < v5; v28 = v28 + 1) {
+        v39 = ((int *)v11)[v28];
+        while (v39 != -1) {
+            v59 = (v39 & 0x7fffffff) * 12 + m_8;
+            v70 = *(int *)(v59 + 8);
+            v45 = (unsigned int)EHashBase::HashKey((const char *)(*(int *)v59)) % (unsigned int)m_1c;
+            *(int *)(v59 + 8) = ((int *)m_18)[v45];
+            ((int *)m_18)[v45] = v39;
+            v39 = v70;
+        }
+    }
+    delete (FR *)v11;
+    return m_1c;
 }
 
 // EHashBase::RemoveAll()

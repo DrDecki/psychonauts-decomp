@@ -2,6 +2,7 @@
 
 #include "firstpass.h"
 
+struct S8 { int m[2]; };
 struct S28 { int m[7]; };
 struct S32 { int m[8]; };
 struct S40 { int m[10]; };
@@ -12,6 +13,7 @@ struct S1024 { int m[256]; };
 // globals, named after their address
 extern char g_70bc50_c;
 extern char g_70c1b8_c;
+extern char g_70c1c0_c;
 extern char g_70c1c8_c;
 extern char g_70c1d0_c;
 extern int g_77f5e0;
@@ -42,8 +44,30 @@ extern int g_77f640;
 extern int g_77f644;
 extern int g_77f648;
 extern int g_77f64c;
+extern int g_782d20;
+extern int g_782d24;
+extern int g_782d28;
+extern int g_782d2c;
+extern int g_782d30;
+extern int g_782d34;
+extern int g_782d38;
+extern int g_782d3c;
+extern int g_782d40;
+extern int g_782d44;
+extern int g_782d48;
+extern int g_782d4c;
+extern int g_782d50;
+extern int g_782d54;
+extern int g_782d58;
+extern int g_782d5c;
+extern int g_782d60;
+extern int g_782d64;
+extern int g_782d68;
+extern int g_782d6c;
+extern int g_782d70;
 
 extern "C" __declspec(dllimport) int __cdecl fgets(int, int, int);
+extern "C" __declspec(dllimport) int __cdecl fwrite(int, int, int, int);
 
 // member functions of any class
 struct Unk {
@@ -57,11 +81,14 @@ struct Unk {
     void Func_005199a0(int, unsigned char, unsigned char);
     int Func_00519a50(int, float, int);
     void Func_00519a50(int, float, unsigned char);
+    int Func_00519b00(int, int, int);
     void Func_00519b00(int, int, unsigned char);
     int Func_00519bb0(int, int, int);
     void Func_00519bb0(int, int, unsigned char);
     int Func_00519c60(int);
+    int Func_00519cc0(int, int, int);
     int Func_00519cc0(int, int, unsigned char);
+    int Func_00519d00(int, int);
     int Func_00519d00(int, unsigned char);
 };
 
@@ -80,7 +107,7 @@ public:
     void Func_00519bb0(int a0, int a1, unsigned char a2);
 };
 
-class Class_00519b00 : public Unk {
+class Class_005187c0 : public Unk {
 public:
     void Func_00519b00(int a0, int a1, unsigned char a2);
 };
@@ -107,19 +134,28 @@ public:
 
 class EBindingsSettings : public Unk {
 public:
+    int Construct(const char *str);
     int Func_005196c0(int a0);
+
+    int m_0;
+    int m_4;
 };
 
 class EGameSetting : public Unk {
 public:
+    int GetAsASCII(char *);
     int SetFromASCII(const char *);
 };
 
 class EGameSettingsList : public Unk {
 public:
     void ReadSettingsFromFile(int a0);
+    int WriteSettingsToFile(int a0);
     int Destruct();
     int FindSetting(int, int);
+
+    char pad0[0x4];
+    int m_4;
 };
 
 class EGlobalSettings : public Unk {
@@ -194,6 +230,22 @@ void EGameSettingsList::ReadSettingsFromFile(int a0)
     }
 }
 
+// EGameSettingsList::WriteSettingsToFile(_IO_FILE*)
+int EGameSettingsList::WriteSettingsToFile(int a0)
+{
+    S1024 v11;
+    S8 v5;
+
+    fprintf(a0, "%s%s%s", "[", m_4, "]\n");
+    v5.m[0] = (int)this + 8;
+    v5.m[1] = 0;
+    for (; Bool((int)((unsigned int)v5.m[1] < ((unsigned int)*(int *)v5.m[0] >> 5 & 0x7ffffff))); v5.m[1] = v5.m[1] + 1) {
+        ((EGameSetting *)*(int *)((Iter<0, 8, 4> *)&v5)->At())->GetAsASCII((char *)&v11);
+        fwrite((int)&v11, 1, strlen((const char *)(int)&v11), a0);
+    }
+    return fprintf(a0, "\n");
+}
+
 // EGlobalSettings::EGlobalSettings(char const*)
 int EGlobalSettings::Construct(const char *str)
 {
@@ -227,6 +279,257 @@ int EGlobalSettings::Func_00518790(int a0)
     if ((a0 & 1)) {
         _aligned_free((void *)(int)this);
     }
+    return (int)this;
+}
+
+// EBindingsSettings::EBindingsSettings(char const*)
+int EBindingsSettings::Construct(const char *str)
+{
+    int v56;
+    int v54;
+    int v48;
+    int v46;
+    int v209;
+    int v205;
+    int v201;
+    int v176;
+    int v172;
+    int v167;
+    int v163;
+    int v127;
+    int v123;
+    int v88;
+    int v52;
+    int v216;
+    int v212;
+    int v189;
+    int v185;
+    int v181;
+    int v137;
+    int v133;
+    int v31;
+    int v25;
+    int v12;
+    int v7;
+    int v236;
+    int v232;
+    int v227;
+    int v223;
+    int v198;
+    int v194;
+    int v190;
+    int v148;
+    int v144;
+    int v140;
+    int v106;
+    int v102;
+    int v96;
+    int v85;
+    int v80;
+    int v43;
+    int v38;
+    int v34;
+    int v24;
+    int v19;
+    int v8;
+    int v157;
+    int v153;
+    int v117;
+    int v113;
+    int v94;
+    int v93;
+    int v92;
+    int v91;
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+    int v208;
+    int v204;
+    int v200;
+    int v179;
+    int v175;
+    int v171;
+    int v168;
+    int v164;
+    int v160;
+    int v126;
+    int v122;
+    int v82;
+    int v78;
+    int v71;
+    int v68;
+    int v51;
+    int v30;
+    int v29;
+    int v219;
+    int v215;
+    int v211;
+    int v188;
+    int v184;
+    int v180;
+    int v138;
+    int v134;
+    int v130;
+    int v89;
+    int v65;
+    int v60;
+    int v37;
+    int v32;
+    int v20;
+    int v9;
+
+    m_0 = (int)&g_70bc50_c;
+    m_4 = (int)str;
+    ((Unk *)((int)this + 8))->Func_00519d00(0, 0);
+    m_0 = (int)&g_70c1c0_c;
+    v32 = g_782d20;
+    v20 = (int)_aligned_malloc(20, 16);
+    v9 = v20 != 0 ? ((Unk *)v20)->Func_00519cc0(v32, 17, 0) : 0;
+    ((Unk *)((int)this + 8))->Func_00519c60((int)&v9);
+    v65 = g_782d24;
+    v60 = (int)_aligned_malloc(20, 16);
+    v37 = v60 != 0 ? ((Unk *)v60)->Func_00519cc0(v65, 31, 0) : 0;
+    ((Unk *)((int)this + 8))->Func_00519c60((int)&v37);
+    v134 = g_782d28;
+    v130 = (int)_aligned_malloc(20, 16);
+    v89 = v130 != 0 ? ((Unk *)v130)->Func_00519cc0(v134, 30, 0) : 0;
+    ((Unk *)((int)this + 8))->Func_00519c60((int)&v89);
+    v184 = g_782d2c;
+    v180 = (int)_aligned_malloc(20, 16);
+    v138 = v180 != 0 ? ((Unk *)v180)->Func_00519cc0(v184, 32, 0) : 0;
+    ((Unk *)((int)this + 8))->Func_00519c60((int)&v138);
+    v215 = g_782d30;
+    v211 = (int)_aligned_malloc(20, 16);
+    v188 = v211 != 0 ? ((Unk *)v211)->Func_00519cc0(v215, 57, 0) : 0;
+    ((Unk *)((int)this + 8))->Func_00519c60((int)&v188);
+    v30 = g_782d34;
+    v29 = (int)_aligned_malloc(20, 16);
+    v219 = v29 != 0 ? ((Unk *)v29)->Func_00519cc0(v30, 0x102, 0) : 0;
+    ((Unk *)((int)this + 8))->Func_00519c60((int)&v219);
+    v71 = g_782d38;
+    v68 = (int)_aligned_malloc(20, 16);
+    v51 = v68 != 0 ? ((Unk *)v68)->Func_00519cc0(v71, 33, 0) : 0;
+    ((Unk *)((int)this + 8))->Func_00519c60((int)&v51);
+    v122 = g_782d3c;
+    v82 = (int)_aligned_malloc(20, 16);
+    v78 = v82 != 0 ? ((Unk *)v82)->Func_00519cc0(v122, 45, 0) : 0;
+    ((Unk *)((int)this + 8))->Func_00519c60((int)&v78);
+    v164 = g_782d40;
+    v160 = (int)_aligned_malloc(20, 16);
+    v126 = v160 != 0 ? ((Unk *)v160)->Func_00519cc0(v164, 42, 0) : 0;
+    ((Unk *)((int)this + 8))->Func_00519c60((int)&v126);
+    v175 = g_782d44;
+    v171 = (int)_aligned_malloc(20, 16);
+    v168 = v171 != 0 ? ((Unk *)v171)->Func_00519cc0(v175, 0x103, 0) : 0;
+    ((Unk *)((int)this + 8))->Func_00519c60((int)&v168);
+    v204 = g_782d48;
+    v200 = (int)_aligned_malloc(20, 16);
+    v179 = v200 != 0 ? ((Unk *)v200)->Func_00519cc0(v204, 16, 0) : 0;
+    ((Unk *)((int)this + 8))->Func_00519c60((int)&v179);
+    v11 = g_782d4c;
+    v5 = (int)_aligned_malloc(20, 16);
+    v208 = v5 != 0 ? ((Unk *)v5)->Func_00519cc0(v11, 18, 0) : 0;
+    ((Unk *)((int)this + 8))->Func_00519c60((int)&v208);
+    v28 = g_782d50;
+    v26 = (int)_aligned_malloc(20, 16);
+    v21 = v26 != 0 ? ((Unk *)v26)->Func_00519cc0(v28, 2, 0) : 0;
+    ((Unk *)((int)this + 8))->Func_00519c60((int)&v21);
+    v59 = g_782d54;
+    v45 = (int)_aligned_malloc(20, 16);
+    v39 = v45 != 0 ? ((Unk *)v45)->Func_00519cc0(v59, 3, 0) : 0;
+    ((Unk *)((int)this + 8))->Func_00519c60((int)&v39);
+    v91 = g_782d58;
+    v83 = (int)_aligned_malloc(20, 16);
+    v70 = v83 != 0 ? ((Unk *)v83)->Func_00519cc0(v91, 44, 0) : 0;
+    ((Unk *)((int)this + 8))->Func_00519c60((int)&v70);
+    v94 = g_782d5c;
+    v93 = (int)_aligned_malloc(20, 16);
+    v92 = v93 != 0 ? ((Unk *)v93)->Func_00519cc0(v94, 1, 0) : 0;
+    ((Unk *)((int)this + 8))->Func_00519c60((int)&v92);
+    v153 = g_782d60;
+    v117 = (int)_aligned_malloc(20, 16);
+    v113 = v117 != 0 ? ((Unk *)v117)->Func_00519cc0(v153, 15, 0) : 0;
+    ((Unk *)((int)this + 8))->Func_00519c60((int)&v113);
+    v19 = g_782d64;
+    v8 = (int)_aligned_malloc(20, 16);
+    v157 = v8 != 0 ? ((Unk *)v8)->Func_00519cc0(v19, 72, 0) : 0;
+    ((Unk *)((int)this + 8))->Func_00519c60((int)&v157);
+    v38 = g_782d68;
+    v34 = (int)_aligned_malloc(20, 16);
+    v24 = v34 != 0 ? ((Unk *)v34)->Func_00519cc0(v38, 80, 0) : 0;
+    ((Unk *)((int)this + 8))->Func_00519c60((int)&v24);
+    v85 = g_782d6c;
+    v80 = (int)_aligned_malloc(20, 16);
+    v43 = v80 != 0 ? ((Unk *)v80)->Func_00519cc0(v85, 75, 0) : 0;
+    ((Unk *)((int)this + 8))->Func_00519c60((int)&v43);
+    v106 = g_782d70;
+    v102 = (int)_aligned_malloc(20, 16);
+    v96 = v102 != 0 ? ((Unk *)v102)->Func_00519cc0(v106, 77, 0) : 0;
+    ((Unk *)((int)this + 8))->Func_00519c60((int)&v96);
+    v148 = g_782d20;
+    v144 = (int)_aligned_malloc(20, 16);
+    v140 = v144 != 0 ? ((Unk *)v144)->Func_00519cc0(v148, 200, 1) : 0;
+    ((Unk *)((int)this + 8))->Func_00519c60((int)&v140);
+    v198 = g_782d24;
+    v194 = (int)_aligned_malloc(20, 16);
+    v190 = v194 != 0 ? ((Unk *)v194)->Func_00519cc0(v198, 208, 1) : 0;
+    ((Unk *)((int)this + 8))->Func_00519c60((int)&v190);
+    v232 = g_782d28;
+    v227 = (int)_aligned_malloc(20, 16);
+    v223 = v227 != 0 ? ((Unk *)v227)->Func_00519cc0(v232, 203, 1) : 0;
+    ((Unk *)((int)this + 8))->Func_00519c60((int)&v223);
+    v12 = g_782d2c;
+    v7 = (int)_aligned_malloc(20, 16);
+    v236 = v7 != 0 ? ((Unk *)v7)->Func_00519cc0(v12, 205, 1) : 0;
+    ((Unk *)((int)this + 8))->Func_00519c60((int)&v236);
+    v133 = g_782d30;
+    v31 = (int)_aligned_malloc(20, 16);
+    v25 = v31 != 0 ? ((Unk *)v31)->Func_00519cc0(v133, 0x119, 1) : 0;
+    ((Unk *)((int)this + 8))->Func_00519c60((int)&v25);
+    v185 = g_782d34;
+    v181 = (int)_aligned_malloc(20, 16);
+    v137 = v181 != 0 ? ((Unk *)v181)->Func_00519cc0(v185, 0x118, 1) : 0;
+    ((Unk *)((int)this + 8))->Func_00519c60((int)&v137);
+    v216 = g_782d38;
+    v212 = (int)_aligned_malloc(20, 16);
+    v189 = v212 != 0 ? ((Unk *)v212)->Func_00519cc0(v216, 0x11b, 1) : 0;
+    ((Unk *)((int)this + 8))->Func_00519c60((int)&v189);
+    v123 = g_782d3c;
+    v88 = (int)_aligned_malloc(20, 16);
+    v52 = v88 != 0 ? ((Unk *)v88)->Func_00519cc0(v123, 0x11a, 1) : 0;
+    ((Unk *)((int)this + 8))->Func_00519c60((int)&v52);
+    v167 = g_782d40;
+    v163 = (int)_aligned_malloc(20, 16);
+    v127 = v163 != 0 ? ((Unk *)v163)->Func_00519cc0(v167, 0x11c, 1) : 0;
+    ((Unk *)((int)this + 8))->Func_00519c60((int)&v127);
+    v201 = g_782d44;
+    v176 = (int)_aligned_malloc(20, 16);
+    v172 = v176 != 0 ? ((Unk *)v176)->Func_00519cc0(v201, 0x11d, 1) : 0;
+    ((Unk *)((int)this + 8))->Func_00519c60((int)&v172);
+    v46 = g_782d48;
+    v209 = (int)_aligned_malloc(20, 16);
+    v205 = v209 != 0 ? ((Unk *)v209)->Func_00519cc0(v46, 0x11e, 1) : 0;
+    ((Unk *)((int)this + 8))->Func_00519c60((int)&v205);
+    v56 = g_782d4c;
+    v54 = (int)_aligned_malloc(20, 16);
+    v48 = v54 != 0 ? ((Unk *)v54)->Func_00519cc0(v56, 0x11f, 1) : 0;
+    ((Unk *)((int)this + 8))->Func_00519c60((int)&v48);
+    Func_00519b00(g_782d50, 0x116, 1);
+    Func_00519b00(g_782d54, 0x117, 1);
+    Func_00519b00(g_782d58, 0x123, 1);
+    Func_00519b00(g_782d5c, 0x120, 1);
+    Func_00519b00(g_782d60, 0x122, 1);
+    Func_00519b00(g_782d64, 0x13d, 1);
+    Func_00519b00(g_782d68, 0x13d, 1);
+    Func_00519b00(g_782d6c, 0x13a, 1);
+    Func_00519b00(g_782d70, 0x13a, 1);
     return (int)this;
 }
 
@@ -349,7 +652,7 @@ void Class_00518680::Func_00519a50(int a0, float a1, unsigned char a2)
     v26 != 0 ? (*(int *)v26 = v5, v26) : 0;
 }
 
-void Class_00519b00::Func_00519b00(int a0, int a1, unsigned char a2)
+void Class_005187c0::Func_00519b00(int a0, int a1, unsigned char a2)
 {
     int v39;
     S32 v28;

@@ -2,14 +2,20 @@
 
 #include "firstpass.h"
 
+struct S8 { int m[2]; };
 struct S12 { int m[3]; };
 struct S36 { int m[9]; };
 struct S40 { int m[10]; };
 struct S64 { int m[16]; };
 struct S160 { int m[40]; };
 
+__declspec(align(16)) struct A64 { int m[16]; };
+
 // globals, named after their address
 extern char g_791508_c;
+extern char g_791528_c;
+extern float g_780b90_f;
+extern float g_78ce14_f;
 extern int g_78bc20;
 
 // member functions of any class
@@ -23,6 +29,7 @@ struct Unk {
     int Func_0046dd20(int, int, int);
     void Func_005e7c80(int, int, int, int);
     int Func_005e8040(int, int, int, int);
+    int Func_005e8270();
     int Func_005e8310(int, float);
 };
 
@@ -44,12 +51,23 @@ public:
     int m_1c0;
 };
 
+class EFlock : public Unk {
+public:
+    int doIt(const EVec3 &);
+};
+
+class EMat4 : public Unk {
+public:
+    int GetRotation(int);
+};
+
 class EPathAIManager : public Unk {
 public:
     int CreateAIPath(unsigned int a0, EVec3 *vec3);
     int AddAIBoid(int a0, const void *a1);
     int AddAIObstacle(int a0, const void *a1);
     void GetBoidParameters(int a0, EVec3 *vec3, EVec3 *vec3_2, EMat4 *mat4, int a4);
+    int doIt();
 
     int m_0;
     int m_4;
@@ -139,6 +157,70 @@ void Class_005e7c80::Func_005e7c80(int a0, int a1, int a2, int a3)
     *(S12 *)a1 = *(S12 *)(int)&((S160 *)((int)this + 48))[a0];
     *(S12 *)a2 = *(S12 *)(int)&((S160 *)((int)this + 60))[a0];
     *(S64 *)a3 = *(S64 *)(int)&((S160 *)((int)this + 96))[a0];
+}
+
+// EPathAIManager::doIt()
+int EPathAIManager::doIt()
+{
+    S12 v153;
+    S12 v117;
+    S12 v113;
+    float v94;
+    S12 v93;
+    int v92;
+    int v91;
+    int v83;
+    A64 v70;
+    int v59;
+    S12 v45;
+    int v39;
+    S12 v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v11 = 0;
+    for (; (unsigned int)v11 < 32; v11 = v11 + 1) {
+        if (((int *)m_c)[v11] != 0) {
+            v21 = ((int *)m_c)[v11];
+            v26 = *(int *)(v21 + 16);
+            *(S12 *)&v28 = *(S12 *)(v26 + 64);
+            v39 = *(int *)(v21 + 16);
+            *(S12 *)&v45 = *(S12 *)(v39 + 104);
+            v59 = *(int *)(v21 + 16);
+            ((EMat4 *)(v59 + 16))->GetRotation((int)&v70);
+            ((Unk *)((int)this + 32))->Func_005e8040(v11, (int)&v28, (int)&v45, (int)&v70);
+        }
+    }
+    v83 = 0;
+    for (; (unsigned int)v83 < 32; v83 = v83 + 1) {
+        if (((int *)m_10)[v83] != 0) {
+            v91 = ((int *)m_10)[v83];
+            v92 = *(int *)(v91 + 16);
+            *(S12 *)&v93 = *(S12 *)(v92 + 64);
+            *(S12 *)((int)this + (v83 << 4) + 0x1450) = *(S12 *)&v93;
+        }
+    }
+    v94 = *(float *)(g_78bc20 + 0x148);
+    g_78ce14_f = g_780b90_f * 0.05f * v94 + g_78ce14_f;
+    if (g_78ce14_f > 1.0f) {
+        g_78ce14_f = 1.0f;
+        g_780b90_f = -1.0f;
+    }
+    if (g_78ce14_f < 0.0f) {
+        g_78ce14_f = 0.0f;
+        g_780b90_f = 1.0f;
+    }
+    ((Unk *)m_18)->Func_005e8310((int)&v113, g_78ce14_f);
+    if (*(unsigned char *)(g_78bc20 + 156)) {
+        ((Unk *)m_18)->Func_005e8270();  // PathAIPath::draw()
+        (*(float *)&v117) = 0.0f;
+        *(float *)((int)&v117 + 4) = 1e+02f;
+        *(float *)((int)&v117 + 8) = 0.0f;
+        ((Unk *)*(int *)(g_78bc20 + 0x1c4))->Func_00418c80((int)&v113, ((Unk *)&v113)->Func_00401dc0((int)&v153, (int)&v117), (int)&g_791528_c, 0);
+    }
+    return ((EFlock *)((int)this + 32))->doIt(*(const EVec3 *)&v113);
 }
 
 int Class_005e8040::Func_005e8040(int a0, int a1, int a2, int a3)

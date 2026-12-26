@@ -8,6 +8,7 @@ struct S16 { int m[4]; };
 struct S20 { int m[5]; };
 struct S24 { int m[6]; };
 struct S36 { int m[9]; };
+struct S48 { int m[12]; };
 struct S60 { int m[15]; };
 struct S268 { int m[67]; };
 
@@ -17,6 +18,9 @@ extern S12 g_7952e0_v3;
 extern S12 g_7952ec_v3;
 extern char g_7933e0_c;
 extern float g_7021cc_f;
+extern float g_703cb0_f;
+extern float g_703cb8_f;
+extern float g_703ccc_f;
 extern float g_783280_f;
 extern int g_78bc20;
 
@@ -53,12 +57,14 @@ struct Unk {
     int Func_00413050(int, int);
     int Func_004130b0(int);
     int Func_00413150(float);
+    float Func_004134e0();
     int Func_00413970();
     int Func_00429fc0();
     int Func_0042a100(int);
     int Func_0042af40();
     int Func_0042b2a0(int, int, int);
     int Func_0042b500();
+    int Func_0042b630(int);
     int Func_0042b7d0(int, unsigned char);
     void Func_0042b830(int);
     int Func_0042b840(int, int, int);
@@ -91,9 +97,12 @@ struct Unk {
     int Func_004d15e0(int, int);
 };
 
+float Func_00401640(float, float);
+float Func_00401850(int, int);
 float Func_0042e1e0(float);
 float Func_0042e260(float, float);
 int Func_006a6e50(int, int);
+int Func_006ed156(int, int, int);
 float NormalizeAngle(float);
 
 class Class_0042a100 : public Unk {
@@ -111,11 +120,14 @@ public:
 class Class_0042b2a0 : public Unk {
 public:
     int Func_0042b2a0(int a0, int a1, int a2);
+    int Func_0042b630(int a0);
     int Func_0042b840(int a0, int a1, int a2);
 
     char pad0[0x8];
     int m_8;
     int m_c;
+    char pad10[0x68];
+    int m_78;
 };
 
 class Class_0042b500 : public Unk {
@@ -197,6 +209,22 @@ public:
     int m_18;
 };
 
+class Class_0042dd80 : public Unk {
+public:
+    int Func_0042dd80();
+
+    char pad0[0xc];
+    int m_c;
+    int m_10;
+    int m_14;
+    int m_18;
+    char pad1c[0x4];
+    int m_20;
+    int m_24;
+    int m_28;
+    int m_2c;
+};
+
 class Class_0042e010 : public Unk {
 public:
     int Func_0042e010(int a0);
@@ -204,6 +232,15 @@ public:
 
     char pad0[0x18];
     int m_18;
+};
+
+class Class_0042e140 : public Unk {
+public:
+    int Func_0042e140(int a0);
+
+    float m_0;
+    float m_4;
+    float m_8;
 };
 
 class Class_0042e2a0 : public Unk {
@@ -267,6 +304,11 @@ public:
     float m_c;
 };
 
+class ECamera : public Unk {
+public:
+    bool TestSphereInScene(const EVec3 &, float);
+};
+
 class EHaloManager : public Unk {
 public:
     int DeleteHalo(unsigned int);
@@ -279,8 +321,10 @@ public:
     void SetEnabled(bool a0);
     void InvalidateCachedData();
     int GetInclusivePosition(int a0, EMeshEntity *meshEntity);
+    float GetRegionVisibility(const EVec3 &vec3);
     void CleanupReferences();
     int GetInclusivePosition(const EVec3 *, EMeshEntity *);
+    float GetSampleVisibility(const EVec3 &);
     int UpdateCachedData();
 
     char pad0[0x4];
@@ -307,6 +351,7 @@ public:
     int Destruct();
     int AddLight();
     void DeleteLight(ELight *light);
+    void RegisterLight(ELight *light);
     void UnregisterLight(ELight *light);
     int GetLight(unsigned int a0);
     void CleanupReferences();
@@ -320,6 +365,7 @@ public:
 
 class EListBase : public Unk {
 public:
+    int AddTail_006a5300(void *);
     int Construct(int);
     int Destruct();
     int Find(int, int);
@@ -354,6 +400,8 @@ public:
 
 class ERenderer : public Unk {
 public:
+    static int CreateOrthoTexGenMatrix(int, int, int, int, float, float, float, float);
+    static int CreatePerspectiveTexGenMatrix(int, int, int, int, float, float, float, float);
     int DeleteTexture(int, int);
 };
 
@@ -375,6 +423,7 @@ public:
 
 class GameApp : public Unk {
 public:
+    int GetCurrentCamera();
     int GetRenderCamera();
 };
 
@@ -611,6 +660,31 @@ int ELight::GetInclusivePosition(int a0, EMeshEntity *meshEntity)
     return a0;
 }
 
+int Class_0042b2a0::Func_0042b630(int a0)
+{
+    S48 v59;
+    S12 v45;
+    S12 v39;
+    S12 v28;
+    S12 v26;
+    S12 v21;
+    S12 v11;
+    S12 v5;
+
+    Func_0042b2a0((int)&v11, 0, 0);
+    ((ELight *)this)->UpdateCachedData();
+    *(S12 *)&v21 = *(S12 *)((int)this + 0x134);
+    ((ELight *)this)->UpdateCachedData();
+    *(S12 *)&v5 = *(S12 *)((int)this + 0x140);
+    if (*(float *)m_78 != 0.0f) {
+        ERenderer::CreatePerspectiveTexGenMatrix(a0, (int)&v11, ((Unk *)&v11)->Func_00401e20((int)&v28, ((Unk *)&v21)->Func_00401e80((int)&v26, 1e+01f)), (int)&v5, *(float *)m_78, Func_00401640(*(float *)(m_78 + 4), *(float *)(m_78 + 8)), g_703cb0_f, *(float *)(m_78 + 16));
+        return a0;
+    } else {
+        ERenderer::CreateOrthoTexGenMatrix(a0, (int)&v11, ((Unk *)&v11)->Func_00401e20((int)&v45, ((Unk *)&v21)->Func_00401e80((int)&v39, 1e+01f)), (int)&v5, *(float *)(m_78 + 4), *(float *)(m_78 + 8), g_703cb0_f, *(float *)(m_78 + 16));
+        return a0;
+    }
+}
+
 int Class_0042b7d0::Func_0042b7d0(int a0, unsigned char a1)
 {
     ((Bits32<0, 5> *)&m_0)->v = a0;
@@ -728,6 +802,95 @@ int Class_0042ba20::Func_0042ba20(int a0, int a1)
     return a0;
 }
 
+// ELight::GetRegionVisibility(EVec3 const&)
+float ELight::GetRegionVisibility(const EVec3 &vec3)
+{
+    float v96;
+    float v85;
+    float v80;
+    int v43;
+    float v38;
+    int v34;
+    float v24;
+    int v19;
+    float v8;
+    float v157;
+    float v153;
+    float v117;
+    float v113;
+    float v94;
+    int v93;
+    int v92;
+    int v91;
+    float v83;
+    int v70;
+    int v59;
+    float v45;
+    int v39;
+    float v28;
+    int v26;
+    int v21;
+    float v11;
+    unsigned char v5;
+
+    v28 = 3e+01f;
+    v26 = (int)((double)v28 / (float)sqrt(K(2.0f))) << 1;
+    v21 = v26 / 2;
+    v11 = 1.0f;
+    v5 = ((ECamera *)((GameApp *)g_78bc20)->GetCurrentCamera())->TestSphereInScene(vec3, v28);
+    v45 = 0.0f;
+    v83 = 0.0f;
+    v24 = *(float *)&vec3 - (float)(v26 / 2);
+    __asm { fld v24
+    fistp v19 }
+    v39 = v19;
+    v38 = *(float *)((int)&vec3 + 4) - (float)(v26 / 2);
+    __asm { fld v38
+    fistp v34 }
+    v70 = v34;
+    v80 = *(float *)((int)&vec3 + 8) - (float)(v26 / 2);
+    __asm { fld v80
+    fistp v43 }
+    v59 = v43;
+    v91 = v39;
+    for (; v91 <= v39 + v26; v91 = v91 + v21) {
+        v92 = v70;
+        for (; v92 <= v70 + v26; v92 = v92 + v21) {
+            v93 = v59;
+            for (; v93 <= v59 + v26; v93 = v93 + v21) {
+                v8 = (float)v91;
+                v157 = (float)v92;
+                v153 = (float)v93;
+                v113 = GetSampleVisibility(*(const EVec3 *)&v8);
+                if (v113 == 0.0f && !v5 && !((ECamera *)((GameApp *)g_78bc20)->GetCurrentCamera())->TestSphereInScene(*(const EVec3 *)&v8, 0.0f)) {
+                    continue;
+                }
+                v85 = Func_00401850((int)&v8, (int)&vec3);
+                __asm { fld v85
+                fsqrt
+                fstp v85 }
+                v96 = v85;
+                v94 = v96;
+                v117 = KD((float)exp((float)(-v94 * (1.0f / (float)v21))));
+                if (v117 > K(1.0f)) {
+                    v117 = 1.0f;
+                    goto L_42c53e;
+                }
+                if (v117 < K(0.0f)) {
+                    v117 = 0.0f;
+                    goto L_42c53e;
+                }
+                v117 = v117;
+                L_42c53e:;
+                v45 = v113 * v117 + v45;
+                v83 = v83 + v117;
+            }
+        }
+    }
+    v83 = v83 > v11 ? v83 : v11;
+    return v45 / v83;
+}
+
 // ELight::CleanupReferences()
 void ELight::CleanupReferences()
 {
@@ -833,6 +996,53 @@ void ELightManager::DeleteLight(ELight *light)
         return;
     }
     ((Unk *)m_48)->Func_0042df60((int)light);
+}
+
+// ELightManager::RegisterLight(ELight*)
+void ELightManager::RegisterLight(ELight *light)
+{
+    int v59;
+    float v45;
+    float v39;
+    float v28;
+    float v26;
+    float v21;
+    float v11;
+    float v5;
+
+    v5 = 16.0f;
+    v11 = 64.0f;
+    if (*(int *)((int)light + 8) == 2 || *(int *)((int)light + 8) == 4) {
+        if (*(float *)((int)light + 84) == g_703cb8_f) {
+            if (*(float *)((int)light + 40) != 0.0f) {
+                *(float *)((int)light + 84) = v5 / *(float *)((int)light + 40);
+            }
+            if (*(float *)((int)light + 44) != 0.0f) {
+                v39 = KD(v11) / *(float *)((int)light + 44);
+                __asm { fld v39
+                fsqrt
+                fstp v39 }
+                v45 = v39;
+                *(float *)((int)light + 84) = v45;
+            }
+        }
+        if (*(float *)((int)light + 84) != g_703cb8_f) {
+            v28 = 1.0f;
+            v26 = 0.0f;
+            v21 = 0.0f;
+            v59 = (int)light + 36;
+            if ((unsigned char)(*(float *)v59 == v28 && *(float *)(v59 + 4) == v26 && *(float *)(v59 + 8) == v21 ? 1 : 0)) {
+                *(float *)((int)light + 40) = v5 / *(float *)((int)light + 84);
+            }
+        }
+    }
+    ((EListBase *)this)->AddTail_006a5300((void *)light);
+    if ((*(int *)((int)light + 12) & 1)) {
+        ((EListBase *)((int)this + 24))->AddTail_006a5300((void *)light);
+    }
+    if (*(int *)((int)light + 8) == 5) {
+        ((EListBase *)((int)this + 48))->AddTail_006a5300((void *)light);
+    }
 }
 
 // ELightManager::UnregisterLight(ELight*)
@@ -1065,6 +1275,60 @@ void Class_0042dcd0::Func_0042dcd0()
     }
 }
 
+int Class_0042dd80::Func_0042dd80()
+{
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    if (m_10 == m_c && (m_2c & 1)) {
+        v26 = m_c << 1;
+        v70 = m_28;
+        v39 = (int)_aligned_malloc(v26 * 0x170, 16);
+        v21 = v39;
+        if (v21 != 0) {
+            Func_006ed156(v21, m_18, m_c * 0x170);  // msvcr90.dll!memcpy
+            v45 = m_18;
+            _aligned_free((void *)v45);
+            m_18 = v21;
+            v28 = m_c;
+            for (; v28 < v26; v28 = v28 + 1) {
+                *(int *)(v28 * 0x170 + m_18) = 0;
+            }
+            m_c = v26;
+        }
+    }
+    v5 = m_20;
+    v11 = v5 * 0x170 + m_18;
+    for (; v5 < m_c; v5 = v5 + 1, v11 = v11 + 0x170) {
+        if (Bool((int)(*(int *)v11 != 0))) {
+            continue;
+        }
+        v59 = v11;
+        v59 != 0 ? ((ELight *)v59)->Construct() : 0;
+        v83 = m_24;
+        m_24 = m_24 + 1;
+        *(int *)v11 = K(v83 << 16 | v5 & 0xffff);
+        if (m_24 == 0) {
+            m_24 = -0x8000;
+        }
+        m_10 = m_10 + 1;
+        m_20 = v5 + 1;
+        if (m_14 < v5) {
+            m_14 = v5;
+        }
+        return *(int *)v11;
+    }
+    return 0;
+}
+
 int Class_0042e010::Func_0042e010(int a0)
 {
     int v5;
@@ -1086,6 +1350,22 @@ int Class_0042e010::Func_0042e040(int a0)
         }
     }
     return 0;
+}
+
+int Class_0042e140::Func_0042e140(int a0)
+{
+    S36 v26;
+    float v21;
+    float v11;
+    float v5;
+
+    v11 = Func_004134e0();  // EVec3::Length
+    v5 = Func_0042e260(-m_0, -m_8);
+    v21 = NormalizeAngle((float)(Func_0042e1e0(Func_00401640(-m_4, v11)) - g_703ccc_f));
+    *(float *)a0 = v11;
+    *(float *)(a0 + 4) = v5;
+    *(float *)(a0 + 8) = v21;
+    return a0;
 }
 
 float Func_0042e1e0(float a0)

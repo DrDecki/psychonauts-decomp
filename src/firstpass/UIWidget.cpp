@@ -36,7 +36,16 @@ struct D_006789e0 {
     void operator delete(void *p) { _aligned_free(p); }
 };
 
+// classes with a virtual destructor, the number is its slot
+struct DV0 {
+    virtual ~DV0();
+    void operator delete(void *p) { _aligned_free(p); }
+};
+
 // virtual functions of classes that are not known yet, the number is the slot in the vtable
+struct V0_ii {
+    virtual int Call(int);
+};
 struct V1_i {
     virtual void v0();
     virtual int Call();
@@ -533,6 +542,7 @@ class EListBase : public Unk {
 public:
     int AddTail_006a5300(void *);
     int Construct(int);
+    int Destruct();
     int FindIndex(unsigned int);
 };
 
@@ -608,6 +618,7 @@ class EWidget : public Unk {
 public:
     int Construct();
     int Func_00676830(int a0);
+    int Destruct();
     void UpdateTree();
     void Update();
     bool WasClicked();
@@ -633,7 +644,6 @@ public:
     int DrawCurveyLine(const EVec2 &vec2, const EVec2 &vec2_2, const EVec4 &vec4, float a3);
     int DrawCurveyBox(EBox2 &box2, const EVec4 &vec4);
     int AddChild(int);
-    int Destruct();
     int DrawSpriteInBox(int, int, int, int, int, float);
     int OnClicked(int);
     int OnDragged(int);
@@ -642,6 +652,7 @@ public:
     int SetSize(int);
     int SetSpritePriority(int);
     int SetVisible(int);
+    void Part_00676860_1(int &v5, int &v11);
 
     int m_0;
     char pad4[0x4];
@@ -728,6 +739,29 @@ int EWidget::Func_00676830(int a0)
         _aligned_free((void *)(int)this);
     }
     return (int)this;
+}
+
+inline void EWidget::Part_00676860_1(int &v5, int &v11)
+{
+    int v21;
+    v21 = v5;
+    v5 = *(int *)v5;
+    v11 = *(int *)(v21 + 8);
+}
+
+// EWidget::~EWidget()
+int EWidget::Destruct()
+{
+    int v11;
+    int v5;
+
+    m_0 = (int)&g_71bfc4_c;
+    v5 = Slot(m_70);
+    while (v5 != 0) {
+        Part_00676860_1(v5, v11);
+        delete (DV0 *)v11;
+    }
+    return ((EListBase *)((int)this + 96))->Destruct();
 }
 
 // EWidget::UpdateTree()

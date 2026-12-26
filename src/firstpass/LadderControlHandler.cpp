@@ -4,21 +4,32 @@
 
 struct S8 { int m[2]; };
 struct S12 { int m[3]; };
+struct S24 { int m[6]; };
 struct S32 { int m[8]; };
 struct S48 { int m[12]; };
 
 // globals, named after their address
 extern char g_70d27c_c;
+extern char g_795870_c;
 extern int g_77e974;
+extern int g_77e97c;
 extern int g_77e9ec;
 extern int g_78bc20;
+extern int g_795868;
+
+extern "C" __declspec(dllimport) int __stdcall TlsGetValue(int);
 
 // member functions of any class
 struct Unk {
     int Func_00401dc0(int, int);
     int Func_00401e20(int, int);
     int Func_00401e80(int, float);
+    int Func_00408d40(int);
+    int Func_00408db0();
     int Func_004130b0(int);
+    int Func_00413150(float);
+    int Func_004136d0(int, int);
+    int Func_00432a00(int, float);
     int Func_00445e40(int);
     int Func_004e5d70();
     int Func_004e5d90();
@@ -69,10 +80,12 @@ public:
 
 class EControlHandler : public Unk {
 public:
+    int CheckForSplines(int, int, int);
     int CleanupReferences();
     int Construct(GameApp *);
     int ControlsNeedBothHands(int);
     bool Deactivate();
+    bool InAction(int);
     int LevelInit();
     float interpToLine(int, int, float, int);
 };
@@ -87,6 +100,7 @@ public:
     void LevelInit();
     bool Deactivate();
     void CleanupReferences();
+    unsigned char UpdateLadderInfo();
     void HC_MoveToLadder();
     int SendDetachMessage();
     unsigned char Detach(float a0);
@@ -99,6 +113,8 @@ public:
     char pad234[0xc];
     float m_240;
     unsigned char m_244;
+    char pad245[0x53];
+    float m_298;
 };
 
 class ELanguageInfo : public Unk {
@@ -107,10 +123,22 @@ public:
     float GetFigmentViewerBorderPos();
 };
 
+class ELineCollision : public Unk {
+public:
+    int GetDistances(float, float &, float &);
+    int GetSmoothedNormal(int, float, int);
+    float GetT_00430620(const EHitResult &);
+};
+
 class EMeshEntity : public Unk {
 public:
     bool InAction(int);
     bool SetNewActionEx_00440b30(int, int, int, int);
+};
+
+class EVec3 : public Unk {
+public:
+    float Dot(const EVec3 &);
 };
 
 class GameApp : public Unk {
@@ -247,6 +275,100 @@ void ELadderControlHandler::CleanupReferences()
     if (m_230 != 0 && Bool((int)((*(int *)(m_230 + 100) & 3) != 0))) {
         m_230 = 0;
     }
+}
+
+// ELadderControlHandler::UpdateLadderInfo()
+unsigned char ELadderControlHandler::UpdateLadderInfo()
+{
+    S8 v148;
+    int v144;
+    int v140;
+    float v106;
+    int v102;
+    int v96;
+    int v85;
+    int v80;
+    S8 v43;
+    int v38;
+    S12 v34;
+    int v24;
+    int v19;
+    int v8;
+    int v157;
+    unsigned char v153;
+    S12 v117;
+    S12 v113;
+    S12 v94;
+    S12 v93;
+    int v92;
+    S8 v91;
+    S12 v83;
+    unsigned char v70;
+    unsigned char v59;
+    int v45;
+    float v39;
+    S12 v28;
+    int v26;
+    int v21;
+    unsigned char v11;
+    int v5;
+
+    v157 = Func_004e5d90();
+    v45 = *(int *)(v157 + 16);
+    v8 = TlsGetValue(g_795868);
+    if (v8 != (int)&g_795870_c) {
+        v19 = 0;
+    }
+    if (v8 != 0) {
+        v24 = v8;
+        goto L_529733;
+    }
+    v24 = (int)&g_795870_c;
+    L_529733:;
+    ((Unk *)&v28)->Func_00408d40(v24);
+    v5 = ((EControlHandler *)this)->CheckForSplines(!((EControlHandler *)this)->InAction(g_77e97c), 0, (int)this + 0x254);
+    if (v5 == 0) {
+        v59 = 0;
+        ((Unk *)&v28)->Func_00408db0();
+        return v59;
+    }
+    v21 = *(int *)(v5 + 4);
+    v38 = *(int *)v21;
+    if (v38 != m_230) {
+        v70 = 0;
+        ((Unk *)&v28)->Func_00408db0();
+        return v70;
+    }
+    v39 = ((ELineCollision *)*(int *)(v5 + 4))->GetT_00430620(*(const EHitResult *)v5);
+    v26 = *(unsigned short *)(v5 + 18);
+    v80 = (v26 + 1) * 12 + *(int *)(v21 + 196);
+    v85 = *(int *)(*(int *)v21 + 16);
+    ((Unk *)(v85 + 16))->Func_004136d0((int)&v93, v80);  // EMat4::TransformPoint
+    v96 = v26 * 12 + *(int *)(v21 + 196);
+    v102 = *(int *)(*(int *)v21 + 16);
+    ((Unk *)(v102 + 16))->Func_004136d0((int)&v94, v96);  // EMat4::TransformPoint
+    *(S12 *)&v92 = *(S12 *)&v94;
+    ((Memb<36, S12> *)&v94)->Set(*(S12 *)&v93);
+    *(S24 *)((int)this + 0x260) = *(S24 *)&v92;
+    v11 = 0;
+    *(S12 *)((int)this + 0x278) = *(S12 *)((Unk *)v21)->Func_00432a00((int)&v113, v39);
+    if (((EVec3 *)((int)this + 0x278))->Dot(*(const EVec3 *)(v45 + 224)) < 0.0f) {
+        ((Unk *)((int)this + 0x278))->Func_00413150(-1.0f);
+        v11 = 1;
+    }
+    *(S12 *)((int)this + 0x284) = *(S12 *)((ELineCollision *)v21)->GetSmoothedNormal((int)&v117, v39, 0);
+    ((ELineCollision *)v21)->GetDistances(v39, *(float *)((int)this + 0x294), *(float *)((int)this + 0x290));
+    m_298 = v39;
+    if (v11) {
+        v144 = (int)this + 0x290;
+        v140 = (int)this + 0x294;
+        v106 = *(float *)v140;
+        *(float *)v140 = *(float *)v144;
+        *(float *)v144 = v106;
+    }
+    v153 = 1;
+    ((Unk *)&v28)->Func_00408db0();
+    return v153;
 }
 
 // ELadderControlHandler::HC_MoveToLadder()

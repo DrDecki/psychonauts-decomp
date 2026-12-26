@@ -2,6 +2,8 @@
 
 #include "firstpass.h"
 
+struct S24 { int m[6]; };
+
 // globals, named after their address
 extern char g_791490_c;
 extern int g_71c970_a[];
@@ -748,6 +750,7 @@ int Func_00688e70(int);
 int Func_00689060(int);
 int Func_00689130(int);
 int Func_00689420(int);
+int Func_006ed156(int, int, int);
 
 class Class_0067a9e0 : public Unk {
 public:
@@ -942,6 +945,17 @@ public:
     int PostReset();
     int Release();
     int Unlock();
+
+    char pad0[0xc];
+    int m_c;
+    int m_10;
+    int m_14;
+    int m_18;
+    char pad1c[0x4];
+    int m_20;
+    int m_24;
+    int m_28;
+    int m_2c;
 };
 
 int Class_00682d70::Func_00682d70(int a0, int a1)
@@ -1522,6 +1536,61 @@ int Class_006840e0::Func_006840e0(int a0)
 
     v5 = Func_00684640(a0);
     return v5;
+}
+
+// EVertexPool::PostReset()
+int EVertexPool::PostReset()
+{
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    if (m_10 == m_c && (m_2c & 1)) {
+        v26 = m_c << 1;
+        v70 = m_28;
+        v39 = (int)_aligned_malloc(v26 * 24, 16);
+        v21 = v39;
+        if (v21 != 0) {
+            Func_006ed156(v21, m_18, m_c * 24);  // msvcr90.dll!memcpy
+            v45 = m_18;
+            _aligned_free((void *)v45);
+            m_18 = v21;
+            v28 = m_c;
+            for (; v28 < v26; v28 = v28 + 1) {
+                *(int *)(v28 * 24 + m_18) = 0;
+            }
+            m_c = v26;
+        }
+    }
+    v5 = m_20;
+    v11 = v5 * 24 + m_18;
+    for (; v5 < m_c; v5 = v5 + 1, v11 = v11 + 24) {
+        if (Bool((int)(*(int *)v11 != 0))) {
+            continue;
+        }
+        v59 = v11;
+        v59 != 0 ? (memset(&*(S24 *)v59, 0, 24), v59) : 0;
+        v83 = m_24;
+        m_24 = m_24 + 1;
+        *(int *)v11 = K(v83 << 16 | v5 & 0xffff);
+        if (m_24 == 0) {
+            m_24 = -0x8000;
+        }
+        m_10 = m_10 + 1;
+        m_20 = v5 + 1;
+        if (m_14 < v5) {
+            m_14 = v5;
+        }
+        return *(int *)v11;
+    }
+    return 0;
 }
 
 int Class_00684610::Func_00684610(int a0)

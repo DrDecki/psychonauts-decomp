@@ -18,6 +18,19 @@ struct V2_iii {
     virtual void v1();
     virtual int Call(int, int);
 };
+struct V3_iii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual int Call(int, int);
+};
+struct V4_iii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual int Call(int, int);
+};
 struct V5_i {
     virtual void v0();
     virtual void v1();
@@ -58,10 +71,25 @@ class ETGAFile : public Unk {
 public:
     void Initialize();
     int ReadPal(EFile *file, void *a1);
+    int WriteImage(EFile *file, EBitmap *bitmap, void *a2);
 
     char pad0[0x1fc];
     int m_1fc;
-    char pad200[0x30];
+    unsigned char m_200;
+    unsigned char m_201;
+    unsigned char m_202;
+    char pad203[0x1];
+    unsigned short m_204;
+    unsigned short m_206;
+    unsigned char m_208;
+    char pad209[0x1];
+    unsigned short m_20a;
+    unsigned short m_20c;
+    unsigned short m_20e;
+    unsigned short m_210;
+    unsigned char m_212;
+    unsigned char m_213;
+    char pad214[0x1c];
     unsigned char m_230;
     unsigned char m_231;
     unsigned char m_232;
@@ -88,6 +116,93 @@ int ETGAFile::ReadPal(EFile *file, void *a1)
 
     v5 = 0;
     return v5;
+}
+
+// ETGAFile::WriteImage(EFile*, EBitmap*, void*)
+int ETGAFile::WriteImage(EFile *file, EBitmap *bitmap, void *a2)
+{
+    int v93;
+    int v92;
+    int v91;
+    int v83;
+    int v70;
+    short v59;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    m_1fc = (int)bitmap;
+    ((V4_iii *)file)->Call(0, 0);
+    switch ((int)Enum(*(int *)(m_1fc + 12))) {
+    case 1:
+    case 5:
+        m_212 = 24;
+        v11 = Slot(*(int *)(m_1fc + 4)) * Slot(*(int *)(m_1fc + 8)) * 3;
+        break;
+    default:
+        goto L_6acbaf;
+    }
+    m_20e = (unsigned short)Slot(*(int *)(m_1fc + 4));
+    m_210 = (unsigned short)Slot(*(int *)(m_1fc + 8));
+    m_200 = 0;
+    m_202 = 2;
+    m_201 = 0;
+    m_204 = 0;
+    m_206 = 0;
+    m_208 = 0;
+    m_20a = 0;
+    m_20c = 0;
+    m_213 = 32;
+    if ((unsigned int)((V3_iii *)file)->Call((int)this + 0x200, K(20) * K(1)) / 20 != 20) {
+        return 0;
+    }
+    v91 = (int)_aligned_malloc(v11, 16);
+    v5 = v91;
+    switch ((int)Enum(*(int *)(m_1fc + 12))) {
+    case 1:
+        v26 = *(int *)Slot(m_1fc);
+        v21 = v5;
+        v28 = 0;
+        for (; (unsigned int)v28 < v11; v28 = v28 + 3) {
+            *(unsigned char *)v21 = *(unsigned char *)(v26 + 2);
+            v21 = v21 + 1;
+            *(unsigned char *)v21 = *(unsigned char *)(v26 + 1);
+            v21 = v21 + 1;
+            *(unsigned char *)v21 = *(unsigned char *)v26;
+            v21 = v21 + 1;
+            v26 = v26 + 3;
+        }
+        break;
+    case 5:
+        v70 = *(int *)Slot(m_1fc);
+        v39 = v5;
+        v83 = 0;
+        for (; (unsigned int)v83 < v11; v83 = v83 + 3) {
+            v59 = *(unsigned short *)v70;
+            v70 = v70 + 2;
+            *(unsigned char *)v39 = (v59 & 31) << 3;
+            v39 = v39 + 1;
+            *(unsigned char *)v39 = (v59 & 0x7e0) >> 3;
+            v39 = v39 + 1;
+            *(unsigned char *)v39 = (v59 & 0xf800) >> 8;
+            v39 = v39 + 1;
+        }
+    }
+    if ((unsigned int)((V3_iii *)file)->Call(v5, v11) / (unsigned int)v11 != v11) {
+        v92 = v5;
+        _aligned_free((void *)v92);
+        return 0;
+    }
+    v93 = v5;
+    _aligned_free((void *)v93);
+    m_1fc = 0;
+    return 1;
+    L_6acbaf:;
+    m_1fc = 0;
+    return 0;
 }
 
 bool Class_006ad910::Func_006ad910(int a0)

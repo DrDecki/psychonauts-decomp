@@ -3,12 +3,19 @@
 #include "firstpass.h"
 
 struct S8 { int m[2]; };
+struct S12 { int m[3]; };
+struct S16 { int m[4]; };
 struct S32 { int m[8]; };
 struct S52 { int m[13]; };
 struct S56 { int m[14]; };
 struct S128 { int m[32]; };
 
 // globals, named after their address
+extern char g_7915fc_c;
+extern float g_719dc8_f;
+extern float g_719e48_f;
+extern float g_78d1c4_f;
+extern int g_7811b4_a[];
 extern int g_78bc20;
 
 // virtual functions of classes that are not known yet, the number is the slot in the vtable
@@ -34,7 +41,11 @@ struct Unk {
     int Func_00484550(int, int);
     int Func_00485280();
     int Func_004ea720();
+    int Func_0052bc40(int);
+    int Func_0052bcc0(int);
+    int Func_0052cfe0(int);
     int Func_005546f0(int, int);
+    int Func_0064b130();
 };
 
 void decrementLastFrametime(int);
@@ -49,6 +60,7 @@ public:
 
 class EFont : public Unk {
 public:
+    float DisplayText2(float, float, const char *, int, int, int, int, int, float, int, int, float, int);
     float DisplayText2(float, float, int, int, int, int, int, int, float, int, int, float, int);
     int GetCharRects(int);
     float WordWrap(const char *, float, EArray<EString> &, float);
@@ -68,6 +80,7 @@ public:
     void DisplayKeyboard();
     void initErrorMessage(char *a0);
     void InitDisplayText(const char *str);
+    static int NextInputCallback(PHYSICAL_INPUT a0, bool a1, void *a2);
     int Handle_Controls(Input &input);
 
     char pad0[0xfe];
@@ -106,7 +119,9 @@ public:
     void CleanupReferences();
     void ExitKeypad();
     void ScriptAddNumber(int a0);
+    void Render();
     int UpdateControls(Input *);
+    void Part_0064b950_1(int a100, float &a101, float a102);
 
     int m_0;
     int m_4;
@@ -136,6 +151,16 @@ public:
     unsigned char m_268;
     char pad269[0x3];
     int m_26c;
+};
+
+class EScriptObject : public Unk {
+public:
+    int SendMessage(const char *, EScriptObject *, const char *, EMessagePriority);
+};
+
+class ESpriteManager : public Unk {
+public:
+    int AddSprite(unsigned int, float, float, unsigned int, const EBox2 *, const EVec4 *, const EVec2 *, const EVec2 *, float, EVec2 *, unsigned int, unsigned int, EBox2 *);
 };
 
 class GameApp : public Unk {
@@ -244,6 +269,280 @@ void ENumberedKeypad::ScriptAddNumber(int a0)
     ((Unk *)&v5)->Func_004ea720();  // EControlState::EControlState
     *(char *)((char *)&v5 + 28) = 1;
     UpdateControls((Input *)&v5);
+}
+
+inline void ENumberedKeypad::Part_0064b950_1(int a100, float &a101, float a102)
+{
+    int v11;
+    int v5;
+    v11 = ((EFont *)a100)->GetCharRects(49);
+    v5 = *(int *)(v11 + 12) - *(int *)(v11 + 4);
+    a101 = (float)((v5 & -0x80000000) ? -v5 : v5) * a102;
+}
+
+// ENumberedKeypad::Render()
+void ENumberedKeypad::Render()
+{
+    float v58;
+    float v56;
+    float v54;
+    float v48;
+    float v46;
+    float v209;
+    float v205;
+    float v201;
+    float v176;
+    float v172;
+    float v167;
+    float v163;
+    float v127;
+    float v123;
+    float v88;
+    float v52;
+    float v216;
+    float v212;
+    float v189;
+    float v185;
+    float v181;
+    float v137;
+    float v133;
+    float v31;
+    float v25;
+    float v12;
+    float v7;
+    float v236;
+    float v232;
+    float v227;
+    float v223;
+    float v198;
+    float v194;
+    float v190;
+    float v148;
+    float v144;
+    float v140;
+    float v106;
+    float v102;
+    float v96;
+    float v85;
+    float v80;
+    S12 v43;
+    float v38;
+    float v34;
+    float v24;
+    int v19;
+    float v8;
+    float v157;
+    float v153;
+    float v117;
+    float v113;
+    float v94;
+    float v93;
+    float v92;
+    int v91;
+    int v83;
+    float v70;
+    float v59;
+    int v45;
+    float v39;
+    int v28;
+    int v26;
+    float v21;
+    int v11;
+    float v5;
+    float v208;
+    float v204;
+    int v200;
+    int v179;
+    float v175;
+    int v171;
+    int v168;
+    float v164;
+    int v160;
+    float v126;
+    float v122;
+    float v82;
+    int v78;
+    int v71;
+    float v68;
+    float v51;
+    float v30;
+    float v29;
+
+    if (!m_24c) {
+        return;
+    }
+    if (m_264 == 1 && m_24c) {
+        m_260 = m_260 + RetF(*(float *)(g_78bc20 + 0x14c) * 1e+03f);
+        v204 = m_260 / 1.5e+03f;
+        if (v204 > 1.0f) {
+            if (m_26c != 0) {
+                ((EScriptObject *)m_26c)->SendMessage("KeypadEntry", 0, "Granted", (EMessagePriority)0);
+            }
+            Func_0064b130();  // ENumberedKeypad::ExitKeypad()
+            return;
+        }
+    } else {
+        if (m_264 == 2) {
+            m_260 = m_260 + RetF(*(float *)(g_78bc20 + 0x14c) * 1e+03f);
+            v208 = m_260 / 1.5e+03f;
+            if (v208 > 1.0f) {
+                if (m_26c != 0) {
+                    ((EScriptObject *)m_26c)->SendMessage("KeypadEntry", 0, "Exit", (EMessagePriority)0);
+                }
+                Func_0064b130();  // ENumberedKeypad::ExitKeypad()
+                return;
+            }
+        } else {
+            if (m_264 == 3) {
+                m_260 = m_260 + RetF(*(float *)(g_78bc20 + 0x14c) * 1e+03f);
+                v5 = m_260 / 1.5e+03f;
+                if (v5 > 1.0f) {
+                    if (m_26c != 0) {
+                        ((EScriptObject *)m_26c)->SendMessage("KeypadEntry", 0, "Denied", (EMessagePriority)0);
+                    }
+                    Func_0064b130();  // ENumberedKeypad::ExitKeypad()
+                    return;
+                }
+            }
+        }
+    }
+    if (m_268) {
+        UpdateControls((Input *)(g_78bc20 + 0x8294));
+    }
+    EControlHandler::DontRunControls(1);
+    v29 = 195.0f;
+    v164 = 1e+02f;
+    v102 = 1.6f;
+    v96 = 1.6f;
+    v140 = 128.0f;
+    v106 = 128.0f;
+    ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(m_0, v29, v164, 1, (const EBox2 *)&g_7915fc_c, 0, (const EVec2 *)&v140, (const EVec2 *)&v102, 0.0f, 0, 0, 0, 0);
+    v148 = 1.6f;
+    v144 = 1.6f;
+    v194 = 64.0f;
+    v190 = 64.0f;
+    ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(m_c, (float)(v29 + 45.0f), (float)(v164 - 38.0f), 4, (const EBox2 *)&g_7915fc_c, 0, (const EVec2 *)&v194, (const EVec2 *)&v148, 0.0f, 0, 0, 0, 0);
+    v200 = ((EListBase *)(g_78bc20 + 0x20c))->FindIndex(*(int *)(g_78bc20 + 0x83b4) - 1);
+    v71 = *(int *)(v200 + 8);
+    v122 = v164 + 1.3e+02f;
+    v160 = 4;
+    v168 = 3;
+    v171 = 45;
+    v78 = 32;
+    v11 = 0;
+    for (; v11 < 4; v11 = v11 + 1) {
+        v21 = v29 + 7e+01f;
+        v26 = 0;
+        for (; v26 < 3; v26 = v26 + 1) {
+            v28 = v11 * 3 + v26;
+            v39 = 0.0f;
+            v45 = 2;
+            if (m_240 == v28) {
+                v70 = m_248 / g_719dc8_f;
+                v59 = g_719e48_f * v70;
+                v39 = (float)sin(v59) * 0.04f;
+                v45 = 3;
+            }
+            if (v28 == 9 || v28 == 11) {
+                v8 = 0.75f - v39;
+                v157 = 0.8f - v39;
+                v83 = m_240 == v28 ? m_10 : m_14;
+                v153 = v21;
+                v117 = v122 + 3e+01f;
+                v93 = v21 - 65.0f;
+                v92 = v122 - 35.0f;
+                if (v28 == 11) {
+                    v93 = v21 - 32.0f;
+                    v153 = v21 + 32.0f;
+                }
+                switch ((int)Enum(*(int *)(g_78bc20 + 0x9570))) {
+                case 1:
+                case 2:
+                    v117 = v117 + 3e+01f;
+                    v92 = v92 - 7.0f;
+                    if (v28 == 11) {
+                        v93 = v93 - 9.0f;
+                        v153 = v153 - 5.0f;
+                    } else {
+                        v93 = v93 + 9.0f;
+                        v153 = v153 + 5.0f;
+                    }
+                    v223 = 0.15f;
+                    v198 = 0.15f;
+                    v8 = v8 + v223;
+                    v157 = v157 + v198;
+                }
+                v91 = ((GameApp *)g_78bc20)->LookupLocalizedString((const char *)(g_7811b4_a[v28]));
+                v7 = 0.0f;
+                v236 = 0.0f;
+                v232 = 0.0f;
+                v227 = 1.0f;
+                ((EFont *)v71)->DisplayText2(v153, v117, v91, 8, (int)&v7, 0, (int)&v8, v45 + 1, 0.0f, 0, 0, 0.0f, 0);
+                ((Unk *)*(int *)(g_78bc20 + 0x1e0))->Func_0052bc40((int)&v113);
+                v113 = v113 - v39;
+                v94 = v94 - v39;
+                v25 = 64.0f;
+                v12 = 64.0f;
+                v181 = 1.0f;
+                v137 = 1.0f;
+                v133 = 1.0f;
+                v31 = 1.0f;
+                ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(v83, v93, v92, v45, (const EBox2 *)&g_7915fc_c, (const EVec4 *)&v181, (const EVec2 *)&v25, (const EVec2 *)&v113, 0.0f, 0, 0, 0, 0);
+            } else {
+                v34 = 1.0f - v39;
+                v24 = 0.85f - v39;
+                v19 = m_240 == v28 ? m_8 : m_4;
+                v216 = 0.0f;
+                v212 = 0.0f;
+                v189 = 0.0f;
+                v185 = 1.0f;
+                ((EFont *)v71)->DisplayText2((float)(v21 + 17.0f), (float)(v122 + 22.0f), g_7811b4_a[v28], 8, (int)&v216, 0, (int)&v34, v45 + 1, 0.0f, 0, 0, 0.0f, 0);
+                v88 = 1.8f - v39;
+                v52 = 1.8f - v39;
+                v127 = 16.0f;
+                v123 = 16.0f;
+                v176 = 1.0f;
+                v172 = 1.0f;
+                v167 = 1.0f;
+                v163 = 1.0f;
+                ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(v19, v21, v122, v45, (const EBox2 *)&g_7915fc_c, (const EVec4 *)&v176, (const EVec2 *)&v127, (const EVec2 *)&v88, 0.0f, 0, 0, 0, 0);
+            }
+            v21 = v21 + 45.0f;
+        }
+        v122 = v122 + 32.0f;
+    }
+    v126 = v29 + 137.0f;
+    ((Unk *)*(int *)(g_78bc20 + 0x1e0))->Func_0052cfe0((int)&v179);
+    v82 = ((EFont *)v71)->DisplayText2(v126, (float)(v164 + 1e+01f), (int)this + 48, 8, (int)this + 0x250, 0, (int)&v179, 2, 0.0f, 0, 0, 0.0f, 0);
+    Part_0064b950_1(v71, v68, v175);
+    if (m_244 < 6 && m_264 == 0) {
+        g_78d1c4_f = g_78d1c4_f + RetF(*(float *)(g_78bc20 + 0x14c) * 1e+03f);
+        v85 = g_78d1c4_f / 9e+02f;
+        if (v85 > 1.0f) {
+            v85 = 1.0f;
+            g_78d1c4_f = 0.0f;
+        }
+        *(S16 *)&v43 = *(S16 *)((int)this + 0x250);
+        v80 = g_719e48_f * 2.0f * v85;
+        v38 = ((float)cos(v80) + 1.0f) / 2.0f;
+        v205 = 3.0f;
+        v201 = 2.0f;
+        ((EFont *)v71)->DisplayText2((float)(v82 / 2.0f + v126 - 5.0f), (float)(v164 + v68), "-", 0, (int)&v43, 0, (int)&v205, 2, 0.0f, 0, 0, 0.0f, 0);
+    }
+    v200 = ((EListBase *)(g_78bc20 + 0x20c))->FindIndex(*(int *)(g_78bc20 + 0x83ac) - 1);
+    v71 = *(int *)(v200 + 8);
+    ((Unk *)*(int *)(g_78bc20 + 0x1e0))->Func_0052bcc0((int)&v51);
+    v46 = 0.85f;
+    v209 = 0.85f;
+    v58 = 1.0f;
+    v56 = 1.0f;
+    v54 = 1.0f;
+    v48 = 1.0f;
+    ((EFont *)v71)->DisplayText2(v51, v30, ((GameApp *)g_78bc20)->LookupLocalizedString("/GLZG041TO/"), 0, (int)&v58, 0, (int)&v46, 2, 0.0f, 0, 0, 0.0f, 0);
+    m_248 = m_248 + RetF(*(float *)(g_78bc20 + 0x14c) * 1e+03f);
+    if (m_248 > g_719dc8_f) {
+        m_248 = 2.5e+02f;
+    }
 }
 
 // EKeyboardUI::EKeyboardUI()
@@ -390,6 +689,47 @@ void decrementLastFrametime(int a0)
     if (*(float *)a0 < 0.0f) {
         *(float *)a0 = 0.0f;
     }
+}
+
+// EKeyboardUI::NextInputCallback(PHYSICAL_INPUT, bool, void*)
+int EKeyboardUI::NextInputCallback(PHYSICAL_INPUT a0, bool a1, void *a2)
+{
+    int v11;
+    unsigned char v5;
+
+    v5 = 0;
+    v11 = (int)a2;
+    if ((int)a0 == 42) {
+        *(unsigned char *)(v11 + 0x261) = *(char *)(v11 + 0x261) & -2;
+        *(unsigned char *)(v11 + 0x261) = K(*(char *)(v11 + 0x261)) | (int)(a1 != 0);
+    } else {
+        if ((int)a0 == 54) {
+            *(unsigned char *)(v11 + 0x261) = *(char *)(v11 + 0x261) & -3;
+            *(unsigned char *)(v11 + 0x261) = K(*(char *)(v11 + 0x261)) | (int)(a1 != 0) << 1;
+        } else {
+            if (a1) {
+                *(unsigned char *)(v11 + 0x262) = 0;
+                if (*(float *)(v11 + 0x128) <= 0.0f) {
+                    *(float *)(v11 + 0x128) = 5e+01f;
+                    switch ((int)a0) {
+                    case 14:
+                        *(unsigned char *)(v11 + 0x262) = 8;
+                        break;
+                    case 28:
+                        *(unsigned char *)(v11 + 0x262) = 13;
+                        if (*(int *)(v11 + 0x104) > 0) {
+                            v5 = 1;
+                        }
+                        break;
+                    case 1:
+                        *(unsigned char *)(v11 + 0x262) = 27;
+                        v5 = 1;
+                    }
+                }
+            }
+        }
+    }
+    return !v5;
 }
 
 // keyIsValid(unsigned char)

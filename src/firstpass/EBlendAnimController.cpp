@@ -4,23 +4,36 @@
 
 struct S28 { int m[7]; };
 
+struct N4 {
+    char m[4];
+    void *operator new[](unsigned int size) { return _aligned_malloc(size, 16); }
+};
+
+struct N8 {
+    char m[8];
+    void *operator new[](unsigned int size) { return _aligned_malloc(size, 16); }
+};
+
 // member functions of any class
 struct Unk {
     int Func_0048d990();
     void Func_0048ee00();
     bool Func_0048ee50(int);
     bool Func_0048eec0(int);
+    int Func_0048ef70();
     int Func_0048efe0(int, int);
 };
 
 class Class_0048d990 : public Unk {
 public:
     int Func_0048d990();
+    int Func_0048efe0(int a0, int a1);
 
     char pad0[0x4];
     int m_4;
     int m_8;
-    char padc[0xc];
+    char padc[0x8];
+    int m_14;
     int m_18;
     int m_1c;
 };
@@ -156,4 +169,22 @@ void EBlendAnimController::Construct()
     for (; (unsigned int)v5 < m_14; v5 = v5 + 1) {
         ((int *)m_8)[v5] = m_4 + v5 * 8;
     }
+}
+
+int Class_0048d990::Func_0048efe0(int a0, int a1)
+{
+    int v5;
+
+    if (m_4 != 0) {
+        v5 = m_4;
+        _aligned_free((void *)v5);
+    }
+    m_4 = K((int)new N8[a1]);
+    if (m_8 != 0) {
+        delete (FR *)m_8;
+    }
+    m_8 = ((int)new N4[a1]);
+    m_14 = a1;
+    return Func_0048ef70();  // EBlendAnimController::EBlendAnimController()
+    Space<4>();
 }

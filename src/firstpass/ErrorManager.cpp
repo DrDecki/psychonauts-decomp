@@ -6,6 +6,7 @@ struct S8 { int m[2]; };
 struct S12 { int m[3]; };
 struct S24 { int m[6]; };
 struct S52 { int m[13]; };
+struct S264 { int m[66]; };
 struct S1024 { int m[256]; };
 
 // globals, named after their address
@@ -13,9 +14,14 @@ extern char g_795778_c;
 extern char g_79585c_c;
 extern double g_703698_d;
 extern double g_795348_d;
+extern int g_70a810;
+extern int g_70a814;
 extern int g_781d40;
 extern int g_795760;
 extern int g_795764;
+extern int g_795768;
+extern int g_79576c;
+extern int g_795770;
 extern int g_79585c;
 extern int g_795864;
 extern int g_79586c;
@@ -30,9 +36,11 @@ struct V1_i {
 extern "C" __declspec(dllimport) int __stdcall FormatMessageA(int, int, int, int, int, int, int);
 extern "C" __declspec(dllimport) int __stdcall GetLastError();
 extern "C" __declspec(dllimport) int __stdcall LocalFree(int);
+extern "C" __declspec(dllimport) int __stdcall MessageBoxA(int, int, int, int);
 extern "C" __declspec(dllimport) int __stdcall OutputDebugStringA(int);
 extern "C" __declspec(dllimport) int __stdcall VirtualAlloc(int, int, int, int);
 extern "C" __declspec(dllimport) int __stdcall VirtualFree(int, int, int);
+extern "C" __declspec(dllimport) int __cdecl _getcwd(int, int);
 extern "C" __declspec(dllimport) int __cdecl _vsnprintf(int, int, int, int);
 
 // member functions of any class
@@ -117,6 +125,7 @@ public:
     void ErrorReportFileLine(const char *str, int a1, bool a2);
     static void ErrorMessagef(int a0, int a1, int a2);
     void ErrorMessagev(const char *str, char *a1);
+    void ErrorMessage(const char *str, int a1, const char *str2, bool a3);
     void SetConsoleCallback(int a0);
     int AddShutdownCallback(int a0);
     int AddContextCallback(int a0);
@@ -126,6 +135,7 @@ public:
     int ErrorMessage(int, int, int, int);
     int ErrorMessagev(int, int);
     int TraceMessagev(TRACETYPE, const char *, char *);
+    void Part_006a4750_1(int &a100, int a101);
 
     int m_0;
     int m_4;
@@ -398,6 +408,62 @@ void EErrorManager::ErrorMessagev(const char *str, char *a1)
 int psychonauts_c_errormessage(int a0)
 {
     return ((EErrorManager *)&g_795778_c)->ErrorMessage("C code", -1, a0, 0);
+}
+
+inline void EErrorManager::Part_006a4750_1(int &a100, int a101)
+{
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+    for (; Bool((int)(a100 != 0)); v21 = (int)&a100, v11 = a101, v5 = *(int *)v21, *(int *)v21 = *(int *)*(int *)v21) {
+        v26 = *(int *)(a100 + 8);
+        ((int (*)())v26)();
+    }
+}
+
+// EErrorManager::ErrorMessage(char const*, int, char const*, bool)
+void EErrorManager::ErrorMessage(const char *str, int a1, const char *str2, bool a3)
+{
+    int v92;
+    int v91;
+    int v83;
+    unsigned char v59;
+    char v45;
+    int v39;
+    int v28;
+    S264 v26;
+    int v21;
+    int v11;
+    S1024 v5;
+
+    if (m_38) {
+        return;
+    }
+    m_38 = 1;
+    v11 = a3 ? 3 : 5;
+    m_38 = 0;
+    if (a3) {
+        return;
+    }
+    v45 = 63;
+    v45 = 82;
+    _getcwd((int)&v26, 0x104);
+    v39 = g_795768;
+    v21 = g_79576c;
+    v83 = g_795770;
+    if (str != 0) {
+        sprintf((char *)(int)&v5, (const char *)v21, (int)str, a1, (int)str2);
+    } else {
+        sprintf((char *)(int)&v5, (const char *)v83, (int)str2, (int)&v26, v45, g_70a810, g_70a814);
+    }
+    v28 = MessageBoxA(0, (int)&v5, v39, 16);
+    m_38 = 1;
+    v92 = (int)this + 8;
+    v91 = !K(0) ? (int)Enum(*(int *)(v92 + 16)) : (int)Enum(*(int *)(v92 + 20));
+    Part_006a4750_1(v91, v92);
+    m_38 = 0;
+    exit(-1);
 }
 
 // EErrorManager::SetConsoleCallback(void (*)(char const*))

@@ -7,9 +7,12 @@ struct S8 { int m[2]; };
 struct S12 { int m[3]; };
 struct S32 { int m[8]; };
 struct S36 { int m[9]; };
+struct S44 { int m[11]; };
+struct S52 { int m[13]; };
 struct S56 { int m[14]; };
 struct S60 { int m[15]; };
 struct S192 { int m[48]; };
+struct S200 { int m[50]; };
 
 // globals, named after their address
 extern char g_71345c_c;
@@ -24,6 +27,8 @@ extern int g_77e8e8;
 extern int g_77e958;
 extern int g_77e9ec;
 extern int g_77eccc;
+extern int g_780d1c;
+extern int g_780d20;
 extern int g_78bc20;
 extern int g_78ce74;
 extern int g_78cfec;
@@ -72,6 +77,75 @@ struct V15_i {
     virtual void v14();
     virtual int Call();
 };
+struct V31_bi {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual void v19();
+    virtual void v20();
+    virtual void v21();
+    virtual void v22();
+    virtual void v23();
+    virtual void v24();
+    virtual void v25();
+    virtual void v26();
+    virtual void v27();
+    virtual void v28();
+    virtual void v29();
+    virtual void v30();
+    virtual bool Call(int);
+};
+struct V32_iiii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual void v19();
+    virtual void v20();
+    virtual void v21();
+    virtual void v22();
+    virtual void v23();
+    virtual void v24();
+    virtual void v25();
+    virtual void v26();
+    virtual void v27();
+    virtual void v28();
+    virtual void v29();
+    virtual void v30();
+    virtual void v31();
+    virtual int Call(int, int, int);
+};
 
 // member functions of any class
 struct Unk {
@@ -80,8 +154,10 @@ struct Unk {
     int Func_00401e80(int, float);
     int Func_00408960(int, int);
     int Func_0040afb0();
+    int Func_0040bb00();
     int Func_00413100(int);
     float Func_00413310();
+    float Func_004134e0();
     int Func_004156d0(int);
     bool Func_00420920(int);
     int Func_00426da0(int);
@@ -94,14 +170,17 @@ struct Unk {
     int Func_005eecb0();
     int Func_005ef1b0();
     int Func_005ef2e0();
+    int Func_005f06c0();
     int Func_005f1c00();
     void Func_005f25c0(int, float);
 };
 
+int Func_0040a7c0(int, int, const char *, int);
 int Func_004135c0(int, float, int);
 int Func_0041f450(int, int);
 int Func_005cfee0(int, const char *, int, int, const char *, int, int);
 int Func_005f1e00(int);
+int Func_005f1e30(int, int);
 
 class Class_005f25c0 : public Unk {
 public:
@@ -145,7 +224,11 @@ public:
     int Destruct();
     int FadeInAura(float);
     int FadeOutAura(float);
+    int FindNextInterestingTarget(EEntity *, const EVec3 *, unsigned int);
     int InitEntity(EDomain *);
+    bool IsPlayingAnim_0043d210(ESkelAnim *);
+    int LoadAnim(int, float, int, int);
+    int ProcessFrame(float);
     int SetAlpha(float, float);
     int SetLookTarget(int, int, int);
     bool SetNewActionEx_00440b30(int, int, int, int);
@@ -181,18 +264,24 @@ public:
     void Reset();
     void CreateEmitters();
     void SetupEmitters();
+    int ProcessFrame(float a0);
     void SetTiltParams(float a0, float a1);
     void ProcessFrame_DefaultBlendAnim();
     bool MaybeFallOffBall(int a0);
     void SetLookTarget(EEntity *entity, bool a1, bool a2);
+    unsigned char SetZLock(bool a0);
     bool CanHoldLookTarget(EEntity *entity);
     bool HasHeldItem();
     void OnUnloadLevel();
     void AddCustomIdle(const char *str, bool a1, bool a2);
     void ClearCustomIdles();
     void onSoundCallback(unsigned int a0);
+    bool Action_PlayRandomIdle(EActionPos &actionPos);
     unsigned char GetAlternateAnim(const char *str, EString &a1, float &a2);
     void onActionChanged();
+    int GetIdle(int);
+    int ProcessFrame_DustFX();
+    int ProcessFrame_TiltAndOffset(float);
     unsigned char SetZLock(int);
 
     int m_0;
@@ -247,6 +336,7 @@ public:
 
 class EScriptObject : public Unk {
 public:
+    static unsigned char CallMethodf(int, const char *, const char *, int);
     static unsigned char CallMethodf(int, const char *, const char *, int, int);
     int GetName();
     unsigned char GetTableValue_005cb440(const char *, int &);
@@ -271,6 +361,7 @@ public:
 class GameApp : public Unk {
 public:
     int DelayedDelete_004fa190(EEntity *);
+    int GetRenderCamera();
     unsigned char SetControlHandler(CONTROL_HANDLER_TYPE, void *);
 };
 
@@ -560,6 +651,38 @@ void EPlayerEntity::SetupEmitters()
     }
 }
 
+// EPlayerEntity::ProcessFrame(float)
+int EPlayerEntity::ProcessFrame(float a0)
+{
+    float v59;
+    S8 v45;
+    S12 v39;
+    float v28;
+    float v26;
+    float v21;
+    int v11;
+    S12 v5;
+
+    v21 = a0 * 0.001f;
+    v11 = m_10;
+    *(S12 *)&v5 = *(S12 *)(v11 + 64);
+    ((EMeshEntity *)this)->ProcessFrame(a0);
+    *(S12 *)&v39 = *(S12 *)(v11 + 64);
+    ((Unk *)&v5)->Func_00413100((int)&v39);
+    ProcessFrame_TiltAndOffset(v21);
+    if (m_80 != 0 && !((V31_bi *)this)->Call(m_80)) {
+        ((V32_iiii *)this)->Call(0, 1, 1);
+    }
+    if (v21 != 0.0f) {
+        v26 = 0.693f;
+        v28 = ((Unk *)&v5)->Func_004134e0() / v21;  // EVec3::Length
+        v59 = v21 * v26;
+        m_180 = (v28 - m_180) * (K(1.0f) < v59 ? 1.0f : v59) + m_180;
+    }
+    ProcessFrame_DustFX();
+    return Func_005f06c0();  // EPlayerEntity::ProcessFrame_DefaultBlendAnim()
+}
+
 // EPlayerEntity::SetTiltParams(float, float)
 void EPlayerEntity::SetTiltParams(float a0, float a1)
 {
@@ -744,6 +867,86 @@ void EPlayerEntity::SetLookTarget(EEntity *entity, bool a1, bool a2)
     }
 }
 
+// EPlayerEntity::SetZLock(bool)
+unsigned char EPlayerEntity::SetZLock(bool a0)
+{
+    int v80;
+    int v43;
+    int v38;
+    int v34;
+    S44 v24;
+    int v19;
+    int v8;
+    float v157;
+    float v153;
+    float v117;
+    int v113;
+    int v94;
+    int v93;
+    int v92;
+    int v91;
+    int v83;
+    S12 v70;
+    float v59;
+    float v45;
+    float v39;
+    int v28;
+    S12 v26;
+    S12 v21;
+    int v11;
+    unsigned char v5;
+
+    v5 = m_184;
+    m_184 = a0;
+    if (a0 && !v5) {
+        if (!*(unsigned char *)(g_78bc20 + 217)) {
+            v83 = m_80;
+            if (v83 == 0 || !Bool((int)((*(int *)((v91 = m_80, v91) + 4) & 0x400000) != 0))) {
+                ((EEntity *)this)->SetEntityFlag(64, 0);
+                v92 = m_80;
+                if (v92 != 0) {
+                    v93 = m_80;
+                    v11 = ((EMeshEntity *)this)->FindNextInterestingTarget((EEntity *)v93, 0, 0x400000);
+                    if (v11 == 0) {
+                        v94 = m_80;
+                        v11 = ((EMeshEntity *)this)->FindNextInterestingTarget((EEntity *)v94, 0, 0x800);
+                    }
+                    ((V32_iiii *)this)->Call(v11, 1, 1);
+                }
+            } else {
+                v113 = m_80;
+                ((V32_iiii *)this)->Call(v113, 1, 1);
+            }
+        } else {
+            v8 = ((GameApp *)g_78bc20)->GetRenderCamera();
+            v157 = -*(float *)(v8 + 88);
+            v153 = -*(float *)(v8 + 104);
+            v117 = -*(float *)(v8 + 120);
+            v59 = v157;
+            v45 = v153;
+            v39 = v117;
+            v19 = m_10;
+            *(S12 *)&v21 = *(S12 *)(v19 + 224);
+            ((Unk *)&v59)->Func_00401e20((int)&v26, Func_004135c0((int)&v70, ((EVec3 *)&v21)->Dot(*(const EVec3 *)&v59), (int)&v21));
+            ((Unk *)&v26)->Func_00413310();  // EVec3::Normalize
+            v28 = ((EMeshEntity *)this)->FindNextInterestingTarget(0, (const EVec3 *)&v26, 0x400000);
+            if (v28 == 0) {
+                v28 = ((EMeshEntity *)this)->FindNextInterestingTarget((EEntity *)((v34 = m_80, v34)), 0, 0x800);
+                if (v28 == 0 && (v38 = m_80, v38) != 0) {
+                    v28 = m_80;
+                }
+            }
+            ((V32_iiii *)this)->Call(v28, 1, 1);
+        }
+    } else {
+        if (!a0 && v5) {
+            ((EEntity *)this)->SetEntityFlag(64, 1);
+            ((V32_iiii *)this)->Call((v43 = m_80, v43), 0, 0);
+        }
+    }
+    return EScriptObject::CallMethodf((v80 = m_c, v80), "setZLock", "b", a0);
+}
+
 // EPlayerEntity::CanHoldLookTarget(EEntity*)
 bool EPlayerEntity::CanHoldLookTarget(EEntity *entity)
 {
@@ -834,10 +1037,151 @@ int Func_005f1e00(int a0)
     return (int)&g_78ceb0_c;
 }
 
+int Func_005f1e30(int a0, int a1)
+{
+    int v21;
+    int v11;
+    int v5;
+
+    v21 = *(int *)a0;
+    v5 = 0;
+    v11 = 0;
+    switch ((unsigned int)v21 >> 1 & 0x7fff) {
+    default:
+        v5 = (int)"Dance01";
+        v11 = 4;
+        break;
+    case 1:
+        if (((unsigned int)v21 >> 16 & 0xffff) < 8) {
+            v5 = (int)"Dance02";
+        } else {
+            v5 = (int)"Dance03";
+        }
+        v11 = 10;
+        break;
+    case 2:
+        v5 = (int)"Dance05";
+        v11 = 8;
+        break;
+    case 3:
+        v5 = (int)"DanceLoop_01";
+        v11 = 8;
+        break;
+    case 4:
+        v5 = (((unsigned int)v21 >> 16 & 0xffff) == 4 ? (int)"DanceLoop_02" : (int)"DanceLoop_01");
+        v11 = 6;
+        break;
+    case 5:
+        v5 = (((unsigned int)v21 >> 16 & 0xffff) == 4 ? (int)"DanceLoop_03" : (int)"DanceLoop_01");
+        v11 = 6;
+    }
+    ((Bits32<16, 16> *)&v21)->v = ((unsigned int)v21 >> 16 & 0xffff) + 1;
+    if (((unsigned int)v21 >> 16 & 0xffff) >= v11) {
+        v21 = v21 & 0xffff;
+        if (v21 & 1 || ((unsigned int)v21 >> 1 & 0x7fff) == 3) {
+            v21 = v21 | 1;
+            ((Bits32<1, 15> *)&v21)->v = (unsigned int)a1 % 5 + 1;
+        } else {
+            ((Bits32<1, 15> *)&v21)->v = 3;
+        }
+    }
+    *(int *)a0 = v21;
+    return v5;
+}
+
 // EPlayerEntity::onSoundCallback(unsigned int)
 void EPlayerEntity::onSoundCallback(unsigned int a0)
 {
     ((Bits8<2, 1> *)&m_187)->v = 1;
+}
+
+// EPlayerEntity::Action_PlayRandomIdle(EActionPos&)
+bool EPlayerEntity::Action_PlayRandomIdle(EActionPos &actionPos)
+{
+    S52 v38;
+    float v34;
+    int v24;
+    int v19;
+    unsigned char v8;
+    unsigned char v157;
+    unsigned char v153;
+    unsigned char v117;
+    int v113;
+    int v94;
+    int v93;
+    int v92;
+    float v91;
+    int v83;
+    int v70;
+    unsigned char v59;
+    unsigned char v45;
+    unsigned char v39;
+    unsigned char v28;
+    int v26;
+    S12 v21;
+    int v11;
+    S200 v5;
+
+    if (*(int *)((int)&actionPos + 4) == 0) {
+        if (m_145) {
+            ((Bits8<2, 1> *)&m_187)->v = 0;
+            *(int *)((int)&actionPos + 4) = g_780d20;
+        } else {
+            *(int *)((int)&actionPos + 4) = g_780d1c;
+        }
+    }
+    if (*(unsigned char *)((int)&actionPos + 8)) {
+        *(unsigned char *)((int)&actionPos + 8) = 0;
+        return true;
+    }
+    if (*(int *)((int)&actionPos + 4) == g_780d20) {
+        if (!((Bits8<2, 1> *)&m_187)->v) {
+            return false;
+        } else {
+            *(int *)((int)&actionPos + 4) = g_780d1c;
+        }
+    }
+    if (*(int *)((int)&actionPos + 4) == g_780d1c) {
+        _snprintf((char *)(int)&v5, 200, "anims/dartnew/%s.jan", GetIdle(1));
+        *(char *)((char *)&v5 + 199) = 0;
+        v91 = 0.0f;
+        v83 = 0;
+        v70 = -1;
+        v59 = 0;
+        v45 = 0;
+        v26 = 0;
+        *(int *)((int)&actionPos + 4) = ((EMeshEntity *)this)->LoadAnim((int)&v5, 0.2f, 0, (int)&v91);
+        if (*(int *)((int)&actionPos + 4) == 0) {
+            return true;
+        }
+        return false;
+    }
+    if (!((EMeshEntity *)this)->IsPlayingAnim_0043d210((ESkelAnim *)(*(int *)((int)&actionPos + 4)))) {
+        *(int *)((int)&actionPos + 4) = 0;
+        return true;
+    } else {
+        v92 = *(int *)((int)&actionPos + 4);
+        if (!(unsigned char)((float)*(int *)(v92 + 64) <= *(float *)(v92 + 8) ? 1 : 0)) {
+            return false;
+        } else {
+            v11 = GetIdle(0);
+            if (v11 != 0) {
+                v93 = Func_0040a7c0((int)&v21, 0, "anims/dartnew/%s.jan", v11);
+                v94 = *(int *)(v93 + 8);
+                v34 = 0.0f;
+                v24 = 0;
+                v19 = -1;
+                v8 = 0;
+                v157 = 0;
+                v113 = 0;
+                *(int *)((int)&actionPos + 4) = ((EMeshEntity *)this)->LoadAnim(v94, 0.1f, 0, (int)&v34);
+                ((Unk *)&v21)->Func_0040bb00();
+                return (int)Bool(*(int *)((int)&actionPos + 4) == 0);
+            } else {
+                return true;
+            }
+        }
+    }
 }
 
 // EPlayerEntity::GetAlternateAnim(char const*, EString&, float&)

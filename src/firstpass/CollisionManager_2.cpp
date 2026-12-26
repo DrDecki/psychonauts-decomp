@@ -2,23 +2,29 @@
 
 #include "firstpass.h"
 
+struct S8 { int m[2]; };
 struct S44 { int m[11]; };
 struct S52 { int m[13]; };
 struct S60 { int m[15]; };
 
 // globals, named after their address
 extern char g_782f7c_c;
+extern unsigned char g_783010_b;
 
 extern "C" __declspec(dllimport) int __stdcall CloseHandle(int);
 extern "C" __declspec(dllimport) int __stdcall VirtualFree(int, int, int);
 
 // member functions of any class
 struct Unk {
+    int Func_00408ca0(int, int);
     int Func_0040bb00();
+    int Func_0040c860(int);
     int Func_004127a0();
     int Func_00412bf0();
 };
 
+int Func_0040c5a0();
+bool Func_0040c690(int, int, int);
 int Func_006aad00(int);
 
 class EQueuedReloadAnim : public Unk {
@@ -56,6 +62,70 @@ int EQueuedReloadAnim::Destruct()
         m_3c = 0;
     }
     return Func_0040bb00();
+}
+
+bool Func_0040c690(int a0, int a1, int a2)
+{
+    int v19;
+    S8 v8;
+    int v157;
+    int v153;
+    S8 v117;
+    S60 v113;
+    int v94;
+    int v93;
+    int v92;
+    int v91;
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    ((Unk *)&v70)->Func_0040c860(a0);
+    v21 = 1;
+    v83 = 0;
+    for (; v83 < 3; v83 = v83 + 1) {
+        v21 = (((int *)&v39)[v83] - ((int *)&v70)[v83] + 1) * v21;
+        if ((unsigned int)v21 > a2) {
+            return false;
+        }
+    }
+    v157 = *(int *)(a1 + 4);
+    v153 = ((Unk *)*(int *)(a1 + 8))->Func_00408ca0(v21 << 1, 1);
+    *(int *)(a1 + 4) = *(int *)(a1 + 4) + v21;
+    v5 = *(int *)a1 + v157 * 2;
+    v11 = 0;
+    v91 = v70;
+    for (; v91 <= v39; v91 = v91 + 1) {
+        v92 = v59;
+        for (; v92 <= v28; v92 = v92 + 1) {
+            v93 = v45;
+            for (; v93 <= v26; v93 = v93 + 1) {
+                v19 = (unsigned int)((v93 << 16) + v91 + v92 * 0x329) % 0x7ff;
+                ((unsigned short *)v5)[v11] = (unsigned short)v19 + 1;
+                v11 = v11 + 1;
+            }
+        }
+    }
+    if (g_783010_b) {
+        qsort((void *)v5, v21, 2, (int (__cdecl *)(const void *, const void *))(int)&Func_0040c5a0);
+        v94 = 0;
+        v11 = 0;
+        for (; (unsigned int)v11 < v21; v11 = v11 + 1) {
+            if (((unsigned short *)v5)[v94] != ((unsigned short *)v5)[v11]) {
+                v94 = v94 + 1;
+                ((unsigned short *)v5)[v94] = ((unsigned short *)v5)[v11];
+            }
+        }
+        v94 = v94 + 1;
+    }
+    return true;
 }
 
 // ETriCache::~ETriCache()

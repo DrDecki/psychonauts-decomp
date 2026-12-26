@@ -39,6 +39,13 @@ struct V2_iii {
     virtual void v1();
     virtual int Call(int, int);
 };
+struct V4_iii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual int Call(int, int);
+};
 
 // member functions of any class
 struct Unk {
@@ -46,6 +53,7 @@ struct Unk {
     int Func_00401e80(int, float);
     int Func_00408960(int, int);
     int Func_00408bc0(int, int, int);
+    int Func_0040aeb0(int, int);
     int Func_004202b0(int, int);
     int Func_00420320();
     int Func_00426fa0();
@@ -91,6 +99,7 @@ bool Func_00499660(float, int, int, int, int, int);
 bool Func_00499660(float, int, unsigned short, int, int, int);
 bool Func_004997c0(float, int, int, int, int, int);
 bool Func_004997c0(float, int, unsigned short, int, int, int);
+int Func_006a6e10(int, int);
 int Func_006a6e30(int, int, int);
 int Func_006ab430(int, int, int);
 int Func_006ed06e(int, int, int);
@@ -108,26 +117,16 @@ public:
     int m_8;
 };
 
-class Class_00496880 : public Unk {
+class Class_00496190 : public Unk {
 public:
     int Func_00496880(int a0);
-};
-
-class Class_00496c30 : public Unk {
-public:
     void Func_00496c30(int a0);
+    void Func_00497090(int a0);
 
     char pad0[0x8];
     int m_8;
     int m_c;
     int m_10;
-};
-
-class Class_00497090 : public Unk {
-public:
-    void Func_00497090(int a0);
-
-    char pad0[0x14];
     int m_14;
 };
 
@@ -262,6 +261,7 @@ class ESkelAnimShared : public Unk {
 public:
     int Construct();
     int Destruct();
+    bool InitFromFile(EFileReader &fileReader, int a1);
     int GetRefCount();
     unsigned char GetNumJoints();
     int GetNumLoadedJoints();
@@ -269,9 +269,11 @@ public:
     unsigned short GetLoadedDeltaTransLength();
     int ReadData(EMemReader &memReader);
     int ReadData_Joint(EMemReader &memReader);
+    int CalculateMemUsage();
     bool InitFromFile(EFileReader &, unsigned int);
+    int ReadHeader(EFileReader &);
 
-    char pad0[0x4];
+    int m_0;
     unsigned char m_4;
     unsigned char m_5;
     unsigned char m_6;
@@ -287,7 +289,8 @@ public:
     int m_34;
     int m_38;
     int m_3c;
-    char pad40[0x18];
+    char pad40[0x14];
+    int m_54;
     int m_58;
     int m_5c;
     int m_60;
@@ -332,6 +335,34 @@ int ESkelAnimShared::Destruct()
     ((EKeyframeChannelVec3 *)((int)this + 64))->GetFinalValue();
     Space<132>();
     return ((Unk *)((int)this + 52))->Func_00498ef0();
+}
+
+// ESkelAnimShared::InitFromFile(EFileReader&, unsigned int)
+bool ESkelAnimShared::InitFromFile(EFileReader &fileReader, int a1)
+{
+    S32 v5;
+
+    a1 = ((V4_iii *)(int)Enum(*(int *)((int)&fileReader + 16)))->Call(0, 1) + a1;
+    ReadHeader(fileReader);
+    a1 = K(a1) - ((V4_iii *)(int)Enum(*(int *)((int)&fileReader + 16)))->Call(0, 1);
+    ((Unk *)((int)this + 76))->Func_00499920(a1, 1);
+    ((Unk *)&fileReader)->Func_0040aeb0(m_54, a1);  // EFileReader::ReadBytes
+    if (m_1c == 0) {
+        Space<12>();
+        m_1c = Func_006a6e10(K(m_54 + 4), 9);  // CopyFileName
+    }
+    if (m_0 == 200) {
+        Func_00496880((int)this + 76);
+        Func_00496c30((int)this + 76);
+        Func_00497090((int)this + 76);
+    }
+    ((Unk *)((int)this + 76))->Func_00498e30();
+    ((EMemReader *)&v5)->Construct_006a5fc0(*(const EArray<unsigned char> *)((int)this + 76));
+    ReadData(*(EMemReader *)&v5);
+    ((EMemReader *)&v5)->Destruct();
+    CalculateMemUsage();
+    return true;
+    Space<24>();
 }
 
 // ESkelAnimShared::GetRefCount() const
@@ -409,7 +440,7 @@ unsigned short ESkelAnimShared::GetLoadedDeltaTransLength()
     return ParW(*(unsigned short *)((*(unsigned short *)v5 - 1) * 14 + *(int *)(v5 + 4)));
 }
 
-int Class_00496880::Func_00496880(int a0)
+int Class_00496190::Func_00496880(int a0)
 {
     S8 v93;
     S60 v92;
@@ -531,7 +562,7 @@ int Func_00496a70(int a0, int a1, int a2)
     }
 }
 
-void Class_00496c30::Func_00496c30(int a0)
+void Class_00496190::Func_00496c30(int a0)
 {
     S8 v93;
     S60 v92;
@@ -602,7 +633,7 @@ void Func_00496cf0(int a0, int a1, int a2)
     }
 }
 
-void Class_00497090::Func_00497090(int a0)
+void Class_00496190::Func_00497090(int a0)
 {
     S8 v93;
     S60 v92;
