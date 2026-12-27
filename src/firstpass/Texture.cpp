@@ -525,6 +525,7 @@ struct Unk {
     int Func_00686b80(int, int);
     int Func_00686c80();
     float Func_006873e0();
+    int Func_00688bf0();
     int Func_00688dd0(int);
     int Func_00689720();
     int Func_00689770(int);
@@ -536,6 +537,7 @@ struct Unk {
     int Func_00689b10(int);
 };
 
+int Func_00484810(int, int);
 bool Func_00686e90(int);
 bool Func_00686ec0(int);
 int Func_00688380();
@@ -573,6 +575,7 @@ void Func_0068a720(int);
 int __stdcall Func_006c4a43(int);
 int __stdcall Func_006eccf4(int, int, int, int);
 int Func_006ed06e(int, int, int);
+int Func_006ed156(int, int, int);
 int GetCubemapNormal(int, int, float, float);
 int TextureFormatBytesPerPixel(TEXTUREFORMAT);
 
@@ -615,12 +618,44 @@ public:
     float m_8;
 };
 
+class Class_00688bf0 : public Unk {
+public:
+    int Func_00688bf0();
+
+    char pad0[0xc];
+    int m_c;
+    int m_10;
+    int m_14;
+    int m_18;
+    char pad1c[0x4];
+    int m_20;
+    int m_24;
+    int m_28;
+    int m_2c;
+};
+
 class Class_00689820 : public Unk {
 public:
     int Func_00689820(int a0);
 
     char pad0[0x4];
     int m_4;
+};
+
+class Class_00689870 : public Unk {
+public:
+    int Func_00689870();
+
+    char pad0[0xc];
+    int m_c;
+    int m_10;
+    int m_14;
+    int m_18;
+    char pad1c[0x4];
+    int m_20;
+    int m_24;
+    int m_28;
+    int m_2c;
 };
 
 class Class_00689ae0 : public Unk {
@@ -665,6 +700,7 @@ public:
     int GetSurfaceDataSize(unsigned int a0, CUBEMAPFACE a1);
     bool saveAllMipSurfaces(unsigned int a0, CUBEMAPFACE a1, EStream &stream, bool a3);
     int WriteTextureDataToPackFile(unsigned int a0, EStream &stream);
+    bool WriteTextureToPackFile(unsigned int a0, EStream &stream, unsigned int *a2);
     int ReadTextureFromPackFile(EFileReader &fileReader, int a1, unsigned int *a2);
     int ClearRenderTarget(int, int, int, int, float);
     int CreateSurfaceAliasTexture(unsigned int, TEXTURETYPE, unsigned int, unsigned int);
@@ -674,6 +710,7 @@ public:
     int SetRenderTarget(unsigned int, unsigned int, CUBEMAPFACE);
     int SetTextureStages(int, int);
     bool loadAllMipSurfaces(int, int, int, int, int);
+    bool saveAllMipSurfaces(int, int, int, int);
     int setAlphaKill(int, int);
     int setPalette(int, int);
     int setProjected(int, int);
@@ -1790,6 +1827,50 @@ int ERenderer::WriteTextureDataToPackFile(unsigned int a0, EStream &stream)
     return 0;
 }
 
+// ERenderer::WriteTextureToPackFile(unsigned int, EStream&, unsigned int*)
+bool ERenderer::WriteTextureToPackFile(unsigned int a0, EStream &stream, unsigned int *a2)
+{
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v11 = ((Unk *)m_0)->Func_0067d730(a0);
+    ((V2_iii *)&stream)->Call(v11, K(44) * K(1));
+    v5 = GetTextureType(a0);
+    v21 = GetTextureFormat(a0);
+    if (v21 == 14) {
+        if (a2 != 0) {
+            Func_00484810((int)&stream, AddrW(1));
+            v26 = Func_00689770(*(int *)a2);
+            ((V2_iii *)&stream)->Call(v26, K(4) << 8);
+            Func_006897d0(*(int *)a2);
+        } else {
+            Func_00484810((int)&stream, AddrW(0));
+        }
+    }
+    switch (v5) {
+    case 0:
+        saveAllMipSurfaces(a0, -1, (int)&stream, 0);
+        break;
+    case 1:
+        saveAllMipSurfaces(a0, 1, (int)&stream, 0);
+        saveAllMipSurfaces(a0, 3, (int)&stream, 0);
+        saveAllMipSurfaces(a0, 5, (int)&stream, 0);
+        saveAllMipSurfaces(a0, 0, (int)&stream, 0);
+        saveAllMipSurfaces(a0, 2, (int)&stream, 0);
+        saveAllMipSurfaces(a0, 4, (int)&stream, 0);
+        break;
+    case 2:
+        return false;
+    case 3:
+        return false;
+    default:
+        return false;
+    }
+    return true;
+}
+
 // ERenderer::ReadTextureFromPackFile(EFileReader&, unsigned int**, unsigned int*)
 int ERenderer::ReadTextureFromPackFile(EFileReader &fileReader, int a1, unsigned int *a2)
 {
@@ -1894,6 +1975,60 @@ int ERenderer::ReadTextureFromPackFile(EFileReader &fileReader, int a1, unsigned
     }
     v153 = v5;
     return v153;
+}
+
+int Class_00688bf0::Func_00688bf0()
+{
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    if (m_10 == m_c && (m_2c & 1)) {
+        v26 = m_c << 1;
+        v70 = m_28;
+        v39 = (int)_aligned_malloc(v26 * 44, 16);
+        v21 = v39;
+        if (v21 != 0) {
+            Func_006ed156(v21, m_18, m_c * 44);  // msvcr90.dll!memcpy
+            v45 = m_18;
+            _aligned_free((void *)v45);
+            m_18 = v21;
+            v28 = m_c;
+            for (; v28 < v26; v28 = v28 + 1) {
+                *(int *)(v28 * 44 + m_18) = 0;
+            }
+            m_c = v26;
+        }
+    }
+    v5 = m_20;
+    v11 = v5 * 44 + m_18;
+    for (; v5 < m_c; v5 = v5 + 1, v11 = v11 + 44) {
+        if (Bool((int)(*(int *)v11 != 0))) {
+            continue;
+        }
+        v59 = v11;
+        v59 != 0 ? (Func_006ed06e(v59, 0, 44), v59) : 0;  // msvcr90.dll!memset
+        v83 = m_24;
+        m_24 = m_24 + 1;
+        *(int *)v11 = K(v83 << 16 | v5 & 0xffff);
+        if (m_24 == 0) {
+            m_24 = -0x8000;
+        }
+        m_10 = m_10 + 1;
+        m_20 = v5 + 1;
+        if (m_14 < v5) {
+            m_14 = v5;
+        }
+        return *(int *)v11;
+    }
+    return 0;
 }
 
 int Func_00688e70(int a0)
@@ -2212,6 +2347,60 @@ int Class_00689820::Func_00689820(int a0)
     _aligned_free((void *)v11);
     *(int *)(v5 + 8) = 0;
     return ((Unk *)m_4)->Func_00689a40(v5);
+}
+
+int Class_00689870::Func_00689870()
+{
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    if (m_10 == m_c && (m_2c & 1)) {
+        v26 = m_c << 1;
+        v70 = m_28;
+        v39 = (int)_aligned_malloc(v26 * 12, 16);
+        v21 = v39;
+        if (v21 != 0) {
+            Func_006ed156(v21, m_18, m_c * 12);  // msvcr90.dll!memcpy
+            v45 = m_18;
+            _aligned_free((void *)v45);
+            m_18 = v21;
+            v28 = m_c;
+            for (; v28 < v26; v28 = v28 + 1) {
+                *(int *)(v28 * 12 + m_18) = 0;
+            }
+            m_c = v26;
+        }
+    }
+    v5 = m_20;
+    v11 = v5 * 12 + m_18;
+    for (; v5 < m_c; v5 = v5 + 1, v11 = v11 + 12) {
+        if (Bool((int)(*(int *)v11 != 0))) {
+            continue;
+        }
+        v59 = v11;
+        v59 != 0 ? (memset(&*(S12 *)v59, 0, 12), v59) : 0;
+        v83 = m_24;
+        m_24 = m_24 + 1;
+        *(int *)v11 = K(v83 << 16 | v5 & 0xffff);
+        if (m_24 == 0) {
+            m_24 = -0x8000;
+        }
+        m_10 = m_10 + 1;
+        m_20 = v5 + 1;
+        if (m_14 < v5) {
+            m_14 = v5;
+        }
+        return *(int *)v11;
+    }
+    return 0;
 }
 
 int Class_00689ae0::Func_00689ae0(int a0)

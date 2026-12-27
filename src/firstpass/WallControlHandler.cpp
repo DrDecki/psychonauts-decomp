@@ -4,6 +4,7 @@
 
 struct S8 { int m[2]; };
 struct S12 { int m[3]; };
+struct S16 { int m[4]; };
 struct S20 { int m[5]; };
 struct S24 { int m[6]; };
 struct S32 { int m[8]; };
@@ -12,11 +13,16 @@ struct S56 { int m[14]; };
 struct S60 { int m[15]; };
 struct S152 { int m[38]; };
 
+__declspec(align(16)) struct A64 { int m[16]; };
+
 // globals, named after their address
 extern char g_70f674_c;
+extern char g_7933e0_c;
 extern float g_70f654_f;
 extern float g_70f658_f;
 extern float g_70f660_f;
+extern float g_780ac0_f;
+extern float g_780ac4_f;
 extern float g_780ac8_f;
 extern int g_77ea20;
 extern int g_77ea24;
@@ -30,19 +36,28 @@ struct Unk {
     int Func_00401e80(int, float);
     int Func_00408960(int, int);
     int Func_0040afb0();
+    int Func_0040da60(int, int);
+    int Func_00413100(int);
+    float Func_00413310();
     float Func_004134e0();
     int Func_004156d0(int);
+    int Func_00433e50(int, int);
     int Func_00445e40(int);
+    int Func_00469050(int);
     int Func_004e5d70();
     int Func_004e5d90();
     int Func_00567630();
     int Func_00567640();
     int Func_00567650(int);
+    int Func_00692bb0(int);
     int Func_0069ba90(int);
 };
 
 int Func_0040a7c0(int, int, const char *, int);
+int Func_004135c0(int, float, int);
+bool Func_005677a0(int, int, float, float);
 bool Func_00567de0(int, int, int, float);
+int Func_0069bf40(int, int, int, int);
 
 class ECollide : public Unk {
 public:
@@ -68,6 +83,11 @@ public:
     float GetPlayerControlInput(int, int, int);
 };
 
+class EMat4 : public Unk {
+public:
+    int GetRotation(int);
+};
+
 class EMeshEntity : public Unk {
 public:
     int IsPlayingAnim_0043d0c0(const char *);
@@ -78,6 +98,9 @@ public:
 class EPhysics : public Unk {
 public:
     int AddEffectiveAnimationVelocity();
+    bool CollideWithSlide(int, int, int);
+    unsigned char SetAbsPosition(int, int);
+    unsigned char SetRelRotation(int, int);
 };
 
 class ESkelAnim : public Unk {
@@ -100,6 +123,7 @@ public:
     bool Activate(void *a0);
     bool Deactivate();
     bool HC_UpdateClimbState();
+    void HC_ToWall(float a0);
     void HC_GetMove(Input &input, int a1, int a2, int a3, int a4, int a5);
     bool HC_DoMove(bool a0, bool a1, bool a2, bool a3);
     unsigned char Detach(bool a0, bool a1);
@@ -282,6 +306,54 @@ bool EWallControlHandler::Deactivate()
     return true;
 }
 
+bool Func_005677a0(int a0, int a1, float a2, float a3)
+{
+    float v93;
+    float v92;
+    A64 v91;
+    A64 v83;
+    int v70;
+    int v59;
+    A64 v45;
+    float v39;
+    float v28;
+    float v26;
+    float v21;
+    S16 v11;
+    int v5;
+
+    v5 = *(int *)(a0 + 16);
+    Func_0069bf40((int)&v11, v5 + 200, a1, v5 + 224);
+    v21 = a3 * a2;
+    v26 = -v21;
+    if ((*(float *)((int)&v11 + 12)) > v26) {
+        v28 = (*(float *)((int)&v11 + 12));
+    } else {
+        v28 = v26;
+    }
+    if (v28 < v21) {
+        v39 = v28;
+    } else {
+        v39 = v21;
+    }
+    (*(float *)((int)&v11 + 12)) = v39;
+    memcpy((void *)&v45, (void *)&g_7933e0_c, 64);
+    ((Unk *)&v45)->Func_00692bb0((int)&v11);
+    if (*(int *)(v5 + 184) != 0) {
+        v59 = *(int *)(v5 + 184);
+    } else {
+        v59 = v5 + 16;
+    }
+    v70 = v59;
+    ((EMat4 *)v70)->GetRotation((int)&v83);
+    ((Unk *)&v45)->Func_00433e50((int)&v91, (int)&v83);
+    ((EPhysics *)v5)->SetRelRotation((int)&v91, 0);
+    v92 = (*(float *)((int)&v11 + 12));
+    *(int *)&v92 = *(int *)&v92 & 0x7fffffff;
+    v93 = a2 * a3;
+    return v93 > v92;
+}
+
 bool Func_00567de0(int a0, int a1, int a2, float a3)
 {
     int v39;
@@ -353,6 +425,76 @@ bool EWallControlHandler::HC_UpdateClimbState()
     *(S12 *)((int)this + 0x25c) = *(S12 *)&v92;
     *(S12 *)((int)this + 0x268) = *(S12 *)&v45;
     return ((ECollide *)&v93)->GetInterpolatedNormal(6, (int)this + 0x268, 0);
+}
+
+// EWallControlHandler::HC_ToWall(float)
+void EWallControlHandler::HC_ToWall(float a0)
+{
+    S12 v198;
+    int v194;
+    S24 v190;
+    float v148;
+    float v144;
+    S60 v140;
+    S60 v106;
+    float v102;
+    S12 v96;
+    S12 v85;
+    S12 v80;
+    S12 v43;
+    S12 v38;
+    S12 v34;
+    S12 v24;
+    S20 v19;
+    int v8;
+    S12 v157;
+    S60 v153;
+    S60 v117;
+    S60 v113;
+    S12 v94;
+    float v93;
+    S12 v92;
+    int v91;
+    float v83;
+    float v70;
+    float v59;
+    float v45;
+    float v39;
+    S12 v28;
+    int v26;
+    S12 v21;
+    S12 v11;
+    S12 v5;
+
+    v26 = Func_004e5d90();
+    v91 = *(int *)(v26 + 16);
+    v59 = 0.0f;
+    v70 = 0.0f;
+    v83 = 0.0f;
+    *(S12 *)&v83 = *(S12 *)((int)this + 0x268);
+    v45 = -((EVec3 *)&v83)->Dot(*(const EVec3 *)((int)this + 0x25c));
+    *(S12 *)&v5 = *(S12 *)(v91 + 224);
+    *(S12 *)&v11 = *(S12 *)((int)this + 0x268);
+    ((Unk *)&v11)->Func_00413100(Func_004135c0((int)&v24, (v102 = ((EVec3 *)&v11)->Dot(*(const EVec3 *)&v5)), (int)&v5));
+    ((Unk *)&v11)->Func_00413310();  // EVec3::Normalize
+    v39 = *(float *)(v91 + (K(0) << 4) + 0x14c) + 2.0f;
+    ((Unk *)((int)this + 0x25c))->Func_00401e20((int)&v21, ((Unk *)&v5)->Func_00401e80((int)&v34, 75.0f));
+    ((Unk *)&v21)->Func_00401dc0((int)&v28, ((Unk *)&v11)->Func_00401e80((int)&v38, v39));
+    ((Unk *)&v19)->Func_00469050(v26);
+    *(S12 *)&v94 = *(S12 *)(v91 + 64);
+    ((Unk *)&v28)->Func_00401e20((int)&v92, (int)&v94);
+    v93 = ((Unk *)&v92)->Func_00413310();  // EVec3::Normalize
+    v144 = g_780ac0_f * v93;
+    v148 = (g_780ac4_f > v144 ? g_780ac4_f : v144) * a0;
+    v93 = v93 < v148 ? v93 : v148;
+    v194 = ((Unk *)&v94)->Func_00401dc0((int)&v80, Func_004135c0((int)&v43, v93, (int)&v92));
+    ((Unk *)&v19)->Func_0040da60((int)&v94, v194);
+    ((EPhysics *)v91)->CollideWithSlide(2, (int)&v19, 0);
+    ((EPhysics *)v91)->SetAbsPosition((int)&v8, 1);
+    *(S12 *)&v85 = *(S12 *)(v91 + 64);
+    if (Func_005677a0(v26, ((Unk *)&v21)->Func_00401e20((int)&v96, (int)&v85), 2.5e+04f, a0)) {
+        m_28c = 1;
+    }
 }
 
 // EWallControlHandler::HC_GetMove(Input&, bool&, bool&, bool&, bool&, bool&)

@@ -36,6 +36,8 @@ extern float g_708354_f;
 extern float g_708358_f;
 extern float g_708374_f;
 extern float g_708378_f;
+extern float g_70837c_f;
+extern float g_708380_f;
 extern float g_708398_f;
 extern float g_70839c_f;
 extern float g_7083ac_f;
@@ -175,6 +177,8 @@ public:
 class Class_004cada0 : public Unk {
 public:
     int Func_004cf990(int a0, unsigned char a1);
+    int Func_004cfe20(int a0, int a1, unsigned char a2);
+    int Func_004d1200(int a0, int a1);
     int Func_004d13a0(int a0, int a1);
     int Func_004d1400(int a0, int a1);
     int Func_004d1460(int a0, int a1);
@@ -187,8 +191,16 @@ public:
     int Func_004d1a70(int a0, int a1, int a2, float a3, int a4);
     int Func_004d21f0(int a0, int a1, unsigned char a2);
     int Func_004d2340(int a0, int a1);
+    int Func_004d2b20(int a0);
+    void Part_004d2b20_1(int a100, int &a101, float &a102, bool a103);
 
-    char pad0[0x310];
+    int m_0;
+    char pad4[0x3c];
+    int m_40;
+    int m_44;
+    char pad48[0x1c8];
+    int m_210;
+    char pad214[0xfc];
     unsigned char m_310;
     char pad311[0x16b];
     int m_47c;
@@ -199,6 +211,8 @@ public:
     int m_90c;
     char pad910[0x18];
     float m_928;
+    char pad92c[0xdc];
+    unsigned char m_a08;
 };
 
 class Class_004cda40 : public Unk {
@@ -226,23 +240,6 @@ public:
     float m_78;
 };
 
-class Class_004cfe20 : public Unk {
-public:
-    int Func_004cfe20(int a0, int a1, unsigned char a2);
-
-    char pad0[0x40];
-    int m_40;
-    int m_44;
-};
-
-class Class_004d1200 : public Unk {
-public:
-    int Func_004d1200(int a0, int a1);
-
-    char pad0[0x310];
-    unsigned char m_310;
-};
-
 class Class_004d12d0 : public Unk {
 public:
     int Func_004d12d0(int a0, int a1);
@@ -257,20 +254,6 @@ public:
 
     char pad0[0x310];
     unsigned char m_310;
-};
-
-class Class_004d2b20 : public Unk {
-public:
-    int Func_004d2b20(int a0);
-    void Part_004d2b20_1(int a100, int &a101, float &a102, bool a103);
-
-    int m_0;
-    char pad4[0x20c];
-    int m_210;
-    char pad214[0x268];
-    int m_47c;
-    char pad480[0x588];
-    unsigned char m_a08;
 };
 
 class Class_004d43e0 : public Unk {
@@ -1626,7 +1609,7 @@ void ECamera::RequestRenderTargetSpheres()
     }
 }
 
-int Class_004cfe20::Func_004cfe20(int a0, int a1, unsigned char a2)
+int Class_004cada0::Func_004cfe20(int a0, int a1, unsigned char a2)
 {
     float v117;
     float v113;
@@ -1986,7 +1969,7 @@ int ECamera::GetLockedVisCamera()
     return g_788cb0;
 }
 
-int Class_004d1200::Func_004d1200(int a0, int a1)
+int Class_004cada0::Func_004d1200(int a0, int a1)
 {
     int v45;
     S12 v39;
@@ -2659,7 +2642,7 @@ bool ECamera::interpolateTargetUpVector(const EVec3 &vec3, float a1)
     return false;
 }
 
-inline void Class_004d2b20::Part_004d2b20_1(int a100, int &a101, float &a102, bool a103)
+inline void Class_004cada0::Part_004d2b20_1(int a100, int &a101, float &a102, bool a103)
 {
     int v21;
     int v11;
@@ -2676,7 +2659,7 @@ inline void Class_004d2b20::Part_004d2b20_1(int a100, int &a101, float &a102, bo
     }
 }
 
-int Class_004d2b20::Func_004d2b20(int a0)
+int Class_004cada0::Func_004d2b20(int a0)
 {
     int v91;
     int v83;
@@ -2946,6 +2929,39 @@ int Class_004d4ab0::Func_004d4ab0(int a0)
 
     v5 = Func_004d4c90(a0);
     return v5;
+}
+
+float Func_004d4ae0(int a0, int a1, float a2, float a3, float a4)
+{
+    float v70;
+    float v59;
+    float v45;
+    float v39;
+    float v28;
+    float v26;
+    float v21;
+    float v11;
+    float v5;
+
+    v59 = a3;
+    __asm { fld v59
+    fsqrt
+    fstp v59 }
+    v70 = v59;
+    v26 = a4 * 2.0f * v70;
+    v28 = *(float *)a1;
+    v45 = *(float *)a0;
+    v21 = a2 * RetF(-(a3 * v45) - v26 * v28);
+    v28 = v21 * 0.5f + *(float *)a1;
+    v45 = v28 * a2 * 0.5f + *(float *)a0;
+    v5 = a2 * RetF(-(a3 * v45) - v26 * v28);
+    v28 = v5 * 0.5f + *(float *)a1;
+    v45 = v28 * a2 * 0.5f + *(float *)a0;
+    v11 = a2 * RetF(-(a3 * v45) - v26 * v28);
+    v28 = *(float *)a1 + v11;
+    v45 = v28 * a2 + *(float *)a0;
+    v39 = a2 * RetF(-(a3 * v45) - v26 * v28);
+    return ((v21 + v39) * g_708380_f + (v5 + v11) * g_70837c_f);
 }
 
 int Func_004d4c10(int a0, int a1, int a2, float a3, float a4)

@@ -4,14 +4,19 @@
 
 struct S4 { int m[1]; };
 struct S8 { int m[2]; };
+struct S12 { int m[3]; };
 struct S16 { int m[4]; };
 struct S24 { int m[6]; };
 struct S32 { int m[8]; };
 struct S48 { int m[12]; };
 struct S60 { int m[15]; };
+struct S64 { int m[16]; };
 struct S256 { int m[64]; };
 
+__declspec(align(16)) struct A64 { int m[16]; };
+
 // globals, named after their address
+extern char g_7933e0_c;
 extern double g_703698_d;
 extern int g_78bc20;
 
@@ -39,10 +44,12 @@ struct V16_ii {
 // member functions of any class
 struct Unk {
     int Func_00408960(int, int);
+    int Func_00433e50(int, int);
     int Func_0045a480(int, int);
     int Func_0045a4f0();
     int Func_00484550(int, int);
     int Func_00485280();
+    int Func_005d9570(int);
     int Func_005dc220(int);
     void Func_005e0130(int, int);
     int Func_005e1e00(int, int);
@@ -56,6 +63,7 @@ struct Unk {
 };
 
 int Bezier3(int, float, float, float, float, float, float, float);
+void Create2DMatrix(EMat4 *, float, float, float);
 int Func_005e2000(int);
 int Func_006ed06e(int, int, int);
 
@@ -74,6 +82,29 @@ public:
     int m_0;
     int m_4;
     int m_8;
+};
+
+class Class_005dc220 : public Unk {
+public:
+    int Func_005dc220(int a0);
+
+    int m_0;
+    float m_4;
+    float m_8;
+    char padc[0xc];
+    unsigned char m_18;
+    char pad19[0x3];
+    int m_1c;
+    int m_20;
+    int m_24;
+    S8 m_28;
+    S8 m_30;
+    char pad38[0x20];
+    int m_58;
+    int m_5c;
+    unsigned char m_60;
+    char pad61[0x3];
+    float m_64;
 };
 
 class Class_005e0130 : public Unk {
@@ -122,19 +153,22 @@ class ESayLineDisplayManager : public Unk {
 public:
     int Construct();
     unsigned char LevelPurge();
+    void CleanupReferences();
     int Destruct();
     unsigned char DeleteAllDialog(bool a0);
     void CleanupPrerender();
     int GetCurrentSaylineScriptObject();
     void SetCurrentSaylineTexture(unsigned int a0);
+    bool Remove(EScriptObject *scriptObject);
     unsigned char IsDialogDone_005dd940(unsigned short a0);
     unsigned char IsDialogDone_005dd990(EScriptObject *scriptObject);
     unsigned short InsertMesh(int a0, int a1, int a2, unsigned char a3, int a4, int a5, int a6, int a7, float a8, int a9, int a10, int a11, int a12);
     void AttractModeReset();
     void SetCurrentSaylineLineTime(float a0);
     unsigned char DeleteAllDialog(int);
-    bool Remove(EScriptObject *);
     int Startup();
+    int Part_005dbee0_1(int a100);
+    int Part_005dd830_1(int a100);
 
     char pad0[0xd];
     unsigned char m_d;
@@ -204,8 +238,14 @@ public:
     unsigned char GetScriptTableValue_005d2390(const EScriptObject *, const char *, float &);
 };
 
+class EVec3 : public Unk {
+public:
+    int Cross(int, int);
+};
+
 class GameApp : public Unk {
 public:
+    int GetCurrentCamera();
     int LoadLocalizedTextBank(const char *);
     int LookupLocalizedString(const char *);
 };
@@ -239,6 +279,37 @@ int ESayLineDisplayManager::Construct()
 unsigned char ESayLineDisplayManager::LevelPurge()
 {
     return DeleteAllDialog(1);
+}
+
+inline int ESayLineDisplayManager::Part_005dbee0_1(int a100)
+{
+    int v45;
+    v45 = a100 + 12;
+    ((Unk *)v45)->Func_00485280();
+    ((Unk *)v45)->Func_00408960(0, 0);
+    if ((K(1) & 1)) {
+        _aligned_free((void *)a100);
+    }
+    return a100;
+}
+
+// ESayLineDisplayManager::CleanupReferences()
+void ESayLineDisplayManager::CleanupReferences()
+{
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v5 = m_3c;
+    if (v5 != 0 && (v26 = *(int *)(v5 + 88), v26) != 0 && Bool((int)(*(unsigned char *)((v28 = *(int *)(v5 + 88), v28) + 30) != 0))) {
+        v21 = m_3c;
+        v11 = v21;
+        Space<32>();
+        v11 != 0 ? Part_005dbee0_1(v11) : 0;
+        m_3c = 0;
+    }
 }
 
 // ESayLineDisplayManager::~ESayLineDisplayManager()
@@ -316,6 +387,30 @@ void ESayLineDisplayManager::CleanupPrerender()
     m_d = 1;
 }
 
+int Class_005dc220::Func_005dc220(int a0)
+{
+    S8 v11;
+    S60 v5;
+
+    (*(S4 *)&m_0) = *(S4 *)a0;
+    m_4 = *(float *)(a0 + 4);
+    m_8 = *(float *)(a0 + 8);
+    ((Unk *)((int)this + 12))->Func_005d9570(a0 + 12);
+    m_18 = *(unsigned char *)(a0 + 24);
+    m_1c = *(int *)(a0 + 28);
+    m_20 = *(int *)(a0 + 32);
+    m_24 = *(int *)(a0 + 36);
+    m_28 = *(S8 *)(a0 + 40);
+    m_30 = *(S8 *)(a0 + 48);
+    *(S16 *)((int)this + 56) = *(S16 *)(a0 + 56);
+    *(S16 *)((int)this + 72) = *(S16 *)(a0 + 72);
+    m_58 = *(int *)(a0 + 88);
+    m_5c = *(int *)(a0 + 92);
+    m_60 = *(unsigned char *)(a0 + 96);
+    m_64 = *(float *)(a0 + 100);
+    return (int)this;
+}
+
 // ESayLineDisplayManager::GetCurrentSaylineScriptObject()
 int ESayLineDisplayManager::GetCurrentSaylineScriptObject()
 {
@@ -342,6 +437,52 @@ void ESayLineDisplayManager::SetCurrentSaylineTexture(unsigned int a0)
     if (m_3c != 0) {
         *(int *)(m_3c + 32) = a0;
     }
+}
+
+inline int ESayLineDisplayManager::Part_005dd830_1(int a100)
+{
+    int v59;
+    v59 = a100 + 12;
+    ((Unk *)v59)->Func_00485280();
+    ((Unk *)v59)->Func_00408960(0, 0);
+    if ((K(1) & 1)) {
+        _aligned_free((void *)a100);
+    }
+    return a100;
+}
+
+// ESayLineDisplayManager::Remove(EScriptObject*)
+bool ESayLineDisplayManager::Remove(EScriptObject *scriptObject)
+{
+    int v45;
+    S60 v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v5 = 0;
+    for (; v5 < 1; v5 = v5 + 1) {
+        v11 = ((int *)((int)this + 60))[v5];
+        if (v11 == 0) {
+            continue;
+        }
+        v28 = *(int *)(v11 + 88);
+        if (v28 == (int)scriptObject) {
+            ((Unk *)(v11 + 12))->Func_00485280();
+            v26 = ((int *)((int)this + 60))[v5];
+            v21 = v26;
+            v21 != 0 ? Part_005dd830_1(v21) : 0;
+            ((int *)((int)this + 60))[v5] = 0;
+            m_8c = 0.0f;
+            m_90 = 0.0f;
+            m_10 = 0;
+            m_94 = 0;
+            return true;
+        }
+    }
+    return false;
 }
 
 // ESayLineDisplayManager::IsDialogDone(unsigned short)
@@ -547,6 +688,48 @@ void Class_005e0130::Func_005e0130(int a0, int a1)
     m_2 = 0;
     (int)strncpy((char *)((int)this + 3), (const char *)a1, 255);
     m_101 = 0;
+}
+
+// Create2DMatrix(EMat4*, float, float, float)
+void Create2DMatrix(EMat4 *mat4, float a1, float a2, float a3)
+{
+    int v93;
+    A64 v92;
+    A64 v91;
+    S12 v83;
+    S16 v70;
+    float v59;
+    float v45;
+    S16 v39;
+    float v28;
+    float v26;
+    S12 v21;
+    A64 v11;
+    int v5;
+
+    v5 = ((GameApp *)g_78bc20)->GetCurrentCamera();
+    *(S64 *)&v11 = *(S64 *)(v5 + 0x190);
+    *(S12 *)&v21 = *(S12 *)(v5 + 8);
+    v26 = -*(float *)(v5 + 88);
+    v28 = -*(float *)(v5 + 104);
+    *(float *)((int)&v39 + 12) = -*(float *)(v5 + 120);
+    (*(float *)&v39) = v26;
+    *(float *)((int)&v39 + 4) = v28;
+    *(float *)((int)&v39 + 8) = *(float *)((int)&v39 + 12);
+    v45 = *(float *)(v5 + 80);
+    v59 = *(float *)(v5 + 96);
+    *(float *)((int)&v70 + 12) = *(float *)(v5 + 112);
+    (*(float *)&v70) = v45;
+    *(float *)((int)&v70 + 4) = v59;
+    *(float *)((int)&v70 + 8) = *(float *)((int)&v70 + 12);
+    ((EVec3 *)&v39)->Cross((int)&v83, (int)&v70);
+    memcpy((void *)&v91, (void *)&g_7933e0_c, 64);
+    memcpy((void *)&v91, (void *)&g_7933e0_c, 64);
+    (*(float *)((int)&v91 + 48)) = (*(float *)&v39) * a1 + (*(float *)&v21) + (*(float *)&v70) * a2 + (*(float *)&v83) * a3;
+    *(float *)((int)((int)&v91 + 48) + 4) = *(float *)((int)&v39 + 4) * a1 + *(float *)((int)&v21 + 4) + *(float *)((int)&v70 + 4) * a2 + *(float *)((int)&v83 + 4) * a3;
+    *(float *)((int)((int)&v91 + 48) + 8) = *(float *)((int)&v39 + 8) * a1 + *(float *)((int)&v21 + 8) + *(float *)((int)&v70 + 8) * a2 + *(float *)((int)&v83 + 8) * a3;
+    v93 = ((Unk *)&v91)->Func_00433e50((int)&v92, (int)&v11);
+    memcpy((void *)mat4, (void *)v93, 64);
 }
 
 // ESayLineDisplayManager::AttractModeReset()

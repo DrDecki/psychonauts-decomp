@@ -150,6 +150,30 @@ public:
     int m_64;
 };
 
+class Class_004119a0 : public Unk {
+public:
+    int Func_004156d0(int a0);
+
+    int m_0;
+    int m_4;
+    char pad8[0x2c];
+    float m_34;
+    int m_38;
+    int m_3c;
+    int m_40;
+    float m_44;
+    char pad48[0x30];
+    int m_78;
+    int m_7c;
+    int m_80;
+    int m_84;
+    char pad88[0x4];
+    int m_8c;
+    char pad90[0x18];
+    int m_a8;
+    int m_ac;
+};
+
 class Class_00414210 : public Unk {
 public:
     int Func_00414770(int a0, int a1);
@@ -191,30 +215,6 @@ public:
     unsigned char m_7c;
     unsigned char m_7d;
     unsigned short m_7e;
-};
-
-class Class_004156d0 : public Unk {
-public:
-    int Func_004156d0(int a0);
-
-    int m_0;
-    int m_4;
-    char pad8[0x2c];
-    float m_34;
-    int m_38;
-    int m_3c;
-    int m_40;
-    float m_44;
-    char pad48[0x30];
-    int m_78;
-    int m_7c;
-    int m_80;
-    int m_84;
-    char pad88[0x4];
-    int m_8c;
-    char pad90[0x18];
-    int m_a8;
-    int m_ac;
 };
 
 class Class_004184e0 : public Unk {
@@ -930,7 +930,7 @@ unsigned char ECollisionTree::CheckForContainment(const EVec3 &vec3, bool a1)
     return v91;
 }
 
-int Class_004156d0::Func_004156d0(int a0)
+int Class_004119a0::Func_004156d0(int a0)
 {
     int v59;
     int v45;

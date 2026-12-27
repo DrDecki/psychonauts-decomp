@@ -46,6 +46,7 @@ void Func_006a6d20(int, char, unsigned char);
 void Func_006a6d70(int, int, char, unsigned char);
 int Func_006a6dd0(int);
 void Func_006a6df0(int);
+int Func_006a6e10(int, int);
 int Func_006a6e30(int, int, int);
 int Func_006a6e50(int, int);
 void Func_006a6ed0(int, int);
@@ -104,12 +105,14 @@ public:
     int GetMemUsage();
     int Rehash(int a0);
     int RemoveAll();
+    int Set(const char *str, void *a1);
     int Remove(const char *str, void *a1);
     int FindEntry(const char *str, int a1);
     int FindEntry(const char *, unsigned int *);
     static int HashKey(const char *);
     int Rehash(unsigned int);
     void Part_006a61c0_1();
+    int Part_006a63a0_1(int &a100, int a101);
 
     int m_0;
     int m_4;
@@ -217,6 +220,53 @@ int EHashBase::RemoveAll()
 
     Func_006a68e0();
     return Func_006ed06e(m_18, 255, m_1c << 2);  // msvcr90.dll!memset
+}
+
+inline int EHashBase::Part_006a63a0_1(int &a100, int a101)
+{
+    *(int *)a100 = 0;
+    *(int *)(a100 + 4) = 0;
+    *(int *)(a100 + 8) = -1;
+    if (a101 != 0 && *(char *)a101) {
+        *(int *)a100 = Func_006a6e10(a101, 26);
+    }
+    return a100;
+}
+
+// EHashBase::Set(char const*, void*)
+int EHashBase::Set(const char *str, void *a1)
+{
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v11 = FindEntry(str, (unsigned int *)&v5);
+    if (v11 == 0) {
+        v70 = Func_006a69a0(12, (int)this, (int)&v21);
+        v26 = v70 != 0 ? Part_006a63a0_1(v70, (int)str) : 0;
+        *(int *)(v26 + 4) = (int)a1;
+        *(int *)(v26 + 8) = ((int *)m_18)[v5];
+        ((int *)m_18)[v5] = v21;
+        v28 = m_1c;
+        v83 = m_c;
+        v39 = v83;
+        if ((unsigned int)v39 > (unsigned int)((float)(unsigned int)v28 * 1.25f)) {
+            Rehash(0);
+        }
+        return 0;
+    } else {
+        v45 = (*(int *)v11 & 0x7fffffff) * 12 + m_8;
+        v59 = *(int *)(v45 + 4);
+        *(int *)(m_8 + (*(int *)v11 & 0x7fffffff) * 12 + 4) = (int)a1;
+        return v59;
+    }
 }
 
 // EHashBase::Remove(char const*, void*)

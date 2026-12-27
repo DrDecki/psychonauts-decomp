@@ -28,11 +28,13 @@ extern char g_791508_c;
 extern char g_7933e0_c;
 extern char g_7952b0_c;
 extern char g_7952c4_c;
+extern char g_7952e0_c;
 extern float g_7046d0_f;
 extern float g_7046d8_f;
 extern float g_7046ec_f;
 extern float g_7046f4_f;
 extern float g_7046f8_f;
+extern float g_7046fc_f;
 extern float g_783864_f_a[];
 extern float g_7838e0_f_a[];
 extern float g_7952bc_f;
@@ -121,24 +123,31 @@ struct V29_ii {
 // member functions of any class
 struct Unk {
     int Func_00401dc0(int, int);
+    int Func_00401e20(int, int);
     int Func_00401e80(int, float);
     int Func_004021c0();
     int Func_004130b0(int);
+    float Func_00413530();
     int Func_004136d0(int, int);
+    int Func_004137f0(int, int);
     int Func_00413970();
+    int Func_00418c90(int, int, int, int);
     int Func_00418cb0(int, int);
     int Func_00429590();
     int Func_0042b500();
+    int Func_0042e2a0(int);
     int Func_00433e50(int, int);
     int Func_00444b10(int);
     int Func_00444e00(int);
     int Func_00445230(int);
     int Func_00445520(int);
+    int Func_00445a90(float, float, float, float);
     int Func_00446d60(int);
     int Func_00446e00(int);
     int Func_00446ea0(int);
     int Func_004472c0(int, int);
     int Func_004476b0(int);
+    int Func_004476e0();
     int Func_00447840(int);
     int Func_00447a40(int);
     int Func_00448810();
@@ -174,6 +183,7 @@ struct Unk {
     int Func_00454990();
     int Func_004559a0();
     int Func_00489c50();
+    unsigned char Func_004cdb70(S24, int);
     int Func_006846c0(int, int, int, int, int, int);
     int Func_0069a980(int, int);
 };
@@ -454,6 +464,7 @@ class EMeshFrag : public Unk {
 public:
     int Construct();
     int Func_004476b0(int a0);
+    void Destruct();
     void DestroyInstance();
     bool Read(EStream &stream, int a1, const unsigned int *a2, DATATYPE a3);
     void SetBaseTexture(unsigned int a0, unsigned int a1, bool a2);
@@ -496,13 +507,13 @@ public:
     void createBonePalette();
     int getLightRigTarget();
     unsigned char runVisibilityTest(int a0);
+    void requestRenderMeshVectors();
     bool renderInlineEntityEffect();
     static bool getDebugColor(int a0, int a1);
     void getDebugTextureColor();
     int getDebugModeColor();
     int Instantiate();
     float GetShaderLODFactor(float a0, float a1);
-    int Destruct();
     int GetGeomShader(int);
     int Render();
     int RenderBasic(int, int);
@@ -516,6 +527,7 @@ public:
     int generateBillboardMatrices(S12);
     int renderLowLevel(unsigned int *, int, RENDERPASS, unsigned int, int);
     int setDynamicStreams(unsigned int *, int &);
+    int Part_004476e0_1(int a100);
 
     float m_0;
     float m_4;
@@ -565,6 +577,11 @@ public:
 class EModelFrag : public Unk {
 public:
     bool Read(int, int, int, int);
+};
+
+class EModelFragManager : public Unk {
+public:
+    int ModelFragDelete(EModelFrag *);
 };
 
 class ERenderProfileZone : public Unk {
@@ -899,11 +916,60 @@ int EMeshFrag::Construct()
 
 int EMeshFrag::Func_004476b0(int a0)
 {
-    Destruct();
+    Func_004476e0();  // EMeshFrag::~EMeshFrag()
     if ((a0 & 1)) {
         _aligned_free((void *)(int)this);
     }
     return (int)this;
+}
+
+inline int EMeshFrag::Part_004476e0_1(int a100)
+{
+    ((Unk *)a100)->Func_00453f60();
+    if ((K(1) & 1)) {
+        Func_00406bd0(a100);
+    }
+    return a100;
+}
+
+// EMeshFrag::~EMeshFrag()
+void EMeshFrag::Destruct()
+{
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    (*(int *)&m_0) = (int)&g_7048a0_c;
+    if ((*(int *)&m_8) == 0) {
+        ((EModelFragManager *)*(int *)(g_78bc20 + 0x1ac))->ModelFragDelete((EModelFrag *)(m_10));
+    }
+    v11 = m_64;
+    v5 = v11;
+    v5 != 0 ? Part_004476e0_1(v5) : 0;
+    v21 = m_68;
+    _aligned_free((void *)v21);
+    if (m_20 != 0) {
+        ((ERenderer *)*(int *)(g_78bc20 + 0x194))->DeleteVertexBuffer(m_20);
+        m_20 = 0;
+    }
+    if (m_24 != 0) {
+        ((ERenderer *)*(int *)(g_78bc20 + 0x194))->DeleteVertexBuffer(m_24);
+        m_24 = 0;
+    }
+    v26 = m_40;
+    _aligned_free((void *)v26);
+    v28 = m_44;
+    _aligned_free((void *)v28);
+    v39 = m_48;
+    _aligned_free((void *)v39);
+    m_64 = -0x21524111;
+    m_40 = -0x21524111;
+    m_44 = -0x21524111;
+    m_48 = -0x21524111;
+    (*(int *)&m_0) = (int)&g_7035fc_c;
 }
 
 // EMeshFrag::operator=(EModelFrag&)
@@ -2559,6 +2625,156 @@ unsigned char EMeshFrag::runVisibilityTest(int a0)
     v117 = ((Unk *)&g_7836f0_c)->Func_00433e50((int)&v113, Func_00691f40((int)&v94, (int)&v59));
     memcpy((void *)&g_7836f0_c, (void *)v117, 64);
     return ((GameApp *)g_78bc20)->RenderVisibilityTestBox((int)&g_7836f0_c, v26, 1);
+}
+
+// EMeshFrag::requestRenderMeshVectors()
+void EMeshFrag::requestRenderMeshVectors()
+{
+    S12 v25;
+    S12 v12;
+    S16 v7;
+    S12 v236;
+    S12 v232;
+    S16 v227;
+    S12 v223;
+    S12 v198;
+    S12 v194;
+    S16 v190;
+    S12 v148;
+    S12 v144;
+    S16 v140;
+    S12 v106;
+    S12 v102;
+    S12 v96;
+    S12 v85;
+    S16 v80;
+    S12 v43;
+    float v38;
+    float v34;
+    float v24;
+    float v19;
+    int v8;
+    S24 v157;
+    int v153;
+    S12 v117;
+    int v113;
+    S12 v94;
+    S12 v93;
+    S16 v92;
+    float v91;
+    A64 v83;
+    S24 v70;
+    A64 v59;
+    A64 v45;
+    bool v39;
+    bool v28;
+    unsigned char v26;
+    float v21;
+    float v11;
+    float v5;
+
+    v5 = 2.5e+03f;
+    v11 = 3.5e+03f;
+    v21 = 1e+01f;
+    v26 = *(unsigned char *)(g_78bc20 + 69);
+    v28 = *(unsigned char *)(g_78bc20 + 70) && *(int *)(m_10 + 24) != 0;
+    v39 = *(unsigned char *)(g_78bc20 + 71) && *(int *)(m_10 + 24) != 0;
+    if (!v26 && !v28 && !v39) {
+        return;
+    }
+    memcpy((void *)&v45, (void *)((EMesh *)m_14)->GetInclusiveTrans(), 64);
+    ((Unk *)((EMesh *)m_14)->GetInvInclusiveTrans())->Func_0042e2a0((int)&v59);
+    ((EMeshFrag *)&v70)->GetTexCoordTransVel();
+    ((Unk *)((int)&v83 + 36))->Func_00448810();
+    (*(int *)((int)&v83 + 32)) = 0;
+    for (; (*(int *)((int)&v83 + 32)) < *(unsigned short *)(m_10 + 32); (*(int *)((int)&v83 + 32)) = (*(int *)((int)&v83 + 32)) + 1) {
+        if (!v28 && !v39) {
+            (*(int *)((int)&v83 + 28)) = 0;
+        } else {
+            (*(int *)((int)&v83 + 28)) = (int)((int)&v83 + 36);
+        }
+        if (!SoftwareBindSingleVert((*(int *)((int)&v83 + 32)), (VERTEX_NOTEX_NORM *)&v70, (VERTEX_STREAM_BASIS *)((*(int *)((int)&v83 + 28))))) {
+            continue;
+        }
+        ((Unk *)&v45)->Func_004136d0((int)((int)&v83 + 16), (int)&v70);  // EMat4::TransformPoint
+        (*(int *)((int)&v83 + 12)) = ((GameApp *)g_78bc20)->GetRenderCamera();
+        *(S12 *)&v83 = *(S12 *)((*(int *)((int)&v83 + 12)) + 8);
+        v91 = Func_00401850((int)((int)&v83 + 16), (int)&v83);
+        *(float *)((int)&v92 + 12) = v11 * v11;
+        if (*(float *)((int)&v92 + 12) < v91) {
+            continue;
+        }
+        (*(float *)&v92) = v21;
+        *(float *)((int)&v92 + 4) = v21;
+        *(float *)((int)&v92 + 8) = v21;
+        (*(float *)&v93) = v21;
+        *(float *)((int)&v93 + 4) = v21;
+        *(float *)((int)&v93 + 8) = v21;
+        v113 = ((Unk *)((int)&v83 + 16))->Func_00401dc0((int)&v94, (int)&v92);
+        v153 = ((Unk *)((int)&v83 + 16))->Func_00401e20((int)&v117, (int)&v93);
+        *(float *)((int)&v157 + 8) = 0.0f;
+        *(float *)((int)&v157 + 4) = 0.0f;
+        (*(float *)&v157) = 0.0f;
+        v8 = (int)((int)&v157 + 12);
+        *(float *)(v8 + 8) = 0.0f;
+        *(float *)(v8 + 4) = 0.0f;
+        *(float *)v8 = 0.0f;
+        *(S12 *)&v157 = *(S12 *)v153;
+        *(S12 *)(K((int)&v157) + 12) = *(S12 *)v113;
+        if (!((Unk *)((GameApp *)g_78bc20)->GetRenderCamera())->Func_004cdb70(*(S24 *)&v157, 0)) {
+            continue;
+        }
+        v19 = 1.0f;
+        v24 = v5 * v5;
+        if (v24 < v91) {
+            v34 = v91;
+            __asm { fld v34
+            fsqrt
+            fstp v34 }
+            v38 = v34;
+            v19 = (v11 - v38) / (v11 - v5);
+            if (v19 > K(1.0f)) {
+                v19 = 1.0f;
+                goto L_453930;
+            }
+            if (v19 < K(0.0f)) {
+                v19 = 0.0f;
+                goto L_453930;
+            }
+            v19 = v19;
+        }
+        L_453930:;
+        if (v26) {
+            ((Unk *)&v59)->Func_004137f0((int)&v43, (int)((int)&v70 + 12));
+            (*(float *)&v80) = 0.25f;
+            *(float *)((int)&v80 + 4) = 0.25f;
+            *(float *)((int)&v80 + 8) = 1.0f;
+            *(float *)((int)&v80 + 12) = v19;
+            ((Unk *)*(int *)(g_78bc20 + 0x1c4))->Func_00418c90((int)((int)&v83 + 16), ((Unk *)((int)&v83 + 16))->Func_00401dc0((int)&v96, ((Unk *)&v43)->Func_00401e80((int)&v85, v21)), (int)&v80, 0);
+        }
+        if (v28) {
+            ((Unk *)&v59)->Func_004137f0((int)&v102, (int)((int)&v83 + 36));
+            ((Unk *)&v59)->Func_004137f0((int)&v106, (int)((int)&v83 + 48));
+            (*(float *)&v140) = 1.0f;
+            *(float *)((int)&v140 + 4) = 0.25f;
+            *(float *)((int)&v140 + 8) = 0.25f;
+            *(float *)((int)&v140 + 12) = v19;
+            ((Unk *)*(int *)(g_78bc20 + 0x1c4))->Func_00418c90((int)((int)&v83 + 16), ((Unk *)((int)&v83 + 16))->Func_00401dc0((int)&v148, ((Unk *)&v102)->Func_00401e80((int)&v144, v21)), (int)&v140, 0);
+            (*(float *)&v190) = 0.25f;
+            *(float *)((int)&v190 + 4) = 1.0f;
+            *(float *)((int)&v190 + 8) = 0.25f;
+            *(float *)((int)&v190 + 12) = v19;
+            ((Unk *)*(int *)(g_78bc20 + 0x1c4))->Func_00418c90((int)((int)&v83 + 16), ((Unk *)((int)&v83 + 16))->Func_00401dc0((int)&v198, ((Unk *)&v106)->Func_00401e80((int)&v194, v21)), (int)&v190, 0);
+        }
+        if (v39) {
+            ((Unk *)&v59)->Func_004137f0((int)&v223, (int)((int)&v83 + 60));
+            if (((Unk *)&v223)->Func_00413530() < g_7046fc_f) {
+                ((Unk *)*(int *)(g_78bc20 + 0x1c4))->Func_00418c90((int)((int)&v83 + 16), ((Unk *)((int)&v83 + 16))->Func_00401dc0((int)&v236, ((Unk *)&g_7952e0_c)->Func_00401e80((int)&v232, v21)), ((Unk *)&v227)->Func_00445a90(1.0f, 0.25f, 0.25f, v19), 0);
+            } else {
+                ((Unk *)*(int *)(g_78bc20 + 0x1c4))->Func_00418c90((int)((int)&v83 + 16), ((Unk *)((int)&v83 + 16))->Func_00401dc0((int)&v25, ((Unk *)&v223)->Func_00401e80((int)&v12, v21)), ((Unk *)&v7)->Func_00445a90(1.0f, 1.0f, 0.25f, v19), 0);
+            }
+        }
+    }
 }
 
 // EMeshFrag::renderInlineEntityEffect()

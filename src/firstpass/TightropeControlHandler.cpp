@@ -4,15 +4,20 @@
 
 struct S8 { int m[2]; };
 struct S12 { int m[3]; };
+struct S16 { int m[4]; };
 struct S20 { int m[5]; };
 struct S24 { int m[6]; };
+struct S28 { int m[7]; };
 struct S32 { int m[8]; };
 struct S48 { int m[12]; };
 struct S60 { int m[15]; };
 
+__declspec(align(16)) struct A64 { int m[16]; };
+
 // globals, named after their address
 extern S12 g_7952b8_v3;
 extern char g_70f194_c;
+extern char g_7933e0_c;
 extern char g_795870_c;
 extern float g_70f248_f;
 extern float g_70f24c_f;
@@ -22,6 +27,11 @@ extern float g_7809dc_f;
 extern float g_7809e0_f;
 extern float g_7809e4_f;
 extern float g_7809e8_f;
+extern float g_780a18_f;
+extern float g_780a1c_f;
+extern float g_780a20_f;
+extern float g_780a24_f;
+extern float g_780a28_f;
 extern int g_77e8fc;
 extern int g_77ea00;
 extern int g_78bc20;
@@ -52,11 +62,15 @@ struct Unk {
     int Func_00408d40(int);
     int Func_00408db0();
     int Func_0040da60(int, int);
+    int Func_00413100(int);
     float Func_00413310();
+    float Func_00413530();
     int Func_004156d0(int);
     int Func_00431dc0(int, float, int);
     int Func_00432a00(int, float);
     int Func_00432ca0(int, float);
+    int Func_00433e50(int, int);
+    int Func_0045aaa0(int, float);
     int Func_0046cbb0(int);
     int Func_00494c10();
     int Func_004e5d70();
@@ -65,12 +79,25 @@ struct Unk {
     int Func_0055e5a0();
     int Func_0055e5b0();
     int Func_0055e5d0(int);
+    int Func_0055fc40(int, float, float);
     int Func_00610420(int, float);
+    int Func_00692bb0(int);
 };
 
+int Func_004135c0(int, float, int);
 int Func_004e69c0(int, int, const char *, const char *, int, int, float);
 float Func_00560570(float, float, float, float, float);
 int Func_00560620(int, int, int, float, float, float);
+int Func_0069bf40(int, int, int, int);
+float NormalizeAngle(float);
+
+class Class_0055fc40 : public Unk {
+public:
+    int Func_0055fc40(int a0, float a1, float a2);
+
+    char pad0[0x230];
+    int m_230;
+};
 
 class EControlHandler : public Unk {
 public:
@@ -94,6 +121,11 @@ public:
     float GetT_00430620(const EHitResult &);
 };
 
+class EMat4 : public Unk {
+public:
+    int GetRotation(int);
+};
+
 class EMeshEntity : public Unk {
 public:
     bool SetNewActionEx_00440b30(int, int, int, int);
@@ -103,6 +135,8 @@ class EPhysics : public Unk {
 public:
     bool SafeSetAbsPosition(int, int, int);
     unsigned char SetAbsPosition(int, int);
+    unsigned char SetAbsTrans(const EMat4 &, unsigned int);
+    unsigned char SetRelRotation(int, int);
 };
 
 class EScriptObject : public Unk {
@@ -133,10 +167,13 @@ public:
     unsigned char Activate(void *a0);
     bool Deactivate();
     float HC_Move(float a0);
+    unsigned char SnapToSpline(float a0, float a1);
     bool SnapToSpline1(float a0);
     bool PostHandleControls_Internal(Input &input);
+    void InterpolateToSpline(float a0);
     int SetT(float a0);
     int DrawDebug(DisplayTextHelper &displayTextHelper);
+    unsigned char Detach(int);
 
     int m_0;
     char pad4[0x22c];
@@ -515,6 +552,97 @@ float ETightropeControlHandler::HC_Move(float a0)
     return ((ELineCollision *)v94)->DistanceToParametric((float)(v157 + v153));
 }
 
+int Class_0055fc40::Func_0055fc40(int a0, float a1, float a2)
+{
+    S12 v83;
+    float v70;
+    S28 v59;
+    int v45;
+    S12 v39;
+    S12 v28;
+    S12 v26;
+    S12 v21;
+    int v11;
+    S12 v5;
+
+    v45 = Func_004e5d90();
+    v11 = *(int *)(v45 + 16);
+    ((Unk *)m_230)->Func_00610420((int)&v5, a1);
+    *(S12 *)&v21 = *(S12 *)(v11 + 64);
+    *(S12 *)&v5 = *(S12 *)((Unk *)((Unk *)&v5)->Func_00401e20((int)&v26, (int)&v21))->Func_0045aaa0((int)&v28, a2);
+    ((Unk *)&v5)->Func_00413100(Func_004135c0((int)&v39, (v70 = ((EVec3 *)&v5)->Dot(*(const EVec3 *)(v11 + 224))), v11 + 224));
+    *(S12 *)a0 = *(S12 *)&v5;
+    return a0;
+}
+
+// ETightropeControlHandler::SnapToSpline(float, float)
+unsigned char ETightropeControlHandler::SnapToSpline(float a0, float a1)
+{
+    S12 v153;
+    float v117;
+    S16 v113;
+    A64 v94;
+    A64 v93;
+    int v92;
+    int v91;
+    A64 v83;
+    float v70;
+    float v59;
+    float v45;
+    float v39;
+    float v26;
+    S16 v21;
+    int v11;
+    int v5;
+
+    v5 = Func_004e5d90();
+    v11 = *(int *)(v5 + 16);
+    if (!((EControlHandler *)this)->InAction(g_77e8fc)) {
+        Func_0069bf40((int)&v21, v11 + 200, (int)this + 0x244, v11 + 224);
+        v26 = (*(float *)((int)&v21 + 12));
+        *(int *)&v26 = *(int *)&v26 & 0x7fffffff;
+        if (v26 > 9e+01f) {
+            (*(float *)((int)&v21 + 12)) = NormalizeAngle(((*(float *)((int)&v21 + 12)) + 1.8e+02f));
+        }
+        v39 = a1 * 6.0f * (*(float *)((int)&v21 + 12));
+        v45 = -v39;
+        if ((*(float *)((int)&v21 + 12)) > v45) {
+            v59 = (*(float *)((int)&v21 + 12));
+        } else {
+            v59 = v45;
+        }
+        if (v59 < v39) {
+            v70 = v59;
+        } else {
+            v70 = v39;
+        }
+        (*(float *)((int)&v21 + 12)) = v70;
+        memcpy((void *)&v83, (void *)&g_7933e0_c, 64);
+        ((Unk *)&v83)->Func_00692bb0((int)&v21);
+        if (*(int *)(v11 + 184) != 0) {
+            v91 = *(int *)(v11 + 184);
+        } else {
+            v91 = v11 + 16;
+        }
+        v92 = v91;
+        ((EMat4 *)v92)->GetRotation((int)&v93);
+        ((Unk *)&v83)->Func_00433e50((int)&v94, (int)&v93);
+        ((EPhysics *)v11)->SetRelRotation((int)&v94, 0);
+    }
+    *(int *)((int)&v113 + 12) = *(int *)(m_230 + 104);
+    if (a0 <= 0.0f || (*(int *)((int)&v113 + 8) = (unsigned int)*(int *)(*(int *)((int)&v113 + 12) + 224) >> 5 & 0x7ffffff, *(float *)((int)&v113 + 4) = ((float *)(*(int *)(*(int *)((int)&v113 + 12) + 232) + -4))[*(int *)((int)&v113 + 8)], a0 >= *(float *)((int)&v113 + 4))) {
+        return Detach(0);
+    }
+    ((ELineCollision *)*(int *)((int)&v113 + 12))->GetDistances(a0, *(float *)&v117, *(float *)&v113);
+    if (v117 < g_780a18_f || (*(float *)&v113) < g_780a18_f) {
+        Func_0055fc40((int)&v153, a0, a1);
+        return Detach(0);
+    }
+    if (SnapToSpline1(a0)) {
+        SetT(a0);
+    }
+}
+
 // ETightropeControlHandler::SnapToSpline1(float)
 bool ETightropeControlHandler::SnapToSpline1(float a0)
 {
@@ -573,6 +701,61 @@ bool ETightropeControlHandler::SnapToSpline1(float a0)
 bool ETightropeControlHandler::PostHandleControls_Internal(Input &input)
 {
     return SnapToSpline1(m_238);
+}
+
+// ETightropeControlHandler::InterpolateToSpline(float)
+void ETightropeControlHandler::InterpolateToSpline(float a0)
+{
+    S12 v94;
+    S12 v93;
+    S12 v92;
+    S12 v91;
+    unsigned char v83;
+    A64 v70;
+    A64 v59;
+    float v45;
+    S16 v39;
+    S12 v28;
+    float v26;
+    unsigned char v21;
+    int v11;
+    int v5;
+
+    v5 = Func_004e5d90();
+    v11 = *(int *)(v5 + 16);
+    v21 = 0;
+    if (!((EControlHandler *)this)->InAction(g_77e8fc)) {
+        if (m_240) {
+            v26 = 1.0f;
+        } else {
+            v26 = -1.0f;
+        }
+        ((Unk *)((int)this + 0x244))->Func_00401e80((int)&v28, v26);
+        Func_0069bf40((int)&v39, v11 + 200, (int)&v28, v11 + 224);
+        v45 = Func_00560570(0.0f, (*(float *)((int)&v39 + 12)), a0, g_780a24_f, g_780a28_f);
+        if (v45 == (*(float *)((int)&v39 + 12))) {
+            v21 = 1;
+        }
+        (*(float *)((int)&v39 + 12)) = v45;
+        memcpy((void *)&v59, (void *)&g_7933e0_c, 64);
+        ((Unk *)&v59)->Func_00692bb0((int)&v39);
+        ((Unk *)(v11 + 16))->Func_00433e50((int)&v70, (int)&v59);
+        memcpy((void *)&v59, (void *)&v70, 64);
+        ((EPhysics *)v11)->SetAbsTrans(*(const EMat4 *)&v59, 11);
+    }
+    v83 = 0;
+    ((Unk *)m_230)->Func_00610420((int)&v91, m_238);
+    *(S12 *)&v92 = *(S12 *)(v11 + 64);
+    Func_00560620((int)&v93, (int)&v92, (int)&v91, a0, g_780a1c_f, g_780a20_f);
+    if (((Unk *)((Unk *)&v93)->Func_00401e20((int)&v94, (int)&v91))->Func_00413530() < 2.0f) {
+        v83 = 1;
+    }
+    if (!((EPhysics *)v11)->SafeSetAbsPosition((int)&v93, 3, 0)) {
+        v83 = 0;
+    }
+    if (v83 && v21) {
+        m_241 = 0;
+    }
 }
 
 float Func_00560570(float a0, float a1, float a2, float a3, float a4)

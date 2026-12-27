@@ -10,6 +10,7 @@ struct S24 { int m[6]; };
 struct S32 { int m[8]; };
 struct S36 { int m[9]; };
 struct S40 { int m[10]; };
+struct S44 { int m[11]; };
 struct S52 { int m[13]; };
 struct S60 { int m[15]; };
 struct S64 { int m[16]; };
@@ -159,6 +160,11 @@ public:
     int AddTexture(const char *, unsigned int, EBitmap *);
 };
 
+class EMat4 : public Unk {
+public:
+    int ToEuler(int);
+};
+
 class EMeshEntity : public Unk {
 public:
     int CleanupReferences();
@@ -216,6 +222,7 @@ public:
     int Construct(EDomain *domain, int a1);
     void Destruct();
     void CleanupReferences();
+    void AimAtPosition(EVec3 *vec3);
     void AimAtTarget(EEntity *entity);
     int Activate(EEntity *entity, unsigned char a1);
     void Charge(int a0, const EVec3 *vec3);
@@ -352,6 +359,69 @@ void EPsiBlastManager::CleanupReferences()
     if (m_1c != 0 && Bool((int)((*(int *)(m_1c + 100) & 3) != 0))) {
         m_1c = 0;
     }
+}
+
+// EPsiBlastManager::AimAtPosition(EVec3*)
+void EPsiBlastManager::AimAtPosition(EVec3 *vec3)
+{
+    S44 v102;
+    int v96;
+    int v85;
+    S12 v80;
+    int v43;
+    int v38;
+    int v34;
+    int v24;
+    int v19;
+    S12 v8;
+    S12 v157;
+    S12 v153;
+    S12 v117;
+    float v113;
+    float v94;
+    float v93;
+    S12 v92;
+    S12 v91;
+    S12 v83;
+    S12 v70;
+    int v59;
+    float v45;
+    float v39;
+    float v28;
+    S12 v26;
+    S12 v21;
+    int v11;
+    int v5;
+
+    v11 = *(int *)(g_78bc20 + 0x818c);
+    v5 = v11;
+    if (vec3 == 0) {
+        v24 = *(int *)(v5 + 168);
+        v19 = ((EMat4 *)(v24 + 176))->ToEuler((int)&v8);
+        v45 = *(float *)v19;
+        v39 = *(float *)(v19 + 4);
+        v28 = *(float *)(v19 + 8);
+        *(S12 *)((int)this + 16) = *(S12 *)&v45;
+        (int)this + 16;
+        return;
+    }
+    *(S12 *)&v26 = *(S12 *)vec3;
+    v59 = m_1c != 0 ? (v38 = m_1c, v34 = *(int *)(v38 + 16), *(S12 *)&v70 = *(S12 *)(v34 + 64), (int)&v70) : (v43 = *(int *)(g_78bc20 + 0x818c), ((Unk *)v43)->Func_005f19c0((int)&v83));
+    *(S12 *)&v21 = *(S12 *)v59;
+    *(S12 *)&v26 = *(S12 *)((Unk *)&v21)->Func_00401e20((int)&v91, (int)&v26);
+    if (m_1c != 0) {
+        v85 = *(int *)(v11 + 128);
+        if (m_1c == v85) {
+            v113 = 0.0f;
+            v94 = 1e+02f;
+            v93 = 0.0f;
+            v96 = *(int *)(v11 + 16);
+            *(S12 *)&v92 = *(S12 *)(v96 + 64);
+            *(S12 *)&v26 = *(S12 *)((Unk *)&v21)->Func_00401e20((int)&v153, ((Unk *)&v92)->Func_00401dc0((int)&v117, (int)&v113));
+        }
+    }
+    ((Unk *)&v26)->Func_00413310();  // EVec3::Normalize
+    *(S12 *)((int)this + 16) = *(S12 *)((Unk *)&v26)->Func_0069ba90((int)&v157);
 }
 
 // EPsiBlastManager::AimAtTarget(EEntity*)

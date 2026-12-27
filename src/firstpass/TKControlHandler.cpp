@@ -2,7 +2,10 @@
 
 #include "firstpass.h"
 
+struct S8 { int m[2]; };
 struct S12 { int m[3]; };
+struct S32 { int m[8]; };
+struct S44 { int m[11]; };
 struct S52 { int m[13]; };
 struct S60 { int m[15]; };
 struct S200 { int m[50]; };
@@ -10,6 +13,7 @@ struct S200 { int m[50]; };
 // globals, named after their address
 extern char g_70f334_c;
 extern char g_78cfa4_c;
+extern float g_70f318_f;
 extern float g_70f32c_f;
 extern int g_77e9ec;
 extern int g_77e9f8;
@@ -128,9 +132,12 @@ struct V50_isfii {
 
 // member functions of any class
 struct Unk {
+    int Func_00401e20(int, int);
     float Func_00413310();
+    int Func_00413410(int);
     int Func_00421e00();
     int Func_0046de70(int);
+    int Func_00494c10();
     int Func_004e5d70();
     int Func_004e5d90();
     int Func_00507660(int);
@@ -140,6 +147,7 @@ struct Unk {
     int Func_005610b0();
 };
 
+float Func_0042e1e0(float);
 unsigned char Func_005642a0(int, int, int);
 bool Func_00564390(int);
 
@@ -177,6 +185,7 @@ public:
 
 class EMeshEntity : public Unk {
 public:
+    int IsPlayingAnim_0043d0c0(const char *);
     int LoadAnim(const char *, float, int, int);
     int SetAlpha(float, float);
     bool SetNewActionEx_00440b30(int, int, int, int);
@@ -214,6 +223,7 @@ public:
     bool IsActivationPressed(const Input &input, int a1);
     bool ShouldCancel(const Input &input);
     int GetTKValue(EMeshEntity *meshEntity);
+    void PointAtClaw(float a0);
     void LoadMeshes(const char *str);
     void UnloadMeshes(const char *str);
     bool ActivateClaw();
@@ -251,6 +261,7 @@ public:
 class EVec3 : public Unk {
 public:
     int Cross(int, int);
+    float Dot(const EVec3 &);
 };
 
 class GameApp : public Unk {
@@ -602,6 +613,116 @@ bool Func_00564390(int a0)
         return true;
     }
     return false;
+}
+
+// ETKControlHandler::PointAtClaw(float)
+void ETKControlHandler::PointAtClaw(float a0)
+{
+    float v232;
+    float v227;
+    float v223;
+    float v198;
+    float v194;
+    float v190;
+    int v148;
+    int v144;
+    unsigned char v140;
+    unsigned char v106;
+    unsigned char v102;
+    unsigned char v96;
+    int v85;
+    float v80;
+    S8 v43;
+    float v38;
+    S44 v34;
+    float v24;
+    float v19;
+    S32 v8;
+    int v157;
+    int v153;
+    int v117;
+    S12 v113;
+    S12 v94;
+    S12 v93;
+    int v92;
+    float v91;
+    S12 v83;
+    S12 v70;
+    float v59;
+    int v45;
+    int v39;
+    int v28;
+    float v26;
+    S12 v21;
+    S12 v11;
+    float v5;
+
+    v39 = Func_004e5d90();
+    v117 = Func_004e5d90();
+    v92 = *(int *)(v117 + 16);
+    *(S12 *)&v94 = *(S12 *)(v92 + 64);
+    v153 = *(int *)(m_23c + 0x120);
+    v157 = *(int *)(v153 + 16);
+    *(S12 *)&v93 = *(S12 *)(v157 + 64);
+    ((Unk *)&v93)->Func_00401e20((int)&v21, (int)&v94);
+    if (a0 < g_70f318_f || ((Unk *)&v21)->Func_00413310() < g_70f318_f) {  // EVec3::Normalize
+        return;
+    }
+    *(S12 *)&v11 = *(S12 *)(v92 + 224);
+    v19 = ((EVec3 *)&v21)->Dot(*(const EVec3 *)&v11);
+    v24 = RetF((float)fabs(v19));
+    if (1.0f - v24 < g_70f318_f) {
+        return;
+    }
+    ((EVec3 *)&v21)->Cross((int)&v113, (int)&v11);
+    ((Unk *)&v113)->Func_00413410((int)&v83);
+    ((EVec3 *)&v11)->Cross((int)&v70, (int)&v83);
+    if (((Unk *)&v70)->Func_00413310() < g_70f318_f) {  // EVec3::Normalize
+        return;
+    }
+    v38 = ((EVec3 *)&v70)->Dot(*(const EVec3 *)(v92 + 200));
+    v59 = Func_0042e1e0(v38);
+    ((EPhysics *)v92)->SetAbsRotation_0046f2d0((int)&v83, (int)&v70, (int)&v11, 0);
+    v45 = ((EMeshEntity *)v39)->IsPlayingAnim_0043d0c0("TkCycle.jan");
+    v28 = ((EMeshEntity *)v39)->IsPlayingAnim_0043d0c0("tk_turn.jan");
+    if (v28 == 0) {
+        if (v45 == 0 || (v80 = *(float *)v45, v80 < 1.0f)) {
+            return;
+        }
+        v190 = 0.0f;
+        v148 = 0;
+        v144 = -1;
+        v140 = 0;
+        v106 = 0;
+        v85 = 0;
+        v28 = ((EMeshEntity *)v39)->LoadAnim("anims/Dartnew/tk_turn.jan", 0.05f, 1, (int)&v190);
+        if (v28 == 0) {
+            return;
+        }
+        ((Unk *)v28)->Func_00494c10();
+        SetAt<Bits8<4, 1>, 72>(v28, 1);
+        ((Unk *)v45)->Func_00494c10();
+        SetAt<Bits8<4, 1>, 72>(v45, 1);
+    }
+    v5 = 1e+01f;
+    v194 = v59 / (a0 * 3e+01f);
+    v91 = K(1.0f) < v194 ? 1.0f : v194;
+    v26 = *(float *)v28;
+    v232 = KD(v91) - v26;
+    v227 = v5 * a0;
+    v198 = -v227;
+    if (v232 > v198) {
+        v223 = v232;
+    } else {
+        v223 = v198;
+    }
+    v26 = v26 + (v223 < v227 ? v223 : v227);
+    ((Unk *)v28)->Func_00494c10();
+    *(float *)v28 = v26;
+    if (v45 != 0) {
+        ((Unk *)v45)->Func_00494c10();
+        *(float *)v45 = 1.0f - v26;
+    }
 }
 
 // ETKControlHandler::LoadMeshes(char const*)

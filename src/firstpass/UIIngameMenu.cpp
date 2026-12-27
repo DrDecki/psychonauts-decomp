@@ -535,6 +535,22 @@ public:
     int m_18;
 };
 
+class Class_0064a5e0 : public Unk {
+public:
+    int Func_0064a5e0();
+
+    char pad0[0xc];
+    int m_c;
+    int m_10;
+    int m_14;
+    int m_18;
+    char pad1c[0x4];
+    int m_20;
+    int m_24;
+    int m_28;
+    int m_2c;
+};
+
 class Class_0064a7c0 : public Unk {
 public:
     void Func_0064a7c0();
@@ -7322,6 +7338,60 @@ void Class_0064a530::Func_0064a530()
         _aligned_free((void *)v21);
         m_18 = 0;
     }
+}
+
+int Class_0064a5e0::Func_0064a5e0()
+{
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    if (m_10 == m_c && (m_2c & 1)) {
+        v26 = m_c << 1;
+        v70 = m_28;
+        v39 = (int)_aligned_malloc(v26 * 0x194, 16);
+        v21 = v39;
+        if (v21 != 0) {
+            Func_006ed156(v21, m_18, m_c * 0x194);  // msvcr90.dll!memcpy
+            v45 = m_18;
+            _aligned_free((void *)v45);
+            m_18 = v21;
+            v28 = m_c;
+            for (; v28 < v26; v28 = v28 + 1) {
+                *(int *)(v28 * 0x194 + m_18) = 0;
+            }
+            m_c = v26;
+        }
+    }
+    v5 = m_20;
+    v11 = v5 * 0x194 + m_18;
+    for (; v5 < m_c; v5 = v5 + 1, v11 = v11 + 0x194) {
+        if (Bool((int)(*(int *)v11 != 0))) {
+            continue;
+        }
+        v59 = v11;
+        v59 != 0 ? ((EJournalGoal *)v59)->Construct() : 0;
+        v83 = m_24;
+        m_24 = m_24 + 1;
+        *(int *)v11 = K(v83 << 16) | v5 & 0xffff;
+        if (m_24 == 0) {
+            m_24 = -0x8000;
+        }
+        m_10 = m_10 + 1;
+        m_20 = v5 + 1;
+        if (m_14 < v5) {
+            m_14 = v5;
+        }
+        return *(int *)v11;
+    }
+    return 0;
 }
 
 void Class_0064a7c0::Func_0064a7c0()

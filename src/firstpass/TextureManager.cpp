@@ -89,6 +89,7 @@ struct Unk {
     int Func_00484550(int, unsigned char);
     int Func_004845c0(int, int);
     void Func_004845c0(int, unsigned char);
+    int Func_004847b0(int);
     void Func_00484860(int);
     int Func_00484910(int);
     int Func_004849c0();
@@ -143,7 +144,7 @@ public:
     int m_8;
 };
 
-class Class_0047fcc0 : public Unk {
+class Class_00454aa0 : public Unk {
 public:
     int Func_00480460(int a0, int a1);
     void Func_00480ce0(int a0);
@@ -186,6 +187,14 @@ public:
     int m_0;
     int m_4;
     int m_8;
+};
+
+class Class_004847b0 : public Unk {
+public:
+    int Func_004847b0(int a0);
+
+    int m_0;
+    int m_4;
 };
 
 class Class_00484860 : public Unk {
@@ -246,6 +255,22 @@ public:
     int m_18;
 };
 
+class Class_00484d20 : public Unk {
+public:
+    int Func_00484d20();
+
+    char pad0[0xc];
+    int m_c;
+    int m_10;
+    int m_14;
+    int m_18;
+    char pad1c[0x4];
+    int m_20;
+    int m_24;
+    int m_28;
+    int m_2c;
+};
+
 class Class_00484fa0 : public Unk {
 public:
     int Func_00484fa0(int a0);
@@ -296,6 +321,7 @@ public:
 
 class EGameTexture : public Unk {
 public:
+    int Construct();
     int Destruct();
     int GetTextureFormatString();
     int GetTextureSize();
@@ -551,7 +577,7 @@ int EGameTextureManager::AddTexture(const char *str, int a1, int a2)
     return *(int *)v11;
 }
 
-int Class_0047fcc0::Func_00480460(int a0, int a1)
+int Class_00454aa0::Func_00480460(int a0, int a1)
 {
     int v39;
     S264 v28;
@@ -644,7 +670,7 @@ bool EGameTextureManager::LoadGameTexture(const char *str, EGameTexture *gameTex
     return true;
 }
 
-void Class_0047fcc0::Func_00480ce0(int a0)
+void Class_00454aa0::Func_00480ce0(int a0)
 {
 }
 
@@ -1330,6 +1356,13 @@ void Class_00407c90::Func_004845c0(int a0, unsigned char a1)
     }
 }
 
+int Class_004847b0::Func_004847b0(int a0)
+{
+    m_0 = a0;
+    m_4 = ((V4_iii *)(int)Enum(*(int *)(m_0 + 16)))->Call(0, 1);
+    return Func_00484810(m_0, RefW(0xffff));
+}
+
 int Func_00484810(int a0, int a1)
 {
     if (Bool((int)(*(int *)(a0 + 4) == 0))) {
@@ -1463,6 +1496,60 @@ void Class_00484c80::Func_00484c80()
         _aligned_free((void *)v21);
         m_18 = 0;
     }
+}
+
+int Class_00484d20::Func_00484d20()
+{
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    if (m_10 == m_c && (m_2c & 1)) {
+        v26 = m_c << 1;
+        v70 = m_28;
+        v39 = (int)_aligned_malloc(v26 * 40, 16);
+        v21 = v39;
+        if (v21 != 0) {
+            Func_006ed156(v21, m_18, m_c * 40);  // msvcr90.dll!memcpy
+            v45 = m_18;
+            _aligned_free((void *)v45);
+            m_18 = v21;
+            v28 = m_c;
+            for (; v28 < v26; v28 = v28 + 1) {
+                *(int *)(v28 * 40 + m_18) = 0;
+            }
+            m_c = v26;
+        }
+    }
+    v5 = m_20;
+    v11 = v5 * 40 + m_18;
+    for (; v5 < m_c; v5 = v5 + 1, v11 = v11 + 40) {
+        if (Bool((int)(*(int *)v11 != 0))) {
+            continue;
+        }
+        v59 = v11;
+        v59 != 0 ? ((EGameTexture *)v59)->Construct() : 0;
+        v83 = m_24;
+        m_24 = m_24 + 1;
+        *(int *)v11 = K(v83 << 16) | v5 & 0xffff;
+        if (m_24 == 0) {
+            m_24 = -0x8000;
+        }
+        m_10 = m_10 + 1;
+        m_20 = v5 + 1;
+        if (m_14 < v5) {
+            m_14 = v5;
+        }
+        return *(int *)v11;
+    }
+    return 0;
 }
 
 int Class_00484fa0::Func_00484fa0(int a0)

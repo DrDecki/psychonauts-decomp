@@ -669,6 +669,7 @@ public:
     int SetupDefaultCollision();
     int CheckForCollision_new(ECollide &collide, int a1);
     int CheckForIntersection_00422280(const ESphere &sphere, int a1);
+    int CheckForIntersection_00422330(const ELine3 &line3, int a1);
     void onCollide(EEntity *entity, const EVec3 &vec3, int a2, unsigned int a3, bool a4);
     void onSupporting(EEntity *entity);
     void onSupportingExit(EEntity *entity);
@@ -749,6 +750,7 @@ public:
 class ELineCollision : public Unk {
 public:
     int CheckForIntersection_00430dd0(const ESphere &, EHitResult *);
+    int CheckForIntersection_00430fa0(const ELine3 &, EHitResult *);
     int Construct(EEntity *);
     int Init(int, int, int, int, bool);
     int Init(int, int, int, int, int);
@@ -1660,6 +1662,29 @@ int EEntity::CheckForIntersection_00422280(const ESphere &sphere, int a1)
     *(S12 *)&v5 = *(S12 *)&v26;
     *(float *)((int)&v5 + 12) = *(float *)((int)&sphere + 12);
     a1 = ((ELineCollision *)m_68)->CheckForIntersection_00430dd0(*(const ESphere *)&v5, (EHitResult *)a1);
+    if (a1 == 0) {
+        return 0;
+    }
+    *(unsigned short *)(a1 + 16) = 0;
+    return a1;
+}
+
+// EEntity::CheckForIntersection(ELine3 const&, EHitResult*)
+int EEntity::CheckForIntersection_00422330(const ELine3 &line3, int a1)
+{
+    S24 v28;
+    S12 v26;
+    S12 v21;
+    A64 v11;
+    int v5;
+
+    v5 = m_10;
+    ((Unk *)(v5 + 16))->Func_006927c0((int)&v11);
+    ((Unk *)&v11)->Func_004136d0((int)&v21, (int)&line3 + 12);  // EMat4::TransformPoint
+    ((Unk *)&v11)->Func_004136d0((int)&v26, (int)&line3);  // EMat4::TransformPoint
+    *(S12 *)&v28 = *(S12 *)&v26;
+    *(S12 *)K((int)&v28 + 12) = *(S12 *)&v21;
+    a1 = ((ELineCollision *)m_68)->CheckForIntersection_00430fa0(*(const ELine3 *)&v28, (EHitResult *)a1);
     if (a1 == 0) {
         return 0;
     }

@@ -47,6 +47,31 @@ extern int g_79331c;
 extern int g_793320;
 extern int g_793384_a[];
 
+struct D_006905a0 {
+    ~D_006905a0();
+    void operator delete(void *p) { _aligned_free(p); }
+};
+
+struct D_006909f0 {
+    ~D_006909f0();
+    void operator delete(void *p) { _aligned_free(p); }
+};
+
+struct D_00690e80 {
+    ~D_00690e80();
+    void operator delete(void *p) { _aligned_free(p); }
+};
+
+struct D_00691310 {
+    ~D_00691310();
+    void operator delete(void *p) { _aligned_free(p); }
+};
+
+struct D_00691770 {
+    ~D_00691770();
+    void operator delete(void *p) { _aligned_free(p); }
+};
+
 // virtual functions of classes that are not known yet, the number is the slot in the vtable
 struct V2_i {
     virtual void v0();
@@ -2134,6 +2159,8 @@ struct V149_iif {
     virtual int Call(int, float);
 };
 
+extern "C" __declspec(dllimport) int __stdcall FreeLibrary(int);
+
 // member functions of any class
 struct Unk {
     int Func_00401e20(int, int);
@@ -2154,6 +2181,7 @@ struct Unk {
     int Func_0068ab00();
     bool Func_0068ab10(int);
     int Func_0068ab20(int);
+    int Func_0068ab50();
     unsigned char Func_0068ad90();
     unsigned char Func_0068adb0();
     float Func_0068add0(int);
@@ -2162,6 +2190,8 @@ struct Unk {
     int Func_0068ae60(int);
     int Func_0068ae80(int);
     int Func_0068aeb0(int);
+    int Func_0068b410();
+    int Func_0068d4e0();
     void Func_0068ec60(int);
     int Func_0068ecc0(int);
     int Func_0068ecf0();
@@ -2183,23 +2213,28 @@ struct Unk {
     void Func_00690410();
     int Func_006904a0(int);
     int Func_006904d0(const char *, int, int, int);
+    int Func_006905a0();
     int Func_00690810(int);
     int Func_006908c0(int);
     int Func_00690920(const char *, int, int, int);
+    int Func_006909f0();
     int Func_00690c60(int);
     int Func_00690d10(int);
     int Func_00690d40(int);
     int Func_00690db0(const char *, int, int, int);
+    int Func_00690e80();
     int Func_006910f0(int);
     int Func_006911a0(int);
     int Func_006911d0(int);
     int Func_00691210(int);
     int Func_00691240(const char *, int, int, int);
+    int Func_00691310();
     int Func_006913b0();
     int Func_00691580(int);
     int Func_00691630(int);
     int Func_00691670(int);
     int Func_006916a0(const char *, int, int, int);
+    int Func_00691770();
     int Func_00691810();
     int Func_006919e0(int);
     int Func_00691a90(int);
@@ -2342,6 +2377,7 @@ public:
     int Func_0068ab00();
     bool Func_0068ab10(int a0);
     int Func_0068ab20(int a0);
+    void Destruct();
     int GetOpenALDeviceVoiceCount(unsigned char a0);
     void OpenISACT(bool a0);
     void CloseISACT();
@@ -2388,6 +2424,7 @@ public:
     void SetDistanceFactor(float a0);
     int SetRolloffFactor(int a0);
     int SetSoundSourceEcho(unsigned int a0, int a1);
+    bool IsSourcePlayingCategory(unsigned int a0, SOUNDCATEGORY a1);
     bool IsEntityPlayingCategory(void *a0, SOUNDCATEGORY a1);
     void AssociateEntityWithInstance(void *a0, unsigned int a1);
     void SetSoundSourceSleeping(void *a0, bool a1);
@@ -2408,7 +2445,6 @@ public:
     int GetNumOpenALDeviceStrings();
     int GetOpenALDeviceString(unsigned int a0);
     int DebugDumpSounds(int a0);
-    int Destruct();
     int GetOpenALDeviceVoiceCount(const char *);
     bool InitOpenAL();
     int OpenISACT(int);
@@ -2450,7 +2486,7 @@ public:
     int m_494;
     int m_498;
     int m_49c;
-    char pad4a0[0x4];
+    int m_4a0;
     int m_4a4;
     char pad4a8[0x4];
     int m_4ac;
@@ -2659,11 +2695,43 @@ bool EISACTSoundManager::Func_0068ab10(int a0)
 
 int EISACTSoundManager::Func_0068ab20(int a0)
 {
-    Destruct();
+    Func_0068ab50();  // EISACTSoundManager::~EISACTSoundManager()
     if ((a0 & 1)) {
         _aligned_free((void *)(int)this);
     }
     return (int)this;
+}
+
+// EISACTSoundManager::~EISACTSoundManager()
+void EISACTSoundManager::Destruct()
+{
+    int v5;
+
+    m_0 = (int)&g_71d28c_c;
+    if (SlotB(m_8)) {
+        Space<4>();
+        Func_0068d4e0();  // EISACTSoundManager::StopAll()
+        delete (D_00690e80 *)m_20;
+        m_20 = 0;
+        delete (D_006909f0 *)m_1c;
+        m_1c = 0;
+        delete (D_006905a0 *)m_18;
+        m_18 = 0;
+        delete (D_00691310 *)m_24;
+        m_24 = 0;
+        delete (D_00691770 *)m_60;
+        m_60 = 0;
+        Func_0068b410();  // EISACTSoundManager::CloseISACT()
+        v5 = 0;
+        for (; (unsigned int)v5 < ((unsigned int)m_4a4 >> 5 & 0x7ffffff); v5 = v5 + 1) {
+            delete (FR *)(((int *)m_4ac)[v5]);
+        }
+        FreeLibrary(m_4a0);
+        m_8 = 0;
+    }
+    ((Unk *)((int)this + 0x4a4))->Func_00690150();
+    m_0 = (int)&g_71d3ac_c;
+    Space<48>();
 }
 
 unsigned char ESoundManager::Func_0068ad90()
@@ -3669,6 +3737,32 @@ int EISACTSoundManager::SetRolloffFactor(int a0)
 int EISACTSoundManager::SetSoundSourceEcho(unsigned int a0, int a1)
 {
     return ((V18_i *)this)->Call();
+}
+
+// EISACTSoundManager::IsSourcePlayingCategory(unsigned int, SOUNDCATEGORY)
+bool EISACTSoundManager::IsSourcePlayingCategory(unsigned int a0, SOUNDCATEGORY a1)
+{
+    int v21;
+    int v11;
+    int v5;
+
+    if (!((V18_b *)this)->Call()) {
+        return false;
+    }
+    v5 = 0;
+    if (a0 != 0) {
+        v5 = ((Unk *)m_24)->Func_00691630(a0);
+    }
+    v11 = 0;
+    for (; v11 < *(int *)(m_60 + 12); v11 = v11 + 1) {
+        v21 = Elem<24, 28>(m_60, v11);
+        if (Bool((int)(*(int *)v21 != 0)) && *(int *)(Slot(*(int *)(v21 + 16)) + 24) == (int)a1) {
+            if (v5 == 0 || v5 == Slot(*(int *)(v21 + 20))) {
+                return true;
+            }
+        }
+    }
+    return false;
 }
 
 // EISACTSoundManager::IsEntityPlayingCategory(void*, SOUNDCATEGORY)

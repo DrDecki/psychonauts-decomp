@@ -5,6 +5,7 @@
 struct S8 { int m[2]; };
 struct S12 { int m[3]; };
 struct S16 { int m[4]; };
+struct S20 { int m[5]; };
 struct S24 { int m[6]; };
 struct S36 { int m[9]; };
 struct S52 { int m[13]; };
@@ -19,6 +20,12 @@ extern char g_795870_c;
 extern int g_795868;
 
 // virtual functions of classes that are not known yet, the number is the slot in the vtable
+struct V3_ii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual int Call(int);
+};
 struct V6_i {
     virtual void v0();
     virtual void v1();
@@ -71,13 +78,18 @@ struct Unk {
     int Func_0040cb10();
     int Func_0040cb60(int);
     int Func_0040cc40();
+    int Func_0040da60(int, int);
     int Func_00411070(int);
+    int Func_004136d0(int, int);
     int Func_004156d0(int);
     int Func_00433e50(int, int);
     int Func_00445ad0(int, int, int);
+    int Func_00467090(int, int, int, int);
     int Func_00467520(int, int);
     int Func_0046cbb0(int);
     int Func_0046ddb0(int);
+    int Func_0046de70(int);
+    int Func_0046e1b0();
     int Func_0046f860(int);
     int Func_0046f930(int);
     int Func_0046fa20();
@@ -86,8 +98,11 @@ struct Unk {
     int Func_00492b70(int);
     int Func_00692760(int);
     int Func_006927c0(int);
+    int Func_00693100();
 };
 
+int Func_00692140(int, float);
+float Func_0069be00(int, int, int);
 unsigned char _TmpCollideWithMesh(EMesh *, ECollide &);
 
 class AttachInfo : public Unk {
@@ -141,6 +156,12 @@ public:
     bool QuickCullEntity(const EEntity *);
 };
 
+class ECollisionManager : public Unk {
+public:
+    unsigned char CheckCollision(ECollide &);
+    int CheckTriggers(const EVec3 &, const EVec3 &, EEntity *, bool, const EBox3 &);
+};
+
 class EJoint : public Unk {
 public:
     int GetId();
@@ -152,20 +173,31 @@ public:
     int GetJointFromID(int);
     int SetPosition(const EVec3 &);
     int SetRotation_00439c10(const EMat4 &);
+    int UpdateTriggers();
 };
 
 class EPhysics : public Unk {
 public:
     void SRT_UpdatePosition(const EMat4 &mat4, unsigned int a1);
     void SRT_CalculateFRU();
+    bool SRT_MovePassengers(const EMat4 &mat4, ETempArray<RollbackData> &a1, bool a2);
     unsigned char SRT_MoveObstacles(const EMat4 &mat4, ETempArray<RollbackData> &a1, bool a2);
     unsigned char SRT_MoveAttachments(const EMat4 &mat4, int a1, int a2);
+    unsigned char SetRelTrans(const EMat4 &mat4, unsigned int a1, bool a2);
     unsigned char SetAbsTrans(const EMat4 &mat4, unsigned int a1);
+    unsigned char SetAbsPosition(const EVec3 &vec3, bool a1);
+    unsigned char SetAbsRotation_0046f2d0(const EVec3 &vec3, const EVec3 &vec3_2, const EVec3 &vec3_3, bool a3);
+    unsigned char SetAbsRotation_0046f400(const EMat4 &mat4, bool a1);
     unsigned char SetRelRotation(const EMat4 &mat4, bool a1);
     unsigned char onMeshChange();
+    bool FindSafePosition(int, int, int, int, int);
     int GetCollisionType();
     int GetOwnerME();
     bool IsAttachedToJoint();
+    unsigned char SRT_MoveAttachments(int, int, int);
+    unsigned char SRT_MoveObstacles(int, int, int);
+    bool SRT_MovePassengers(int, int, int);
+    int SRT_UpdatePosition(int, int);
     bool SafeSetAbsPosition(int, int, int);
     int SetFlag(int, int);
     unsigned char SetRelTrans(int, int, int);
@@ -174,14 +206,19 @@ public:
     int m_0;
     char pad4[0x4c];
     int m_50;
-    char pad54[0x4];
+    int m_54;
     int m_58;
     char pad5c[0x8];
     int m_64;
-    char pad68[0x50];
+    char pad68[0x3c];
+    int m_a4;
+    char pada8[0x10];
     int m_b8;
     char padbc[0x4];
     int m_c0;
+    int m_c4;
+    char padc8[0xa8];
+    int m_170;
 };
 
 // EPhysics::SRT_UpdatePosition(EMat4 const&, unsigned int)
@@ -271,6 +308,75 @@ void EPhysics::SRT_CalculateFRU()
     v39 = v113;
     v28 = v94;
     *(S12 *)((int)this + 200) = *(S12 *)&v45;
+}
+
+// EPhysics::SRT_MovePassengers(EMat4 const&, ETempArray<RollbackData>&, bool)
+bool EPhysics::SRT_MovePassengers(const EMat4 &mat4, ETempArray<RollbackData> &a1, bool a2)
+{
+    int v19;
+    S192 v8;
+    int v157;
+    bool v153;
+    A64 v117;
+    int v113;
+    A64 v94;
+    float v93;
+    A64 v92;
+    A64 v91;
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    A64 v21;
+    int v11;
+    A64 v5;
+
+    v11 = ((Unk *)&mat4)->Func_006927c0((int)&v5);
+    ((Unk *)((int)this + 16))->Func_00433e50((int)&v21, v11);
+    v26 = m_64;
+    for (; v26 != 0; v26 = *(int *)(v26 + 96)) {
+        v28 = *(int *)((int)&a1 + 4);
+        v39 = ((Unk *)*(int *)((int)&a1 + 8))->Func_00408ca0(K(1) * 96, 1);
+        *(int *)((int)&a1 + 4) = *(int *)((int)&a1 + 4) + 1;
+        v45 = v28 * 96 + *(int *)&a1;
+        *(int *)v45 = v26;
+        if (*(int *)(v26 + 184) != 0) {
+            v59 = *(int *)(v26 + 184);
+        } else {
+            v59 = v26 + 16;
+        }
+        v70 = v59;
+        v83 = v45 + 16;
+        memcpy((void *)v83, (void *)v70, 64);
+        *(int *)(v45 + 80) = 7;
+        *(S64 *)&v91 = *(S64 *)(v26 + 16);
+        ((Unk *)&v21)->Func_00433e50((int)&v92, (int)&v91);
+        v93 = Func_0069be00((int)((int)&v91 + 32), (int)((int)&v92 + 32), (int)((int)&v91 + 16));
+        v113 = Func_00692140((int)&v94, v93);
+        ((Unk *)&v91)->Func_00433e50((int)&v117, v113);
+        ((Unk *)&v92)->Func_0046ddb0((int)&v117);
+        v153 = 1;
+        if (Bool((int)((K(2) & *(int *)(v26 + 84)) != 0))) {
+            v157 = *(int *)(v26 + 80);
+            ((Unk *)&v8)->Func_004156d0(v157);
+            v19 = m_50;
+            *(int *)((int)&v8 + 4) = v19;
+            ((Unk *)&v8)->Func_0040da60((int)((int)&v91 + 48), (int)((int)&v92 + 48));
+            ((ECollisionManager *)m_58)->CheckCollision(*(ECollide *)&v8);
+            (*(float *)((int)&v92 + 48)) = (*(float *)((int)&v8 + 20));
+            *(float *)((int)((int)&v92 + 48) + 4) = *(float *)((int)((int)&v8 + 20) + 4);
+            *(float *)((int)((int)&v92 + 48) + 8) = *(float *)((int)((int)&v8 + 20) + 8);
+            v153 = v153 && ((EPhysics *)v26)->FindSafePosition((int)((int)&v92 + 48), (int)((int)&v8 + 20), 4, 1, 0);
+        }
+        v153 = v153 && ((EPhysics *)v26)->SetAbsTrans(*(const EMat4 *)&v92, 7);
+        if (!v153 && !a2) {
+            return false;
+        }
+    }
+    return true;
 }
 
 // EPhysics::SRT_MoveObstacles(EMat4 const&, ETempArray<RollbackData>&, bool)
@@ -435,6 +541,141 @@ unsigned char EPhysics::SRT_MoveAttachments(const EMat4 &mat4, int a1, int a2)
     return v5;
 }
 
+// EPhysics::SetRelTrans(EMat4 const&, unsigned int, bool)
+unsigned char EPhysics::SetRelTrans(const EMat4 &mat4, unsigned int a1, bool a2)
+{
+    unsigned char v85;
+    int v80;
+    int v43;
+    int v38;
+    S8 v34;
+    unsigned char v24;
+    S12 v19;
+    int v8;
+    int v157;
+    S24 v153;
+    int v117;
+    int v113;
+    int v94;
+    int v93;
+    int v92;
+    S20 v91;
+    int v83;
+    int v70;
+    int v59;
+    A64 v45;
+    A64 v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    if (Bool((int)((K(0x800000) & m_54) != 0))) {
+        return 0;
+    }
+    SetFlag(0x800000, 1);
+    if (!(a1 & 3)) {
+        if (m_c0 != 0) {
+            if (m_b8 != 0) {
+                v5 = m_b8;
+            } else {
+                v5 = (int)this + 16;
+            }
+            v11 = v5;
+            SRT_MoveAttachments(v11, 4, 1);
+        }
+        SetFlag(0x800000, 0);
+        return 1;
+    }
+    v21 = a1 & 12;
+    if (v21 == 8) {
+        Func_0046de70(0);
+    }
+    if (m_b8 != 0) {
+        v26 = m_b8;
+    } else {
+        v26 = (int)this + 16;
+    }
+    v28 = v26;
+    *(S64 *)&v39 = *(S64 *)v28;
+    *(S64 *)&v45 = *(S64 *)((int)this + 16);
+    v59 = TlsGetValue(g_795868);
+    if (v59 != (int)&g_795870_c) {
+        v70 = 0;
+    }
+    if (v59 != 0) {
+        v83 = v59;
+        goto L_46ece8;
+    }
+    v83 = (int)&g_795870_c;
+    L_46ece8:;
+    *(int *)((int)&v91 + 4) = 0;
+    ((Unk *)((int)&v91 + 8))->Func_00408d40(v83);
+    (*(int *)&v91) = ((Unk *)(*(int *)((int)&v91 + 8)))->Func_00408ca0(0, 4);
+    SRT_UpdatePosition((int)&mat4, a1);
+    if ((a1 & 4) && m_64 != 0 && !SRT_MovePassengers((int)&v45, (int)&v91, a2)) {
+    } else {
+        if (Bool((int)((K(0x400) & m_54) != 0)) && !SRT_MoveObstacles((int)&v39, (int)&v91, a2)) {
+        } else {
+            if (m_c0 != 0 && !SRT_MoveAttachments((int)&v39, a1, a2)) {
+            } else {
+                v92 = m_50;
+                v93 = GetOwnerME();
+                if (v93 != 0) {
+                    v94 = *(int *)(v93 + 168);
+                    ((EMesh *)v94)->UpdateTriggers();
+                }
+                if ((a1 & 3)) {
+                    v113 = m_c4;
+                    for (; v113 != 0; v113 = *(int *)(v113 + 8)) {
+                        ((V3_ii *)v113)->Call((int)this);
+                    }
+                }
+                if ((a1 & 2)) {
+                    if (m_b8 == 0) {
+                        ((Bits32<8, 8> *)&m_a4)->v = ((unsigned int)m_a4 >> 8 & 255) + 1;
+                        if (!((unsigned int)m_a4 >> 8 & 255 & 15)) {
+                            ((Unk *)((int)this + 16))->Func_00693100();
+                        }
+                    }
+                    Func_0046e1b0();  // EPhysics::SRT_CalculateFRU()
+                }
+                if ((a1 & 1) && Bool((int)((K(128) & m_54) != 0)) && Bool((int)((K(1) & m_54) != 0))) {
+                    if (((unsigned int)m_a4 >> 4 & 1)) {
+                        v117 = m_170;
+                        m_170 = 3;
+                    }
+                    Func_00467520((int)&v153, (int)&v45);
+                    if (((unsigned int)m_a4 >> 4 & 1)) {
+                        m_170 = v117;
+                    }
+                    v157 = (int)((int)&v45 + 48);
+                    v8 = m_50;
+                    *(S12 *)&v19 = *(S12 *)((int)this + 64);
+                    ((ECollisionManager *)m_58)->CheckTriggers(*(const EVec3 *)v157, *(const EVec3 *)&v19, (EEntity *)v8, v21 == 8, *(const EBox3 *)&v153);
+                }
+                SetFlag(0x800000, 0);
+                v24 = 1;
+                ((Unk *)((int)&v91 + 8))->Func_00408db0();
+                return v24;
+            }
+        }
+    }
+    SRT_UpdatePosition((int)&v39, a1);
+    (*(int *)&v34) = (int)&v91;
+    *(int *)((int)&v34 + 4) = 0;
+    for (; v38 = *(int *)((*(int *)&v34) + 4), Bool((int)((unsigned int)*(int *)((int)&v34 + 4) < v38)); *(int *)((int)&v34 + 4) = *(int *)((int)&v34 + 4) + 1) {
+        v43 = *(int *)(*(int *)((int)&v34 + 4) * 96 + *(int *)(*(int *)&v34));
+        v80 = *(int *)((int)&v34 + 4) * 96 + *(int *)(*(int *)&v34);
+        ((EPhysics *)v43)->SetRelTrans(AtN<96>(*(int *)(*(int *)&v34) + 16, *(int *)((int)&v34 + 4)), *(int *)(v80 + 80), 0);
+    }
+    SetFlag(0x800000, 0);
+    v85 = 0;
+    ((Unk *)((int)&v91 + 8))->Func_00408db0();
+    return v85;
+}
+
 // EPhysics::SetAbsTrans(EMat4 const&, unsigned int)
 unsigned char EPhysics::SetAbsTrans(const EMat4 &mat4, unsigned int a1)
 {
@@ -449,6 +690,94 @@ unsigned char EPhysics::SetAbsTrans(const EMat4 &mat4, unsigned int a1)
     } else {
         return SetRelTrans((int)&mat4, a1, 0);
     }
+}
+
+// EPhysics::SetAbsPosition(EVec3 const&, bool)
+unsigned char EPhysics::SetAbsPosition(const EVec3 &vec3, bool a1)
+{
+    S16 v28;
+    A64 v26;
+    A64 v21;
+    int v11;
+    int v5;
+
+    if (m_b8 != 0) {
+        v5 = m_b8;
+    } else {
+        v5 = (int)this + 16;
+    }
+    v11 = v5;
+    *(S64 *)&v21 = *(S64 *)v11;
+    if (m_b8 != 0) {
+        *(int *)((int)&v28 + 12) = ((Unk *)m_b8)->Func_0046f860((int)&v26);
+        ((Unk *)*(int *)((int)&v28 + 12))->Func_004136d0((int)&v28, (int)&vec3);  // EMat4::TransformPoint
+        (*(float *)((int)&v21 + 48)) = (*(float *)&v28);
+        *(float *)((int)((int)&v21 + 48) + 4) = *(float *)((int)&v28 + 4);
+        *(float *)((int)((int)&v21 + 48) + 8) = *(float *)((int)&v28 + 8);
+    } else {
+        (*(float *)((int)&v21 + 48)) = *(float *)&vec3;
+        *(float *)((int)((int)&v21 + 48) + 4) = *(float *)((int)&vec3 + 4);
+        *(float *)((int)((int)&v21 + 48) + 8) = *(float *)((int)&vec3 + 8);
+    }
+    return SetRelTrans((int)&v21, (a1 ? 8 : 4) | 1, 0);
+}
+
+// EPhysics::SetAbsRotation(EVec3 const&, EVec3 const&, EVec3 const&, bool)
+unsigned char EPhysics::SetAbsRotation_0046f2d0(const EVec3 &vec3, const EVec3 &vec3_2, const EVec3 &vec3_3, bool a3)
+{
+    S16 v39;
+    int v28;
+    A64 v26;
+    int v21;
+    A64 v11;
+    A64 v5;
+
+    Func_00467090((int)&v5, (int)&vec3_2, (int)&vec3, (int)&vec3_3);
+    if (m_b8 != 0) {
+        v21 = ((Unk *)m_b8)->Func_0046f860((int)&v11);
+        ((Unk *)v21)->Func_00433e50((int)&v26, (int)&v5);
+        memcpy((void *)&v5, (void *)&v26, 64);
+    }
+    if (m_b8 != 0) {
+        v28 = m_b8;
+    } else {
+        v28 = (int)this + 16;
+    }
+    *(int *)((int)&v39 + 12) = v28;
+    *(S12 *)&v39 = *(S12 *)(*(int *)((int)&v39 + 12) + 48);
+    (*(float *)((int)&v5 + 48)) = (*(float *)&v39);
+    *(float *)((int)((int)&v5 + 48) + 4) = *(float *)((int)&v39 + 4);
+    *(float *)((int)((int)&v5 + 48) + 8) = *(float *)((int)&v39 + 8);
+    return SetRelTrans((int)&v5, (a3 ? 8 : 4) | 2, 0);
+}
+
+// EPhysics::SetAbsRotation(EMat4 const&, bool)
+unsigned char EPhysics::SetAbsRotation_0046f400(const EMat4 &mat4, bool a1)
+{
+    S16 v39;
+    int v28;
+    A64 v26;
+    int v21;
+    A64 v11;
+    A64 v5;
+
+    *(S64 *)&v5 = *(S64 *)&mat4;
+    if (m_b8 != 0) {
+        v21 = ((Unk *)m_b8)->Func_0046f860((int)&v11);
+        ((Unk *)v21)->Func_00433e50((int)&v26, (int)&v5);
+        memcpy((void *)&v5, (void *)&v26, 64);
+    }
+    if (m_b8 != 0) {
+        v28 = m_b8;
+    } else {
+        v28 = (int)this + 16;
+    }
+    *(int *)((int)&v39 + 12) = v28;
+    *(S12 *)&v39 = *(S12 *)(*(int *)((int)&v39 + 12) + 48);
+    (*(float *)((int)&v5 + 48)) = (*(float *)&v39);
+    *(float *)((int)((int)&v5 + 48) + 4) = *(float *)((int)&v39 + 4);
+    *(float *)((int)((int)&v5 + 48) + 8) = *(float *)((int)&v39 + 8);
+    return SetRelTrans((int)&v5, (a1 ? 8 : 4) | 2, 0);
 }
 
 // EPhysics::SetRelRotation(EMat4 const&, bool)

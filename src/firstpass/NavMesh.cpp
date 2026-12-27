@@ -146,6 +146,7 @@ public:
 
 class Class_0045c3e0 : public Unk {
 public:
+    unsigned char Func_0045f3c0(int a0, int a1, int a2);
     int Func_0045fe00(int a0, int a1, int a2, int a3, int a4, int a5, int a6, int a7, int a8, int a9, int a10);
 
     char pad0[0x18];
@@ -153,15 +154,6 @@ public:
     int m_1c;
     char pad20[0x4];
     int m_24;
-};
-
-class Class_0045f3c0 : public Unk {
-public:
-    unsigned char Func_0045f3c0(int a0, int a1, int a2);
-
-    char pad0[0x18];
-    int m_18;
-    int m_1c;
 };
 
 class Class_0045f6e0 : public Unk {
@@ -300,11 +292,12 @@ public:
     void CleanupReferences();
     void ClearObstacles();
     unsigned char HasStraightPath(ENavQuery *navQuery);
+    int GetMemUsage();
+    int GetNextSolidPoly(int a0, int a1, int a2);
+    int GetLastSolidPoly(int a0, int a1, int a2);
     int FindExitEdge(int, const EVec3 &, EVec3 &);
     bool GetCollisionPoly_0045c6d0(int, ECollisionPoly2 &);
     bool GetCollisionTri(int, ETri3 &);
-    int GetLastSolidPoly(int, int, int);
-    int GetNextSolidPoly(int, int, int);
     bool IsReachable_0045e850(int);
     int RenderPoly_0045e6d0(int, int);
     int RenderReachable_0045c8d0(int);
@@ -317,7 +310,12 @@ public:
     int m_1c;
     char pad20[0x4];
     int m_24;
-    char pad28[0x24];
+    int m_28;
+    char pad2c[0x8];
+    int m_34;
+    char pad38[0x8];
+    int m_40;
+    char pad44[0x8];
     int m_4c;
     char pad50[0x4];
     int m_54;
@@ -325,6 +323,7 @@ public:
     char pad5c[0x4];
     int m_60;
     int m_64;
+    int m_68;
 };
 
 class ENavQuery : public Unk {
@@ -993,7 +992,7 @@ bool ENavMesh::IsReachable_0045e7e0(int a0, int a1, int a2, int a3, float a4, co
     return IsReachable_0045e850((int)&v91);
 }
 
-unsigned char Class_0045f3c0::Func_0045f3c0(int a0, int a1, int a2)
+unsigned char Class_0045c3e0::Func_0045f3c0(int a0, int a1, int a2)
 {
     int v21;
     int v11;
@@ -1466,6 +1465,127 @@ unsigned char ENavMesh::HasStraightPath(ENavQuery *navQuery)
     ((Unk *)&v83)->Func_00408db0();
     ((Unk *)&v94)->Func_00408db0();
     return v34;
+}
+
+// ENavMesh::GetMemUsage()
+int ENavMesh::GetMemUsage()
+{
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v5 = 128;
+    v39 = m_68;
+    v5 = v5 + v39 * 4 + 24;
+    v5 = (((unsigned int)m_4c >> 5 & 0x7ffffff) << 7) + v5;
+    v5 = v5 + ((unsigned int)m_10 >> 5 & 0x7ffffff) * 4;
+    v21 = (unsigned int)m_1c >> 5 & 0x7ffffff;
+    v11 = (v21 * v21 * 2 + 7) / 8;
+    UNUSED(this);
+    UNUSED(K(1));
+    v5 = ((unsigned int)m_10 >> 5 & 0x7ffffff) * v11 + v5;
+    v5 = (((unsigned int)m_1c >> 5 & 0x7ffffff) << 5) + v5;
+    v5 = ((unsigned int)m_28 >> 5 & 0x7ffffff) * 12 + v5;
+    v5 = ((unsigned int)m_34 >> 5 & 0x7ffffff) * 12 + v5;
+    v5 = ((unsigned int)m_40 >> 5 & 0x7ffffff) * 12 + v5;
+    v5 = ((unsigned int)m_58 >> 5 & 0x7ffffff) * 44 + v5;
+    v26 = 0;
+    for (; (unsigned int)v26 < ((unsigned int)m_4c >> 5 & 0x7ffffff); v26 = v26 + 1) {
+        v28 = (v26 << 7) + m_54;
+        v5 = ((ENavMesh *)v28)->GetMemUsage() + v5;
+    }
+    return v5;
+}
+
+// ENavMesh::GetNextSolidPoly(int, int, int)
+int ENavMesh::GetNextSolidPoly(int a0, int a1, int a2)
+{
+    S12 v93;
+    unsigned char v92;
+    unsigned char v91;
+    unsigned char v83;
+    unsigned char v70;
+    S12 v59;
+    unsigned char v45;
+    unsigned char v39;
+    unsigned char v28;
+    unsigned char v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v26 = Func_0045f3c0(a0, a1, a2);
+    if (v26) {
+        v5 = ((int *)((a0 << 5) + m_24 + 4))[v26];
+        goto L_46425a;
+    }
+    v5 = -1;
+    L_46425a:;
+    while (v5 != -1 && v5 != a1) {
+        v11 = (v5 << 5) + m_24;
+        if (*(int *)(v11 + 4) == -1) {
+            v70 = Func_0045f3c0(v5, a1, a2);
+            if (v70) {
+                v5 = ((int *)((v5 << 5) + m_24 + 4))[v70];
+                goto L_4642c1;
+            }
+            v5 = -1;
+            L_4642c1:;
+        } else {
+            return v5;
+        }
+    }
+    if (v5 == a1 && *(int *)((v21 = (v5 << 5) + m_24, v21) + 4) == -1) {
+        v5 = -1;
+    }
+    return v5;
+}
+
+// ENavMesh::GetLastSolidPoly(int, int, int)
+int ENavMesh::GetLastSolidPoly(int a0, int a1, int a2)
+{
+    S12 v59;
+    unsigned char v45;
+    S12 v39;
+    unsigned char v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v11 = (a0 << 5) + m_24;
+    if (*(int *)(v11 + 4) != -1) {
+        v21 = a0;
+    } else {
+        v21 = -1;
+    }
+    v28 = Func_0045f3c0(a0, a1, a2);
+    if (v28) {
+        v5 = ((int *)((a0 << 5) + m_24 + 4))[v28];
+        goto L_464371;
+    }
+    v5 = -1;
+    L_464371:;
+    while (v5 != -1 && v5 != a1) {
+        v26 = (v5 << 5) + m_24;
+        if (*(int *)(v26 + 4) != -1) {
+            v21 = v5;
+        }
+        v45 = Func_0045f3c0(v5, a1, a2);
+        if (v45) {
+            v5 = ((int *)((v5 << 5) + m_24 + 4))[v45];
+            goto L_4643de;
+        }
+        v5 = -1;
+        L_4643de:;
+    }
+    if (v5 == -1) {
+        return -1;
+    }
+    return v21;
 }
 
 float Func_004649b0(float a0)

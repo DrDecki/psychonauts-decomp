@@ -383,6 +383,7 @@ public:
     bool IsPowerReady(int a0, int a1);
     bool ActivateQuickPick(int a0, int a1);
     bool QuickPickNeedsBubble(int a0);
+    void AddToInventory(const char *str, bool a1);
     void NotifyRemovedFromInventory(const char *str);
     int GetTextureForPresetPower(int a0);
     int GetSelectedPower(int a0);
@@ -419,6 +420,8 @@ public:
     void Part_004c27e0_1(int v83);
     void Part_004c27e0_2(int v5);
     void Part_004c4b10_1(int v38);
+    void Part_004c5360_1(int &a100, int &a101);
+    void Part_004c5360_2(int &a100, int &a101, int a200);
     void Part_004c7080_1(float &v8, float &v157);
     void Part_004c7080_2(float &v8, float &v157, float &v198);
     void Part_004c9190_1(float &v96, float v80, float &v85, float x44, float &x45, float &v144);
@@ -631,6 +634,7 @@ public:
 
 class EListBase : public Unk {
 public:
+    int AddTail_006a5300(void *);
     int Construct(int);
     int Destruct();
     int FindIndex(unsigned int);
@@ -2900,6 +2904,62 @@ bool EBubbleControlHandler::QuickPickNeedsBubble(int a0)
     } else {
         return *(unsigned char *)(*(int *)((int)this + a0 * 116 + 0x2e4) + 0x70787c) && IsHoldingEmptyPsiPopper();
     }
+}
+
+inline void EBubbleControlHandler::Part_004c5360_1(int &a100, int &a101)
+{
+    int v21;
+    int v11;
+    int v5;
+    v21 = (int)&a100;
+    v11 = a101;
+    v5 = *(int *)v21;
+    *(int *)v21 = *(int *)*(int *)v21;
+}
+
+inline void EBubbleControlHandler::Part_004c5360_2(int &a100, int &a101, int a200)
+{
+    a100 = a200;
+    a101 = !K(0) ? (int)Enum(*(int *)(a100 + 16)) : (int)Enum(*(int *)(a100 + 20));
+}
+
+// EBubbleControlHandler::AddToInventory(char const*, bool)
+void EBubbleControlHandler::AddToInventory(const char *str, bool a1)
+{
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v45 = m_18 + 0x9a34;
+    v11 = ((EScriptVM *)v45)->FindScriptByName(str);
+    if (v11 == 0) {
+        return;
+    }
+    v5 = ((EScriptObject *)v11)->GetMeshEntity();
+    if (v5 == 0) {
+        return;
+    }
+    if (a1) {
+        v28 = 0;
+        ((EEntity *)v5)->GetValue_00421840("Type", (const char **)&v28);
+        Part_004c5360_2(v26, v21, m_264 + 4);
+        while (v28 != 0 && Bool((int)(v21 != 0))) {
+            v39 = 0;
+            ((EEntity *)Slot(*(int *)(v21 + 8)))->GetValue_00421840("Type", (const char **)&v39);
+            if (v39 != 0 && !_stricmp((const char *)v39, (const char *)v28)) {
+                *(int *)(Slot(*(int *)(v21 + 8)) + 44) = Slot(*(int *)(Slot(*(int *)(v21 + 8)) + 44)) + 1;
+                return;
+            }
+            Part_004c5360_1(v21, v26);
+        }
+    }
+    *(int *)(v5 + 44) = 0;
+    ((EListBase *)Slot(m_264 + 4))->AddTail_006a5300((void *)v5);
+    *(int *)(m_264 + 28) = *(int *)(m_264 + 28) + 1;
 }
 
 // EBubbleControlHandler::NotifyRemovedFromInventory(char const*)

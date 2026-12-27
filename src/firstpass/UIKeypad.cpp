@@ -19,6 +19,17 @@ extern int g_7811b4_a[];
 extern int g_78bc20;
 
 // virtual functions of classes that are not known yet, the number is the slot in the vtable
+struct V8_is {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual int Call(const char *);
+};
 struct V11_iiii {
     virtual void v0();
     virtual void v1();
@@ -48,6 +59,8 @@ struct Unk {
     int Func_0064b130();
 };
 
+int Func_00405b10(int, int);
+int Func_0064cd60();
 void decrementLastFrametime(int);
 bool keyIsValid(unsigned char);
 int decrementLastFrametime(float &);
@@ -77,13 +90,15 @@ class EKeyboardUI : public Unk {
 public:
     int Construct();
     int Destruct();
+    int Activate();
     void DisplayKeyboard();
     void initErrorMessage(char *a0);
     void InitDisplayText(const char *str);
     static int NextInputCallback(PHYSICAL_INPUT a0, bool a1, void *a2);
     int Handle_Controls(Input &input);
 
-    char pad0[0xfe];
+    unsigned char m_0;
+    char pad1[0xfd];
     unsigned char m_fe;
     char padff[0x1];
     int m_100;
@@ -92,7 +107,13 @@ public:
     float m_10c;
     float m_110;
     float m_114;
-    char pad118[0x1c];
+    char pad118[0x8];
+    float m_120;
+    int m_124;
+    float m_128;
+    unsigned char m_12c;
+    char pad12d[0x3];
+    int m_130;
     unsigned char m_134;
     char pad135[0xfe];
     unsigned char m_233;
@@ -101,7 +122,8 @@ public:
     float m_23c;
     float m_240;
     unsigned char m_244;
-    char pad245[0x1d];
+    char pad245[0x1c];
+    unsigned char m_261;
     unsigned char m_262;
 };
 
@@ -572,6 +594,33 @@ int EKeyboardUI::Destruct()
     S52 v5;
 
     return ((Unk *)((int)this + 0x254))->Func_00464a30();
+}
+
+// EKeyboardUI::Activate()
+int EKeyboardUI::Activate()
+{
+    int v5;
+
+    m_0 = 0;
+    m_104 = 0;
+    v5 = (int)this + 0x118;
+    *(float *)v5 = 0.0f;
+    *(float *)(v5 + 4) = 0.0f;
+    m_124 = 0;
+    m_128 = 2e+02f;
+    m_12c = 0;
+    m_120 = 2e+02f;
+    m_134 = 0;
+    (*(unsigned char *)&m_234) = 0;
+    m_130 = -1;
+    m_234 = ((V8_is *)*(int *)(g_78bc20 + 0x198))->Call("ChalkWrite");
+    m_238 = ((V8_is *)*(int *)(g_78bc20 + 0x198))->Call("ChalkErase");
+    m_244 = 1;
+    m_23c = 0.0f;
+    m_240 = 0.0f;
+    m_261 = 0;
+    m_262 = 0;
+    return Func_00405b10((int)&Func_0064cd60, (int)this);  // EKeyboardUI::NextInputCallback(PHYSICAL_INPUT, bool, void*)
 }
 
 // EKeyboardUI::DisplayKeyboard()

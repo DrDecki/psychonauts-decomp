@@ -4,7 +4,10 @@
 
 struct S8 { int m[2]; };
 struct S12 { int m[3]; };
+struct S16 { int m[4]; };
 struct S36 { int m[9]; };
+
+__declspec(align(16)) struct A64 { int m[16]; };
 
 // globals, named after their address
 extern float g_7021cc_f;
@@ -23,11 +26,19 @@ struct V4_b {
 
 // member functions of any class
 struct Unk {
+    int Func_00408960(int, int);
+    int Func_00408bc0(int, int, int);
     int Func_00408ca0(int, int);
+    int Func_004137f0(int, int);
     int Func_00420210();
+    int Func_00422920();
+    int Func_0042b7d0(int, int);
+    int Func_005076d0(int);
+    int Func_00507740();
     int Func_005926f0(int);
     int Func_005d0780();
     int Func_005d40b0(const char *, int);
+    int Func_0069bde0(int);
 };
 
 int Func_00503950();
@@ -42,6 +53,7 @@ int Func_005943d0(int);
 int Func_00594790(int);
 int Func_00595500(int);
 void Func_00597d50();
+int Func_0059b670(int, int, unsigned char, unsigned char, int);
 int Func_0059f860(int, int);
 void Func_0059f970(int, int);
 int Func_0059fa80();
@@ -56,6 +68,7 @@ int Func_006af930(int, int);
 int Func_006afa10(int, int, int);
 int Func_006b0180(int, int);
 int GetScriptName(lua_State *);
+bool Lua_GetLSOOrientation(lua_State *, int, EEuler &);
 bool Lua_GetLSOPosition(lua_State *, int, EVec3 &);
 int Lua_LSOToMeshEntity(int, int, int);
 int Lua_ToColor(int, int, int, int);
@@ -90,6 +103,11 @@ public:
     int SetAuraColor(const EVec4 &);
     int SetColor(const EVec3 &, float);
     int SetSolidColor(const EVec4 &);
+};
+
+class ESplinePath : public Unk {
+public:
+    int setPath(int, int, int, int, bool);
 };
 
 class GameApp : public Unk {
@@ -807,6 +825,126 @@ int Func_00595500(int a0)
 
 void Func_00597d50()
 {
+}
+
+int Func_0059b670(int a0, int a1, unsigned char a2, unsigned char a3, int a4)
+{
+    int v80;
+    int v43;
+    int v38;
+    int v34;
+    int v24;
+    int v19;
+    int v8;
+    int v157;
+    int v153;
+    int v117;
+    S12 v113;
+    int v94;
+    A64 v93;
+    S12 v92;
+    S12 v91;
+    int v83;
+    int v70;
+    int v59;
+    unsigned char v45;
+    S16 v39;
+    unsigned char v28;
+    unsigned char v26;
+    int v21;
+    S12 v11;
+    S12 v5;
+
+    ((Unk *)&v5)->Func_0042b7d0(0, 0);
+    (*(int *)((int)&v5 + 8)) = 0;
+    ((Unk *)&v11)->Func_0042b7d0(0, 0);
+    (*(int *)((int)&v11 + 8)) = 0;
+    v21 = Func_006b0180(a0, a1);  // lua_getn
+    v26 = 0;
+    v28 = 0;
+    *(int *)((int)&v39 + 12) = 0;
+    for (; (unsigned int)*(int *)((int)&v39 + 12) <= v21; *(int *)((int)&v39 + 12) = *(int *)((int)&v39 + 12) + 1) {
+        Func_006afa10(a0, a1, *(int *)((int)&v39 + 12));  // lua_rawgeti
+        if (Func_006af080(a0, -1) != 1) {  // lua_type
+            *(float *)((int)&v39 + 8) = 0.0f;
+            *(float *)((int)&v39 + 4) = 0.0f;
+            (*(float *)&v39) = 0.0f;
+            v45 = 1;
+            Func_006af7b0(a0, "locator");  // lua_pushstring
+            Func_006af930(a0, -2);  // lua_gettable
+            if (Func_006af080(a0, -1) == 1) {  // lua_type
+                v45 = 0;
+                Func_006aef40(a0, -2);  // lua_settop
+            }
+            if (Lua_GetLSOPosition((lua_State *)a0, -1, *(EVec3 *)&v39)) {
+                v59 = ((Unk *)&v5)->Func_00408bc0(12, 1, 0);
+                if ((v70 = v59 * 12 + (*(int *)((int)&v5 + 8)))) {
+                    *(S12 *)v70 = *(S12 *)&v39;
+                    v83 = v70;
+                } else {
+                    v83 = 0;
+                }
+                if (!v26 && Lua_GetLSOOrientation((lua_State *)a0, -1, *(EEuler *)&v91)) {
+                    (*(float *)&v92) = 0.0f;
+                    *(float *)((int)&v92 + 4) = 1.0f;
+                    *(float *)((int)&v92 + 8) = 0.0f;
+                    v94 = ((Unk *)&v91)->Func_0069bde0((int)&v93);
+                    ((Unk *)v94)->Func_004137f0((int)&v113, (int)&v92);
+                    v117 = ((Unk *)&v11)->Func_00408bc0(12, 1, 0);
+                    if ((v153 = v117 * 12 + (*(int *)((int)&v11 + 8)))) {
+                        *(S12 *)v153 = *(S12 *)&v113;
+                        v157 = v153;
+                    } else {
+                        v157 = 0;
+                    }
+                } else {
+                    v26 = 1;
+                }
+            } else {
+                GetScriptName((lua_State *)a0);
+            }
+            if (v45) {
+                Func_006aef40(a0, -2);  // lua_settop
+            }
+            if (*(int *)((int)&v39 + 12) == 0) {
+                v28 = 1;
+            }
+        } else {
+            if (*(int *)((int)&v39 + 12) != 0 && (*(int *)((int)&v39 + 12) != v21 || !v28)) {
+                GetScriptName((lua_State *)a0);
+            }
+        }
+        Func_006aef40(a0, -2);  // lua_settop
+    }
+    if (((unsigned int)(*(int *)&v5) >> 5 & 0x7ffffff) < 1) {
+        v8 = 0;
+        ((Unk *)&v11)->Func_00422920();
+        ((Unk *)&v11)->Func_00408960(0, 0);
+        ((Unk *)&v5)->Func_00422920();
+        ((Unk *)&v5)->Func_00408960(0, 0);
+        return v8;
+    }
+    if (a4 == 0) {
+        v19 = *(int *)(g_78bc20 + 28);
+        a4 = ((Unk *)v19)->Func_00507740();  // EPathManager::getNewPath
+    }
+    if (a4 != 0) {
+        v24 = *(int *)(g_78bc20 + 28);
+        v34 = ((Unk *)v24)->Func_005076d0(a4);  // EPathManager::getPathByReference
+        if (v26) {
+            v38 = 0;
+        } else {
+            v38 = K(0) * 12 + (*(int *)((int)&v11 + 8));
+        }
+        v43 = K(0) * 12 + (*(int *)((int)&v5 + 8));
+        ((ESplinePath *)v34)->setPath(a2, (unsigned int)(*(int *)&v5) >> 5 & 0x7ffffff, v43, v38, !a3);
+    }
+    v80 = a4;
+    ((Unk *)&v11)->Func_00422920();
+    ((Unk *)&v11)->Func_00408960(0, 0);
+    ((Unk *)&v5)->Func_00422920();
+    ((Unk *)&v5)->Func_00408960(0, 0);
+    return v80;
 }
 
 void Func_0059f970(int a0, int a1)

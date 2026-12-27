@@ -91,6 +91,7 @@ public:
     bool IsInterruptible(float a0);
     void DisableTrans();
     void ConvertTransMode(int a0, bool a1);
+    bool LoadEventAnim(bool a0, int a1, EEntity *entity);
     void UpdateEventAnim();
     void HACK_SetAnimCompletionName(const char *str);
     int HACK_GetAnimCompletionName();
@@ -98,6 +99,8 @@ public:
     void Part_004948a0_1();
     void Part_004948a0_2();
     void Part_004948a0_3();
+    int Part_00495850_1(int a100);
+    void Part_00495850_2();
 
     float m_0;
     int m_4;
@@ -528,6 +531,57 @@ void ESkelAnim::ConvertTransMode(int a0, bool a1)
     if (a1) {
         v5 = m_4;
         *(int *)(v5 + 20) = *(int *)(v5 + 20) & -4 | a0;
+    }
+}
+
+inline int ESkelAnim::Part_00495850_1(int a100)
+{
+    int v26;
+    *(float *)(a100 + 68) = 0.0f;
+    *(float *)(a100 + 72) = 1.0f;
+    v26 = 0;
+    for (; (unsigned int)v26 < 16; v26 = v26 + 1) {
+        ((int *)a100)[v26] = 0;
+    }
+    return a100;
+}
+
+inline void ESkelAnim::Part_00495850_2()
+{
+    int v11;
+    int v5;
+    v11 = m_3c;
+    v5 = 0;
+    for (; (unsigned int)v5 < 16; v5 = v5 + 1) {
+        ((int *)v11)[v5] = 0;
+    }
+}
+
+// ESkelAnim::LoadEventAnim(bool, int, EEntity*)
+bool ESkelAnim::LoadEventAnim(bool a0, int a1, EEntity *entity)
+{
+    int v21;
+    int v11;
+    int v5;
+
+    v5 = m_3c;
+    _aligned_free((void *)v5);
+    m_3c = 0;
+    v21 = *(int *)(m_4 + 88);
+    if (v21 != 0) {
+        v11 = (int)_aligned_malloc(88, 16);
+        m_3c = v11 != 0 ? Part_00495850_1(v11) : 0;
+        Part_00495850_2();
+        *(int *)(m_3c + 64) = Slot(*(int *)(m_4 + 88));
+        *(int *)(m_3c + 84) = (int)entity;
+        *(unsigned char *)(m_3c + 76) = a0;
+        if (a0 && a1 > 0) {
+            *(float *)(m_3c + 80) = (float)a1 / 3e+01f;
+        }
+        return true;
+    } else {
+        m_3c = 0;
+        return false;
     }
 }
 

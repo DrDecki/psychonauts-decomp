@@ -9,8 +9,11 @@ struct S20 { int m[5]; };
 struct S24 { int m[6]; };
 struct S36 { int m[9]; };
 struct S48 { int m[12]; };
+struct S56 { int m[14]; };
 struct S60 { int m[15]; };
 struct S268 { int m[67]; };
+
+__declspec(align(16)) struct A64 { int m[16]; };
 
 // globals, named after their address
 extern S12 g_7952b8_v3;
@@ -19,10 +22,14 @@ extern S12 g_7952ec_v3;
 extern char g_7933e0_c;
 extern float g_7021cc_f;
 extern float g_703cb0_f;
+extern float g_703cb4_f;
 extern float g_703cb8_f;
 extern float g_703ccc_f;
+extern float g_783240_f_a[];
+extern float g_783244_f_a[];
 extern float g_783280_f;
 extern int g_78bc20;
+extern unsigned char g_78c7f4_b;
 
 struct D_00429fc0 {
     ~D_00429fc0();
@@ -57,11 +64,16 @@ struct Unk {
     int Func_00413050(int, int);
     int Func_004130b0(int);
     int Func_00413150(float);
+    float Func_00413310();
     float Func_004134e0();
+    int Func_004136d0(int, int);
     int Func_00413970();
+    int Func_00413a90(int);
+    int Func_00413e20(int, float);
     int Func_00429fc0();
     int Func_0042a100(int);
     int Func_0042af40();
+    int Func_0042af60();
     int Func_0042b2a0(int, int, int);
     int Func_0042b500();
     int Func_0042b630(int);
@@ -95,6 +107,7 @@ struct Unk {
     int Func_004cad80();
     int Func_004d1580(int, int);
     int Func_004d15e0(int, int);
+    int Func_006a0380(float, float, float, float, float, int, int, int);
 };
 
 float Func_00401640(float, float);
@@ -117,9 +130,10 @@ public:
     int m_78;
 };
 
-class Class_0042b2a0 : public Unk {
+class Class_0042af60 : public Unk {
 public:
     int Func_0042b2a0(int a0, int a1, int a2);
+    int Func_0042b500();
     int Func_0042b630(int a0);
     int Func_0042b840(int a0, int a1, int a2);
 
@@ -127,14 +141,6 @@ public:
     int m_8;
     int m_c;
     char pad10[0x68];
-    int m_78;
-};
-
-class Class_0042b500 : public Unk {
-public:
-    int Func_0042b500();
-
-    char pad0[0x78];
     int m_78;
 };
 
@@ -319,13 +325,14 @@ public:
     int Construct();
     void Destruct();
     void SetEnabled(bool a0);
+    bool IsVisible();
     void InvalidateCachedData();
+    void UpdateCachedData();
     int GetInclusivePosition(int a0, EMeshEntity *meshEntity);
     float GetRegionVisibility(const EVec3 &vec3);
     void CleanupReferences();
     int GetInclusivePosition(const EVec3 *, EMeshEntity *);
     float GetSampleVisibility(const EVec3 &);
-    int UpdateCachedData();
 
     char pad0[0x4];
     int m_4;
@@ -354,7 +361,9 @@ public:
     void RegisterLight(ELight *light);
     void UnregisterLight(ELight *light);
     int GetLight(unsigned int a0);
+    void UpdateLights(float a0);
     void CleanupReferences();
+    void GetStrongestLights(const EBox3 &box3, int a1, unsigned int a2, ELightBlock *lightBlock, EMeshEntity *meshEntity, EMeshEntity *meshEntity2);
     void SortLightsByType(ELightBlock *lightBlock);
     int FindLightByName(const char *str, EMesh *mesh);
     void SetPsiLightColor(const EVec3 &vec3);
@@ -375,6 +384,8 @@ public:
 class EMesh : public Unk {
 public:
     int FindJoint(const char *);
+    int GetInclusiveTrans();
+    int GetInvInclusiveTrans();
     int GetJointFromID(int);
 };
 
@@ -556,13 +567,68 @@ void ELight::SetEnabled(bool a0)
     m_c = m_c & -0x10001;
 }
 
+// ELight::IsVisible()
+bool ELight::IsVisible()
+{
+    int v5;
+
+    if (!((m_c & 0x10000) && m_20 != 0.0f) || (v5 = (int)this + 20, (float)((double)*(float *)(v5 + 8) + (*(float *)(v5 + 4) + *(float *)v5)) == 0.0f)) {
+        return false;
+    }
+    return true;
+}
+
 // ELight::InvalidateCachedData()
 void ELight::InvalidateCachedData()
 {
     m_c = m_c & -0x20001;
 }
 
-int Class_0042b2a0::Func_0042b2a0(int a0, int a1, int a2)
+// ELight::UpdateCachedData()
+void ELight::UpdateCachedData()
+{
+    S24 v83;
+    S16 v70;
+    float v59;
+    S12 v45;
+    S12 v39;
+    S12 v28;
+    A64 v26;
+    A64 v21;
+    A64 v11;
+    A64 v5;
+
+    if ((m_c & 0x20000)) {
+        return;
+    }
+    memcpy((void *)&v5, (void *)&g_7933e0_c, 64);
+    if (m_4 != 0) {
+        memcpy((void *)&v11, (void *)((EMesh *)m_4)->GetInclusiveTrans(), 64);
+        memcpy((void *)&v21, (void *)((EMesh *)m_4)->GetInvInclusiveTrans(), 64);
+        ((Unk *)&v21)->Func_0042e2a0((int)&v26);
+        *(S12 *)((int)this + 0x128) = *(S12 *)((Unk *)&v11)->Func_004136d0((int)&v28, (int)this + 48);  // EMat4::TransformPoint
+        *(S12 *)((int)this + 0x134) = *(S12 *)((Unk *)&v26)->Func_004136d0((int)&v39, (int)this + 60);  // EMat4::TransformPoint
+        *(S12 *)((int)this + 0x140) = *(S12 *)((Unk *)&v26)->Func_004136d0((int)&v45, (int)this + 72);  // EMat4::TransformPoint
+    } else {
+        *(S12 *)((int)this + 0x128) = *(S12 *)((int)this + 48);
+        *(S12 *)((int)this + 0x134) = *(S12 *)((int)this + 60);
+        *(S12 *)((int)this + 0x140) = *(S12 *)((int)this + 72);
+    }
+    if (m_8 == 5) {
+        ((Unk *)(m_78 + 48))->Func_006a0380(*(float *)m_78, *(float *)(m_78 + 4), *(float *)(m_78 + 8), g_703cb0_f, *(float *)(m_78 + 16), (int)this + 0x128, (int)this + 0x134, (int)this + 0x140);
+    }
+    if (m_8 == 5) {
+        *(S24 *)((int)this + 0x14c) = *(S24 *)(m_78 + 244);
+    } else {
+        v59 = m_54;
+        *(S12 *)&v70 = *(S12 *)((int)this + 0x128);
+        (*(float *)((int)&v70 + 12)) = v59;
+        *(S24 *)((int)this + 0x14c) = *(S24 *)((Unk *)&v83)->Func_00413a90((int)&v70);
+    }
+    m_c = m_c | 0x20000;
+}
+
+int Class_0042af60::Func_0042b2a0(int a0, int a1, int a2)
 {
     S20 v80;
     S60 v43;
@@ -590,9 +656,9 @@ int Class_0042b2a0::Func_0042b2a0(int a0, int a1, int a2)
     int v11;
     S12 v5;
 
-    ((ELight *)this)->UpdateCachedData();
+    Func_0042af60();  // ELight::UpdateCachedData()
     if (m_8 == 3 && a1 != 0) {
-        ((ELight *)this)->UpdateCachedData();
+        Func_0042af60();  // ELight::UpdateCachedData()
         *(S12 *)&v83 = *(S12 *)((int)this + 0x134);
         ((Unk *)a1)->Func_00401e20(a0, ((Unk *)&v83)->Func_00401e80((int)&v91, 1e+05f));
         return a0;
@@ -627,9 +693,9 @@ int Class_0042b2a0::Func_0042b2a0(int a0, int a1, int a2)
     return a0;
 }
 
-int Class_0042b500::Func_0042b500()
+int Class_0042af60::Func_0042b500()
 {
-    ((ELight *)this)->UpdateCachedData();
+    Func_0042af60();  // ELight::UpdateCachedData()
     return m_78 + 48;
 }
 
@@ -660,7 +726,7 @@ int ELight::GetInclusivePosition(int a0, EMeshEntity *meshEntity)
     return a0;
 }
 
-int Class_0042b2a0::Func_0042b630(int a0)
+int Class_0042af60::Func_0042b630(int a0)
 {
     S48 v59;
     S12 v45;
@@ -672,9 +738,9 @@ int Class_0042b2a0::Func_0042b630(int a0)
     S12 v5;
 
     Func_0042b2a0((int)&v11, 0, 0);
-    ((ELight *)this)->UpdateCachedData();
+    Func_0042af60();  // ELight::UpdateCachedData()
     *(S12 *)&v21 = *(S12 *)((int)this + 0x134);
-    ((ELight *)this)->UpdateCachedData();
+    Func_0042af60();  // ELight::UpdateCachedData()
     *(S12 *)&v5 = *(S12 *)((int)this + 0x140);
     if (*(float *)m_78 != 0.0f) {
         ERenderer::CreatePerspectiveTexGenMatrix(a0, (int)&v11, ((Unk *)&v11)->Func_00401e20((int)&v28, ((Unk *)&v21)->Func_00401e80((int)&v26, 1e+01f)), (int)&v5, *(float *)m_78, Func_00401640(*(float *)(m_78 + 4), *(float *)(m_78 + 8)), g_703cb0_f, *(float *)(m_78 + 16));
@@ -698,7 +764,7 @@ void Class_0042b830::Func_0042b830(int a0)
 {
 }
 
-int Class_0042b2a0::Func_0042b840(int a0, int a1, int a2)
+int Class_0042af60::Func_0042b840(int a0, int a1, int a2)
 {
     S20 v113;
     S60 v94;
@@ -1076,6 +1142,79 @@ int ELightManager::GetLight(unsigned int a0)
     return ((Unk *)m_48)->Func_0042e010(a0);
 }
 
+// ELightManager::UpdateLights(float)
+void ELightManager::UpdateLights(float a0)
+{
+    int v94;
+    int v93;
+    float v92;
+    float v91;
+    float v83;
+    S24 v70;
+    S12 v59;
+    S12 v45;
+    float v39;
+    S12 v28;
+    float v26;
+    float v21;
+    int v11;
+    int v5;
+
+    v11 = 0;
+    v5 = Elem<24, 0x170>(m_48, v11);
+    for (; v11 <= *(int *)(m_48 + 20); v11 = v11 + 1, v5 = v5 + 0x170) {
+        if (!Bool((int)(*(int *)v5 != 0))) {
+            continue;
+        }
+        if (*(float *)(v5 + 104) != 0.0f) {
+            if (a0 >= *(float *)(v5 + 104)) {
+                *(S12 *)(v5 + 20) = *(S12 *)(v5 + 92);
+            } else {
+                v39 = KD(a0) / *(float *)(v5 + 104);
+                if (v39 > K(1.0f)) {
+                    v21 = 1.0f;
+                    goto L_42cc2c;
+                }
+                if (v39 < K(0.0f)) {
+                    v21 = 0.0f;
+                    goto L_42cc2c;
+                }
+                v21 = v39;
+                L_42cc2c:;
+                ((Unk *)((Unk *)(v5 + 20))->Func_00401e80((int)&v45, (float)(1.0f - v21)))->Func_00401dc0((int)&v28, ((Unk *)(v5 + 92))->Func_00401e80((int)&v59, v21));
+                *(S12 *)(v5 + 20) = *(S12 *)&v28;
+            }
+            v83 = KD(*(float *)(v5 + 104)) - a0;
+            *(float *)(v5 + 104) = v83 > K(0.0f) ? v83 : 0.0f;
+        }
+        if (*(float *)(v5 + 112) != 0.0f) {
+            if (a0 >= *(float *)(v5 + 112)) {
+                *(float *)(v5 + 32) = *(float *)(v5 + 108);
+            } else {
+                v91 = KD(a0) / *(float *)(v5 + 112);
+                if (v91 > K(1.0f)) {
+                    v26 = 1.0f;
+                    goto L_42cd2c;
+                }
+                if (v91 < K(0.0f)) {
+                    v26 = 0.0f;
+                    goto L_42cd2c;
+                }
+                v26 = v91;
+                L_42cd2c:;
+                *(float *)(v5 + 32) = *(float *)(v5 + 108) * v26 + (double)*(float *)(v5 + 32) * (1.0f - v26);
+            }
+            v92 = KD(*(float *)(v5 + 112)) - a0;
+            *(float *)(v5 + 112) = v92 > K(0.0f) ? v92 : 0.0f;
+        }
+        if ((((ELight *)v5)->IsVisible() && *(int *)(v5 + 4) != 0 && (v93 = *(int *)(v5 + 4), (*(int *)(v93 + 16) != 0 ? *(int *)(*(int *)(v93 + 16) + 20) : *(int *)(v93 + 20)) != 0)) && (v94 = *(int *)(v5 + 4), (*(int *)(v94 + 16) != 0 ? *(int *)(*(int *)(v94 + 16) + 20) : *(int *)(v94 + 20)) == *(int *)(g_78bc20 + 0x819c))) {
+            *(int *)(v5 + 12) = *(int *)(v5 + 12) | 0x100;
+        } else {
+            *(int *)(v5 + 12) = *(int *)(v5 + 12) & -0x101;
+        }
+    }
+}
+
 // ELightManager::CleanupReferences()
 void ELightManager::CleanupReferences()
 {
@@ -1089,6 +1228,222 @@ void ELightManager::CleanupReferences()
             ((Unk *)v5)->Func_0042c5b0();  // ELight::CleanupReferences()
         }
     }
+}
+
+// ELightManager::GetStrongestLights(EBox3 const&, int, unsigned int, ELightBlock*, EMeshEntity*, EMeshEntity*)
+void ELightManager::GetStrongestLights(const EBox3 &box3, int a1, unsigned int a2, ELightBlock *lightBlock, EMeshEntity *meshEntity, EMeshEntity *meshEntity2)
+{
+    S56 v46;
+    float v209;
+    S24 v205;
+    S60 v201;
+    S60 v176;
+    int v172;
+    float v167;
+    float v163;
+    float v127;
+    float v123;
+    float v88;
+    float v52;
+    S60 v216;
+    int v212;
+    int v189;
+    int v185;
+    int v181;
+    S56 v137;
+    int v133;
+    S48 v31;
+    S12 v25;
+    S12 v12;
+    S12 v7;
+    S12 v236;
+    S12 v232;
+    S12 v227;
+    S12 v223;
+    S12 v198;
+    S12 v194;
+    S12 v190;
+    S24 v148;
+    int v144;
+    int v140;
+    S12 v106;
+    S12 v102;
+    S12 v96;
+    S12 v85;
+    float v80;
+    float v43;
+    int v38;
+    int v34;
+    float v24;
+    float v19;
+    S12 v8;
+    float v157;
+    S12 v153;
+    float v117;
+    float v113;
+    float v94;
+    int v93;
+    float v92;
+    int v91;
+    int v83;
+    S12 v70;
+    S12 v59;
+    float v45;
+    int v39;
+    S12 v28;
+    float v26;
+    int v21;
+    S12 v11;
+    int v5;
+
+    *(S12 *)&v11 = g_7952b8_v3;
+    *(S12 *)&v28 = g_7952b8_v3;
+    ((Unk *)((Unk *)((int)&box3 + 12))->Func_00401dc0((int)&v25, (int)&box3))->Func_00401e80((int)&v70, 0.5f);
+    ((Unk *)&v59)->Func_0042e790((int)&box3);
+    v26 = meshEntity2 != 0 ? (v133 = *(int *)((int)meshEntity2 + 168), ((Unk *)(v133 + 28))->Func_0042e540()) : ((Unk *)&box3)->Func_0042e540();
+    v144 = (a2 & 1) ? (int)this : (int)this + 24;
+    v39 = v144;
+    v83 = 0;
+    v181 = *(int *)(v39 + 16);
+    v5 = v181;
+    v21 = ((GameApp *)g_78bc20)->GetCurrentCamera();
+    while (v5 != 0) {
+        v185 = v5;
+        v5 = *(int *)v5;
+        v93 = *(int *)(v185 + 8);
+        if (!((ELight *)v93)->IsVisible() || *(int *)(v93 + 8) == 5) {
+            continue;
+        }
+        if (!(a2 & 2) && (*(int *)(v93 + 12) & 1)) {
+            continue;
+        }
+        if (!(a2 & 1) && !(*(int *)(v93 + 12) & 1)) {
+            continue;
+        }
+        if ((*(int *)(v93 + 12) & 0x100)) {
+            if (meshEntity == 0) {
+                continue;
+            }
+        } else {
+            v34 = *(int *)(v93 + 4) != 0 ? (v189 = *(int *)(v93 + 4), *(int *)(v189 + 16) != 0 ? *(int *)(*(int *)(v189 + 16) + 20) : *(int *)(v189 + 20)) : 0;
+            if (v34 != 0 && !Bool((int)((*(int *)(v34 + 4) & 1) != 0))) {
+                continue;
+            }
+        }
+        if (!(*(int *)(v93 + 12) & 0x100) && g_78c7f4_b) {
+            continue;
+        }
+        if ((*(int *)(v93 + 12) & 8)) {
+            v38 = *(int *)(v93 + 4) != 0 ? (v212 = *(int *)(v93 + 4), *(int *)(v212 + 16) != 0 ? *(int *)(*(int *)(v212 + 16) + 20) : *(int *)(v212 + 20)) : 0;
+            if (v38 != (int)meshEntity2) {
+                continue;
+            }
+        }
+        ((Unk *)v93)->Func_0042b2a0((int)&v153, (int)&v70, (int)meshEntity);
+        ((Unk *)((Unk *)&box3)->Func_00413e20((int)&v148, 1.0f))->Func_0042e5c0((int)&v8, (int)&v153);
+        v157 = Func_00401850((int)&v153, (int)&v8);
+        if (*(float *)(v93 + 84) != g_703cb8_f && *(float *)(v93 + 84) * *(float *)(v93 + 84) < v157 && *(unsigned char *)(g_78bc20 + 164)) {
+            continue;
+        }
+        v88 = *(float *)(v93 + 20);
+        v52 = *(float *)(v93 + 24);
+        if (v88 > v52) {
+            v127 = v88;
+        } else {
+            v127 = v52;
+        }
+        v123 = *(float *)(v93 + 28);
+        v117 = v127 > v123 ? v127 : v123;
+        v24 = (*(int *)(v93 + 12) & 16) ? 1.0f : *(float *)(v93 + 32);
+        v113 = (*(int *)(v93 + 12) & 0x100) ? 1.0f : v117 * v24;
+        v92 = *(float *)(v93 + 36);
+        if (*(float *)(v93 + 40) != 0.0f) {
+            v163 = v157;
+            __asm { fld v163
+            fsqrt
+            fstp v163 }
+            v167 = v163;
+            v92 = v167 * *(float *)(v93 + 40) + v92;
+        }
+        if (*(float *)(v93 + 44) != 0.0f) {
+            v92 = v157 * *(float *)(v93 + 44) + v92;
+        }
+        if (v92 != 1.0f) {
+            v113 = v113 / v92;
+        }
+        if (v113 < g_703cb4_f) {
+            continue;
+        }
+        v94 = 1.0f;
+        if ((*(int *)(v93 + 12) & 0x200) && *(unsigned char *)(g_78bc20 + 165)) {
+            v172 = *(int *)(g_78bc20 + 0x818c);
+            v94 = (int)meshEntity == v172 ? ((ELight *)v93)->GetRegionVisibility(*(const EVec3 *)&v8) : ((ELight *)v93)->GetSampleVisibility(*(const EVec3 *)&v8);
+            if (v94 == 0.0f) {
+                continue;
+            }
+        }
+        v19 = 1.0f;
+        if (*(int *)(v93 + 8) == 4) {
+            ((Unk *)&v59)->Func_00401e20((int)&v96, (int)&v153);
+            v80 = ((Unk *)&v96)->Func_00413310();  // EVec3::Normalize
+            ((Unk *)v93)->Func_0042af60();  // ELight::UpdateCachedData()
+            *(S12 *)&v190 = *(S12 *)(v93 + 0x134);
+            ((Unk *)&v153)->Func_00401dc0((int)&v102, ((Unk *)&v190)->Func_00401e80((int)&v194, v80));
+            ((Unk *)&v102)->Func_00401e20((int)&v85, (int)&v59);
+            ((Unk *)&v85)->Func_00413310();  // EVec3::Normalize
+            ((Unk *)((Unk *)&v59)->Func_00401dc0((int)&v223, ((Unk *)&v85)->Func_00401e80((int)&v198, v45)))->Func_00401e20((int)&v106, (int)&v153);
+            ((Unk *)&v106)->Func_00413310();  // EVec3::Normalize
+            ((Unk *)v93)->Func_0042af60();  // ELight::UpdateCachedData()
+            *(S12 *)&v227 = *(S12 *)(v93 + 0x134);
+            v43 = ((EVec3 *)&v106)->Dot(*(const EVec3 *)&v227);
+            v209 = KD(KD(v43) - *(float *)(*(int *)(v93 + 116) + 8)) / *(float *)(*(int *)(v93 + 116) + 12);
+            if (v209 > K(1.0f)) {
+                v19 = 1.0f;
+                goto L_42d5be;
+            }
+            if (v209 < K(0.0f)) {
+                v19 = 0.0f;
+                goto L_42d5be;
+            }
+            v19 = v209;
+            L_42d5be:;
+            if (v19 == 0.0f) {
+                continue;
+            }
+        }
+        if (!(*(int *)(v93 + 12) & 0x100)) {
+            ((Unk *)&v11)->Func_004130b0(((Unk *)((ELight *)v93)->GetInclusivePosition((const EVec3 *)&v232, 0))->Func_00401e80((int)&v236, (float)(v94 * v19 / v92)));
+            ((Unk *)&v28)->Func_004130b0(((Unk *)((Unk *)&v153)->Func_00401e20((int)&v7, (int)&v70))->Func_00401e80((int)&v12, v113));
+        }
+        v91 = 0;
+        for (; v91 < v83; v91 = v91 + 1) {
+            if (v113 * v94 > g_783244_f_a[v91] * ((float *)((int)lightBlock + 48))[v91]) {
+                break;
+            }
+        }
+        if (v91 >= a1) {
+            continue;
+        }
+        if (v83 < a1) {
+            v83 = v83 + 1;
+        }
+        if (v91 < v83) {
+            v140 = v83 - 1;
+            for (; v140 > v91; v140 = v140 - 1) {
+                g_783244_f_a[v140] = g_783240_f_a[v140];
+                ((int *)lightBlock)[v140] = ((int *)((int)lightBlock + -4))[v140];
+                ((float *)((int)lightBlock + 48))[v140] = ((float *)((int)lightBlock + 44))[v140];
+            }
+        }
+        g_783244_f_a[v91] = v113;
+        ((int *)lightBlock)[v91] = v93;
+        ((float *)((int)lightBlock + 48))[v91] = v94;
+    }
+    ((Unk *)&v28)->Func_00413310();  // EVec3::Normalize
+    *(int *)((int)lightBlock + 96) = v83;
+    *(S12 *)((int)lightBlock + 100) = *(S12 *)&v11;
+    *(S12 *)((int)lightBlock + 112) = *(S12 *)&v28;
+    (int)lightBlock + 112;
 }
 
 // ELightManager::SortLightsByType(ELightBlock*)

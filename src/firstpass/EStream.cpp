@@ -2,6 +2,7 @@
 
 #include "firstpass.h"
 
+struct S4 { int m[1]; };
 struct S12 { int m[3]; };
 
 // globals, named after their address
@@ -38,6 +39,7 @@ public:
     int Func_006a5ed0(int a0);
     int Construct_006a5f00(const EMemFile &memFile);
     int Construct_006a5f60(const EAltMemFile &altMemFile);
+    int Construct_006a5fc0(const EArray<unsigned char> &a0);
     void Destruct();
     void Func_006a6070(int a0, int a1);
     void Func_006a60e0(int a0, int a1);
@@ -295,6 +297,20 @@ int EMemReader::Construct_006a5f60(const EAltMemFile &altMemFile)
     m_0 = (int)&g_71d808_c;
     m_10 = *(int *)((int)&altMemFile + 8);
     m_14 = *(int *)((int)&altMemFile + 12);
+    m_18 = 0;
+    m_1c = 0;
+    return (int)this;
+}
+
+// EMemReader::EMemReader(EArray<unsigned char> const&)
+int EMemReader::Construct_006a5fc0(const EArray<unsigned char> &a0)
+{
+    m_0 = (int)&g_703650_c;
+    m_4 = 0;
+    m_c = 0;
+    m_0 = (int)&g_71d808_c;
+    (*(S4 *)&m_10) = *(S4 *)((int)&a0 + 8);
+    m_14 = (unsigned int)*(int *)&a0 >> 5 & 0x7ffffff;
     m_18 = 0;
     m_1c = 0;
     return (int)this;

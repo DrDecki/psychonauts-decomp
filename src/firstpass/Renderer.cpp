@@ -15,7 +15,16 @@ extern S16 g_7952c4_v4;
 extern char g_705540_c;
 extern char g_791490_c;
 extern float g_71c828_f;
+extern float g_7914ac_f;
+extern float g_7914b0_f;
+extern float g_7914b4_f;
+extern float g_7914b8_f;
+extern float g_7914bc_f;
+extern float g_7914c0_f;
+extern float g_7914c4_f;
+extern float g_7914c8_f;
 extern int g_7914a8;
+extern int g_7914cc;
 
 struct D_0067d170 {
     ~D_0067d170();
@@ -628,6 +637,7 @@ int Func_00691d70(int, float, float, float);
 int Func_00691eb0(int, float, float, float);
 int Func_00692480(int, int, int, int);
 int Func_006924d0(int, float, float, float, float);
+int Func_00692660(int, float, float, float, float);
 int __stdcall Func_006eccd0(int);
 int Func_006ed06e(int, int, int);
 int Func_006ed156(int, int, int);
@@ -1104,12 +1114,14 @@ public:
     void GetRenderTargetDimensions(int a0, int a1);
     void SetVertexShader(unsigned int a0);
     static int CreatePerspectiveTexGenMatrix(int a0, int a1, int a2, int a3, float a4, float a5, float a6, float a7);
+    static int CreateOrthoTexGenMatrix(int a0, int a1, int a2, int a3, float a4, float a5, float a6, float a7);
     static int CreateCubemapViewMatrix(int a0, int a1);
     void ClearRenderTarget(const EVec4 &vec4, bool a1, bool a2, bool a3, float a4);
     bool SetScissorsRegion();
     void PersistDisplay();
     int GetVBlankCount();
     int invalidateRenderStates();
+    void setDefaultShaderConstants();
     void setBlendMode(ERenderState *renderState, bool a1);
     void setStencilMode(ERenderState *renderState, bool a1);
     void setShadeMode(SHADEMODE a0);
@@ -1130,9 +1142,11 @@ public:
     int CreateVertexPool(int, int, int);
     int EndPush(unsigned int *);
     int EndSwap(int);
+    int GetTextureDimensions(unsigned int, unsigned int &, unsigned int &);
     int SetRenderState(int);
     int SetTextureStages(ETextureStageState *, unsigned int);
     int SetVertexShader(int);
+    int SetVertexShaderConstant(int, const EVec4 *, int);
     int setAlphaTestCompareFunc(int);
     int setAlphaTestEnable(int);
     int setAlphaTestRefValue(int);
@@ -1149,6 +1163,7 @@ public:
     int setZBufferCompareFunc(int);
     int setZBufferEnable(int);
     int setZBufferWriteEnable(int);
+    double Part_00680190_1(float a100);
 
     int m_0;
     int m_4;
@@ -1630,6 +1645,29 @@ int ERenderer::CreatePerspectiveTexGenMatrix(int a0, int a1, int a2, int a3, flo
     return a0;
 }
 
+// ERenderer::CreateOrthoTexGenMatrix(EVec3 const&, EVec3 const&, EVec3 const&, float, float, float, float)
+int ERenderer::CreateOrthoTexGenMatrix(int a0, int a1, int a2, int a3, float a4, float a5, float a6, float a7)
+{
+    A64 v45;
+    A64 v39;
+    A64 v28;
+    A64 v26;
+    A64 v21;
+    A64 v11;
+    A64 v5;
+
+    ((Unk *)Func_00691d70((int)&v21, 0.5f, 0.5f, 0.0f))->Func_00433e50((int)&v11, Func_00691eb0((int)&v5, 0.5f, 0.5f, 1.0f));
+    Func_00692480((int)&v26, a1, a2, a3);
+    Func_00692660((int)&v28, a4, a5, a6, a7);
+    ((Unk *)((Unk *)&v11)->Func_00433e50((int)&v45, (int)&v28))->Func_00433e50((int)&v39, (int)&v26);
+    (*(float *)((int)&v39 + 8)) = 0.0f;
+    (*(float *)((int)&v39 + 24)) = 0.0f;
+    (*(float *)((int)&v39 + 40)) = 0.0f;
+    (*(float *)((int)&v39 + 56)) = 1.0f;
+    memcpy((void *)a0, (void *)&v39, 64);
+    return a0;
+}
+
 // ERenderer::CreateCubemapViewMatrix(CUBEMAPFACE)
 int ERenderer::CreateCubemapViewMatrix(int a0, int a1)
 {
@@ -1986,6 +2024,57 @@ int ERenderer::invalidateRenderStates()
     Func_006ed06e(*(int *)(v11 + 4), 0, *(int *)(v11 + 12) << 2);  // msvcr90.dll!memset
     v21 = m_15b8;
     return Func_006ed06e(*(int *)(v21 + 4), 0, *(int *)(v21 + 12) << 2);  // msvcr90.dll!memset
+}
+
+inline double ERenderer::Part_00680190_1(float a100)
+{
+    return -a100;
+}
+
+// ERenderer::setDefaultShaderConstants()
+void ERenderer::setDefaultShaderConstants()
+{
+    int v70;
+    int v59;
+    float v45;
+    float v39;
+    float v28;
+    float v26;
+    float v21;
+    float v11;
+    float v5;
+
+    if (m_598) {
+        return;
+    }
+    if (!(g_7914cc & 1)) {
+        g_7914cc = g_7914cc | 1;
+        g_7914ac_f = 0.0f;
+        g_7914b0_f = 0.0f;
+        g_7914b4_f = 0.0f;
+        g_7914b8_f = 0.0f;
+        g_7914bc_f = 1.0f;
+        g_7914c0_f = 1.0f;
+        g_7914c4_f = 1.0f;
+        g_7914c8_f = 1.0f;
+    }
+    SetVertexShaderConstant(0, (const EVec4 *)&g_7914ac_f, 2);
+    GetTextureDimensions(m_4c0, *(unsigned int *)&v70, *(unsigned int *)&v59);
+    v11 = (float)(unsigned int)v70;
+    v45 = (float)(unsigned int)v59;
+    if (m_380) {
+        if (!(m_59c & 2)) {
+            v11 = v11 * 0.5f;
+        }
+        v45 = v45 * 0.5f;
+    }
+    v5 = 1.0f;
+    v39 = Part_00680190_1(v5) / v11;
+    v28 = KD(v5) / v45;
+    v26 = 0.0f;
+    v21 = 0.0f;
+    SetVertexShaderConstant(50, (const EVec4 *)&v39, 1);
+    m_598 = 1;
 }
 
 // ERenderer::setBlendMode(ERenderState*, bool)

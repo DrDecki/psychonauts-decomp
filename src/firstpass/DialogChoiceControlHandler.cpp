@@ -15,12 +15,20 @@ struct S64 { int m[16]; };
 struct S500 { int m[125]; };
 struct S504 { int m[126]; };
 
+struct NV1_12 {
+    NV1_12() {}
+    void *operator new[](size_t size) { return _aligned_malloc(size, 16); }
+    void *operator new[](size_t size, Heap *heap) { return (void *)heap->Func_00408ca0(size, 0); }
+    Vec0 v0;
+};
+
 // globals, named after their address
 extern char g_7124cc_c;
 extern char g_786c78_c;
 extern float g_712440_f;
 extern float g_712444_f;
 extern float g_712458_f;
+extern int g_781d90;
 extern int g_786c88;
 extern int g_78bb10;
 extern int g_78bc20;
@@ -28,6 +36,13 @@ extern int g_78bc20;
 // virtual functions of classes that are not known yet, the number is the slot in the vtable
 struct V0_ii {
     virtual int Call(int);
+};
+struct V0_iiii {
+    virtual int Call(int, int, int);
+};
+struct V1_i {
+    virtual void v0();
+    virtual int Call();
 };
 struct V8_is {
     virtual void v0();
@@ -288,6 +303,7 @@ bool Func_00405db0(int);
 int Func_00536b90(int, int, int);
 int Func_006ed156(int, int, int);
 int getnextline(int);
+int getnextline(char **);
 
 class Class_00407c90 : public Unk {
 public:
@@ -368,6 +384,7 @@ public:
     void ShutdownEntities();
     void CleanupReferences();
     bool Activate(void *a0);
+    void parsePointsFromDXF(char *a0);
     void ResetDialogBubble();
     void HandleControls_Internal(Input &input);
     void PreloadLevelTexture();
@@ -435,6 +452,11 @@ class EEntity : public Unk {
 public:
     bool AttachScript(const char *, const char *, int, int, int, int);
     bool AttachScript(const char *, int, int, int, int, int);
+};
+
+class EFile : public Unk {
+public:
+    int ReadAndAlloc_006a97b0(void **);
 };
 
 class EFont : public Unk {
@@ -779,6 +801,73 @@ int getnextline(int a0)
         *(int *)a0 = *(int *)a0 + 1;
     }
     return v5;
+}
+
+// EDialogChoiceControlHandler::parsePointsFromDXF(char*)
+void EDialogChoiceControlHandler::parsePointsFromDXF(char *a0)
+{
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v26 = ((V0_iiii *)g_781d90)->Call((int)a0, 0x400, 0);
+    v5 = 0;
+    ((EFile *)v26)->ReadAndAlloc_006a97b0((void **)&v5);
+    v21 = v5;
+    ((V1_i *)v26)->Call();
+    v26 = 0;
+    v39 = 0;
+    v28 = 2;
+    v11 = 0;
+    while (v39 != 3) {
+        v59 = getnextline((char **)&v5);
+        if (v39 == 0) {
+            if (!_stricmp("AcDbSpline", (const char *)v59)) {
+                v39 = 1;
+            }
+        } else {
+            if (v39 == 1) {
+                if (!_stricmp("73", (const char *)v59)) {
+                    v59 = getnextline((char **)&v5);
+                    v11 = atoi((const char *)v59);
+                    v39 = 2;
+                }
+            } else {
+                if (v39 == 2 && !_stricmp("10", (const char *)v59)) {
+                    v39 = 3;
+                }
+            }
+        }
+    }
+    m_308 = v11;
+    m_300 = (int)new NV1_12[v11];
+    v45 = getnextline((char **)&v5);
+    *(float *)m_300 = (float)atof((const char *)v45);
+    getnextline((char **)&v5);
+    v45 = getnextline((char **)&v5);
+    *(float *)(m_300 + 4) = (float)atof((const char *)v45);
+    *(float *)(m_300 + 8) = 0.0f;
+    getnextline((char **)&v5);
+    getnextline((char **)&v5);
+    v70 = 1;
+    for (; v70 < v11; v70 = v70 + 1) {
+        getnextline((char **)&v5);
+        v45 = getnextline((char **)&v5);
+        *(float *)(v70 * 12 + m_300) = (float)atof((const char *)v45);
+        getnextline((char **)&v5);
+        v45 = getnextline((char **)&v5);
+        *(float *)(m_300 + v70 * 12 + 4) = (float)atof((const char *)v45);
+        *(float *)(m_300 + v70 * 12 + 8) = 0.0f;
+        getnextline((char **)&v5);
+        getnextline((char **)&v5);
+    }
+    delete (FR *)(v21);
 }
 
 // EDialogChoiceControlHandler::ResetDialogBubble()

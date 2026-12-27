@@ -24,6 +24,9 @@ extern char g_7035fc_c;
 extern char g_703e2c_c;
 extern char g_7832d0_c;
 extern char g_783390_c;
+extern char g_7914e4_c;
+extern char g_791518_c;
+extern char g_791528_c;
 extern char g_7933e0_c;
 extern float g_783380_f;
 extern int g_782f24;
@@ -53,15 +56,19 @@ struct V5_iif {
 
 // member functions of any class
 struct Unk {
+    int Func_00401dc0(int, int);
     int Func_00401e20(int, int);
+    int Func_00401e80(int, float);
     int Func_00408960(int, int);
     float Func_004134e0();
     int Func_004136d0(int, int);
+    int Func_004137f0(int, int);
     int Func_00413970();
     int Func_00413b50(int);
     int Func_00413c30(int);
     int Func_004156d0(int);
     unsigned char Func_004158a0(int);
+    int Func_00418c80(int, int, int, int);
     int Func_0042b500();
     int Func_0042b7d0(int, int);
     int Func_0042e2a0(int);
@@ -324,6 +331,7 @@ public:
     void onDomainSleep(bool a0);
     void onDomainChange(EDomain *domain, EDomain *domain2);
     int ReadSkelAnim(const char *str, float a1, bool a2, const ELoadAnimArgs &loadAnimArgs);
+    void DebugRenderJoint(EJoint *joint, bool a1);
     bool IsSkelAnimDone();
     void ForceLODValue(unsigned char a0);
     void SetOwnerDomain(EDomain *domain);
@@ -370,6 +378,7 @@ public:
     float GetTextureFramerate(unsigned int a0);
     void SetTextureFramerate(unsigned int a0, float a1);
     bool CopyStaticPose(EMesh *mesh, bool a1);
+    int DebugRenderJoint(int, int);
     int Destruct();
     int EnableLights(int);
     int FindJoint(const char *);
@@ -847,6 +856,107 @@ int EMesh::ReadSkelAnim(const char *str, float a1, bool a2, const ELoadAnimArgs 
         }
     }
     return v21;
+}
+
+// EMesh::DebugRenderJoint(EJoint*, bool)
+void EMesh::DebugRenderJoint(EJoint *joint, bool a1)
+{
+    int v148;
+    int v144;
+    int v140;
+    int v106;
+    int v102;
+    int v96;
+    int v85;
+    S12 v80;
+    S12 v43;
+    S12 v38;
+    S12 v34;
+    S12 v24;
+    S12 v19;
+    S12 v8;
+    S12 v157;
+    S12 v153;
+    S12 v117;
+    S12 v113;
+    S16 v94;
+    int v93;
+    S16 v92;
+    S12 v91;
+    S12 v83;
+    S12 v70;
+    S16 v59;
+    S24 v45;
+    int v39;
+    A64 v28;
+    A64 v26;
+    int v21;
+    int v11;
+    A64 v5;
+
+    v11 = ((Unk *)joint)->Func_00492b70((int)&v5);
+    v21 = GetInclusiveTrans();
+    ((Unk *)v21)->Func_00433e50((int)&v26, v11);
+    *(S64 *)&v28 = *(S64 *)(g_78bc20 + 0x240);
+    v39 = 2;
+    *(int *)((int)&v59 + 12) = (int)&v45;
+    while ((v39 = v39 - 1) >= 0) {
+        *(float *)(*(int *)((int)&v59 + 12) + 8) = 0.0f;
+        *(float *)(*(int *)((int)&v59 + 12) + 4) = 0.0f;
+        *(float *)*(int *)((int)&v59 + 12) = 0.0f;
+        *(int *)((int)&v59 + 12) = *(int *)((int)&v59 + 12) + 12;
+    }
+    (*(float *)&v59) = 0.0f;
+    *(float *)((int)&v59 + 4) = 0.0f;
+    *(float *)((int)&v59 + 8) = 0.0f;
+    *(S12 *)&v45 = *(S12 *)((Unk *)&v28)->Func_004136d0((int)&v70, (int)&v59);  // EMat4::TransformPoint
+    (*(float *)&v83) = 0.0f;
+    *(float *)((int)&v83 + 4) = 0.0f;
+    *(float *)((int)&v83 + 8) = 0.0f;
+    *(S12 *)((int)&v45 + 12) = *(S12 *)((Unk *)&v26)->Func_004136d0((int)&v91, (int)&v83);  // EMat4::TransformPoint
+    (*(float *)&v92) = 0.0f;
+    *(float *)((int)&v92 + 4) = 1.0f;
+    *(float *)((int)&v92 + 8) = 0.0f;
+    *(float *)((int)&v92 + 12) = 1.0f;
+    if (!a1) {
+        v93 = g_78bc20;
+        *(int *)((int)&v94 + 12) = v93 + 0x240;
+        memcpy((void *)*(int *)((int)&v94 + 12), (void *)&g_7933e0_c, 64);
+        ((Unk *)*(int *)(g_78bc20 + 0x1c4))->Func_00418c80((int)&v45, (int)((int)&v45 + 12), (int)&v92, 0);
+        if (K(0)) {
+            (*(float *)&v94) = 1.0f;
+            *(float *)((int)&v94 + 4) = 0.0f;
+            *(float *)((int)&v94 + 8) = 0.0f;
+            ((Unk *)&v26)->Func_004137f0((int)&v113, (int)&v94);
+            ((Unk *)*(int *)(g_78bc20 + 0x1c4))->Func_00418c80((int)((int)&v45 + 12), ((Unk *)((int)&v45 + 12))->Func_00401dc0((int)&v153, ((Unk *)&v113)->Func_00401e80((int)&v117, 3e+01f)), (int)&g_791528_c, 0);
+            (*(float *)&v157) = 0.0f;
+            *(float *)((int)&v157 + 4) = 1.0f;
+            *(float *)((int)&v157 + 8) = 0.0f;
+            ((Unk *)&v26)->Func_004137f0((int)&v8, (int)&v157);
+            ((Unk *)*(int *)(g_78bc20 + 0x1c4))->Func_00418c80((int)((int)&v45 + 12), ((Unk *)((int)&v45 + 12))->Func_00401dc0((int)&v24, ((Unk *)&v8)->Func_00401e80((int)&v19, 3e+01f)), (int)&g_791518_c, 0);
+            (*(float *)&v34) = 0.0f;
+            *(float *)((int)&v34 + 4) = 0.0f;
+            *(float *)((int)&v34 + 8) = 1.0f;
+            ((Unk *)&v26)->Func_004137f0((int)&v38, (int)&v34);
+            ((Unk *)*(int *)(g_78bc20 + 0x1c4))->Func_00418c80((int)((int)&v45 + 12), ((Unk *)((int)&v45 + 12))->Func_00401dc0((int)&v80, ((Unk *)&v38)->Func_00401e80((int)&v43, 3e+01f)), (int)&g_7914e4_c, 0);
+        }
+    }
+    v85 = g_78bc20;
+    v96 = v85 + 0x240;
+    memcpy((void *)v96, (void *)&v26, 64);
+    if (((Bits8<2, 1> *)&*(unsigned char *)((int)joint + 175))->v) {
+        v102 = (int)joint + 176;
+    } else {
+        v102 = 0;
+    }
+    v106 = v102;
+    for (; v106 != 0; v106 = ((EJoint *)v106)->GetSibling()) {
+        v140 = v106;
+        v144 = g_78bc20;
+        v148 = v144 + 0x240;
+        memcpy((void *)v148, (void *)&v26, 64);
+        DebugRenderJoint(v140, 0);
+    }
 }
 
 // EMesh::IsSkelAnimDone()

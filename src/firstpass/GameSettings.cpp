@@ -92,6 +92,9 @@ struct Unk {
     int Func_00519d00(int, unsigned char);
 };
 
+int Func_00405b90(int);
+int sprintf_safe(int, int, const char *, double);
+
 class Class_00407c90 : public Unk {
 public:
     int Func_00519c60(int a0);
@@ -143,8 +146,14 @@ public:
 
 class EGameSetting : public Unk {
 public:
-    int GetAsASCII(char *);
+    int GetAsASCII(char *a0);
     int SetFromASCII(const char *);
+
+    int m_0;
+    int m_4;
+    char pad8[0x4];
+    float m_c;
+    unsigned char m_10;
 };
 
 class EGameSettingsList : public Unk {
@@ -184,6 +193,50 @@ public:
     int m_0;
     int m_4;
 };
+
+// EGameSetting::GetAsASCII(char*) const
+int EGameSetting::GetAsASCII(char *a0)
+{
+    unsigned char v26;
+    unsigned char v21;
+    int v11;
+    S1024 v5;
+
+    (int)strncpy((char *)a0, (const char *)m_0, strlen((const char *)m_0) + 1);
+    if (m_10) {
+        (int)strncat((char *)a0, "_Alt", 4);
+    }
+    (int)strncat((char *)a0, "=", 1);
+    switch (m_4) {
+    case 1:
+        if ((*(unsigned char *)&m_c)) {
+            (int)strncat((char *)a0, "true", 4);
+        } else {
+            (int)strncat((char *)a0, "false", 5);
+        }
+        break;
+    case 2:
+        (int)_ltoa((*(int *)&m_c), (char *)(int)&v5, 10);
+        (int)strncat((char *)a0, (const char *)(int)&v5, strlen((const char *)(int)&v5));
+        break;
+    case 3:
+        sprintf_safe((int)&v5, 0x400, "%f", m_c);
+        (int)strncat((char *)a0, (const char *)(int)&v5, strlen((const char *)(int)&v5));
+        break;
+    case 4:
+        v11 = Func_00405b90((*(int *)&m_c));
+        if (v11 != 0) {
+            v26 = (int)(*(char *)v11 == 47);
+            v21 = (int)(*(char *)(v11 + strlen((const char *)v11) - 1) == 47);
+            if (v26 && v21) {
+                (int)strncat((char *)a0, (const char *)(v11 + 1), strlen((const char *)v11) - 2);
+                break;
+            }
+            (int)strncat((char *)a0, (const char *)v11, strlen((const char *)v11));
+        }
+    }
+    return (int)strncat((char *)a0, "\n", 1);
+}
 
 // EGameSettingsList::ReadSettingsFromFile(_IO_FILE*)
 void EGameSettingsList::ReadSettingsFromFile(int a0)

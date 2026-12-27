@@ -31,13 +31,23 @@ struct Unk {
     int Func_00445e40(int);
     int Func_00494c10();
     int Func_004e5d90();
+    int Func_00543930(int);
     int Func_00543ba0(int);
     int Func_005f25c0(int, float);
     int Func_00692bb0(int);
 };
 
+int Func_004135c0(int, float, int);
 int Func_005438a0(int, int, int, float);
 int Func_0069bfc0(int, int, int);
+
+class Class_00543930 : public Unk {
+public:
+    int Func_00543930(int a0);
+
+    char pad0[0x230];
+    int m_230;
+};
 
 class EControlHandler : public Unk {
 public:
@@ -187,6 +197,30 @@ int Func_005438a0(int a0, int a1, int a2, float a3)
     }
     v5 = v45;
     ((Unk *)&v11)->Func_00401e80(a0, v5);
+    return a0;
+}
+
+int Class_00543930::Func_00543930(int a0)
+{
+    S24 v91;
+    float v83;
+    int v70;
+    S12 v59;
+    int v45;
+    S12 v39;
+    S12 v28;
+    S12 v26;
+    int v21;
+    int v11;
+    S12 v5;
+
+    v45 = Func_004e5d90();
+    v21 = *(int *)(v45 + 16);
+    v11 = *(int *)(m_230 + 16);
+    *(S12 *)&v5 = *(S12 *)(v11 + 64);
+    *(S12 *)&v26 = *(S12 *)(v21 + 64);
+    v70 = ((Unk *)&v26)->Func_00401e20((int)&v28, (int)&v5);
+    ((Unk *)&v5)->Func_00401dc0(a0, Func_004135c0((int)&v39, (v83 = ((EVec3 *)v70)->Dot(*(const EVec3 *)(v11 + 224))), v11 + 224));
     return a0;
 }
 

@@ -16,6 +16,11 @@ extern int g_782f24;
 extern int g_78bc20;
 extern int g_795868;
 
+struct D_0040b430 {
+    ~D_0040b430();
+    void operator delete(void *p) { _aligned_free(p); }
+};
+
 struct D_00496050 {
     ~D_00496050();
     void operator delete(void *p) { _aligned_free(p); }
@@ -26,6 +31,7 @@ extern "C" __declspec(dllimport) int __stdcall TlsGetValue(int);
 // member functions of any class
 struct Unk {
     int Func_00408960(int, int);
+    int Func_00408bc0(int, int, int);
     int Func_00408ca0(int, int);
     int Func_00408d40(int);
     int Func_00408db0();
@@ -39,7 +45,7 @@ struct Unk {
     int Func_0040ab40();
     void Func_0040ac00(int, int, int);
     void Func_0040acc0(int, int, int);
-    int Func_0040ad50(int);
+    void Func_0040ad50(int);
     int Func_0040ae60(int);
     int Func_0040aeb0(int, int);
     int Func_0040af10(int);
@@ -57,10 +63,11 @@ class Class_00407c90 : public Unk {
 public:
     void Func_0040ac00(int a0, int a1, int a2);
     void Func_0040acc0(int a0, int a1, int a2);
+    void Func_0040ad50(int a0);
     void Func_0040afb0();
 
     int m_0;
-    char pad4[0x4];
+    int m_4;
     int m_8;
 };
 
@@ -97,14 +104,18 @@ public:
     void SafePurgeCache(bool a0);
     int SqueezeCache(bool a0);
     bool RemoveBestItem();
+    void AddToReloadQueue(ESkelAnimShared *skelAnimShared);
     int BlockOnReloadQueue();
     void Get_0040a9f0();
     int AdjustMemoryUsage(int);
     int Get_00409a40(const char *, float, unsigned int);
     int Release(int);
+    void Part_0040a640_1(int v5);
 
     int m_0;
-    char pad4[0x28];
+    char pad4[0x4];
+    int m_8;
+    char padc[0x20];
     int m_2c;
     int m_30;
 };
@@ -133,6 +144,13 @@ public:
     int Remove(const char *, void *);
     int RemoveAll();
     int RemoveFromBucket(unsigned int, unsigned int);
+};
+
+class EQueuedReloadAnim : public Unk {
+public:
+    int Construct_0040b310(const char *, unsigned int, unsigned int);
+    int Destruct();
+    bool Init_0040b510(EMemType);
 };
 
 class ESkelAnimShared : public Unk {
@@ -500,6 +518,34 @@ bool EAnimManager::RemoveBestItem()
     }
 }
 
+inline void EAnimManager::Part_0040a640_1(int v5)
+{
+    int v21;
+    v21 = m_8 + K(Func_00408bc0(4, 1, 0)) * 4;
+    v21 != 0 ? (*(int *)v21 = v5, v21) : 0;
+}
+
+// EAnimManager::AddToReloadQueue(ESkelAnimShared*)
+void EAnimManager::AddToReloadQueue(ESkelAnimShared *skelAnimShared)
+{
+    int v11;
+    int v5;
+
+    if (((Bits8<2, 1> *)&*(unsigned char *)((int)skelAnimShared + 104))->v) {
+        return;
+    }
+    v11 = (int)_aligned_malloc(68, 16);
+    v5 = v11 != 0 ? ((EQueuedReloadAnim *)v11)->Construct_0040b310((const char *)(*(int *)((int)skelAnimShared + 24)), *(int *)((int)skelAnimShared + 96), *(int *)((int)skelAnimShared + 100)) : 0;
+    if (((EQueuedReloadAnim *)v5)->Init_0040b510((EMemType)9)) {
+        ((Bits8<2, 1> *)&*(unsigned char *)((int)skelAnimShared + 104))->v = 1;
+        ((List<int> *)this)->Add(v5);
+        Space<8>();
+        return;
+    }
+    delete (D_0040b430 *)v5;
+    Space<24>();
+}
+
 // EAnimManager::BlockOnReloadQueue()
 int EAnimManager::BlockOnReloadQueue()
 {
@@ -600,6 +646,18 @@ void Class_00407c90::Func_0040acc0(int a0, int a1, int a2)
     (int)memmove((void *)(a0 * a1 + v5), (const void *)((a1 + a2) * a0 + v5), (((unsigned int)m_0 >> 5 & 0x7ffffff) - (a1 + a2)) * a0);
     ((Bits32<5, 27> *)&m_0)->v = ((unsigned int)m_0 >> 5 & 0x7ffffff) - a2;
     Func_0040ad50(a0);
+}
+
+void Class_00407c90::Func_0040ad50(int a0)
+{
+    S24 v5;
+
+    if (!((unsigned int)m_0 >> 5 & 0x7ffffff) || ((unsigned int)m_4 >> 1 & 0x7fffffff) - ((unsigned int)m_0 >> 5 & 0x7ffffff) > ((unsigned int)(((unsigned int)m_0 >> 5 & 0x7ffffff) * 3) >> 3) * 2 + 32) {
+        if (((unsigned int)m_0 >> 5 & 0x7ffffff) == ((unsigned int)m_4 >> 1 & 0x7fffffff)) {
+            return;
+        }
+        Func_00408960(a0, (unsigned int)m_0 >> 5 & 0x7ffffff);
+    }
 }
 
 int EFileStream::Func_0040ae60(int a0)

@@ -11,11 +11,14 @@ struct S28 { int m[7]; };
 struct S32 { int m[8]; };
 struct S36 { int m[9]; };
 struct S48 { int m[12]; };
+struct S52 { int m[13]; };
 struct S60 { int m[15]; };
+struct S64 { int m[16]; };
 
 __declspec(align(16)) struct A64 { int m[16]; };
 
 // globals, named after their address
+extern S12 g_7952b8_v3;
 extern S16 g_791508_v4;
 extern S16 g_791518_v4;
 extern char g_782f80_c;
@@ -33,6 +36,8 @@ extern int g_7832b8;
 extern int g_78bc1c;
 extern int g_78bc20;
 extern int g_795868;
+extern unsigned char g_7832a0_b;
+extern unsigned char g_7832a1_b;
 extern unsigned char g_793520_b;
 
 // virtual functions of classes that are not known yet, the number is the slot in the vtable
@@ -61,12 +66,18 @@ struct Unk {
     int Func_004130b0(int);
     int Func_00413410(int);
     float Func_004134e0();
+    int Func_00413610(int, int, int, int);
     int Func_004136d0(int, int);
     int Func_004137f0(int, int);
     int Func_00413970();
+    int Func_004139f0(int, float);
+    int Func_00413b50(int);
+    int Func_00413e20(int, float);
     int Func_00418770(int, int);
     int Func_00418c80(int, int, int, int);
     int Func_00418c90(int, int, int, int);
+    int Func_00418ca0(int, int, int, int);
+    int Func_00418cb0(int, int);
     int Func_00420ce0();
     int Func_00422920();
     int Func_004304e0();
@@ -88,7 +99,9 @@ struct Unk {
     int Func_00433d10(int, int);
     void Func_00433e00(int);
     int Func_00433e50(int, int);
+    int Func_00692760(int);
     int Func_006927c0(int);
+    int Func_00693100();
     int Func_0069b070(int);
     int Func_0069bc40(int, int);
 };
@@ -106,10 +119,12 @@ int Func_00434ef0(int);
 int Func_00435070(int);
 int Func_00435260(int);
 int Func_006932d0(int, int, int);
+int Func_0069c750(int, int, int);
 int Func_006aef20(int);
 int Func_006af600(int, float);
 int Func_006ed06e(int, int, int);
 bool TestIntersection(const ESphere &, const ELineCollision &, bool);
+int ToTransform(int, float, int, int);
 bool FindIntersection_004333b0(int, int, int, int, int, int);
 bool FindIntersection_004334f0(int, int, int, int, int);
 int Lua_GetFrameInfo(lua_State *);
@@ -275,8 +290,10 @@ public:
     float GetT_00430620(const EHitResult &hitResult);
     float GetT_00430690(unsigned int a0, float a1);
     int SetRadius(float a0);
+    void RecalculateBounds(bool a0);
     int CheckForIntersection_00430dd0(const ESphere &sphere, int a1);
     int CheckForIntersection_00430fa0(const ELine3 &line3, int a1);
+    void RequestRender(const EMat4 &mat4);
     void RequestRenderSpline(const EVec3 &vec3, float a1, float a2, float a3);
     int ParametricToSegment(float a0, int a1, int a2);
     void ParametricToInfoTCB(float a0, int a1, int a2, int a3, unsigned int *a4);
@@ -310,6 +327,11 @@ public:
     int m_e8;
     int m_ec;
     unsigned char m_f0;
+};
+
+class EMat3 : public Unk {
+public:
+    int GetEigenStuff(float *, EVec3 *);
 };
 
 class EScriptObject : public Unk {
@@ -429,11 +451,141 @@ float ELineCollision::GetT_00430690(unsigned int a0, float a1)
     return *(float *)v5 * a1 + (double)*(float *)v11 * (1.0f - a1);
 }
 
+// ToTransform(float, EVec3 const&, EMat3 const&)
+int ToTransform(int a0, float a1, int a2, int a3)
+{
+    A64 v70;
+    S52 v59;
+    int v45;
+    S36 v39;
+    S36 v28;
+    S36 v26;
+    S36 v21;
+    S12 v11;
+    float v5;
+
+    v5 = 1.0f / a1;
+    ((Unk *)a2)->Func_00401e80((int)&v11, v5);
+    ((Unk *)((Unk *)a3)->Func_00433c40((int)&v39, v5))->Func_00433d10((int)&v28, ((Unk *)Func_0069c750((int)&v26, (int)&v11, (int)&v11))->Func_00433c40((int)&v21, -1.0f));
+    v45 = 3;
+    (*(int *)((int)&v59 + 12)) = (int)((int)&v59 + 16);
+    while ((v45 = v45 - 1) >= 0) {
+        *(float *)((*(int *)((int)&v59 + 12)) + 8) = 0.0f;
+        *(float *)((*(int *)((int)&v59 + 12)) + 4) = 0.0f;
+        *(float *)(*(int *)((int)&v59 + 12)) = 0.0f;
+        (*(int *)((int)&v59 + 12)) = (*(int *)((int)&v59 + 12)) + 12;
+    }
+    ((EMat3 *)&v28)->GetEigenStuff((float *)&v59, (EVec3 *)((int)((int)&v59 + 16)));
+    ((Unk *)&v70)->Func_00413610((int)((int)&v59 + 16), (int)((int)&v59 + 28), (int)((int)&v59 + 40), (int)&v11);
+    ((Unk *)&v70)->Func_00693100();
+    memcpy((void *)a0, (void *)&v70, 64);
+    return a0;
+}
+
 // ELineCollision::SetRadius(float)
 int ELineCollision::SetRadius(float a0)
 {
     m_4 = a0;
     return RecalculateBounds(1);
+}
+
+// ELineCollision::RecalculateBounds(bool)
+void ELineCollision::RecalculateBounds(bool a0)
+{
+    S24 v24;
+    S12 v19;
+    int v8;
+    S12 v157;
+    S24 v153;
+    int v117;
+    int v113;
+    A64 v94;
+    int v93;
+    int v92;
+    A64 v91;
+    S36 v83;
+    S36 v70;
+    S12 v59;
+    S12 v45;
+    int v39;
+    S20 v28;
+    S36 v26;
+    S16 v21;
+    int v11;
+    S24 v5;
+
+    if (!((unsigned int)m_bc >> 5 & 0x7ffffff)) {
+        *(float *)((int)&v5 + 8) = 0.0f;
+        *(float *)((int)&v5 + 4) = 0.0f;
+        (*(float *)&v5) = 0.0f;
+        v11 = (int)((int)&v5 + 12);
+        *(float *)(v11 + 8) = 0.0f;
+        *(float *)(v11 + 4) = 0.0f;
+        *(float *)v11 = 0.0f;
+        *(S12 *)&v5 = g_7952b8_v3;
+        *(S12 *)(K((int)&v5) + 12) = g_7952b8_v3;
+        UNUSED(1);
+        *(S24 *)((int)this + 8) = *(S24 *)&v5;
+        return;
+    }
+    if (!a0) {
+        *(float *)((int)&v21 + 12) = 0.0f;
+        (*(float *)&v21) = 0.0f;
+        *(float *)((int)&v21 + 4) = 0.0f;
+        *(float *)((int)&v21 + 8) = 0.0f;
+        (*(float *)&v26) = 0.0f;
+        *(float *)((int)&v26 + 4) = 0.0f;
+        *(float *)((int)&v26 + 8) = 0.0f;
+        *(float *)((int)&v26 + 12) = 0.0f;
+        (*(float *)((int)&v26 + 16)) = 0.0f;
+        *(float *)((int)((int)&v26 + 16) + 4) = 0.0f;
+        *(float *)((int)((int)&v26 + 16) + 8) = 0.0f;
+        *(float *)((int)((int)&v26 + 16) + 12) = 0.0f;
+        (*(float *)((int)&v26 + 32)) = 0.0f;
+        *(int *)((int)&v28 + 12) = (int)this + 188;
+        (*(int *)((int)&v28 + 16)) = 0;
+        for (; Bool((int)((unsigned int)(*(int *)((int)&v28 + 16)) < ((unsigned int)*(int *)*(int *)((int)&v28 + 12) >> 5 & 0x7ffffff))); (*(int *)((int)&v28 + 16)) = (*(int *)((int)&v28 + 16)) + 1) {
+            (*(float *)&v28) = 0.0f;
+            *(float *)((int)&v28 + 4) = 1.0f;
+            *(float *)((int)&v28 + 8) = 0.0f;
+            if (((unsigned int)m_c8 >> 5 & 0x7ffffff)) {
+                v39 = (*(int *)((int)&v28 + 16));
+                *(S12 *)&v28 = *(S12 *)(m_d0 + v39 * 12);
+            }
+            ((Unk *)((*(int *)((int)&v28 + 16)) * 12 + *(int *)(*(int *)((int)&v28 + 12) + 8)))->Func_00401dc0((int)&v45, (int)&v28);
+            ((Unk *)((*(int *)((int)&v28 + 16)) * 12 + *(int *)(*(int *)((int)&v28 + 12) + 8)))->Func_00401e20((int)&v59, (int)&v28);
+            *(float *)((int)&v21 + 12) = *(float *)((int)&v21 + 12) + 1.0f;
+            ((Unk *)&v21)->Func_004130b0((int)&v45);
+            ((Unk *)&v26)->Func_00433e00(Func_0069c750((int)&v70, (int)&v45, (int)&v45));
+            *(float *)((int)&v21 + 12) = *(float *)((int)&v21 + 12) + 1.0f;
+            ((Unk *)&v21)->Func_004130b0((int)&v59);
+            ((Unk *)&v26)->Func_00433e00(Func_0069c750((int)&v83, (int)&v59, (int)&v59));
+        }
+        v92 = ToTransform((int)&v91, *(float *)((int)&v21 + 12), (int)&v21, (int)&v26);
+        v93 = (int)this + 96;
+        memcpy((void *)v93, (void *)v92, 64);
+        v113 = ((Unk *)((int)this + 96))->Func_00692760((int)&v94);
+        v117 = (int)this + 32;
+        memcpy((void *)v117, (void *)v113, 64);
+    }
+    *(float *)((int)&v153 + 8) = 0.0f;
+    *(float *)((int)&v153 + 4) = 0.0f;
+    (*(float *)&v153) = 0.0f;
+    *(int *)((int)&v157 + 8) = (int)((int)&v153 + 12);
+    *(float *)(*(int *)((int)&v157 + 8) + 8) = 0.0f;
+    *(float *)(*(int *)((int)&v157 + 8) + 4) = 0.0f;
+    *(float *)*(int *)((int)&v157 + 8) = 0.0f;
+    *(S12 *)&v153 = g_7952b8_v3;
+    *(S12 *)((int)&v153 + K(12)) = g_7952b8_v3;
+    *(S24 *)((int)this + 8) = *(S24 *)&v153;
+    (*(int *)&v157) = (int)this + 188;
+    *(int *)((int)&v157 + 4) = 0;
+    for (; Bool((int)((unsigned int)*(int *)((int)&v157 + 4) < ((unsigned int)*(int *)(*(int *)&v157) >> 5 & 0x7ffffff))); *(int *)((int)&v157 + 4) = *(int *)((int)&v157 + 4) + 1) {
+        v8 = *(int *)((int)&v157 + 4) * 12 + *(int *)((*(int *)&v157) + 8);
+        ((Unk *)((int)this + 32))->Func_004136d0((int)&v19, v8);  // EMat4::TransformPoint
+        ((Unk *)((int)this + 8))->Func_00413b50((int)&v19);
+    }
+    *(S24 *)((int)this + 8) = *(S24 *)((Unk *)((int)this + 8))->Func_00413e20((int)&v24, m_4);
 }
 
 // ELineCollision::CheckForIntersection(ESphere const&, EHitResult*)
@@ -526,6 +678,78 @@ int ELineCollision::CheckForIntersection_00430fa0(const ELine3 &line3, int a1)
     *(unsigned short *)(a1 + 18) = v21;
     *(int *)(a1 + 36) = 0;
     return a1;
+}
+
+// ELineCollision::RequestRender(EMat4 const&)
+void ELineCollision::RequestRender(const EMat4 &mat4)
+{
+    S24 v19;
+    S12 v8;
+    A64 v157;
+    S12 v153;
+    int v117;
+    int v113;
+    int v94;
+    int v93;
+    S12 v92;
+    int v91;
+    S16 v83;
+    int v70;
+    float v59;
+    S12 v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    S12 v11;
+    A64 v5;
+
+    *(S64 *)&v5 = *(S64 *)&mat4;
+    (*(float *)&v11) = 0.0f;
+    *(float *)((int)&v11 + 4) = 1.0f;
+    *(float *)((int)&v11 + 8) = 0.0f;
+    ((Unk *)((int)&v5 + 48))->Func_004130b0((int)&v11);
+    if (m_4 > 0.0f && g_7832a0_b) {
+        v21 = 0;
+        for (; (unsigned int)v21 < ((unsigned int)m_bc >> 5 & 0x7ffffff); v21 = v21 + 1) {
+            if ((unsigned int)v21 < ((unsigned int)m_b0 >> 5 & 0x7ffffff) && *(unsigned char *)(m_b8 + v21)) {
+                v26 = (int)&g_791528_c;
+            } else {
+                v26 = (int)this + 160;
+            }
+            v28 = v26;
+            v39 = v21 * 12 + m_c4;
+            ((Unk *)&v5)->Func_004136d0((int)&v45, v39);  // EMat4::TransformPoint
+            v59 = m_4;
+            v70 = g_78bc1c;
+            *(S12 *)&v83 = *(S12 *)&v45;
+            (*(float *)((int)&v83 + 12)) = v59;
+            ((Unk *)v70)->Func_00418cb0((int)&v83, v28);
+        }
+    }
+    v91 = K(0) * 12 + m_c4;
+    ((Unk *)&v5)->Func_004136d0((int)&v92, v91);  // EMat4::TransformPoint
+    v93 = 1;
+    for (; (unsigned int)v93 < ((unsigned int)m_bc >> 5 & 0x7ffffff); v93 = v93 + 1) {
+        if ((unsigned int)(v93 - 1) < ((unsigned int)m_b0 >> 5 & 0x7ffffff) && *(unsigned char *)(m_b8 + v93 + -1)) {
+            v94 = (int)&g_791528_c;
+        } else {
+            v94 = (int)this + 160;
+        }
+        v113 = v94;
+        v117 = v93 * 12 + m_c4;
+        ((Unk *)&v5)->Func_004136d0((int)&v153, v117);  // EMat4::TransformPoint
+        ((Unk *)g_78bc1c)->Func_00418c80((int)&v92, (int)&v153, v113, 0);
+        *(S12 *)&v92 = *(S12 *)&v153;
+    }
+    if (g_7832a1_b) {
+        ((Unk *)&v5)->Func_00433e50((int)&v157, (int)this + 96);
+        ((Unk *)g_78bc1c)->Func_00418ca0((int)this + 8, (int)&v157, (int)this + 160, 0);
+        (*(float *)&v8) = 3.0f;
+        *(float *)((int)&v8 + 4) = 3.0f;
+        *(float *)((int)&v8 + 8) = 3.0f;
+        ((Unk *)g_78bc1c)->Func_00418ca0(((Unk *)&v19)->Func_004139f0((int)&v8, -3.0f), (int)&v157, (int)&g_791538_c, 0);
+    }
 }
 
 // ELineCollision::RequestRenderSpline(EVec3 const&, float, float, float)

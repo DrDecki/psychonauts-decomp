@@ -12,6 +12,7 @@ struct S60 { int m[15]; };
 
 // globals, named after their address
 extern S12 g_7831cc_v3;
+extern char g_7831cc_c;
 extern float g_7037c8_f;
 extern float g_7831d8_f;
 extern int g_78bc20;
@@ -54,6 +55,7 @@ struct Unk {
     bool Func_0041bf70(int, int);
     bool Func_0041bf70(int, unsigned char);
     int Func_0041c0e0(int, int);
+    int Func_0044d800(int);
 };
 
 int Func_0041b4c0(int, int);
@@ -176,6 +178,11 @@ public:
     float m_3c;
 };
 
+class DFMath : public Unk {
+public:
+    static bool TestIntersection_00695fe0(const ESphere &, const EBox3 &);
+};
+
 class EDecal : public Unk {
 public:
     int Construct();
@@ -207,6 +214,7 @@ public:
     void AddDecal(unsigned int a0, const EVec3 &vec3, const EVec3 &vec3_2, const EVec3 &vec3_3, float a4, unsigned int a5, const EVec4 *vec4, const EVec2 *vec2, int a8, float a9);
     int AttachDecal(unsigned int a0, const ECollide &collide, const EVec3 &vec3, float a3, unsigned int a4, const EVec4 *vec4, const EVec2 *vec2, int a7, float a8, float a9);
     void attachDecalToDomain(EDecal *decal, EDomain *domain);
+    void attachDecalToMesh(EDecal *decal, EMesh *mesh);
     void RemoveDecal(unsigned int a0);
     void ExpireDecal(unsigned int a0);
     unsigned char RemoveReferences(EMesh *mesh, unsigned int a1);
@@ -214,7 +222,8 @@ public:
     void generateVertices(VERTEX_1TEX_DIFF *vERTEX_1TEX_DIFF, EDecal *decal);
     void CleanupReferences();
     int attachDecalToDomain(int, int);
-    int attachDecalToMesh(EDecal *, EMesh *);
+    int attachDecalToMesh(int, int);
+    bool setupMeshFrag(EDecal *, EMeshFrag *, int, unsigned int *);
 
     int m_0;
     int m_4;
@@ -402,7 +411,7 @@ int EDecalManager::AttachDecal(unsigned int a0, const ECollide &collide, const E
     g_7831d8_f = (float)(double)RetF(sqrt(v8));
     v26 = (int)&g_7831cc_v3;
     if (*(int *)(v11 + 64) != 0) {
-        attachDecalToMesh((EDecal *)v11, (EMesh *)(*(int *)(v11 + 68)));
+        attachDecalToMesh(v11, *(int *)(v11 + 68));
     }
     v19 = *(int *)(g_78bc20 + 0x1cc);
     v21 = *(int *)(K(*(int *)v19) + 0x168);
@@ -433,7 +442,7 @@ void EDecalManager::attachDecalToDomain(EDecal *decal, EDomain *domain)
         v11 = *(int *)v11;
         v21 = *(int *)(v39 + 8);
         if (((Bits8<0, 1> *)&*(unsigned char *)(v21 + 148))->v) {
-            attachDecalToMesh(decal, (EMesh *)v21);
+            attachDecalToMesh((int)decal, v21);
         }
     }
     v45 = *(int *)((int)domain + 20);
@@ -445,6 +454,32 @@ void EDecalManager::attachDecalToDomain(EDecal *decal, EDomain *domain)
         v70 = *(unsigned char *)(v26 + 72);
         if (!v70) {
             attachDecalToDomain((int)decal, v26);
+        }
+    }
+}
+
+// EDecalManager::attachDecalToMesh(EDecal*, EMesh*)
+void EDecalManager::attachDecalToMesh(EDecal *decal, EMesh *mesh)
+{
+    S24 v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v5 = 0;
+    for (; (unsigned int)v5 < ((unsigned int)*(int *)((int)mesh + 60) >> 5 & 0x7ffffff) && *(int *)((int)decal + 84) < 40; v5 = v5 + 1) {
+        v11 = ((int *)*(int *)((int)mesh + 68))[v5];
+        if (DFMath::TestIntersection_00695fe0(*(const ESphere *)&g_7831cc_c, *(const EBox3 *)(((Unk *)v11)->Func_0044d800((int)&v28)))) {
+            setupMeshFrag(decal, (EMeshFrag *)v11, 0, 0);
+        }
+    }
+    UNUSED(this);
+    v21 = 0;
+    for (; (unsigned int)v21 < ((unsigned int)*(int *)((int)mesh + 72) >> 5 & 0x7ffffff); v21 = v21 + 1) {
+        v26 = ((int *)*(int *)((int)mesh + 80))[v21];
+        if (((Bits8<0, 1> *)&*(unsigned char *)(v26 + 148))->v) {
+            attachDecalToMesh((int)decal, v26);
         }
     }
 }

@@ -2,6 +2,8 @@
 
 #include "firstpass.h"
 
+struct S12 { int m[3]; };
+
 struct D_004298e0 {
     ~D_004298e0();
     void operator delete(void *p) { _aligned_free(p); }
@@ -13,6 +15,7 @@ struct Unk {
     int Func_00429810(const char *, int, int, int);
     int Func_00429810(int, int, int, int);
     int Func_004298e0();
+    int Func_00429980();
     void Func_00429b50(int);
     int Func_00429b80(int);
     int Func_00429bb0(int);
@@ -21,6 +24,7 @@ struct Unk {
 };
 
 int Func_006ed06e(int, int, int);
+int Func_006ed156(int, int, int);
 
 class Class_004297f0 : public Unk {
 public:
@@ -47,6 +51,22 @@ public:
     int m_2c;
 };
 
+class Class_00429980 : public Unk {
+public:
+    int Func_00429980();
+
+    char pad0[0xc];
+    int m_c;
+    int m_10;
+    int m_14;
+    int m_18;
+    char pad1c[0x4];
+    int m_20;
+    int m_24;
+    int m_28;
+    int m_2c;
+};
+
 class Class_00429b50 : public Unk {
 public:
     void Func_00429b50(int a0);
@@ -66,6 +86,7 @@ class EHaloManager : public Unk {
 public:
     void Init();
     void Shutdown();
+    int AddHalo(unsigned int a0, const EVec3 &vec3, float a2, float a3, const EVec3 *vec3_2, EMesh *mesh);
     void DeleteHalo(unsigned int a0);
     void PreprocessAll();
     void DrawAll();
@@ -103,6 +124,32 @@ void EHaloManager::Shutdown()
     m_4 = 0;
     delete (D_004298e0 *)m_0;
     m_0 = 0;
+}
+
+// EHaloManager::AddHalo(unsigned int, EVec3 const&, float, float, EVec3 const*, EMesh*)
+int EHaloManager::AddHalo(unsigned int a0, const EVec3 &vec3, float a2, float a3, const EVec3 *vec3_2, EMesh *mesh)
+{
+    float v39;
+    float v28;
+    float v26;
+    int v21;
+    int v11;
+    int v5;
+
+    if (a0 == 0 || *(int *)(m_0 + 16) == 16) {
+        return 0;
+    }
+    v11 = ((Unk *)m_0)->Func_00429980();
+    v5 = ((Unk *)m_0)->Func_00429b80(v11);
+    *(int *)(v5 + 4) = a0;
+    *(S12 *)(v5 + 8) = *(S12 *)&vec3;
+    *(float *)(v5 + 20) = a2;
+    *(float *)(v5 + 24) = a3;
+    v21 = vec3_2 != 0 ? (int)vec3_2 : (v39 = 1.0f, v28 = 1.0f, v26 = 1.0f, (int)&v39);
+    *(S12 *)(v5 + 28) = *(S12 *)v21;
+    *(int *)(v5 + 40) = (int)mesh;
+    *(unsigned char *)(v5 + 64) = 0;
+    return v11;
 }
 
 // EHaloManager::DeleteHalo(unsigned int)
@@ -174,6 +221,61 @@ void EHaloManager::ResetFrame()
         _aligned_free((void *)v21);
         m_18 = 0;
     }
+}
+
+int Class_00429980::Func_00429980()
+{
+    int v91;
+    S12 v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    if (m_10 == m_c && (m_2c & 1)) {
+        v26 = m_c << 1;
+        v70 = m_28;
+        v39 = (int)_aligned_malloc(v26 * 68, 16);
+        v21 = v39;
+        if (v21 != 0) {
+            Func_006ed156(v21, m_18, m_c * 68);  // msvcr90.dll!memcpy
+            v45 = m_18;
+            _aligned_free((void *)v45);
+            m_18 = v21;
+            v28 = m_c;
+            for (; v28 < v26; v28 = v28 + 1) {
+                *(int *)(v28 * 68 + m_18) = 0;
+            }
+            m_c = v26;
+        }
+    }
+    v5 = m_20;
+    v11 = v5 * 68 + m_18;
+    for (; v5 < m_c; v5 = v5 + 1, v11 = v11 + 68) {
+        if (Bool((int)(*(int *)v11 != 0))) {
+            continue;
+        }
+        v59 = v11;
+        v59 != 0 ? ((Unk *)v59)->Func_00429c90() : 0;
+        v91 = m_24;
+        m_24 = m_24 + 1;
+        *(int *)v11 = K(v91 << 16 | v5 & 0xffff);
+        if (m_24 == 0) {
+            m_24 = -0x8000;
+        }
+        m_10 = m_10 + 1;
+        m_20 = v5 + 1;
+        if (m_14 < v5) {
+            m_14 = v5;
+        }
+        return *(int *)v11;
+    }
+    return 0;
 }
 
 void Class_00429b50::Func_00429b50(int a0)

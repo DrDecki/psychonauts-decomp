@@ -5,8 +5,10 @@
 struct S8 { int m[2]; };
 struct S12 { int m[3]; };
 struct S16 { int m[4]; };
+struct S20 { int m[5]; };
 struct S32 { int m[8]; };
 struct S60 { int m[15]; };
+struct S64 { int m[16]; };
 
 __declspec(align(16)) struct A64 { int m[16]; };
 
@@ -17,9 +19,11 @@ extern char g_77f374_c;
 extern char g_7933e0_c;
 extern double g_703698_d;
 extern double g_78ba98_d;
+extern float g_7038d8_f;
 extern float g_7084dc_f;
 extern float g_78ba8c_f;
 extern float g_78baa0_f;
+extern int g_77e8fc;
 extern int g_77e900;
 extern int g_77ecfc;
 extern int g_78bc20;
@@ -31,9 +35,14 @@ struct X0_isd {
 
 // member functions of any class
 struct Unk {
+    int Func_00401dc0(int, int);
     int Func_00401e20(int, int);
+    int Func_00401e80(int, float);
     float Func_00413530();
     int Func_004136d0(int, int);
+    int Func_004137f0(int, int);
+    int Func_00433b50(int, int);
+    int Func_00433e50(int, int);
     int Func_00445e40(int);
     int Func_00445f40(int);
     int Func_00466d50();
@@ -43,19 +52,26 @@ struct Unk {
     int Func_004d5ef0();
     int Func_004d5f10(int);
     int Func_004d78a0();
+    int Func_004da090(int, int);
     int Func_004da090(int, unsigned char);
     bool Func_004da2e0(int);
+    unsigned char Func_004da2e0(unsigned char);
     int Func_004da990(int);
     int Func_004e5d70();
     int Func_004e5d90();
     int Func_00610420(int, float);
     int Func_00692760(int);
+    int Func_006927c0(int);
+    int Func_00692bb0(int);
     int Func_0069f320(int, int);
     int Func_0069f650(int);
 };
 
+int Func_004135c0(int, float, int);
 int Func_004d9aa0(int, int);
+int Func_005cfee0(int, const char *, int, int, const char *, double);
 int Func_005cfee0(int, const char *, int, int, int);
+int Func_0069bf40(int, int, int, int);
 float NormalizeAngle(float);
 
 class Class_004d78a0 : public Unk {
@@ -78,6 +94,11 @@ public:
     unsigned char m_351;
 };
 
+class Class_004da2e0 : public Unk {
+public:
+    unsigned char Func_004da2e0(unsigned char a0);
+};
+
 class ECantileverControlHandler : public Unk {
 public:
     int Construct(GameApp *gameApp);
@@ -85,6 +106,7 @@ public:
     int Func_004d5ee0();
     int Func_004d5ef0();
     int Func_004d5f10(int a0);
+    bool Activate(void *a0);
     bool Deactivate();
     void CleanupReferences();
     void AddEnergy(float a0);
@@ -94,6 +116,7 @@ public:
     void Detach(int a0);
     void setAnimState(float a0, bool a1, float a2);
     int DrawDebug(DisplayTextHelper &displayTextHelper);
+    int InitCantileverTrans();
     bool UpdateCantileverInfo(const EHitResult *);
     int setAnimState(float, int, float);
 
@@ -116,13 +139,16 @@ public:
     int m_280;
     char pad284[0x4c];
     unsigned char m_2d0;
-    char pad2d1[0x7b];
+    char pad2d1[0x77];
+    float m_348;
     float m_34c;
     unsigned char m_350;
-    char pad351[0x3];
+    unsigned char m_351;
+    char pad352[0x2];
     int m_354;
     unsigned char m_358;
-    char pad359[0x7];
+    char pad359[0x3];
+    float m_35c;
     float m_360;
     float m_364;
     float m_368;
@@ -130,6 +156,7 @@ public:
 
 class EControlHandler : public Unk {
 public:
+    bool Activate(void *);
     int Construct(GameApp *);
     int ControlsNeedBothHands(int);
     bool Deactivate();
@@ -137,17 +164,36 @@ public:
     int Detach_IgnoreEntity(EEntity *, float);
     int GetCurrentAnim(int);
     bool InAction(int);
+    bool interpToPosition(int, float, int);
 };
 
 class EEntity : public Unk {
 public:
+    int PlaySoundCue(int, int, int);
     int SetEntityFlag(int, int);
 };
 
 class EMeshEntity : public Unk {
 public:
     int LoadAnim(const char *, float, int, int);
+    bool SetNewActionEx_00440b30(int, int, int, int);
     int removeAllSkelAnimsWithPriority(int, float);
+};
+
+class EPhysics : public Unk {
+public:
+    int AddEffectiveAnimationVelocity();
+    unsigned char PointCheck_0046cae0(const EMat4 &, EVec3 *, float *);
+    unsigned char SetAbsPosition(int, int);
+    unsigned char SetAbsRotation_0046f400(int, int);
+    int SetBase(int, int);
+    bool SetRelPosition(int, int);
+};
+
+class ESkelAnim : public Unk {
+public:
+    int DisableTrans();
+    int GetName();
 };
 
 class ESkeleton : public Unk {
@@ -161,9 +207,19 @@ public:
     int SetRazPosition(float);
 };
 
+class EVec3 : public Unk {
+public:
+    float Dot(const EVec3 &);
+};
+
 class GameApp : public Unk {
 public:
     unsigned char SetControlHandler(CONTROL_HANDLER_TYPE, void *);
+};
+
+class animState_t : public Unk {
+public:
+    int Init();
 };
 
 // ECantileverControlHandler::ECantileverControlHandler(GameApp*)
@@ -227,6 +283,322 @@ int ECantileverControlHandler::Func_004d5f10(int a0)
         _aligned_free((void *)(int)this);
     }
     return (int)this;
+}
+
+// ECantileverControlHandler::Activate(void*)
+bool ECantileverControlHandler::Activate(void *a0)
+{
+    int v114;
+    int v110;
+    int v67;
+    int v58;
+    int v56;
+    S12 v54;
+    S12 v48;
+    int v46;
+    S12 v209;
+    float v205;
+    S12 v201;
+    S12 v176;
+    S12 v172;
+    S12 v167;
+    S12 v163;
+    S12 v127;
+    S16 v123;
+    int v88;
+    int v52;
+    int v216;
+    S20 v212;
+    int v189;
+    int v185;
+    int v181;
+    int v137;
+    S20 v133;
+    int v31;
+    int v25;
+    int v12;
+    int v7;
+    S20 v236;
+    int v232;
+    int v227;
+    int v223;
+    int v198;
+    S20 v194;
+    int v190;
+    int v148;
+    int v144;
+    int v140;
+    S20 v106;
+    S12 v102;
+    A64 v96;
+    S16 v85;
+    float v80;
+    float v43;
+    S12 v38;
+    S12 v34;
+    S12 v24;
+    int v19;
+    int v8;
+    unsigned char v157;
+    S16 v153;
+    float v117;
+    float v113;
+    float v94;
+    float v93;
+    S12 v92;
+    S12 v91;
+    S12 v83;
+    S12 v70;
+    float v59;
+    S12 v45;
+    S12 v39;
+    S12 v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+    int v208;
+    int v204;
+    int v200;
+    int v179;
+    int v175;
+    int v171;
+    int v168;
+    int v164;
+    unsigned char v160;
+    int v126;
+    int v122;
+    S12 v82;
+    A64 v78;
+    int v71;
+    int v68;
+    int v51;
+    int v30;
+    int v29;
+
+    v29 = (int)a0;
+    if (v29 == 0 || !Bool((int)(*(int *)v29 == 0xca1771))) {
+        return false;
+    }
+    m_358 = 0;
+    ((EControlHandler *)this)->Activate((void *)v29);
+    Func_004e5d90();
+    ((EControlHandler *)this)->ControlsNeedBothHands(1);
+    v30 = Func_004e5d90();
+    v51 = *(int *)(v30 + 16);
+    m_280 = *(int *)(v29 + 4);
+    m_2d0 = (int)(*(int *)(v29 + 8) != 0);
+    InitCantileverTrans();
+    UpdateCantileverInfo((const EHitResult *)(*(int *)(v29 + 8)));
+    v68 = *(int *)(m_280 + 16);
+    ((EPhysics *)v51)->SetBase(v68, 0);
+    v71 = 0;
+    for (; v71 < 5; v71 = v71 + 1) {
+        *(int *)((int)this + v71 * 12 + 0x230) = 0;
+    }
+    *(S64 *)&v78 = *(S64 *)(v51 + 16);
+    v122 = Func_004da090((int)&v82, 0);
+    (*(float *)((int)&v78 + 48)) = *(float *)v122;
+    *(float *)((int)((int)&v78 + 48) + 4) = *(float *)(v122 + 4);
+    *(float *)((int)((int)&v78 + 48) + 8) = *(float *)(v122 + 8);
+    v126 = m_280;
+    *(int *)(v51 + 252) = v126;
+    *(float *)(v51 + 0x100) = 0.0f;
+    v160 = ((EPhysics *)v51)->PointCheck_0046cae0(*(const EMat4 *)&v78, 0, 0);
+    *(int *)(v51 + 252) = 0;
+    *(float *)(v51 + 0x100) = 0.0f;
+    if (v160) {
+        return false;
+    }
+    m_35c = 0.0f;
+    m_35c = 0.0f;
+    m_360 = 0.0f;
+    *(int *)(v51 + 160) = 0;
+    v164 = v51 + 148;
+    v168 = K(0) >> 5;
+    v171 = 1 << (K(0) & 31);
+    ((int *)v164)[v168] = ~v171 & ((int *)v164)[v168];
+    v175 = v51 + 148;
+    v179 = K(21) >> 5;
+    v200 = 1 << (K(21) & 31);
+    ((int *)v175)[v179] = ~v200 & ((int *)v175)[v179];
+    v204 = v51 + 148;
+    v208 = K(18) >> 5;
+    v5 = 1 << (K(18) & 31);
+    ((int *)v204)[v208] = ((int *)v204)[v208] | v5;
+    v11 = v51 + 148;
+    v21 = K(58) >> 5;
+    v26 = 1 << (K(58) & 31);
+    ((int *)v11)[v21] = ((int *)v11)[v21] | v26;
+    *(S12 *)&v28 = *(S12 *)(v51 + 200);
+    (*(float *)&v39) = 1.0f;
+    *(float *)((int)&v39 + 4) = 0.0f;
+    *(float *)((int)&v39 + 8) = 0.0f;
+    ((Unk *)((int)this + 0x2e0))->Func_004137f0((int)&v45, (int)&v39);
+    ((Unk *)((Unk *)&v28)->Func_00401e20((int)&v91, ((Unk *)&v45)->Func_00401e80((int)&v83, (v59 = ((EVec3 *)&v45)->Dot(*(const EVec3 *)&v28)))))->Func_00433b50((int)&v70, 0);
+    ((EPhysics *)v51)->AddEffectiveAnimationVelocity();
+    ((Unk *)v51)->Func_00466d50();
+    *(S12 *)&v92 = *(S12 *)(v51 + 104);
+    v93 = ((EVec3 *)&v70)->Dot(*(const EVec3 *)&v92);
+    v94 = v93 / 6e+01f * g_78ba8c_f;
+    v113 = -g_7038d8_f;
+    if (v94 > v113) {
+        v117 = v94;
+    } else {
+        v117 = v113;
+    }
+    if (v117 < g_7038d8_f) {
+        *(float *)((int)&v153 + 12) = v117;
+    } else {
+        *(float *)((int)&v153 + 12) = 6e+02f;
+    }
+    m_368 = *(float *)((int)&v153 + 12);
+    m_364 = -m_368 * 0.05f;
+    (*(float *)&v153) = 0.0f;
+    *(float *)((int)&v153 + 4) = 0.0f;
+    *(float *)((int)&v153 + 8) = 0.0f;
+    *(S12 *)(v51 + 104) = *(S12 *)&v153;
+    v157 = 0;
+    v8 = ((EControlHandler *)this)->GetCurrentAnim(0);
+    if (v8 != 0 && !strncmp((const char *)((ESkelAnim *)v8)->GetName(), "tight", 5)) {
+        v157 = 1;
+    }
+    v19 = ((EControlHandler *)this)->GetCurrentAnim(0);
+    if (v19 != 0 && !v157) {
+        Func_004da090((int)&v24, 0);
+        *(S12 *)&v34 = *(S12 *)(v51 + 64);
+        ((Unk *)&v24)->Func_00401e20((int)&v38, (int)&v34);
+        v43 = -(*(float *)&v38);
+        v80 = -*(float *)((int)&v38 + 4);
+        *(float *)((int)&v85 + 12) = -*(float *)((int)&v38 + 8);
+        (*(float *)&v85) = v43;
+        *(float *)((int)&v85 + 4) = v80;
+        *(float *)((int)&v85 + 8) = *(float *)((int)&v85 + 12);
+        ((Unk *)(v51 + 16))->Func_006927c0((int)&v96);
+        ((Unk *)&v96)->Func_004137f0((int)&v102, (int)&v85);
+        ((Unk *)v19)->Func_00494c10();
+        *(S12 *)(v19 + 20) = *(S12 *)&v102;
+        ((Bits8<1, 1> *)&*(unsigned char *)(v19 + 15))->v = 1;
+        ((Unk *)v19)->Func_00494c10();
+        SetAt<Bits8<5, 1>, 72>(v19, 1);
+        ((ESkelAnim *)v19)->DisableTrans();
+        ((EPhysics *)v51)->SetAbsPosition((int)&v24, 1);
+    }
+    ((animState_t *)((int)this + 0x230))->Init();
+    (*(float *)&v106) = 0.0f;
+    *(int *)((int)&v106 + 4) = 0;
+    *(int *)((int)&v106 + 8) = -1;
+    (*(unsigned char *)((int)&v106 + 12)) = 0;
+    (*(unsigned char *)((int)&v106 + 13)) = 0;
+    (*(int *)((int)&v106 + 16)) = 0;
+    v140 = ((EMeshEntity *)v30)->LoadAnim("Anims/DartNew/CantFwdPoses.jan", 0.0f, 0, (int)&v106);
+    *(int *)((int)this + K(0) * 12 + 0x230) = v140;
+    v144 = *(int *)((int)this + K(0) * 12 + 0x230);
+    ((Unk *)v144)->Func_00494c10();
+    SetAt<Bits8<5, 1>, 72>(v144, 1);
+    v148 = *(int *)((int)this + K(0) * 12 + 0x230);
+    ((Unk *)v148)->Func_00494c10();
+    SetAt<Bits8<4, 1>, 72>(v148, 1);
+    v190 = *(int *)((int)this + K(0) * 12 + 0x230);
+    ((Bits8<1, 1> *)&*(unsigned char *)(v190 + 72))->v = 1;
+    (*(float *)&v194) = 0.0f;
+    *(int *)((int)&v194 + 4) = 0;
+    *(int *)((int)&v194 + 8) = -1;
+    (*(unsigned char *)((int)&v194 + 12)) = 0;
+    (*(unsigned char *)((int)&v194 + 13)) = 0;
+    (*(int *)((int)&v194 + 16)) = 0;
+    v198 = ((EMeshEntity *)v30)->LoadAnim("Anims/DartNew/CantBkwdPoses.jan", 0.0f, 0, (int)&v194);
+    *(int *)((int)this + K(1) * 12 + 0x230) = v198;
+    v223 = *(int *)((int)this + K(1) * 12 + 0x230);
+    ((Unk *)v223)->Func_00494c10();
+    SetAt<Bits8<4, 1>, 72>(v223, 1);
+    v227 = *(int *)((int)this + K(1) * 12 + 0x230);
+    ((Unk *)v227)->Func_00494c10();
+    SetAt<Bits8<5, 1>, 72>(v227, 1);
+    v232 = *(int *)((int)this + K(1) * 12 + 0x230);
+    ((Bits8<1, 1> *)&*(unsigned char *)(v232 + 72))->v = 1;
+    (*(float *)&v236) = 0.0f;
+    *(int *)((int)&v236 + 4) = 0;
+    *(int *)((int)&v236 + 8) = -1;
+    (*(unsigned char *)((int)&v236 + 12)) = 0;
+    (*(unsigned char *)((int)&v236 + 13)) = 0;
+    (*(int *)((int)&v236 + 16)) = 0;
+    v7 = ((EMeshEntity *)v30)->LoadAnim("Anims/DartNew/Cantbreathe.jan", 0.0f, 1, (int)&v236);
+    *(int *)((int)this + K(2) * 12 + 0x230) = v7;
+    v12 = *(int *)((int)this + K(2) * 12 + 0x230);
+    ((Unk *)v12)->Func_00494c10();
+    SetAt<Bits8<4, 1>, 72>(v12, 1);
+    v25 = *(int *)((int)this + K(2) * 12 + 0x230);
+    ((Unk *)v25)->Func_00494c10();
+    SetAt<Bits8<5, 1>, 72>(v25, 0);
+    v31 = *(int *)((int)this + K(2) * 12 + 0x230);
+    ((Bits8<1, 1> *)&*(unsigned char *)(v31 + 72))->v = 1;
+    (*(float *)&v133) = 0.0f;
+    *(int *)((int)&v133 + 4) = 0;
+    *(int *)((int)&v133 + 8) = -1;
+    (*(unsigned char *)((int)&v133 + 12)) = 0;
+    (*(unsigned char *)((int)&v133 + 13)) = 0;
+    (*(int *)((int)&v133 + 16)) = 0;
+    v137 = ((EMeshEntity *)v30)->LoadAnim("Anims/DartNew/CantShimmyRight.jan", 0.0f, 1, (int)&v133);
+    *(int *)((int)this + K(3) * 12 + 0x230) = v137;
+    v181 = *(int *)((int)this + K(3) * 12 + 0x230);
+    ((Unk *)v181)->Func_00494c10();
+    SetAt<Bits8<4, 1>, 72>(v181, 1);
+    v185 = *(int *)((int)this + K(3) * 12 + 0x230);
+    ((Unk *)v185)->Func_00494c10();
+    SetAt<Bits8<5, 1>, 72>(v185, 0);
+    v189 = *(int *)((int)this + K(3) * 12 + 0x230);
+    ((Bits8<1, 1> *)&*(unsigned char *)(v189 + 72))->v = 1;
+    (*(float *)&v212) = 0.0f;
+    *(int *)((int)&v212 + 4) = 0;
+    *(int *)((int)&v212 + 8) = -1;
+    (*(unsigned char *)((int)&v212 + 12)) = 0;
+    (*(unsigned char *)((int)&v212 + 13)) = 0;
+    (*(int *)((int)&v212 + 16)) = 0;
+    v216 = ((EMeshEntity *)v30)->LoadAnim("Anims/DartNew/CantShimmyLeft.jan", 0.0f, 1, (int)&v212);
+    *(int *)((int)this + K(4) * 12 + 0x230) = v216;
+    v52 = *(int *)((int)this + K(4) * 12 + 0x230);
+    ((Unk *)v52)->Func_00494c10();
+    SetAt<Bits8<4, 1>, 72>(v52, 1);
+    v88 = *(int *)((int)this + K(4) * 12 + 0x230);
+    ((Unk *)v88)->Func_00494c10();
+    SetAt<Bits8<5, 1>, 72>(v88, 0);
+    *(int *)((int)&v123 + 12) = *(int *)((int)this + K(4) * 12 + 0x230);
+    ((Bits8<1, 1> *)&*(unsigned char *)(*(int *)((int)&v123 + 12) + 72))->v = 1;
+    m_26c = 0.0f;
+    m_270 = 0.0f;
+    m_27c = 1.0f;
+    m_274 = 0.0f;
+    m_278 = 1.0f;
+    ((EMeshEntity *)v30)->SetNewActionEx_00440b30(g_77e8fc, 0, 1, 0);
+    ((EEntity *)v30)->PlaySoundCue(*(int *)(g_78bc20 + 0x8400), 1, 0);
+    *(float *)((int)&v123 + 8) = 0.0f;
+    *(float *)((int)&v123 + 4) = 0.0f;
+    (*(float *)&v123) = 0.0f;
+    if (m_2d0) {
+        *(S12 *)&v127 = *(S12 *)(v51 + 64);
+        *(S12 *)&v123 = *(S12 *)((Unk *)((Unk *)Func_004d78a0())->Func_00610420((int)&v167, m_348))->Func_00401e20((int)&v163, (int)&v127);
+    } else {
+        *(S12 *)&v172 = *(S12 *)(v51 + 64);
+        *(S12 *)&v123 = *(S12 *)((Unk *)((int)this + 0x310))->Func_00401e20((int)&v176, (int)&v172);
+    }
+    *(S12 *)&v201 = *(S12 *)(v51 + 224);
+    *(S12 *)&v123 = *(S12 *)Func_004135c0((int)&v209, (v205 = ((EVec3 *)&v123)->Dot(*(const EVec3 *)&v201)), (int)&v201);
+    v46 = *(int *)(v30 + 16);
+    *(S12 *)&v48 = *(S12 *)(v46 + 64);
+    v56 = ((Unk *)&v48)->Func_00401dc0((int)&v54, (int)&v123);
+    v58 = *(int *)(v30 + 16);
+    ((EPhysics *)v58)->SetRelPosition(v56, 1);
+    v67 = *(int *)(m_280 + 12);
+    if (v67 != 0) {
+        v110 = *(int *)(v30 + 12);
+        v114 = *(int *)(m_280 + 12);
+        Func_005cfee0(v114, "PlayerAttach", v110, 0, "f", -m_368);
+    }
+    m_350 = 0;
+    m_351 = 0;
+    m_34c = 0.0f;
+    return true;
 }
 
 // ECantileverControlHandler::Deactivate()
@@ -439,6 +811,50 @@ int Class_004da090::Func_004da090(int a0, unsigned char a1)
     }
     *(S12 *)a0 = *(S12 *)&v11;
     return a0;
+}
+
+unsigned char Class_004da2e0::Func_004da2e0(unsigned char a0)
+{
+    A64 v94;
+    A64 v93;
+    float v91;
+    S16 v83;
+    S12 v70;
+    S16 v59;
+    int v45;
+    S12 v39;
+    S12 v28;
+    S12 v26;
+    S12 v21;
+    int v11;
+    int v5;
+
+    v5 = Func_004e5d90();
+    v11 = *(int *)(v5 + 16);
+    Func_004da090((int)&v21, a0);
+    *(S12 *)&v26 = *(S12 *)(v11 + 64);
+    ((Unk *)&v21)->Func_00401e20((int)&v28, (int)&v26);
+    v45 = ((Unk *)&v28)->Func_00433b50((int)&v39, 0);
+    *(float *)((int)&v59 + 12) = ((EVec3 *)v45)->Dot(*(const EVec3 *)(v11 + 224));
+    if (a0) {
+        ((EControlHandler *)this)->interpToPosition((int)&v21, 1e+02f, 1);
+    } else {
+        ((EPhysics *)v11)->SetAbsPosition((int)&v21, 1);
+    }
+    (*(float *)&v59) = 1.0f;
+    *(float *)((int)&v59 + 4) = 0.0f;
+    *(float *)((int)&v59 + 8) = 0.0f;
+    ((Unk *)((int)this + 0x2e0))->Func_004137f0((int)&v70, (int)&v59);
+    Func_0069bf40((int)&v83, v11 + 212, (int)&v70, v11 + 224);
+    v91 = (*(float *)((int)&v83 + 12));
+    *(int *)&v91 = *(int *)&v91 & 0x7fffffff;
+    if (v91 > 9e+01f) {
+        (*(float *)((int)&v83 + 12)) = NormalizeAngle(((*(float *)((int)&v83 + 12)) + 1.8e+02f));
+    }
+    memcpy((void *)&v93, (void *)&g_7933e0_c, 64);
+    ((Unk *)&v93)->Func_00692bb0((int)&v83);
+    ((Unk *)&v93)->Func_00433e50((int)&v94, v11 + 16);
+    return ((EPhysics *)v11)->SetAbsRotation_0046f400((int)&v94, 0);
 }
 
 // ECantileverControlHandler::DismountToTightrope()

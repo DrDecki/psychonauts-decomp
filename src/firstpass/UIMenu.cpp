@@ -17,6 +17,7 @@ struct S248 { int m[62]; };
 struct S256 { int m[64]; };
 struct S260 { int m[65]; };
 struct S264 { int m[66]; };
+struct S296 { int m[74]; };
 struct S304 { int m[76]; };
 struct S500 { int m[125]; };
 struct S504 { int m[126]; };
@@ -48,6 +49,16 @@ struct D_0064f590 {
     void operator delete(void *p) { _aligned_free(p); }
 };
 
+struct D_006570d0 {
+    ~D_006570d0();
+    void operator delete(void *p) { _aligned_free(p); }
+};
+
+struct D_0066b8e0 {
+    ~D_0066b8e0();
+    void operator delete(void *p) { _aligned_free(p); }
+};
+
 // virtual functions of classes that are not known yet, the number is the slot in the vtable
 struct V0_i {
     virtual int Call();
@@ -55,6 +66,11 @@ struct V0_i {
 struct V1_ii {
     virtual void v0();
     virtual int Call(int);
+};
+struct V2_i {
+    virtual void v0();
+    virtual void v1();
+    virtual int Call();
 };
 struct V3_i {
     virtual void v0();
@@ -458,6 +474,7 @@ struct Unk {
     int Func_00657160();
     int Func_00657190();
     int Func_00658280();
+    int Func_00659fa0();
     int Func_0065b990();
     int Func_0065cf80();
     int Func_00662d10(float);
@@ -679,6 +696,7 @@ public:
 
 class E2DLinesManager : public Unk {
 public:
+    int DrawCurve(EVec3 *, int, int, float, const EVec4 &, unsigned int, const int *, const float *);
     int DrawLine(int, int, int, int, float, int, int);
 };
 
@@ -806,6 +824,7 @@ class ELevelPage : public Unk {
 public:
     int Construct();
     int initLevelDirectory();
+    void freeLevelSeparatorMem();
     void sortMenuItemsToLevelSeparator();
     int Shutdown();
     void ResetMenuSelection();
@@ -813,21 +832,23 @@ public:
     void IncrementMenuSelectionRow();
     void DecrementMenuSelectionRow();
     int RenderMenu();
+    void DrawMenu();
     void StartUp(EMenuPage *menuPage);
     int ReInit();
     void ItemSelected();
     int GoBack();
     int RefreshLevelMenu();
     int addSpecifiedLevelsToList(ELevelSeparator *, int &);
-    int freeLevelSeparatorMem();
     int setupLastPlayedLevelPrefs();
+    int Part_00659fa0_1(int a100);
 
     int m_0;
     char pad4[0x78];
     unsigned char m_7c;
     char pad7d[0x67];
     int m_e4;
-    char pade8[0x8];
+    float m_e8;
+    char padec[0x4];
     int m_f0;
     int m_f4;
     char padf8[0xc];
@@ -838,12 +859,20 @@ public:
     int m_138;
     char pad13c[0x4];
     int m_140;
-    char pad144[0xc];
+    int m_144;
+    char pad148[0x4];
+    int m_14c;
     float m_150;
     float m_154;
     int m_158;
     int m_15c;
     unsigned char m_160;
+    char pad161[0xfd];
+    unsigned char m_25e;
+    char pad25f[0x11];
+    int m_270;
+    char pad274[0xc];
+    int m_280;
 };
 
 class EListBase : public Unk {
@@ -852,6 +881,8 @@ public:
     int Construct(int);
     int Destruct();
     int FindIndex(unsigned int);
+    int RemoveAll();
+    int RemoveTail();
 };
 
 class ELoadGamePage : public Unk {
@@ -872,6 +903,7 @@ class EMainPage : public Unk {
 public:
     int Construct();
     int ResetAllMenuSelection();
+    void Shutdown();
     int GoBack();
     void RefreshLevelMenu();
     void StartGame();
@@ -984,6 +1016,7 @@ public:
     int Construct();
     void SetPos(float a0, float a1);
     void Startup(float a0);
+    int Render(float a0);
 
     float m_0;
     float m_4;
@@ -1051,6 +1084,11 @@ public:
     unsigned char m_252;
     char pad253[0x1];
     int m_254;
+};
+
+class EPCOptionsPage : public Unk {
+public:
+    int Destruct();
 };
 
 class EPlaybackPage : public Unk {
@@ -2645,6 +2683,56 @@ int EMainPage::ResetAllMenuSelection()
     return ((V15_i *)m_158)->Call();
 }
 
+struct Del_00656ea0_1
+{
+    ~Del_00656ea0_1()
+    {
+        int v26;
+        v26 = (int)this + 0x134;
+        ((Unk *)v26)->Func_00663890();
+        ((Unk *)v26)->Func_00408960(0, 0);
+    }
+    void operator delete(void *p) { _aligned_free(p); }
+};
+
+struct Del_00656ea0_2
+{
+    ~Del_00656ea0_2()
+    {
+        int v28;
+        v28 = (int)this + 0x138;
+        ((Unk *)v28)->Func_00485280();
+        ((Unk *)v28)->Func_00408960(0, 0);
+    }
+    void operator delete(void *p) { _aligned_free(p); }
+};
+
+// EMainPage::Shutdown()
+void EMainPage::Shutdown()
+{
+    ((EListBase *)((int)this + 0x134))->RemoveAll();
+    if (m_158 != 0) {
+        ((V2_i *)m_158)->Call();
+        delete (Del_00656ea0_1 *)m_158;
+        m_158 = 0;
+    }
+    if (m_150 != 0) {
+        ((V2_i *)m_150)->Call();
+        delete (D_0066b8e0 *)m_150;
+        m_150 = 0;
+    }
+    if (m_14c != 0) {
+        ((V2_i *)m_14c)->Call();
+        delete (D_006570d0 *)m_14c;
+        m_14c = 0;
+    }
+    if (m_154 != 0) {
+        ((V2_i *)m_154)->Call();
+        Space<48>();
+        delete (Del_00656ea0_2 *)m_154;
+    }
+}
+
 int Class_006570d0::Func_006570d0()
 {
     int v21;
@@ -2959,6 +3047,44 @@ int Func_00659d00(int a0, int a1)
     return _stricmp((const char *)v26, (const char *)v21);
 }
 
+inline int ELevelPage::Part_00659fa0_1(int a100)
+{
+    ((EListBase *)(a100 + 4))->Destruct();
+    if ((K(1) & 1)) {
+        _aligned_free((void *)a100);
+    }
+    return a100;
+}
+
+// ELevelPage::freeLevelSeparatorMem()
+void ELevelPage::freeLevelSeparatorMem()
+{
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v39 = m_280;
+    v5 = v39;
+    while (v5 != 0) {
+        v45 = v5;
+        v5 = *(int *)v5;
+        v11 = *(int *)(v45 + 8);
+        while (!Bool((int)(*(int *)(v11 + 4) == 0))) {
+            v21 = ((EListBase *)(v11 + 4))->RemoveTail();
+            _aligned_free((void *)v21);
+        }
+    }
+    while (!Bool((int)(m_270 == 0))) {
+        v28 = ((EListBase *)((int)this + 0x270))->RemoveTail();
+        v26 = v28;
+        v26 != 0 ? Part_00659fa0_1(v26) : 0;
+    }
+}
+
 // ELevelPage::sortMenuItemsToLevelSeparator()
 void ELevelPage::sortMenuItemsToLevelSeparator()
 {
@@ -2974,7 +3100,7 @@ void ELevelPage::sortMenuItemsToLevelSeparator()
     unsigned char v11;
     unsigned char v5;
 
-    freeLevelSeparatorMem();
+    Func_00659fa0();  // ELevelPage::freeLevelSeparatorMem()
     m_e4 = 0;
     v28 = 0;
     for (; (unsigned int)v28 < ((unsigned int)m_138 >> 5 & 0x7ffffff); v28 = v28 + 1) {
@@ -3021,7 +3147,7 @@ int ELevelPage::freeLevelDirectory()
         }
     }
     ((Unk *)v21)->Func_00408960(0x100, 0);
-    freeLevelSeparatorMem();
+    Func_00659fa0();  // ELevelPage::freeLevelSeparatorMem()
     return ((V15_i *)this)->Call();
 }
 
@@ -3053,6 +3179,358 @@ void ELevelPage::DecrementMenuSelectionRow()
 int ELevelPage::RenderMenu()
 {
     return ((V0_i *)this)->Call();
+}
+
+// ELevelPage::DrawMenu()
+void ELevelPage::DrawMenu()
+{
+    float v209;
+    float v205;
+    int v201;
+    float v176;
+    int v172;
+    int v167;
+    int v163;
+    int v127;
+    int v123;
+    int v88;
+    int v52;
+    S8 v216;
+    float v212;
+    float v189;
+    float v185;
+    float v181;
+    float v137;
+    float v133;
+    float v31;
+    float v25;
+    float v12;
+    float v7;
+    float v236;
+    float v232;
+    float v227;
+    float v223;
+    int v198;
+    float v194;
+    float v190;
+    float v148;
+    float v144;
+    int v140;
+    float v106;
+    float v102;
+    float v96;
+    float v85;
+    float v80;
+    float v43;
+    float v38;
+    float v34;
+    float v24;
+    float v19;
+    float v8;
+    float v157;
+    int v153;
+    float v117;
+    float v113;
+    float v94;
+    float v93;
+    int v92;
+    int v91;
+    int v83;
+    S16 v70;
+    S16 v59;
+    S16 v45;
+    int v39;
+    int v28;
+    unsigned char v26;
+    unsigned char v21;
+    unsigned char v11;
+    unsigned char v5;
+    int v208;
+    S256 v204;
+    int v200;
+    int v179;
+    S16 v175;
+    int v171;
+    int v168;
+    unsigned char v164;
+    unsigned char v160;
+    unsigned char v126;
+    unsigned char v122;
+    int v82;
+    int v78;
+    unsigned char v71;
+    int v68;
+    float v51;
+    float v30;
+    float v29;
+    float v219;
+    float v215;
+    float v211;
+    float v188;
+    float v184;
+    float v180;
+    S16 v138;
+    int v134;
+    int v130;
+    unsigned char v89;
+    unsigned char v65;
+    unsigned char v60;
+    unsigned char v37;
+    int v32;
+    int v20;
+    S16 v9;
+    S16 v237;
+    float v233;
+    float v226;
+    float v222;
+    float v197;
+    int v193;
+    float v149;
+    float v145;
+    float v141;
+    float v109;
+    float v105;
+    float v101;
+    float v84;
+    float v81;
+    int v79;
+    float v76;
+    float v57;
+    float v49;
+    float v17;
+    float v13;
+    float v158;
+    float v154;
+    float v150;
+    float v116;
+    float v112;
+    int v42;
+    int v40;
+    int v10;
+    int v4;
+    int v2;
+    S296 v207;
+    unsigned char v203;
+    S8 v178;
+    float v174;
+    float v170;
+    int v169;
+    float v165;
+    float v161;
+    float v129;
+    float v125;
+    float v121;
+    unsigned char v77;
+    float v18;
+    float v16;
+
+    v165 = 1.2e+02f;
+    v161 = 6e+01f;
+    v121 = 3e+01f;
+    v233 = 0.0f;
+    v226 = 0.0f;
+    v40 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(m_f4, 0);
+    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetTextureDimensions(v40, *(unsigned int *)&v10, *(unsigned int *)&v4);
+    v129 = 0.0f;
+    v125 = 0.0f;
+    v212 = 6.4e+02f / (float)(unsigned int)v10;
+    v189 = 4.8e+02f / (float)(unsigned int)v4;
+    v222 = v212;
+    v197 = v189;
+    v170 = m_e8;
+    v42 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(m_f4, 0);
+    ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(v42, v170, 0.0f, 0, (const EBox2 *)&g_7915fc_c, 0, (const EVec2 *)&v129, (const EVec2 *)&v222, 0.0f, 0, 0, 0, 0);
+    v193 = ((EListBase *)(g_78bc20 + 0x20c))->FindIndex(*(int *)(g_78bc20 + 0x83ac) - 1);
+    v2 = *(int *)(v193 + 8);
+    v105 = 252.0f;
+    v101 = 103.0f;
+    v84 = 0.0f;
+    v81 = 255.0f;
+    v13 = 87.0f;
+    v158 = 34.0f;
+    v154 = 0.0f;
+    v150 = 255.0f;
+    ((Unk *)&v105)->Func_005061a0(255.0f);
+    ((Unk *)&v13)->Func_005061a0(255.0f);
+    v77 = 0;
+    v169 = 0;
+    v169 = 0;
+    for (; v169 < (int)((unsigned int)m_144 >> 5 & 0x7ffffff); v169 = v169 + 1) {
+        (int)strncpy((char *)(int)&v207, (const char *)((v169 << 8) + m_14c), 0x12b);
+        v203 = 0;
+        v92 = *(unsigned char *)(m_14c + (v169 << 8) + 255) ? (v117 = 0.8f, v113 = 0.8f, v94 = 0.8f, v93 = 1.0f, (int)&v117) : (int)&v105;
+        *(S16 *)&v237 = *(S16 *)v92;
+        v153 = *(unsigned char *)(m_14c + (v169 << 8) + 255) ? (v24 = 0.5f, v19 = 0.5f, v8 = 0.5f, v157 = 1.0f, (int)&v24) : (int)&v13;
+        *(S16 *)&v9 = *(S16 *)v153;
+        v20 = (int)strchr((const char *)(int)&v207, 46);
+        if (v20 != 0) {
+            *(unsigned char *)v20 = 0;
+        }
+        if (v169 > m_134 - 1) {
+            v52 = m_e4;
+            if (v169 < m_134 + (v52 < 10 ? v52 : 10)) {
+                v77 = 1;
+                v134 = (int)this + 240;
+                v130 = v169;
+                v89 = 0;
+                v65 = 0;
+                v32 = 0;
+                if (v169 == m_f0) {
+                    v161 = v161 + v121;
+                    v38 = 1.1f;
+                    v34 = 1.1f;
+                    ((EFont *)v2)->DisplayText2(v165, v161, (int)&v207, 1, (int)&v237, (int)&v9, (int)&v38, 1, 0.0f, 0, 0, 0.0f, (int)&v138);
+                    v233 = v165;
+                    v226 = v161;
+                    (int)strncpy((char *)((int)this + 0x160), (const char *)((v169 << 8) + m_14c), 254);
+                    m_25e = 0;
+                } else {
+                    v161 = v161 + v121;
+                    v80 = 1.0f;
+                    v43 = 1.0f;
+                    ((EFont *)v2)->DisplayText2(v165, v161, (int)&v207, 1, (int)&v9, (int)&v237, (int)&v80, 1, 0.0f, 0, 0, 0.0f, (int)&v138);
+                }
+            }
+        }
+    }
+    if (v77) {
+        v161 = v161 + 15.0f;
+        v184 = 6e+01f;
+        v180 = v161;
+        v211 = 5.9e+02f;
+        v188 = v161;
+        v215 = 0.5f;
+        v51 = 1.0f;
+        v30 = 0.0f;
+        v29 = 0.0f;
+        v219 = 1.0f;
+        ((E2DLinesManager *)*(int *)(g_78bc20 + 0x8c84))->DrawLine(*(int *)&v184, *(int *)&v180, *(int *)&v211, *(int *)&v188, v215, (int)&v51, 20);
+        v161 = v161 + 15.0f;
+    }
+    v88 = m_280;
+    v193 = v88;
+    v79 = 50;
+    while (v193 != 0) {
+        v123 = v193;
+        v193 = *(int *)v193;
+        v68 = *(int *)(v123 + 8);
+        v71 = v169 == m_f0;
+        v78 = *(unsigned char *)v68 ? (int)"-" : (int)"+";
+        _snprintf((char *)(int)&v207, 0x12c, "%s %s", v78, v68 + 1);
+        v203 = 0;
+        if (v169 > m_134 - 1) {
+            v127 = m_e4;
+            if (v169 < m_134 + (v127 < 10 ? v127 : 10)) {
+                v171 = (int)this + 240;
+                v168 = v169;
+                v164 = 0;
+                v160 = 0;
+                v82 = 0;
+                if (v71) {
+                    v161 = v121 + 5.0f + v161;
+                    v96 = 1.1f;
+                    v85 = 1.1f;
+                    ((EFont *)v2)->DisplayText2(v165, v161, (int)&v207, 1, (int)&v105, (int)&v13, (int)&v96, 1, 0.0f, 0, 0, 0.0f, (int)&v175);
+                } else {
+                    v161 = v121 + 5.0f + v161;
+                    v106 = 1.0f;
+                    v102 = 1.0f;
+                    ((EFont *)v2)->DisplayText2(v165, v161, (int)&v207, 1, (int)&v13, (int)&v105, (int)&v106, 1, 0.0f, 0, 0, 0.0f, (int)&v175);
+                }
+            }
+        }
+        if (v71) {
+            m_15c = v68;
+            (int)strncpy((char *)((int)this + 0x160), (const char *)(m_15c + 1), 255);
+            m_25e = 0;
+            v233 = v165;
+            v226 = v161;
+        }
+        v169 = v169 + 1;
+        if (*(unsigned char *)v68) {
+            v163 = *(int *)(v68 + 20);
+            v179 = v163;
+            while (v179 != 0) {
+                v71 = v169 == m_f0;
+                v167 = v179;
+                v179 = *(int *)v179;
+                v91 = *(int *)(v167 + 8);
+                v140 = *(unsigned char *)(v91 + 255) ? (v194 = 0.8f, v190 = 0.8f, v148 = 0.8f, v144 = 1.0f, (int)&v194) : (int)&v105;
+                *(S16 *)&v59 = *(S16 *)v140;
+                v198 = *(unsigned char *)(v91 + 255) ? (v236 = 0.5f, v232 = 0.5f, v227 = 0.5f, v223 = 1.0f, (int)&v236) : (int)&v13;
+                *(S16 *)&v70 = *(S16 *)v198;
+                (int)strncpy((char *)(int)&v204, (const char *)v91, 255);
+                *(char *)((char *)&v204 + 254) = 0;
+                v83 = (int)strchr((const char *)(int)&v204, 46);
+                if (v83 != 0) {
+                    *(unsigned char *)v83 = 0;
+                }
+                v39 = (int)this + 240;
+                v28 = v169;
+                v26 = 0;
+                v21 = 0;
+                v208 = 0;
+                if (v169 > m_134 - 1) {
+                    v172 = m_e4;
+                    if (v169 < m_134 + (v172 < 10 ? v172 : 10)) {
+                        if (v71) {
+                            v161 = v161 + v121;
+                            v12 = 1.1f;
+                            v7 = 1.1f;
+                            ((EFont *)v2)->DisplayText2((float)((float)v79 + v165), v161, (int)&v204, 1, (int)&v59, (int)&v70, (int)&v12, 1, 0.0f, 0, 0, 0.0f, (int)&v45);
+                        } else {
+                            v161 = v161 + v121;
+                            v31 = 1.0f;
+                            v25 = 1.0f;
+                            ((EFont *)v2)->DisplayText2((float)((float)v79 + v165), v161, (int)&v204, 1, (int)&v70, (int)&v59, (int)&v31, 1, 0.0f, 0, 0, 0.0f, (int)&v45);
+                        }
+                    }
+                }
+                if (v71) {
+                    (int)strncpy((char *)((int)this + 0x160), (const char *)v91, 255);
+                    m_25e = 0;
+                    v233 = (float)v79 + v165;
+                    v226 = v161;
+                }
+                v169 = v169 + 1;
+            }
+        }
+    }
+    m_150 = m_150 + RetF(*(float *)(g_78bc20 + 0x148) * 1e+03f);
+    v174 = m_150 / 2e+02f;
+    v176 = g_71a358_f * v174;
+    v18 = (float)cos(v176) * 2.0f;
+    v149 = 255.0f;
+    v145 = 72.0f;
+    v141 = 0.0f;
+    v109 = 255.0f;
+    ((Unk *)&v149)->Func_005061a0(255.0f);
+    v137 = 0.7f;
+    v133 = 0.5f;
+    v185 = 0.0f;
+    v181 = 0.0f;
+    ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(m_158, (float)(v233 - 15.0f + v18), (float)(v226 + 6.0f), 2, (const EBox2 *)&g_7915fc_c, (const EVec4 *)&v149, (const EVec2 *)&v185, (const EVec2 *)&v137, 1.8e+02f, 0, 0, 0, 0);
+    m_e4 = v169 - 1;
+    v49 = 0.6f;
+    v17 = 0.8f;
+    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetTextureDimensions(m_158, *(unsigned int *)&v10, *(unsigned int *)&v4);
+    v209 = (float)(unsigned int)v10 / 2.0f;
+    v205 = (float)(unsigned int)v4 / 2.0f;
+    v76 = v209;
+    v57 = v205;
+    m_154 = m_154 + RetF(*(float *)(g_78bc20 + 0x14c) * 1e+03f);
+    v116 = m_154 / 7e+01f;
+    v16 = (float)cos(v116) * 1.0f;
+    v112 = (float)sin(v116) * 1.0f;
+    if ((float)(g_71a358_f * 2.0f) <= v116) {
+        m_154 = 0.0f;
+    }
+    if (m_134 + 10 <= m_e4) {
+        ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(m_158, 3e+02f, (float)(v16 + 417.0f), 1, (const EBox2 *)&g_7915fc_c, (const EVec4 *)&v149, (const EVec2 *)&v76, (const EVec2 *)&v49, -9e+01f, 0, 0, 0, 0);
+    }
+    if (m_134 > 0) {
+        ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(m_158, 3e+02f, (float)(v112 + 1e+01f), 1, (const EBox2 *)&g_7915fc_c, (const EVec4 *)&v149, (const EVec2 *)&v76, (const EVec2 *)&v49, 9e+01f, 0, 0, 0, 0);
+    }
 }
 
 // ELevelPage::StartUp(EMenuPage*)
@@ -4541,6 +5019,209 @@ void EMenuSlider::SetPos(float a0, float a1)
 void EMenuSlider::Startup(float a0)
 {
     m_10 = a0;
+}
+
+// EMenuSlider::Render(float)
+int EMenuSlider::Render(float a0)
+{
+    int v48;
+    float v46;
+    float v209;
+    float v205;
+    float v201;
+    float v176;
+    float v172;
+    int v167;
+    float v163;
+    float v127;
+    float v123;
+    float v88;
+    float v52;
+    float v216;
+    int v212;
+    int v189;
+    float v185;
+    float v181;
+    float v137;
+    float v133;
+    int v31;
+    float v25;
+    float v12;
+    int v7;
+    int v236;
+    int v232;
+    float v227;
+    float v223;
+    float v198;
+    float v194;
+    float v190;
+    float v148;
+    float v144;
+    float v140;
+    float v106;
+    float v102;
+    float v96;
+    float v85;
+    float v80;
+    float v43;
+    int v38;
+    float v34;
+    int v24;
+    int v19;
+    float v8;
+    int v157;
+    float v153;
+    float v117;
+    float v113;
+    int v94;
+    int v93;
+    float v92;
+    float v91;
+    int v83;
+    float v70;
+    float v59;
+    float v45;
+    float v39;
+    float v28;
+    float v26;
+    float v21;
+    float v11;
+    float v5;
+    float v208;
+    float v204;
+    int v200;
+    int v179;
+    float v175;
+    float v171;
+    float v168;
+    float v164;
+    float v160;
+    S40 v126;
+    float v122;
+    float v82;
+    int v78;
+    S16 v71;
+    float v68;
+    float v51;
+    float v30;
+    float v29;
+
+    if (a0 > 1.0f) {
+        a0 = 1.0f;
+    }
+    if (a0 < 0.0f) {
+        a0 = 0.0f;
+    }
+    v93 = 7;
+    v236 = 7;
+    v232 = (int)&v175;
+    while ((v236 = v236 - 1) >= 0) {
+        *(float *)(v232 + 8) = 0.0f;
+        *(float *)(v232 + 4) = 0.0f;
+        *(float *)v232 = 0.0f;
+        v232 = v232 + 12;
+    }
+    v68 = 0.0f;
+    v51 = 88.0f;
+    v30 = 4e+01f;
+    v29 = 255.0f;
+    ((Unk *)&v68)->Func_005061a0(255.0f);
+    v45 = -0.5f;
+    v39 = 0.0f;
+    v28 = 0.0f;
+    v26 = 1.0f;
+    v21 = 1.0f;
+    v11 = 0.0f;
+    v5 = 1.0f;
+    v59 = 2e+01f;
+    v70 = m_8 - m_0;
+    v94 = 1;
+    for (; v94 < 6; v94 = v94 + 1) {
+        v113 = (float)v94 - 1.0f;
+        v117 = v113 / 4.0f;
+        v153 = ((float *)&v45)[v94];
+        v31 = (int)&v175 + v94 * 12;
+        v25 = v117 * v70 + m_0;
+        v12 = v153 + m_4;
+        *(float *)v31 = v25;
+        *(float *)(v31 + 4) = v12;
+        *(float *)(v31 + 8) = 0.0f;
+    }
+    v137 = v164 - 2.0f;
+    v133 = v160 - 2.0f;
+    v175 = v137;
+    v171 = v133;
+    v168 = 0.0f;
+    v189 = (int)&v71;
+    v185 = v122 + 2.0f;
+    v181 = v82 + 2.0f;
+    *(float *)v189 = v185;
+    *(float *)(v189 + 4) = v181;
+    *(float *)(v189 + 8) = 0.0f;
+    v212 = Elem<20, 4>(*(int *)(g_78bc20 + 0x8c64), K(25));
+    v83 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(*(int *)v212, 0);
+    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetTextureDimensions(v83, *(unsigned int *)&v200, *(unsigned int *)&v179);
+    v208 = v70 * 0.1f + v70;
+    v92 = 1.0f;
+    v91 = 1.0f;
+    v92 = v208 / (float)(unsigned int)v200;
+    v80 = a0;
+    v43 = 1.0f;
+    v96 = 0.0f;
+    v85 = 0.0f;
+    v144 = 1.0f;
+    v140 = 1.0f;
+    v106 = 1.0f;
+    v102 = 1.0f;
+    ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(v83, (float)(m_0 + 8.0f), m_4, 56, (const EBox2 *)&g_7915fc_c, (const EVec4 *)&v144, (const EVec2 *)&v96, (const EVec2 *)&v92, 0.0f, (EVec2 *)&v80, 0, 0, 0);
+    v204 = 0.3f;
+    ((E2DLinesManager *)*(int *)(g_78bc20 + 0x8c84))->DrawCurve((EVec3 *)&v175, 7, 20, v204, *(const EVec4 *)&v68, 55, 0, 0);
+    v157 = 1;
+    for (; v157 < 6; v157 = v157 + 1) {
+        v19 = v157 - 1;
+        v8 = (float)v19 / 4.0f;
+        v52 = ((float *)&v45)[v157] + m_0;
+        v216 = KD(m_4 + v59 * v8) - v59 / 2.0f;
+        v194 = v52;
+        v190 = v216;
+        v148 = 0.0f;
+        *(S12 *)((int)&v175 + v157 * 12) = *(S12 *)&v194;
+    }
+    v123 = v164 - 2.0f;
+    v88 = v160 - 2.0f;
+    v175 = v123;
+    v171 = v88;
+    v168 = 0.0f;
+    v167 = (int)&v71;
+    v163 = v122 - 2.0f;
+    v127 = v82 + 2.0f;
+    *(float *)v167 = v163;
+    *(float *)(v167 + 4) = v127;
+    *(float *)(v167 + 8) = 0.0f;
+    ((E2DLinesManager *)*(int *)(g_78bc20 + 0x8c84))->DrawCurve((EVec3 *)&v175, 7, 20, v204, *(const EVec4 *)&v68, 55, 0, 0);
+    v24 = 1;
+    for (; v24 < 6; v24 = v24 + 1) {
+        v38 = v24 - 1;
+        v34 = (float)v38 / 4.0f;
+        v176 = (double)((float *)&v45)[v24] + (v70 + m_0);
+        v172 = KD(m_4 + v59 * v34) - v59 / 2.0f;
+        v227 = v176;
+        v223 = v172;
+        v198 = 0.0f;
+        *(S12 *)((int)&v175 + v24 * 12) = *(S12 *)&v227;
+    }
+    v205 = v164 - 2.0f;
+    v201 = v160 - 2.0f;
+    v175 = v205;
+    v171 = v201;
+    v168 = 0.0f;
+    v48 = (int)&v71;
+    v46 = v122 - 2.0f;
+    v209 = v82 + 2.0f;
+    *(float *)v48 = v46;
+    *(float *)(v48 + 4) = v209;
+    *(float *)(v48 + 8) = 0.0f;
+    return ((E2DLinesManager *)*(int *)(g_78bc20 + 0x8c84))->DrawCurve((EVec3 *)&v175, 7, 20, v204, *(const EVec4 *)&v68, 55, 0, 0);
 }
 
 // EMenuBox::DrawDebug()

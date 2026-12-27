@@ -8,6 +8,7 @@ struct S16 { int m[4]; };
 struct S24 { int m[6]; };
 struct S60 { int m[15]; };
 struct S104 { int m[26]; };
+struct S256 { int m[64]; };
 
 struct N268 {
     char m[268];
@@ -90,6 +91,7 @@ public:
     void GetIconDimensions(int a0, int a1);
     void SetUV(char a0, int a1, int a2, int a3, int a4, int a5, int a6);
     unsigned char isStringInIconList(const char *str);
+    unsigned char slashIsIcon(const char *str, unsigned int a1);
     float DisplayText2(float, float, int, int, int, int, int, int, float, int, int, float, int);
     int GetCharRects(int);
     int GetIconDimensions(float &, float &);
@@ -542,6 +544,58 @@ unsigned char EFont::isStringInIconList(const char *str)
         }
     }
     return v11;
+}
+
+// EFont::slashIsIcon(char const*, unsigned int)
+unsigned char EFont::slashIsIcon(const char *str, unsigned int a1)
+{
+    int v94;
+    S256 v93;
+    int v92;
+    int v91;
+    S256 v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    S256 v28;
+    int v26;
+    unsigned char v21;
+    int v11;
+    int v5;
+
+    v11 = strlen((const char *)str);
+    if ((unsigned int)a1 > v11 || *(char *)((int)str + a1) != 47) {
+        return 0;
+    }
+    v5 = (int)str + a1;
+    v21 = 0;
+    if ((v5 = v5 + 1)) {
+        v26 = (int)strchr((const char *)v5, 47);
+        if (v26 != 0) {
+            v39 = v26 - v5;
+            Func_006ed156((int)&v28, v5, v39);  // msvcr90.dll!memcpy
+            ((unsigned char *)&v28)[v39] = 0;
+            v21 = isStringInIconList((const char *)&v28);
+        }
+    }
+    if (!v21) {
+        (int)strncpy((char *)(int)&v83, (const char *)v5, 255);
+        *(char *)((char *)&v83 + 254) = 0;
+        v45 = (int)_strrev((char *)(int)&v83);
+        v59 = (int)strchr((const char *)v45, 47);
+        if (v59 != 0) {
+            v91 = (int)strchr((const char *)(v45 + 1), 47);
+            if (v91 != 0) {
+                v94 = v91 - v59;
+                Func_006ed156((int)&v93, v59, v94);  // msvcr90.dll!memcpy
+                v92 = (int)_strrev((char *)v59);
+                *(unsigned char *)(v92 + v94) = 0;
+                v21 = isStringInIconList((const char *)v92);
+            }
+        }
+    }
+    return v21;
 }
 
 int Class_00407c90::Func_00426da0(int a0)

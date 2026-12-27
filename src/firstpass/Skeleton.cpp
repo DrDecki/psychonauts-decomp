@@ -8,6 +8,14 @@ struct S16 { int m[4]; };
 
 __declspec(align(16)) struct A64 { int m[16]; };
 
+__declspec(align(16)) struct NCDA_00491b00_176 {
+    NCDA_00491b00_176();
+    ~NCDA_00491b00_176();
+    void *operator new[](size_t size) { return _aligned_malloc(size, 16); }
+    void *operator new[](size_t size, Heap *heap) { return (void *)heap->Func_00408ca0(size, 0); }
+    char m[176];
+};
+
 // globals, named after their address
 extern char g_7933e0_c;
 extern float g_77efa0_f;
@@ -45,6 +53,22 @@ public:
     int Func_00499dd0(int a0);
 };
 
+class Class_00499e70 : public Unk {
+public:
+    int Func_00499ed0(int a0);
+    void Part_00499ed0_1();
+
+    int m_0;
+    int m_4;
+    int m_8;
+    int m_c;
+    int m_10;
+    char pad14[0xc];
+    int m_20;
+    char pad24[0x18];
+    unsigned char m_3c;
+};
+
 class Class_0049a9b0 : public Unk {
 public:
     int Func_0049a9b0(unsigned short a0);
@@ -65,6 +89,7 @@ public:
 class EJoint : public Unk {
 public:
     int Destruct();
+    int InitFrom(const EJoint &, ESkeleton *);
     int Pose(const EVec3 *, const EVec3 *, const EMat4 &);
 };
 
@@ -238,6 +263,36 @@ int ESkeleton::Construct_00499e70(ESkeleton &skeleton)
     v21 = (int)this + 36;
     ((EListBase *)v21)->Construct(1);
     Func_00499ed0((int)&skeleton);  // ESkeleton::operator=(ESkeleton&)
+    return (int)this;
+}
+
+inline void Class_00499e70::Part_00499ed0_1()
+{
+    int v5;
+    v5 = (int)this + 20;
+    *(float *)v5 = 1.0f;
+    *(float *)(v5 + 4) = 1.0f;
+    *(float *)(v5 + 8) = 1.0f;
+}
+
+// ESkeleton::operator=(ESkeleton&)
+int Class_00499e70::Func_00499ed0(int a0)
+{
+    int v5;
+
+    m_0 = *(int *)a0;
+    m_4 = *(int *)(a0 + 4);
+    ((Bits8<1, 1> *)&m_3c)->v = 1;
+    m_10 = (int)new NCDA_00491b00_176[*(int *)(m_0 + 8)];
+    v5 = 0;
+    for (; (unsigned int)v5 < *(int *)(m_0 + 8); v5 = v5 + 1) {
+        ((EJoint *)(v5 * 176 + m_10))->InitFrom(*(const EJoint *)(v5 * 176 + *(int *)(a0 + 16)), (ESkeleton *)this);
+    }
+    m_8 = m_10;
+    Part_00499ed0_1();
+    m_c = 0;
+    m_20 = 0;
+    ((Bits8<0, 1> *)&m_3c)->v = 1;
     return (int)this;
 }
 

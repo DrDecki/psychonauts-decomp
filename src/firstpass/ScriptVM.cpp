@@ -113,10 +113,12 @@ struct Unk {
     int Func_005ca650();
     void Func_005ca870();
     int Func_005ca980();
+    int Func_005ca9b0();
     void Func_005ca9f0();
     int Func_005cab90();
     void Func_005caf20(int);
     int Func_005caf30();
+    int Func_005caf90();
     int Func_005cb5e0(int, int, int);
     int Func_005cbae0(int);
     void Func_005cc6c0(int);
@@ -244,6 +246,7 @@ public:
     void Func_005d4700(int a0, int a1);
     int Func_005d4740(int a0, int a1);
     int Func_005d4840();
+    int Func_005d4890(int a0, int a1);
 
     int m_0;
     int m_4;
@@ -592,6 +595,7 @@ public:
     void GCThreadCallback(int a0);
     int Destruct();
     void onRunAllScripts(int a0);
+    void CleanupReferences();
     void MarkContainedTablesAsReadOnly(bool a0);
     void ReadPackFile_005cccc0(EFileReader &fileReader);
     bool ReadPackFile_005cd2c0(const char *str, bool a1);
@@ -694,6 +698,8 @@ public:
     bool RunLuaCommands(const char *, EScriptObject *, float *, unsigned int);
     int TableWriteToFile(int, int, int, int, int);
     int tableWriteRecurse(int, int, int, int, int);
+    void Part_005cca70_1(int &v26, int &v28);
+    void Part_005cca70_2(int &a100, int &a101);
     void Part_005ce2c0_1(int &v5, int a0, int v11);
     void Part_005ce710_1(int &v5, int v11, int v21);
     void Part_005cf580_1(int &v28, int &v39);
@@ -1536,6 +1542,53 @@ void Class_005cc6f0::Func_005cc7c0()
         Func_005cc6f0(1);  // EScriptVM::onRunAllScripts(bool)
         Func_005cc6f0(2);  // EScriptVM::onRunAllScripts(bool)
         Func_005cc6f0(3);  // EScriptVM::onRunAllScripts(bool)
+    }
+}
+
+inline void EScriptVM::Part_005cca70_1(int &v26, int &v28)
+{
+    int v91;
+    v91 = *(int *)(v26 + 8);
+    Space<16>();
+    if (*(unsigned char *)(v91 + 30)) {
+        ((Unk *)&v28)->Func_005d45a0();
+    } else {
+        NextR(v26, v28);
+    }
+}
+
+inline void EScriptVM::Part_005cca70_2(int &a100, int &a101)
+{
+    NextR(a100, a101);
+}
+
+// EScriptVM::CleanupReferences()
+void EScriptVM::CleanupReferences()
+{
+    int v28;
+    int v26;
+    S8 v21;
+    int v11;
+    int v5;
+
+    v11 = (int)this + 0x114;
+    v5 = !K(0) ? (int)Enum(*(int *)(v11 + 16)) : (int)Enum(*(int *)(v11 + 20));
+    for (; Bool((int)(v5 != 0)); Part_005cca70_2(v5, v11)) {
+        ((Unk *)Slot(*(int *)(v5 + 8)))->Func_005caf90();  // EScriptObject::CleanupReferences()
+    }
+    if (m_12c != 0) {
+        v21.m[0] = Slot(m_12c);
+        v21.m[1] = 0;
+        for (; Bool((int)((unsigned int)v21.m[1] < ((unsigned int)*(int *)v21.m[0] >> 5 & 0x7ffffff))); v21.m[1] = v21.m[1] + 1) {
+            ((Unk *)*(int *)((Iter<0, 8, 4> *)&v21)->At())->Func_005ca9b0();  // EScriptTimer::CleanupReferences()
+        }
+    }
+    if (!Bool((int)(m_258 == 0))) {
+        v28 = (int)this + 0x258;
+        v26 = !K(0) ? (int)Enum(*(int *)(v28 + 16)) : (int)Enum(*(int *)(v28 + 20));
+        while (Bool((int)(v26 != 0))) {
+            Part_005cca70_1(v26, v28);
+        }
     }
 }
 
@@ -4088,6 +4141,33 @@ int Class_00407c90::Func_005d4840()
         }
     }
     return Func_00408960(4, 0);
+}
+
+int Class_00407c90::Func_005d4890(int a0, int a1)
+{
+    S8 v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v11 = ((int *)m_8)[a1];
+    v21 = (unsigned int)m_0 >> 5 & 0x7ffffff;
+    v5 = (a1 << 1) + 1;
+    while ((unsigned int)v5 < v21) {
+        v26 = v5 + 1;
+        if ((unsigned int)v26 < v21 && (unsigned char)((int (*)(int, int, int))m_c)(m_8 + v26 * 4, m_8 + v5 * 4, (int)this)) {
+            v5 = v26;
+        }
+        ((int *)m_8)[a1] = ((int *)m_8)[v5];
+        a1 = v5;
+        UNUSED(v5);
+        UNUSED(v5);
+        UNUSED(this);
+        v5 = (a1 << 1) + 1;
+    }
+    ((int *)m_8)[a1] = v11;
+    return Func_005d4740(a0, a1);
 }
 
 int Class_005d4970::Func_005d4970()

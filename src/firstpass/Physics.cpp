@@ -2,6 +2,7 @@
 
 #include "firstpass.h"
 
+struct S4 { int m[1]; };
 struct S8 { int m[2]; };
 struct S12 { int m[3]; };
 struct S16 { int m[4]; };
@@ -9,6 +10,7 @@ struct S20 { int m[5]; };
 struct S24 { int m[6]; };
 struct S32 { int m[8]; };
 struct S36 { int m[9]; };
+struct S40 { int m[10]; };
 struct S44 { int m[11]; };
 struct S48 { int m[12]; };
 struct S52 { int m[13]; };
@@ -31,6 +33,7 @@ extern float g_703df0_f;
 extern float g_704d9c_f;
 extern float g_77eb50_f_a[];
 extern int g_77ecfc;
+extern int g_77ed00;
 extern int g_77ed20;
 extern int g_786ac0;
 extern int g_78bc20;
@@ -135,6 +138,8 @@ struct Unk {
     int Func_0040e580(int);
     int Func_00411070(int);
     int Func_004130b0(int);
+    int Func_00413100(int);
+    float Func_00413310();
     float Func_004134e0();
     float Func_00413570();
     int Func_004137f0(int, int);
@@ -164,6 +169,7 @@ struct Unk {
     void Func_0046dd20(int, int, int);
     void Func_0046ddb0(int);
     int Func_0046de70(int);
+    void Func_0046de70(unsigned char);
     int Func_0046f860(int);
 };
 
@@ -173,6 +179,7 @@ int Func_004135c0(int, float, int);
 bool Func_00469b90(int, int, float);
 int Func_0046c590(int, int, int, float);
 void Func_0046d1e0(int, int, int, int, int);
+int Func_005cfee0(int, const char *, int, int, const char *, int);
 int Func_005cfee0(int, int, int, int, const char *, double, double, double);
 int Func_005cfee0(int, int, int, int, int);
 float GetPhysicsConstant(PHYSICS_CONSTANT);
@@ -193,7 +200,7 @@ public:
     int m_8;
 };
 
-class Class_004156d0 : public Unk {
+class Class_004119a0 : public Unk {
 public:
     int Func_00469050(int a0);
 
@@ -224,9 +231,14 @@ public:
     float m_28;
 };
 
-class Class_00466d10 : public Unk {
+class Class_00466120 : public Unk {
 public:
     int Func_00467090(int a0, int a1, int a2, int a3);
+    void Func_0046de70(unsigned char a0);
+
+    char pad0[0x8c];
+    int m_8c;
+    int m_90;
 };
 
 class Class_00466d50 : public Unk {
@@ -307,6 +319,7 @@ public:
 
 class ECollide : public Unk {
 public:
+    int Construct(EEntity *);
     int InitFor(EEntity *, const EMat4 *);
 };
 
@@ -355,8 +368,10 @@ public:
     void SaveRelAnimVel(const EVec3 &vec3);
     int Move_Animation(EMat4 &mat4, float a1, bool a2, bool a3);
     int Move_External(EMat4 &mat4, int a1);
+    int Move_GenericGround(EMat4 &mat4, float a1);
     void Collide(const EMat4 &mat4, EMat4 &mat4_2, bool a2);
     void End(int a0);
+    static void ProcessTouch_004695b0(const ECollide &collide);
     static void ProcessTouch_004696b0(const EHitResult &hitResult, EEntity *entity);
     void InsertTouch(EEntity *entity, const EVec3 &vec3);
     unsigned char Collide_TryStairStep(int a0, const EVec3 &vec3, const EVec3 &vec3_2);
@@ -373,19 +388,21 @@ public:
     void _ComputeWalkability(int a0, int a1, const EVec3 &vec3);
     bool SafeSetAbsPosition(const EVec3 &vec3, unsigned short a1, bool a2);
     unsigned char PointCheck_0046cae0(const EMat4 &mat4, int a1, int a2);
+    unsigned char PointCheck_0046cc40(EMesh *mesh, const EMat4 &mat4, int a2);
     void handleGroundCollide(int a0);
     static void DebugCheckCollision(int a0, int a1, int a2);
     static void StaticCleanupReferences();
     bool CanPush(EPhysics *physics);
+    int onPushed(EPhysics *physics, const EVec3 &vec3, float a2);
     int GetUltimateGravityDir();
     void SetMass(float a0);
+    int Collide(int, int, int);
     bool CollideWithSlide(int, int, int);
     int End_ProcessTouch();
     bool FindSafePosition(int, int, int, int, int);
     int InsertTouch(int, int);
     int Move_Animation(int, float, int, int);
     int Move_External(EMat4 &, float);
-    int Move_GenericGround(EMat4 &, float);
     unsigned char PointCheck_0046cae0(const EMat4 &, EVec3 *, float *);
     int RegisterPostprocess();
     bool SafeSetAbsPosition(int, int, int);
@@ -932,7 +949,7 @@ void EPhysics::DetachFromParent()
     *(int *)(v70 + 24) = 0;
 }
 
-int Class_00466d10::Func_00467090(int a0, int a1, int a2, int a3)
+int Class_00466120::Func_00467090(int a0, int a1, int a2, int a3)
 {
     S16 v59;
     float v45;
@@ -1291,6 +1308,34 @@ int EPhysics::Move_External(EMat4 &mat4, int a1)
     return 5;
 }
 
+// EPhysics::Move_GenericGround(EMat4&, float)
+int EPhysics::Move_GenericGround(EMat4 &mat4, float a1)
+{
+    S12 v91;
+    float v83;
+    S32 v70;
+    unsigned char v59;
+    int v45;
+    int v39;
+    S12 v28;
+    S12 v26;
+    S12 v21;
+    float v11;
+    int v5;
+
+    v5 = Move_Animation((int)&mat4, a1, 1, 0);
+    if ((Bool((int)((K(8) & m_54) != 0))) && (v45 = K(21) >> 5, v39 = 1 << (K(21) & 31), v59 = (int)((((int *)((int)this + 148))[v45] & v39) != 0), !v59)) {
+        ((Unk *)((int)this + 104))->Func_004130b0(Func_004135c0((int)&v26, (float)(*(float *)g_77ecfc * 4.0f * a1), (int)this + 236));
+    } else {
+        *(S12 *)&v21 = *(S12 *)((int)this + 104);
+        v11 = ((Unk *)&v21)->Func_00413310();  // EVec3::Normalize
+        v83 = a1 * *(float *)g_77ed00;
+        ((Unk *)((int)this + 104))->Func_00413100(((Unk *)&v21)->Func_00401e80((int)&v28, v83 < v11 ? v83 : v11));
+    }
+    L_468784:;
+    return v5;
+}
+
 // EPhysics::Collide(EMat4 const&, EMat4&, bool)
 void EPhysics::Collide(const EMat4 &mat4, EMat4 &mat4_2, bool a2)
 {
@@ -1356,7 +1401,7 @@ unsigned char _TmpCollideWithMesh(EMesh *mesh, ECollide &collide)
     }
 }
 
-int Class_004156d0::Func_00469050(int a0)
+int Class_004119a0::Func_00469050(int a0)
 {
     int v21;
     int v11;
@@ -1384,6 +1429,45 @@ int Class_004156d0::Func_00469050(int a0)
 void EPhysics::End(int a0)
 {
     End_ProcessTouch();
+}
+
+// EPhysics::ProcessTouch(ECollide const&)
+void EPhysics::ProcessTouch_004695b0(const ECollide &collide)
+{
+    int v93;
+    int v92;
+    float v91;
+    float v83;
+    float v70;
+    int v59;
+    S16 v45;
+    int v39;
+    int v28;
+    int v26;
+    float v21;
+    float v11;
+    float v5;
+
+    if (*(int *)((int)&collide + 168) == 0 || (v26 = *(int *)(g_78bc20 + 0x8188), *(int *)((int)&collide + 168) == v26)) {
+        return;
+    }
+    v28 = *(int *)(*(int *)&collide + 52);
+    v39 = *(int *)(*(int *)((int)&collide + 168) + 52);
+    if (*(int *)v28 != *(int *)v39) {
+        return;
+    }
+    ((Unk *)g_78bc28)->Func_00411070(0);
+    v59 = *(int *)(*(int *)&collide + 16);
+    ((EPhysics *)v59)->InsertTouch(*(int *)((int)&collide + 168), (int)&collide + 144);
+    v92 = (int)&collide + 144;
+    v91 = -*(float *)v92;
+    v83 = -*(float *)(v92 + 4);
+    v70 = -*(float *)(v92 + 8);
+    v21 = v91;
+    v11 = v83;
+    v5 = v70;
+    v93 = *(int *)(*(int *)((int)&collide + 168) + 16);
+    ((EPhysics *)v93)->InsertTouch(*(int *)&collide, (int)&v21);
 }
 
 // EPhysics::ProcessTouch(EHitResult const&, EEntity*)
@@ -1539,6 +1623,27 @@ unsigned char EPhysics::Collide_TryStairStep(int a0, const EVec3 &vec3, const EV
             return *(unsigned char *)(a0 + 209);
         }
     }
+}
+
+bool Func_00469b90(int a0, int a1, float a2)
+{
+    float v83;
+    S32 v70;
+    float v59;
+    S40 v45;
+    S12 v39;
+    S12 v28;
+    S12 v26;
+    S36 v21;
+    S12 v11;
+    float v5;
+
+    ((ECollide *)a0)->Construct((EEntity *)&v21);
+    ((Unk *)((Unk *)((int)&v21 + (*(int *)(a0 + 136) + 1) % 3 * 12))->Func_00401e20((int)&v26, (int)&v21 + *(int *)(a0 + 136) * 12))->Func_00433b50((int)&v11, 0);
+    v83 = ((Unk *)((Unk *)&v11)->Func_00401e20((int)&v39, Func_004135c0((int)&v28, (v59 = ((EVec3 *)&v11)->Dot(*(const EVec3 *)a1)), a1)))->Func_004134e0();  // EVec3::Length
+    *(int *)&v83 = *(int *)&v83 & 0x7fffffff;
+    v5 = v83;
+    return v5 >= a2;
 }
 
 // EPhysics::GetMinY()
@@ -2117,6 +2222,33 @@ int Class_0046cbb0::Func_0046cbb0(int a0)
     return (int)this;
 }
 
+// EPhysics::PointCheck(EMesh*, EMat4 const&, EVec3*)
+unsigned char EPhysics::PointCheck_0046cc40(EMesh *mesh, const EMat4 &mat4, int a2)
+{
+    S44 v91;
+    float v83;
+    float v70;
+    float v59;
+    int v45;
+    unsigned char v39;
+    S56 v28;
+    int v26;
+    S36 v21;
+    S60 v11;
+    S36 v5;
+
+    ((Unk *)&v28)->Func_004156d0(0);
+    ((ECollide *)&v28)->InitFor((EEntity *)(m_50), (const EMat4 *)&mat4);
+    ((Unk *)&v28)->Func_0046cbb0((int)&mat4 + 48);
+    v26 = v26 | 8;
+    v39 = _TmpCollideWithMesh(mesh, *(ECollide *)&v28);
+    if (a2 != 0) {
+        v45 = v39 ? (int)&v5 : (v83 = 0.0f, v70 = 0.0f, v59 = 0.0f, (int)&v83);
+        *(S12 *)a2 = *(S12 *)v45;
+    }
+    return v39;
+}
+
 // EPhysics::handleGroundCollide(EPhysics::ECollideEx const&)
 void EPhysics::handleGroundCollide(int a0)
 {
@@ -2291,6 +2423,41 @@ bool EPhysics::CanPush(EPhysics *physics)
     return true;
 }
 
+// EPhysics::onPushed(EPhysics*, EVec3 const&, float)
+int EPhysics::onPushed(EPhysics *physics, const EVec3 &vec3, float a2)
+{
+    int v83;
+    int v70;
+    int v59;
+    S12 v45;
+    A64 v39;
+    A64 v28;
+    float v26;
+    float v21;
+    int v11;
+    float v5;
+
+    v5 = *(float *)(g_78bc20 + 0x148);
+    v11 = m_108;
+    v21 = (float)v11 * v5;
+    if (a2 < v21) {
+        v26 = a2;
+    } else {
+        v26 = v21;
+    }
+    a2 = v26;
+    *(S64 *)&v28 = *(S64 *)((int)this + 16);
+    memcpy((void *)&v39, (void *)&v28, 64);
+    ((Unk *)((int)&v39 + 48))->Func_004130b0(((Unk *)&vec3)->Func_00401e80((int)&v45, a2));
+    v59 = m_50;
+    v70 = *(int *)(v59 + 12);
+    if (v70 != 0) {
+        v83 = *(int *)((int)physics + 80);
+        Func_005cfee0(v70, "Pushed", 0, 1, "E", v83);
+    }
+    return Collide((int)&v28, (int)&v39, 1);
+}
+
 // EPhysics::GetUltimateGravityDir()
 int EPhysics::GetUltimateGravityDir()
 {
@@ -2405,4 +2572,17 @@ void Class_00433e50::Func_0046ddb0(int a0)
 void EPhysics::SetMass(float a0)
 {
     m_104 = g_704d9c_f < a0 ? 0.001f : a0;
+}
+
+void Class_00466120::Func_0046de70(unsigned char a0)
+{
+    m_8c = m_8c | 255;
+    m_8c = m_8c & -0xffff01;
+    (*(S4 *)&m_90) = (*(S4 *)&m_8c);
+    UNUSED(this);
+    UNUSED(K(1));
+    if (a0) {
+        m_90 = m_90 & 0xffffff;
+        m_8c = m_8c & 0xffffff;
+    }
 }

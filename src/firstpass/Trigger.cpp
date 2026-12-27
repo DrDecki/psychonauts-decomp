@@ -19,6 +19,7 @@ struct S60 { int m[15]; };
 struct S64 { int m[16]; };
 
 __declspec(align(16)) struct A64 { int m[16]; };
+__declspec(align(16)) struct A256 { int m[64]; };
 
 // globals, named after their address
 extern char g_705384_c;
@@ -41,6 +42,7 @@ extern float g_786bb4_f;
 extern float g_786bb8_f;
 extern float g_786bbc_f;
 extern float g_786bc0_f;
+extern float g_786bdc_f;
 extern int g_77eeb0;
 extern int g_77eeb4;
 extern int g_783a30;
@@ -66,6 +68,11 @@ struct V2_bi {
     virtual void v0();
     virtual void v1();
     virtual bool Call(int);
+};
+struct V2_iii {
+    virtual void v0();
+    virtual void v1();
+    virtual int Call(int, int);
 };
 struct V4_i {
     virtual void v0();
@@ -123,6 +130,7 @@ struct Unk {
     int Func_004136d0(int, int);
     int Func_00413970();
     int Func_00413a90(int);
+    int Func_00413b50(int);
     int Func_00418b70(int, float);
     int Func_00418cb0(int, int);
     float Func_00422a10();
@@ -130,9 +138,11 @@ struct Unk {
     int Func_00437bd0();
     int Func_0043a360(int);
     int Func_004458e0(int, int);
+    int Func_0046a200(int, int);
     int Func_0046dcc0();
     int Func_0046df00(int, int);
     int Func_0046dfe0();
+    int Func_00475ea0(int, float);
     int Func_00485630(int);
     int Func_00485720();
     bool Func_004858a0(int);
@@ -153,15 +163,18 @@ struct Unk {
     int Func_00488ab0();
     int Func_00488b10(int, int);
     int Func_00488b80(int);
+    int Func_00692760(int);
     int Func_006927c0(int);
     int Func_0069a980(int, int);
 };
 
+bool Func_00401990(int, int);
 int Func_004857d0(int, int);
 void Func_00488100(int);
 int Func_00488b60(int, int, int);
 int Func_005cfee0(int, int, int, int, int, int, int);
 int Func_005cfee0(int, int, int, int, int, int, int, double, double, double);
+int Func_00692300(int, int);
 int Func_006a6e10(int, int);
 int Func_006a6e30(int, int, int);
 
@@ -232,6 +245,14 @@ public:
     int m_4;
 };
 
+class DFMath : public Unk {
+public:
+    static bool FindIntersection_00694730(const EFastSeg3 &, float, const EBox3 &, float &);
+    static int FindIntersection_006948e0(const EFastSeg3 &, const EPlane &, float &, bool &);
+    static bool FindIntersection_00694ea0(const EVec3 &, const EVec3 &, float, const EBox3 &, float &, float &);
+    static bool TestIntersection_00695fe0(const ESphere &, const EBox3 &);
+};
+
 class ECollisionManager : public Unk {
 public:
     int Register_0040c0c0(ETriggerBase *);
@@ -258,6 +279,7 @@ class EMesh : public Unk {
 public:
     unsigned char CheckForContainment(int, int);
     int GetInclusiveTrans();
+    int GetInvInclusiveTrans();
     int SetPosition(const EVec3 &);
     int SetRotation_00439c10(const EMat4 &);
 };
@@ -281,9 +303,19 @@ public:
     int m_2c;
 };
 
+class EPhysics : public Unk {
+public:
+    int GetCollisionType();
+};
+
 class EScriptObject : public Unk {
 public:
     int GetName();
+};
+
+class EStream : public Unk {
+public:
+    int StreamString_4b(char *, int);
 };
 
 class ETriggerBase : public Unk {
@@ -356,14 +388,20 @@ public:
     int Func_00486750();
     int Destruct();
     int Init_00486830(EMesh *mesh, const ETriggerOBB &triggerOBB);
+    void Init_00486920(EMesh *mesh, EStream &stream);
     void SetName(const char *str);
     int GetOwnerName();
     int GetCollisionBoundingBox(int a0);
     int Func_00486e20(int a0);
+    bool Contains(EEntity *entity);
+    void ProcessIntersection(const ESweepHitQuery &sweepHitQuery, bool a1);
     int SetBox(const EBox3 &box3);
+    int BroadcastCrossed(int, int, int);
 
     int m_0;
-    char pad4[0x18];
+    char pad4[0xc];
+    int m_10;
+    char pad14[0x8];
     int m_1c;
     char pad20[0x4];
     int m_24;
@@ -617,6 +655,36 @@ void ETriggerBase::CleanupReferences()
 int ETriggerBase::Describe(char *a0, int a1)
 {
     return _snprintf((char *)a0, a1, "generic trigger");
+}
+
+int Func_004857d0(int a0, int a1)
+{
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    S8 v21;
+    int v11;
+    int v5;
+
+    v5 = *(int *)(a1 + 16);
+    if (((EPhysics *)v5)->GetCollisionType() == 2 || ((EPhysics *)v5)->GetCollisionType() == 3 || ((EPhysics *)v5)->GetCollisionType() == 1) {
+        v28 = *(int *)(v5 + 0x170);
+        if (v28 == 3 && (v39 = *(int *)(g_78bc20 + 0x818c), a1 == v39)) {
+            v45 = 2;
+        } else {
+            v45 = 0;
+        }
+        L_48583f:;
+        v11 = v45;
+        ((Unk *)v5)->Func_0046a200(a0, v11);
+        return a0;
+    } else {
+        *(S12 *)&v26 = *(S12 *)(v5 + 64);
+        *(S12 *)a0 = *(S12 *)&v26;
+        *(float *)(a0 + 12) = 0.0f;
+        return a0;
+    }
 }
 
 bool ETriggerBase::Func_004858a0(int a0)
@@ -1159,6 +1227,76 @@ int ETriggerOBB::Init_00486830(EMesh *mesh, const ETriggerOBB &triggerOBB)
     return ((ETriggerBase *)this)->Init((int)&triggerOBB);
 }
 
+// ETriggerOBB::Init(EMesh*, EStream&)
+void ETriggerOBB::Init_00486920(EMesh *mesh, EStream &stream)
+{
+    int v153;
+    A64 v117;
+    int v113;
+    int v94;
+    A64 v93;
+    S16 v92;
+    S12 v91;
+    S16 v83;
+    float v70;
+    float v59;
+    int v45;
+    S24 v39;
+    S12 v28;
+    S16 v26;
+    int v21;
+    int v11;
+    A256 v5;
+
+    m_34 = (int)mesh;
+    ((EStream *)&stream)->StreamString_4b((char *)&v5, 0x104);
+    ((EModelTriggerOBB *)m_38)->SetName((int)&v5);
+    v11 = m_38;
+    v21 = *(int *)v11;
+    if (strcmp((const char *)(v21), (const char *)((int)"PLANE")) == 0) {
+        *(int *)(m_38 + 44) = *(int *)(m_38 + 44) | 1;
+        *(int *)((int)&v26 + 12) = m_38 + 28;
+        ((V2_iii *)&stream)->Call(*(int *)((int)&v26 + 12), 12);
+        ((EStream *)&stream)->StreamString_4b((char *)&v5, 0x104);
+        ((EModelTriggerOBB *)m_38)->SetName((int)&v5);
+        *(float *)(m_38 + 40) = 0.0f;
+    }
+    *(float *)((int)&v26 + 8) = 0.0f;
+    *(float *)((int)&v26 + 4) = 0.0f;
+    (*(float *)&v26) = 0.0f;
+    *(float *)((int)&v28 + 8) = 0.0f;
+    *(float *)((int)&v28 + 4) = 0.0f;
+    (*(float *)&v28) = 0.0f;
+    ((V2_iii *)&stream)->Call((int)&v28, 12);
+    ((V2_iii *)&stream)->Call((int)&v26, 12);
+    ((V2_iii *)&stream)->Call(Slot(m_38 + 4), 24);
+    ((Unk *)&v39)->Func_00413970();
+    ((V2_iii *)&stream)->Call((int)&v39, 24);
+    if (((SBits<0, 1> *)&*(int *)(m_38 + 44))->v) {
+        ((Unk *)(m_38 + 4))->Func_00413b50(m_38 + 28);
+        v45 = m_38 + 28;
+        v59 = -*(float *)v45;
+        v70 = -*(float *)(v45 + 4);
+        *(float *)((int)&v83 + 12) = -*(float *)(v45 + 8);
+        (*(float *)&v83) = v59;
+        *(float *)((int)&v83 + 4) = v70;
+        *(float *)((int)&v83 + 8) = *(float *)((int)&v83 + 12);
+        ((Unk *)(m_38 + 4))->Func_00413b50((int)&v83);
+    }
+    *(int *)((int)&v92 + 12) = ((Unk *)&v26)->Func_00401e80((int)&v91, g_786bdc_f);
+    (*(float *)&v92) = *(float *)*(int *)((int)&v92 + 12);
+    *(float *)((int)&v92 + 4) = *(float *)(*(int *)((int)&v92 + 12) + 4);
+    *(float *)((int)&v92 + 8) = *(float *)(*(int *)((int)&v92 + 12) + 8);
+    v94 = Func_00692300((int)&v93, (int)&v92);
+    memcpy((void *)Slot((int)this + 64), (void *)v94, 64);
+    v113 = (int)this + 64;
+    *(float *)(v113 + 48) = (*(float *)&v28);
+    *(float *)(v113 + 52) = *(float *)((int)&v28 + 4);
+    *(float *)(v113 + 56) = *(float *)((int)&v28 + 8);
+    v153 = ((Unk *)((int)this + 64))->Func_00692760((int)&v117);
+    memcpy((void *)Slot((int)this + 64), (void *)v153, 64);
+}
+
 // ETriggerOBB::SetName(char const*)
 void ETriggerOBB::SetName(const char *str)
 {
@@ -1216,6 +1354,179 @@ int ETriggerOBB::Func_00486e20(int a0)
     } else {
         ((Unk *)((int)this + 64))->Func_006927c0(a0);
         return a0;
+    }
+}
+
+// ETriggerOBB::Contains(EEntity*) const
+bool ETriggerOBB::Contains(EEntity *entity)
+{
+    S16 v59;
+    float v45;
+    S12 v39;
+    int v28;
+    A64 v26;
+    A64 v21;
+    int v11;
+    S16 v5;
+
+    Func_004857d0((int)&v5, (int)entity);
+    if (((SBits<0, 1> *)&*(int *)(m_38 + 44))->v) {
+        return false;
+    }
+    if (m_34 != 0) {
+        v11 = ((EMesh *)m_34)->GetInvInclusiveTrans();
+        ((Unk *)((int)this + 64))->Func_00433e50((int)&v21, v11);
+        memcpy((void *)&v26, (void *)&v21, 64);
+        v28 = (int)&v26;
+        goto L_486f7e;
+    }
+    *(S64 *)&v26 = *(S64 *)((int)this + 64);
+    v28 = (int)&v26;
+    L_486f7e:;
+    ((Unk *)v28)->Func_004136d0((int)&v39, (int)&v5);  // EMat4::TransformPoint
+    v45 = (*(float *)((int)&v5 + 12));
+    *(S12 *)&v59 = *(S12 *)&v39;
+    (*(float *)((int)&v59 + 12)) = v45;
+    if (((SBits<0, 1> *)&m_80)->v) {
+        (*(float *)((int)&v59 + 12)) = 0.0f;
+    }
+    return DFMath::TestIntersection_00695fe0(*(const ESphere *)&v59, *(const EBox3 *)(m_38 + 4));
+}
+
+// ETriggerOBB::ProcessIntersection(ESweepHitQuery const&, bool)
+void ETriggerOBB::ProcessIntersection(const ESweepHitQuery &sweepHitQuery, bool a1)
+{
+    unsigned char v7;
+    unsigned char v236;
+    unsigned char v232;
+    int v227;
+    S12 v223;
+    int v198;
+    unsigned char v194;
+    float v190;
+    S24 v148;
+    S12 v144;
+    int v140;
+    S12 v106;
+    S12 v102;
+    float v96;
+    float v85;
+    unsigned char v80;
+    S16 v43;
+    S12 v38;
+    int v34;
+    S12 v24;
+    S12 v19;
+    float v8;
+    float v157;
+    S12 v153;
+    S12 v117;
+    S12 v113;
+    float v94;
+    unsigned char v93;
+    S24 v92;
+    S12 v91;
+    int v83;
+    S12 v70;
+    S12 v59;
+    int v45;
+    S12 v39;
+    S12 v28;
+    S16 v26;
+    A64 v21;
+    A64 v11;
+    int v5;
+
+    if (!((unsigned int)m_10 >> 5 & 0x7ffffff)) {
+        return;
+    }
+    if (m_34 != 0) {
+        v5 = ((EMesh *)m_34)->GetInvInclusiveTrans();
+        ((Unk *)((int)this + 64))->Func_00433e50((int)&v11, v5);
+        memcpy((void *)&v21, (void *)&v11, 64);
+        goto L_4870a2;
+    }
+    *(S64 *)&v21 = *(S64 *)((int)this + 64);
+    L_4870a2:;
+    if (((SBits<0, 1> *)&*(int *)(m_38 + 44))->v) {
+        if (a1) {
+            return;
+        }
+        *(float *)((int)&v26 + 12) = -*(float *)((int)&sweepHitQuery + 40);
+        (*(float *)&v26) = 0.0f;
+        *(float *)((int)&v26 + 4) = *(float *)((int)&v26 + 12);
+        *(float *)((int)&v26 + 8) = 0.0f;
+        v45 = ((Unk *)((Unk *)((int)&sweepHitQuery + 12))->Func_00401dc0((int)&v39, (int)&v26))->Func_00401dc0((int)&v28, (int)&sweepHitQuery + 24);
+        ((Unk *)&v21)->Func_004136d0((int)&v59, v45);  // EMat4::TransformPoint
+        v83 = ((Unk *)((int)&sweepHitQuery + 12))->Func_00401dc0((int)&v70, (int)&v26);
+        ((Unk *)&v21)->Func_004136d0((int)&v91, v83);  // EMat4::TransformPoint
+        *(S12 *)&v92 = *(S12 *)&v91;
+        *(S12 *)((int)&v92 + K(12)) = *(S12 *)&v59;
+        DFMath::FindIntersection_006948e0(*(const EFastSeg3 *)&v92, *(const EPlane *)(m_38 + 28), *(float *)&v94, *(bool *)&v93);
+        if (v94 < 0.0f || v94 >= *(float *)((int)&sweepHitQuery + 36)) {
+            return;
+        }
+        ((Unk *)&v92)->Func_00475ea0((int)&v113, v94);
+        if (!Func_00401990((int)&v113, m_38 + 4)) {
+            return;
+        }
+        BroadcastCrossed(*(int *)&sweepHitQuery, v93, ((Unk *)((int)&sweepHitQuery + 12))->Func_00401dc0((int)&v153, ((Unk *)((int)&sweepHitQuery + 24))->Func_00401e80((int)&v117, v94)));
+        return;
+    }
+    if (a1) {
+        if (((SBits<0, 1> *)&m_80)->v) {
+            v157 = 0.0f;
+        } else {
+            v157 = *(float *)((int)&sweepHitQuery + 40);
+        }
+        v8 = v157;
+        v34 = ((Unk *)((int)&sweepHitQuery + 12))->Func_00401dc0((int)&v24, ((Unk *)((int)&sweepHitQuery + 24))->Func_00401e80((int)&v19, *(float *)((int)&sweepHitQuery + 36)));
+        ((Unk *)&v21)->Func_004136d0((int)&v38, v34);  // EMat4::TransformPoint
+        if (v8 != 0.0f) {
+            *(S12 *)&v43 = *(S12 *)&v38;
+            (*(float *)((int)&v43 + 12)) = v8;
+            v80 = DFMath::TestIntersection_00695fe0(*(const ESphere *)&v43, *(const EBox3 *)(m_38 + 4));
+        } else {
+            v80 = Func_00401990((int)&v38, m_38 + 4);
+        }
+        if (v80) {
+            ((ETriggerWithContents *)this)->AddEntity(*(int *)&sweepHitQuery, 0);
+        } else {
+            ((ETriggerWithContents *)this)->RemoveEntity(*(int *)&sweepHitQuery, 0);
+        }
+        return;
+    }
+    if (((SBits<0, 1> *)&m_80)->v) {
+        v85 = 0.0f;
+    } else {
+        v85 = *(float *)((int)&sweepHitQuery + 40);
+    }
+    v96 = v85;
+    ((Unk *)&v21)->Func_004136d0((int)&v102, (int)&sweepHitQuery + 12);  // EMat4::TransformPoint
+    v140 = ((Unk *)((int)&sweepHitQuery + 12))->Func_00401dc0((int)&v106, (int)&sweepHitQuery + 24);
+    ((Unk *)&v21)->Func_004136d0((int)&v144, v140);  // EMat4::TransformPoint
+    *(S12 *)&v148 = *(S12 *)&v144;
+    ((Memb<12, S12> *)&v148)->Set(*(S12 *)&v102);
+    v190 = 1.0f;
+    if (v96 > 0.0f) {
+        v194 = DFMath::FindIntersection_00694730(*(const EFastSeg3 *)&v148, v96, *(const EBox3 *)(m_38 + 4), *(float *)&v190);
+    } else {
+        v198 = m_38 + 4;
+        ((Unk *)((int)&v148 + 12))->Func_00401e20((int)&v223, (int)&v148);
+        v194 = DFMath::FindIntersection_00694ea0(*(const EVec3 *)&v148, *(const EVec3 *)&v223, 1.0f, *(const EBox3 *)v198, *(float *)&v190, *(float *)&v227);
+    }
+    v232 = v194;
+    if (v190 == 0.0f) {
+        v236 = 1;
+    } else {
+        v236 = 0;
+    }
+    v7 = v236;
+    if (v232) {
+        ((ETriggerWithContents *)this)->AddEntity(*(int *)&sweepHitQuery, 0);
+    }
+    if (!v7) {
+        ((ETriggerWithContents *)this)->RemoveEntity(*(int *)&sweepHitQuery, 0);
     }
 }
 

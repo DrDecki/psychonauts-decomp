@@ -8,6 +8,13 @@ struct S36 { int m[9]; };
 struct S48 { int m[12]; };
 struct S52 { int m[13]; };
 
+struct NV1_12 {
+    NV1_12() {}
+    void *operator new[](size_t size) { return _aligned_malloc(size, 16); }
+    void *operator new[](size_t size, Heap *heap) { return (void *)heap->Func_00408ca0(size, 0); }
+    Vec0 v0;
+};
+
 // globals, named after their address
 extern char g_7073b4_c;
 
@@ -23,6 +30,8 @@ struct Unk {
     int Func_006a0bc0(int, float);
     int Func_006a0cf0(int, float);
 };
+
+int Func_006ed156(int, int, int);
 
 class EParticleDistribution : public Unk {
 public:
@@ -44,6 +53,7 @@ public:
     void InitFrame(int a0, int a1);
     int GetTangent(int a0);
     void GetParticles(int a0, int a1);
+    int SetCurve(int a0, EVec3 *vec3);
     float GetMaxExtent();
 
     int m_0;
@@ -194,6 +204,20 @@ void ESplineDistribution::GetParticles(int a0, int a1)
             v92 = v92 + 1;
         }
     }
+}
+
+// ESplineDistribution::SetCurve(int, EVec3*)
+int ESplineDistribution::SetCurve(int a0, EVec3 *vec3)
+{
+    int v5;
+
+    if (m_40 != 0) {
+        v5 = m_40;
+        _aligned_free((void *)v5);
+    }
+    m_3c = a0;
+    m_40 = (int)new NV1_12[a0];
+    return Func_006ed156(m_40, (int)vec3, a0 * 12);  // msvcr90.dll!memcpy
 }
 
 // ESplineDistribution::GetMaxExtent()

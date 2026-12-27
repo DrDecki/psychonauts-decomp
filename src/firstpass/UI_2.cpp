@@ -3,6 +3,7 @@
 #include "firstpass.h"
 
 struct S8 { int m[2]; };
+struct S16 { int m[4]; };
 
 // globals, named after their address
 extern char g_7915fc_c;
@@ -19,9 +20,14 @@ struct V3_i {
     virtual int Call();
 };
 
+// member functions of any class
+struct Unk {
+    int Func_005061a0(float);
+};
+
 int bezier(int, float, int, int, int, int);
 
-class EArrowHead {
+class EArrowHead : public Unk {
 public:
     void Render();
     void Part_00618960_1(float &a100, float &a101, float &a102, float &a103);
@@ -62,12 +68,12 @@ public:
     unsigned char m_1f0;
 };
 
-class EGameTextureManager {
+class EGameTextureManager : public Unk {
 public:
     int GetTextureHandle(unsigned int, ETexAnimInfo *);
 };
 
-class EHUDCounter {
+class EHUDCounter : public Unk {
 public:
     void Render();
 
@@ -82,7 +88,7 @@ public:
     float m_200;
 };
 
-class EJournalDisplay {
+class EJournalDisplay : public Unk {
 public:
     void Render();
     int ProcessCollectible();
@@ -101,12 +107,12 @@ public:
     float m_144;
 };
 
-class EMeshEntity {
+class EMeshEntity : public Unk {
 public:
     bool InAction(int);
 };
 
-class EPSICards {
+class EPSICards : public Unk {
 public:
     void Render();
     void Part_00619710_1(float &a100, float &a101, float &a102, float &a103);
@@ -147,32 +153,65 @@ public:
     unsigned char m_1f0;
 };
 
-class ERenderer {
+class ERankCounter : public Unk {
+public:
+    void Render();
+    int clearAllFigments();
+    int drawFigments();
+    int updateRankup();
+    void Part_0061b370_1(float &a100, float &a101);
+    void Part_0061b370_2(float &a100, float &a101, float &a102, float &a103);
+    void Part_0061b370_3(float a100, float a101, float &a102, float &a103);
+    void Part_0061b370_4(float &a100, float &a101, float &a102, float &a103);
+    void Part_0061b370_5(float a100, float &a101, float &a102, float &a103, float &a104);
+
+    int m_0;
+    char pad4[0x16];
+    unsigned char m_1a;
+    char pad1b[0x1];
+    float m_1c;
+    char pad20[0x30];
+    float m_50;
+    float m_54;
+    char pad58[0x10];
+    float m_68;
+    char pad6c[0x198];
+    unsigned char m_204;
+    char pad205[0x3];
+    int m_208;
+    int m_20c;
+    char pad210[0x4];
+    int m_214;
+    float m_218;
+    float m_21c;
+};
+
+class ERenderer : public Unk {
 public:
     int GetTextureDimensions(unsigned int, unsigned int &, unsigned int &);
 };
 
-class EScriptObject {
+class EScriptObject : public Unk {
 public:
     unsigned char GetTableValue_005cb440(const char *, int &);
 };
 
-class EScriptVM {
+class EScriptVM : public Unk {
 public:
     int GetLevelScriptObject();
 };
 
-class ESpriteManager {
+class ESpriteManager : public Unk {
 public:
     int AddSprite(unsigned int, float, float, unsigned int, const EBox2 *, const EVec4 *, const EVec2 *, const EVec2 *, float, EVec2 *, unsigned int, unsigned int, EBox2 *);
 };
 
-class EUserInterfaceManager {
+class EUserInterfaceManager : public Unk {
 public:
     int GetNumberTexture(int, unsigned int &, unsigned int &, unsigned int &, unsigned int &);
 };
 
-class EUserItems {
+class EUserItems : public Unk {
 public:
     int hide();
     int show();
@@ -708,6 +747,227 @@ void EPSICards::Render()
     }
     m_60 = 0.0f;
     m_64 = 0.0f;
+}
+
+inline void ERankCounter::Part_0061b370_1(float &a100, float &a101)
+{
+    float v11;
+    float v5;
+    v11 = m_68;
+    v5 = m_68;
+    a100 = v11;
+    a101 = v5;
+}
+
+inline void ERankCounter::Part_0061b370_2(float &a100, float &a101, float &a102, float &a103)
+{
+    float v5;
+    v5 = m_1c;
+    a100 = 1.0f;
+    a101 = 1.0f;
+    a102 = 1.0f;
+    a103 = v5;
+}
+
+inline void ERankCounter::Part_0061b370_3(float a100, float a101, float &a102, float &a103)
+{
+    float v11;
+    float v5;
+    v11 = a100 / 2.0f;
+    v5 = a101 / 2.0f;
+    a102 = v11;
+    a103 = v5;
+}
+
+inline void ERankCounter::Part_0061b370_4(float &a100, float &a101, float &a102, float &a103)
+{
+    float v5;
+    v5 = m_1c;
+    a100 = 1.0f;
+    a101 = 1.0f;
+    a102 = 1.0f;
+    a103 = v5;
+}
+
+inline void ERankCounter::Part_0061b370_5(float a100, float &a101, float &a102, float &a103, float &a104)
+{
+    float v5;
+    v5 = a100;
+    a101 = 0.0f;
+    a102 = 0.0f;
+    a103 = 0.0f;
+    a104 = v5;
+}
+
+// ERankCounter::Render()
+void ERankCounter::Render()
+{
+    int v185;
+    float v181;
+    float v137;
+    float v133;
+    float v31;
+    float v25;
+    float v12;
+    float v7;
+    float v236;
+    int v232;
+    int v227;
+    int v223;
+    int v198;
+    float v194;
+    float v190;
+    float v148;
+    float v144;
+    float v140;
+    float v106;
+    float v102;
+    int v96;
+    float v85;
+    float v80;
+    float v43;
+    float v38;
+    float v34;
+    int v24;
+    int v19;
+    int v8;
+    int v157;
+    int v153;
+    int v117;
+    float v113;
+    int v94;
+    float v93;
+    float v92;
+    int v91;
+    int v83;
+    float v70;
+    float v59;
+    float v45;
+    float v39;
+    float v28;
+    float v26;
+    float v21;
+    float v11;
+    float v5;
+
+    ((V3_i *)this)->Call();
+    if (m_1a == 1) {
+        ((EUserItems *)this)->hide();
+    } else {
+        ((EUserItems *)this)->show();
+    }
+    if (*(float *)(g_78bc20 + 0x8960) > m_1c) {
+        m_1c = *(float *)(g_78bc20 + 0x8960);
+    }
+    v185 = g_78bc20 + 0x9a34;
+    v96 = ((EScriptVM *)v185)->GetLevelScriptObject();
+    v117 = 0;
+    if (v96 != 0) {
+        ((EScriptObject *)v96)->GetTableValue_005cb440("bBossBattle", *(int *)&v117);
+    }
+    if (v117 > 0) {
+        m_1c = 0.0f;
+        clearAllFigments();
+    }
+    if (!m_204) {
+        updateRankup();
+    }
+    if (m_1c == 0.0f) {
+        return;
+    }
+    if (((EMeshEntity *)*(int *)(g_78bc20 + 0x8190))->InAction(g_77ea38) || ((EMeshEntity *)*(int *)(g_78bc20 + 0x8190))->InAction(g_77ea64) || SlotB(*(unsigned char *)(*(int *)(g_78bc20 + 0x88d0) + 0x279))) {
+        return;
+    }
+    Part_0061b370_1(v194, v190);
+    Space<4>();
+    v85 = 226.0f;
+    v80 = 177.0f;
+    v43 = 0.0f;
+    v38 = 0.0f;
+    ((Unk *)&v85)->Func_005061a0(255.0f);
+    v38 = m_1c;
+    v153 = 0;
+    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetTextureDimensions(*(int *)(g_78bc20 + 0x89c8), *(unsigned int *)&v91, *(unsigned int *)&v83);
+    v34 = (float)(unsigned int)v91;
+    v70 = (float)(unsigned int)v83;
+    v34 = v34 / 2.0f;
+    v70 = v70 / 2.0f;
+    v26 = v34;
+    v21 = v70;
+    Part_0061b370_2(v25, v12, v7, v236);
+    ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(*(int *)(g_78bc20 + 0x89c8), m_50, m_54, 0, (const EBox2 *)&g_7915fc_c, (const EVec4 *)&v25, (const EVec2 *)&v26, (const EVec2 *)&v194, 0.0f, 0, 0, 0, 0);
+    if (m_1c > 0.7f) {
+        m_21c = m_21c + RetF(*(float *)(g_78bc20 + 0x148) * 1e+03f);
+        m_218 = m_218 + RetF(*(float *)(g_78bc20 + 0x148) * 1e+03f);
+    }
+    v11 = m_218 / 4e+02f;
+    if (v11 > 1.0f) {
+        v11 = 1.0f;
+    }
+    v148 = v11 * g_714448_f;
+    v5 = (1.0f + (float)cos(v148)) / 2.0f * 0.35f;
+    v140 = 0.93f;
+    *(S8 *)&v93 = *(S8 *)(g_78bc20 + 0x8c08);
+    v39 = v5 + v140;
+    v28 = v5 + v140;
+    Part_0061b370_3(v93, v92, v106, v102);
+    v144 = m_50 + 81.0f;
+    v113 = m_54 + 7.0f;
+    v59 = (v106 - 4.0f) * v39;
+    memset(&*(S16 *)&v24, 0, 16);
+    ((EUserInterfaceManager *)(g_78bc20 + 0x8930))->GetNumberTexture(m_214, *(unsigned int *)&v24, *(unsigned int *)&v19, *(unsigned int *)&v8, *(unsigned int *)&v157);
+    v94 = 0;
+    v198 = 0;
+    for (; v198 < 4; v198 = v198 + 1) {
+        if (((int *)&v24)[v198] != 0) {
+            v94 = v94 + 1;
+        }
+    }
+    v45 = (float)(v94 - 1) * v59 / 2.0f;
+    v144 = v144 - v45;
+    v223 = 0;
+    for (; v223 < 4; v223 = v223 + 1) {
+        if (((int *)&v24)[v223] != 0) {
+            ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(((int *)&v24)[v223], v144, v113, 1, (const EBox2 *)&g_7915fc_c, (const EVec4 *)&v85, (const EVec2 *)&v106, (const EVec2 *)&v39, 0.0f, 0, 0, 0, 0);
+            v144 = v144 + v59;
+        }
+    }
+    v11 = m_21c / 4e+02f;
+    if (v11 > 1.0f) {
+        v11 = 1.0f;
+    }
+    if (m_204) {
+        m_214 = m_20c;
+    }
+    v144 = m_50 + 1.4e+02f;
+    v113 = m_54 + 15.0f;
+    v140 = 0.8f;
+    v148 = v11 * g_714448_f;
+    v5 = (1.0f + (float)cos(v148)) / 2.0f * 0.4f;
+    v39 = v5 + v140;
+    v28 = v5 + v140;
+    v59 = v106 * v39;
+    Part_0061b370_4(v85, v80, v43, v38);
+    ((EUserInterfaceManager *)(g_78bc20 + 0x8930))->GetNumberTexture(m_208, *(unsigned int *)&v24, *(unsigned int *)&v19, *(unsigned int *)&v8, *(unsigned int *)&v157);
+    v94 = 0;
+    v227 = 0;
+    for (; v227 < 4; v227 = v227 + 1) {
+        if (((int *)&v24)[v227] != 0) {
+            v94 = v94 + 1;
+        }
+    }
+    v45 = (float)(v94 - 1) * v93 / 4.0f;
+    v144 = v144 - v45;
+    v232 = 0;
+    for (; v232 < 4; v232 = v232 + 1) {
+        if (((int *)&v24)[v232] != 0) {
+            ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(((int *)&v24)[v232], v144, (float)(v113 - 2.0f), 1, (const EBox2 *)&g_7915fc_c, (const EVec4 *)&v85, (const EVec2 *)&v106, (const EVec2 *)&v39, 0.0f, 0, 0, 0, 0);
+            Part_0061b370_5(v38, v181, v137, v133, v31);
+            ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(((int *)&v24)[v232], (float)(v144 + 1.0f), (float)(v113 - 1.0f), 0, (const EBox2 *)&g_7915fc_c, (const EVec4 *)&v181, (const EVec2 *)&v106, (const EVec2 *)&v39, 0.0f, 0, 0, 0, 0);
+            v144 = v144 + v59;
+        }
+    }
+    drawFigments();
 }
 
 // EHUDCounter::Render()

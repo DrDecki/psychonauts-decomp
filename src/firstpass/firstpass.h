@@ -49,6 +49,14 @@ inline float K(float x) { return x; }
 inline unsigned char ParB(unsigned char x) { return x; }
 inline unsigned short ParW(unsigned short x) { return x; }
 inline int AddrW(unsigned short x) { return (int)&x; }
+inline int AddrB(unsigned char x) { return (int)&x; }
+// a structure that a function returns by value, the address of the temporary goes to the function
+template <int N> struct Tm { int m[N / 4]; Tm() {} };
+// the address of a value that is passed as a const reference
+inline int RefW(const unsigned short &x) { return (int)&x; }
+inline int RefB(const unsigned char &x) { return (int)&x; }
+inline int RefI(const int &x) { return (int)&x; }
+inline int RefF(const float &x) { return (int)&x; }
 inline double KD(double x) { return x; }
 inline float RetF(double x) { return (float)x; }
 
@@ -76,17 +84,38 @@ template <int OFF, int SIZE> struct IxT { char pad[OFF]; Sz<SIZE> *p; };
 template <int SIZE> struct IxT<0, SIZE> { Sz<SIZE> *p; };
 template <int OFF, int SIZE> inline int IxB(int list, int i) { return (int)&((IxT<OFF, SIZE> *)list)->p[i]; }
 // a position in a list: the list and the index are members, K bytes behind the start
-template <int K, int OFF, int SIZE> struct Iter { char pad[K]; int list; int i; int At() { return (int)&((IxT<OFF, SIZE> *)list)->p[i]; } };
-template <int OFF, int SIZE> struct Iter<0, OFF, SIZE> { int list; int i; int At() { return (int)&((IxT<OFF, SIZE> *)list)->p[i]; } };
+template <int K, int OFF, int SIZE> struct Iter { char pad[K]; int list; int i; int At() { return (int)&((IxT<OFF, SIZE> *)list)->p[i]; } int Val() { return *(int *)&((IxT<OFF, SIZE> *)list)->p[i]; } EUnknown En() { return *(EUnknown *)&((IxT<OFF, SIZE> *)list)->p[i]; } };
+template <int OFF, int SIZE> struct Iter<0, OFF, SIZE> { int list; int i; int At() { return (int)&((IxT<OFF, SIZE> *)list)->p[i]; } int Val() { return *(int *)&((IxT<OFF, SIZE> *)list)->p[i]; } EUnknown En() { return *(EUnknown *)&((IxT<OFF, SIZE> *)list)->p[i]; } };
 // a member at K that is set through a member function
 template <int K, class T> struct Memb { char pad[K]; T v; void Set(const T &x) { v = x; } };
+// an expression without an effect. It leaves no code behind, but the compiler takes the
+// next register after it. Probably what is left of asserts in the original
+#define UNUSED(x) (x) && 0
+// two floats that are put together on the spot
+struct V2 { float x, y; V2(float a, float b) : x(a), y(b) {} };
+struct Heap { int Func_00408ca0(int size, int flags); };
+struct Vec0 { float x, y, z; Vec0() { z = 0.0f; y = 0.0f; x = 0.0f; } };
+// an array of flags
+struct Bits {
+    int m[64];
+    void Set(int n) { int v11; int v5; v11 = n >> 5; v5 = 1 << (n & 31); m[v11] = m[v11] | v5; }
+    void Clear(int n) { int v11; int v5; v11 = n >> 5; v5 = 1 << (n & 31); m[v11] = ~v5 & m[v11]; }
+    bool Get(int n) { int v11; int v5; v11 = n >> 5; v5 = 1 << (n & 31); return (m[v11] & v5) != 0; }
+    int GetI(int n) { int v11; int v5; v11 = n >> 5; v5 = 1 << (n & 31); return (m[v11] & v5) != 0; }
+    bool GetB(int n) { int v11; int v5; bool r; v11 = n >> 5; v5 = 1 << (n & 31); r = (m[v11] & v5) != 0; return r; }
+};
+// the next element of a linked list, the iterator is copied for the old value
+inline void Next(int &cur, int list) { int v21; int v11; int v5; v21 = (int)&cur; v11 = list; v5 = *(int *)v21; *(int *)v21 = *(int *)*(int *)v21; }
+inline void NextR(int &cur, int &list) { int v21; int v11; int v5; v21 = (int)&cur; v11 = list; v5 = *(int *)v21; *(int *)v21 = *(int *)*(int *)v21; }
 // a list that grows when something is added
 struct ListV { int size, more, data; int Func_00408bc0(int element, int count, int flags); };
-template <class T> struct List : ListV { void Add(const T &x) { int i = Func_00408bc0(sizeof(T), 1, 0); new (&((T *)data)[i]) T(x); } };
+template <class T> struct List : ListV { void Add(const T &x) { int i = Func_00408bc0(sizeof(T), 1, 0); new (&((T *)data)[i]) T(x); } template <int N> void AddS(const T &x) { int i = Func_00408bc0(sizeof(T), 1, 0); new (&((T *)data)[i]) T(x); Space<N>(); } };
 // random numbers
 struct Rnd {
     int Func_006a3c70();
     float Get(float scale) { return (float)Func_006a3c70() * scale; }
+    float R1(float a, float b, float s = 3.051851e-05f) { return a + (b - a) * Func_006a3c70() * s; }
+    float R2(float a, float b, float s = 3.051851e-05f) { return a + s * (Func_006a3c70() * (b - a)); }
     float RangeA(float a, float b) { return a + (b - a) * Get(3.051851e-05f); }
     float RangeB(float a, float b) { return (b - a) * Get(3.051851e-05f) + a; }
     float RangeC(float a, float b) { return Get(3.051851e-05f) * (b - a) + a; }

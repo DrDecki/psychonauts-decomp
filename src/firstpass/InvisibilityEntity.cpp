@@ -107,8 +107,10 @@ public:
     void AddEntity(EMeshEntity *meshEntity, float a1);
     void RemoveEntity(EMeshEntity *meshEntity);
     void ProcessFrame(float a0);
+    int HopThroughLasso();
     int EndInvisibility();
     void CleanupReferences();
+    int AddEntity(int, float);
 
     int m_0;
     char pad4[0x54];
@@ -128,6 +130,7 @@ public:
 
 class EScriptObject : public Unk {
 public:
+    unsigned char GetTableValue_005cb410(const char *, float &);
     unsigned char SetTableValue_005cb4d0(const char *, float);
 };
 
@@ -360,6 +363,36 @@ void EInvisibilityEntity::ProcessFrame(float a0)
     }
     v34 = *(int *)(g_78bc20 + 0x818c);
     v38 = *(int *)(v34 + 168);
+}
+
+// EInvisibilityEntity::HopThroughLasso()
+int EInvisibilityEntity::HopThroughLasso()
+{
+    float v45;
+    float v39;
+    int v28;
+    float v26;
+    float v21;
+    float v11;
+    float v5;
+
+    v39 = 0.0f;
+    v5 = 8.0f;
+    v45 = 2.0f;
+    v26 = KD(*(double *)(g_78bc20 + 0x150));
+    v28 = *(int *)(Slot(*(int *)(g_78bc20 + 0x818c)) + 12);
+    ((EScriptObject *)v28)->GetTableValue_005cb410("lastInvisibilityActivation", *(float *)&v39);
+    ((EScriptObject *)v28)->GetTableValue_005cb410("InvisibilityDuration", *(float *)&v5);
+    ((EScriptObject *)v28)->GetTableValue_005cb410("InvisibilityCoolDown", *(float *)&v45);
+    v21 = KD(KD(*(double *)(g_78bc20 + 0x150))) - v39;
+    if (v21 > v5) {
+        v21 = v5;
+    }
+    ((EScriptObject *)Slot(*(int *)(Slot(*(int *)(g_78bc20 + 0x818c)) + 12)))->SetTableValue_005cb4d0("lastInvisibilityActivation", (float)(KD(*(double *)(g_78bc20 + 0x150)) - (v5 - v21)));
+    v11 = ((EMeshEntity *)Slot(*(int *)(g_78bc20 + 0x818c)))->GetCurInvisibility();
+    ((EMeshEntity *)Slot(*(int *)(g_78bc20 + 0x818c)))->SetIdealInvisibility(1.0f);
+    m_74 = KD(*(double *)(g_78bc20 + 0x150));
+    return AddEntity(Slot(*(int *)(g_78bc20 + 0x818c)), v21);
 }
 
 // EInvisibilityEntity::EndInvisibility()

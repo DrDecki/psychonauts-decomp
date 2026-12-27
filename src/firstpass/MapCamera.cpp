@@ -4,12 +4,105 @@
 
 struct S8 { int m[2]; };
 struct S12 { int m[3]; };
+struct S16 { int m[4]; };
+struct S24 { int m[6]; };
+
+__declspec(align(16)) struct A64 { int m[16]; };
 
 // globals, named after their address
 extern char g_7933e0_c;
+extern float g_70db30_f;
 extern int g_78bc20;
 extern unsigned char g_78c87c_b;
 extern unsigned char g_78c87d_b;
+
+// virtual functions of classes that are not known yet, the number is the slot in the vtable
+struct V11_iiii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual int Call(int, int, int);
+};
+struct V12_iiii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual int Call(int, int, int);
+};
+struct V13_bi {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual bool Call(int);
+};
+struct V17_i {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual int Call();
+};
+struct V18_iii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual int Call(int, int);
+};
 
 extern "C" __declspec(dllimport) int __stdcall GetModuleHandleA(const char *);
 extern "C" __declspec(dllimport) int __stdcall GetProcAddress(int, const char *);
@@ -18,18 +111,30 @@ extern "C" __declspec(dllimport) int __cdecl _getcwd(int, int);
 
 // member functions of any class
 struct Unk {
+    int Func_00401dc0(int, int);
+    int Func_00401e20(int, int);
+    int Func_00401e80(int, float);
     int Func_00408960(int, int);
     int Func_0040af40(int, int);
     int Func_0040afb0();
     int Func_0040ba30(const char *, int);
     int Func_0040bb00();
+    int Func_004130b0(int);
+    int Func_00413150(float);
+    float Func_00413310();
+    float Func_004134e0();
+    int Func_0046dd20(int, int, int);
+    int Func_004cfe20(int, int, int);
     int Func_004ea8a0(int, int);
     int Func_00507a50(int);
     int Func_00534ab0();
     int Func_0067fb50();
     int Func_0067fb60();
+    int Func_0069f380(int);
 };
 
+int Func_00405450(int, int);
+int Func_00405910(int);
 bool Func_005346b0();
 bool Func_00534700();
 bool Func_005347c0(int, int);
@@ -51,13 +156,17 @@ public:
     void SetMapCameraType(MAPCAMERATYPE a0);
     void ResetMapCamera();
     void SetMapCameraBounds(int a0, int a1, int a2, int a3, int a4, int a5, int a6, int a7);
+    void UpdateMapCamera(const Input *input, int a1);
+    int CartesianToQuaternion(const EVec3 &);
     int SetFieldOfView(float, float, float, float);
     int SetMapCameraType(int);
 
     int m_0;
-    char pad4[0x8];
+    char pad4[0x4];
+    float m_8;
     float m_c;
-    char pad10[0x30];
+    float m_10;
+    char pad14[0x2c];
     int m_40;
     int m_44;
     char pad48[0x4];
@@ -72,9 +181,19 @@ public:
     S8 m_a80;
     S8 m_a88;
     S8 m_a90;
-    char pada98[0x4];
+    float m_a98;
     int m_a9c;
     int m_aa0;
+};
+
+class ERenderer : public Unk {
+public:
+    int GetViewportDimensions(unsigned int &, unsigned int &);
+};
+
+class EVec3 : public Unk {
+public:
+    int Cross(int, int);
 };
 
 class Path : public Unk {
@@ -202,6 +321,256 @@ void ECamera::SetMapCameraBounds(int a0, int a1, int a2, int a3, int a4, int a5,
     m_a88 = *(S8 *)&a4;
     m_a90 = *(S8 *)&a6;
     this;
+}
+
+// ECamera::UpdateMapCamera(Input const*, float)
+void ECamera::UpdateMapCamera(const Input *input, int a1)
+{
+    S12 v172;
+    S12 v167;
+    S12 v163;
+    S16 v127;
+    float v123;
+    float v88;
+    float v52;
+    float v216;
+    S16 v212;
+    float v189;
+    float v185;
+    unsigned char v181;
+    unsigned char v137;
+    bool v133;
+    S8 v31;
+    S8 v25;
+    S12 v12;
+    S12 v7;
+    S12 v236;
+    S12 v232;
+    S12 v227;
+    int v223;
+    int v198;
+    S16 v194;
+    float v190;
+    float v148;
+    int v144;
+    int v140;
+    float v106;
+    float v102;
+    int v96;
+    S16 v85;
+    A64 v80;
+    S12 v43;
+    S12 v38;
+    S24 v34;
+    S16 v24;
+    int v19;
+    S16 v8;
+    S16 v157;
+    int v153;
+    int v117;
+    S16 v113;
+    int v94;
+    S16 v93;
+    S16 v92;
+    int v91;
+    int v83;
+    float v70;
+    float v59;
+    int v45;
+    float v39;
+    int v28;
+    float v26;
+    float v21;
+    float v11;
+    float v5;
+
+    Func_00405450((int)&v11, (int)&v5);
+    if (m_a5c == 2) {
+        v21 = 19521.0f;
+        v26 = 19361.0f;
+        v39 = (float)(unsigned int)(K(0x7b16) - m_a9c);
+        v59 = (float)(unsigned int)(K(0x7a76) - m_aa0);
+        v70 = 1.0f - v39 / v21;
+        m_a98 = v70;
+        v83 = (int)this + 0xa88;
+        v91 = (int)this + 0xa78;
+        *(float *)((int)&v92 + 12) = KD(*(float *)v91) - *(float *)v83;
+        *(float *)((int)&v92 + 8) = KD(*(float *)(v91 + 4)) - *(float *)(v83 + 4);
+        (*(float *)&v92) = *(float *)((int)&v92 + 12);
+        *(float *)((int)&v92 + 4) = *(float *)((int)&v92 + 8);
+        *(float *)((int)&v93 + 12) = (*(float *)&v92) * v70;
+        *(float *)((int)&v93 + 8) = *(float *)((int)&v92 + 4) * v70;
+        (*(float *)&v93) = *(float *)((int)&v93 + 12);
+        *(float *)((int)&v93 + 4) = *(float *)((int)&v93 + 8);
+        v94 = (int)this + 0xa88;
+        *(float *)((int)&v113 + 12) = (*(float *)&v93) + *(float *)v94;
+        *(float *)((int)&v113 + 8) = *(float *)((int)&v93 + 4) + *(float *)(v94 + 4);
+        (*(float *)&v113) = *(float *)((int)&v113 + 12);
+        *(float *)((int)&v113 + 4) = *(float *)((int)&v113 + 8);
+        v117 = (int)this + 0xa90;
+        v153 = (int)this + 0xa80;
+        *(float *)((int)&v157 + 12) = KD(*(float *)v153) - *(float *)v117;
+        *(float *)((int)&v157 + 8) = KD(*(float *)(v153 + 4)) - *(float *)(v117 + 4);
+        (*(float *)&v157) = *(float *)((int)&v157 + 12);
+        *(float *)((int)&v157 + 4) = *(float *)((int)&v157 + 8);
+        ((Memb<36, S8> *)&v113)->Set(*(S8 *)&v157);
+        *(float *)((int)&v8 + 12) = (*(float *)&v92) * v70;
+        *(float *)((int)&v8 + 8) = *(float *)((int)&v92 + 4) * v70;
+        (*(float *)&v8) = *(float *)((int)&v8 + 12);
+        *(float *)((int)&v8 + 4) = *(float *)((int)&v8 + 8);
+        v19 = (int)this + 0xa90;
+        *(float *)((int)&v24 + 12) = (*(float *)&v8) + *(float *)v19;
+        *(float *)((int)&v24 + 8) = *(float *)((int)&v8 + 4) + *(float *)(v19 + 4);
+        (*(float *)&v24) = *(float *)((int)&v24 + 12);
+        *(float *)((int)&v24 + 4) = *(float *)((int)&v24 + 8);
+        if (v70 < 0.25f) {
+            v70 = 0.25f;
+        }
+        *(float *)((int)&v34 + 12) = 1.0f;
+        (*(float *)((int)&v34 + 16)) = 0.0f;
+        *(float *)((int)((int)&v34 + 16) + 4) = 0.0f;
+        (*(float *)&v34) = 0.0f;
+        *(float *)((int)&v34 + 4) = 1.0f;
+        *(float *)((int)&v34 + 8) = 0.0f;
+        (*(float *)&v38) = 0.0f;
+        *(float *)((int)&v38 + 4) = 0.0f;
+        *(float *)((int)&v38 + 8) = -1.0f;
+        ((EVec3 *)&v38)->Cross((int)&v43, (int)&v34);
+        memcpy((void *)&v80, (void *)&g_7933e0_c, 64);
+        ((Unk *)&v80)->Func_0046dd20((int)&v43, (int)&v38, (int)&v34);
+        ((Unk *)&v85)->Func_0069f380((int)&v80);
+        v96 = (int)this + 32;
+        *(float *)v96 = (*(float *)&v85);
+        *(float *)(v96 + 4) = *(float *)((int)&v85 + 4);
+        *(float *)(v96 + 8) = *(float *)((int)&v85 + 8);
+        *(float *)(v96 + 12) = *(float *)((int)&v85 + 12);
+        v102 = 0.0f;
+        if (*(unsigned char *)((int)input + 23) > 48) {
+            v102 = -1.0f;
+        } else {
+            if (*(unsigned char *)((int)input + 22) > 48) {
+                v102 = 1.0f;
+            }
+        }
+        v106 = v70 * 15.0f * RetF(*(float *)(g_78bc20 + 0x14c) * 1e+03f);
+        v140 = 0;
+        v144 = (unsigned int)SlotF((float)(float)fabs(v102) * (SlotF(*(float *)(g_78bc20 + 0x14c) * 1e+03f) * 3e+01f));
+        v148 = 0.1f;
+        if ((unsigned int)m_a9c > 0x7b16) {
+            m_a9c = 0x7b16;
+        } else {
+            if ((unsigned int)m_a9c < 0x2ed5) {
+                m_a9c = 0x2ed5;
+            }
+        }
+        if ((unsigned int)m_aa0 > 0x7a76) {
+            m_aa0 = 0x7a76;
+        } else {
+            if ((unsigned int)m_aa0 < 0x2ed5) {
+                m_aa0 = 0x2ed5;
+            }
+        }
+        v190 = (float)*(int *)((int)input + 4) / 1e+02f;
+        *(float *)((int)&v194 + 12) = (float)*(int *)((int)input + 8) / 1e+02f;
+        (*(float *)&v194) = v190;
+        *(float *)((int)&v194 + 4) = 0.0f;
+        *(float *)((int)&v194 + 8) = *(float *)((int)&v194 + 12);
+        if (((Unk *)&v194)->Func_004134e0() == 0.0f) {  // EVec3::Length
+            ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetViewportDimensions(*(unsigned int *)&v223, *(unsigned int *)&v198);
+            if ((unsigned char)Func_00405910(0x102) && Bool((int)(*(int *)(Slot(*(int *)(Slot(*(int *)(*(int *)(g_78bc20 + 0x8c64) + 0x1d0)) + 0x190)) + 24) != -1))) {
+                (*(float *)&v194) = -v11 / 11.0f;
+                *(float *)((int)&v194 + 8) = -v5 / 11.0f;
+                ((Unk *)((int)this + 8))->Func_00401dc0((int)&v232, ((Unk *)&v194)->Func_00401e80((int)&v227, v106));
+                Func_004cfe20((int)&v236, (int)this + 8, 1);
+                Func_004cfe20((int)&v7, (int)&v232, 1);
+                ((Unk *)&v7)->Func_00401e20((int)&v12, (int)&v236);
+                (*(float *)&v12) = (*(float *)&v12) * 1.558f;
+                *(float *)((int)&v12 + 4) = *(float *)((int)&v12 + 4) * 2.1f;
+                *(S8 *)&v25 = *(S8 *)((V17_i *)g_78bc20)->Call();
+                (*(float *)&v25) = (*(float *)&v25) + v11;
+                *(float *)((int)&v25 + 4) = *(float *)((int)&v25 + 4) + v5;
+                *(S8 *)&v31 = *(S8 *)(g_78bc20 + 0x9e60);
+                (*(float *)&v31) = (*(float *)&v31) - (*(float *)&v12);
+                *(float *)((int)&v31 + 4) = *(float *)((int)&v31 + 4) - *(float *)((int)&v12 + 4);
+                *(int *)&v25 = *(int *)&v31;
+                *(int *)((int)&v25 + 4) = *(int *)((int)&v31 + 4);
+                ((V18_iii *)g_78bc20)->Call(*(int *)&v25, *(int *)((int)&v25 + 4));
+            }
+        }
+        v133 = ((Unk *)&v194)->Func_004134e0() > 0.0f;  // EVec3::Length
+        ((Unk *)&v194)->Func_00413150(v106);
+        ((Unk *)((int)this + 8))->Func_004130b0((int)&v194);
+        v137 = 0;
+        v181 = 0;
+        if (m_8 < (*(float *)&v113)) {
+            m_8 = (*(float *)&v113);
+            v137 = 1;
+        }
+        if (m_8 > (*(float *)&v24)) {
+            m_8 = (*(float *)&v24);
+            v137 = 1;
+        }
+        if (m_10 < *(float *)((int)&v113 + 4)) {
+            m_10 = *(float *)((int)&v113 + 4);
+            v181 = 1;
+        }
+        if (m_10 > *(float *)((int)&v24 + 4)) {
+            m_10 = *(float *)((int)&v24 + 4);
+            v181 = 1;
+        }
+        if (v133 && (!v137 || !v181)) {
+            if (!((V13_bi *)*(int *)(g_78bc20 + 0x198))->Call(*(int *)(g_78bc20 + 0x8454))) {
+                ((V11_iiii *)*(int *)(g_78bc20 + 0x198))->Call(*(int *)(g_78bc20 + 0x8454), 0, 0);
+            }
+        } else {
+            ((V12_iiii *)*(int *)(g_78bc20 + 0x198))->Call(*(int *)(g_78bc20 + 0x8454), 0, 0);
+        }
+        m_40 = Slot(m_a9c);
+        m_44 = Slot(m_aa0);
+        return;
+    }
+    if (m_a5c == 1) {
+        v185 = 19128.0f;
+        v189 = 49794.0f;
+        if (abs(*(int *)((int)input + 8)) > 0) {
+            *(int *)((int)&v212 + 12) = *(int *)((int)input + 8) << 1;
+            m_a68 = (float)*(int *)((int)&v212 + 12) + m_a68;
+        }
+        if (m_a68 < v185) {
+            m_a68 = v185;
+        } else {
+            if (m_a68 > v189) {
+                m_a68 = v189;
+            }
+        }
+        (*(float *)&v212) = 0.0f;
+        *(float *)((int)&v212 + 4) = 0.0f;
+        *(float *)((int)&v212 + 8) = 0.0f;
+        v216 = SlotF(*(float *)(g_78bc20 + 0x14c) * 1e+03f) * 15.0f;
+        v52 = 6e+03f;
+        m_a60 = (float)*(int *)((int)input + 12) / v52 + m_a60;
+        m_a64 = (float)*(int *)input / v52 + m_a64;
+        if (SlotF(g_70db30_f / 2.0f) < m_a64) {
+            m_a64 = g_70db30_f / 2.0f;
+        }
+        if (SlotF(-g_70db30_f / 2.0f) > m_a64) {
+            m_a64 = -g_70db30_f / 2.0f;
+        }
+        v88 = SlotF(cos(SlotF(m_a60)));
+        v123 = SlotF(sin(SlotF(m_a64)));
+        *(float *)((int)&v127 + 12) = SlotF(sin(SlotF(m_a60)));
+        (*(float *)&v127) = *(float *)((int)&v127 + 12);
+        *(float *)((int)&v127 + 4) = v123;
+        *(float *)((int)&v127 + 8) = v88;
+        if (((Unk *)&v127)->Func_004134e0() > 1.0f) {  // EVec3::Length
+            ((Unk *)&v127)->Func_00413310();  // EVec3::Normalize
+        }
+        *(S12 *)((int)this + 8) = *(S12 *)((Unk *)&v212)->Func_00401dc0((int)&v167, ((Unk *)&v127)->Func_00401e80((int)&v163, -m_a68));
+        (*(float *)&v172) = 0.0f;
+        *(float *)((int)&v172 + 4) = 0.0f;
+        *(float *)((int)&v172 + 8) = 0.0f;
+        CartesianToQuaternion(*(const EVec3 *)&v172);
+    }
 }
 
 // PCGameApp_IsSteamEnabled()

@@ -12,6 +12,11 @@ struct S60 { int m[15]; };
 struct S264 { int m[66]; };
 struct S512 { int m[128]; };
 
+struct N4 {
+    char m[4];
+    void *operator new[](unsigned int size) { return _aligned_malloc(size, 16); }
+};
+
 // globals, named after their address
 extern char g_78d350_c;
 extern float g_71c670_f;
@@ -785,6 +790,7 @@ struct Unk {
     bool Func_0067acb0(int);
     int Func_0067ad20(int);
     void Func_0067adb0(int, int, int);
+    int Func_0067b860(int, int);
     void Func_0067bc70(int);
     bool Func_0067bc80();
     int Func_0067c1a0(int);
@@ -952,6 +958,16 @@ public:
     unsigned char m_31d;
     char pad31e[0x131e];
     int m_163c;
+};
+
+class Class_0067b860 : public Unk {
+public:
+    int Func_0067b860(int a0, int a1);
+
+    char pad0[0x2b8];
+    int m_2b8;
+    int m_2bc;
+    int m_2c0;
 };
 
 class Class_0067bc70 : public Unk {
@@ -1124,6 +1140,22 @@ public:
 
     char pad0[0x18];
     int m_18;
+};
+
+class Class_0067d960 : public Unk {
+public:
+    int Func_0067d960();
+
+    char pad0[0xc];
+    int m_c;
+    int m_10;
+    int m_14;
+    int m_18;
+    char pad1c[0x4];
+    int m_20;
+    int m_24;
+    int m_28;
+    int m_2c;
 };
 
 class Class_0067db30 : public Unk {
@@ -1636,6 +1668,14 @@ int Func_0067af10(int a0)
     a0 = (unsigned int)a0 >> 17 ^ a0;
     a0 = (a0 << 5) + a0;
     return a0;
+}
+
+int Class_0067b860::Func_0067b860(int a0, int a1)
+{
+    m_2b8 = ((int)new N4[a1]);
+    m_2bc = 0;
+    m_2c0 = a0;
+    return m_2b8;
 }
 
 void Class_0067bc70::Func_0067bc70(int a0)
@@ -2258,6 +2298,60 @@ int Class_0067d930::Func_0067d930(int a0)
 
     v5 = Func_0067dba0(a0);
     return v5;
+}
+
+int Class_0067d960::Func_0067d960()
+{
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    if (m_10 == m_c && (m_2c & 1)) {
+        v26 = m_c << 1;
+        v70 = m_28;
+        v39 = (int)_aligned_malloc(v26 * 76, 16);
+        v21 = v39;
+        if (v21 != 0) {
+            Func_006ed156(v21, m_18, m_c * 76);  // msvcr90.dll!memcpy
+            v45 = m_18;
+            _aligned_free((void *)v45);
+            m_18 = v21;
+            v28 = m_c;
+            for (; v28 < v26; v28 = v28 + 1) {
+                *(int *)(v28 * 76 + m_18) = 0;
+            }
+            m_c = v26;
+        }
+    }
+    v5 = m_20;
+    v11 = v5 * 76 + m_18;
+    for (; v5 < m_c; v5 = v5 + 1, v11 = v11 + 76) {
+        if (Bool((int)(*(int *)v11 != 0))) {
+            continue;
+        }
+        v59 = v11;
+        v59 != 0 ? ((Unk *)v59)->Func_0067d1e0() : 0;
+        v83 = m_24;
+        m_24 = m_24 + 1;
+        *(int *)v11 = K(v83 << 16) | v5 & 0xffff;
+        if (m_24 == 0) {
+            m_24 = -0x8000;
+        }
+        m_10 = m_10 + 1;
+        m_20 = v5 + 1;
+        if (m_14 < v5) {
+            m_14 = v5;
+        }
+        return *(int *)v11;
+    }
+    return 0;
 }
 
 int Class_0067db30::Func_0067db30(int a0)

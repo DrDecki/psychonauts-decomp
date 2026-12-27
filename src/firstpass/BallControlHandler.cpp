@@ -18,6 +18,11 @@ extern char g_707564_c;
 extern double g_703698_d;
 extern float g_707548_f;
 extern float g_707550_f;
+extern float g_7076a8_f;
+extern float g_77f1d8_f;
+extern float g_77f1dc_f;
+extern int g_77e8cc;
+extern int g_77e8d4;
 extern int g_77e8d8;
 extern int g_77e8dc;
 extern int g_77e8e0;
@@ -31,6 +36,7 @@ extern int g_77ea4c;
 extern int g_77ea54;
 extern int g_77ea58;
 extern int g_77ea5c;
+extern int g_77ecf8;
 extern int g_77ecfc;
 extern int g_77f188;
 extern int g_77f18c;
@@ -99,6 +105,7 @@ struct Unk {
     int Func_004b7740();
     int Func_004b7750(int);
     int Func_004b7780();
+    void Func_004bbc30(int);
     int Func_004e5d70();
     int Func_004e5d90();
 };
@@ -106,6 +113,15 @@ struct Unk {
 int Func_004135c0(int, float, int);
 float Func_004b9330(float, float, float);
 int Func_004e69c0(int, int, int, int, int, int, float);
+
+class Class_004bbc30 : public Unk {
+public:
+    void Func_004bbc30(int a0);
+    void Part_004bbc30_1(S12 &a100, S12 &a101, S12 &a102, int a103, S12 &a104);
+
+    char pad0[0x264];
+    float m_264;
+};
 
 class EBallControlHandler : public Unk {
 public:
@@ -210,6 +226,7 @@ public:
 
 class EPhysics : public Unk {
 public:
+    int AddEffectiveAnimationVelocity();
     unsigned char SetAbsPosition(int, int);
     bool SetRelPosition(int, int);
     unsigned char SetRelRotation(int, int);
@@ -878,6 +895,69 @@ void EBallControlHandler::PostHandleControls_Internal(Input &input)
             *(int *)(v70 + 0x170) = v59;
             ((EPhysics *)v70)->SetAbsPosition((int)&v39, 1);
         }
+    }
+}
+
+inline void Class_004bbc30::Part_004bbc30_1(S12 &a100, S12 &a101, S12 &a102, int a103, S12 &a104)
+{
+    int v5;
+    v5 = ((Unk *)((Unk *)&a100)->Func_00401e80((int)&a101, g_77f1d8_f))->Func_00401dc0((int)&a102, ((Unk *)(a103 + 224))->Func_00401e80((int)&a104, g_77f1dc_f));
+    *(S12 *)(a103 + 104) = *(S12 *)v5;
+}
+
+void Class_004bbc30::Func_004bbc30(int a0)
+{
+    float v93;
+    float v92;
+    S12 v91;
+    int v83;
+    S12 v70;
+    S12 v59;
+    S12 v45;
+    S12 v39;
+    S12 v28;
+    S12 v26;
+    S12 v21;
+    float v11;
+    int v5;
+
+    return;
+    v11 = *(float *)(g_78bc20 + 0x148);
+    v83 = Func_004e5d90();
+    v5 = *(int *)(v83 + 16);
+    if (!((EControlHandler *)this)->InAction(g_77e8d4)) {
+        if (!((EControlHandler *)this)->InAction(g_77e8f0)) {
+            return;
+        }
+        if (!*(unsigned char *)(a0 + 28)) {
+            return;
+        }
+        ((Unk *)(v5 + 104))->Func_00401dc0((int)&v26, v5 + 116);
+        v92 = ((EVec3 *)&v26)->Dot(*(const EVec3 *)(v5 + 224));
+        v93 = v92;
+        *(int *)&v93 = *(int *)&v93 & 0x7fffffff;
+        if (v93 > 1e+02f) {
+            return;
+        }
+        if (!((EMeshEntity *)Func_004e5d90())->SetNewActionEx_00440b30(g_77e8d4, 0, 1, 0)) {
+            return;
+        }
+        ((EPhysics *)v5)->AddEffectiveAnimationVelocity();
+    }
+    if (*(unsigned char *)(a0 + 28)) {
+        ((V11_iiii *)*(int *)(g_78bc20 + 0x198))->Call(*(int *)(g_78bc20 + 0x83e8), 0, 0);
+        m_264 = KD(*(double *)(g_78bc20 + 0x150));
+        *(S12 *)&v28 = *(S12 *)(v5 + 104);
+        Space<36>();
+        Part_004bbc30_1(v28, v39, v59, v5, v45);
+    } else {
+        *(S12 *)&v21 = *(S12 *)(v5 + 104);
+        ((Unk *)&v21)->Func_004130b0(((Unk *)(v5 + 224))->Func_00401e80((int)&v70, (float)(*(float *)g_77ecf8 * 0.4f * v11)));
+        *(S12 *)(v5 + 104) = *(S12 *)&v21;
+    }
+    Space<12>();
+    if (KD(KD(*(double *)(g_78bc20 + 0x150))) - m_264 > g_7076a8_f) {
+        ((EMeshEntity *)Func_004e5d90())->SetNewActionEx_00440b30(g_77e8cc, 0, 1, 0);
     }
 }
 

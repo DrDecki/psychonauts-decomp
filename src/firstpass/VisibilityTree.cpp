@@ -3,6 +3,7 @@
 #include "firstpass.h"
 
 struct S8 { int m[2]; };
+struct S12 { int m[3]; };
 struct S16 { int m[4]; };
 struct S24 { int m[6]; };
 struct S32 { int m[8]; };
@@ -20,6 +21,7 @@ extern char g_705540_c;
 extern char g_7914d0_c;
 extern char g_7933e0_c;
 extern float g_70554c_f;
+extern float g_705550_f;
 extern int g_78bc20;
 
 struct D_0069cff0 {
@@ -43,6 +45,7 @@ struct Unk {
     int Func_00402040(int);
     int Func_00413970();
     int Func_00418ca0(int, int, int, int);
+    int Func_00433e50(int, int);
     void Func_00489bb0(int, unsigned char);
     void Func_00489c50();
     void Func_00489e20(int, int);
@@ -56,6 +59,7 @@ struct Unk {
     int Func_0048b070();
     int Func_0048b0d0();
     int Func_0048b130();
+    int Func_0048b190();
     int Func_0048b560(float, float);
     bool Func_0048bb40(int);
 };
@@ -64,6 +68,7 @@ bool Func_00489c70(int, int, int, int, int);
 bool Func_00489ca0(int);
 bool Func_00489d00(int);
 int Func_00691eb0(int, float, float, float);
+int Func_00692220(int, float);
 
 class BitArray : public Unk {
 public:
@@ -188,6 +193,11 @@ public:
 
     char pad0[0x1b0];
     int m_1b0;
+};
+
+class Class_0048b190 : public Unk {
+public:
+    int Func_0048b190();
 };
 
 class ECamera : public Unk {
@@ -524,6 +534,84 @@ int Class_0048b130::Func_0048b130()
     } else {
         return ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(*(int *)(g_78bc20 + 0x8144), 0);
     }
+}
+
+int Class_0048b190::Func_0048b190()
+{
+    int v198;
+    int v194;
+    A64 v190;
+    int v148;
+    int v144;
+    A64 v140;
+    int v106;
+    int v102;
+    A64 v96;
+    int v85;
+    int v80;
+    A64 v43;
+    int v38;
+    A64 v34;
+    float v24;
+    float v19;
+    float v8;
+    float v157;
+    float v153;
+    S16 v117;
+    float v113;
+    float v94;
+    int v93;
+    int v92;
+    A64 v91;
+    int v83;
+    A64 v70;
+    int v59;
+    A64 v45;
+    int v39;
+    int v28;
+    A64 v26;
+    A64 v21;
+    A64 v11;
+    A64 v5;
+
+    memcpy((void *)&v5, (void *)&g_7933e0_c, 64);
+    memcpy((void *)&v11, (void *)&g_7933e0_c, 64);
+    memcpy((void *)&v21, (void *)&g_7933e0_c, 64);
+    memcpy((void *)&v26, (void *)&g_7933e0_c, 64);
+    v28 = *(int *)(g_78bc20 + 0x1cc);
+    v39 = *(int *)v28;
+    v59 = Func_00691eb0((int)&v45, *(float *)(v39 + 196), *(float *)(v39 + 196), *(float *)(v39 + 196));
+    memcpy((void *)&v5, (void *)v59, 64);
+    v83 = Func_00691eb0((int)&v70, *(float *)(v39 + 200), *(float *)(v39 + 200), *(float *)(v39 + 200));
+    memcpy((void *)&v11, (void *)v83, 64);
+    v92 = Func_00691eb0((int)&v91, *(float *)(v39 + 204), *(float *)(v39 + 204), *(float *)(v39 + 204));
+    memcpy((void *)&v26, (void *)v92, 64);
+    v93 = ((GameApp *)g_78bc20)->GetCurrentCamera();
+    v94 = -*(float *)(v93 + 88);
+    v113 = -*(float *)(v93 + 104);
+    *(float *)((int)&v117 + 12) = -*(float *)(v93 + 120);
+    (*(float *)&v117) = v94;
+    *(float *)((int)&v117 + 4) = v113;
+    *(float *)((int)&v117 + 8) = *(float *)((int)&v117 + 12);
+    v153 = *(float *)((int)&v117 + 8);
+    v157 = (*(float *)&v117);
+    v8 = atan2(v153, v157);
+    v19 = v8;
+    v38 = Func_00692220((int)&v34, (v19 - g_705550_f / 2.0f));
+    memcpy((void *)&v21, (void *)v38, 64);
+    v80 = ((Unk *)&v21)->Func_00433e50((int)&v43, (int)&v5);
+    v85 = (int)this + 80;
+    memcpy((void *)v85, (void *)v80, 64);
+    v102 = ((Unk *)((int)this + 16))->Func_00433e50((int)&v96, (int)this + 80);
+    v106 = (int)this + 80;
+    memcpy((void *)v106, (void *)v102, 64);
+    v144 = ((Unk *)&v21)->Func_00433e50((int)&v140, (int)&v11);
+    v148 = (int)this + 144;
+    memcpy((void *)v148, (void *)v144, 64);
+    v194 = ((Unk *)&v21)->Func_00433e50((int)&v190, (int)&v26);
+    v198 = (int)this + 208;
+    memcpy((void *)v198, (void *)v194, 64);
+    return 0;
 }
 
 bool Class_00401900::Func_0048bb40(int a0)

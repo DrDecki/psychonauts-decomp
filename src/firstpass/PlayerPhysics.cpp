@@ -92,6 +92,7 @@ struct Unk {
     int Func_00418c80(int, int, int, int);
     int Func_00418c90(int, int, int, int);
     int Func_00418cb0(int, int);
+    bool Func_00420920(int);
     int Func_00445a90(float, float, float, float);
     int Func_00466d50();
     int Func_00470480(int, int);
@@ -102,6 +103,7 @@ struct Unk {
 };
 
 int Func_004135c0(int, float, int);
+int Func_00420850(int);
 int Phys_DrawHitAsSphere(ECollide &);
 void Phys_DrawHitAsTri(const ECollide &, int, bool);
 void Phys_DrawShadeLine(const EVec3 &, const EVec3 &, const EVec4 &);
@@ -185,6 +187,7 @@ public:
     int End(float a0);
     bool Collide_TryAutoMount(int a0, int a1, const EVec3 &vec3);
     bool Collide_CheckLedge(const EVec3 &vec3, ECollide &collide, bool a2);
+    void handleClimbPlane(const ECollide &collide);
     void handleLadder(const ECollide &collide);
     void handleClimbWall(const ECollide &collide);
     void handlePole(const ECollide &collide);
@@ -195,6 +198,7 @@ public:
     void Collide_OOW_Kludge(EMat4 &mat4);
     int handleHangPlane(int);
     int setHitEntityAndFlag(int, int);
+    void Part_004752f0_1(int &a100, int a101, int &a102, unsigned char &a103, int &a104);
 
     int m_0;
     char pad4[0x4c];
@@ -1006,6 +1010,72 @@ bool EPlayerPhysicsInt::Collide_CheckLedge(const EVec3 &vec3, ECollide &collide,
         }
         handleHangPlane((int)&collide);
         return true;
+    }
+}
+
+inline void EPlayerPhysicsInt::Part_004752f0_1(int &a100, int a101, int &a102, unsigned char &a103, int &a104)
+{
+    a100 = *(int *)(a101 + 168);
+    a102 = *(int *)(a100 + 28);
+    if (*(int *)(a102 + 4) == 6) {
+        a103 = 1;
+    } else {
+        if (K(1)) {
+            a103 = 0;
+        } else {
+            a104 = *(int *)(a100 + 28);
+            a103 = ((Unk *)a104)->Func_00420920(Func_00420850(6));
+        }
+    }
+}
+
+// EPlayerPhysicsInt::handleClimbPlane(ECollide const&)
+void EPlayerPhysicsInt::handleClimbPlane(const ECollide &collide)
+{
+    unsigned char v93;
+    int v92;
+    int v91;
+    int v83;
+    unsigned char v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    S36 v11;
+    S16 v5;
+
+    v28 = (int)this + 148;
+    v26 = K(2) >> 5;
+    v21 = 1 << (K(2) & 31);
+    ((int *)v28)[v26] = ((int *)v28)[v26] | v21;
+    *(S16 *)((int)this + 0x174) = *(S16 *)((Unk *)&collide)->Func_00412230((int)&v5);
+    memcpy((void *)((int)this + 0x184), (void *)((ECollide *)&collide)->Construct((EEntity *)&v11), 36);
+    if (*(int *)((int)&collide + 168) != 0 && (Part_004752f0_1(v59, (int)&collide, v39, v70, v45), v70)) {
+        setHitEntityAndFlag(*(int *)((int)&collide + 168), 10);
+    } else {
+        if ((*(int *)((int)&collide + 172) & 8)) {
+            setHitEntityAndFlag(*(int *)((int)&collide + 168), 17);
+        }
+    }
+    L_47541f:;
+    if (m_b4 == 0 && *(int *)((int)&collide + 168) != 0) {
+        v92 = *(int *)((int)&collide + 168);
+        v83 = *(int *)(v92 + 28);
+        if (*(int *)(v83 + 4) == 6) {
+            v93 = 1;
+        } else {
+            if (K(1)) {
+                v93 = 0;
+            } else {
+                v91 = *(int *)(v92 + 28);
+                v93 = ((Unk *)v91)->Func_00420920(Func_00420850(6));  // EEntity::EClassInfo::IsSubclassOf(EEntity::EClassInfo const*) const
+            }
+        }
+        if (!v93) {
+            m_b4 = *(int *)((int)&collide + 168);
+        }
     }
 }
 

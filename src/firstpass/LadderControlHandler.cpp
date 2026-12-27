@@ -9,7 +9,9 @@ struct S32 { int m[8]; };
 struct S48 { int m[12]; };
 
 // globals, named after their address
+extern S12 g_78c7e4_v3;
 extern char g_70d27c_c;
+extern char g_7834b4_c;
 extern char g_795870_c;
 extern int g_77e974;
 extern int g_77e97c;
@@ -29,6 +31,7 @@ struct Unk {
     int Func_004130b0(int);
     int Func_00413150(float);
     int Func_004136d0(int, int);
+    bool Func_00420920(int);
     int Func_00432a00(int, float);
     int Func_00445e40(int);
     int Func_004e5d70();
@@ -46,6 +49,7 @@ struct Unk {
 };
 
 int Func_004135c0(int, float, int);
+int Func_005cfee0(int, const char *, int, int, int);
 int Func_005cfee0(int, int, int, int, int);
 
 class Class_0052a760 : public Unk {
@@ -80,6 +84,7 @@ public:
 
 class EControlHandler : public Unk {
 public:
+    bool Activate(void *);
     int CheckForSplines(int, int, int);
     int CleanupReferences();
     int Construct(GameApp *);
@@ -90,6 +95,11 @@ public:
     float interpToLine(int, int, float, int);
 };
 
+class EEntity : public Unk {
+public:
+    int PlaySoundCue(int, int, int);
+};
+
 class ELadderControlHandler : public Unk {
 public:
     int Construct(GameApp *gameApp);
@@ -98,12 +108,14 @@ public:
     int Func_00529340();
     int Func_00529360(int a0);
     void LevelInit();
+    bool Activate(void *a0);
     bool Deactivate();
     void CleanupReferences();
     unsigned char UpdateLadderInfo();
     void HC_MoveToLadder();
     int SendDetachMessage();
     unsigned char Detach(float a0);
+    void Part_005293e0_1(int &a100, int &a101, unsigned char &a102, int &a103);
 
     int m_0;
     char pad4[0x14];
@@ -113,7 +125,8 @@ public:
     char pad234[0xc];
     float m_240;
     unsigned char m_244;
-    char pad245[0x53];
+    unsigned char m_245;
+    char pad246[0x52];
     float m_298;
 };
 
@@ -228,6 +241,57 @@ void ELadderControlHandler::LevelInit()
     v11 = 1.0f;
     v5 = 0.0f;
     *(S12 *)((int)this + 0x234) = *(S12 *)&v21;
+}
+
+inline void ELadderControlHandler::Part_005293e0_1(int &a100, int &a101, unsigned char &a102, int &a103)
+{
+    a100 = m_230;
+    a101 = *(int *)(a100 + 28);
+    if (a101 == (int)&g_7834b4_c) {
+        a102 = 1;
+    } else {
+        if (K(0)) {
+            a102 = 0;
+        } else {
+            a103 = *(int *)(a100 + 28);
+            a102 = ((Unk *)a103)->Func_00420920((int)&g_7834b4_c);
+        }
+    }
+}
+
+// ELadderControlHandler::Activate(void*)
+bool ELadderControlHandler::Activate(void *a0)
+{
+    int v59;
+    int v45;
+    int v39;
+    unsigned char v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    if (a0 == 0) {
+        return false;
+    }
+    m_230 = (int)a0;
+    if (m_230 == 0 || (Part_005293e0_1(v26, v11, v28, v21), !v28)) {
+        return false;
+    }
+    ((EControlHandler *)this)->Activate(a0);
+    ((EControlHandler *)this)->ControlsNeedBothHands(1);
+    v5 = Func_004e5d90();
+    v39 = *(int *)(v5 + 16);
+    *(S12 *)((int)this + 0x234) = *(S12 *)(v39 + 236);
+    v45 = *(int *)(v5 + 12);
+    v59 = *(int *)(m_230 + 12);
+    Func_005cfee0(v59, "PlayerAttach", v45, 1, 0);
+    ((EEntity *)v5)->PlaySoundCue(*(int *)(g_78bc20 + 0x840c), 1, 0);
+    m_240 = 1e+10f;
+    m_244 = 0;
+    m_245 = 0;
+    *(S12 *)((int)this + 0x248) = g_78c7e4_v3;
+    return true;
 }
 
 // ELadderControlHandler::Deactivate()

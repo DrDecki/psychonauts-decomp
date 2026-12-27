@@ -39,6 +39,12 @@ struct V2_iii {
     virtual void v1();
     virtual int Call(int, int);
 };
+struct V3_iii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual int Call(int, int);
+};
 struct V5_i {
     virtual void v0();
     virtual void v1();
@@ -52,8 +58,11 @@ extern "C" __declspec(dllimport) int __stdcall DeleteFileA(int);
 extern "C" __declspec(dllimport) int __stdcall FindClose(int);
 extern "C" __declspec(dllimport) int __stdcall FindFirstFileA(int, int);
 extern "C" __declspec(dllimport) int __stdcall FindNextFileA(int, int);
+extern "C" __declspec(dllimport) int __stdcall GetDiskFreeSpaceA(const char *, int, int, int, int);
 extern "C" __declspec(dllimport) int __stdcall GetFileAttributesA(int);
 extern "C" __declspec(dllimport) int __stdcall GetLastError();
+extern "C" __declspec(dllimport) int __stdcall SHGetFolderPathA(int, int, int, int, int);
+extern "C" __declspec(dllimport) int __cdecl _getcwd(int, int);
 extern "C" __declspec(dllimport) int __cdecl _vsnprintf(int, int, int, int);
 
 // member functions of any class
@@ -61,12 +70,14 @@ struct Unk {
     int Func_00408960(int, int);
     int Func_00408bc0(int, int, int);
     int Func_0040af40(int, int);
+    int Func_0040afb0();
     int Func_0040ba30(int, int);
     int Func_0040bb00();
     int Func_00426da0(int);
     int Func_00499920(int, int);
     int Func_00649830(int, int, int);
     int Func_006a8880();
+    int Func_006a98d0(int, int);
     int Func_006a98d0(int, unsigned char);
     int Func_006a9970(int, int);
     int Func_006a9970(int, unsigned char);
@@ -78,6 +89,8 @@ struct Unk {
     int Func_006aae30(int);
 };
 
+bool Func_00534700();
+unsigned char Func_00534840(int);
 bool Func_006a7b60(int, int);
 bool Func_006a8160(int);
 void Func_006a84e0(int, int, int);
@@ -102,6 +115,7 @@ int Func_006aaca0();
 int Func_006aacc0(int, int, int, int);
 int Func_006aad00(int);
 int Func_006ed06e(int, int, int);
+unsigned char PCGameApp_IsSteamEnabled();
 
 class Class_00407c90 : public Unk {
 public:
@@ -142,12 +156,15 @@ public:
     __int64 GetFiletime();
     bool SetWriteFiletime(int a0, int a1);
     int ReadAndAlloc_006a9760(EArray<unsigned char> &a0);
+    int ReadAndAlloc_006a97b0(int a0);
+    int WriteString(const char *str);
 
     int m_0;
 };
 
 class EFileManager : public Unk {
 public:
+    int Construct();
     int Destruct();
     void AddReadPath(const char *str, bool a1);
     void SetWritePath(const char *str);
@@ -163,11 +180,15 @@ public:
     int HandleError(int);
 
     int m_0;
-    char pad4[0x8];
+    int m_4;
+    int m_8;
     int m_c;
-    char pad10[0x18];
+    int m_10;
+    char pad14[0x14];
     int m_28;
-    char pad2c[0xc];
+    char pad2c[0x4];
+    int m_30;
+    int m_34;
     int m_38;
 };
 
@@ -249,6 +270,58 @@ int Class_00407c90::Func_006a8880()
 
     Func_006aa6d0(m_c);
     return Func_0040bb00();
+}
+
+// EFileManager::EFileManager()
+int EFileManager::Construct()
+{
+    int v92;
+    int v91;
+    S32 v83;
+    int v70;
+    int v59;
+    S8 v45;
+    int v39;
+    S264 v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    m_0 = (int)&g_71d920_c;
+    v59 = (int)this + 20;
+    ((Unk *)v59)->Func_0040af40(26, 0);
+    ((Unk *)((int)this + 32))->Func_006a98d0(24, 0);
+    m_38 = 0;
+    m_4 = (int)"XboxDrive\\D";
+    m_8 = (int)"XboxDrive\\T";
+    m_10 = (int)"XboxDrive\\Z";
+    m_c = _getcwd(0, 0);
+    if (Func_00534700()) {
+        v26 = SHGetFolderPathA(0, 28, 0, 0, (int)&v28);
+        if (v26 >= 0) {
+            (int)strcat_s((char *)(int)&v28, 0x104, "\\Psychonauts");
+            m_c = (int)_strdup((const char *)(int)&v28);
+        }
+        if (PCGameApp_IsSteamEnabled()) {
+            ((Unk *)&v45)->Func_0040af40(26, 0);
+            if (Func_00534840((int)&v45)) {
+                v70 = v39;
+                m_c = (int)_strdup((const char *)v70);
+            }
+            ((Unk *)&v45)->Func_0040afb0();
+            ((Unk *)&v45)->Func_00408960(0, 0);
+        }
+    } else {
+        m_c = _getcwd(0, 0);
+    }
+    GetDiskFreeSpaceA("C:\\", (int)&v5, (int)this + 44, (int)&v21, (int)&v11);
+    v92 = m_10;
+    v91 = (int)this + 20;
+    ((Unk *)v91)->Func_0040ba30(v92, -1);
+    m_30 = 0;
+    m_34 = 0x40000;
+    return (int)this;
 }
 
 // EFileManager::~EFileManager()
@@ -390,6 +463,42 @@ int EFile::ReadAndAlloc_006a9760(EArray<unsigned char> &a0)
     v5 = ((V5_i *)this)->Call();
     ((Unk *)&a0)->Func_00499920(v5, 0);
     return ((V2_iii *)this)->Call(*(int *)((int)&a0 + 8), v5);
+}
+
+// EFile::ReadAndAlloc(void**)
+int EFile::ReadAndAlloc_006a97b0(int a0)
+{
+    int v21;
+    int v11;
+    int v5;
+
+    v5 = ((V5_i *)this)->Call();
+    if (v5 != 0) {
+        v21 = (int)_aligned_malloc(v5, 16);
+        v11 = v21;
+        *(int *)a0 = v11;
+        return (unsigned int)((V2_iii *)this)->Call(v11, K(1) * v5) / K(1);
+    }
+    return 0;
+}
+
+// EFile::WriteString(char const*)
+int EFile::WriteString(const char *str)
+{
+    int v21;
+    int v11;
+    int v5;
+
+    if (str != 0) {
+        v5 = strlen((const char *)str) + 1;
+        v11 = v5;
+        ((V3_iii *)this)->Call((int)&v11, K(4) * K(1));
+        return (unsigned int)((V3_iii *)this)->Call((int)str, K(1) * v5) / K(1);
+    } else {
+        v21 = 0;
+        ((V3_iii *)this)->Call((int)&v21, K(4) * K(1));
+        return 0;
+    }
 }
 
 int Class_006a98d0::Func_006a98d0(int a0, unsigned char a1)

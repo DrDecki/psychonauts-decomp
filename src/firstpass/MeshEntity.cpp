@@ -9,6 +9,8 @@ struct S20 { int m[5]; };
 struct S24 { int m[6]; };
 struct S36 { int m[9]; };
 struct S40 { int m[10]; };
+struct S44 { int m[11]; };
+struct S48 { int m[12]; };
 struct S60 { int m[15]; };
 struct S64 { int m[16]; };
 struct S13104 { int m[3276]; };
@@ -25,6 +27,7 @@ extern char g_7914d0_c;
 extern char g_7914e4_c;
 extern char g_791528_c;
 extern char g_7933e0_c;
+extern char g_7952e0_c;
 extern char g_795870_c;
 extern float g_702104_f;
 extern float g_703ebc_f;
@@ -207,14 +210,18 @@ struct Unk {
     int Func_0040ca80(int, int, int, int, int, int);
     int Func_0040cb10();
     int Func_0040cc40();
+    int Func_0040da60(int, int);
     int Func_00411070(int);
     int Func_004130b0(int);
     float Func_00413310();
     float Func_004134e0();
     float Func_00413530();
+    int Func_004136d0(int, int);
     int Func_004137f0(int, int);
+    int Func_004156d0(int);
     int Func_00418c80(int, int, int, int);
     int Func_00418c90(int, int, int, int);
+    int Func_00421e20();
     int Func_004223f0();
     float Func_00422a10();
     int Func_0042fae0(int);
@@ -288,6 +295,7 @@ struct Unk {
 };
 
 float Func_00401850(int, int);
+bool Func_00401990(int, int);
 float Func_0042e260(float, float);
 bool Func_0043c180(int, int, int, int);
 void Func_004418f0(int);
@@ -296,9 +304,11 @@ int Func_004441f0(int, int, int, float, float, float);
 int Func_00454000();
 int Func_005cfee0(int, const char *, int, int, const char *, int);
 
-class Class_0043d5a0 : public Unk {
+class Class_0043d520 : public Unk {
 public:
+    int Func_0043d520();
     bool Func_0043d5a0();
+    int Part_0043d520_1(int a100);
 
     float m_0;
     float m_4;
@@ -313,6 +323,7 @@ public:
     float m_28;
     float m_2c;
     float m_30;
+    unsigned char m_34;
 };
 
 class Class_0043d6e0 : public Unk {
@@ -690,6 +701,11 @@ public:
     static bool PauseControls(bool, int);
 };
 
+class EDomain : public Unk {
+public:
+    unsigned char CheckForCollision(ECollide &);
+};
+
 class EEntity : public Unk {
 public:
     int CleanupReferences();
@@ -763,6 +779,7 @@ public:
     int SetLookTarget(EEntity *entity, bool a1, bool a2);
     bool QuickCullLookTarget(EEntity *entity, int a1, unsigned int a2);
     int GetCandidateLookTargets(ETempArray<LookTarget> &a0, int a1, unsigned int a2, const EVec3 *vec3, const EVec3 *vec3_2);
+    unsigned char GetGroundPlane(int a0);
     void InstanceRenderOptionsSemiCommon();
     void InstanceRenderOptionsRare();
     void SetColor(const EVec3 &vec3, float a1);
@@ -806,6 +823,7 @@ public:
     void SetLightRigScale(const EVec3 &vec3);
     int GetLookTargetOffset(int a0);
     void ApplyAnimTranslation(const EVec3 &vec3, ESkelAnim *skelAnim);
+    bool TestCameraInterior(ECamera *camera);
     bool GetAlternateAnim(const char *str, EString &a1, float &a2);
     bool Action_PlayRandomIdle(EActionPos &actionPos);
     void GetMeshTrans(EMat4 &mat4);
@@ -1302,7 +1320,29 @@ void EMeshEntity::ProcessFrame(float a0)
     }
 }
 
-bool Class_0043d5a0::Func_0043d5a0()
+inline int Class_0043d520::Part_0043d520_1(int a100)
+{
+    if ((K(1) & 1)) {
+        _aligned_free((void *)a100);
+    }
+    return a100;
+}
+
+int Class_0043d520::Func_0043d520()
+{
+    int v11;
+    int v5;
+
+    if ((int)this != (int)&g_78347c_c && ((Bits8<0, 1> *)&m_34)->v && Func_0043d5a0()) {
+        v11 = (int)this;
+        v5 = v11;
+        v5 != 0 ? Part_0043d520_1(v5) : 0;
+        return (int)&g_78347c_c;
+    }
+    return (int)this;
+}
+
+bool Class_0043d520::Func_0043d5a0()
 {
     return K(1) && m_0 == 1.0f && m_4 == 1.0f && m_8 == 1.0f && m_c == 0.0f && m_10 == 1.0f && m_14 == 1.0f && m_18 == 1.0f && m_1c == 1.0f && m_20 == 0.0f && m_24 == 1.0f && m_28 == 0.0f && m_2c == 0.0f && m_30 == 0.0f;
 }
@@ -2274,6 +2314,74 @@ int Func_004441f0(int a0, int a1, int a2, float a3, float a4, float a5)
     return a0;
 }
 
+// EMeshEntity::GetGroundPlane(EPlane&)
+unsigned char EMeshEntity::GetGroundPlane(int a0)
+{
+    int v106;
+    int v102;
+    S48 v96;
+    int v85;
+    S24 v80;
+    int v43;
+    S44 v38;
+    int v34;
+    int v24;
+    S12 v19;
+    S12 v8;
+    S12 v157;
+    S12 v153;
+    S12 v117;
+    S12 v113;
+    int v94;
+    S16 v93;
+    int v92;
+    int v91;
+    S48 v83;
+    int v70;
+    S8 v59;
+    float v45;
+    S44 v39;
+    S60 v28;
+    int v26;
+    S12 v21;
+    int v11;
+    S12 v5;
+
+    if (m_d4 != *(int *)(g_78bc20 + 0x190)) {
+        v24 = m_10;
+        v94 = v24 != 0 ? (v34 = m_10, v34 + 224) : (int)&g_7952e0_c;
+        *(S12 *)&v5 = *(S12 *)v94;
+        ((Unk *)&v92)->Func_004156d0(0);
+        v43 = m_10;
+        *(S12 *)&v113 = *(S12 *)(v43 + 64);
+        v85 = m_10;
+        *(S12 *)&v157 = *(S12 *)(v85 + 64);
+        ((Unk *)&v92)->Func_0040da60(((Unk *)&v157)->Func_00401dc0((int)&v19, ((Unk *)&v5)->Func_00401e80((int)&v8, 5.0f)), ((Unk *)&v113)->Func_00401dc0((int)&v153, ((Unk *)&v5)->Func_00401e80((int)&v117, -1e+03f)));
+        v45 = 1.0f;
+        v70 = v70 | 24;
+        v91 = (int)this;
+        v102 = *(int *)(g_78bc20 + 0x1cc);
+        v106 = *(int *)v102;
+        v11 = *(int *)(v106 + 0x168);
+        if (!((EDomain *)v11)->CheckForCollision(*(ECollide *)&v92)) {
+            ((Bits8<1, 1> *)&m_10c)->v = 0;
+        } else {
+            *(S16 *)&v93 = *(S16 *)&v26;
+            if (((EVec3 *)&v93)->Dot(*(const EVec3 *)&v5) < 0.3f) {
+                ((Bits8<1, 1> *)&m_10c)->v = 0;
+            } else {
+                *(S16 *)((int)this + 196) = *(S16 *)&v93;
+                ((Bits8<1, 1> *)&m_10c)->v = 1;
+            }
+        }
+        m_d4 = *(int *)(g_78bc20 + 0x190);
+    }
+    if (((Bits8<1, 1> *)&m_10c)->v) {
+        *(S16 *)a0 = *(S16 *)((int)this + 196);
+    }
+    return ((Bits8<1, 1> *)&m_10c)->v;
+}
+
 // EMeshEntity::InstanceRenderOptionsSemiCommon()
 void EMeshEntity::InstanceRenderOptionsSemiCommon()
 {
@@ -2712,6 +2820,53 @@ void EMeshEntity::ApplyAnimTranslation(const EVec3 &vec3, ESkelAnim *skelAnim)
         v26 = m_a8;
         ((EMesh *)v26)->InvalidateCachedLights();
     }
+}
+
+// EMeshEntity::TestCameraInterior(ECamera*)
+bool EMeshEntity::TestCameraInterior(ECamera *camera)
+{
+    S24 v117;
+    S12 v113;
+    int v94;
+    S12 v93;
+    S12 v92;
+    A64 v91;
+    int v83;
+    int v70;
+    S12 v59;
+    S12 v45;
+    S12 v39;
+    int v28;
+    float v26;
+    float v21;
+    int v11;
+    int v5;
+
+    v5 = Func_00421e20();
+    v11 = *(int *)(g_78bc20 + 0x818c);
+    if (v5 == v11) {
+        v21 = 6e+01f;
+        v26 = 155.0f;
+        v28 = *(int *)(v5 + 16);
+        *(S12 *)&v39 = *(S12 *)(v28 + 64);
+        *(S12 *)&v45 = *(S12 *)((int)camera + 8);
+        ((Unk *)&v45)->Func_00401e20((int)&v59, (int)&v39);
+        if (((Bits8<0, 1> *)&*(unsigned char *)((int)camera + 0x310))->v) {
+            if (((Bits8<0, 1> *)&*(unsigned char *)((int)camera + 0x310))->v) {
+                v70 = (int)camera + 0x320;
+            } else {
+                v70 = (int)&g_7933e0_c;
+            }
+            v83 = v70;
+            *(S64 *)&v91 = *(S64 *)v83;
+            *(S12 *)&v59 = *(S12 *)((Unk *)&v91)->Func_004136d0((int)&v92, (int)&v59);  // EMat4::TransformPoint
+        }
+        ((Unk *)&v59)->Func_00445a00((int)&v93);
+        return (*(float *)((int)&v93 + 8)) >= 0.0f && (*(float *)((int)&v93 + 8)) <= v26 && (*(float *)&v93) <= v21;
+    }
+    v94 = *(int *)(v5 + 168);
+    *(S12 *)&v113 = *(S12 *)((int)camera + 8);
+    return Func_00401990((int)&v113, ((Unk *)v94)->Func_00438900((int)&v117));
 }
 
 int Class_00445950::Func_00445950(int a0)

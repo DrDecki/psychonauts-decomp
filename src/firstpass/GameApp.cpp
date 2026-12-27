@@ -60,6 +60,8 @@ extern int g_783a30;
 extern int g_78bc10;
 extern int g_78bc14;
 extern int g_78bc20;
+extern int g_78bd0c;
+extern int g_78bd10;
 extern int g_78be1c;
 extern int g_78be28;
 extern int g_78cd9c;
@@ -83,6 +85,11 @@ struct D_00507cb0 {
     void operator delete(void *p) { _aligned_free(p); }
 };
 
+struct D_005cada0 {
+    ~D_005cada0();
+    void operator delete(void *p) { _aligned_free(p); }
+};
+
 // classes that are only known from new, the number is the size
 struct Q_00507be0_48 {
     Q_00507be0_48(const char *, int, int, int);
@@ -96,6 +103,12 @@ struct DV0 {
     void operator delete(void *p) { _aligned_free(p); }
 };
 
+struct DV1 {
+    virtual void v0();
+    virtual ~DV1();
+    void operator delete(void *p) { _aligned_free(p); }
+};
+
 // virtual functions of classes that are not known yet, the number is the slot in the vtable
 struct V0_isii {
     virtual int Call(const char *, int, int);
@@ -106,6 +119,10 @@ struct V0_ii {
 struct V1_i {
     virtual void v0();
     virtual int Call();
+};
+struct V1_ii {
+    virtual void v0();
+    virtual int Call(int);
 };
 struct V2_i {
     virtual void v0();
@@ -763,6 +780,7 @@ struct Unk {
     int Func_0042b7d0(int, int);
     int Func_0042efd0();
     int Func_004458e0(int, int);
+    int Func_004459b0();
     int Func_00446180(int);
     int Func_00446330();
     int Func_00446390(float);
@@ -783,6 +801,7 @@ struct Unk {
     int Func_004fb380();
     int Func_004fb3d0();
     void Func_004fbd30();
+    int Func_004ff560();
     void Func_004ffa40(int, unsigned char);
     void Func_00501630();
     int Func_00503870();
@@ -1130,6 +1149,7 @@ public:
 
 class ECamera : public Unk {
 public:
+    int CleanupReferences();
     int Init(CAMERATYPE);
 };
 
@@ -1146,6 +1166,7 @@ public:
 
 class EDecalManager : public Unk {
 public:
+    int CleanupReferences();
     bool RestoreSize();
 };
 
@@ -1165,6 +1186,7 @@ public:
     int FindDomain(const char *);
     int InvalidateCachedData();
     unsigned char LoadDomain_0041f070(const char *, DATATYPE);
+    int SetSleepFlag(int);
 };
 
 class EEntity : public Unk {
@@ -1189,7 +1211,9 @@ public:
 
 class EFigmentInfo : public Unk {
 public:
+    int Construct();
     int Destruct();
+    int ParseData(const char *);
 };
 
 class EFileManager : public Unk {
@@ -1208,6 +1232,7 @@ public:
 
 class EFreezeManager : public Unk {
 public:
+    int CleanupReferences();
     int Construct();
 };
 
@@ -1328,15 +1353,22 @@ public:
     int RenderAll();
 };
 
+class ENavMesh : public Unk {
+public:
+    int CleanupReferences();
+};
+
 class EParticleManager : public Unk {
 public:
     int ResetFrame();
     int StartRender();
+    static int StaticCleanupReferences();
 };
 
 class EPhysics : public Unk {
 public:
     unsigned char SetAbsTrans(const EMat4 &, unsigned int);
+    static int StaticCleanupReferences();
 };
 
 class EPlayerEntity : public Unk {
@@ -1389,6 +1421,11 @@ public:
     int Construct();
 };
 
+class EPsiBlastManager : public Unk {
+public:
+    int CleanupReferences();
+};
+
 class ERankupCheering : public Unk {
 public:
     int SetCheerToBling();
@@ -1427,7 +1464,13 @@ public:
 
 class ESayLineDisplayManager : public Unk {
 public:
+    int CleanupReferences();
     unsigned char DeleteAllDialog(int);
+};
+
+class EScene : public Unk {
+public:
+    int GetNavMesh();
 };
 
 class EScreenFade : public Unk {
@@ -1440,6 +1483,7 @@ class EScriptObject : public Unk {
 public:
     static unsigned char CallMethodf(int, const char *, int);
     int DelayedDelete();
+    int Destruct();
     unsigned char GetTableValue_005cb410(const char *, float &);
     unsigned char GetTableValue_005cb440(const char *, int &);
 };
@@ -1448,6 +1492,7 @@ class EScriptVM : public Unk {
 public:
     static unsigned char CallFunctionf(int, const char *, const char *, int, int, int);
     unsigned char CheckOrCreateTable(EScriptObject *, const char *);
+    int CleanupReferences();
     int Construct();
     int CreateScriptObject(int, const char *, int, int, int, int, int, int);
     int FindScriptByName(const char *);
@@ -1495,6 +1540,11 @@ public:
     float LatchSubTimer(const char *);
 };
 
+class ETriggerBase : public Unk {
+public:
+    static int StaticCleanupReferences();
+};
+
 class ETutorialBoxManager : public Unk {
 public:
     int Handle_Controls(Input *);
@@ -1516,6 +1566,7 @@ public:
 
 class EUserInterfaceManager : public Unk {
 public:
+    int CleanupReferences();
     int Construct();
     int PauseModeFrame();
 };
@@ -1532,6 +1583,7 @@ public:
     void SetCameraType_004fa3d0(unsigned int a0, CAMERATYPE a1);
     void SetCameraType_004fa400(ECamera *camera, CAMERATYPE a1);
     void AssignCameraToChannel_004fa440(unsigned int a0, unsigned int a1);
+    void AssignCameraToChannel_004fa490(ECamera *camera, unsigned int a1);
     int GetCurrentCamera();
     void ProcessDebugInput(Input &input);
     void RefreshAllSettings();
@@ -1546,9 +1598,11 @@ public:
     bool InGameMenuInitFrame();
     bool InGameMenuRenderFrame();
     unsigned char RenderFrame();
+    void CleanupDestroyedEntities(bool a0);
     void CleanupReferences();
     int InvalidateCachedData();
     bool EndFrame();
+    void SetActiveSkyBox(unsigned int a0);
     unsigned char SetSkyBox(const char *str, unsigned int a1);
     void LoadIndividualPackFiles(const char *str, bool a1);
     int RebootLuaAndEntities();
@@ -1586,6 +1640,7 @@ public:
     void ui_assetSwap();
     void UpdateCheatCodes(Input *input);
     float GetPlayedTimeSecs();
+    int RegisterSplineFigment(const char *str);
     void Func_00506e90();
     void UpdateRumble(int a0);
     void Func_005078c0(int a0, int a1);
@@ -1598,7 +1653,7 @@ public:
     void Func_00507930();
     bool Func_00507940();
     int AddCheatInput(int);
-    int AssignCameraToChannel_004fa490(ECamera *, unsigned int);
+    int AssignCameraToChannel_004fa490(int, int);
     int BlitTexture(int, int, int, int, int, int, float, int, int);
     int CaptureEnvironmentMap(unsigned int, float);
     int CaptureScreenShot();
@@ -1621,7 +1676,7 @@ public:
     int RenderSpriteOverlays();
     int ReplaceButtonTokens(int);
     int ResetCameras();
-    int SetActiveSkyBox(unsigned int);
+    int SetActiveSkyBox(int);
     int SetCameraType_004fa400(int, int);
     int SetRenderCamera(ECamera *);
     int ShowDebugMemory(int, int);
@@ -1637,6 +1692,10 @@ public:
     int renderReflections(int, int);
     int requestRenderDebugScreen(DisplayTextHelper &);
     int unloadLevel();
+    void Part_004fa490_1();
+    void Part_004ff1b0_1(int a100, int a101, int &a102, int &a103);
+    void Part_004ffa90_1(int &a100, int &a101);
+    void Part_004ffa90_2(int &a100, int &a101, int a200);
     void Part_005036b0_1(int &v28);
 
     int m_0;
@@ -2003,9 +2062,12 @@ public:
     char pad9581[0x1];
     unsigned char m_9582;
     unsigned char m_9583;
-    char pad9584[0xc];
+    char pad9584[0x4];
+    int m_9588;
+    char pad958c[0x4];
     int m_9590;
-    char pad9594[0x8];
+    int m_9594;
+    char pad9598[0x4];
     int m_959c;
     char pad95a0[0x2f0];
     int m_9890;
@@ -2926,7 +2988,32 @@ void GameApp::AssignCameraToChannel_004fa440(unsigned int a0, unsigned int a1)
     if (v5 == *(int *)((int)this + (a1 << 6) + 0x8c98)) {
         return;
     }
-    AssignCameraToChannel_004fa490((ECamera *)v5, a1);
+    AssignCameraToChannel_004fa490(v5, a1);
+}
+
+inline void GameApp::Part_004fa490_1()
+{
+    int v5;
+    v5 = GetCurrentCamera();
+    ((Bits8<0, 1> *)&*(unsigned char *)(v5 + 0x530))->v = 1;
+}
+
+// GameApp::AssignCameraToChannel(ECamera*, unsigned int)
+void GameApp::AssignCameraToChannel_004fa490(ECamera *camera, unsigned int a1)
+{
+    int v21;
+    int v11;
+    int v5;
+
+    v5 = *(int *)((int)this + (a1 << 6) + 0x8c98) != 0 ? (v21 = *(int *)((int)this + (a1 << 6) + 0x8c98), (int)Enum(*(int *)v21)) : -1;
+    *(int *)((int)this + (a1 << 6) + 0x8c98) = (int)camera;
+    v11 = camera != 0 ? (int)Enum(*(int *)camera) : -1;
+    if (a1 == 0) {
+        Part_004fa490_1();
+        if (v5 == 0 || v11 == 0) {
+            Func_00503870();  // GameApp::SetControlsFromCurrentCamera()
+        }
+    }
 }
 
 int Class_004fa3d0::Func_004fa560(int a0)
@@ -3544,6 +3631,91 @@ unsigned char GameApp::RenderFrame()
     return v28;
 }
 
+inline void GameApp::Part_004ff1b0_1(int a100, int a101, int &a102, int &a103)
+{
+    int v5;
+    for (; v5 = a100, Bool((int)((unsigned int)a101 < ((unsigned int)*(int *)v5 >> 5 & 0x7ffffff))); ((Unk *)&a102)->Func_00420210()) {
+        ((V7_i *)(int)((Iter<8, 8, 8> *)&a103)->Val())->Call();
+    }
+}
+
+// GameApp::CleanupDestroyedEntities(bool)
+void GameApp::CleanupDestroyedEntities(bool a0)
+{
+    S8 v93;
+    S8 v92;
+    int v91;
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    S8 v26;
+    int v21;
+    S8 v11;
+    int v5;
+
+    if (!(g_78bd10 & 1)) {
+        g_78bd10 = g_78bd10 | 1;
+        g_78bd0c = a0 ? 1 : 1;
+    }
+    if (((unsigned int)m_9594 >> 5 & 0x7ffffff) + Slot((unsigned int)m_9588 >> 5 & 0x7ffffff) < g_78bd0c) {
+        return;
+    }
+    ((Unk *)&v26)->Func_0042b7d0(0, 0);
+    v21 = 0;
+    Func_0041f450((int)&v26, (int)this + 0x9588);
+    ((Unk *)&v11)->Func_0042b7d0(0, 0);
+    v5 = 0;
+    Func_0041f450((int)&v11, (int)this + 0x9594);
+    EPhysics::StaticCleanupReferences();
+    EParticleManager::StaticCleanupReferences();
+    ETriggerBase::StaticCleanupReferences();
+    Func_004ff560();  // GameApp::CleanupReferences()
+    ((EEntityIter *)&v70)->Construct(0, 0, 0);
+    Space<12>();
+    Part_004ff1b0_1(v59, v45, v70, v83);
+    ((EEntityIter *)&v70)->Destruct();
+    ((EScriptVM *)((int)this + 0x9a34))->CleanupReferences();
+    if (m_8c70 != 0) {
+        ((ESayLineDisplayManager *)m_8c70)->CleanupReferences();
+    }
+    ((EFreezeManager *)m_1dc)->CleanupReferences();
+    ((EDecalManager *)m_1c0)->CleanupReferences();
+    ((EUserInterfaceManager *)((int)this + 0x8930))->CleanupReferences();
+    if (m_81a4 != 0) {
+        ((EPsiBlastManager *)m_81a4)->CleanupReferences();
+    }
+    v28 = ((EScene *)Slot(*(int *)Slot(m_1cc)))->GetNavMesh();
+    if (v28 != 0) {
+        ((ENavMesh *)v28)->CleanupReferences();
+    }
+    v83 = 0;
+    for (; v83 < 9; v83 = v83 + 1) {
+        ((ECamera *)(v83 * 0xab0 + m_8c8c))->CleanupReferences();
+    }
+    v91 = 0;
+    for (; (unsigned int)v91 < 20; v91 = v91 + 1) {
+        ((V1_i *)((int *)((int)this + 0x8244))[v91])->Call();
+    }
+    v92.m[0] = (int)&v26;
+    v92.m[1] = 0;
+    Space<56>();
+    for (; Bool((int)((unsigned int)v92.m[1] < ((unsigned int)*(int *)v92.m[0] >> 5 & 0x7ffffff))); v92.m[1] = v92.m[1] + 1) {
+        delete (DV1 *)*(int *)((Iter<0, 8, 4> *)&v92)->At();
+    }
+    v93.m[0] = (int)&v11;
+    v93.m[1] = 0;
+    for (; Bool((int)((unsigned int)v93.m[1] < ((unsigned int)*(int *)v93.m[0] >> 5 & 0x7ffffff))); v93.m[1] = v93.m[1] + 1) {
+        delete (D_005cada0 *)*(int *)((Iter<0, 8, 4> *)&v93)->At();
+    }
+    ((Unk *)&v11)->Func_004459b0();
+    ((Unk *)&v11)->Func_00408960(0, 0);
+    ((Unk *)&v26)->Func_005072d0();
+    ((Unk *)&v26)->Func_00408960(0, 0);
+}
+
 // GameApp::CleanupReferences()
 void GameApp::CleanupReferences()
 {
@@ -3656,6 +3828,51 @@ void Class_004ffa40::Func_004ffa40(int a0, unsigned char a1)
     m_9900 = 1;
     m_9034 = 1;
     m_98fe = a1;
+}
+
+inline void GameApp::Part_004ffa90_1(int &a100, int &a101)
+{
+    int v21;
+    int v11;
+    int v5;
+    v21 = (int)&a100;
+    v11 = a101;
+    v5 = *(int *)v21;
+    *(int *)v21 = *(int *)(*(int *)v21 + 4);
+}
+
+inline void GameApp::Part_004ffa90_2(int &a100, int &a101, int a200)
+{
+    if (a200) {}
+    a100 = a200;
+    a101 = !K(1) ? (int)Enum(*(int *)(a100 + 16)) : (int)Enum(*(int *)(a100 + 20));
+}
+
+// GameApp::SetActiveSkyBox(unsigned int)
+void GameApp::SetActiveSkyBox(unsigned int a0)
+{
+    int v45;
+    int v39;
+    unsigned char v28;
+    unsigned char v26;
+    unsigned char v21;
+    unsigned char v11;
+    S52 v5;
+
+    sprintf_safe((int)&v5, 50, "SkyBox%i", a0);
+    v21 = 0;
+    Part_004ffa90_2(v45, v39, m_81b8 + 4);
+    for (; Bool((int)(v39 != 0)); Part_004ffa90_1(v39, v45)) {
+        if (strcmp((const char *)(Slot(*(int *)(Slot(*(int *)(v39 + 8)) + 68))), (const char *)(&v5)) == 0) {
+            v11 = 0;
+            v21 = 1;
+        } else {
+            v11 = 1;
+        }
+        if (v11 != SlotB(*(unsigned char *)(Slot(*(int *)(v39 + 8)) + 72))) {
+            ((EDomain *)Slot(*(int *)(v39 + 8)))->SetSleepFlag(v11);
+        }
+    }
 }
 
 // GameApp::SetSkyBox(char const*, unsigned int)
@@ -5365,6 +5582,17 @@ float GameApp::GetPlayedTimeSecs()
     ((EScriptObject *)v28)->GetTableValue_005cb410((const char *)v5, *(float *)&v21);
     v11 = (float)(KD(m_150) - m_160) + v21;
     return v11;
+}
+
+// GameApp::RegisterSplineFigment(char const*)
+int GameApp::RegisterSplineFigment(const char *str)
+{
+    S8 v5;
+
+    ((EFigmentInfo *)&v5)->Construct();
+    ((EFigmentInfo *)&v5)->ParseData(str);
+    ((List<S8> *)((int)this + 0x88a0))->AddS<32>(*(S8 *)&v5);
+    return ((EFigmentInfo *)&v5)->Destruct();
 }
 
 void GameApp::Func_00506e90()

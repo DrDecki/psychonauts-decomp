@@ -2,7 +2,16 @@
 
 #include "firstpass.h"
 
+struct S8 { int m[2]; };
 struct S256 { int m[64]; };
+
+struct NCD_00490430_8 {
+    NCD_00490430_8();
+    ~NCD_00490430_8();
+    void *operator new[](size_t size) { return _aligned_malloc(size, 16); }
+    void *operator new[](size_t size, Heap *heap) { return (void *)heap->Func_00408ca0(size, 0); }
+    char m[8];
+};
 
 // globals, named after their address
 extern char g_7035fc_c;
@@ -21,10 +30,13 @@ struct V0_iiii {
 struct Unk {
     int Func_0040aeb0(int, int);
     int Func_00490460();
+    int Func_00490490(int);
     int Func_004905a0(int);
     int Func_004906d0(int);
     int Func_004907a0(int);
     int Func_004908c0(int);
+    bool Func_006aaef0();
+    int Func_006aaf30(int, int, int);
 };
 
 class Class_00490460 : public Unk {
@@ -61,11 +73,11 @@ public:
     int Construct_00490840(EBlendShape &blendShape);
     int load_00490920(const char *str);
     void loadTarget_00490a50(const char *str);
+    int loadFragment(const char *str);
     int targetIndex(const char *str);
     int Instantiate();
     void DestroyInstance();
     int Destruct();
-    int loadFragment(const char *);
     int loadTarget_00490a50(int);
     int loadTarget_00490b00(EStream &);
 
@@ -83,6 +95,13 @@ public:
 class EFileStream : public Unk {
 public:
     int Destruct();
+};
+
+class ELogFile : public Unk {
+public:
+    int Construct();
+    int Destruct();
+    bool OpenLog(int, int);
 };
 
 // EBlendShape::EBlendShape()
@@ -245,6 +264,29 @@ void EBlendShape::loadTarget_00490a50(const char *str)
         loadTarget_00490b00(*(EStream *)&v94);
         ((EFileStream *)&v94)->Destruct();
     }
+}
+
+// EBlendShape::loadFragment(char const*)
+int EBlendShape::loadFragment(const char *str)
+{
+    int v26;
+    int v21;
+    int v11;
+    S8 v5;
+
+    ((ELogFile *)&v5)->Construct();
+    if (((ELogFile *)&v5)->OpenLog((int)str, 1)) {
+        ((Unk *)&v5)->Func_006aaf30((int)&v11, 4, 1);
+        ((Unk *)&v5)->Func_006aaf30((int)&v21, 4, 1);
+        ((Unk *)&v5)->Func_006aaf30((int)this + 20, 4, 1);
+        m_20 = (int)new NCD_00490430_8[m_14];
+        v26 = 0;
+        for (; (unsigned int)v26 < m_14; v26 = v26 + 1) {
+            ((Unk *)(m_20 + v26 * 8))->Func_00490490((int)&v5);
+        }
+        ((Unk *)&v5)->Func_006aaef0();
+    }
+    return ((ELogFile *)&v5)->Destruct();
 }
 
 // EBlendShape::targetIndex(char const*) const

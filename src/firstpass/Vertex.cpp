@@ -2,7 +2,9 @@
 
 #include "firstpass.h"
 
+struct S20 { int m[5]; };
 struct S24 { int m[6]; };
+struct S36 { int m[9]; };
 
 // globals, named after their address
 extern char g_791490_c;
@@ -942,9 +944,9 @@ public:
 
 class EVertexPool : public Unk {
 public:
-    int PostReset();
-    int Release();
     int Unlock();
+    int Release();
+    int PostReset();
 
     char pad0[0xc];
     int m_c;
@@ -1530,12 +1532,122 @@ void Class_00683de0::Func_00683de0()
     v5 = ((W26_iiiiiii *)*(int *)(*(int *)(g_7914a8 + 36) + 4))->Call(m_c * v11, 0x208, g_71ca20_a[m_4], 0, (int)this + 32, 0);
 }
 
+// EVertexPool::Unlock()
+int EVertexPool::Unlock()
+{
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    if (m_10 == m_c && (m_2c & 1)) {
+        v26 = m_c << 1;
+        v70 = m_28;
+        v39 = (int)_aligned_malloc(v26 * 20, 16);
+        v21 = v39;
+        if (v21 != 0) {
+            Func_006ed156(v21, m_18, m_c * 20);  // msvcr90.dll!memcpy
+            v45 = m_18;
+            _aligned_free((void *)v45);
+            m_18 = v21;
+            v28 = m_c;
+            for (; v28 < v26; v28 = v28 + 1) {
+                *(int *)(v28 * 20 + m_18) = 0;
+            }
+            m_c = v26;
+        }
+    }
+    v5 = m_20;
+    v11 = v5 * 20 + m_18;
+    for (; v5 < m_c; v5 = v5 + 1, v11 = v11 + 20) {
+        if (Bool((int)(*(int *)v11 != 0))) {
+            continue;
+        }
+        v59 = v11;
+        v59 != 0 ? (memset(&*(S20 *)v59, 0, 20), v59) : 0;
+        v83 = m_24;
+        m_24 = m_24 + 1;
+        *(int *)v11 = K(v83 << 16) | v5 & 0xffff;
+        if (m_24 == 0) {
+            m_24 = -0x8000;
+        }
+        m_10 = m_10 + 1;
+        m_20 = v5 + 1;
+        if (m_14 < v5) {
+            m_14 = v5;
+        }
+        return *(int *)v11;
+    }
+    return 0;
+}
+
 int Class_006840e0::Func_006840e0(int a0)
 {
     int v5;
 
     v5 = Func_00684640(a0);
     return v5;
+}
+
+// EVertexPool::Release()
+int EVertexPool::Release()
+{
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    if (m_10 == m_c && (m_2c & 1)) {
+        v26 = m_c << 1;
+        v70 = m_28;
+        v39 = (int)_aligned_malloc(v26 * 36, 16);
+        v21 = v39;
+        if (v21 != 0) {
+            Func_006ed156(v21, m_18, m_c * 36);  // msvcr90.dll!memcpy
+            v45 = m_18;
+            _aligned_free((void *)v45);
+            m_18 = v21;
+            v28 = m_c;
+            for (; v28 < v26; v28 = v28 + 1) {
+                *(int *)(v28 * 36 + m_18) = 0;
+            }
+            m_c = v26;
+        }
+    }
+    v5 = m_20;
+    v11 = v5 * 36 + m_18;
+    for (; v5 < m_c; v5 = v5 + 1, v11 = v11 + 36) {
+        if (Bool((int)(*(int *)v11 != 0))) {
+            continue;
+        }
+        v59 = v11;
+        v59 != 0 ? (memset(&*(S36 *)v59, 0, 36), v59) : 0;
+        v83 = m_24;
+        m_24 = m_24 + 1;
+        *(int *)v11 = K(v83 << 16 | v5 & 0xffff);
+        if (m_24 == 0) {
+            m_24 = -0x8000;
+        }
+        m_10 = m_10 + 1;
+        m_20 = v5 + 1;
+        if (m_14 < v5) {
+            m_14 = v5;
+        }
+        return *(int *)v11;
+    }
+    return 0;
 }
 
 // EVertexPool::PostReset()

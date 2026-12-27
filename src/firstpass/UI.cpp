@@ -15,11 +15,16 @@ struct S48 { int m[12]; };
 struct S52 { int m[13]; };
 struct S56 { int m[14]; };
 struct S60 { int m[15]; };
+struct S64 { int m[16]; };
 struct S256 { int m[64]; };
 struct S5924 { int m[1481]; };
 
+__declspec(align(16)) struct A64 { int m[16]; };
+
 // globals, named after their address
 extern char g_7144a4_c;
+extern char g_7144d8_c;
+extern char g_71450c_c;
 extern char g_714560_c;
 extern char g_714b5c_c;
 extern char g_714f20_c;
@@ -69,6 +74,8 @@ extern float g_714448_f;
 extern float g_780f28_f;
 extern float g_78d0dc_f;
 extern float g_78d0e0_f;
+extern int g_77ea38;
+extern int g_77ea64;
 extern int g_780ef8_a[];
 extern int g_78bc20;
 extern int g_78d0d8;
@@ -111,6 +118,11 @@ struct D_00623f60 {
 
 struct D_00624110 {
     ~D_00624110();
+    void operator delete(void *p) { _aligned_free(p); }
+};
+
+struct D_00626630 {
+    ~D_00626630();
     void operator delete(void *p) { _aligned_free(p); }
 };
 
@@ -269,12 +281,14 @@ struct V31_i {
 
 // member functions of any class
 struct Unk {
+    int Func_00401e20(int, int);
     int Func_00408960(int, int);
     int Func_00408bc0(int, int, int);
     int Func_0040af40(int, int);
     int Func_0040afb0();
     int Func_0040ba30(int, int);
     int Func_0040bb00();
+    float Func_00413570();
     int Func_00426da0(int);
     int Func_0042b7d0(int, int);
     int Func_0045a480(int, int);
@@ -283,6 +297,8 @@ struct Unk {
     float Func_0052aca0();
     int Func_00616050();
     int Func_00616060();
+    int Func_00616260();
+    int Func_00616330();
     int Func_00616340();
     int Func_00616390();
     int Func_006173c0();
@@ -290,6 +306,7 @@ struct Unk {
     void Func_006173f0();
     int Func_00617890();
     int Func_00618340();
+    int Func_00618440(float);
     int Func_00618500();
     int Func_00618520();
     int Func_0061aa70();
@@ -344,9 +361,11 @@ struct Unk {
     int Func_00626db0(int);
     int Func_00626e40();
     void Func_00626ef0();
+    int Func_00692760(int);
 };
 
 bool Func_00405db0(int);
+int Func_006ed156(int, int, int);
 void ProcessHit();
 int bezier(int, float, int, int, int, int);
 
@@ -470,6 +489,22 @@ public:
     int m_18;
 };
 
+class Class_006266a0 : public Unk {
+public:
+    int Func_006266a0();
+
+    char pad0[0xc];
+    int m_c;
+    int m_10;
+    int m_14;
+    int m_18;
+    char pad1c[0x4];
+    int m_20;
+    int m_24;
+    int m_28;
+    int m_2c;
+};
+
 class Class_00626870 : public Unk {
 public:
     void Func_00626870(int a0);
@@ -518,6 +553,22 @@ public:
     int m_18;
 };
 
+class Class_00626ab0 : public Unk {
+public:
+    int Func_00626ab0();
+
+    char pad0[0xc];
+    int m_c;
+    int m_10;
+    int m_14;
+    int m_18;
+    char pad1c[0x4];
+    int m_20;
+    int m_24;
+    int m_28;
+    int m_2c;
+};
+
 class Class_00626cb0 : public Unk {
 public:
     void Func_00626cb0(int a0);
@@ -548,17 +599,24 @@ public:
 
 class EArrowHead : public Unk {
 public:
+    int Construct();
     void frameMove();
     int UnloadLevel();
-    int Construct();
+    void Part_00618860_1(S8 a200);
 
-    char pad0[0xc];
+    int m_0;
+    char pad4[0x8];
     int m_c;
     int m_10;
-    char pad14[0x28];
+    char pad14[0x1c];
+    float m_30;
+    S8 m_34;
     S8 m_3c;
     char pad44[0xc];
     S8 m_50;
+    char pad58[0x194];
+    float m_1ec;
+    unsigned char m_1f0;
 };
 
 class EBrainLobe : public Unk {
@@ -651,11 +709,11 @@ public:
     int Construct();
     void Destruct();
     void Startup();
+    void Shutdown();
     void DisplayInventory();
     void ResetHealth();
     void SetCutsceneHide();
     void Render();
-    int Shutdown();
 
     int m_0;
     int m_4;
@@ -748,6 +806,11 @@ public:
     int Save(int, int, int);
 };
 
+class EMeshEntity : public Unk {
+public:
+    bool InAction(int);
+};
+
 class EMessageBoxManager : public Unk {
 public:
     int AddMessageBox(int, int, int, int);
@@ -803,16 +866,23 @@ public:
 
 class EPSICards : public Unk {
 public:
+    int Construct();
     void frameMove();
     int UnloadLevel();
-    int Construct();
+    void Part_00619620_1(S8 a200);
 
-    char pad0[0xc];
+    int m_0;
+    char pad4[0x8];
     int m_c;
-    char pad10[0x2c];
+    char pad10[0x20];
+    float m_30;
+    S8 m_34;
     S8 m_3c;
     char pad44[0xc];
     S8 m_50;
+    char pad58[0x194];
+    float m_1ec;
+    unsigned char m_1f0;
 };
 
 class EPersistentHUD : public Unk {
@@ -938,6 +1008,7 @@ public:
 class EScriptVM : public Unk {
 public:
     int FindScriptByName(const char *);
+    int GetLevelScriptObject();
     bool InCutscene();
 };
 
@@ -973,6 +1044,7 @@ public:
     void HideHudForCutscene();
     void ForceHideInventory();
     void ResetProgrammableButtons();
+    void DisplayInventory(bool a0, int a1);
     void PauseModeFrame();
     void SavePointOfNoReturnGame(const char *str);
     void SaveAutosave(const char *str);
@@ -1119,6 +1191,7 @@ public:
 
 class GameApp : public Unk {
 public:
+    int GetRenderCamera();
     int KillRumble();
     int LookupLocalizedString(const char *);
     int OverrideIngameLoading(int);
@@ -1322,6 +1395,30 @@ void EHealthBar::Startup()
         v26 = v26 + g_71443c_f;
     }
     Func_00616340();  // EHealthBar::ResetHealth()
+}
+
+struct Del_00616260_1
+{
+    ~Del_00616260_1()
+    {
+        ((Unk *)(int)this)->Func_006264e0();
+        ((Unk *)(int)this)->Func_00408960(0, 0);
+    }
+    void operator delete(void *p) { _aligned_free(p); }
+};
+
+// EHealthBar::Shutdown()
+void EHealthBar::Shutdown()
+{
+    if (m_4 != 0) {
+        delete (D_00626630 *)m_4;
+        m_4 = 0;
+    }
+    if (m_0 != 0) {
+        delete (Del_00616260_1 *)m_0;
+        m_0 = 0;
+    }
+    Space<56>();
 }
 
 // EHealthBar::DisplayInventory()
@@ -2091,6 +2188,29 @@ void EUserItems::AddCollectible(int a0, EMeshEntity *meshEntity, bool a2)
     }
 }
 
+inline void EArrowHead::Part_00618860_1(S8 a200)
+{
+    m_34 = *(S8 *)&a200;
+}
+
+// EArrowHead::EArrowHead()
+int EArrowHead::Construct()
+{
+    int v5;
+
+    ((EUserItems *)this)->Construct();
+    m_0 = (int)&g_7144d8_c;
+    v5 = (int)this + 60;
+    *(float *)v5 = 468.0f;
+    *(float *)(v5 + 4) = 95.0f;
+    Part_00618860_1(m_3c);
+    m_1ec = 15.0f;
+    m_30 = 0.0f;
+    m_c = 0;
+    m_1f0 = 1;
+    return (int)this;
+}
+
 // EArrowHead::frameMove()
 void EArrowHead::frameMove()
 {
@@ -2106,6 +2226,29 @@ void EArrowHead::frameMove()
         m_c = v11;
     }
     Func_00618520();  // EUserItems::frameMove()
+}
+
+inline void EPSICards::Part_00619620_1(S8 a200)
+{
+    m_34 = *(S8 *)&a200;
+}
+
+// EPSICards::EPSICards()
+int EPSICards::Construct()
+{
+    int v5;
+
+    ((EUserItems *)this)->Construct();
+    m_0 = (int)&g_71450c_c;
+    v5 = (int)this + 60;
+    *(float *)v5 = 481.0f;
+    *(float *)(v5 + 4) = 142.0f;
+    Part_00619620_1(m_3c);
+    m_1ec = 15.0f;
+    m_30 = 0.0f;
+    m_c = 0;
+    m_1f0 = 1;
+    return (int)this;
 }
 
 // EPSICards::frameMove()
@@ -2853,7 +2996,7 @@ void EUserInterfaceManager::UnloadLevel()
 void EUserInterfaceManager::Shutdown()
 {
     if (m_4 != 0) {
-        ((EHealthBar *)m_4)->Shutdown();
+        ((Unk *)m_4)->Func_00616260();  // EHealthBar::Shutdown()
         delete (D_00616050 *)m_4;
         m_4 = 0;
     }
@@ -3372,6 +3515,62 @@ void Class_0061f360::Func_0061f360(int a0)
     if (a0 == 2) {
         *(unsigned char *)(v5 + 80) = 0;
         *(int *)(v5 + 72) = 0;
+    }
+}
+
+// EUserInterfaceManager::DisplayInventory(bool, bool)
+void EUserInterfaceManager::DisplayInventory(bool a0, int a1)
+{
+    float v92;
+    S12 v91;
+    int v83;
+    A64 v70;
+    A64 v59;
+    int v45;
+    S12 v39;
+    int v28;
+    int v26;
+    int v21;
+    S12 v11;
+    int v5;
+
+    v5 = g_78bc20 + 0x9a34;
+    if (((EScriptVM *)v5)->InCutscene() == 1 || ((EMeshEntity *)*(int *)(g_78bc20 + 0x8190))->InAction(g_77ea38) || ((EMeshEntity *)*(int *)(g_78bc20 + 0x8190))->InAction(g_77ea64) || SlotB(*(unsigned char *)(*(int *)(g_78bc20 + 0x8c64) + 0x1d5))) {
+        return;
+    }
+    *(int *)((int)&v11 + 8) = g_78bc20 + 0x9a34;
+    *(int *)((int)&v11 + 4) = ((EScriptVM *)*(int *)((int)&v11 + 8))->GetLevelScriptObject();
+    (*(int *)&v11) = 0;
+    v21 = 0;
+    if (*(int *)((int)&v11 + 4) != 0) {
+        ((EScriptObject *)*(int *)((int)&v11 + 4))->GetTableValue_005cb440("bBossBattle", (int)&v11);
+        if ((*(int *)&v11) > 0) {
+            ((EScriptObject *)*(int *)((int)&v11 + 4))->GetTableValue_005cb440("bRazNoHealth", (int)&v21);
+        }
+    }
+    if (a0 == 1) {
+        if (v21 == 0) {
+            m_310 = 2.7e+03f;
+        }
+        return;
+    }
+    v26 = *(int *)(g_78bc20 + 0x818c);
+    v28 = *(int *)(v26 + 16);
+    *(S12 *)&v39 = *(S12 *)(v28 + 64);
+    v45 = ((GameApp *)g_78bc20)->GetRenderCamera();
+    *(S64 *)&v59 = *(S64 *)(v45 + 80);
+    v83 = ((Unk *)&v59)->Func_00692760((int)&v70);
+    memcpy((void *)&v59, (void *)v83, 64);
+    ((Unk *)&v39)->Func_00401e20((int)&v91, (int)((int)&v59 + 48));
+    v92 = ((Unk *)&v91)->Func_00413570();
+    if ((*(int *)&v11) == 0) {
+        ((Unk *)m_8)->Func_00618440(v92);  // EUserItems::DisplayInventory(float)
+        ((Unk *)m_c)->Func_00618440(v92);  // EUserItems::DisplayInventory(float)
+        ((Unk *)m_10)->Func_00618440(v92);  // EUserItems::DisplayInventory(float)
+    }
+    if (v21 == 0) {
+        ((Unk *)m_4)->Func_00616330();  // EHealthBar::DisplayInventory()
+        m_310 = 2.7e+03f;
     }
 }
 
@@ -5159,6 +5358,60 @@ void Class_00626630::Func_00626630()
     }
 }
 
+int Class_006266a0::Func_006266a0()
+{
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    if (m_10 == m_c && (m_2c & 1)) {
+        v26 = m_c << 1;
+        v70 = m_28;
+        v39 = (int)_aligned_malloc(v26 << 4, 16);
+        v21 = v39;
+        if (v21 != 0) {
+            Func_006ed156(v21, m_18, m_c << 4);  // msvcr90.dll!memcpy
+            v45 = m_18;
+            _aligned_free((void *)v45);
+            m_18 = v21;
+            v28 = m_c;
+            for (; v28 < v26; v28 = v28 + 1) {
+                *(int *)((v28 << 4) + m_18) = 0;
+            }
+            m_c = v26;
+        }
+    }
+    v5 = m_20;
+    v11 = (v5 << 4) + m_18;
+    for (; v5 < m_c; v5 = v5 + 1, v11 = v11 + 16) {
+        if (Bool((int)(*(int *)v11 != 0))) {
+            continue;
+        }
+        v59 = v11;
+        v59 != 0 ? ((EPulsingHalo *)v59)->Construct() : 0;
+        v83 = m_24;
+        m_24 = m_24 + 1;
+        *(int *)v11 = K(v83 << 16 | v5 & 0xffff);
+        if (m_24 == 0) {
+            m_24 = -0x8000;
+        }
+        m_10 = m_10 + 1;
+        m_20 = v5 + 1;
+        if (m_14 < v5) {
+            m_14 = v5;
+        }
+        return *(int *)v11;
+    }
+    return 0;
+}
+
 void Class_00626870::Func_00626870(int a0)
 {
     int v5;
@@ -5241,6 +5494,60 @@ void Class_00626a40::Func_00626a40()
         _aligned_free((void *)v21);
         m_18 = 0;
     }
+}
+
+int Class_00626ab0::Func_00626ab0()
+{
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    if (m_10 == m_c && (m_2c & 1)) {
+        v26 = m_c << 1;
+        v70 = m_28;
+        v39 = (int)_aligned_malloc(v26 * 52, 16);
+        v21 = v39;
+        if (v21 != 0) {
+            Func_006ed156(v21, m_18, m_c * 52);  // msvcr90.dll!memcpy
+            v45 = m_18;
+            _aligned_free((void *)v45);
+            m_18 = v21;
+            v28 = m_c;
+            for (; v28 < v26; v28 = v28 + 1) {
+                *(int *)(v28 * 52 + m_18) = 0;
+            }
+            m_c = v26;
+        }
+    }
+    v5 = m_20;
+    v11 = v5 * 52 + m_18;
+    for (; v5 < m_c; v5 = v5 + 1, v11 = v11 + 52) {
+        if (Bool((int)(*(int *)v11 != 0))) {
+            continue;
+        }
+        v59 = v11;
+        v59 != 0 ? (*(int *)(v59 + 32) = 0, *(int *)(v59 + 44) = 0, *(float *)(v59 + 36) = 0.0f, *(float *)(v59 + 40) = 0.0f, *(int *)(v59 + 4) = 0, *(int *)(v59 + 48) = 0, v59) : 0;
+        v83 = m_24;
+        m_24 = m_24 + 1;
+        *(int *)v11 = K(v83 << 16 | v5 & 0xffff);
+        if (m_24 == 0) {
+            m_24 = -0x8000;
+        }
+        m_10 = m_10 + 1;
+        m_20 = v5 + 1;
+        if (m_14 < v5) {
+            m_14 = v5;
+        }
+        return *(int *)v11;
+    }
+    return 0;
 }
 
 void Class_00626cb0::Func_00626cb0(int a0)

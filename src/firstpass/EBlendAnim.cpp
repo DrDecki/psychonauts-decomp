@@ -3,6 +3,16 @@
 #include "firstpass.h"
 
 struct S8 { int m[2]; };
+struct S24 { int m[6]; };
+struct S256 { int m[64]; };
+
+struct NCD_0048d330_12 {
+    NCD_0048d330_12();
+    ~NCD_0048d330_12();
+    void *operator new[](size_t size) { return _aligned_malloc(size, 16); }
+    void *operator new[](size_t size, Heap *heap) { return (void *)heap->Func_00408ca0(size, 0); }
+    char m[12];
+};
 
 struct N4 {
     char m[4];
@@ -103,6 +113,12 @@ public:
     int m_120;
 };
 
+class EBlendAnimChannel : public Unk {
+public:
+    int createSamples(unsigned int);
+    int loadFromMemory(EMemFile &);
+};
+
 class EBlendAnimManager : public Unk {
 public:
     int AbortAsyncRequest_0048f7e0(EBlendAnimShared *);
@@ -113,13 +129,14 @@ public:
     int Construct();
     void Destruct();
     int loadFromMemory_0048bd90(EDynamicCacheFile *dynamicCacheFile);
+    int loadFromMemory_0048bdd0(char *a0, unsigned int a1);
     float getTotalTimeInSecs();
+    void createChannels(unsigned int a0, unsigned int a1);
     void copyChannelNames(const EBlendShape *blendShape);
-    int loadFromMemory_0048bdd0(char *, unsigned int);
 
     int m_0;
     int m_4;
-    char pad8[0x4];
+    float m_8;
     unsigned char m_c;
     char padd[0x3];
     int m_10;
@@ -134,9 +151,23 @@ public:
     int targetIndex(const char *);
 };
 
+class EMemFile : public Unk {
+public:
+    int Close();
+    int Construct();
+    int Destruct();
+    bool Open(int, int, int, int);
+    int Read(void *, int, int);
+};
+
 class ESkelAnim : public Unk {
 public:
     int unsetBlendAnim();
+};
+
+class SingletonDFConsole : public Unk {
+public:
+    static int AddString(const char *);
 };
 
 // EBlendAnimShared::EBlendAnimShared()
@@ -218,6 +249,41 @@ int EBlendAnimShared::loadFromMemory_0048bd90(EDynamicCacheFile *dynamicCacheFil
     return loadFromMemory_0048bdd0((char *)v11, v5);
 }
 
+// EBlendAnimShared::loadFromMemory(char*, unsigned int)
+int EBlendAnimShared::loadFromMemory_0048bdd0(char *a0, unsigned int a1)
+{
+    S256 v39;
+    float v28;
+    int v26;
+    int v21;
+    int v11;
+    S24 v5;
+
+    ((EMemFile *)&v5)->Construct();
+    if (((EMemFile *)&v5)->Open((int)a0, a1, 1, 0)) {
+        ((EMemFile *)&v5)->Read((void *)&v11, 4, 1);
+        ((EMemFile *)&v5)->Read((void *)&v21, 4, 1);
+        ((EMemFile *)&v5)->Read((void *)this, 4, 1);
+        m_4 = (int)new NCD_0048d330_12[m_0];
+        m_8 = 0.0f;
+        v26 = 0;
+        for (; (unsigned int)v26 < m_0; v26 = v26 + 1) {
+            ((EBlendAnimChannel *)(v26 * 12 + m_4))->loadFromMemory(*(EMemFile *)&v5);
+            v28 = (float)(unsigned int)*(int *)(m_4 + v26 * 12 + 4) / 3e+01f;
+            if (v28 > m_8) {
+                m_8 = v28;
+            }
+        }
+        ((EMemFile *)&v5)->Close();
+        m_c = 1;
+    } else {
+        _snprintf((char *)(int)&v39, 255, "Failed to load blend animation");
+        SingletonDFConsole::AddString((const char *)&v39);
+        return ((EMemFile *)&v5)->Destruct();
+    }
+    return ((EMemFile *)&v5)->Destruct();
+}
+
 // EBlendAnimShared::getTotalTimeInSecs() const
 float EBlendAnimShared::getTotalTimeInSecs()
 {
@@ -238,6 +304,25 @@ float EBlendAnimShared::getTotalTimeInSecs()
         return v11;
     } else {
         return 0.0f;
+    }
+}
+
+// EBlendAnimShared::createChannels(unsigned int, unsigned int)
+void EBlendAnimShared::createChannels(unsigned int a0, unsigned int a1)
+{
+    int v21;
+    int v11;
+    int v5;
+
+    v21 = m_4;
+    v11 = v21;
+    v11 != 0 ? ((Unk *)v11)->Func_0048bcf0(3) : 0;
+    m_0 = a0;
+    Space<8>();
+    m_4 = (int)new NCD_0048d330_12[m_0];
+    v5 = 0;
+    for (; (unsigned int)v5 < m_0; v5 = v5 + 1) {
+        ((EBlendAnimChannel *)(v5 * 12 + m_4))->createSamples(a1);
     }
 }
 

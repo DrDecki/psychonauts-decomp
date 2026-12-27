@@ -39,6 +39,8 @@ struct Unk {
     void Func_0069f590(int);
     void Func_0069f650(int);
     int Func_0069f6e0(int);
+    int Func_0069f9b0(int);
+    int Func_0069fae0(int);
     int Func_0069fbf0(int, int);
     void Func_0069fe90(int);
     int Func_006a0290(int, int);
@@ -90,6 +92,25 @@ public:
 class Class_0069f6e0 : public Unk {
 public:
     int Func_0069f6e0(int a0);
+
+    float m_0;
+    float m_4;
+    float m_8;
+    float m_c;
+};
+
+class Class_0069f9b0 : public Unk {
+public:
+    int Func_0069f9b0(int a0);
+
+    float m_0;
+    float m_4;
+    float m_8;
+};
+
+class Class_0069fae0 : public Unk {
+public:
+    int Func_0069fae0(int a0);
 
     float m_0;
     float m_4;
@@ -279,6 +300,94 @@ int EQuat::Slerp(int a0, int a1, float a2, unsigned char a3)
         Func_006a0300(a0, (int)&v28, a2);
         return a0;
     }
+}
+
+int Class_0069f9b0::Func_0069f9b0(int a0)
+{
+    float v92;
+    float v91;
+    float v83;
+    float v70;
+    float v59;
+    float v45;
+    float v39;
+    float v28;
+    float v26;
+    float v21;
+    float v11;
+    float v5;
+
+    v28 = m_8 * m_8 + (m_4 * m_4 + m_0 * m_0);
+    __asm { fld v28
+    fsqrt
+    fstp v28 }
+    v21 = v28;
+    v5 = RetF((float)(sin(v21)));
+    v11 = KD((float)(cos(v21)));
+    v39 = v5;
+    *(int *)&v39 = *(int *)&v39 & 0x7fffffff;
+    if (v39 >= g_71d6a0_f) {
+        v26 = v5 / v21;
+        v70 = m_0 * v26;
+        v59 = m_4 * v26;
+        v45 = m_8 * v26;
+        *(float *)a0 = v70;
+        *(float *)(a0 + 4) = v59;
+        *(float *)(a0 + 8) = v45;
+        *(float *)(a0 + 12) = v11;
+        return a0;
+    } else {
+        v92 = m_0;
+        v91 = m_4;
+        v83 = m_8;
+        *(float *)a0 = v92;
+        *(float *)(a0 + 4) = v91;
+        *(float *)(a0 + 8) = v83;
+        *(float *)(a0 + 12) = v11;
+        return a0;
+    }
+}
+
+int Class_0069fae0::Func_0069fae0(int a0)
+{
+    float v91;
+    float v83;
+    float v70;
+    float v59;
+    float v45;
+    float v39;
+    float v28;
+    float v26;
+    float v21;
+    float v11;
+    float v5;
+
+    v26 = m_c;
+    *(int *)&v26 = *(int *)&v26 & 0x7fffffff;
+    if (v26 < 1.0f) {
+        v28 = m_c;
+        v5 = RetF((float)(acos(v28)));
+        if (v5 >= g_71d6a0_f) {
+            v21 = (float)(RetF(sin(v5)));
+            v11 = v5 / v21;
+            v59 = m_0 * v11;
+            v45 = m_4 * v11;
+            v39 = m_8 * v11;
+            *(float *)a0 = v59;
+            *(float *)(a0 + 4) = v45;
+            *(float *)(a0 + 8) = v39;
+            *(float *)(a0 + 12) = 0.0f;
+            return a0;
+        }
+    }
+    v91 = m_0;
+    v83 = m_4;
+    v70 = m_8;
+    *(float *)a0 = v91;
+    *(float *)(a0 + 4) = v83;
+    *(float *)(a0 + 8) = v70;
+    *(float *)(a0 + 12) = 0.0f;
+    return a0;
 }
 
 int Class_004942e0::Func_0069fbf0(int a0, int a1)

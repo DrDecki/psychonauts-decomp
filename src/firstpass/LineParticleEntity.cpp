@@ -16,9 +16,11 @@ extern char g_706c9c_c;
 extern char g_706dcc_c;
 extern char g_7933e0_c;
 extern char g_793f00_c;
+extern double g_703698_d;
 extern float g_7061ac_f;
 extern float g_706c84_f;
 extern float g_706c88_f;
+extern float g_706c8c_f;
 extern float g_77efa0_f;
 extern float g_77efa4_f;
 extern float g_77efa8_f;
@@ -27,6 +29,7 @@ extern float g_77efb0_f;
 extern float g_77efb4_f;
 extern float g_786c5c_f;
 extern float g_7872c0_f_a[];
+extern int g_77efc0;
 extern int g_78bc20;
 extern unsigned char g_77efbc_b;
 
@@ -183,6 +186,7 @@ struct Unk {
     int Func_00401dc0(int, int);
     int Func_00401e20(int, int);
     int Func_00401e80(int, float);
+    int Func_004136d0(int, int);
     float Func_00422a10();
     int Func_00430130();
     int Func_00433e50(int, int);
@@ -205,6 +209,9 @@ struct Unk {
     int Func_006a0bc0(int, float);
 };
 
+int Func_004135c0(int, float, int);
+int Func_0041c5c0(int, int);
+void Func_004a1c00(int, int, float, float);
 int Func_00692060(int, float);
 
 class Class_00433e50 : public Unk {
@@ -259,6 +266,7 @@ public:
     void ResetParticleEmitter();
     int RequestRender();
     void Render();
+    void ProcessFrame(float a0);
     int Update(float a0);
     void AttractModeReset();
     void DrawLine(EVec3 *vec3, int a1, const EVec4 &vec4);
@@ -268,10 +276,13 @@ public:
     int DebugDumpInfo();
     void DrawWaveyLineShape(const EMat4 &mat4, const EVec3 &vec3, const EVec3 &vec3_2, int a3, int a4, const EVec4 *vec4);
     int DrawWaveyLine(const EMat4 &mat4, const EVec3 &vec3, const EVec3 &vec3_2, int a3, float a4, const EVec4 *vec4);
+    int DrawCurve(int, int, int, int, int, int);
     int DrawCurveSeg(int, int, int, float, float);
+    int DrawLine(int, int, int);
 
     int m_0;
-    char pad4[0x1c];
+    int m_4;
+    char pad8[0x18];
     int m_20;
     char pad24[0x80];
     int m_a4;
@@ -305,6 +316,7 @@ public:
     void RunAffectors();
     int Construct(EDomain *, const char *);
     int Destruct();
+    int ProcessFrame(float);
     int RequestRender();
     int Update(float);
     int killAllParticles();
@@ -330,6 +342,7 @@ public:
     int Destruct();
     void AttractModeReset();
     int UpdateShape(EWaveyShape *waveyShape, int a1);
+    void ProcessFrame(float a0);
     void DrawWaveyEllipse(const EMat4 &mat4, int a1, int a2, const EVec4 &vec4);
     void DrawWaveyHelix(const EMat4 &mat4, EMat4 &mat4_2, int a2, int a3, int a4, const EVec4 &vec4);
     void SetActiveWaveyShape(unsigned int a0);
@@ -337,15 +350,23 @@ public:
     int SetWaveyCircleShape(EMat4 &mat4, int a1, EVec4 &vec4);
 
     int m_0;
-    char pad4[0x19c];
+    int m_4;
+    char pad8[0xa0];
+    int m_a8;
+    char padac[0x40];
+    int m_ec;
+    char padf0[0xb0];
     float m_1a0;
     float m_1a4;
-    char pad1a8[0x4];
+    float m_1a8;
     float m_1ac;
     float m_1b0;
-    char pad1b4[0x10];
+    char pad1b4[0xc];
+    int m_1c0;
     int m_1c4;
-    char pad1c8[0x9];
+    char pad1c8[0x4];
+    int m_1cc;
+    char pad1d0[0x1];
     unsigned char m_1d1;
     char pad1d2[0x4e];
     int m_220;
@@ -355,6 +376,7 @@ public:
     char pad230[0x10];
     int m_240;
     unsigned char m_244;
+    unsigned char m_245;
 };
 
 class SingletonDFConsole : public Unk {
@@ -466,6 +488,32 @@ int ELineParticleEntity::RequestRender()
 // ELineParticleEntity::Render()
 void ELineParticleEntity::Render()
 {
+}
+
+// ELineParticleEntity::ProcessFrame(float)
+void ELineParticleEntity::ProcessFrame(float a0)
+{
+    float v21;
+    float v11;
+    float v5;
+
+    if (Bool((int)((m_4 & 0x1000) != 0))) {
+        m_1b0 = (float)(*(float *)(g_78bc20 + 0x14c) * 1e+03f) * 0.001f + m_1b0;
+    } else {
+        v5 = *(float *)(g_78bc20 + 0x148);
+        m_1b0 = m_1b0 + v5;
+    }
+    if (m_1b0 >= m_1a8) {
+        v21 = m_1a0;
+        v11 = m_1a4;
+        m_1a8 = ((Rnd *)&g_793f00_c)->R1(v21, v11);
+        m_1ac = 1.0f / m_1a8;
+        m_1b0 = 0.0f;
+    }
+    ((EParticleEmitterEntity *)this)->ProcessFrame(a0);
+    if ((unsigned int)m_a8 > m_1cc) {
+        m_1cc = m_a8;
+    }
 }
 
 // ELineParticleEntity::Update(float)
@@ -772,6 +820,90 @@ void ESoftLineParticleEntity::AttractModeReset()
 int ESoftLineParticleEntity::UpdateShape(EWaveyShape *waveyShape, int a1)
 {
     return ((V28_i *)this)->Call();
+}
+
+// ESoftLineParticleEntity::ProcessFrame(float)
+void ESoftLineParticleEntity::ProcessFrame(float a0)
+{
+    float v94;
+    float v93;
+    float v92;
+    float v91;
+    float v83;
+    float v70;
+    float v59;
+    S16 v45;
+    S12 v39;
+    S12 v28;
+    S12 v26;
+    S12 v21;
+    int v11;
+    float v5;
+
+    if (m_244 && !m_245) {
+        ((EParticleEmitterEntity *)this)->killAllParticles();
+        if (Bool((int)((m_4 & 0x1000) != 0))) {
+            m_1b0 = (float)(*(float *)(g_78bc20 + 0x14c) * 1e+03f) * 0.001f + m_1b0;
+        } else {
+            v92 = *(float *)(g_78bc20 + 0x148);
+            m_1b0 = m_1b0 + v92;
+        }
+        v5 = m_1b0 * m_1ac;
+        if (v5 > 1.0f) {
+            v5 = 1.0f;
+            m_245 = 1;
+        }
+        if (m_1b0 >= m_1a8) {
+            Space<84>();
+            v94 = m_1a0;
+            v93 = m_1a4;
+            m_1a8 = ((Rnd *)&g_793f00_c)->R1(v94, v93);
+            m_1ac = 1.0f / m_1a8;
+            m_1b0 = 0.0f;
+        }
+        v11 = 0;
+        for (; v11 < m_22c; v11 = v11 + 1) {
+            *(S12 *)(m_228 + v11 * 12) = *(S12 *)((Unk *)Func_004135c0((int)&v21, (float)(1.0f - v5), v11 * 12 + m_220))->Func_00401dc0((int)&v28, Func_004135c0((int)&v26, v5, v11 * 12 + m_224));
+            *(S12 *)(m_228 + v11 * 12) = *(S12 *)((Unk *)((int)this + 0x1e0))->Func_004136d0((int)&v39, v11 * 12 + m_228);  // EMat4::TransformPoint
+        }
+        switch (m_1c0) {
+        case 2:
+            Func_0041c5c0((int)&v45, m_ec);
+            ((ELineParticleEntity *)this)->DrawCurve(m_228, m_22c, g_77efc0, (int)&v45, m_240, 0);
+            break;
+        case 1:
+            v91 = 1.0f;
+            v83 = 1.0f;
+            v70 = 1.0f;
+            v59 = 1.0f;
+            ((ELineParticleEntity *)this)->DrawLine(m_228, m_22c, (int)&v91);
+        }
+    }
+    ((EParticleEmitterEntity *)this)->ProcessFrame(a0);
+    if ((unsigned int)m_a8 > m_1cc) {
+        m_1cc = m_a8;
+    }
+}
+
+void Func_004a1c00(int a0, int a1, float a2, float a3)
+{
+    int v21;
+    float v11;
+    float v5;
+
+    v5 = 0.0f;
+    v21 = 1;
+    for (; v21 <= a1; v21 = v21 + 1) {
+        v5 = g_706c8c_f * g_703698_d / (float)(a1 - 1) + v5;
+        v11 = ((Rnd *)&g_793f00_c)->R1(a2, a3);
+        *(float *)(a0 + v21 * 12) = RetF(sin(v5)) * v11;
+        *(float *)(a0 + v21 * 12 + 4) = RetF(cos(v5)) * v11;
+        *(float *)(a0 + v21 * 12 + 8) = 0.0f;
+    }
+    *(S12 *)a0 = *(S12 *)((a1 - 1) * 12 + a0);
+    *(S12 *)(a1 * 12 + a0) = *(S12 *)(a0 + 12);
+    *(S12 *)((a1 + 1) * 12 + a0) = *(S12 *)(a0 + 24);
+    (a1 + 1) * 12 + a0;
 }
 
 // ESoftLineParticleEntity::DrawWaveyEllipse(EMat4 const&, float, float, EVec4 const&)

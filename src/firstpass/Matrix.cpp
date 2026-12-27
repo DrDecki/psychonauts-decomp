@@ -14,6 +14,7 @@ __declspec(align(16)) struct A64 { int m[16]; };
 
 // globals, named after their address
 extern double g_703698_d;
+extern float g_71d67c_f;
 extern float g_7934a0_f;
 extern float g_7934a4_f;
 extern float g_7934a8_f;
@@ -48,6 +49,7 @@ struct Unk {
     int Func_00413190(int, int);
     int Func_00413250(int, int);
     float Func_00413310();
+    float Func_00413530();
     int Func_004136d0(int, int);
     int Func_004137f0(int, int);
     int Func_00433b50(int, int);
@@ -72,6 +74,7 @@ struct Unk {
     float Func_0069ba40();
     int Func_0069bb70(int);
     int Func_0069bbe0(int, int);
+    int Func_0069bc40(int, int);
     int Func_0069bd30(int);
     int Func_0069bd70(int);
     int Func_0069bdb0(int);
@@ -81,6 +84,7 @@ struct Unk {
     int Func_0069f6e0(int);
 };
 
+int Func_004135c0(int, float, int);
 float Func_0042e1e0(float);
 float Func_0042e260(float, float);
 float Func_004649b0(float);
@@ -99,12 +103,18 @@ float Func_0069c6c0(float, float);
 int Func_0069c6e0(int, int, int);
 int Func_0069c750(int, int, int);
 int Func_0069c830(int, int, int);
+float NormalizeAngle(float);
 
 class Class_00413250 : public Unk {
 public:
     void Func_00699cd0(int a0, int a1);
 
     S12 m_0;
+};
+
+class Class_00418a10 : public Unk {
+public:
+    int Func_0069bc40(int a0, int a1);
 };
 
 class Class_00697db0 : public Unk {
@@ -1836,6 +1846,35 @@ int Class_0069bbe0::Func_0069bbe0(int a0, int a1)
     return a0;
 }
 
+int Class_00418a10::Func_0069bc40(int a0, int a1)
+{
+    int v93;
+    S60 v92;
+    S12 v91;
+    float v83;
+    float v70;
+    float v59;
+    float v45;
+    float v39;
+    float v28;
+    int v26;
+    S12 v21;
+    S12 v11;
+    float v5;
+
+    ((EVec3 *)this)->Cross((int)&v11, a1);
+    v5 = ((Unk *)&v11)->Func_00413310();  // EVec3::Normalize
+    if (v5 < g_71d67c_f) {
+        v26 = *(float *)a1 < 0.5f ? (v45 = 1.0f, v39 = 0.0f, v28 = 0.0f, (int)&v45) : (v83 = 0.0f, v70 = 1.0f, v59 = 0.0f, (int)&v83);
+        *(S12 *)&v21 = *(S12 *)v26;
+        ((EVec3 *)this)->Cross((int)&v91, (int)&v21);
+        *(S12 *)&v11 = *(S12 *)&v91;
+        ((Unk *)&v11)->Func_00413310();  // EVec3::Normalize
+    }
+    *(S12 *)a0 = *(S12 *)&v11;
+    return a0;
+}
+
 int Class_0069bd30::Func_0069bd30(int a0)
 {
     float v28;
@@ -1874,6 +1913,43 @@ int Class_0069bde0::Func_0069bde0(int a0)
 {
     Func_00692300(a0, (int)this);
     return a0;
+}
+
+float Func_0069be00(int a0, int a1, int a2)
+{
+    S12 v113;
+    float v94;
+    S12 v93;
+    float v92;
+    S24 v91;
+    float v83;
+    S24 v70;
+    float v59;
+    S12 v45;
+    S12 v39;
+    S12 v28;
+    S12 v26;
+    float v21;
+    S12 v11;
+    float v5;
+
+    ((Unk *)a0)->Func_00401e20((int)&v26, Func_004135c0((int)&v28, (v59 = ((EVec3 *)a0)->Dot(*(const EVec3 *)a2)), a2));
+    ((Unk *)a1)->Func_00401e20((int)&v11, Func_004135c0((int)&v39, (v83 = ((EVec3 *)a1)->Dot(*(const EVec3 *)a2)), a2));
+    v92 = ((Unk *)&v11)->Func_00413530() * ((Unk *)&v26)->Func_00413530();
+    __asm { fld v92
+    fsqrt
+    fstp v92 }
+    v5 = v92;
+    if (v5 < g_71d67c_f) {
+        return 0.0f;
+    }
+    ((EVec3 *)&v26)->Cross((int)&v45, (int)&v11);
+    v94 = ((EVec3 *)&v45)->Dot(*(const EVec3 *)a2);
+    v21 = Func_004649b0(v94 / v5);
+    if (((EVec3 *)&v26)->Dot(*(const EVec3 *)&v11) < 0.0f) {
+        v21 = NormalizeAngle(RetF(1.8e+02f - v21));
+    }
+    return v21;
 }
 
 int Func_0069bf40(int a0, int a1, int a2, int a3)

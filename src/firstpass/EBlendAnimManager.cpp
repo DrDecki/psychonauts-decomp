@@ -23,6 +23,8 @@ struct D_0048d0d0 {
 
 // member functions of any class
 struct Unk {
+    int Func_0040aeb0(int, int);
+    int Func_0040b360();
     bool Func_0040b9a0();
     bool Func_0040b9f0();
     bool Func_0048ee50(int);
@@ -69,6 +71,22 @@ public:
     int m_14;
     int m_18;
     int m_1c;
+    int m_20;
+    int m_24;
+    int m_28;
+    int m_2c;
+};
+
+class Class_0048fbb0 : public Unk {
+public:
+    int Func_0048fbb0();
+
+    char pad0[0xc];
+    int m_c;
+    int m_10;
+    int m_14;
+    int m_18;
+    char pad1c[0x4];
     int m_20;
     int m_24;
     int m_28;
@@ -160,6 +178,7 @@ class EBlendAnimManager : public Unk {
 public:
     int Construct();
     int getBlendAnimCacheRef(const char *str);
+    int getBlendAnimNoCache(EFileReader &fileReader, unsigned int a1, const char *str);
     int getBlendAnim(const char *str);
     bool releaseBlendAnim(EBlendAnim *blendAnim);
     bool purgeBlendAnim(const char *str);
@@ -233,6 +252,45 @@ int EBlendAnimManager::getBlendAnimCacheRef(const char *str)
     (int)strncpy((char *)(int)&v5, (const char *)((EFileManager *)g_781d90)->GetFullPath((int)str, 9, 0, 0), 0x103);
     *(char *)((char *)&v5 + 259) = 0;
     return ((Unk *)((int)this + 24))->Func_00490100((int)&v5);
+}
+
+// EBlendAnimManager::getBlendAnimNoCache(EFileReader&, unsigned int, char const*)
+int EBlendAnimManager::getBlendAnimNoCache(EFileReader &fileReader, unsigned int a1, const char *str)
+{
+    unsigned char v91;
+    unsigned char v83;
+    unsigned char v70;
+    unsigned char v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v11 = 0;
+    if ((unsigned int)a1 <= 12) {
+        ((Unk *)&fileReader)->Func_0040aeb0(0, a1);  // EFileReader::ReadBytes
+        return 0;
+    }
+    v21 = strlen((const char *)str);
+    v28 = (int)_aligned_malloc(a1 + v21 + 1, 16);
+    v26 = v28;
+    ((Unk *)&fileReader)->Func_0040aeb0(v26, a1);  // EFileReader::ReadBytes
+    v5 = *(int *)v26;
+    if (v5 != 0x45504241) {
+        v59 = *(unsigned char *)((int)&fileReader + 12);
+        UNUSED(this);
+        _aligned_free((void *)(v39 = v26, v39));
+        return 0;
+    }
+    (int)strncpy((char *)(v26 + a1), (const char *)str, v21 + 1);
+    v45 = (int)_aligned_malloc(36, 16);
+    v11 = v45 != 0 ? ((EBlendAnimShared *)v45)->Construct() : 0;
+    *(int *)(v11 + 28) = v26 + a1;
+    ((EBlendAnimShared *)v11)->loadFromMemoryFixup((char *)v26, a1);
+    return v11;
 }
 
 // EBlendAnimManager::getBlendAnim(char const*)
@@ -463,6 +521,60 @@ int Class_0048fae0::Func_0048fae0(int a0, int a1, int a2, int a3)
     m_20 = 0;
     m_24 = -0x8000;
     return (int)this;
+}
+
+int Class_0048fbb0::Func_0048fbb0()
+{
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    if (m_10 == m_c && (m_2c & 1)) {
+        v26 = m_c << 1;
+        v70 = m_28;
+        v39 = (int)_aligned_malloc(v26 * 80, 16);
+        v21 = v39;
+        if (v21 != 0) {
+            Func_006ed156(v21, m_18, m_c * 80);  // msvcr90.dll!memcpy
+            v45 = m_18;
+            _aligned_free((void *)v45);
+            m_18 = v21;
+            v28 = m_c;
+            for (; v28 < v26; v28 = v28 + 1) {
+                *(int *)(v28 * 80 + m_18) = 0;
+            }
+            m_c = v26;
+        }
+    }
+    v5 = m_20;
+    v11 = v5 * 80 + m_18;
+    for (; v5 < m_c; v5 = v5 + 1, v11 = v11 + 80) {
+        if (Bool((int)(*(int *)v11 != 0))) {
+            continue;
+        }
+        v59 = v11;
+        v59 != 0 ? (((Unk *)(v59 + 8))->Func_0040b360(), v59) : 0;
+        v83 = m_24;
+        m_24 = m_24 + 1;
+        *(int *)v11 = K(v83 << 16) | v5 & 0xffff;
+        if (m_24 == 0) {
+            m_24 = -0x8000;
+        }
+        m_10 = m_10 + 1;
+        m_20 = v5 + 1;
+        if (m_14 < v5) {
+            m_14 = v5;
+        }
+        return *(int *)v11;
+    }
+    return 0;
 }
 
 int Class_0048fe30::Func_0048fe30(int a0)

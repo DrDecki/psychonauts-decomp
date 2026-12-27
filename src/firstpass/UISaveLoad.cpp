@@ -3,10 +3,21 @@
 #include "firstpass.h"
 
 struct S8 { int m[2]; };
+struct S16 { int m[4]; };
+struct S256 { int m[64]; };
 struct S304 { int m[76]; };
+struct S496 { int m[124]; };
 struct S5924 { int m[1481]; };
 
+struct NE_268 {
+    NE_268() {}
+    void *operator new[](size_t size) { return _aligned_malloc(size, 16); }
+    void *operator new[](size_t size, Heap *heap) { return (void *)heap->Func_00408ca0(size, 0); }
+    char m[268];
+};
+
 // globals, named after their address
+extern S16 g_78d2d0_v4;
 extern char g_71be44_c;
 extern char g_71bf44_c;
 extern float g_71bd68_f;
@@ -15,6 +26,16 @@ extern int g_78bc20;
 
 // virtual functions of classes that are not known yet, the number is the slot in the vtable
 struct V0_i {
+    virtual int Call();
+};
+struct V7_i {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
     virtual int Call();
 };
 struct V8_isii {
@@ -72,6 +93,23 @@ struct V13_i {
     virtual void v12();
     virtual int Call();
 };
+struct V14_i {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual int Call();
+};
 struct V15_i {
     virtual void v0();
     virtual void v1();
@@ -118,6 +156,15 @@ struct V22_i {
 
 // member functions of any class
 struct Unk {
+    int Func_00408960(int, int);
+    int Func_00484550(int, int);
+    int Func_00485280();
+    int Func_005061a0(float);
+    int Func_0052c610(int);
+    int Func_0052c690(int);
+    float Func_0052c710();
+    int Func_0052c760(int);
+    int Func_0052c7e0(int);
     int Func_00671c50(int, int);
     void Func_006733a0();
     int Func_006736c0();
@@ -128,6 +175,7 @@ struct Unk {
 };
 
 int Func_00405930(int);
+int Func_006ed156(int, int, int);
 
 class Class_006733a0 : public Unk {
 public:
@@ -138,10 +186,22 @@ public:
     float m_8;
 };
 
+class EFont : public Unk {
+public:
+    float DisplayText2(float, float, int, int, int, int, int, int, float, int, int, float, int);
+    float WordWrap(const char *, float, EArray<EString> &, float);
+};
+
 class EGameTextureManager : public Unk {
 public:
     int AddTexture(const char *, unsigned int, EBitmap *);
     int GetTextureHandle(unsigned int, ETexAnimInfo *);
+};
+
+class EInGamePage : public Unk {
+public:
+    int DrawCurvedUnderline(int, int, float, int, int);
+    int DrawFlashingBox(int, int, int, int, int);
 };
 
 class EListBase : public Unk {
@@ -158,12 +218,20 @@ public:
     int RenderMenu();
     bool deleteSelectedSavedGame();
     void ConfirmDelSavedGame();
+    void DrawMenu();
     int StartUp(EMenuPage *menuPage);
     void initSaveGameDir();
     void RefreshDirectory();
     void ReInit();
     void ItemSelected();
     int GoBack();
+    void Part_00673750_1(float &a100, float &a101, float a102);
+    void Part_00673750_2(int &a100, int a101);
+    void Part_00673750_3(int a100, int a101, float &a102, float a103, float a104, float a105, float a106, float &a107, float &a108, float &a109, S16 &a110);
+    void Part_00673750_4(int &a100, int &a101);
+    void Part_00673750_5(int &a100, int &a101);
+    void Part_00673750_6(float &a100, float &a101, float &a102, float &a103);
+    void Part_00673750_7(int &a100);
 
     int m_0;
     char pad4[0xe0];
@@ -177,7 +245,8 @@ public:
     int m_100;
     char pad104[0xa];
     unsigned char m_10e;
-    char pad10f[0x5];
+    char pad10f[0x1];
+    float m_110;
     int m_114;
     char pad118[0x4];
     float m_11c;
@@ -204,6 +273,7 @@ public:
 class EMenuPage : public Unk {
 public:
     int Construct();
+    float RenderGraphPaperBackground(int, int, int, int, int, int, int, int, int, int);
     int SetPageName(const char *);
     int SetParentName(const char *);
     int ShowSaveWarning(int);
@@ -213,6 +283,7 @@ public:
 class EMessageBoxManager : public Unk {
 public:
     int AddMessageBox(int, int, int, int);
+    int GetMsgBoxResult(unsigned int, char *);
 };
 
 class ERankupCheering : public Unk {
@@ -262,6 +333,7 @@ public:
     void IncrementMenuSelectionRow();
     void DecrementMenuSelectionRow();
     void SetSaveGameDesc(const char *str);
+    void RefreshSaveGameTabs();
     int RenderMenu();
     void saveGame();
     int StartUp(EMenuPage *menuPage);
@@ -269,6 +341,7 @@ public:
     void ItemSelected();
     int GoBack();
     void cleanupSaveGameTabs();
+    void Part_006750d0_1(int a100);
 
     int m_0;
     char pad4[0xe0];
@@ -569,6 +642,428 @@ void ELoadGamePage::ConfirmDelSavedGame()
     }
 }
 
+inline void ELoadGamePage::Part_00673750_1(float &a100, float &a101, float a102)
+{
+    int v5;
+    v5 = *(int *)(*(int *)(g_78bc20 + 0x8c64) + 0x1d0);
+    ((EInGamePage *)v5)->DrawCurvedUnderline(*(int *)&a100, *(int *)&a101, a102, 55, 0);
+}
+
+inline void ELoadGamePage::Part_00673750_2(int &a100, int a101)
+{
+    int v5;
+    v5 = *(int *)(g_78bc20 + 0x8c80);
+    a100 = AtN<756>((int)&((S5924 *)(v5 + 20))[*(int *)(v5 + 12)] + 0x231, a101);
+}
+
+inline void ELoadGamePage::Part_00673750_3(int a100, int a101, float &a102, float a103, float a104, float a105, float a106, float &a107, float &a108, float &a109, S16 &a110)
+{
+    int v11;
+    int v5;
+    v5 = a100 * 12 + a101;
+    v11 = *(int *)(v5 + 8);
+    a102 = ((EFont *)m_1074)->DisplayText2((float)(a103 + a104 + a105), a106, v11, 0, (int)&a107, (int)&a108, (int)&a109, 55, 0.0f, 0, 0, 0.0f, (int)&a110);
+}
+
+inline void ELoadGamePage::Part_00673750_4(int &a100, int &a101)
+{
+    int v5;
+    v5 = m_134;
+    a100 = (int)this + 0x114;
+    a101 = v5;
+}
+
+inline void ELoadGamePage::Part_00673750_5(int &a100, int &a101)
+{
+    int v5;
+    v5 = m_134 + 2;
+    a100 = (int)this + 0x114;
+    a101 = v5;
+}
+
+inline void ELoadGamePage::Part_00673750_6(float &a100, float &a101, float &a102, float &a103)
+{
+    int v5;
+    v5 = *(int *)(*(int *)(g_78bc20 + 0x8c64) + 0x1d0);
+    ((EInGamePage *)v5)->DrawFlashingBox(*(int *)&a100, *(int *)&a101, *(int *)&a102, *(int *)&a103, 55);
+}
+
+inline void ELoadGamePage::Part_00673750_7(int &a100)
+{
+    int v5;
+    v5 = *(int *)(g_78bc20 + 0x8c80);
+    a100 = AtN<756>((int)&((S5924 *)(v5 + 20))[*(int *)(v5 + 12)] + 0x231, m_f0);
+}
+
+// ELoadGamePage::DrawMenu()
+void ELoadGamePage::DrawMenu()
+{
+    int v67;
+    int v58;
+    float v56;
+    float v54;
+    S8 v48;
+    S8 v46;
+    S8 v209;
+    float v205;
+    float v201;
+    S8 v176;
+    S8 v172;
+    int v167;
+    S256 v163;
+    int v127;
+    int v123;
+    S256 v88;
+    int v52;
+    int v216;
+    float v212;
+    float v189;
+    float v185;
+    float v181;
+    S256 v137;
+    int v133;
+    float v31;
+    float v25;
+    float v12;
+    float v7;
+    float v236;
+    float v232;
+    float v227;
+    int v223;
+    int v198;
+    S256 v194;
+    int v190;
+    float v148;
+    S496 v144;
+    unsigned char v140;
+    unsigned char v106;
+    unsigned char v102;
+    unsigned char v96;
+    int v85;
+    float v80;
+    float v43;
+    S8 v38;
+    int v34;
+    int v24;
+    float v19;
+    float v8;
+    int v157;
+    S16 v153;
+    int v117;
+    int v113;
+    unsigned char v94;
+    unsigned char v93;
+    unsigned char v92;
+    unsigned char v91;
+    int v83;
+    float v70;
+    int v59;
+    int v45;
+    float v39;
+    float v28;
+    float v26;
+    float v21;
+    float v11;
+    float v5;
+    float v208;
+    float v204;
+    S256 v200;
+    float v179;
+    float v175;
+    float v171;
+    float v168;
+    float v164;
+    float v160;
+    float v126;
+    float v122;
+    int v82;
+    float v78;
+    S256 v71;
+    float v68;
+    float v51;
+    float v30;
+    int v29;
+    float v219;
+    float v215;
+    float v211;
+    float v188;
+    float v184;
+    float v180;
+    float v138;
+    float v134;
+    S16 v130;
+    int v89;
+    int v65;
+    unsigned char v60;
+    unsigned char v37;
+    unsigned char v32;
+    unsigned char v20;
+    int v9;
+
+    if (m_130) {
+        m_130 = 0;
+        return;
+    }
+    if (m_f0 >= m_e4) {
+        m_f0 = m_e4;
+    }
+    v215 = *(float *)((Unk *)*(int *)(g_78bc20 + 0x1e0))->Func_0052c690((int)&v172);
+    v211 = *(float *)(((Unk *)*(int *)(g_78bc20 + 0x1e0))->Func_0052c690((int)&v176) + 4);
+    v180 = 27.0f;
+    v171 = 3.2e+02f;
+    v168 = 2.4e+02f;
+    v179 = 0.0f;
+    v188 = 3.2e+02f;
+    v184 = 2.4e+02f;
+    v51 = 0.0f;
+    ((Unk *)*(int *)(g_78bc20 + 0x1e0))->Func_0052c610((int)&v59);
+    v51 = ((EMenuPage *)this)->RenderGraphPaperBackground(v59, v45, (int)&v171, (int)&v179, (int)&v188, 54, m_fb, 1, 0, 0);
+    m_110 = v51;
+    if (!m_fb && v51 == 1.0f) {
+        v58 = *(int *)(*(int *)(g_78bc20 + 0x8c64) + 0x1d0);
+        v67 = *(int *)(*(int *)(g_78bc20 + 0x8c64) + 0x1d0);
+        *(unsigned char *)(v67 + 0x204) = 1;
+        if (K(1)) {
+            ((V14_i *)v58)->Call();
+        }
+        *(int *)(v67 + 0x100) = v58;
+        if (((V7_i *)(int)Enum(*(int *)(g_78bc20 + 0x8238)))->Call() == 12) {
+            ((EUIMenu *)*(int *)(g_78bc20 + 0x8c64))->ReturnToGame();
+        }
+        return;
+    }
+    if (v51 < 1.0f) {
+        return;
+    }
+    v204 = 0.0f;
+    v175 = 0.0f;
+    (int)strncpy((char *)(int)&v200, (const char *)((GameApp *)g_78bc20)->LookupLocalizedString("/GLZD334TO/"), 255);
+    *(char *)((char *)&v200 + 254) = 0;
+    v39 = 0.0f;
+    v28 = 88.0f;
+    v26 = 4e+01f;
+    v21 = 255.0f;
+    v164 = 0.0f;
+    v160 = 0.0f;
+    v126 = 0.0f;
+    v122 = 255.0f;
+    ((Unk *)&v39)->Func_005061a0(255.0f);
+    ((Unk *)&v164)->Func_005061a0(255.0f);
+    v11 = 1.0f;
+    v5 = 1.0f;
+    v68 = ((EFont *)m_1074)->DisplayText2((float)(v215 + 2.2e+02f), (float)(v211 - 25.0f), (int)&v200, 8, (int)&v39, (int)&v164, (int)&v11, 55, 0.0f, 0, 0, 0.0f, 0);
+    v205 = KD(v215 + 2.1e+02f) - v68 / 2.0f;
+    v201 = v211 - 25.0f;
+    Space<8>();
+    Part_00673750_1(v205, v201, v68);
+    v211 = v211 + 17.0f;
+    v11 = 0.7f;
+    v5 = 0.7f;
+    v29 = 0;
+    v29 = 0;
+    for (; v29 < m_134; v29 = v29 + 1) {
+        Part_00673750_2(v24, v29);
+        if (v29 == 6 && !*(unsigned char *)v24) {
+            continue;
+        }
+        if (!*(char *)(v24 + 0x1f5)) {
+            (int)strncpy((char *)(int)&v71, (const char *)((GameApp *)g_78bc20)->LookupLocalizedString("/GLZD378TO/"), 255);
+        } else {
+            (int)strncpy((char *)(int)&v71, (const char *)(v24 + 0x1f5), 255);
+        }
+        v157 = (int)strchr((const char *)(int)&v71, 45);
+        if (v157 != 0) {
+            switch ((int)Enum(*(int *)(g_78bc20 + 0x9570))) {
+            case 2:
+                v198 = v157;
+                if ((v198 = v198 + 1)) {
+                    v198 = (int)strchr((const char *)v198, 45);
+                    if (v198 != 0) {
+                        v157 = v198;
+                    }
+                }
+            }
+            v190 = v157 - (int)&v71;
+            Func_006ed156((int)&v194, (int)&v71, v190);  // msvcr90.dll!memcpy
+            ((unsigned char *)&v194)[v190] = 0;
+            v157 = v157 + 1;
+            _snprintf((char *)(int)&v144, 0x1f4, "%s\n%s", (int)&v194, v157);
+            v96 = 0;
+        } else {
+            (int)strncpy((char *)(int)&v144, (const char *)(int)&v71, 0x1f4);
+            v96 = 0;
+        }
+        *(S8 *)&v11 = *(S8 *)((Unk *)*(int *)(g_78bc20 + 0x1e0))->Func_0052c760((int)&v209);
+        v43 = ((Unk *)*(int *)(g_78bc20 + 0x1e0))->Func_0052c710();
+        v117 = (int)this + 0x114;
+        v113 = v29;
+        v94 = 0;
+        v93 = 0;
+        v83 = 0;
+        ((Unk *)&v38)->Func_00484550(0, 0);
+        v70 = ((EFont *)m_1074)->WordWrap((const char *)&v144, v43, *(EArray<EString> *)&v38, v11);
+        v148 = 0.0f;
+        v19 = v211;
+        v80 = 2e+01f;
+        v8 = 0.0f;
+        v39 = 1.0f;
+        v28 = 96.0f;
+        v26 = 108.0f;
+        v21 = 255.0f;
+        ((Unk *)&v39)->Func_005061a0(255.0f);
+        v223 = 0;
+        for (; (unsigned int)v223 < ((unsigned int)(*(int *)&v38) >> 5 & 0x7ffffff); v223 = v223 + 1) {
+            v236 = 0.0f;
+            if ((v29 == 0 || v29 == 6) && v223 == 0) {
+                v31 = 41.0f;
+                v25 = 113.0f;
+                v12 = 1e+01f;
+                v7 = 255.0f;
+                ((Unk *)&v31)->Func_005061a0(255.0f);
+                Space<8>();
+                switch ((int)Enum(*(int *)(g_78bc20 + 0x9570))) {
+                case 1:
+                    (int)strncpy((char *)(int)&v71, "A : ", 255);
+                    break;
+                case 2:
+                    (int)strncpy((char *)(int)&v71, "A: ", 255);
+                    break;
+                default:
+                    (int)strncpy((char *)(int)&v71, "A:", 255);
+                }
+                if (m_114 == v29) {
+                    *(S16 *)&v31 = g_78d2d0_v4;
+                }
+                v236 = ((EFont *)m_1074)->DisplayText2((float)(v215 + v8), v211, (int)&v71, 0, (int)&v31, (int)&v164, (int)&v11, 55, 0.0f, 0, 0, 0.0f, (int)&v153);
+            } else {
+                if (v223 == 0) {
+                    switch ((int)Enum(*(int *)(g_78bc20 + 0x9570))) {
+                    case 1:
+                        _snprintf((char *)(int)&v137, 255, "%d : ", v29);
+                        break;
+                    case 2:
+                        _snprintf((char *)(int)&v137, 255, "%d: ", v29);
+                        break;
+                    default:
+                        _snprintf((char *)(int)&v137, 255, "%d:", v29);
+                    }
+                    v212 = 41.0f;
+                    v189 = 113.0f;
+                    v185 = 1e+01f;
+                    v181 = 255.0f;
+                    ((Unk *)&v212)->Func_005061a0(255.0f);
+                    if (m_114 == v29) {
+                        *(S16 *)&v212 = g_78d2d0_v4;
+                    }
+                    v236 = ((EFont *)m_1074)->DisplayText2((float)(v215 + v8), v211, (int)&v137, 0, (int)&v212, (int)&v164, (int)&v11, 55, 0.0f, 0, 0, 0.0f, (int)&v153);
+                }
+            }
+            Space<4>();
+            Part_00673750_3(v223, v34, v232, v215, v8, v236, v211, v39, v164, v11, v153);
+            *(S8 *)&v11 = *(S8 *)((Unk *)*(int *)(g_78bc20 + 0x1e0))->Func_0052c760((int)&v46);
+            v227 = 425.0f;
+            v232 = v8 + v236 + v232;
+            v211 = v211 + v80;
+            if (v232 > v148) {
+                v148 = v232;
+            }
+            v8 = 18.0f;
+            v39 = 7.0f;
+            v28 = 86.0f;
+            v26 = 49.0f;
+            v21 = 255.0f;
+            ((Unk *)&v39)->Func_005061a0(255.0f);
+        }
+        if (((unsigned int)(*(int *)&v38) >> 5 & 0x7ffffff) > 1) {
+            v211 = v211 - v80;
+        }
+        if (m_f0 == v29) {
+            v204 = v148;
+            v175 = (float)(unsigned int)(((unsigned int)(*(int *)&v38) >> 5 & 0x7ffffff) - 1) * v80 + v180;
+            v138 = v215;
+            v134 = v19;
+        }
+        v211 = v211 + v180;
+        ((Unk *)&v38)->Func_00485280();
+        ((Unk *)&v38)->Func_00408960(0, 0);
+    }
+    Space<12>();
+    Part_00673750_4(v89, v65);
+    v60 = 0;
+    v37 = 0;
+    v9 = 0;
+    v82 = ((GameApp *)g_78bc20)->LookupLocalizedString("/GLZD335TO/");
+    v39 = 69.0f;
+    v28 = 124.0f;
+    v26 = 22.0f;
+    v21 = 255.0f;
+    ((Unk *)&v39)->Func_005061a0(255.0f);
+    if (m_114 == m_134) {
+        *(S16 *)&v39 = g_78d2d0_v4;
+    } else {
+        v39 = 0.0f;
+        v28 = 88.0f;
+        v26 = 4e+01f;
+        v21 = 255.0f;
+        ((Unk *)&v39)->Func_005061a0(255.0f);
+    }
+    v11 = 0.7f;
+    v5 = 0.7f;
+    v219 = *(float *)((Unk *)*(int *)(g_78bc20 + 0x1e0))->Func_0052c7e0((int)&v48);
+    v68 = ((EFont *)m_1074)->DisplayText2(v219, 4.3e+02f, v82, 0, (int)&v39, (int)&v164, (int)&v11, 55, 0.0f, 0, 0, 0.0f, (int)&v130);
+    Space<8>();
+    Part_00673750_5(v89, v65);
+    v60 = 0;
+    v37 = 0;
+    v9 = 0;
+    v82 = ((GameApp *)g_78bc20)->LookupLocalizedString("/GLZD358TO/");
+    if (m_114 == m_134 + 2) {
+        *(S16 *)&v39 = g_78d2d0_v4;
+    } else {
+        v39 = 0.0f;
+        v28 = 88.0f;
+        v26 = 4e+01f;
+        v21 = 255.0f;
+        ((Unk *)&v39)->Func_005061a0(255.0f);
+    }
+    v68 = ((EFont *)m_1074)->DisplayText2(4.1e+02f, 4.3e+02f, (int)_strupr((char *)v82), 0, (int)&v39, (int)&v164, (int)&v11, 55, 0.0f, 0, 0, 0.0f, (int)&v130);
+    v30 = 1e+01f;
+    v78 = 18.0f;
+    v208 = 24.0f;
+    v138 = v138 - (v208 / 2.0f + v78);
+    v134 = v134 - (v180 + v30);
+    v56 = v208 + v204;
+    v54 = v175;
+    Space<4>();
+    Part_00673750_6(v138, v134, v56, v54);
+    if (m_131) {
+        v216 = ((EMessageBoxManager *)*(int *)(g_78bc20 + 0x88d8))->GetMsgBoxResult(m_1078, (char *)&v88);
+        if (v216 != 7) {
+            m_131 = 0;
+            m_1078 = 0;
+            v123 = (int)strstr((const char *)(int)&v88, "Autosave");
+            if (v216 == 0 && v123 == 0) {
+                deleteSelectedSavedGame();
+            }
+        }
+        return;
+    }
+    if (m_132) {
+        v127 = ((EMessageBoxManager *)*(int *)(g_78bc20 + 0x88d8))->GetMsgBoxResult(m_1078, (char *)&v163);
+        if (v127 != 7) {
+            m_132 = 0;
+            m_1078 = 0;
+            if (v127 == 0) {
+                Part_00673750_7(v167);
+                if (((ELoadSaveGame *)*(int *)(g_78bc20 + 0x8c80))->Load((ESavedGameInfo *)v167)) {
+                    ((V22_i *)*(int *)(g_78bc20 + 0x198))->Call();
+                    ((EUIMenu *)*(int *)(g_78bc20 + 0x8c64))->ReturnToGame();
+                }
+            }
+        }
+    }
+}
+
 // ELoadGamePage::StartUp(EMenuPage*)
 int ELoadGamePage::StartUp(EMenuPage *menuPage)
 {
@@ -754,6 +1249,38 @@ void ESaveGamePage::SetSaveGameDesc(const char *str)
 {
     (int)strncpy((char *)((int)this + 0x135), (const char *)str, 255);
     m_233 = 0;
+}
+
+inline void ESaveGamePage::Part_006750d0_1(int a100)
+{
+    int v11;
+    float v5;
+    v11 = AtN<268>(m_238 + 0x100, a100);
+    v5 = 6e+01f;
+    *(float *)v11 = 0.0f;
+    *(float *)(v11 + 4) = v5;
+}
+
+// ESaveGamePage::RefreshSaveGameTabs()
+void ESaveGamePage::RefreshSaveGameTabs()
+{
+    int v5;
+
+    if (m_238 != 0) {
+        Func_00676700();  // ESaveGamePage::cleanupSaveGameTabs()
+    }
+    m_238 = (int)new NE_268[m_23c];
+    v5 = 0;
+    for (; v5 < m_23c; v5 = v5 + 1) {
+        if (v5 == 0) {
+            *(int *)(m_238 + 0x108) = 0;
+        } else {
+            *(int *)(m_238 + v5 * 0x10c + 0x108) = 2;
+        }
+        _snprintf((char *)(v5 * 0x10c + m_238), 255, "Save Game #%i", v5 + 1);
+        *(unsigned char *)(m_238 + v5 * 0x10c + 254) = 0;
+        Part_006750d0_1(v5);
+    }
 }
 
 // ESaveGamePage::RenderMenu()

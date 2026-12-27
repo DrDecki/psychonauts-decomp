@@ -2,6 +2,7 @@
 
 #include "firstpass.h"
 
+struct S4 { int m[1]; };
 struct S8 { int m[2]; };
 struct S12 { int m[3]; };
 struct S16 { int m[4]; };
@@ -12,6 +13,7 @@ struct S32 { int m[8]; };
 struct S36 { int m[9]; };
 struct S40 { int m[10]; };
 struct S48 { int m[12]; };
+struct S56 { int m[14]; };
 struct S60 { int m[15]; };
 
 __declspec(align(16)) struct A64 { int m[16]; };
@@ -19,6 +21,7 @@ __declspec(align(16)) struct A64 { int m[16]; };
 // globals, named after their address
 extern char g_78cfa4_c;
 extern char g_795870_c;
+extern int g_77ecfc;
 extern int g_78bc20;
 extern int g_78cfb4;
 extern int g_795868;
@@ -52,6 +55,7 @@ struct Unk {
     int Func_00408d40(int);
     int Func_00408db0();
     int Func_0040da60(int, int);
+    float Func_004134e0();
     int Func_004136d0(int, int);
     int Func_004156d0(int);
     int Func_00445de0(int);
@@ -66,6 +70,7 @@ struct Unk {
     int Func_0069f400(int);
 };
 
+int Func_004135c0(int, float, int);
 float Func_00433620(int, int, int, int, int);
 int Func_005831c0(int, int, int, int, int, int, int, int, int);
 int Func_005840c0(int);
@@ -76,6 +81,7 @@ int Func_00584b70(int);
 int Func_005854d0(int);
 int Func_00585b80(int);
 int Func_00585d70(int);
+int Func_005861e0(int);
 int Func_00586800(int);
 int Func_00586970(int);
 int Func_00586c70(int);
@@ -90,6 +96,7 @@ int Func_00588ff0(int);
 int Func_00589880(int);
 int Func_00589b70(int);
 int Func_00589ed0(int);
+int Func_0058a090(int);
 void Func_0058a4d0();
 int Func_0058d680(int);
 void Func_0058f480();
@@ -151,6 +158,7 @@ class EDomain : public Unk {
 public:
     unsigned char CheckForCollision(ECollide &);
     int FindDomain(const char *);
+    bool LineCheck(const EVec3 &, const EVec3 &, ECollide &, EEntity *, float);
 };
 
 class EEntity : public Unk {
@@ -170,6 +178,7 @@ public:
     int FindNavLink(const char *);
     bool IsReachable_0045e850(ENavQuery *);
     int ListObstacles(int);
+    bool RegisterObject(EEntity *, int, int);
     int RenderReachable_0045c8a0(int, int);
 };
 
@@ -215,6 +224,7 @@ public:
 class EScriptObject : public Unk {
 public:
     int GetMeshEntity();
+    unsigned char SetTableValue_005cb4d0(const char *, float);
 };
 
 class ETelekinesisEntity : public Unk {
@@ -944,6 +954,108 @@ int Func_00585d70(int a0)
         v92 = ((ENavMesh *)v70)->FindNavLink((const char *)v21);
         if (v92 != 0) {
             ((ENavMesh *)v70)->DisconnectNavLink((ENavLink *)v92);
+        }
+    }
+    return 0;
+}
+
+// RegisterNavObstacle_impl
+int Func_005861e0(int a0)
+{
+    unsigned char v189;
+    unsigned char v185;
+    unsigned char v181;
+    unsigned char v137;
+    int v133;
+    int v31;
+    int v25;
+    int v12;
+    int v7;
+    int v236;
+    S48 v232;
+    int v227;
+    int v223;
+    int v198;
+    int v194;
+    S24 v190;
+    S12 v148;
+    S12 v144;
+    S12 v140;
+    S12 v106;
+    float v102;
+    float v96;
+    float v85;
+    int v80;
+    int v43;
+    unsigned char v38;
+    unsigned char v34;
+    unsigned char v24;
+    unsigned char v19;
+    int v8;
+    unsigned char v157;
+    unsigned char v153;
+    unsigned char v117;
+    unsigned char v113;
+    int v94;
+    S12 v93;
+    S56 v92;
+    int v91;
+    S12 v83;
+    S60 v70;
+    int v59;
+    int v45;
+    int v39;
+    S48 v28;
+    S12 v26;
+    int v21;
+    float v11;
+    int v5;
+
+    v21 = Func_006aef20(a0);  // lua_gettop
+    if (!_lh_checkArgs((lua_State *)a0, 2, 2)) {
+        return 0;
+    }
+    v94 = Lua_LSOToEntity(a0, 1, 0, 0);
+    if (v94 == 0) {
+        return 0;
+    }
+    v11 = Lua_ToNumberStrict(a0, 2, 0);
+    ((Unk *)&v92)->Func_004156d0(0);
+    v91 = v91 | 8;
+    v194 = *(int *)(g_78bc20 + 0x1cc);
+    v198 = *(int *)v194;
+    v8 = *(int *)(v198 + 0x168);
+    v223 = *(int *)(v94 + 16);
+    *(S12 *)&v26 = *(S12 *)(v223 + 64);
+    v227 = *(int *)(v94 + 16);
+    *(S12 *)&v93 = *(S12 *)(v227 + 236);
+    v113 = ((EDomain *)v8)->LineCheck(*(const EVec3 *)(((Unk *)&v26)->Func_00401dc0((int)&v148, Func_004135c0((int)&v144, 1e+02f, (int)&v93))), *(const EVec3 *)(((Unk *)&v26)->Func_00401e20((int)&v140, Func_004135c0((int)&v106, 2e+03f, (int)&v93))), *(ECollide *)&v92, (EEntity *)v94, 0.0f);
+    if (!v113) {
+        return 0;
+    }
+    v5 = Elem<12, 20>(*(int *)(*(int *)(v39 + 24) + 128), v59);
+    if ((*(int *)(v5 + 16) & 255) != 255) {
+        v236 = *(int *)(g_78bc20 + 0x1cc);
+        v43 = *(int *)v236;
+        v85 = 0.0f;
+        v96 = 0.0f;
+        v102 = 0.0f;
+        v80 = ((EScene *)v43)->GetNavMesh();
+        if (v39 != 0 && *(int *)(v39 + 52) != 0) {
+            v137 = ((ENavMesh *)*(int *)(v39 + 52))->RegisterObject((EEntity *)v94, *(int *)(v5 + 16) & 255, (unsigned int)*(int *)(v5 + 16) >> 8 & 0x7fffff);
+        } else {
+            v137 = 0;
+        }
+        v19 = v137;
+        if (v19 && (v7 = *(int *)(v94 + 12), v7) != 0) {
+            v12 = *(int *)(v94 + 16);
+            v31 = (unsigned int)*(int *)(v5 + 16) >> 8 & 0x7fffff;
+            v25 = *(int *)(v5 + 16) & 255;
+            ((Bits32<0, 8> *)&*(int *)(v12 + 140))->v = v25;
+            ((Bits32<8, 16> *)&*(int *)(v12 + 140))->v = v31;
+            *(S4 *)(v12 + 144) = *(S4 *)(v12 + 140);
+            v133 = *(int *)(v94 + 12);
+            ((EScriptObject *)v133)->SetTableValue_005cb4d0("navRadius", v11);
         }
     }
     return 0;
@@ -1768,6 +1880,115 @@ int Func_00589ed0(int a0)
         ((Unk *)&v59)->Func_004136d0((int)&v70, (int)&v26);  // EMat4::TransformPoint
         v92 = Func_00433620((int)&v70, *(int *)(v39 + 104), (int)&v91, (int)&v83, 0);
         v93 = ((ELineCollision *)*(int *)(v39 + 104))->GetT_00430690(v91, v83);
+    }
+    return 0;
+}
+
+// PrecomputeTrajectory_impl
+int Func_0058a090(int a0)
+{
+    int v88;
+    int v52;
+    int v216;
+    S56 v212;
+    S60 v189;
+    S60 v185;
+    int v181;
+    S12 v137;
+    int v133;
+    int v31;
+    int v25;
+    float v12;
+    float v7;
+    float v236;
+    S12 v232;
+    S12 v227;
+    S12 v223;
+    S12 v198;
+    S12 v194;
+    S12 v190;
+    S12 v148;
+    S12 v144;
+    S12 v140;
+    S12 v106;
+    float v102;
+    S12 v96;
+    float v85;
+    float v80;
+    S12 v43;
+    float v38;
+    float v34;
+    float v24;
+    float v19;
+    int v8;
+    int v157;
+    int v153;
+    S12 v117;
+    S24 v113;
+    float v94;
+    S60 v93;
+    S60 v92;
+    int v91;
+    S20 v83;
+    int v70;
+    S12 v59;
+    S12 v45;
+    unsigned char v39;
+    unsigned char v28;
+    unsigned char v26;
+    unsigned char v21;
+    float v11;
+    int v5;
+
+    v5 = Func_006aef20(a0);  // lua_gettop
+    if (!_lh_checkArgs((lua_State *)a0, 5, 5)) {
+        return 0;
+    }
+    v70 = Lua_LSOToEntity(a0, 1, 0, 0);
+    if (v70 == 0) {
+        return 0;
+    }
+    v12 = Lua_ToNumberStrict(a0, 2, 0);
+    v7 = Lua_ToNumberStrict(a0, 3, 0);
+    v236 = Lua_ToNumberStrict(a0, 4, 0);
+    v34 = v12;
+    v24 = v7;
+    v19 = v236;
+    v85 = Lua_ToNumberStrict(a0, 5, 0);
+    v25 = *(int *)(g_78bc20 + 0x818c);
+    *(S12 *)&v43 = *(S12 *)((v31 = *(int *)(v25 + 16), v31) + 224);
+    v133 = *(int *)(v70 + 16);
+    v8 = v133 + (K(0) << 4) + 0x140;
+    v181 = *(int *)(v70 + 16);
+    *(S12 *)&v140 = *(S12 *)(v181 + 64);
+    ((Unk *)&v140)->Func_00401dc0((int)&v45, Func_004135c0((int)&v144, *(float *)(v8 + 12), (int)&v43));
+    v11 = *(float *)g_77ecfc;
+    ((Unk *)&v34)->Func_00401e80((int)&v59, v85);
+    v80 = 0.0f;
+    v21 = 0;
+    v38 = 0.05f;
+    ((Unk *)&v157)->Func_004156d0(0);
+    v153 = v70;
+    while (!v21 && v80 < 4.0f) {
+        v102 = v80 + v38;
+        Space<12>();
+        ((Unk *)((Unk *)&v45)->Func_00401dc0((int)&v190, ((Unk *)&v59)->Func_00401e80((int)&v148, v80)))->Func_00401dc0((int)&v96, Func_004135c0((int)&v194, v80 * (v11 * v80) * 0.5f, (int)&v43));
+        ((Unk *)((Unk *)&v45)->Func_00401dc0((int)&v223, ((Unk *)&v59)->Func_00401e80((int)&v198, (v80 + v38))))->Func_00401dc0((int)&v106, Func_004135c0((int)&v227, (v80 + v38) * v11 * (v80 + v38) * 0.5f, (int)&v43));
+        ((Unk *)&v157)->Func_0040da60((int)&v96, (int)&v106);
+        v216 = *(int *)(g_78bc20 + 0x1cc);
+        v52 = *(int *)v216;
+        v21 = ((EDomain *)(v88 = *(int *)(v52 + 0x168), v88))->CheckForCollision(*(ECollide *)&v157);
+        if (v21) {
+            v80 = v94 / ((Unk *)((Unk *)&v106)->Func_00401e20((int)&v232, (int)&v96))->Func_004134e0() * (v102 - v80) + v80;  // EVec3::Length
+        } else {
+            v80 = v102;
+        }
+    }
+    if (v21) {
+        Lua_PushEntity(a0, v91, 0);
+        Func_006af600(a0, v80);  // lua_pushnumber
+        Lua_PushVector((lua_State *)a0, *(const EVec3 *)&v113);
+        return 5;
     }
     return 0;
 }

@@ -232,6 +232,7 @@ struct Unk {
     int Func_004b4c50(int, int);
     int Func_004b4c50(int, unsigned char);
     int Func_004b4cc0();
+    int Func_004b4d20(const char *, int, int, int);
     int Func_004b4d20(int, int, int, int);
     void Func_004b4df0();
     int Func_004b4e90();
@@ -637,6 +638,7 @@ class EParticleManager : public Unk {
 public:
     int Construct();
     void Destruct();
+    void Init();
     void Shutdown();
     static void StaticCleanupReferences();
     int GetMemUsage();
@@ -659,6 +661,7 @@ public:
     int InterleaveEmitters(EParticleEmitterEntity *);
     int SetRenderState(EParticleEmitterEntity *);
     void Part_004ad0d0_1();
+    int Part_004ad180_1(int a100);
 
     int m_0;
     int m_4;
@@ -1763,6 +1766,41 @@ void EParticleManager::Destruct()
     delete (D_004b4df0 *)m_0;
     m_0 = 0;
     Part_004ad0d0_1();
+}
+
+inline int EParticleManager::Part_004ad180_1(int a100)
+{
+    int v28;
+    int v26;
+    v28 = 0x2000;
+    v26 = a100;
+    while ((v28 = v28 - 1) >= 0) {
+        *(float *)(v26 + 8) = 0.0f;
+        *(float *)(v26 + 4) = 0.0f;
+        *(float *)v26 = 0.0f;
+        v26 = v26 + 20;
+    }
+    return a100;
+}
+
+// EParticleManager::Init()
+void EParticleManager::Init()
+{
+    int v21;
+    int v11;
+    int v5;
+
+    v5 = (int)_aligned_malloc(48, 16);
+    m_0 = v5 != 0 ? ((Unk *)v5)->Func_004b4d20("Particle Emitters", 0x100, 0, 12) : 0;
+    v11 = (int)_aligned_malloc(0x400, 16);
+    m_4 = v11;
+    m_18 = 0;
+    m_14 = 0;
+    m_28 = 0;
+    m_24 = 0;
+    v21 = (int)_aligned_malloc(0x28000, 16);
+    m_c = v21 != 0 ? Part_004ad180_1(v21) : 0;
+    m_10 = 0x2000;
 }
 
 // EParticleManager::Shutdown()

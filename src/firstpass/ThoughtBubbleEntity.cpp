@@ -5,6 +5,7 @@
 struct S8 { int m[2]; };
 struct S12 { int m[3]; };
 struct S16 { int m[4]; };
+struct S36 { int m[9]; };
 struct S44 { int m[11]; };
 struct S64 { int m[16]; };
 
@@ -18,6 +19,7 @@ extern char g_786c78_c;
 extern char g_7933e0_c;
 extern char g_7952b0_c;
 extern float g_703d14_f;
+extern float g_713ea4_f;
 extern float g_713eb0_f;
 extern float g_713ec8_f;
 extern float g_780de0_f;
@@ -323,9 +325,11 @@ struct V42_b {
 struct Unk {
     int Func_00401dc0(int, int);
     int Func_00401e20(int, int);
+    int Func_00401e80(int, float);
     int Func_004130b0(int);
     int Func_00413100(int);
     float Func_004134e0();
+    int Func_00433c40(int, float);
     int Func_00433e50(int, int);
     int Func_00438e00(int, const char *);
     int Func_0043c020(float, float, float);
@@ -345,6 +349,7 @@ int Func_00691e00(int, int);
 int Func_00692060(int, float);
 int Func_00692140(int, float);
 int Func_00692220(int, float);
+int Func_0069c750(int, int, int);
 
 class Class_0060f550 : public Unk {
 public:
@@ -499,7 +504,8 @@ public:
     void ProcessFrame_MoveLight();
     void ProcessFrame_DimLight();
     int SetThinking(bool a0);
-    bool ProcessFrame_MaybeAttachToPlayer(float);
+    void GetMeshTrans(EMat4 &mat4);
+    int ProcessFrame_MaybeAttachToPlayer(float);
     int ProcessFrame_UpdateSquish(float);
     int RenderScreenThoughtCloud();
 
@@ -1616,6 +1622,40 @@ int EThoughtBubbleEntity::SetThinking(bool a0)
     ((EEntity *)m_120)->SetEntityFlag(0x1000, 0);
     ((EMeshEntity *)this)->SetGlare(0.4f, 0.0f);
     return ((EMeshEntity *)this)->SetTexCoordTransVel(*(const EVec2 *)&g_7952b0_c);
+}
+
+// EThoughtBubbleEntity::GetMeshTrans(EMat4&)
+void EThoughtBubbleEntity::GetMeshTrans(EMat4 &mat4)
+{
+    int v94;
+    S12 v93;
+    S12 v92;
+    S12 v91;
+    A64 v70;
+    A64 v59;
+    S36 v45;
+    S36 v39;
+    S12 v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v5 = m_10;
+    v11 = *(int *)(g_78bc20 + 0x818c);
+    v21 = *(int *)(v11 + 16);
+    *(S12 *)&v26 = *(S12 *)(v21 + 0x118);
+    ((Unk *)&v59)->Func_0060f590(((Unk *)Func_0069c750((int)&v45, (int)&v26, (int)&v26))->Func_00433c40((int)&v39, ((m_158 - 1.0f) * m_154)));
+    (*(float *)&v59) = (*(float *)&v59) + m_154;
+    (*(float *)((int)&v59 + 20)) = (*(float *)((int)&v59 + 20)) + m_154;
+    (*(float *)((int)&v59 + 40)) = (*(float *)((int)&v59 + 40)) + m_154;
+    ((Unk *)&v59)->Func_00433e50((int)&v70, v5 + 16);
+    memcpy((void *)&mat4, (void *)&v70, 64);
+    ((Unk *)&v26)->Func_00401e80((int)&v91, (g_713ea4_f * m_154 * (m_158 - 1.0f)));
+    *(S12 *)&v92 = *(S12 *)(v5 + 64);
+    v94 = ((Unk *)&v92)->Func_00401dc0((int)&v93, (int)&v91);
+    *(float *)((int)&mat4 + 48) = *(float *)v94;
+    *(float *)((int)&mat4 + 52) = *(float *)(v94 + 4);
+    *(float *)((int)&mat4 + 56) = *(float *)(v94 + 8);
 }
 
 int Class_0060f550::Func_0060f550(int a0)

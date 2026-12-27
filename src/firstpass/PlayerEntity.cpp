@@ -5,22 +5,29 @@
 struct S4 { int m[1]; };
 struct S8 { int m[2]; };
 struct S12 { int m[3]; };
+struct S16 { int m[4]; };
+struct S24 { int m[6]; };
 struct S32 { int m[8]; };
 struct S36 { int m[9]; };
 struct S44 { int m[11]; };
 struct S52 { int m[13]; };
 struct S56 { int m[14]; };
 struct S60 { int m[15]; };
+struct S64 { int m[16]; };
 struct S192 { int m[48]; };
 struct S200 { int m[50]; };
+
+__declspec(align(16)) struct A64 { int m[16]; };
 
 // globals, named after their address
 extern char g_71345c_c;
 extern char g_7878d0_c;
 extern char g_78ce64_c;
 extern char g_78ceb0_c;
+extern char g_78cf04_c;
 extern char g_78cfdc_c;
 extern char g_7933e0_c;
+extern float g_713440_f;
 extern int g_77e8d8;
 extern int g_77e8e4;
 extern int g_77e8e8;
@@ -33,6 +40,7 @@ extern int g_78bc20;
 extern int g_78ce74;
 extern int g_78cfec;
 extern unsigned char g_78ceff_b;
+extern unsigned char g_793520_b;
 
 // virtual functions of classes that are not known yet, the number is the slot in the vtable
 struct V0_ii {
@@ -155,13 +163,19 @@ struct Unk {
     int Func_00408960(int, int);
     int Func_0040afb0();
     int Func_0040bb00();
+    int Func_004130b0(int);
     int Func_00413100(int);
     float Func_00413310();
     float Func_004134e0();
+    int Func_004137f0(int, int);
     int Func_004156d0(int);
+    int Func_00418ca0(int, int, int, int);
     bool Func_00420920(int);
     int Func_00426da0(int);
     int Func_0042b7d0(int, int);
+    int Func_00433e50(int, int);
+    int Func_0046a200(int, int);
+    int Func_0046dd20(int, int, int);
     int Func_00484550(int, int);
     int Func_00485280();
     int Func_004ea8a0(const char *, int);
@@ -173,6 +187,9 @@ struct Unk {
     int Func_005f06c0();
     int Func_005f1c00();
     void Func_005f25c0(int, float);
+    int Func_006927c0(int);
+    int Func_0069f3b0(int);
+    int Func_0069f650(int);
 };
 
 int Func_0040a7c0(int, int, const char *, int);
@@ -181,6 +198,15 @@ int Func_0041f450(int, int);
 int Func_005cfee0(int, const char *, int, int, const char *, int, int);
 int Func_005f1e00(int);
 int Func_005f1e30(int, int);
+int Func_005f2920(int);
+int Func_00691f40(int, int);
+int Func_006932c0(int, int, int);
+int Func_0069bfc0(int, int, int);
+int Func_006aef20(int);
+int Func_006af650(int, bool);
+int Func_006af650(int, int);
+int Lua_LSOToEntity(int, int, int, int);
+bool _lh_checkArgs(lua_State *, int, int);
 
 class Class_005f25c0 : public Unk {
 public:
@@ -205,6 +231,7 @@ class EEntity : public Unk {
 public:
     bool AttachScript(const char *, const char *, int, int, int, int);
     int AttachToParent(EEntity *, const EMat4 *, const char *);
+    unsigned char GetValue_004217f0(const char *, float &);
     int InternalDelayedDelete();
     int SetEntityFlag(ENTITYFLAG, bool);
     int SetEntityFlag(int, int);
@@ -265,12 +292,14 @@ public:
     void CreateEmitters();
     void SetupEmitters();
     int ProcessFrame(float a0);
+    int GetMeshTrans(int a0);
     void SetTiltParams(float a0, float a1);
     void ProcessFrame_DefaultBlendAnim();
     bool MaybeFallOffBall(int a0);
     void SetLookTarget(EEntity *entity, bool a1, bool a2);
     unsigned char SetZLock(bool a0);
     bool CanHoldLookTarget(EEntity *entity);
+    bool OutOfSight(EEntity *entity, const EVec3 *vec3, const EVec3 *vec3_2);
     bool HasHeldItem();
     void OnUnloadLevel();
     void AddCustomIdle(const char *str, bool a1, bool a2);
@@ -283,6 +312,7 @@ public:
     int ProcessFrame_DustFX();
     int ProcessFrame_TiltAndOffset(float);
     unsigned char SetZLock(int);
+    void Part_005f1090_1(S12 &a100, S12 a200);
 
     int m_0;
     char pad4[0x8];
@@ -355,6 +385,7 @@ public:
 
 class EVec3 : public Unk {
 public:
+    int Cross(int, int);
     float Dot(const EVec3 &);
 };
 
@@ -683,6 +714,117 @@ int EPlayerEntity::ProcessFrame(float a0)
     return Func_005f06c0();  // EPlayerEntity::ProcessFrame_DefaultBlendAnim()
 }
 
+// EPlayerEntity::GetMeshTrans(EMat4&)
+int EPlayerEntity::GetMeshTrans(int a0)
+{
+    int v236;
+    A64 v232;
+    int v227;
+    A64 v223;
+    S12 v198;
+    int v194;
+    S12 v190;
+    float v148;
+    float v144;
+    unsigned char v140;
+    int v106;
+    int v102;
+    float v96;
+    int v85;
+    S12 v80;
+    S16 v38;
+    S12 v34;
+    S12 v24;
+    float v19;
+    A64 v8;
+    A64 v157;
+    S16 v153;
+    int v117;
+    S16 v113;
+    A64 v94;
+    A64 v93;
+    S16 v92;
+    int v91;
+    S16 v83;
+    S12 v70;
+    S12 v59;
+    int v45;
+    int v39;
+    S12 v28;
+    float v26;
+    unsigned char v21;
+    int v11;
+    int v5;
+
+    v5 = m_10;
+    *(S64 *)a0 = *(S64 *)(v5 + 16);
+    v11 = *(int *)(v5 + 0x170);
+    v21 = v11 > 2;
+    v26 = 0.0f;
+    ((EEntity *)this)->GetValue_004217f0("bTKMonsterActive", *(float *)&v26);
+    (*(float *)&v28) = 0.0f;
+    *(float *)((int)&v28 + 4) = 0.0f;
+    *(float *)((int)&v28 + 8) = 0.0f;
+    v39 = (int)this + 0x16c;
+    if (*(float *)v39 == (*(float *)&v28) && *(float *)(v39 + 4) == *(float *)((int)&v28 + 4) && *(float *)(v39 + 8) == *(float *)((int)&v28 + 8)) {
+        v45 = 0;
+    } else {
+        v45 = 1;
+    }
+    if ((unsigned char)v45 && v26 == 0.0f) {
+        *(S12 *)&v59 = *(S12 *)(a0 + 48);
+        if (m_146) {
+            (*(float *)&v70) = 0.0f;
+            *(float *)((int)&v70 + 4) = 1.0f;
+            *(float *)((int)&v70 + 8) = 0.0f;
+            v91 = Func_0069bfc0((int)&v83, (int)&v70, (int)this + 0x16c);
+            ((Unk *)&v92)->Func_0069f650(v91);
+            ((Unk *)&v92)->Func_0069f3b0((int)&v93);
+            ((Unk *)a0)->Func_00433e50((int)&v94, (int)&v93);
+            memcpy((void *)a0, (void *)&v94, 64);
+        } else {
+            v117 = Func_0069bfc0((int)&v113, v5 + 224, (int)this + 0x16c);
+            ((Unk *)&v153)->Func_0069f650(v117);
+            ((Unk *)&v153)->Func_0069f3b0((int)&v157);
+            ((Unk *)&v157)->Func_00433e50((int)&v8, a0);
+            memcpy((void *)a0, (void *)&v8, 64);
+        }
+        if (v21) {
+            v19 = 0.0f;
+            *(S12 *)&v24 = *(S12 *)(v5 + 64);
+            ((Unk *)((Unk *)v5)->Func_0046a200((int)&v38, 2))->Func_00401e20((int)&v34, (int)&v24);
+            ((Unk *)&v59)->Func_004130b0((int)&v34);
+            ((Unk *)&v59)->Func_004130b0(((Unk *)((int)this + 0x16c))->Func_00401e80((int)&v80, (((Unk *)&v34)->Func_004134e0() + v19)));  // EVec3::Length
+        }
+        *(S12 *)(a0 + 48) = *(S12 *)&v59;
+    }
+    ((Unk *)(a0 + 48))->Func_004130b0((int)this + 0x154);
+    if (v21) {
+        v85 = m_118;
+        v96 = *(float *)(v85 + 0x158);
+        v102 = K(0) >> 5;
+        v106 = 1 << (K(0) & 31);
+        v140 = (int)((((int *)(v5 + 148))[v102] & v106) != 0);
+        if (!v140) {
+            if (K(1.0f) > v96) {
+                v144 = 1.0f;
+            } else {
+                v144 = v96;
+            }
+            v96 = v144;
+        }
+        ((Unk *)(a0 + 48))->Func_004130b0(Func_004135c0((int)&v190, ((v96 - 1.0f) * 2.0f * g_713440_f), v5 + 224));
+    }
+    v194 = m_a8;
+    *(S12 *)&v198 = *(S12 *)(v194 + 0x1b0);
+    v227 = Func_00691f40((int)&v223, (int)&v198);
+    if (g_793520_b) {
+        return Func_006932c0(a0, a0, v227);
+    }
+    v236 = ((Unk *)a0)->Func_00433e50((int)&v232, v227);
+    memcpy((void *)a0, (void *)v236, 64);
+}
+
 // EPlayerEntity::SetTiltParams(float, float)
 void EPlayerEntity::SetTiltParams(float a0, float a1)
 {
@@ -975,6 +1117,121 @@ bool EPlayerEntity::CanHoldLookTarget(EEntity *entity)
     }
     v83 = m_184;
     if (v83 && !Bool((int)((*(int *)((int)entity + 4) & 0x400000) != 0)) && !Bool((int)((*(int *)((int)entity + 4) & 0x800) != 0))) {
+        return false;
+    }
+    return true;
+}
+
+inline void EPlayerEntity::Part_005f1090_1(S12 &a100, S12 a200)
+{
+    *(S12 *)&a100 = *(S12 *)&a200;
+}
+
+// EPlayerEntity::OutOfSight(EEntity*, EVec3 const*, EVec3 const*)
+bool EPlayerEntity::OutOfSight(EEntity *entity, const EVec3 *vec3, const EVec3 *vec3_2)
+{
+    float v106;
+    int v102;
+    S24 v96;
+    S16 v85;
+    float v80;
+    S16 v43;
+    float v38;
+    float v34;
+    S12 v24;
+    A64 v19;
+    int v8;
+    int v157;
+    int v153;
+    int v117;
+    int v113;
+    A64 v94;
+    S12 v93;
+    A64 v92;
+    A64 v91;
+    S12 v83;
+    S16 v70;
+    int v59;
+    S16 v45;
+    S12 v39;
+    int v28;
+    int v11;
+    S12 v5;
+
+    *(float *)((int)&v5 + 8) = 0.0f;
+    *(float *)((int)&v5 + 4) = 0.0f;
+    (*(float *)&v5) = 0.0f;
+    if (vec3_2 != 0) {
+        *(S12 *)&v5 = *(S12 *)vec3_2;
+    } else {
+        v11 = m_10;
+        Part_005f1090_1(v5, *(S12 *)(v11 + 64));
+    }
+    v28 = *(int *)((int)entity + 16);
+    *(S12 *)&v39 = *(S12 *)(v28 + 64);
+    *(int *)((int)&v45 + 12) = (int)&v39;
+    ((Unk *)*(int *)((int)&v45 + 12))->Func_00401e20((int)&v45, (int)&v5);
+    v59 = m_10;
+    *(int *)((int)&v70 + 12) = v59 + 224;
+    *(float *)((int)&v70 + 8) = 0.0f;
+    *(float *)((int)&v70 + 4) = 0.0f;
+    (*(float *)&v70) = 0.0f;
+    *(float *)((int)&v83 + 8) = 0.0f;
+    *(float *)((int)&v83 + 4) = 0.0f;
+    (*(float *)&v83) = 0.0f;
+    memcpy((void *)&v91, (void *)&g_7933e0_c, 64);
+    memcpy((void *)&v92, (void *)&g_7933e0_c, 64);
+    if (vec3 != 0) {
+        *(S12 *)&v70 = *(S12 *)vec3;
+        *(S12 *)&v83 = *(S12 *)((EVec3 *)&v70)->Cross((int)&v93, *(int *)((int)&v70 + 12));
+        ((Unk *)&v83)->Func_00413310();  // EVec3::Normalize
+        memcpy((void *)&v91, (void *)&g_7933e0_c, 64);
+        ((Unk *)&v91)->Func_0046dd20((int)&v83, *(int *)((int)&v70 + 12), (int)&v70);
+        (*(float *)((int)&v91 + 48)) = (*(float *)&v5);
+        *(float *)((int)((int)&v91 + 48) + 4) = *(float *)((int)&v5 + 4);
+        *(float *)((int)((int)&v91 + 48) + 8) = *(float *)((int)&v5 + 8);
+        v113 = ((Unk *)&v91)->Func_006927c0((int)&v94);
+        memcpy((void *)&v92, (void *)v113, 64);
+    } else {
+        v117 = m_10;
+        *(S12 *)&v70 = *(S12 *)(v117 + 200);
+        v153 = m_10;
+        *(S12 *)&v83 = *(S12 *)(v153 + 212);
+        v157 = m_10;
+        *(S64 *)&v91 = *(S64 *)(v157 + 16);
+        v8 = m_10;
+        ((Unk *)(v8 + 16))->Func_006927c0((int)&v19);
+        memcpy((void *)&v92, (void *)&v19, 64);
+    }
+    *(S12 *)&v45 = *(S12 *)((Unk *)&v92)->Func_004137f0((int)&v24, (int)&v45);
+    if (*(unsigned char *)(g_78bc20 + 63)) {
+        v34 = m_188;
+        v38 = m_18c;
+        *(float *)((int)&v43 + 12) = m_11c;
+        (*(float *)&v43) = v34;
+        *(float *)((int)&v43 + 4) = v38;
+        *(float *)((int)&v43 + 8) = *(float *)((int)&v43 + 12);
+        v80 = -m_188;
+        *(float *)((int)&v85 + 12) = -m_18c;
+        (*(float *)&v85) = v80;
+        *(float *)((int)&v85 + 4) = *(float *)((int)&v85 + 12);
+        *(float *)((int)&v85 + 8) = 0.0f;
+        *(float *)((int)&v96 + 8) = 0.0f;
+        *(float *)((int)&v96 + 4) = 0.0f;
+        (*(float *)&v96) = 0.0f;
+        v102 = (int)((int)&v96 + 12);
+        *(float *)(v102 + 8) = 0.0f;
+        *(float *)(v102 + 4) = 0.0f;
+        *(float *)v102 = 0.0f;
+        *(S12 *)&v96 = *(S12 *)&v85;
+        *(S12 *)K((int)&v96 + 12) = *(S12 *)&v43;
+        ((Unk *)*(int *)(g_78bc20 + 0x1c4))->Func_00418ca0((int)&v96, (int)&v91, 0, 0);
+    }
+    v106 = m_188;
+    if (vec3 != 0) {
+        v106 = v106 * 2.0f;
+    }
+    if (-v106 < (*(float *)&v45) && (*(float *)&v45) < v106 && -m_18c < *(float *)((int)&v45 + 4) && *(float *)((int)&v45 + 4) < m_18c && -m_11c < *(float *)((int)&v45 + 8) && *(float *)((int)&v45 + 8) < m_11c) {
         return false;
     }
     return true;
@@ -1274,4 +1531,42 @@ void Class_005f25c0::Func_005f25c0(int a0, float a1)
     m_130 = a0;
     v5 = *(double *)(g_78bc20 + 0x150);
     m_134 = (float)v5 + a1;
+}
+
+inline int Part_005f2920_1(int a100)
+{
+    return !(((Bits8<2, 2> *)&*(unsigned char *)(a100 + 15))->v - 1);
+}
+
+// PlayerGetSuckStatus_LLLL_impl
+int Func_005f2920(int a0)
+{
+    unsigned char v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v11 = Func_006aef20(a0);  // lua_gettop
+    if (!_lh_checkArgs((lua_State *)a0, 1, 1)) {
+        return 0;
+    }
+    v21 = Lua_LSOToEntity(a0, 1, 0, (int)&g_78cf04_c);
+    v26 = *(int *)(v21 + 16);
+    v28 = *(int *)(v21 + 168);
+    v39 = (K(0) << 2) + *(int *)(v28 + 92);
+    v45 = *(int *)(*(int *)v39 + 56);
+    v5 = *(int *)(v45 + 8);
+    v70 = K(0) >> 5;
+    v59 = 1 << (K(0) & 31);
+    v83 = (int)((((int *)(v26 + 148))[v70] & v59) != 0);
+    Func_006af650(a0, (int)(v83 != 0));  // lua_pushint
+    Func_006af650(a0, Part_005f2920_1(v5));  // lua_pushint
+    Func_006af650(a0, (int)(((Bits8<2, 2> *)&*(unsigned char *)(v5 + 15))->v == 2));  // lua_pushint
+    return 3;
 }

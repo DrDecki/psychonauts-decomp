@@ -4,6 +4,7 @@
 
 struct S8 { int m[2]; };
 struct S12 { int m[3]; };
+struct S16 { int m[4]; };
 struct S20 { int m[5]; };
 struct S24 { int m[6]; };
 struct S36 { int m[9]; };
@@ -35,6 +36,8 @@ struct Unk {
     int Func_006970c0(int);
     int Func_006971f0(int, float);
     int Func_006976d0(int, int);
+    int Func_00697c10(int, int);
+    int Func_00697db0(int);
 };
 
 float Func_00401640(float, float);
@@ -67,6 +70,14 @@ public:
     int Func_006976d0(int a0, int a1);
 };
 
+class Class_00697c10 : public Unk {
+public:
+    int Func_00697c10(int a0, int a1);
+
+    float m_0;
+    float m_4;
+};
+
 class DFMath : public Unk {
 public:
     static float Distance_00693430(const EVec2 &vec2, const ELine2 &line2, int a2);
@@ -88,6 +99,7 @@ public:
     static bool TestIntersection_006946c0(const EFastSeg3 &fastSeg3, float a1, const EBox3 &box3);
     static bool FindIntersection_00694730(const EFastSeg3 &fastSeg3, float a1, const EBox3 &box3, float &a3);
     static bool TestIntersection_00694790(const EVec3 &vec3, const EVec3 &vec3_2, float a2, float a3, const ESSECube &sseCube);
+    static void FindIntersection_006948e0(const EFastSeg3 &fastSeg3, const EPlane &plane, int a2, int a3);
     static int FindIntersection_00694980(const EVec3 &vec3, const EVec3 &vec3_2, float a2, const ETri3 &tri3, int a4, int a5);
     static int FindIntersectionCullBackfacing_00694b30(const EVec3 &vec3, const EVec3 &vec3_2, float a2, const ETri3 &tri3, int a4, int a5);
     static bool TestIntersection_00694ca0(const ESeg3 &seg3, const ESphere &sphere);
@@ -829,6 +841,25 @@ bool DFMath::TestIntersection_00694790(const EVec3 &vec3, const EVec3 &vec3_2, f
     return Func_00401b30((int)&v39, (int)&v11, (int)&v5);
 }
 
+inline float Part_006948e0_1(int a100, int a101)
+{
+    return ((EVec3 *)a100)->Dot(*(const EVec3 *)a101) + *(float *)(a101 + 12);
+}
+
+// DFMath::FindIntersection(EFastSeg3 const&, EPlane const&, float&, bool&)
+void DFMath::FindIntersection_006948e0(const EFastSeg3 &fastSeg3, const EPlane &plane, int a2, int a3)
+{
+    S12 v26;
+    S12 v21;
+    float v11;
+    float v5;
+
+    v5 = Part_006948e0_1((int)&fastSeg3, (int)&plane);
+    v11 = (v5 == 0.0f ? 1.0f : (((Unk *)((int)&fastSeg3 + 12))->Func_00401e20((int)&v21, (int)&fastSeg3), ((EVec3 *)&plane)->Dot(*(const EVec3 *)&v21)));
+    *(float *)a2 = v5 / -v11;
+    *(unsigned char *)a3 = (unsigned char)(v5 < 0.0f ? 1 : 0);
+}
+
 // DFMath::FindIntersection(EVec3 const&, EVec3 const&, float, ETri3 const&, float&, EVec2*)
 int DFMath::FindIntersection_00694980(const EVec3 &vec3, const EVec3 &vec3_2, float a2, const ETri3 &tri3, int a4, int a5)
 {
@@ -1465,5 +1496,53 @@ int Class_006976d0::Func_006976d0(int a0, int a1)
     v39 = ((EVec3 *)&v5)->Dot(*(const EVec3 *)&v59) * v11;
     *(float *)a0 = v70;
     *(float *)(a0 + 4) = v39;
+    return a0;
+}
+
+int Class_00697c10::Func_00697c10(int a0, int a1)
+{
+    S16 v24;
+    float v19;
+    float v8;
+    float v157;
+    float v153;
+    int v117;
+    float v113;
+    float v94;
+    int v93;
+    float v92;
+    float v91;
+    float v83;
+    float v70;
+    float v59;
+    float v45;
+    float v39;
+    float v28;
+    float v26;
+    float v21;
+    float v11;
+    float v5;
+
+    v93 = (int)this + 8;
+    v92 = KD(*(float *)v93) - m_0;
+    v91 = KD(*(float *)(v93 + 4)) - m_4;
+    v83 = v92;
+    v70 = v91;
+    v117 = (int)this + 16;
+    v113 = KD(*(float *)v117) - m_0;
+    v94 = KD(*(float *)(v117 + 4)) - m_4;
+    v45 = v113;
+    v39 = v94;
+    v157 = KD(*(float *)a1) - m_0;
+    v153 = KD(*(float *)(a1 + 4)) - m_4;
+    v11 = v157;
+    v5 = v153;
+    v59 = KD(v83 * v39) - v45 * v70;
+    v21 = Func_00401640(1.0f, v59);
+    v8 = v83 * v5 - v70 * v11;
+    v19 = v21 * RetF(KD(v11 * v39) - v5 * v45);
+    v28 = v19;
+    v26 = v21 * v8;
+    ((Unk *)&v28)->Func_00697db0(a0);
     return a0;
 }
