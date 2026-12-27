@@ -196,7 +196,7 @@ public:
     int SetBase(int, int);
     int SetCollision(const ESphere *, int);
     int SetFlag(int, int);
-    bool SetRelPosition(int, int);
+    int SetRelPosition(int, int);
 
     char pad0[0x8c];
     int m_8c;

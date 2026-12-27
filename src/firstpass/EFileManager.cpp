@@ -91,6 +91,7 @@ struct Unk {
 
 bool Func_00534700();
 unsigned char Func_00534840(int);
+int Func_006a6f20(int);
 bool Func_006a7b60(int, int);
 bool Func_006a8160(int);
 void Func_006a84e0(int, int, int);
@@ -100,7 +101,7 @@ int Func_006aa1a0(int, int, int);
 int Func_006aa1d0(int, int, const char *, int, int);
 int Func_006aa1d0(int, int, const char *, int, int, int);
 int Func_006aa1d0(int, int, int, int);
-int Func_006aa220(int, int, int, int);
+void Func_006aa220(int, int, int, int);
 void Func_006aa350(int, int, int, int, int);
 bool Func_006aa410(int, int);
 void Func_006aa6d0(int);
@@ -604,6 +605,40 @@ int Func_006aa1d0(int a0, int a1, int a2, int a3)
         *(unsigned char *)(a0 + a1 - 1) = 0;
     }
     return v5;
+}
+
+void Func_006aa220(int a0, int a1, int a2, int a3)
+{
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    _splitpath((const char *)a0, (char *)0, (char *)a1, (char *)a2, (char *)a3);
+    if (a1 != 0) {
+        v5 = strlen((const char *)a1);
+        v11 = 0;
+        for (; (unsigned int)v11 < v5; v11 = v11 + 1) {
+            if (*(char *)(a1 + v11) == 92) {
+                *(unsigned char *)(a1 + v11) = 47;
+            }
+        }
+        if (v5 != 0) {
+            *(unsigned char *)(a1 + v5 - 1) = 0;
+        }
+        Func_006a6f20(a1);
+    }
+    if (a2 != 0) {
+        Func_006a6f20(a2);
+    }
+    if (a3 != 0) {
+        v21 = strlen((const char *)a3);
+        v26 = 0;
+        for (; (unsigned int)v26 < v21; v26 = v26 + 1) {
+            *(unsigned char *)(a3 + v26) = *(unsigned char *)(a3 + v26 + 1);
+        }
+        Func_006a6f20(a3);
+    }
 }
 
 void Func_006aa350(int a0, int a1, int a2, int a3, int a4)

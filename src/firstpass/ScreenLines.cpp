@@ -39,7 +39,7 @@ struct Unk {
     void Func_00557800(int);
     int Func_00557830(int);
     int Func_00557870(int);
-    int Func_005578a0(int);
+    void Func_005578a0(int);
     int Func_006a0bc0(int, float);
 };
 
@@ -107,9 +107,14 @@ public:
     void Func_00557800(int a0);
     int Func_00557830(int a0);
     int Func_00557870(int a0);
+    void Func_005578a0(int a0);
 
-    char pad0[0x18];
+    char pad0[0x10];
+    int m_10;
+    int m_14;
     int m_18;
+    char pad1c[0x4];
+    int m_20;
 };
 
 class E2DLinesManager : public Unk {
@@ -853,4 +858,22 @@ int Class_00557800::Func_00557870(int a0)
 
     v5 = Func_00557830(a0);
     return v5;
+}
+
+void Class_00557800::Func_005578a0(int a0)
+{
+    int v5;
+
+    *(int *)a0 = 0;
+    v5 = *(int *)a0 & 0xffff;
+    if (v5 < m_20) {
+        m_20 = v5;
+    }
+    if (v5 == m_14) {
+        do {
+            a0 = a0 - 56;
+            m_14 = m_14 - 1;
+        } while (m_14 >= 0 && !Bool((int)(*(int *)a0 != 0)));
+    }
+    m_10 = m_10 - 1;
 }

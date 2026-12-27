@@ -304,7 +304,7 @@ public:
     unsigned char SetAbsRotation_0046f2d0(int, int, int, int);
     int SetCollision(const ESphere *, int);
     int SetFlag(int, int);
-    bool SetRelPosition(int, int);
+    int SetRelPosition(int, int);
 };
 
 class EPositionCurveSegment : public Unk {

@@ -26,6 +26,8 @@ struct Unk {
     int Func_006aebd0();
     __int64 Func_006aebe0();
     int Func_006aec00();
+    int Func_006aec40();
+    int Func_006aece0();
     __int64 Func_006aed80();
     int Func_006aedd0();
 };
@@ -75,8 +77,8 @@ public:
     int Construct(const char *str, unsigned int a1);
     void Destruct();
     void GetTime();
-    int PauseTimer();
-    int StopTimer();
+    void PauseTimer();
+    void StopTimer();
 
     S8 m_0;
     __int64 m_8;
@@ -97,6 +99,8 @@ public:
     bool StopSubTimer(const char *str);
     void ResetSubTimers();
     void RemoveStoppedTimers();
+    float LatchSubTimer(const char *str);
+    float GetMSTime(const char *str);
 
     S8 m_0;
     double m_8;
@@ -200,7 +204,7 @@ bool ETiming::PauseSubTimer(const char *str)
 
     v5 = FindTimer(str);
     if (v5 != 0) {
-        ((ESubTimer *)v5)->PauseTimer();
+        ((Unk *)v5)->Func_006aec40();  // ESubTimer::PauseTimer()
         return true;
     }
     return false;
@@ -213,7 +217,7 @@ bool ETiming::StopSubTimer(const char *str)
 
     v5 = FindTimer(str);
     if (v5 != 0) {
-        ((ESubTimer *)v5)->StopTimer();
+        ((Unk *)v5)->Func_006aece0();  // ESubTimer::StopTimer()
         return true;
     }
     return false;
@@ -257,6 +261,30 @@ void ETiming::RemoveStoppedTimers()
     }
 }
 
+// ETiming::LatchSubTimer(char const*)
+float ETiming::LatchSubTimer(const char *str)
+{
+    int v5;
+
+    v5 = FindTimer(str);
+    if (v5 != 0) {
+        return (float)(((Unk *)v5)->Func_006aed80() * m_8);
+    }
+    return 0.0f;
+}
+
+// ETiming::GetMSTime(char const*)
+float ETiming::GetMSTime(const char *str)
+{
+    int v5;
+
+    v5 = FindTimer(str);
+    if (v5 != 0) {
+        return (float)(((Unk *)v5)->Func_006aebe0() * m_8);
+    }
+    return 0.0f;
+}
+
 // ESubTimer::ESubTimer(char const*, unsigned int)
 int ESubTimer::Construct(const char *str, unsigned int a1)
 {
@@ -296,9 +324,33 @@ void ESubTimer::GetTime()
     m_14 = m_14 + 1;
 }
 
+// ESubTimer::PauseTimer()
+void ESubTimer::PauseTimer()
+{
+    __int64 v5;
+
+    m_14 = m_14 - 1;
+    if (m_14 == 0) {
+        QueryPerformanceCounter((int)&v5);
+        m_8 = m_8 + ((v5 - (*(__int64 *)&m_0)) < 0.0 ? -(v5 - (*(__int64 *)&m_0)) : (v5 - (*(__int64 *)&m_0)));
+    }
+}
+
+// ESubTimer::StopTimer()
+void ESubTimer::StopTimer()
+{
+    __int64 v5;
+
+    m_14 = m_14 - 1;
+    if (m_14 == 0) {
+        QueryPerformanceCounter((int)&v5);
+        m_8 = (v5 - (*(__int64 *)&m_0)) < 0.0 ? -(v5 - (*(__int64 *)&m_0)) : (v5 - (*(__int64 *)&m_0));
+    }
+}
+
 __int64 Class_006aec00::Func_006aed80()
 {
-    ((ESubTimer *)this)->StopTimer();
+    Func_006aece0();  // ESubTimer::StopTimer()
     Func_006aec00();  // ESubTimer::GetTime()
     return m_8;
 }

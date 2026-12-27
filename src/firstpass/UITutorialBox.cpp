@@ -3,6 +3,7 @@
 #include "firstpass.h"
 
 struct S4 { int m[1]; };
+struct S8 { int m[2]; };
 struct S16 { int m[4]; };
 struct S28 { int m[7]; };
 struct S36 { int m[9]; };
@@ -189,12 +190,12 @@ struct Unk {
     int Func_00671270(int, int, int, int);
     void Func_00671340();
     int Func_006713f0();
-    int Func_006715d0(int);
+    void Func_006715d0(int);
     int Func_00671680(int);
     int Func_006716b0(const char *, int, int, int);
     int Func_006716b0(int, int, int, int);
     int Func_00671780();
-    int Func_00671960(int);
+    void Func_00671960(int);
     int Func_00671a20(int);
     int Func_00671a70(int);
     int Func_00671aa0(int);
@@ -246,6 +247,17 @@ public:
     int m_2c;
 };
 
+class Class_006715d0 : public Unk {
+public:
+    void Func_006715d0(int a0);
+
+    char pad0[0x10];
+    int m_10;
+    int m_14;
+    char pad18[0x8];
+    int m_20;
+};
+
 class Class_00671680 : public Unk {
 public:
     int Func_00671680(int a0);
@@ -286,6 +298,17 @@ public:
     int m_24;
     int m_28;
     int m_2c;
+};
+
+class Class_00671960 : public Unk {
+public:
+    void Func_00671960(int a0);
+
+    char pad0[0x10];
+    int m_10;
+    int m_14;
+    char pad18[0x8];
+    int m_20;
 };
 
 class Class_00671a20 : public Unk {
@@ -1490,6 +1513,25 @@ int Class_006713f0::Func_006713f0()
     return 0;
 }
 
+void Class_006715d0::Func_006715d0(int a0)
+{
+    int v5;
+
+    *(int *)a0 = 0;
+    ((D_0066f4b0 *)a0)->~D_0066f4b0();
+    v5 = *(int *)a0 & 0xffff;
+    if (v5 < m_20) {
+        m_20 = v5;
+    }
+    if (v5 == m_14) {
+        do {
+            a0 = a0 - 0x154;
+            m_14 = m_14 - 1;
+        } while (m_14 >= 0 && !Bool((int)(*(int *)a0 != 0)));
+    }
+    m_10 = m_10 - 1;
+}
+
 int Class_00671680::Func_00671680(int a0)
 {
     int v5;
@@ -1574,6 +1616,32 @@ int Class_00671780::Func_00671780()
         return *(int *)v11;
     }
     return 0;
+}
+
+void Class_00671960::Func_00671960(int a0)
+{
+    int v21;
+    S8 v11;
+    int v5;
+
+    *(int *)a0 = 0;
+    v21 = a0 + 0x310;
+    ((Unk *)v21)->Func_00485280();
+    ((Unk *)v21)->Func_00408960(0, 0);
+    if ((K(0) & 1)) {
+        _aligned_free((void *)a0);
+    }
+    v5 = *(int *)a0 & 0xffff;
+    if (v5 < m_20) {
+        m_20 = v5;
+    }
+    if (v5 == m_14) {
+        do {
+            a0 = a0 - 0x520;
+            m_14 = m_14 - 1;
+        } while (m_14 >= 0 && !Bool((int)(*(int *)a0 != 0)));
+    }
+    m_10 = m_10 - 1;
 }
 
 int Class_00671a20::Func_00671a20(int a0)

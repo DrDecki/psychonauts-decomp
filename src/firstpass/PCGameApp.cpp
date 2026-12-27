@@ -135,13 +135,18 @@ struct Unk {
     int Func_00534dd0();
     void Func_00534df0(int, int);
     int Func_00534e20(int);
+    void Func_005356b0(int, unsigned char);
     int Func_00536440();
     int Func_00536460(int, int);
     void Func_00536620();
     void Func_00536920(int, int);
     void Func_00536980(int);
     void Func_00536990(int);
+    int Func_005369a0(int);
+    int Func_005369c0(int, int, int, int);
     int Func_005369e0();
+    int Func_005369f0(int);
+    int Func_00536a10(int, int, int, int);
     int Func_00536a30();
     int Func_00536a40();
     void Func_00536ab0(int, int);
@@ -157,6 +162,7 @@ int Func_00403b80(int);
 int Func_00406740(float, float);
 unsigned char Func_004067c0();
 int Func_00406930(int, int, int);
+int Func_0040a7c0(int, int, const char *, ...);
 int Func_0040a7c0(int, int, const char *, int);
 int Func_0040a7c0(int, int, const char *, int, int);
 int Func_004657e0(int);
@@ -176,6 +182,14 @@ public:
     int m_0;
     char pad4[0x4];
     int m_8;
+};
+
+class Class_005356b0 : public Unk {
+public:
+    void Func_005356b0(int a0, unsigned char a1);
+
+    char pad0[0x200];
+    int m_200;
 };
 
 class Class_00536440 : public Unk {
@@ -201,9 +215,45 @@ public:
     void Func_00536990(int a0);
 };
 
+class Class_005369a0 : public Unk {
+public:
+    int Func_005369a0(int a0);
+
+    char pad0[0xc];
+    int m_c;
+    int m_10;
+};
+
+class Class_005369c0 : public Unk {
+public:
+    int Func_005369c0(int a0, int a1, int a2, int a3);
+
+    char pad0[0xc];
+    int m_c;
+    int m_10;
+};
+
 class Class_005369e0 : public Unk {
 public:
     int Func_005369e0();
+};
+
+class Class_005369f0 : public Unk {
+public:
+    int Func_005369f0(int a0);
+
+    char pad0[0xc];
+    int m_c;
+    int m_10;
+};
+
+class Class_00536a10 : public Unk {
+public:
+    int Func_00536a10(int a0, int a1, int a2, int a3);
+
+    char pad0[0xc];
+    int m_c;
+    int m_10;
 };
 
 class Class_00536a30 : public Unk {
@@ -257,6 +307,7 @@ public:
     void Func_00534df0(int a0, int a1);
     int Func_00534e20(int a0);
     int Destruct();
+    void DetectCPUCaps();
     unsigned char InitFrame();
     unsigned char Shutdown();
     int IsJoystickPresent(int a0);
@@ -285,7 +336,8 @@ public:
     unsigned char m_9574;
     char pad9575[0x8d3];
     int m_9e48;
-    char pad9e4c[0xc];
+    char pad9e4c[0x8];
+    int m_9e54;
     S8 m_9e58;
     char pad9e60[0xc];
     int m_9e6c;
@@ -358,6 +410,25 @@ int PCGameApp::Destruct()
     return ((GameApp *)this)->Destruct();
 }
 
+// PCGameApp::DetectCPUCaps()
+void PCGameApp::DetectCPUCaps()
+{
+    int v5;
+
+    v5 = 0;
+    __try {
+        __asm mov eax, 0
+        __asm cpuid
+        __asm mov eax, 1
+        __asm cpuid
+        __asm mov v5, edx
+    } __except (1) {
+    }
+    UNUSED(v5);
+    UNUSED(v5);
+    m_9e54 = v5;
+}
+
 // PCGameApp::InitFrame()
 unsigned char PCGameApp::InitFrame()
 {
@@ -425,6 +496,17 @@ void PCGameApp::SetWindowActive(bool a0)
     Func_00403b80(a0);
     if (*(int *)(g_78bc20 + 0x8c64) != 0) {
         *(float *)(*(int *)(g_78bc20 + 0x8c64) + 8) = 4e+02f;
+    }
+}
+
+void Class_005356b0::Func_005356b0(int a0, unsigned char a1)
+{
+    if (a1) {
+        m_200 = a0;
+    }
+    switch (a0) {
+    default:
+        ;
     }
 }
 
@@ -721,9 +803,29 @@ void Class_00536990::Func_00536990(int a0)
 {
 }
 
+int Class_005369a0::Func_005369a0(int a0)
+{
+    return (((Unk *)m_c)->**(int (Unk::**)(int))&m_10)(a0);
+}
+
+int Class_005369c0::Func_005369c0(int a0, int a1, int a2, int a3)
+{
+    return (((Unk *)m_c)->**(int (Unk::**)(int))&m_10)(a0);
+}
+
 int Class_005369e0::Func_005369e0()
 {
     return 24;
+}
+
+int Class_005369f0::Func_005369f0(int a0)
+{
+    return (((Unk *)m_c)->**(int (Unk::**)(int))&m_10)(a0);
+}
+
+int Class_00536a10::Func_00536a10(int a0, int a1, int a2, int a3)
+{
+    return (((Unk *)m_c)->**(int (Unk::**)(int))&m_10)(a0);
 }
 
 int Class_00536a30::Func_00536a30()

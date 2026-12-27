@@ -20,12 +20,21 @@ struct N4 {
 };
 
 // globals, named after their address
+extern char g_703640_c;
+extern char g_703650_c;
+extern char g_705284_c;
 extern float g_7055c0_f;
+extern int g_781d90;
 extern int g_78bc20;
 
 struct D_0048bc10 {
     ~D_0048bc10();
     void operator delete(void *p) { _aligned_free(p); }
+};
+
+// virtual functions of classes that are not known yet, the number is the slot in the vtable
+struct V0_iiii {
+    virtual int Call(int, int, int);
 };
 
 // member functions of any class
@@ -117,6 +126,7 @@ class EBlendAnimChannel : public Unk {
 public:
     int createSamples(unsigned int);
     int loadFromMemory(EMemFile &);
+    int writeToFile(EStream &);
 };
 
 class EBlendAnimManager : public Unk {
@@ -133,6 +143,7 @@ public:
     float getTotalTimeInSecs();
     void createChannels(unsigned int a0, unsigned int a1);
     void copyChannelNames(const EBlendShape *blendShape);
+    void writeToFile(const char *str);
 
     int m_0;
     int m_4;
@@ -149,6 +160,11 @@ public:
 class EBlendShape : public Unk {
 public:
     int targetIndex(const char *);
+};
+
+class EFileStream : public Unk {
+public:
+    int Destruct();
 };
 
 class EMemFile : public Unk {
@@ -339,6 +355,49 @@ void EBlendAnimShared::copyChannelNames(const EBlendShape *blendShape)
         v21 = v11 * 40 + *(int *)((int)blendShape + 28);
         ((Unk *)(v11 * 12 + m_4))->Func_0048d3b0(v21);
     }
+}
+
+// EBlendAnimShared::writeToFile(char const*)
+void EBlendAnimShared::writeToFile(const char *str)
+{
+    int v117;
+    int v113;
+    int v94;
+    int v93;
+    unsigned char v92;
+    unsigned char v91;
+    unsigned char v83;
+    unsigned char v70;
+    int v59;
+    unsigned char v45;
+    unsigned char v39;
+    unsigned char v28;
+    unsigned char v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v5 = ((V0_iiii *)g_781d90)->Call((int)str, 0xb00, 0);
+    if (v5 == 0) {
+        return;
+    }
+    v113 = (int)&g_703650_c;
+    v94 = 1;
+    v92 = 0;
+    v113 = (int)&g_703640_c;
+    v59 = v5;
+    v45 = (K(1) - 1 ? 0 : 1);
+    v113 = (int)&g_705284_c;
+    v11 = 0x45504241;
+    v21 = 100;
+    (((Unk *)&v113)->**(int (Unk::**)(int, int))&*(int *)(v113 + 8))((int)&v11, 4);
+    (((Unk *)&v113)->**(int (Unk::**)(int, int))&*(int *)(v113 + 8))((int)&v21, 4);
+    (((Unk *)&v113)->**(int (Unk::**)(int, int))&*(int *)(v113 + 8))((int)this, 4);
+    v117 = 0;
+    for (; (unsigned int)v117 < m_0; v117 = v117 + 1) {
+        ((EBlendAnimChannel *)(v117 * 12 + m_4))->writeToFile(*(EStream *)&v113);
+    }
+    ((EFileStream *)&v113)->Destruct();
 }
 
 // EBlendAnim::update(float)

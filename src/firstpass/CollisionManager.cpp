@@ -169,7 +169,7 @@ struct Unk {
     void Func_0040cb30();
     void Func_0040cb60(int);
     int Func_0040cbe0(int);
-    int Func_0040cc40();
+    void Func_0040cc40();
     int Func_0040d000();
     int Func_0040da60(int, int);
     void Func_0040e580(int);
@@ -335,17 +335,21 @@ public:
 class Class_0040ca80 : public Unk {
 public:
     int Func_0040ca80(int a0, int a1, int a2, int a3, int a4, unsigned char a5);
-    int Func_0040cbe0(int a0);
+    void Func_0040cb60(int a0);
+    void Func_0040cc40();
 
     int m_0;
     int m_4;
-    char pad8[0x14];
+    int m_8;
+    int m_c;
+    char pad10[0xc];
     int m_1c;
     unsigned char m_20;
     char pad21[0x3];
     int m_24;
     int m_28;
-    char pad2c[0x8];
+    int m_2c;
+    int m_30;
     int m_34;
 };
 
@@ -357,16 +361,6 @@ public:
 class Class_0040cb30 : public Unk {
 public:
     void Func_0040cb30();
-
-    int m_0;
-    int m_4;
-    char pad8[0x2c];
-    int m_34;
-};
-
-class Class_0040cb60 : public Unk {
-public:
-    void Func_0040cb60(int a0);
 
     int m_0;
     int m_4;
@@ -1581,7 +1575,7 @@ void Class_0040cb30::Func_0040cb30()
 }
 
 // ECollisionManager::CollideeInfo::Iter::FilterEntity(EEntity*)
-void Class_0040cb60::Func_0040cb60(int a0)
+void Class_0040ca80::Func_0040cb60(int a0)
 {
     int v21;
     int v11;
@@ -1602,13 +1596,34 @@ void Class_0040cb60::Func_0040cb60(int a0)
     }
 }
 
-// ECollisionManager::CollideeInfo::Iter::Reset(unsigned int)
-int Class_0040ca80::Func_0040cbe0(int a0)
+// ECollisionManager::CollideeInfo::Iter::Advance()
+void Class_0040ca80::Func_0040cc40()
 {
-    m_28 = 0;
-    m_24 = 0;
-    m_4 = a0 == -1 ? (*(int *)(m_0 + 44) = *(int *)(m_0 + 44) + 1, *(int *)(m_0 + 44)) : a0;
-    return Func_0040cc40();  // ECollisionManager::CollideeInfo::Iter::Advance()
+    int v5;
+
+    switch (m_24) {
+    case 0:
+        for (m_28 = 0; (unsigned int)m_28 < (unsigned int)Slot(m_c); m_28 = m_28 + 1) {
+            m_2c = ((unsigned short *)m_8)[m_28];
+            m_30 = *(unsigned short *)(*(int *)(m_0 + 0x20) + m_2c * 8 + 6);
+            while (m_30 != m_2c) {
+                m_34 = *(unsigned short *)(*(int *)(m_0 + 0x20) + m_30 * 8);
+                v5 = *(int *)(m_0 + 0x10) + m_34 * 12;
+                if (*(unsigned short *)v5 == m_1c && *(int *)(v5 + 8) != m_4) {
+                    if (!m_20) {
+                        *(int *)(v5 + 8) = m_4;
+                    }
+                    m_24 = 1;
+                    return;
+                }
+    case 1:
+                m_30 = *(unsigned short *)(*(int *)(m_0 + 0x20) + m_30 * 8 + 6);
+            }
+        }
+        m_24 = -1;
+    case -1:
+        return;
+    }
 }
 
 // ECollisionManager::RefreshTriggersFor(EPhysics*, bool)

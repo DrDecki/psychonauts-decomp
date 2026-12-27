@@ -66,6 +66,7 @@ struct Unk {
     int Func_005e8560();
     int Func_005e8600(int);
     int Func_005e8940(int);
+    int Func_005e8980(int);
     int Func_005e9440(int, int);
     int Func_005e9440(int, unsigned char);
     int Func_005e94b0(int, int);
@@ -113,7 +114,7 @@ public:
     void SetTrailTexture(unsigned int a0);
     void SetEnabled(bool a0);
     void SetOwner(EThoughtBubbleEntity *thoughtBubbleEntity);
-    int SetNumMeshes(int);
+    void SetNumMeshes(int a0);
 
     int m_0;
     char pad4[0xc];
@@ -123,7 +124,9 @@ public:
     char padac[0x64];
     int m_110;
     unsigned char m_114;
-    char pad115[0x17];
+    char pad115[0xf];
+    int m_124;
+    char pad128[0x4];
     int m_12c;
     float m_130;
     float m_134;
@@ -236,7 +239,7 @@ int EBallTrailEntity::Destruct()
     S56 v5;
 
     m_0 = (int)&g_712f54_c;
-    SetNumMeshes(0);
+    Func_005e8980(0);  // EBallTrailEntity::SetNumMeshes(int)
     v11 = (int)this + 0x124;
     ((Unk *)v11)->Func_005e9530();
     ((Unk *)v11)->Func_00408960(0, 0);
@@ -256,7 +259,7 @@ int EBallTrailEntity::InitEntity(EDomain *domain)
     m_134 = 0.7f;
     m_138 = 2.0f;
     ((V27_isi *)this)->Call("characters/ThoughtBubbleTail.plb", 0);
-    SetNumMeshes(3);
+    Func_005e8980(3);  // EBallTrailEntity::SetNumMeshes(int)
     *(float *)(K(0) * 28 + m_12c) = 65.0f;
     v5 = m_10;
     return ((EPhysics *)v5)->SetFlag(4, 1);
@@ -340,6 +343,28 @@ int Class_005e8870::Func_005e8940(int a0)
     v11 = *(int *)(v5 + 16);
     *(S12 *)a0 = *(S12 *)(v11 + 64);
     return a0;
+}
+
+// EBallTrailEntity::SetNumMeshes(int)
+void EBallTrailEntity::SetNumMeshes(int a0)
+{
+    S12 v28;
+    int v26;
+    float v11;
+    int v21;
+    int v5;
+
+    v5 = a0 - ((unsigned int)m_124 >> 5 & 0x7ffffff);
+    if (v5 < 0) {
+        ((Unk *)((int)this + 0x124))->Func_005e94b0(a0, -v5);
+    } else if (v5 > 0) {
+        while (((unsigned int)m_124 >> 5 & 0x7ffffff) < (unsigned int)a0) {
+            v21 = (unsigned int)m_124 >> 5 & 0x7ffffff;
+            v11 = 2.5 - v21 * 0.5;
+            v26 = Func_005e95b0(0x1c, (int)this + 0x124, 0);
+            v26 != 0 ? ((MiniBall *)v26)->Construct((EBallTrailEntity *)this, v11) : 0;
+        }
+    }
 }
 
 // _ExpSlerp(EVec3 const&, EVec3 const&, EVec3 const&, float, float)

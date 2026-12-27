@@ -87,6 +87,8 @@ int Func_005a34d0(int);
 int Func_005a4230(int);
 int Func_005a4730(int);
 int Func_005a4c90(int);
+int Func_005a4e90(int);
+int Func_005a5ae0(int);
 int Func_005a6350(int);
 void Func_005a6560(int, int, int, int);
 int Func_005a6af0(int);
@@ -232,7 +234,9 @@ public:
 
 class EScriptTextManager : public Unk {
 public:
+    int AddLine2(int, int, int, int, int, float, float, int, int, int, int, float, int);
     int AddLine3(int, int, int, int, int, int, int, int, int);
+    int AdjustLine2(unsigned int, EVec2 &, EVec2 &, EVec4 &, EVec4 &, const char *);
     int GetLine3(unsigned int);
 };
 
@@ -1108,6 +1112,339 @@ int Func_005a4c90(int a0)
         v59 = ((GameApp *)g_78bc20)->LookupLocalizedString((const char *)v59);
     }
     ((EFont *)v39)->Display3dText(*(const EVec3 *)&v28, (const char *)v59, v45, v70, *(const EVec4 *)&g_791508_c, *(const EVec2 *)&g_7952b0_c, 1);
+    return 0;
+}
+
+// DisplayText_impl
+int Func_005a4e90(int a0)
+{
+    S8 v137;
+    int v133;
+    float v31;
+    unsigned char v25;
+    unsigned char v12;
+    unsigned char v7;
+    float v236;
+    float v232;
+    float v227;
+    float v223;
+    float v198;
+    float v194;
+    float v190;
+    float v148;
+    int v144;
+    float v140;
+    float v106;
+    float v102;
+    float v96;
+    unsigned char v85;
+    float v80;
+    float v43;
+    float v38;
+    int v34;
+    int v24;
+    int v19;
+    float v8;
+    float v157;
+    float v153;
+    float v117;
+    float v113;
+    float v94;
+    float v93;
+    float v92;
+    float v91;
+    float v83;
+    int v70;
+    float v59;
+    int v45;
+    unsigned char v39;
+    int v28;
+    float v26;
+    unsigned char v21;
+    int v11;
+    int v5;
+
+    v5 = Func_006aef20(a0);  // lua_gettop
+    if (!_lh_checkArgs((lua_State *)a0, 3, 19)) {
+        return 0;
+    }
+    v11 = Func_006aef20(a0);  // lua_gettop
+    v70 = Lua_ToStringStrict(a0, 1, 0);
+    v8 = Lua_ToNumberStrict(a0, 2, 0);
+    v83 = Lua_ToNumberStrict(a0, 3, 0);
+    v24 = 4;
+    v157 = 255.0f;
+    v153 = 255.0f;
+    v117 = 255.0f;
+    v113 = 255.0f;
+    v94 = 0.0f;
+    v93 = 0.0f;
+    v92 = 0.0f;
+    v91 = 255.0f;
+    v102 = 1.0f;
+    v96 = 1.0f;
+    v80 = v8;
+    v43 = v83;
+    v59 = 0.0f;
+    v26 = 0.0f;
+    v21 = 0;
+    v39 = 1;
+    v85 = 0;
+    v38 = 4e+02f;
+    v34 = 0;
+    v19 = 1;
+    if (v11 >= v24) {
+        if (Func_006af080(a0, v24++) != 1) {  // lua_type
+            v106 = v5 >= 4 ? Lua_ToNumberStrict(a0, 4, 1) : 1.0f;
+            v102 = v106;
+        }
+    }
+    if (v11 >= v24) {
+        if (Func_006af080(a0, v24++) != 1) {  // lua_type
+            v140 = v5 >= 5 ? Lua_ToNumberStrict(a0, 5, 1) : 1.0f;
+            v96 = v140;
+        }
+    }
+    if (v11 >= v24) {
+        if (Func_006af080(a0, v24++) != 1) {  // lua_type
+            v144 = v5 >= 6 ? (int)Lua_ToNumberStrict(a0, 6, 1) : 1;
+            v19 = v144;
+        }
+    }
+    if (v11 >= v24) {
+        if (Func_006af080(a0, v24++) != 1) {  // lua_type
+            v148 = v5 >= 7 ? Lua_ToNumberStrict(a0, 7, 1) : 0.0f;
+            v59 = v148;
+        }
+    }
+    if (v11 >= v24) {
+        if (Func_006af080(a0, v24++) != 1) {  // lua_type
+            v190 = v5 >= 8 ? Lua_ToNumberStrict(a0, 8, 1) : 0.0f;
+            v26 = v190;
+        }
+    }
+    if (v11 >= v24) {
+        if (Func_006af080(a0, v24++) != 1) {  // lua_type
+            v194 = v5 >= 9 ? Lua_ToNumberStrict(a0, 9, 1) : 255.0f;
+            v157 = v194;
+        }
+    }
+    if (v11 >= v24) {
+        if (Func_006af080(a0, v24++) != 1) {  // lua_type
+            v198 = v5 >= 10 ? Lua_ToNumberStrict(a0, 10, 1) : 255.0f;
+            v153 = v198;
+        }
+    }
+    if (v11 >= v24) {
+        if (Func_006af080(a0, v24++) != 1) {  // lua_type
+            v223 = v5 >= 11 ? Lua_ToNumberStrict(a0, 11, 1) : 255.0f;
+            v117 = v223;
+        }
+    }
+    if (v11 >= v24) {
+        if (Func_006af080(a0, v24++) != 1) {  // lua_type
+            v227 = v5 >= 12 ? Lua_ToNumberStrict(a0, 12, 1) : 0.0f;
+            v94 = v227;
+        }
+    }
+    if (v11 >= v24) {
+        if (Func_006af080(a0, v24++) != 1) {  // lua_type
+            v232 = v5 >= 13 ? Lua_ToNumberStrict(a0, 13, 1) : 0.0f;
+            v93 = v232;
+        }
+    }
+    if (v11 >= v24) {
+        if (Func_006af080(a0, v24++) != 1) {  // lua_type
+            v236 = v5 >= 14 ? Lua_ToNumberStrict(a0, 14, 1) : 0.0f;
+            v92 = v236;
+        }
+    }
+    if (v11 >= v24) {
+        if (Func_006af080(a0, v24++) != 1) {  // lua_type
+            v7 = (unsigned char)(v5 >= 15 ? (Lua_ToNumberStrict(a0, 15, 1) != 0.0f) ? 1 : 0 : 0);
+            v21 = v7;
+        }
+    }
+    if (v11 >= v24) {
+        if (Func_006af080(a0, v24++) != 1) {  // lua_type
+            v12 = (unsigned char)(v5 >= 16 ? (Lua_ToNumberStrict(a0, 16, 1) != 0.0f) ? 1 : 0 : 1);
+            v39 = v12;
+        }
+    }
+    if (v11 >= v24) {
+        if (Func_006af080(a0, v24++) != 1) {  // lua_type
+            v25 = (unsigned char)(v5 >= 17 ? (Lua_ToNumberStrict(a0, 17, 1) != 0.0f) ? 1 : 0 : 0);
+            v85 = v25;
+        }
+    }
+    if (v11 >= v24) {
+        if (Func_006af080(a0, v24++) != 1) {  // lua_type
+            v31 = v5 >= 18 ? Lua_ToNumberStrict(a0, 18, 1) : 4e+02f;
+            v38 = v31;
+        }
+    }
+    if (v11 >= v24) {
+        if (Func_006af080(a0, v24++) != 1) {  // lua_type
+            v133 = v5 >= 19 ? (int)Lua_ToNumberStrict(a0, 19, 1) : 0;
+            v34 = v133;
+        }
+    }
+    ((Unk *)&v157)->Func_005061a0(255.0f);
+    ((Unk *)&v94)->Func_005061a0(255.0f);
+    v59 = v59 * 1e+03f;
+    v26 = v26 * 1e+03f;
+    v45 = v34 - 1 ? 0 : 8;
+    v28 = 0;
+    v28 = ((EScriptTextManager *)*(int *)(g_78bc20 + 0x8c88))->AddLine2(v70, (int)&v80, (int)&v102, (int)&v157, (int)&v94, v59, v26, v19, v39, v21, v85, v38, v45);
+    Func_006af700(a0, v28);  // lua_pushid
+    return 1;
+}
+
+// AdjustTextLine_impl
+int Func_005a5ae0(int a0)
+{
+    S8 v236;
+    int v232;
+    float v227;
+    float v223;
+    float v198;
+    float v194;
+    float v190;
+    float v148;
+    float v144;
+    float v140;
+    float v106;
+    float v102;
+    int v96;
+    float v85;
+    float v80;
+    float v43;
+    float v38;
+    float v34;
+    int v24;
+    float v19;
+    float v8;
+    float v157;
+    float v153;
+    float v117;
+    float v113;
+    float v94;
+    float v93;
+    float v92;
+    float v91;
+    float v83;
+    float v70;
+    float v59;
+    float v45;
+    int v39;
+    int v28;
+    int v26;
+    float v21;
+    float v11;
+    float v5;
+
+    v28 = Func_006aef20(a0);  // lua_gettop
+    if (!_lh_checkArgs((lua_State *)a0, 1, 12)) {
+        return 0;
+    }
+    v26 = Func_006af3d0(a0, 1);  // lua_toid
+    v39 = Func_006aef20(a0);  // lua_gettop
+    v24 = 2;
+    v45 = -1.0f;
+    v8 = -1.0f;
+    v11 = -1.0f;
+    v59 = -1.0f;
+    v5 = -1.0f;
+    v70 = -1.0f;
+    v157 = -1.0f;
+    v21 = -1.0f;
+    v43 = -1.0f;
+    v19 = -1.0f;
+    v96 = 0;
+    if (v39 >= v24) {
+        if (Func_006af080(a0, v24++) != 1) {  // lua_type
+            v102 = v28 >= 2 ? Lua_ToNumberStrict(a0, 2, 1) : -1.0f;
+            v45 = v102;
+        }
+    }
+    if (v39 >= v24) {
+        if (Func_006af080(a0, v24++) != 1) {  // lua_type
+            v106 = v28 >= 2 ? Lua_ToNumberStrict(a0, 2, 1) : -1.0f;
+            v8 = v106;
+        }
+    }
+    if (v39 >= v24) {
+        if (Func_006af080(a0, v24++) != 1) {  // lua_type
+            v140 = v28 >= 2 ? Lua_ToNumberStrict(a0, 2, 1) : -1.0f;
+            v11 = v140;
+        }
+    }
+    if (v39 >= v24) {
+        if (Func_006af080(a0, v24++) != 1) {  // lua_type
+            v144 = v28 >= 5 ? Lua_ToNumberStrict(a0, 5, 1) : -1.0f;
+            v59 = v144;
+        }
+    }
+    if (v39 >= v24) {
+        if (Func_006af080(a0, v24++) != 1) {  // lua_type
+            v148 = v28 >= 6 ? Lua_ToNumberStrict(a0, 6, 1) : -1.0f;
+            v5 = v148;
+        }
+    }
+    if (v39 >= v24) {
+        if (Func_006af080(a0, v24++) != 1) {  // lua_type
+            v190 = v28 >= 6 ? Lua_ToNumberStrict(a0, 6, 1) : -1.0f;
+            v70 = v190;
+        }
+    }
+    if (v39 >= v24) {
+        if (Func_006af080(a0, v24++) != 1) {  // lua_type
+            v194 = v28 >= 8 ? Lua_ToNumberStrict(a0, 8, 1) : -1.0f;
+            v157 = v194;
+        }
+    }
+    if (v39 >= v24) {
+        if (Func_006af080(a0, v24++) != 1) {  // lua_type
+            v198 = v28 >= 8 ? Lua_ToNumberStrict(a0, 8, 1) : -1.0f;
+            v21 = v198;
+        }
+    }
+    if (v39 >= v24) {
+        if (Func_006af080(a0, v24++) != 1) {  // lua_type
+            v223 = v28 >= 10 ? Lua_ToNumberStrict(a0, 10, 1) : -1.0f;
+            v43 = v223;
+        }
+    }
+    if (v39 >= v24) {
+        if (Func_006af080(a0, v24++) != 1) {  // lua_type
+            v227 = v28 >= 11 ? Lua_ToNumberStrict(a0, 11, 1) : -1.0f;
+            v19 = v227;
+        }
+    }
+    if (v39 >= v24) {
+        if (Func_006af080(a0, v24++) != 1) {  // lua_type
+            v232 = v28 >= 12 ? Lua_ToStringStrict(a0, 12, 1) : 0;
+            v96 = v232;
+        }
+    }
+    if ((unsigned int)v26 < 0) {
+        return 0;
+    }
+    v38 = v45;
+    v34 = v8;
+    v85 = v11;
+    v80 = v59;
+    v153 = v5;
+    v117 = v70;
+    v113 = v157;
+    v94 = 255.0f;
+    v93 = v21;
+    v92 = v43;
+    v91 = v19;
+    v83 = 255.0f;
+    ((Unk *)&v153)->Func_005061a0(255.0f);
+    ((Unk *)&v93)->Func_005061a0(255.0f);
+    ((EScriptTextManager *)*(int *)(g_78bc20 + 0x8c88))->AdjustLine2(v26, *(EVec2 *)&v38, *(EVec2 *)&v85, *(EVec4 *)&v153, *(EVec4 *)&v93, (const char *)v96);
     return 0;
 }
 

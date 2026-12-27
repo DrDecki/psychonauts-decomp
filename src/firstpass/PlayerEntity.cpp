@@ -187,12 +187,13 @@ struct Unk {
     int Func_005f06c0();
     int Func_005f1c00();
     void Func_005f25c0(int, float);
+    unsigned char Func_005f2600(int);
     int Func_006927c0(int);
     int Func_0069f3b0(int);
     int Func_0069f650(int);
 };
 
-int Func_0040a7c0(int, int, const char *, int);
+int Func_0040a7c0(int, int, const char *, ...);
 int Func_004135c0(int, float, int);
 int Func_0041f450(int, int);
 int Func_005cfee0(int, const char *, int, int, const char *, int, int);
@@ -211,6 +212,15 @@ bool _lh_checkArgs(lua_State *, int, int);
 class Class_005f25c0 : public Unk {
 public:
     void Func_005f25c0(int a0, float a1);
+
+    char pad0[0x130];
+    int m_130;
+    float m_134;
+};
+
+class Class_005f2600 : public Unk {
+public:
+    unsigned char Func_005f2600(int a0);
 
     char pad0[0x130];
     int m_130;
@@ -271,7 +281,7 @@ public:
     int GetTriCache(int);
     bool SafeSetNumCollideSpheres(int);
     int SetFlag(int, int);
-    bool SetRelPosition(int, int);
+    int SetRelPosition(int, int);
 };
 
 class EPhysicsFactory : public Unk {
@@ -1531,6 +1541,13 @@ void Class_005f25c0::Func_005f25c0(int a0, float a1)
     m_130 = a0;
     v5 = *(double *)(g_78bc20 + 0x150);
     m_134 = (float)v5 + a1;
+}
+
+unsigned char Class_005f2600::Func_005f2600(int a0)
+{
+    double v5;
+
+    return ((m_130 == a0) && (v5 = *(double *)(g_78bc20 + 0x150), (float)v5 < m_134)) ? 1 : 0;
 }
 
 inline int Part_005f2920_1(int a100)

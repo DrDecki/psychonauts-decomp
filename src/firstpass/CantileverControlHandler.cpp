@@ -187,7 +187,7 @@ public:
     unsigned char SetAbsPosition(int, int);
     unsigned char SetAbsRotation_0046f400(int, int);
     int SetBase(int, int);
-    bool SetRelPosition(int, int);
+    int SetRelPosition(int, int);
 };
 
 class ESkelAnim : public Unk {

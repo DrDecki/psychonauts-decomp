@@ -15,12 +15,15 @@ struct S44 { int m[11]; };
 struct S48 { int m[12]; };
 struct S56 { int m[14]; };
 struct S60 { int m[15]; };
+struct S32000 { int m[8000]; };
+struct S65536 { int m[16384]; };
 
 __declspec(align(16)) struct A64 { int m[16]; };
 
 // globals, named after their address
 extern S16 g_7914e4_v4;
 extern S16 g_791528_v4;
+extern __int64 g_786ab8_x;
 extern char g_783a3c_c;
 extern char g_783a58_c;
 extern char g_784a60_c;
@@ -30,6 +33,7 @@ extern float g_7021cc_f;
 extern float g_704acc_f;
 extern float g_783a48_f;
 extern int g_780afc;
+extern int g_784a58;
 extern int g_786a68;
 extern int g_786a70;
 extern int g_786a74;
@@ -40,6 +44,7 @@ extern int g_795768;
 extern int g_79576c;
 extern int g_795770;
 extern int g_795868;
+extern unsigned char g_782f01_b;
 extern unsigned char g_786a64_b;
 extern unsigned char g_78ca68_b;
 
@@ -48,13 +53,55 @@ struct D_0045b110 {
     void operator delete(void *p) { _aligned_free(p); }
 };
 
+// virtual functions of classes that are not known yet, the number is the slot in the vtable
+struct V24_ii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual void v19();
+    virtual void v20();
+    virtual void v21();
+    virtual void v22();
+    virtual void v23();
+    virtual int Call(int);
+};
+
+extern "C" __declspec(dllimport) int __stdcall DefWindowProcA(int, int, int, int);
+extern "C" __declspec(dllimport) int __stdcall DestroyWindow(int);
 extern "C" __declspec(dllimport) int __stdcall DispatchMessageA(int);
+extern "C" __declspec(dllimport) int __stdcall GetDriveTypeA(int);
 extern "C" __declspec(dllimport) int __stdcall GetForegroundWindow();
+extern "C" __declspec(dllimport) int __stdcall GetLogicalDriveStringsA(int, int);
 extern "C" __declspec(dllimport) int __stdcall GetModuleHandleA(int, int, int, int);
+extern "C" __declspec(dllimport) int __stdcall GetVolumeInformationA(int, int, int, int, int, int, int, int);
 extern "C" __declspec(dllimport) int __stdcall LoadStringA(int);
+extern "C" __declspec(dllimport) int __stdcall MessageBoxA(int, const char *, const char *, int);
 extern "C" __declspec(dllimport) int __stdcall PeekMessageA(int, int, int, int, int);
+extern "C" __declspec(dllimport) void __stdcall PostQuitMessage(int);
+extern "C" __declspec(dllimport) int __stdcall QueryPerformanceCounter(int);
+extern "C" __declspec(dllimport) int __stdcall QueryPerformanceFrequency(int);
+extern "C" __declspec(dllimport) int __stdcall SendInput(int, int, int);
+extern "C" __declspec(dllimport) int __stdcall SetCursor(int);
+extern "C" __declspec(dllimport) int __stdcall SetErrorMode(int);
 extern "C" __declspec(dllimport) int __stdcall TlsGetValue(int);
 extern "C" __declspec(dllimport) int __stdcall TranslateMessage(int);
+extern "C" __declspec(dllimport) int __stdcall ValidateRect(int, int);
 
 // member functions of any class
 struct Unk {
@@ -111,17 +158,20 @@ struct Unk {
     int Func_00465200(int, int, int);
     int Func_00465290(int);
     int Func_004652f0(int);
+    int Func_005356b0(int, int);
 };
 
 int Func_0045f610(int, int);
 float Func_004649b0(float);
-int Func_00465360();
+void Func_00465360();
 bool Func_00465440();
 unsigned char Func_00465460();
+bool Func_004654e0(int, int, int);
 void Func_00465660(int);
 void Func_00465670(int);
 void Func_00465680(int);
 void Func_00465de0(int);
+int __stdcall Func_00465e00(int, int, int, int);
 int Func_006ed06e(int, int, int);
 int InSight(EVec3 &, EVec3 &, EVec3 &, EVec3 &);
 float NormalizeAngle(float);
@@ -1927,6 +1977,32 @@ int Class_00465290::Func_004652f0(int a0)
     return a0;
 }
 
+void Func_00465360()
+{
+    S8 v39;
+    S28 v28;
+    int v26;
+    S8 v21;
+    S8 v11;
+    int v5;
+
+    v5 = 30;
+    QueryPerformanceCounter((int)&v21);
+    QueryPerformanceFrequency((int)&v11);
+    *(__int64 *)&v39 = *(__int64 *)&v21 + *(__int64 *)&v11 * 30;
+    if (g_786ab8_x >= *(__int64 *)&v39 || g_786ab8_x < *(__int64 *)&v21) {
+        g_786ab8_x = *(__int64 *)&v21 + *(__int64 *)&v11 * 30;
+        *(int *)&v28 = 0;
+        *(int *)((int)&v28 + 4) = 0;
+        *(int *)((int)&v28 + 8) = 0;
+        *(int *)((int)&v28 + 12) = 0;
+        *(int *)((int)&v28 + 16) = 1;
+        *(int *)((int)&v28 + 20) = 0;
+        *(int *)((int)&v28 + 24) = 0;
+        v26 = SendInput(1, (int)&v28, 28);
+    }
+}
+
 bool Func_00465440()
 {
     return (int)(GetForegroundWindow() == g_786a70);
@@ -1954,6 +2030,39 @@ unsigned char Func_00465460()
         }
     }
     return g_786a64_b;
+}
+
+bool Func_004654e0(int a0, int a1, int a2)
+{
+    int v39;
+    S32000 v28;
+    int v26;
+    unsigned char v11;
+    S65536 v5;
+
+    GetLogicalDriveStringsA(0xfffe, (int)&v5);
+    v11 = 0;
+    while (!v11) {
+        v26 = (int)&v5;
+        while (*(char *)v26) {
+            _snprintf((char *)&v28, 8, "Unknown");
+            SetErrorMode(1);
+            GetVolumeInformationA(v26, (int)&v28, 0x7cff, 0, 0, 0, 0, 0);
+            SetErrorMode(0);
+            if (GetDriveTypeA(v26) == 5) {
+                v11 = 1;
+                strncpy((char *)a1, (const char *)v26, a2);
+            }
+            v26 = v26 + strlen((const char *)v26) + 1;
+        }
+        if (!v11) {
+            v39 = MessageBoxA(a0, "Failed to find Psychonauts CD - please insert disc", "Disc Failure", 5);
+            if (v39 == 2) {
+                return false;
+            }
+        }
+    }
+    return true;
 }
 
 void Func_00465660(int a0)
@@ -1993,4 +2102,53 @@ void Func_00465680(int a0)
 void Func_00465de0(int a0)
 {
     _aligned_free((void *)a0);
+}
+
+int __stdcall Func_00465e00(int a0, int a1, int a2, int a3)
+{
+    int v5;
+
+    v5 = 0;
+    switch ((unsigned int)a1) {
+    case 1:
+        break;
+    case 0x10:
+        DestroyWindow(a0);
+        break;
+    case 2:
+        PostQuitMessage(0);
+        break;
+    case 0xf:
+        ValidateRect(a0, 0);
+        break;
+    case 0x102:
+        if (g_784a58 != 0) {
+            ((Unk *)g_784a58)->Func_005356b0(a2, 1);
+        }
+        break;
+    case 0x201:
+        if (!g_782f01_b) {
+            SetCursor(0);
+            if (g_784a58 != 0) {
+                ((V24_ii *)g_784a58)->Call(1);
+            }
+        }
+        break;
+    case 6:
+        if (a2 == 0) {
+            SetCursor(0);
+            if (g_784a58 != 0) {
+                ((V24_ii *)g_784a58)->Call(0);
+            }
+        }
+        break;
+    case 0x112:
+        if (a2 != 0xf140 && a2 != 0xf170) {
+            v5 = DefWindowProcA(a0, a1, a2, a3);
+        }
+        break;
+    default:
+        v5 = DefWindowProcA(a0, a1, a2, a3);
+    }
+    return v5;
 }

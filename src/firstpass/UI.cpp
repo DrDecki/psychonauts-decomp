@@ -294,6 +294,8 @@ struct Unk {
     int Func_0045a480(int, int);
     int Func_00484550(int, int);
     int Func_00485280();
+    int Func_004c57a0(int);
+    int Func_004cfe20(int, int, int);
     float Func_0052aca0();
     int Func_00616050();
     int Func_00616060();
@@ -318,11 +320,14 @@ struct Unk {
     int Func_006224d0();
     int Func_006226a0(float, float);
     int Func_00622f00();
+    int Func_00622f60();
     int Func_006230c0();
+    int Func_00623130();
     int Func_006232a0();
     int Func_00623320();
     int Func_006233a0();
     int Func_00623830();
+    int Func_00623870();
     int Func_00623980();
     int Func_00623a10();
     int Func_00623a80();
@@ -357,8 +362,8 @@ struct Unk {
     int Func_00626ab0();
     void Func_00626cb0(int);
     int Func_00626ce0(int);
-    int Func_00626d20(int);
-    int Func_00626db0(int);
+    void Func_00626d20(int);
+    void Func_00626db0(int);
     int Func_00626e40();
     void Func_00626ef0();
     int Func_00692760(int);
@@ -509,9 +514,14 @@ class Class_00626870 : public Unk {
 public:
     void Func_00626870(int a0);
     int Func_00626930(int a0);
+    void Func_00626d20(int a0);
 
-    char pad0[0x18];
+    char pad0[0x10];
+    int m_10;
+    int m_14;
     int m_18;
+    char pad1c[0x4];
+    int m_20;
 };
 
 class Class_006268a0 : public Unk {
@@ -573,9 +583,14 @@ class Class_00626cb0 : public Unk {
 public:
     void Func_00626cb0(int a0);
     int Func_00626ce0(int a0);
+    void Func_00626db0(int a0);
 
-    char pad0[0x18];
+    char pad0[0x10];
+    int m_10;
+    int m_14;
     int m_18;
+    char pad1c[0x4];
+    int m_20;
 };
 
 class Class_00626e40 : public Unk {
@@ -641,13 +656,13 @@ public:
     int Construct();
     int Destruct();
     void Startup();
+    void phaseSlideOnScreen();
     void phaseDisplay();
     void phaseFadeText();
     void ClearGoal();
     void Render();
     void AddGoal(const char *str);
     int AddGoal(int);
-    int phaseSlideOnScreen();
 
     float m_0;
     float m_4;
@@ -822,15 +837,15 @@ public:
     int Construct();
     int Destruct();
     void Startup();
+    void phaseSlideOnScreen();
     void phaseDisplay();
+    void phaseSlideToJournal();
     void phaseShowJournal();
     void phaseHideJournal();
     void ClearGoal();
     void Render();
     void AddGoal(const char *str);
     int AddGoal(int);
-    int phaseSlideOnScreen();
-    int phaseSlideToJournal();
 
     float m_0;
     float m_4;
@@ -893,6 +908,7 @@ public:
     int Construct();
     void InitLevel();
     void SetQuickPowerButton(int a0);
+    void ProgramButton(int a0);
     void ActivatePower(int a0);
     void ButtonPressed(int a0, int a1);
     void animateButtons();
@@ -900,16 +916,33 @@ public:
 
     char pad0[0x4];
     float m_4;
-    char pad8[0x18];
+    float m_8;
+    float m_c;
+    char pad10[0x8];
+    float m_18;
+    float m_1c;
     int m_20;
     float m_24;
-    char pad28[0xc];
+    char pad28[0x1];
+    unsigned char m_29;
+    char pad2a[0x2];
+    float m_2c;
+    float m_30;
     int m_34;
     float m_38;
-    char pad3c[0xc];
+    char pad3c[0x1];
+    unsigned char m_3d;
+    char pad3e[0x2];
+    float m_40;
+    float m_44;
     int m_48;
     float m_4c;
-    char pad50[0x24];
+    char pad50[0x1];
+    unsigned char m_51;
+    char pad52[0x2];
+    S8 m_54;
+    S8 m_5c;
+    char pad64[0x10];
     unsigned char m_74;
     unsigned char m_75;
     char pad76[0x2];
@@ -3913,6 +3946,43 @@ void EPersistentHUD::SetQuickPowerButton(int a0)
     }
 }
 
+// EPersistentHUD::ProgramButton(QUICKPICK)
+void EPersistentHUD::ProgramButton(int a0)
+{
+    float v26;
+    float v21;
+    int v11;
+    S12 v5;
+
+    ((Unk *)*(int *)(g_78bc20 + 0x823c))->Func_004c57a0((int)&v5);
+    ((Unk *)((GameApp *)g_78bc20)->GetRenderCamera())->Func_004cfe20((int)&v26, (int)&v5, 0);
+    v26 = v26 - 32.0f;
+    v21 = v21 - 32.0f;
+    *(S12 *)((int)this + 8) = *(S12 *)&v26;
+    m_74 = 1;
+    m_78 = 0.0f;
+    m_80 = a0;
+    m_54 = *(S8 *)&(EVec2(m_8 - 1e+02f, m_c - 2e+02f));
+    if (a0 == 1) {
+        m_5c = *(S8 *)&(EVec2(m_18, m_1c));
+        m_29 = 1;
+        m_24 = 0.0f;
+        m_7c = 0.8f;
+    }
+    if (a0 == 0) {
+        m_5c = *(S8 *)&(EVec2(m_2c, m_30));
+        m_3d = 1;
+        m_38 = 0.0f;
+        m_7c = 0.8f;
+    }
+    if (a0 == 2) {
+        m_5c = *(S8 *)&(EVec2(m_40, m_44));
+        m_51 = 1;
+        m_4c = 0.0f;
+        m_7c = 1.0f;
+    }
+}
+
 // EPersistentHUD::ActivatePower(QUICKPICK)
 void EPersistentHUD::ActivatePower(int a0)
 {
@@ -4278,6 +4348,33 @@ void ENewGoalDisplay::Startup()
     m_60 = ((V8_is *)*(int *)(g_78bc20 + 0x198))->Call("GoalSlide");
 }
 
+// ENewGoalDisplay::phaseSlideOnScreen()
+void ENewGoalDisplay::phaseSlideOnScreen()
+{
+    float v39;
+    EVec2 v28;
+    EVec2 v21;
+    float v5;
+
+    if (!m_65 && !m_66) {
+        m_65 = 1;
+        ((V11_iiii *)*(int *)(g_78bc20 + 0x198))->Call(m_5c, 0, 0);
+    }
+    m_66 = 0;
+    v39 = 3e+02f;
+    m_0 = m_0 + RetF(*(float *)(g_78bc20 + 0x14c) * 1e+03f);
+    v28.Set(0.0f - m_3c, 1.1e+02f);
+    v21.Set(3.2e+02f, 1.1e+02f);
+    v5 = m_0 / v39;
+    if (v5 > 1.0f) {
+        v5 = 1.0f;
+    }
+    m_24 = *(S8 *)&(v28 + v5 * (v21 - v28));
+    if (v5 == 1.0f) {
+        m_c = 1;
+    }
+}
+
 // ENewGoalDisplay::phaseDisplay()
 void ENewGoalDisplay::phaseDisplay()
 {
@@ -4290,6 +4387,35 @@ void ENewGoalDisplay::phaseDisplay()
     if (v5 > 1.0f) {
         v5 = 1.0f;
         m_c = 2;
+    }
+}
+
+// ENewGoalDisplay::phaseSlideToJournal()
+void ENewGoalDisplay::phaseSlideToJournal()
+{
+    float v39;
+    EVec2 v28;
+    EVec2 v21;
+    float v5;
+
+    if (!m_64) {
+        m_64 = 1;
+        ((V11_iiii *)*(int *)(g_78bc20 + 0x198))->Call(m_60, 0, 0);
+    }
+    v39 = 4e+02f;
+    m_0 = m_0 + RetF(*(float *)(g_78bc20 + 0x14c) * 1e+03f);
+    v28.Set(3.2e+02f, 1.1e+02f);
+    v21.Set(m_3c + 365.0f, 1.1e+02f);
+    v5 = m_0 / v39;
+    if (v5 > 1.0f) {
+        v5 = 1.0f;
+    }
+    m_24 = *(S8 *)&(v28 + v5 * (v21 - v28));
+    m_58 = 1.0f - v5;
+    m_38 = 1.0f - v5;
+    if (v5 == 1.0f) {
+        m_8 = 0.0f;
+        m_c = 4;
     }
 }
 
@@ -4374,13 +4500,13 @@ void ENewGoalDisplay::Render()
     }
     switch (m_c) {
     case 0:
-        phaseSlideOnScreen();
+        Func_00622f60();  // ENewGoalDisplay::phaseSlideOnScreen()
         break;
     case 1:
         Func_006230c0();  // ENewGoalDisplay::phaseDisplay()
         break;
     case 3:
-        phaseSlideToJournal();
+        Func_00623130();  // ENewGoalDisplay::phaseSlideToJournal()
         break;
     case 2:
         Func_006232a0();  // ENewGoalDisplay::phaseShowJournal()
@@ -4487,6 +4613,28 @@ void ECompletedGoalDisplay::Startup()
     m_58 = ((V8_is *)*(int *)(g_78bc20 + 0x198))->Call("GoalScratch");
 }
 
+// ECompletedGoalDisplay::phaseSlideOnScreen()
+void ECompletedGoalDisplay::phaseSlideOnScreen()
+{
+    float v39;
+    EVec2 v28;
+    EVec2 v21;
+    float v5;
+
+    v39 = 3e+02f;
+    m_0 = m_0 + RetF(*(float *)(g_78bc20 + 0x14c) * 1e+03f);
+    v28.Set(0.0f - m_38, 115.0f);
+    v21.Set(3.2e+02f, 115.0f);
+    v5 = m_0 / v39;
+    if (v5 > 1.0f) {
+        v5 = 1.0f;
+    }
+    m_20 = *(S8 *)&(v28 + v5 * (v21 - v28));
+    if (v5 == 1.0f) {
+        m_c = 1;
+    }
+}
+
 // ECompletedGoalDisplay::phaseDisplay()
 void ECompletedGoalDisplay::phaseDisplay()
 {
@@ -4569,7 +4717,7 @@ void ECompletedGoalDisplay::Render()
     }
     switch (m_c) {
     case 0:
-        phaseSlideOnScreen();
+        Func_00623870();  // ECompletedGoalDisplay::phaseSlideOnScreen()
         break;
     case 1:
         Func_00623980();  // ECompletedGoalDisplay::phaseDisplay()
@@ -5573,6 +5721,42 @@ int Class_00626cb0::Func_00626ce0(int a0)
         }
     }
     return 0;
+}
+
+void Class_00626870::Func_00626d20(int a0)
+{
+    int v5;
+
+    *(int *)a0 = 0;
+    v5 = *(int *)a0 & 0xffff;
+    if (v5 < m_20) {
+        m_20 = v5;
+    }
+    if (v5 == m_14) {
+        do {
+            a0 = a0 - 16;
+            m_14 = m_14 - 1;
+        } while (m_14 >= 0 && !Bool((int)(*(int *)a0 != 0)));
+    }
+    m_10 = m_10 - 1;
+}
+
+void Class_00626cb0::Func_00626db0(int a0)
+{
+    int v5;
+
+    *(int *)a0 = 0;
+    v5 = *(int *)a0 & 0xffff;
+    if (v5 < m_20) {
+        m_20 = v5;
+    }
+    if (v5 == m_14) {
+        do {
+            a0 = a0 - 52;
+            m_14 = m_14 - 1;
+        } while (m_14 >= 0 && !Bool((int)(*(int *)a0 != 0)));
+    }
+    m_10 = m_10 - 1;
 }
 
 int Class_00626e40::Func_00626e40()

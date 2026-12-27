@@ -2,12 +2,17 @@
 
 #include "firstpass.h"
 
+struct S12 { int m[3]; };
 struct S20 { int m[5]; };
 struct S24 { int m[6]; };
 struct S36 { int m[9]; };
+struct S52 { int m[13]; };
 
 // globals, named after their address
 extern char g_791490_c;
+extern float g_71c80c_f;
+extern float g_71c814_f;
+extern float g_71c824_f;
 extern int g_71c970_a[];
 extern int g_71ca20_a[];
 extern int g_7914a8;
@@ -718,6 +723,7 @@ extern "C" __declspec(dllimport) int __stdcall LeaveCriticalSection(int);
 
 // member functions of any class
 struct Unk {
+    int Func_004d4d90(int);
     int Func_0067a9e0(int, int, int);
     int Func_0067a9f0(int, int, int);
     int Func_0067adb0(int, int, int);
@@ -731,10 +737,10 @@ struct Unk {
     int Func_00683c30();
     void Func_00683da0();
     void Func_00683de0();
-    int Func_00684040(int);
+    void Func_00684040(int);
     int Func_006840e0(int);
-    int Func_006842f0(int);
-    int Func_00684570(int);
+    void Func_006842f0(int);
+    void Func_00684570(int);
     int Func_00684610(int);
     int Func_00684640(int);
     int Func_00684680(int);
@@ -753,6 +759,7 @@ int Func_00689060(int);
 int Func_00689130(int);
 int Func_00689420(int);
 int Func_006ed156(int, int, int);
+float NormalizeAngle(float);
 
 class Class_0067a9e0 : public Unk {
 public:
@@ -837,6 +844,17 @@ public:
     int m_c;
 };
 
+class Class_00684040 : public Unk {
+public:
+    void Func_00684040(int a0);
+
+    char pad0[0x10];
+    int m_10;
+    int m_14;
+    char pad18[0x8];
+    int m_20;
+};
+
 class Class_006840e0 : public Unk {
 public:
     int Func_006840e0(int a0);
@@ -844,6 +862,28 @@ public:
 
     char pad0[0x18];
     int m_18;
+};
+
+class Class_006842f0 : public Unk {
+public:
+    void Func_006842f0(int a0);
+
+    char pad0[0x10];
+    int m_10;
+    int m_14;
+    char pad18[0x8];
+    int m_20;
+};
+
+class Class_00684570 : public Unk {
+public:
+    void Func_00684570(int a0);
+
+    char pad0[0x10];
+    int m_10;
+    int m_14;
+    char pad18[0x8];
+    int m_20;
 };
 
 class Class_00684610 : public Unk {
@@ -872,6 +912,7 @@ public:
 
 class ERenderer : public Unk {
 public:
+    static int CreateIndexBuffer(int a0, unsigned int a1);
     int LockIndexBuffer(unsigned int a0, unsigned int a1, unsigned int a2, unsigned int a3);
     int UnlockIndexBuffer(unsigned int a0);
     int GetIndexBufferCount(unsigned int a0);
@@ -959,6 +1000,61 @@ public:
     int m_28;
     int m_2c;
 };
+
+inline void Part_00682c10_1(float &a100, float &a101, float &a102, float a200)
+{
+    if ((unsigned char)(a200 <= RetF(g_71c80c_f * g_71c80c_f) ? 1 : 0)) {
+        a100 = 0.0f;
+        a101 = 0.0f;
+        a102 = 1.0f;
+    }
+}
+
+// ERenderer::CreateIndexBuffer(unsigned int, unsigned int)
+int ERenderer::CreateIndexBuffer(int a0, unsigned int a1)
+{
+    float v157;
+    float v153;
+    S52 v117;
+    float v113;
+    int v94;
+    float v93;
+    float v92;
+    float v91;
+    float v83;
+    float v70;
+    float v59;
+    int v45;
+    int v39;
+    float v28;
+    float v26;
+    float v21;
+    float v11;
+    float v5;
+
+    v70 = 1.5f;
+    v45 = (int)a1 & 15;
+    v39 = ((int)a1 & 240) >> 4;
+    v83 = (float)v45 / 16.0f;
+    v28 = (float)v39 / 16.0f;
+    v5 = v83 * g_71c814_f;
+    if (v39 & 1) {
+        v5 = NormalizeAngle((g_71c814_f / 32.0f + v5));
+    }
+    v113 = RetF((float)(pow(v28, v70)));
+    v59 = (1.0f - v113) * g_71c824_f;
+    v93 = 1.0f;
+    v92 = v5;
+    v91 = v59;
+    ((Unk *)&v93)->Func_004d4d90((int)&v26);
+    v153 = v21;
+    v21 = v11;
+    v11 = v153;
+    v157 = K(v59 - g_71c824_f);
+    Part_00682c10_1(v26, v21, v11, v157 * v157);
+    *(S12 *)a0 = *(S12 *)&v26;
+    return a0;
+}
 
 int Class_00682d70::Func_00682d70(int a0, int a1)
 {
@@ -1587,6 +1683,27 @@ int EVertexPool::Unlock()
     return 0;
 }
 
+void Class_00684040::Func_00684040(int a0)
+{
+    int v5;
+
+    *(int *)a0 = 0;
+    if ((K(0) & 1)) {
+        _aligned_free((void *)a0);
+    }
+    v5 = *(int *)a0 & 0xffff;
+    if (v5 < m_20) {
+        m_20 = v5;
+    }
+    if (v5 == m_14) {
+        do {
+            a0 = a0 - 20;
+            m_14 = m_14 - 1;
+        } while (m_14 >= 0 && !Bool((int)(*(int *)a0 != 0)));
+    }
+    m_10 = m_10 - 1;
+}
+
 int Class_006840e0::Func_006840e0(int a0)
 {
     int v5;
@@ -1650,6 +1767,27 @@ int EVertexPool::Release()
     return 0;
 }
 
+void Class_006842f0::Func_006842f0(int a0)
+{
+    int v5;
+
+    *(int *)a0 = 0;
+    if ((K(0) & 1)) {
+        _aligned_free((void *)a0);
+    }
+    v5 = *(int *)a0 & 0xffff;
+    if (v5 < m_20) {
+        m_20 = v5;
+    }
+    if (v5 == m_14) {
+        do {
+            a0 = a0 - 36;
+            m_14 = m_14 - 1;
+        } while (m_14 >= 0 && !Bool((int)(*(int *)a0 != 0)));
+    }
+    m_10 = m_10 - 1;
+}
+
 // EVertexPool::PostReset()
 int EVertexPool::PostReset()
 {
@@ -1703,6 +1841,27 @@ int EVertexPool::PostReset()
         return *(int *)v11;
     }
     return 0;
+}
+
+void Class_00684570::Func_00684570(int a0)
+{
+    int v5;
+
+    *(int *)a0 = 0;
+    if ((K(0) & 1)) {
+        _aligned_free((void *)a0);
+    }
+    v5 = *(int *)a0 & 0xffff;
+    if (v5 < m_20) {
+        m_20 = v5;
+    }
+    if (v5 == m_14) {
+        do {
+            a0 = a0 - 24;
+            m_14 = m_14 - 1;
+        } while (m_14 >= 0 && !Bool((int)(*(int *)a0 != 0)));
+    }
+    m_10 = m_10 - 1;
 }
 
 int Class_00684610::Func_00684610(int a0)

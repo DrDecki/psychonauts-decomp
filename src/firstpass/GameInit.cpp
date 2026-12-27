@@ -219,7 +219,9 @@ struct Unk {
     int Func_00508af0();
     int Func_00508b20(int, int);
     void Func_00508b20(int, unsigned char);
+    int Func_00509cd0();
     void Func_00509d20();
+    int Func_00509d50();
     int Func_0050aae0();
     int Func_0050ab50();
     void Func_0050abb0();
@@ -253,18 +255,17 @@ public:
     int m_0;
 };
 
-class Class_004ed170 : public Unk {
-public:
-    void Func_00508b20(int a0, unsigned char a1);
-    void Func_00509d20();
-
-    char pad0[0x9e04];
-    int m_9e04;
-};
-
 class Class_00508af0 : public Unk {
 public:
     int Func_00508af0();
+};
+
+class Class_00508b20 : public Unk {
+public:
+    void Func_00508b20(int a0, unsigned char a1);
+
+    char pad0[0x9e04];
+    int m_9e04;
 };
 
 class Class_0050aae0 : public Unk {
@@ -477,6 +478,10 @@ class EScriptVM : public Unk {
 public:
     static unsigned char CallFunctionf(int, const char *, const char *, const char *);
     int Destruct();
+    int DoFile(const char *, int);
+    int Initialise();
+    bool ReadPackFile_005cd2c0(const char *, int);
+    int Shutdown();
 };
 
 class ESlideshowControlHandler : public Unk {
@@ -505,6 +510,9 @@ public:
     bool IsInitialized(EGameSubsystem a0);
     static int InitLua();
     int InitLua2();
+    int Func_00509cd0();
+    void Func_00509d20();
+    int Func_00509d50();
     int InitControlHandlers();
     int ShutdownControlHandlers();
     int InitEntities();
@@ -754,7 +762,7 @@ int Class_00508af0::Func_00508af0()
     return ((Unk *)((int)this + 56))->Func_0050ab50();
 }
 
-void Class_004ed170::Func_00508b20(int a0, unsigned char a1)
+void Class_00508b20::Func_00508b20(int a0, unsigned char a1)
 {
     if (a1) {
         m_9e04 = m_9e04 | a0;
@@ -855,11 +863,28 @@ int GameApp::InitLua2()
     return (int)this;
 }
 
-void Class_004ed170::Func_00509d20()
+int GameApp::Func_00509cd0()
+{
+    ((EScriptVM *)((int)this + 0x9a34))->Initialise();
+    ((EScriptVM *)((int)this + 0x9a34))->ReadPackFile_005cd2c0("common", 1);
+    ((EScriptVM *)((int)this + 0x9a34))->DoFile("scripts/boot.lua", 0);
+    return Func_00508b20(2, 1);
+}
+
+void GameApp::Func_00509d20()
 {
     unsigned char v5;
 
     v5 = EScriptVM::CallFunctionf((int)this + 0x9a34, "run_hook", "s", "startup");
+}
+
+int GameApp::Func_00509d50()
+{
+    unsigned char v5;
+
+    v5 = EScriptVM::CallFunctionf((int)this + 0x9a34, "run_hook", "s", "shutdown");
+    ((EScriptVM *)((int)this + 0x9a34))->Shutdown();
+    return Func_00508b20(2, 0);
 }
 
 // GameApp::InitControlHandlers()

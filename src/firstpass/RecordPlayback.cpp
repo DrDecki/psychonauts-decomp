@@ -2,10 +2,15 @@
 
 #include "firstpass.h"
 
+struct S8 { int m[2]; };
+struct S12 { int m[3]; };
 struct S248 { int m[62]; };
 struct S256 { int m[64]; };
 
 // globals, named after their address
+extern char g_703640_c;
+extern char g_703650_c;
+extern char g_705284_c;
 extern char g_793528_c;
 extern char g_793f00_c;
 extern char g_7948d8_c;
@@ -18,6 +23,9 @@ extern int g_7952a4;
 extern int g_7952a8;
 
 // virtual functions of classes that are not known yet, the number is the slot in the vtable
+struct V0_isii {
+    virtual int Call(const char *, int, int);
+};
 struct V0_iiii {
     virtual int Call(int, int, int);
 };
@@ -39,6 +47,7 @@ struct V3_iii {
 
 // member functions of any class
 struct Unk {
+    float Func_004134e0();
     int Func_004ffa40(int, int);
     int Func_0054d3c0();
     void Func_0054d820(unsigned char);
@@ -70,6 +79,11 @@ public:
     int ResetAllEntityFrameCount();
 };
 
+class EFileStream : public Unk {
+public:
+    int Destruct();
+};
+
 class EGoalSheet : public Unk {
 public:
     int JournalClearAllGoals();
@@ -98,20 +112,24 @@ public:
     int reset();
     void initRandomInterfaceLogs(const char *str, bool a1);
     void AttractModePlaybackUseSavedGame(const char *str);
+    void initPlaybackAttractMode(const char *str);
     int AttractModePlayback(const char *str);
     bool resetDartTable();
     void InitPlayback(const char *str, bool a1);
     void Close();
     void RecordArbitrary(unsigned char *a0, int a1);
     void PlaybackArbitrary(unsigned char *a0, int a1);
+    void Record(const Input &input, int a1);
     void StopRecording();
     void StopPlayback();
     void xtraRecord(unsigned char *a0, int a1);
     void xtraPlayback(unsigned char *a0, int a1);
-    int initPlaybackAttractMode(const char *);
+    int initPlaybackAttractMode(int);
     int initRecordAttractMode(const char *);
     void Part_0054c2c0_1();
     void Part_0054c2c0_2(float &v5);
+    void Part_0054c900_1();
+    void Part_0054c900_2(int a100, double a101);
 
     int m_0;
     char pad4[0x1];
@@ -158,6 +176,7 @@ public:
 
 class GameApp : public Unk {
 public:
+    int GetCurrentCamera();
     int ReturnToStartMenu();
 };
 
@@ -329,14 +348,78 @@ void ERecordPlayback::AttractModePlaybackUseSavedGame(const char *str)
     if (v26 != 0) {
         *(unsigned char *)v26 = 0;
     }
-    initPlaybackAttractMode((const char *)&v21);
+    initPlaybackAttractMode((int)&v21);
     ((ELoadSaveGame *)*(int *)(g_78bc20 + 0x8c80))->AttractModeLoadTable(str);
+}
+
+inline void ERecordPlayback::Part_0054c900_1()
+{
+    int v94;
+    int v93;
+    v94 = g_78bc20 + 0x190;
+    v93 = m_120;
+    ((V2_iii *)v93)->Call(v94, K(4) * K(1));
+}
+
+inline void ERecordPlayback::Part_0054c900_2(int a100, double a101)
+{
+    *(double *)(a100 + 0x150) = a101;
+}
+
+// ERecordPlayback::initPlaybackAttractMode(char const*)
+void ERecordPlayback::initPlaybackAttractMode(const char *str)
+{
+    int v91;
+    int v83;
+    int v70;
+    int v59;
+    S256 v45;
+    S256 v39;
+    int v26;
+    S256 v21;
+    int v11;
+    float v5;
+
+    if (str == 0) {
+        return;
+    }
+    m_8 = m_8 + 1;
+    if (m_19 == 1) {
+        Func_0054d910();  // ERecordPlayback::StopRecording()
+    }
+    Func_0054d3c0();  // ERecordPlayback::Close()
+    _snprintf((char *)(int)&v39, 255, "d:\\workresource\\InputRecord\\%s_RlsBuild.paf", (int)str);
+    *(char *)((char *)&v39 + 254) = 0;
+    m_120 = ((V0_iiii *)g_781d90)->Call((int)&v39, 0x400, 9);
+    m_0 = ((V0_isii *)g_781d90)->Call("RecLog.txt", 0xb00, 4);
+    if (m_120 == 0) {
+        return;
+    } else {
+        m_1a = 1;
+    }
+    v26 = 0;
+    v59 = m_120;
+    ((V2_iii *)v59)->Call((int)&v26, K(4) * K(1));
+    v83 = v26;
+    v70 = m_120;
+    ((V2_iii *)v70)->Call((int)&v21, K(1) * v83);
+    ((unsigned char *)&v21)[v26] = 0;
+    _snprintf((char *)(int)&v45, 255, "workresource\\levels\\%s", (int)&v21);
+    *(char *)((char *)&v45 + 254) = 0;
+    ((unsigned char *)&v21)[v26] = 0;
+    v5 = 0.0f;
+    v91 = m_120;
+    ((V2_iii *)v91)->Call((int)&v5, K(4) * K(1));
+    Part_0054c900_2(g_78bc20, KD(v5));
+    Part_0054c900_1();
+    m_17 = 1;
+    reset();
 }
 
 // ERecordPlayback::AttractModePlayback(char const*)
 int ERecordPlayback::AttractModePlayback(const char *str)
 {
-    initPlaybackAttractMode(str);
+    initPlaybackAttractMode((int)str);
     m_5 = 1;
     return ((Unk *)g_78bc20)->Func_004ffa40((int)str, 0);
 }
@@ -515,6 +598,61 @@ void ERecordPlayback::PlaybackArbitrary(unsigned char *a0, int a1)
         v5 = m_120;
         ((V2_iii *)v5)->Call((int)a0, a1);
     }
+}
+
+// ERecordPlayback::Record(Input const&, float)
+void ERecordPlayback::Record(const Input &input, int a1)
+{
+    S8 v34;
+    int v24;
+    S8 v19;
+    int v8;
+    int v157;
+    int v153;
+    S12 v117;
+    float v113;
+    S12 v94;
+    float v93;
+    int v92;
+    int v91;
+    int v83;
+    unsigned char v70;
+    unsigned char v59;
+    unsigned char v45;
+    unsigned char v39;
+    int v28;
+    unsigned char v26;
+    unsigned char v21;
+    unsigned char v11;
+    unsigned char v5;
+
+    if (m_14 == 1 || m_120 == 0) {
+        Func_0054d3c0();  // ERecordPlayback::Close()
+        m_19 = 0;
+        m_14 = 0;
+        m_18 = 0;
+        return;
+    }
+    v153 = m_120;
+    v92 = (int)&g_703650_c;
+    v91 = 1;
+    v70 = 0;
+    v92 = (int)&g_703640_c;
+    v28 = v153;
+    v26 = (K(0) - 1 ? 0 : 1);
+    v92 = (int)&g_705284_c;
+    (((Unk *)&v92)->**(int (Unk::**)(int, int))&*(int *)(v92 + 8))((int)&a1, 4);
+    (((Unk *)&v92)->**(int (Unk::**)(int, int))&*(int *)(v92 + 8))((int)&input, 128);
+    v157 = *(int *)(g_78bc20 + 0x818c);
+    v8 = *(int *)(v157 + 16);
+    *(S12 *)&v94 = *(S12 *)(v8 + 64);
+    v93 = ((Unk *)&v94)->Func_004134e0();  // EVec3::Length
+    Func_0054d620((int)&v92, (int)&v93);
+    v24 = ((GameApp *)g_78bc20)->GetCurrentCamera();
+    *(S12 *)&v117 = *(S12 *)(v24 + 8);
+    v113 = ((Unk *)&v117)->Func_004134e0();  // EVec3::Length
+    Func_0054d620((int)&v92, (int)&v113);
+    ((EFileStream *)&v92)->Destruct();
 }
 
 int Func_0054d620(int a0, int a1)

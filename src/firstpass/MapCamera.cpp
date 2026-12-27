@@ -6,6 +6,8 @@ struct S8 { int m[2]; };
 struct S12 { int m[3]; };
 struct S16 { int m[4]; };
 struct S24 { int m[6]; };
+struct S64 { int m[16]; };
+struct S512 { int m[128]; };
 
 __declspec(align(16)) struct A64 { int m[16]; };
 
@@ -118,6 +120,7 @@ struct Unk {
     int Func_0040af40(int, int);
     int Func_0040afb0();
     int Func_0040ba30(const char *, int);
+    int Func_0040ba30(int, int);
     int Func_0040bb00();
     int Func_004130b0(int);
     int Func_00413150(float);
@@ -608,6 +611,25 @@ bool Func_00534700()
         }
     }
     return false;
+}
+
+bool Func_005347c0(int a0, int a1)
+{
+    S64 v26;
+    int v21;
+    int v11;
+    S512 v5;
+
+    v21 = GetModuleHandleA("ntdll.dll");
+    v11 = GetProcAddress(v21, "TGGetNativePath");
+    if (v11 == 0) {
+        return false;
+    }
+    if (!((bool (__stdcall *)(int, int, int))v11)(a0, (int)&v5, 0x200)) {
+        return false;
+    }
+    ((Unk *)a1)->Func_0040ba30((int)&v5, -1);
+    return true;
 }
 
 unsigned char Func_00534840(int a0)

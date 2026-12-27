@@ -10,10 +10,48 @@ struct S32 { int m[8]; };
 struct S36 { int m[9]; };
 struct S60 { int m[15]; };
 struct S72 { int m[18]; };
+struct S128 { int m[32]; };
+struct S4096 { int m[1024]; };
 
 // globals, named after their address
 extern S12 g_783a3c_v3;
+extern int g_786a70;
+extern int g_786a74;
+extern int g_786a78;
+extern int g_786a7c;
 extern int g_78bc20;
+
+// virtual functions of classes that are not known yet, the number is the slot in the vtable
+struct W2_i {
+    virtual void v0();
+    virtual void v1();
+    virtual int __stdcall Call();
+};
+struct W16_ii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual int __stdcall Call(int);
+};
+
+extern "C" __declspec(dllimport) int __stdcall ExitProcess(int);
+extern "C" __declspec(dllimport) int __stdcall GetModuleHandleA(int, int, int, int);
+extern "C" __declspec(dllimport) int __stdcall LoadStringA(int);
+extern "C" __declspec(dllimport) int __stdcall MessageBoxA(int, int, int, int);
+extern "C" __declspec(dllimport) int __stdcall ShowWindow(int, int);
 
 // member functions of any class
 struct Unk {
@@ -30,6 +68,8 @@ struct Unk {
 int Func_004135c0(int, float, int);
 int Func_0045f450(int, int);
 int Func_0045f610();
+unsigned char Func_00465460();
+int Func_004657e0(int);
 int Func_006ed06e(int, int, int);
 
 class EListBase : public Unk {
@@ -320,4 +360,67 @@ bool ENavMesh::IsReachable_0045e850(ENavQuery *navQuery)
         }
         return false;
     }
+}
+
+int Func_004657e0(int a0)
+{
+    int v8;
+    int v157;
+    int v153;
+    int v117;
+    int v113;
+    int v94;
+    int v93;
+    int v92;
+    int v91;
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    S128 v26;
+    S4096 v21;
+    int v11;
+    int v5;
+
+    v5 = a0;
+    v28 = 100;
+    switch (g_786a7c) {
+    case 1:
+        v5 = v5 + 100;
+        v28 = v28 + 100;
+        break;
+    case 2:
+        v5 = v5 + 200;
+        v28 = v28 + 200;
+    }
+    if (g_786a78 != 0) {
+        v8 = 0;
+        v157 = 0;
+        v153 = 0;
+        v117 = 0;
+        v113 = 0;
+        v94 = 0;
+        v93 = 1;
+        v92 = g_786a70;
+        v91 = 1;
+        v83 = 0;
+        v70 = 0;
+        v59 = 0;
+        v45 = 0;
+        v39 = -0x80000000;
+        ((W16_ii *)g_786a78)->Call((int)&v8);
+        ((W2_i *)g_786a78)->Call();
+        g_786a78 = 0;
+    }
+    if (g_786a74 != 0) {
+        ((W2_i *)g_786a74)->Call();
+    }
+    ShowWindow(g_786a70, 0);
+    Func_00465460();
+    LoadStringA(GetModuleHandleA(0, v28, (int)&v26, 128));
+    LoadStringA(GetModuleHandleA(0, v5, (int)&v21, 0x1000));
+    MessageBoxA(g_786a70, (int)&v21, (int)&v26, 0);
+    return ExitProcess(1);
 }

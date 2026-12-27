@@ -24,6 +24,7 @@ struct Unk {
     int Func_0047e110(float, float, float);
     int Func_00491cb0();
     int Func_00492720();
+    int Func_00492b70(int);
     int Func_00492bc0(int);
     int Func_00492ce0(int);
     void Func_00492d30();
@@ -43,6 +44,14 @@ public:
     char pad0[0xac];
     unsigned char m_ac;
     unsigned char m_ad;
+};
+
+class Class_00492b70 : public Unk {
+public:
+    int Func_00492b70(int a0);
+
+    char pad0[0xa8];
+    int m_a8;
 };
 
 class Class_00492bc0 : public Unk {
@@ -363,6 +372,16 @@ void EJoint::Pose(const EVec3 *vec3, const EVec3 *vec3_2, const EMat4 &mat4)
     for (; v24 != 0; v24 = ((EJoint *)v24)->GetSibling()) {
         ((EJoint *)v24)->Pose((int)vec3, v94, (int)this);
     }
+}
+
+int Class_00492b70::Func_00492b70(int a0)
+{
+    A64 v5;
+
+    v5 = *(A64 *)this;
+    ((Unk *)((int)&v5 + 0x30))->Func_00492ce0(m_a8 + 0x14);
+    *(A64 *)a0 = v5;
+    return a0;
 }
 
 int Class_00492bc0::Func_00492bc0(int a0)

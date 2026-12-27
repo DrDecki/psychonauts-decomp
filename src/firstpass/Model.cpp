@@ -71,7 +71,7 @@ struct Unk {
     int Func_0045a610(int, int, int, int);
     void Func_0045a6e0();
     int Func_0045a790();
-    int Func_0045a970(int);
+    void Func_0045a970(int);
     int Func_0045aa20(int);
     int Func_0045aa50(int);
     int Func_0045aaa0(int, float);
@@ -93,7 +93,7 @@ public:
     int m_4;
 };
 
-class Class_004555b0 : public Unk {
+class Class_00455500 : public Unk {
 public:
     int Func_004555b0();
 
@@ -153,6 +153,17 @@ public:
     int m_24;
     int m_28;
     int m_2c;
+};
+
+class Class_004559d0 : public Unk {
+public:
+    void Func_0045a970(int a0);
+
+    char pad0[0x10];
+    int m_10;
+    int m_14;
+    char pad18[0x8];
+    int m_20;
 };
 
 class Class_004559f0 : public Unk {
@@ -346,7 +357,6 @@ class EModelFragManager : public Unk {
 public:
     int Construct();
     void Destruct();
-    int ModelFragDelete(EModelFrag *modelFrag);
 };
 
 class ERenderer : public Unk {
@@ -355,7 +365,7 @@ public:
     int DeleteVertexBuffer(unsigned int);
 };
 
-int Class_004555b0::Func_004555b0()
+int Class_00455500::Func_004555b0()
 {
     int v21;
     int v11;
@@ -454,12 +464,6 @@ int Class_004559a0::Func_004559a0()
     v11 = Func_0045a790();
     v5 = Func_0045aa20(v11);
     return v5;
-}
-
-// EModelFragManager::ModelFragDelete(EModelFrag*)
-int EModelFragManager::ModelFragDelete(EModelFrag *modelFrag)
-{
-    return Func_0045a970((int)modelFrag);
 }
 
 void Class_004559f0::Func_004559f0()
@@ -912,6 +916,25 @@ int Class_004559a0::Func_0045a790()
         return *(int *)v11;
     }
     return 0;
+}
+
+void Class_004559d0::Func_0045a970(int a0)
+{
+    int v5;
+
+    *(int *)a0 = 0;
+    ((D_00455bf0 *)a0)->~D_00455bf0();
+    v5 = *(int *)a0 & 0xffff;
+    if (v5 < m_20) {
+        m_20 = v5;
+    }
+    if (v5 == m_14) {
+        do {
+            a0 = a0 - 172;
+            m_14 = m_14 - 1;
+        } while (m_14 >= 0 && !Bool((int)(*(int *)a0 != 0)));
+    }
+    m_10 = m_10 - 1;
 }
 
 int Class_004559a0::Func_0045aa20(int a0)

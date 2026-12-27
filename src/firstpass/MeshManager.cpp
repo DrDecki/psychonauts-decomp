@@ -52,7 +52,7 @@ struct Unk {
     int Func_0043b780();
     int Func_0043b7e0(int, int);
     void Func_00454f00(int);
-    int Func_00455500();
+    void Func_00455500();
     int Func_004555b0();
     int Func_005d40b0(int, int);
 };
@@ -64,6 +64,16 @@ int sprintf_safe(int, int, const char *, int);
 class Class_00454f00 : public Unk {
 public:
     void Func_00454f00(int a0);
+};
+
+class Class_00455500 : public Unk {
+public:
+    void Func_00455500();
+
+    int m_0;
+    int m_4;
+    int m_8;
+    int m_c;
 };
 
 class EDomain : public Unk {
@@ -421,4 +431,21 @@ void EMeshManager::GetBlendshapeMem_00455460(int a0, int a1)
 // EMeshManager::GetBlendshapeMem(EMesh*, unsigned int&, unsigned int&)
 void EMeshManager::GetBlendshapeMem_004554f0(EMesh *mesh, unsigned int &a1, unsigned int &a2)
 {
+}
+
+void Class_00455500::Func_00455500()
+{
+    switch (m_c) {
+    case 0:
+        for (m_4 = 0; (unsigned int)m_4 < *(unsigned int *)(m_0 + 0x1c); m_4 = m_4 + 1) {
+            m_8 = ((int *)*(int *)(m_0 + 0x18))[m_4];
+            while (m_8 != -1) {
+                m_c = 1;
+                return;
+    case 1:
+                m_8 = *(int *)(*(int *)(m_0 + 0x8) + (m_8 & 0x7fffffff) * 12 + 8);
+            }
+        }
+        m_c = 2;
+    }
 }

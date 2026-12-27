@@ -3,7 +3,9 @@
 #include "firstpass.h"
 
 struct S8 { int m[2]; };
+struct S12 { int m[3]; };
 struct S36 { int m[9]; };
+struct S248 { int m[62]; };
 
 // globals, named after their address
 extern int g_781d90;
@@ -34,6 +36,7 @@ extern "C" __declspec(dllimport) int __stdcall GetSystemTime(int);
 // member functions of any class
 struct Unk {
     int Func_00485280();
+    int Func_0065a080();
 };
 
 int Func_00659d00();
@@ -46,8 +49,10 @@ public:
 class ELevelPage : public Unk {
 public:
     void RefreshLevelMenu();
+    void sortMenuItemsToLevelSeparator();
+    int addSpecifiedLevelsToList(ELevelSeparator *, int &);
+    int freeLevelSeparatorMem();
     int setupLastPlayedLevelPrefs();
-    int sortMenuItemsToLevelSeparator();
 
     int m_0;
     char pad4[0xe0];
@@ -62,6 +67,12 @@ public:
     unsigned char m_25e;
     char pad25f[0x21];
     int m_280;
+};
+
+class EListBase : public Unk {
+public:
+    int AddTail_006a5300(void *);
+    int Construct(int);
 };
 
 // ELevelPage::RefreshLevelMenu()
@@ -85,7 +96,7 @@ void ELevelPage::RefreshLevelMenu()
     qsort((void *)(K(0) * 12 + m_140), v26, 12, (int (__cdecl *)(const void *, const void *))(int)&Func_00659d00);
     v28 = (unsigned int)m_138 >> 5 & 0x7ffffff;
     m_e4 = v28 - 1;
-    sortMenuItemsToLevelSeparator();
+    Func_0065a080();  // ELevelPage::sortMenuItemsToLevelSeparator()
     v39 = m_280;
     v5 = v39;
     if (v5 != 0) {
@@ -97,4 +108,39 @@ void ELevelPage::RefreshLevelMenu()
     }
     ((Unk *)((int)this + 0x138))->Func_00485280();
     setupLastPlayedLevelPrefs();
+}
+
+// ELevelPage::sortMenuItemsToLevelSeparator()
+void ELevelPage::sortMenuItemsToLevelSeparator()
+{
+    int v91;
+    S12 v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    S248 v26;
+    int v21;
+    unsigned char v11;
+    unsigned char v5;
+
+    freeLevelSeparatorMem();
+    m_e4 = 0;
+    v28 = 0;
+    for (; (unsigned int)v28 < ((unsigned int)m_138 >> 5 & 0x7ffffff); v28 = v28 + 1) {
+        v59 = v28 * 12 + m_140;
+        v70 = *(int *)(v59 + 8);
+        (int)strncpy((char *)(int)&v26, (const char *)v70, 254);
+        v11 = 0;
+        v45 = (int)_aligned_malloc(28, 16);
+        v39 = v45 != 0 ? (v91 = v45 + 4, ((EListBase *)v91)->Construct(1), v45) : 0;
+        ((EListBase *)((int)this + 0x270))->AddTail_006a5300((void *)v39);
+        *(unsigned char *)v39 = 0;
+        *(unsigned short *)(v39 + 1) = (*(unsigned short *)&v26);
+        *(unsigned char *)(v39 + 3) = 0;
+        (int)_strupr((char *)(v39 + 1));
+        addSpecifiedLevelsToList((ELevelSeparator *)v39, *(int *)&v28);
+        m_e4 = m_e4 + 1;
+    }
 }

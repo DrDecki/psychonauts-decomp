@@ -44,7 +44,7 @@ struct Unk {
     int Func_0041b8c0(const char *, int, int, int);
     int Func_0041b8c0(int, int, int, int);
     void Func_0041b990();
-    int Func_0041bc00(int);
+    void Func_0041bc00(int);
     void Func_0041bcb0(int);
     void Func_0041bce0();
     int Func_0041bd90(int);
@@ -116,15 +116,20 @@ public:
     int m_18;
 };
 
-class Class_0041bcb0 : public Unk {
+class Class_0041bc00 : public Unk {
 public:
+    void Func_0041bc00(int a0);
     void Func_0041bcb0(int a0);
     int Func_0041bd90(int a0);
     int Func_0041bdd0(int a0);
     void Func_0041be00(int a0, int a1, int a2);
 
-    char pad0[0x18];
+    char pad0[0x10];
+    int m_10;
+    int m_14;
     int m_18;
+    char pad1c[0x4];
+    int m_20;
 };
 
 class Class_0041bce0 : public Unk {
@@ -843,7 +848,26 @@ int EDecal::Release()
     return 0;
 }
 
-void Class_0041bcb0::Func_0041bcb0(int a0)
+void Class_0041bc00::Func_0041bc00(int a0)
+{
+    int v5;
+
+    *(int *)a0 = 0;
+    ((D_0041b5d0 *)a0)->~D_0041b5d0();
+    v5 = *(int *)a0 & 0xffff;
+    if (v5 < m_20) {
+        m_20 = v5;
+    }
+    if (v5 == m_14) {
+        do {
+            a0 = a0 - 108;
+            m_14 = m_14 - 1;
+        } while (m_14 >= 0 && !Bool((int)(*(int *)a0 != 0)));
+    }
+    m_10 = m_10 - 1;
+}
+
+void Class_0041bc00::Func_0041bcb0(int a0)
 {
     int v5;
 
@@ -872,7 +896,7 @@ void Class_0041bce0::Func_0041bce0()
     m_24 = -0x8000;
 }
 
-int Class_0041bcb0::Func_0041bd90(int a0)
+int Class_0041bc00::Func_0041bd90(int a0)
 {
     int v11;
     int v5;
@@ -887,7 +911,7 @@ int Class_0041bcb0::Func_0041bd90(int a0)
     return 0;
 }
 
-int Class_0041bcb0::Func_0041bdd0(int a0)
+int Class_0041bc00::Func_0041bdd0(int a0)
 {
     int v5;
 
@@ -895,7 +919,7 @@ int Class_0041bcb0::Func_0041bdd0(int a0)
     return v5;
 }
 
-void Class_0041bcb0::Func_0041be00(int a0, int a1, int a2)
+void Class_0041bc00::Func_0041be00(int a0, int a1, int a2)
 {
     int v39;
     int v28;

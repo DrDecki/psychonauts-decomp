@@ -2,6 +2,18 @@
 
 #include "firstpass.h"
 
+struct NGD_f0f4i8_12 {
+    char m[12];
+    NGD_f0f4i8_12() {
+        *(float *)((char *)this + 0) = 0.0f;
+        *(float *)((char *)this + 4) = 0.0f;
+        *(int *)((char *)this + 8) = 0;
+    }
+    ~NGD_f0f4i8_12();
+    void *operator new[](size_t size) { return _aligned_malloc(size, 16); }
+    void *operator new[](size_t size, Heap *heap) { return (void *)heap->Func_00408ca0(size, 0); }
+};
+
 // virtual functions of classes that are not known yet, the number is the slot in the vtable
 struct V24_bi {
     virtual void v0();
@@ -39,6 +51,7 @@ struct Unk {
     void Func_005e5d10(int);
     void Func_005e5d30(float);
     int Func_005e5d70(float);
+    int Func_005e66c0();
 };
 
 class Class_005e5c60 : public Unk {
@@ -84,18 +97,21 @@ public:
 
 class EEventAnimChannel : public Unk {
 public:
+    void loadFromMemory(EMemFile &memFile);
     int update(float a0, int a1, EEntity *entity, bool a3);
+    void Part_005e59b0_1(int a100, int a101);
 
-    char pad0[0x4];
+    int m_0;
     int m_4;
     int m_8;
-    char padc[0x4];
+    float m_c;
     int m_10;
 };
 
 class EEventAnimKey : public Unk {
 public:
     void loadFromMemory(EMemFile &memFile);
+    int loadFromMemory(int);
 
     float m_0;
 };
@@ -104,6 +120,30 @@ class EMemFile : public Unk {
 public:
     int Read(void *, int, int);
 };
+
+inline void EEventAnimChannel::Part_005e59b0_1(int a100, int a101)
+{
+    *(int *)(a100 + 8) = a101;
+}
+
+// EEventAnimChannel::loadFromMemory(EMemFile&)
+void EEventAnimChannel::loadFromMemory(EMemFile &memFile)
+{
+    float v11;
+    int v5;
+
+    ((EMemFile *)&memFile)->Read((void *)((int)this + 8), 4, 1);
+    m_10 = (int)new NGD_f0f4i8_12[m_8];
+    v5 = 0;
+    for (; (unsigned int)v5 < m_8; v5 = v5 + 1) {
+        ((EEventAnimKey *)(v5 * 12 + m_10))->loadFromMemory((int)&memFile);
+        Part_005e59b0_1(v5 * 12 + m_10, ((Unk *)m_0)->Func_005e66c0());
+        v11 = *(float *)(v5 * 12 + m_10);
+        if (v11 > m_c) {
+            m_c = v11;
+        }
+    }
+}
 
 // EEventAnimChannel::update(float, unsigned int, EEntity*, bool)
 int EEventAnimChannel::update(float a0, int a1, EEntity *entity, bool a3)

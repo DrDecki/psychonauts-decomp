@@ -178,7 +178,7 @@ public:
 class EPhysics : public Unk {
 public:
     unsigned char SetAbsTrans(const EMat4 &, unsigned int);
-    bool SetRelPosition(int, int);
+    int SetRelPosition(int, int);
 };
 
 class EScriptObject : public Unk {

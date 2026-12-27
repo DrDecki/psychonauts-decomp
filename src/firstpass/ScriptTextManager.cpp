@@ -37,7 +37,7 @@ struct Unk {
     int Func_0055a700(int, int, int, int);
     void Func_0055a7d0();
     int Func_0055a850();
-    int Func_0055aa20(int);
+    void Func_0055aa20(int);
     void Func_0055aab0();
     int Func_0055ab40(int);
     int Func_0055ab90(int);
@@ -45,7 +45,7 @@ struct Unk {
     int Func_0055abc0(int, int, int, int);
     void Func_0055ac90();
     int Func_0055ad10();
-    int Func_0055aef0(int);
+    void Func_0055aef0(int);
     void Func_0055af80();
     int Func_0055b010(int);
     int Func_0055b060(int);
@@ -98,6 +98,17 @@ public:
     int m_24;
     int m_28;
     int m_2c;
+};
+
+class Class_0055aa20 : public Unk {
+public:
+    void Func_0055aa20(int a0);
+
+    char pad0[0x10];
+    int m_10;
+    int m_14;
+    char pad18[0x8];
+    int m_20;
 };
 
 class Class_0055aab0 : public Unk {
@@ -162,6 +173,17 @@ public:
     int m_24;
     int m_28;
     int m_2c;
+};
+
+class Class_0055aef0 : public Unk {
+public:
+    void Func_0055aef0(int a0);
+
+    char pad0[0x10];
+    int m_10;
+    int m_14;
+    char pad18[0x8];
+    int m_20;
 };
 
 class Class_0055af80 : public Unk {
@@ -841,6 +863,24 @@ int Class_0055a850::Func_0055a850()
     return 0;
 }
 
+void Class_0055aa20::Func_0055aa20(int a0)
+{
+    int v5;
+
+    *(int *)a0 = 0;
+    v5 = *(int *)a0 & 0xffff;
+    if (v5 < m_20) {
+        m_20 = v5;
+    }
+    if (v5 == m_14) {
+        do {
+            a0 = a0 - 0x164;
+            m_14 = m_14 - 1;
+        } while (m_14 >= 0 && !Bool((int)(*(int *)a0 != 0)));
+    }
+    m_10 = m_10 - 1;
+}
+
 void Class_0055aab0::Func_0055aab0()
 {
     int v11;
@@ -976,6 +1016,24 @@ int Class_0055ad10::Func_0055ad10()
         return *(int *)v11;
     }
     return 0;
+}
+
+void Class_0055aef0::Func_0055aef0(int a0)
+{
+    int v5;
+
+    *(int *)a0 = 0;
+    v5 = *(int *)a0 & 0xffff;
+    if (v5 < m_20) {
+        m_20 = v5;
+    }
+    if (v5 == m_14) {
+        do {
+            a0 = a0 - 0x1d4;
+            m_14 = m_14 - 1;
+        } while (m_14 >= 0 && !Bool((int)(*(int *)a0 != 0)));
+    }
+    m_10 = m_10 - 1;
 }
 
 void Class_0055af80::Func_0055af80()

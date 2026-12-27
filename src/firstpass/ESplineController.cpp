@@ -6,6 +6,36 @@ struct S8 { int m[2]; };
 struct S12 { int m[3]; };
 struct S20 { int m[5]; };
 
+// virtual functions of classes that are not known yet, the number is the slot in the vtable
+struct V9_ii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual int Call(int);
+};
+struct V13_bi {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual bool Call(int);
+};
+
 // member functions of any class
 struct Unk {
     int Func_00401e20(int, int);
@@ -13,6 +43,7 @@ struct Unk {
     int Func_005e21a0(int, float);
     void Func_005e2330(int, float);
     int Func_005e5020(float);
+    void Func_005e51a0();
     bool Func_005e5250(int);
 };
 
@@ -26,8 +57,9 @@ public:
     int m_98;
 };
 
-class Class_005e5250 : public Unk {
+class Class_005e51a0 : public Unk {
 public:
+    void Func_005e51a0();
     bool Func_005e5250(int a0);
 
     int m_0;
@@ -35,6 +67,8 @@ public:
     int m_8;
     int m_c;
     int m_10;
+    char pad14[0x4];
+    int m_18;
 };
 
 class ESplineController : public Unk {
@@ -278,7 +312,34 @@ void ESplineController::setSplineTraversalPositionInMeters(float a0)
     }
 }
 
-bool Class_005e5250::Func_005e5250(int a0)
+void Class_005e51a0::Func_005e51a0()
+{
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    if (0 == m_18) {
+        return;
+    }
+    v26 = m_0;
+    v11 = v26;
+    v5 = v11;
+    while (!IsN(v5)) {
+        Space<8>();
+        v21 = *(int *)(v5 + 4);
+        if (!((V13_bi *)m_18)->Call(v21)) {
+            ((V9_ii *)m_18)->Call(v21);
+            Func_005e5250(v21);
+        }
+        if (v5 == 0) {
+        } else {
+            v5 = *(int *)v5;
+        }
+    }
+}
+
+bool Class_005e51a0::Func_005e5250(int a0)
 {
     int v11;
     int v5;

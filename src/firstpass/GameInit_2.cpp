@@ -14,17 +14,8 @@ struct N8 {
 
 // member functions of any class
 struct Unk {
-    int Func_00508b20(int, int);
-    int Func_00509cd0();
-    int Func_00509d50();
     int Func_0050ac00(int, int);
     int Func_0050acc0();
-};
-
-class Class_004ed170 : public Unk {
-public:
-    int Func_00509cd0();
-    int Func_00509d50();
 };
 
 class Class_0050ac00 : public Unk {
@@ -37,32 +28,6 @@ public:
     char padc[0x8];
     int m_14;
 };
-
-class EScriptVM : public Unk {
-public:
-    static unsigned char CallFunctionf(int, const char *, const char *, const char *);
-    int DoFile(const char *, int);
-    int Initialise();
-    bool ReadPackFile_005cd2c0(const char *, int);
-    int Shutdown();
-};
-
-int Class_004ed170::Func_00509cd0()
-{
-    ((EScriptVM *)((int)this + 0x9a34))->Initialise();
-    ((EScriptVM *)((int)this + 0x9a34))->ReadPackFile_005cd2c0("common", 1);
-    ((EScriptVM *)((int)this + 0x9a34))->DoFile("scripts/boot.lua", 0);
-    return Func_00508b20(2, 1);
-}
-
-int Class_004ed170::Func_00509d50()
-{
-    unsigned char v5;
-
-    v5 = EScriptVM::CallFunctionf((int)this + 0x9a34, "run_hook", "s", "shutdown");
-    ((EScriptVM *)((int)this + 0x9a34))->Shutdown();
-    return Func_00508b20(2, 0);
-}
 
 int Class_0050ac00::Func_0050ac00(int a0, int a1)
 {

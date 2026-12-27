@@ -10,6 +10,7 @@ struct S24 { int m[6]; };
 struct S28 { int m[7]; };
 struct S40 { int m[10]; };
 struct S60 { int m[15]; };
+struct S64 { int m[16]; };
 struct S256 { int m[64]; };
 struct S512 { int m[128]; };
 struct S1024 { int m[256]; };
@@ -89,6 +90,7 @@ struct Unk {
     int Func_00408db0();
     int Func_00413100(int);
     float Func_00413310();
+    int Func_00413410(int);
     float Func_004134e0();
     int Func_004136d0(int, int);
     int Func_004137f0(int, int);
@@ -99,6 +101,7 @@ struct Unk {
     int Func_0045aaa0(int, float);
     int Func_0047e110(float, float, float);
     int Func_00492b70(int);
+    int Func_004942e0(int, int);
     int Func_005bb2a0();
     int Func_005bb710(int);
     int Func_00692760(int);
@@ -107,13 +110,17 @@ struct Unk {
     int Func_00693220(int);
     int Func_0069bbe0(int, int);
     int Func_0069bdb0(int);
+    int Func_0069f3b0(int);
     int Func_0069f650(int);
 };
 
 int Func_004135c0(int, float, int);
+int Func_005b0860(int);
 int Func_005b0ce0(int);
 int Func_005b13b0(int);
 int Func_005b1690(int);
+int Func_005b1a80(int);
+int Func_005b1f00(int);
 int Func_005b2450(int);
 int Func_005b2bb0(int);
 int Func_005b3400(int);
@@ -138,6 +145,7 @@ int Func_005bf680(int);
 int Func_005cfee0(int, const char *, int, int, const char *, double);
 int Func_00692140(int, float);
 int Func_00692300(int, int);
+float Func_0069be00(int, int, int);
 int Func_0069bf40(int, int, int, int);
 int Func_0069bfc0(int, int, int);
 int Func_006aef20(int);
@@ -220,6 +228,7 @@ public:
     int FindSkeleton(const char *);
     int GetInclusiveTrans();
     int GetJointFromID(int);
+    int SetRotation_00439cc0(const EEuler &);
     int UpdateDynamicBoundingBox();
 };
 
@@ -235,8 +244,10 @@ public:
     static int DebugCheckCollision(int, const char *);
     float GetMinY();
     unsigned char SetAbsPosition(int, int);
+    unsigned char SetAbsRotation_0046f2d0(int, int, int, int);
+    unsigned char SetAbsRotation_0046f400(int, int);
     int SetFlag(int, int);
-    bool SetRelPosition(int, int);
+    int SetRelPosition(int, int);
     unsigned char SetRelRotation(int, int);
 };
 
@@ -250,6 +261,11 @@ class ESkeleton : public Unk {
 public:
     bool Constrain(EJoint *);
     int Transform();
+};
+
+class EVec3 : public Unk {
+public:
+    int Cross(int, int);
 };
 
 class GameApp : public Unk {
@@ -450,6 +466,239 @@ int Func_005b1690(int a0)
     Func_006af600(a0, *(float *)((int)&v94 + 4));  // lua_pushnumber
     Func_006af600(a0, *(float *)((int)&v94 + 8));  // lua_pushnumber
     return 6;
+}
+
+// RotateTowards2D
+int Func_005b1a80(int a0)
+{
+    int v148;
+    float v144;
+    int v140;
+    S12 v106;
+    int v102;
+    A64 v96;
+    int v85;
+    A64 v80;
+    A64 v43;
+    int v38;
+    int v34;
+    float v24;
+    float v19;
+    float v8;
+    float v157;
+    float v153;
+    S12 v117;
+    S12 v113;
+    S12 v94;
+    float v93;
+    float v92;
+    int v91;
+    bool v83;
+    unsigned char v70;
+    int v59;
+    int v45;
+    float v39;
+    S16 v28;
+    float v26;
+    float v21;
+    int v11;
+    int v5;
+
+    v5 = Func_006aef20(a0);  // lua_gettop
+    if (!_lh_checkArgs((lua_State *)a0, 5, 6)) {
+        return 0;
+    }
+    v11 = Lua_LSOToEntity(a0, 1, 0, 0);
+    if (v11 == 0) {
+        return 0;
+    }
+    v21 = Lua_ToNumberStrict(a0, 2, 0);
+    v26 = Lua_ToNumberStrict(a0, 3, 0);
+    *(float *)((int)&v28 + 12) = Lua_ToNumberStrict(a0, 4, 0);
+    (*(float *)&v28) = v21;
+    *(float *)((int)&v28 + 4) = v26;
+    *(float *)((int)&v28 + 8) = *(float *)((int)&v28 + 12);
+    v39 = Lua_ToNumberStrict(a0, 5, 0);
+    if (v5 >= 6) {
+        if (Lua_ToNumberStrict(a0, 6, 1) != 0.0f) {
+            v45 = 1;
+        } else {
+            v45 = 0;
+        }
+        v59 = v45;
+    } else {
+        v59 = 0;
+    }
+    v70 = (unsigned char)v59;
+    v83 = 0;
+    do {
+        v91 = *(int *)(v11 + 16);
+        v92 = *(float *)(g_78bc20 + 0x148);
+        v93 = v39 * v92;
+        *(S12 *)&v94 = *(S12 *)(v91 + 64);
+        ((Unk *)((Unk *)&v28)->Func_00401e20((int)&v117, (int)&v94))->Func_00413410((int)&v113);
+        v153 = Func_0069be00(v91 + 200, (int)&v113, v91 + 224);
+        v157 = -v93;
+        if (v153 > v157) {
+            v8 = v153;
+        } else {
+            v8 = v157;
+        }
+        if (v8 < v93) {
+            v19 = v8;
+        } else {
+            v19 = v93;
+        }
+        v24 = v19;
+        if (*(int *)(v91 + 184) != 0) {
+            v34 = *(int *)(v91 + 184);
+        } else {
+            v34 = v91 + 16;
+        }
+        v38 = v34;
+        *(S64 *)&v43 = *(S64 *)v38;
+        v85 = Func_00692140((int)&v80, v24);
+        ((Unk *)&v43)->Func_00433e50((int)&v96, v85);
+        memcpy((void *)&v43, (void *)&v96, 64);
+        ((EPhysics *)v91)->SetRelRotation((int)&v43, 0);
+        if (((V4_b *)v11)->Call()) {
+            v102 = *(int *)(v11 + 168);
+            ((EMesh *)v102)->SetRotation_00439cc0(*(const EEuler *)(((EMat4 *)(v91 + 16))->ToEuler((int)&v106)));
+        }
+        v140 = *(int *)(v11 + 16);
+        EPhysics::DebugCheckCollision(v140, "Lua rot2d");
+        v144 = v24;
+        *(int *)&v144 = *(int *)&v144 & 0x7fffffff;
+        v83 = v144 < v93;
+        if (v70 && !v83) {
+            Func_005b0860(a0);  // Yield
+        }
+    } while (v70 && !v83);
+    v148 = v83;
+    Func_006af600(a0, (float)v148);  // lua_pushnumber
+    return 1;
+}
+
+// RotateTowards3D
+int Func_005b1f00(int a0)
+{
+    int v198;
+    float v194;
+    A64 v190;
+    int v148;
+    A64 v144;
+    S16 v140;
+    S12 v106;
+    S12 v102;
+    S12 v96;
+    S12 v85;
+    S16 v80;
+    S12 v43;
+    float v38;
+    float v34;
+    float v24;
+    S16 v19;
+    S12 v8;
+    S12 v157;
+    S12 v153;
+    float v117;
+    float v113;
+    int v94;
+    bool v93;
+    unsigned char v92;
+    int v91;
+    int v83;
+    unsigned char v70;
+    int v59;
+    int v45;
+    float v39;
+    S16 v28;
+    float v26;
+    float v21;
+    int v11;
+    int v5;
+
+    v5 = Func_006aef20(a0);  // lua_gettop
+    if (!_lh_checkArgs((lua_State *)a0, 5, 7)) {
+        return 0;
+    }
+    v11 = Lua_LSOToEntity(a0, 1, 0, 0);
+    if (v11 == 0) {
+        return 0;
+    }
+    v21 = Lua_ToNumberStrict(a0, 2, 0);
+    v26 = Lua_ToNumberStrict(a0, 3, 0);
+    *(float *)((int)&v28 + 12) = Lua_ToNumberStrict(a0, 4, 0);
+    (*(float *)&v28) = v21;
+    *(float *)((int)&v28 + 4) = v26;
+    *(float *)((int)&v28 + 8) = *(float *)((int)&v28 + 12);
+    v39 = Lua_ToNumberStrict(a0, 5, 0);
+    if (v5 >= 6) {
+        if (Lua_ToNumberStrict(a0, 6, 1) != 0.0f) {
+            v45 = 1;
+        } else {
+            v45 = 0;
+        }
+        v59 = v45;
+    } else {
+        v59 = 0;
+    }
+    v70 = (unsigned char)v59;
+    if (v5 >= 7) {
+        if (Lua_ToNumberStrict(a0, 7, 1) != 0.0f) {
+            v83 = 1;
+        } else {
+            v83 = 0;
+        }
+        v91 = v83;
+    } else {
+        v91 = 0;
+    }
+    v92 = (unsigned char)v91;
+    v93 = 0;
+    do {
+        v94 = *(int *)(v11 + 16);
+        v113 = *(float *)(g_78bc20 + 0x148);
+        v117 = v39 * v113;
+        *(S12 *)&v153 = *(S12 *)(v94 + 64);
+        ((Unk *)((Unk *)&v28)->Func_00401e20((int)&v8, (int)&v153))->Func_00413410((int)&v157);
+        Func_0069bfc0((int)&v19, v94 + 200, (int)&v157);
+        v24 = -v117;
+        if ((*(float *)((int)&v19 + 12)) > v24) {
+            v34 = (*(float *)((int)&v19 + 12));
+        } else {
+            v34 = v24;
+        }
+        if (v34 < v117) {
+            v38 = v34;
+        } else {
+            v38 = v117;
+        }
+        (*(float *)((int)&v19 + 12)) = v38;
+        if (v92) {
+            *(S12 *)&v43 = *(S12 *)(v94 + 236);
+            ((Unk *)&v80)->Func_0069f650((int)&v19);
+            ((Unk *)&v80)->Func_004942e0((int)&v85, v94 + 200);
+            ((EVec3 *)&v85)->Cross((int)&v96, (int)&v43);
+            ((Unk *)&v96)->Func_00413410((int)&v102);
+            ((EVec3 *)&v102)->Cross((int)&v106, (int)&v85);
+            ((EPhysics *)v94)->SetAbsRotation_0046f2d0((int)&v102, (int)&v85, (int)&v106, 0);
+        } else {
+            ((Unk *)&v140)->Func_0069f650((int)&v19);
+            v148 = ((Unk *)&v140)->Func_0069f3b0((int)&v144);
+            ((Unk *)v148)->Func_00433e50((int)&v190, v94 + 16);
+            ((EPhysics *)v94)->SetAbsRotation_0046f400((int)&v190, 0);
+        }
+        v194 = (*(float *)((int)&v19 + 12));
+        *(int *)&v194 = *(int *)&v194 & 0x7fffffff;
+        v93 = v194 < v117;
+        if (v70 && !v93) {
+            Func_005b0860(a0);  // Yield
+        }
+    } while (v70 && !v93);
+    v198 = v93;
+    Func_006af600(a0, (float)v198);  // lua_pushnumber
+    return 1;
 }
 
 // GetEntityOrientationVector_impl

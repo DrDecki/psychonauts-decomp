@@ -8,14 +8,19 @@ struct S16 { int m[4]; };
 struct S24 { int m[6]; };
 struct S32 { int m[8]; };
 struct S40 { int m[10]; };
+struct S64 { int m[16]; };
 
+__declspec(align(16)) struct A48 { int m[12]; };
 __declspec(align(16)) struct A64 { int m[16]; };
+__declspec(align(16)) struct A192 { int m[48]; };
 
 // globals, named after their address
+extern S12 g_78c8a8_v3;
 extern char g_7933e0_c;
 extern int g_77e930;
 extern int g_77e9b4;
 extern int g_77e9b8;
+extern int g_77e9bc;
 extern int g_77e9c0;
 extern int g_78bc20;
 
@@ -27,8 +32,10 @@ struct Unk {
     float Func_00413310();
     float Func_004134e0();
     int Func_004137f0(int, int);
+    int Func_004156d0(int);
     int Func_00433e50(int, int);
     int Func_00445e40(int);
+    int Func_0046cbb0(int);
     int Func_00494c10();
     int Func_004e5d90();
     int Func_00543930(int);
@@ -41,16 +48,19 @@ int Func_004135c0(int, float, int);
 int Func_005438a0(int, int, int, float);
 int Func_0069bfc0(int, int, int);
 
-class Class_00543930 : public Unk {
+class ECollide : public Unk {
 public:
-    int Func_00543930(int a0);
+    int InitFor(EEntity *, const EMat4 *);
+};
 
-    char pad0[0x230];
-    int m_230;
+class ECollisionManager : public Unk {
+public:
+    unsigned char CheckCollision(ECollide &);
 };
 
 class EControlHandler : public Unk {
 public:
+    bool Activate(void *);
     int CleanupReferences();
     int ControlsNeedBothHands(int);
     bool Deactivate();
@@ -67,6 +77,7 @@ public:
 
 class EMeshEntity : public Unk {
 public:
+    bool SetNewActionEx_00440b30(int, int, int, int);
     int TransformApplyVelocity(const EVec3 &);
 };
 
@@ -80,8 +91,10 @@ class EPoleControlHandler : public Unk {
 public:
     void LevelInit();
     void CleanupReferences();
+    bool Activate(void *a0);
     bool Deactivate();
     unsigned char OrientToPole();
+    int Func_00543930(int a0);
     unsigned char MoveAwayFromThePole(float a0);
     unsigned char detach(float a0);
     void HandleTransition(int a0);
@@ -90,7 +103,8 @@ public:
     int m_120;
     char pad124[0x10c];
     int m_230;
-    char pad234[0x10];
+    char pad234[0xc];
+    int m_240;
     unsigned char m_244;
 };
 
@@ -123,6 +137,70 @@ void EPoleControlHandler::CleanupReferences()
     if (m_230 != 0 && Bool((int)((*(int *)(m_230 + 100) & 3) != 0))) {
         m_230 = 0;
     }
+}
+
+// EPoleControlHandler::Activate(void*)
+bool EPoleControlHandler::Activate(void *a0)
+{
+    int v94;
+    int v93;
+    int v92;
+    unsigned char v91;
+    int v83;
+    A192 v70;
+    int v59;
+    S12 v45;
+    A64 v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    if (a0 == 0) {
+        return false;
+    }
+    v5 = Func_004e5d90();
+    v11 = *(int *)(*(int *)(v5 + 16) + 160);
+    m_230 = v11;
+    v21 = *(int *)(g_78bc20 + 0x8188);
+    if (m_230 == v21) {
+        return false;
+    }
+    v26 = Func_004e5d90();
+    v28 = *(int *)(v26 + 16);
+    *(S64 *)&v39 = *(S64 *)(v28 + 16);
+    v59 = Func_00543930((int)&v45);
+    (*(float *)((int)&v39 + 48)) = *(float *)v59;
+    *(float *)((int)((int)&v39 + 48) + 4) = *(float *)(v59 + 4);
+    *(float *)((int)((int)&v39 + 48) + 8) = *(float *)(v59 + 8);
+    ((Unk *)&v70)->Func_004156d0(0);
+    ((ECollide *)&v70)->InitFor((EEntity *)(Func_004e5d90()), (const EMat4 *)&v39);
+    ((Unk *)&v70)->Func_0046cbb0((int)((int)&v39 + 48));
+    (*(int *)((int)&v70 + 56)) = (*(int *)((int)&v70 + 56)) | 8;
+    *(int *)((int)&v70 + 4) = m_230;
+    v83 = *(int *)(v28 + 88);
+    v91 = ((ECollisionManager *)v83)->CheckCollision(*(ECollide *)&v70);
+    if (v91) {
+        return false;
+    }
+    ((EControlHandler *)this)->Activate(a0);
+    ((EControlHandler *)this)->ControlsNeedBothHands(1);
+    ((Unk *)Func_004e5d90())->Func_00445e40(20);
+    ((Unk *)Func_004e5d90())->Func_00445e40(14);
+    v92 = Func_004e5d90();
+    v93 = *(int *)(v92 + 16);
+    v94 = m_230;
+    *(int *)(v93 + 252) = v94;
+    *(float *)(v93 + 0x100) = -1.0f;
+    ((EMeshEntity *)Func_004e5d90())->SetNewActionEx_00440b30(g_77e9bc, 0, 1, 0);
+    *(S12 *)((int)this + 0x234) = g_78c8a8_v3;
+    m_240 = 0;
+    m_120 = -1;
+    ((Bits8<0, 1> *)&m_244)->v = 0;
+    ((Bits8<1, 1> *)&m_244)->v = 1;
+    ((Bits8<2, 1> *)&m_244)->v = 0;
+    return true;
 }
 
 // EPoleControlHandler::Deactivate()
@@ -200,7 +278,7 @@ int Func_005438a0(int a0, int a1, int a2, float a3)
     return a0;
 }
 
-int Class_00543930::Func_00543930(int a0)
+int EPoleControlHandler::Func_00543930(int a0)
 {
     S24 v91;
     float v83;

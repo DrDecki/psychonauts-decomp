@@ -239,6 +239,29 @@ struct V19_iii {
     virtual void v18();
     virtual int Call(int, int);
 };
+struct V20_f {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual void v19();
+    virtual float Call();
+};
 struct V20_ii {
     virtual void v0();
     virtual void v1();
@@ -327,6 +350,7 @@ struct Unk {
     int Func_006685f0();
     int Func_00668650(int, int);
     int Func_00668650(int, unsigned char);
+    int Func_0067cd70(S12, int);
 };
 
 class Class_00407c90 : public Unk {
@@ -368,6 +392,7 @@ public:
     int Construct();
     int Func_006674a0(int a0);
     int Destruct();
+    void OnDragged(EWidget *widget);
     void WriteOptionsToDisk();
     bool MustResetDevice();
     int Open();
@@ -967,6 +992,21 @@ int EDisplayOptionsWidget::Destruct()
     m_0 = (int)&g_71b794_c;
     ((Unk *)((int)this + 184))->Func_006685f0();
     return ((EWidgetMenu *)this)->Destruct();
+}
+
+// EDisplayOptionsWidget::OnDragged(EWidget*)
+void EDisplayOptionsWidget::OnDragged(EWidget *widget)
+{
+    S12 v11;
+    float v5;
+
+    if ((int)widget == m_b4) {
+        v5 = ((V20_f *)m_b4)->Call() * (g_71b70c_f - g_71b708_f) + g_71b708_f;
+        *(float *)&v11 = v5;
+        *(float *)((int)&v11 + 4) = v5;
+        *(float *)((int)&v11 + 8) = v5;
+        ((Unk *)*(int *)(g_78bc20 + 0x194))->Func_0067cd70(v11, 0);
+    }
 }
 
 inline void EDisplayOptionsWidget::Part_00667900_1(int &v232, int x40)

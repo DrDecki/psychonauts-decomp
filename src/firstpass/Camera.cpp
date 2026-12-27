@@ -87,14 +87,17 @@ struct Unk {
     int Func_00418c90(int, int, int, int);
     int Func_00418cb0(int, int);
     int Func_0042e140(int);
+    int Func_0042e2a0(int);
     int Func_0042e6f0();
     int Func_00433e50(int, int);
     int Func_00438d80(int, int);
     int Func_00445a00(int);
+    int Func_00445b80(int);
     int Func_0045aaa0(int, float);
     int Func_0046dd20(int, int, int);
     int Func_00489bb0(int, int);
     int Func_004942e0(int, int);
+    float Func_00494660();
     void Func_004cad80();
     int Func_004cda40(int, int, int);
     unsigned char Func_004cdb70(S24, int);
@@ -105,6 +108,7 @@ struct Unk {
     int Func_004cf990(int, unsigned char);
     int Func_004cfb20(int);
     int Func_004cfe20(int, int, unsigned char);
+    bool Func_004d0dc0();
     int Func_004d1200(int, int);
     int Func_004d12d0(int, int);
     int Func_004d13a0(int, int);
@@ -152,6 +156,7 @@ struct Unk {
     int Func_0069f650(int);
     int Func_0069f6e0(int);
     int Func_0069fbf0(int, int);
+    int Func_006a04f0(int);
     int Func_006a12d0(float, float);
 };
 
@@ -164,7 +169,13 @@ void Func_004d3720(int, float);
 int Func_004d4700(int, int, int, float, float, float);
 float Func_004d4ae0(int, int, float, float, float);
 int Func_004d4c10(int, int, int, float, float);
+int Func_00691d70(int, float, float, float);
+int Func_00691e00(int, int);
 int Func_00692300(int, int);
+int Func_006924d0(int, float, float, float, float);
+int Func_00692540(int, float, float, float, float);
+int Func_00692660(int, float, float, float, float);
+int Func_006926c0(int, int);
 int Func_0069fd70(int, int, int);
 int Func_006ed06e(int, int, int);
 unsigned char SphereLineCollision(int, int, float);
@@ -238,6 +249,14 @@ public:
     float m_68;
     char pad6c[0xc];
     float m_78;
+};
+
+class Class_004d0dc0 : public Unk {
+public:
+    bool Func_004d0dc0();
+
+    char pad0[0x47c];
+    int m_47c;
 };
 
 class Class_004d12d0 : public Unk {
@@ -389,6 +408,7 @@ public:
     void StartShakeRandom(const EVec3 &vec3, float a1, float a2, float a3);
     void StartShakePeriodic(const EVec3 &vec3, float a1, float a2, float a3, float a4);
     void StopShake();
+    void SetReflectionMatrices(ECamera *camera, const EPlane &plane, const EVec3 &vec3);
     void RequestRenderPaths();
     void SetPrimaryTarget(EMeshEntity *meshEntity, bool a1);
     void SetSecondaryTarget(EMeshEntity *meshEntity, unsigned int a1, bool a2);
@@ -422,7 +442,9 @@ public:
     int InitRailCamera();
     int MoveToIdeal();
     int SetFixedPosition(int, int, int, int);
+    int SetFixedProjectionMatrix(int, int, int);
     int SetFixedTarget(int, int);
+    int SetFixedViewMatrix(int, int, int);
     int SetFreePosition(int);
     int SetPrimaryTarget(int, int);
     int SetSecondaryTarget(int, int, int);
@@ -432,7 +454,10 @@ public:
 
     int m_0;
     int m_4;
-    char pad8[0x28];
+    float m_8;
+    float m_c;
+    float m_10;
+    char pad14[0x1c];
     float m_30;
     char pad34[0xc];
     int m_40;
@@ -614,6 +639,7 @@ public:
 
 class EVec3 : public Unk {
 public:
+    int Cross(int, int);
     float Dot(const EVec3 &);
 };
 
@@ -1283,6 +1309,239 @@ void ECamera::StopShake()
     *(float *)v26 = 0.0f;
     *(float *)(v26 + 4) = 0.0f;
     *(float *)(v26 + 8) = 0.0f;
+}
+
+// ECamera::SetReflectionMatrices(ECamera*, EPlane const&, EVec3 const&)
+void ECamera::SetReflectionMatrices(ECamera *camera, const EPlane &plane, const EVec3 &vec3)
+{
+    A64 v54;
+    A64 v48;
+    A64 v46;
+    A64 v209;
+    A64 v205;
+    A64 v201;
+    S16 v176;
+    S16 v172;
+    S12 v167;
+    S16 v163;
+    S16 v127;
+    S16 v123;
+    A64 v88;
+    A64 v52;
+    A64 v216;
+    A64 v212;
+    A64 v189;
+    A64 v185;
+    A64 v181;
+    int v137;
+    float v133;
+    float v31;
+    A64 v25;
+    float v12;
+    A64 v7;
+    float v236;
+    float v232;
+    int v227;
+    int v223;
+    A64 v198;
+    float v194;
+    float v190;
+    A64 v148;
+    A64 v144;
+    A64 v140;
+    int v106;
+    int v102;
+    A64 v96;
+    A64 v85;
+    int v80;
+    int v43;
+    A64 v38;
+    S16 v34;
+    float v24;
+    float v19;
+    S12 v8;
+    S12 v157;
+    S12 v117;
+    S12 v94;
+    float v92;
+    S16 v91;
+    float v83;
+    float v70;
+    S12 v59;
+    S12 v45;
+    A64 v39;
+    int v28;
+    A64 v26;
+    A64 v21;
+    A64 v11;
+    int v5;
+    A64 v208;
+    int v204;
+    A64 v200;
+    A64 v179;
+    int v175;
+    A64 v171;
+    int v168;
+    A64 v164;
+    S16 v160;
+    S16 v126;
+    S16 v122;
+    float v82;
+    float v78;
+    S16 v71;
+    S16 v68;
+    float v51;
+    float v30;
+    A64 v29;
+    S12 v219;
+    S16 v215;
+    float v211;
+    float v188;
+    S16 v184;
+    float v180;
+    float v138;
+    S12 v134;
+    S12 v130;
+    int v89;
+    A64 v65;
+    S16 v60;
+    int v37;
+    S12 v32;
+    S12 v20;
+    A64 v9;
+
+    memcpy((void *)&v9, (void *)&g_7933e0_c, 64);
+    v37 = ((Unk *)Func_004135c0((int)&v32, -*(float *)((int)&plane + 12), (int)&plane))->Func_00401dc0((int)&v20, (int)&vec3);
+    *(float *)((int)&v60 + 8) = 0.0f;
+    *(float *)((int)&v60 + 4) = 0.0f;
+    (*(float *)&v60) = 0.0f;
+    *(S12 *)&v60 = *(S12 *)&plane;
+    *(float *)((int)&v60 + 12) = -((EVec3 *)&v60)->Dot(*(const EVec3 *)v37);
+    v89 = Func_006926c0((int)&v65, (int)&v60);
+    memcpy((void *)&v9, (void *)v89, 64);
+    *(S12 *)&v130 = *(S12 *)((int)camera + 8);
+    ((Unk *)&v130)->Func_00401dc0((int)&v134, (int)&vec3);
+    v138 = -*(float *)((int)camera + 88);
+    v180 = -*(float *)((int)camera + 104);
+    *(float *)((int)&v184 + 12) = -*(float *)((int)camera + 120);
+    (*(float *)&v184) = v138;
+    *(float *)((int)&v184 + 4) = v180;
+    *(float *)((int)&v184 + 8) = *(float *)((int)&v184 + 12);
+    v188 = *(float *)((int)camera + 84);
+    v211 = *(float *)((int)camera + 100);
+    *(float *)((int)&v215 + 12) = *(float *)((int)camera + 116);
+    (*(float *)&v215) = v188;
+    *(float *)((int)&v215 + 4) = v211;
+    *(float *)((int)&v215 + 8) = *(float *)((int)&v215 + 12);
+    ((EVec3 *)&v184)->Cross((int)&v219, (int)&v215);
+    ((Unk *)&v219)->Func_00413310();  // EVec3::Normalize
+    memcpy((void *)&v29, (void *)&g_7933e0_c, 64);
+    v30 = -(*(float *)&v184);
+    v51 = -*(float *)((int)&v184 + 4);
+    *(float *)((int)&v68 + 12) = -*(float *)((int)&v184 + 8);
+    (*(float *)&v68) = v30;
+    *(float *)((int)&v68 + 4) = v51;
+    *(float *)((int)&v68 + 8) = *(float *)((int)&v68 + 12);
+    ((Unk *)&v29)->Func_0046dd20((int)&v219, (int)&v215, (int)&v68);
+    ((Unk *)&v71)->Func_0069f380((int)&v29);
+    v78 = -(*(float *)&v134);
+    v82 = -*(float *)((int)&v134 + 4);
+    *(float *)((int)&v122 + 12) = -*(float *)((int)&v134 + 8);
+    (*(float *)&v122) = v78;
+    *(float *)((int)&v122 + 4) = v82;
+    *(float *)((int)&v122 + 8) = *(float *)((int)&v122 + 12);
+    ((Unk *)((Unk *)&v71)->Func_00445b80((int)&v160))->Func_004d5020((int)&v126, ((Unk *)&v71)->Func_00494660());
+    v168 = Func_00691e00((int)&v164, (int)&v122);
+    v175 = ((Unk *)&v126)->Func_0069f3b0((int)&v171);
+    ((Unk *)v175)->Func_00433e50((int)&v179, v168);
+    v204 = ((Unk *)&v71)->Func_0069f3b0((int)&v200);
+    v5 = Func_00691e00((int)&v208, (int)&v134);
+    ((Unk *)v5)->Func_00433e50((int)&v11, v204);
+    ((Unk *)&v179)->Func_00433e50((int)&v21, (int)&v9);
+    v28 = ((Unk *)&v9)->Func_00692760((int)&v26);
+    ((Unk *)v28)->Func_00433e50((int)&v39, (int)&v11);
+    SetFixedViewMatrix(1, (int)&v21, 0);
+    ((Unk *)Func_004135c0((int)&v59, -*(float *)((int)&v60 + 12), (int)&v60))->Func_00401e20((int)&v45, (int)&v134);
+    v70 = -(*(float *)&v60);
+    v83 = -*(float *)((int)&v60 + 4);
+    *(float *)((int)&v91 + 12) = -*(float *)((int)&v60 + 8);
+    (*(float *)&v91) = v70;
+    *(float *)((int)&v91 + 4) = v83;
+    *(float *)((int)&v91 + 8) = *(float *)((int)&v91 + 12);
+    v92 = ((EVec3 *)&v45)->Dot(*(const EVec3 *)&v91);
+    ((Unk *)&v134)->Func_004130b0(Func_004135c0((int)&v94, (v92 * -2.0f), (int)&v60));
+    v92 = ((EVec3 *)&v184)->Dot(*(const EVec3 *)&v60);
+    ((Unk *)&v184)->Func_004130b0(Func_004135c0((int)&v117, (v92 * -2.0f), (int)&v60));
+    v92 = ((EVec3 *)&v215)->Dot(*(const EVec3 *)&v60);
+    ((Unk *)&v215)->Func_004130b0(Func_004135c0((int)&v157, (v92 * -2.0f), (int)&v60));
+    *(S12 *)&v219 = *(S12 *)((EVec3 *)&v184)->Cross((int)&v8, (int)&v215);
+    *(S12 *)&v219 = *(S12 *)&v219;
+    ((Unk *)&v219)->Func_00413310();  // EVec3::Normalize
+    v19 = -(*(float *)&v184);
+    v24 = -*(float *)((int)&v184 + 4);
+    *(float *)((int)&v34 + 12) = -*(float *)((int)&v184 + 8);
+    (*(float *)&v34) = v19;
+    *(float *)((int)&v34 + 4) = v24;
+    *(float *)((int)&v34 + 8) = *(float *)((int)&v34 + 12);
+    ((Unk *)&v29)->Func_0046dd20((int)&v219, (int)&v215, (int)&v34);
+    ((Unk *)&v71)->Func_0069f380((int)&v29);
+    *(S12 *)((int)this + 8) = *(S12 *)&v134;
+    ((Unk *)((int)this + 32))->Func_004d4fe0((int)&v71);
+    v43 = ((Unk *)((int)this + 32))->Func_0069f3b0((int)&v38);
+    v80 = (int)this + 144;
+    memcpy((void *)v80, (void *)v43, 64);
+    v102 = ((Unk *)Func_00691d70((int)&v96, m_8, m_c, m_10))->Func_00433e50((int)&v85, (int)this + 144);
+    v106 = (int)this + 144;
+    memcpy((void *)v106, (void *)v102, 64);
+    SetAt<Bits8<1, 1>, 0x531>((int)this, 1);
+    ((Bits8<0, 1> *)&m_310)->v = 1;
+    memcpy((void *)&v140, (void *)&g_7933e0_c, 64);
+    memcpy((void *)&v144, (void *)&g_7933e0_c, 64);
+    memcpy((void *)&v148, (void *)&g_7933e0_c, 64);
+    if (m_30 != 0.0f) {
+        v190 = (float)(unsigned int)(m_40) / (float)(unsigned int)(m_44);
+        v194 = *(float *)((int)camera + 76);
+        memcpy((void *)&v140, (void *)K(Func_006924d0((int)&v198, m_30, v190, SlotF(*(float *)((int)camera + 72)), v194)), 64);
+        v223 = *(int *)((int)camera + 64);
+        v232 = (float)(unsigned int)(v223) / (float)(unsigned int)(Slot(*(int *)((int)camera + 68)));
+        v236 = *(float *)((int)camera + 76);
+        memcpy((void *)&v144, (void *)K(Func_006924d0((int)&v7, m_30, v232, SlotF(*(float *)((int)camera + 72)), v236)), 64);
+        v12 = *(float *)((int)camera + 76);
+        memcpy((void *)&v148, (void *)K(Func_00692540((int)&v25, m_30, v232, SlotF(*(float *)((int)camera + 72)), v12)), 64);
+    } else {
+        v31 = *(float *)((int)camera + 76);
+        v133 = *(float *)((int)camera + 72);
+        v137 = *(int *)((int)camera + 68);
+        memcpy((void *)&v140, (void *)K(Func_00692660((int)&v181, (float)(unsigned int)Slot(*(int *)((int)camera + 64)), (float)(unsigned int)v137, v133, v31)), 64);
+        memcpy((void *)&v144, (void *)&v140, 64);
+        memcpy((void *)&v148, (void *)K(((Unk *)&v144)->Func_00692760((int)&v185)), 64);
+    }
+    ((Unk *)&v144)->Func_00433e50((int)&v189, (int)&v21);
+    ((Unk *)&v39)->Func_00433e50((int)&v212, (int)&v148);
+    ((Unk *)&v212)->Func_0042e2a0((int)&v216);
+    memcpy((void *)&v52, (void *)&v216, 64);
+    memcpy((void *)&v88, (void *)&g_7933e0_c, 64);
+    *(S16 *)&v123 = *(S16 *)&v60;
+    ((Unk *)&v127)->Func_004d4f10((int)&v123, (*(float *)((int)&v123 + 12)));
+    ((Unk *)&v52)->Func_00693280((int)&v163, (int)&v127);
+    memcpy((void *)&v88, (void *)&g_7933e0_c, 64);
+    if (*(float *)((int)&v163 + 12) == 0.0f) {
+        return;
+    }
+    if (*(float *)((int)&v163 + 12) > 0.0f) {
+        ((Unk *)&v172)->Func_004d4f10(((Unk *)&v123)->Func_004d4cd0((int)&v167), -(*(float *)((int)&v123 + 12)));
+        *(S16 *)&v163 = *(S16 *)((Unk *)&v52)->Func_00693280((int)&v176, (int)&v172);
+    }
+    (*(float *)((int)&v88 + 8)) = (*(float *)&v163);
+    (*(float *)((int)&v88 + 24)) = *(float *)((int)&v163 + 4);
+    (*(float *)((int)&v88 + 40)) = *(float *)((int)&v163 + 8);
+    (*(float *)((int)&v88 + 56)) = *(float *)((int)&v163 + 12);
+    ((Unk *)&v88)->Func_00433e50((int)&v201, (int)&v144);
+    SetFixedProjectionMatrix(1, (int)&v201, 1);
+    memcpy((void *)&v205, (void *)&g_7933e0_c, 64);
+    memcpy((void *)&v205, (void *)K(((Unk *)((int)this + 32))->Func_0069f3b0((int)&v209)), 64);
+    memcpy((void *)&v205, (void *)K(((Unk *)Func_00691d70((int)&v48, m_8, m_c, m_10))->Func_00433e50((int)&v46, (int)&v205)), 64);
+    ((Unk *)((int)this + 0x234))->Func_006a04f0(((Unk *)&v205)->Func_00433e50((int)&v54, (int)&v148));
 }
 
 // ECamera::RequestRenderPaths()
@@ -1967,6 +2226,72 @@ void ECamera::SetLockedVisCamera(ECamera *camera)
 int ECamera::GetLockedVisCamera()
 {
     return g_788cb0;
+}
+
+bool Class_004d0dc0::Func_004d0dc0()
+{
+    int v52;
+    int v216;
+    unsigned char v212;
+    int v189;
+    int v185;
+    int v181;
+    int v137;
+    unsigned char v133;
+    int v31;
+    int v25;
+    int v12;
+    int v7;
+    unsigned char v236;
+    int v232;
+    int v227;
+    int v223;
+    int v198;
+    unsigned char v194;
+    int v190;
+    int v148;
+    int v144;
+    int v140;
+    unsigned char v106;
+    int v102;
+    int v96;
+    int v85;
+    int v80;
+    unsigned char v43;
+    int v38;
+    int v34;
+    int v24;
+    int v19;
+    unsigned char v8;
+    int v157;
+    int v153;
+    int v117;
+    int v113;
+    unsigned char v94;
+    int v93;
+    int v92;
+    int v91;
+    int v83;
+    unsigned char v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    unsigned char v26;
+    int v21;
+    int v11;
+    unsigned char v5;
+
+    if (m_47c == 0) {
+        return false;
+    }
+    v39 = m_47c;
+    v28 = *(int *)(v39 + 16);
+    v21 = K(0) >> 5;
+    v11 = 1 << (K(0) & 31);
+    v26 = (int)((((int *)(v28 + 148))[v21] & v11) != 0);
+    v5 = (((((((((!v26 && (v91 = m_47c, v83 = *(int *)(v91 + 16), v59 = K(6) >> 5, v45 = 1 << (K(6) & 31), v70 = (int)((((int *)(v83 + 148))[v59] & v45) != 0), !v70)) && (v117 = m_47c, v113 = *(int *)(v117 + 16), v93 = K(5) >> 5, v92 = 1 << (K(5) & 31), v94 = (int)((((int *)(v113 + 148))[v93] & v92) != 0), !v94)) && (v24 = m_47c, v19 = *(int *)(v24 + 16), v157 = K(7) >> 5, v153 = 1 << (K(7) & 31), v8 = (int)((((int *)(v19 + 148))[v157] & v153) != 0), !v8)) && (v85 = m_47c, v80 = *(int *)(v85 + 16), v38 = K(28) >> 5, v34 = 1 << (K(28) & 31), v43 = (int)((((int *)(v80 + 148))[v38] & v34) != 0), !v43)) && (v144 = m_47c, v140 = *(int *)(v144 + 16), v102 = K(30) >> 5, v96 = 1 << (K(30) & 31), v106 = (int)((((int *)(v140 + 148))[v102] & v96) != 0), !v106)) && (v223 = m_47c, v198 = *(int *)(v223 + 16), v190 = K(25) >> 5, v148 = 1 << (K(25) & 31), v194 = (int)((((int *)(v198 + 148))[v190] & v148) != 0), !v194)) && (v12 = m_47c, v7 = *(int *)(v12 + 16), v232 = K(18) >> 5, v227 = 1 << (K(18) & 31), v236 = (int)((((int *)(v7 + 148))[v232] & v227) != 0), !v236)) && (v181 = m_47c, v137 = *(int *)(v181 + 16), v31 = K(45) >> 5, v25 = 1 << (K(45) & 31), v133 = (int)((((int *)(v137 + 148))[v31] & v25) != 0), !v133)) && (v52 = m_47c, v216 = *(int *)(v52 + 16), v189 = K(52) >> 5, v185 = 1 << (K(52) & 31), v212 = (int)((((int *)(v216 + 148))[v189] & v185) != 0), !v212)) ? 0 : 1;
+    return !v5;
 }
 
 int Class_004cada0::Func_004d1200(int a0, int a1)

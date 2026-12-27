@@ -75,6 +75,11 @@ struct D_00423160 {
     void operator delete(void *p) { _aligned_free(p); }
 };
 
+struct D_004d37a0 {
+    ~D_004d37a0();
+    void operator delete(void *p) { _aligned_free(p); }
+};
+
 struct D_004f27d0 {
     ~D_004f27d0();
     void operator delete(void *p) { _aligned_free(p); }
@@ -803,6 +808,7 @@ struct Unk {
     void Func_004fbd30();
     int Func_004ff560();
     void Func_004ffa40(int, unsigned char);
+    int Func_00500100();
     void Func_00501630();
     int Func_00503870();
     int Func_00504180(int);
@@ -822,6 +828,7 @@ struct Unk {
     int Func_005072d0();
     bool Func_00507320(int, int, int);
     bool Func_00507320(int, int, unsigned char);
+    void Func_00507370(int);
     bool Func_00507420(int, int, int);
     bool Func_00507420(int, int, unsigned char);
     bool Func_005074c0(int, int, int);
@@ -875,7 +882,7 @@ int Func_00405b90(int);
 int Func_00405c20();
 bool Func_00405d50(int);
 int Func_00406ba0();
-int Func_0040a7c0(int, int, const char *, int);
+int Func_0040a7c0(int, int, const char *, ...);
 int Func_0041c510(int);
 int Func_0041f450(int, int);
 bool Func_00465440();
@@ -888,6 +895,7 @@ int Func_00507f40(int, int, int);
 int Func_005cfee0(int, const char *, int, int, const char *, int);
 int Func_005cfee0(int, const char *, int, int, int);
 int Func_006a6f20(int);
+float Func_006a7130(int, int);
 int Func_006ed06e(int, int, int);
 int Func_006ed156(int, int, int);
 void InitDbgCollideStats();
@@ -917,12 +925,23 @@ public:
     int Func_00504180(int a0);
 };
 
+class Class_004d4ab0 : public Unk {
+public:
+    void Func_00507370(int a0);
+
+    char pad0[0x10];
+    int m_10;
+    int m_14;
+    char pad18[0x8];
+    int m_20;
+};
+
 class Class_004fa170 : public Unk {
 public:
     int Func_004fa170(int a0);
 };
 
-class Class_004fa3d0 : public Unk {
+class Class_004fa560 : public Unk {
 public:
     int Func_004fa560(int a0);
 
@@ -1150,7 +1169,14 @@ public:
 class ECamera : public Unk {
 public:
     int CleanupReferences();
+    int Construct();
     int Init(CAMERATYPE);
+    static int ResetStaticGlobals();
+};
+
+class ECameraPath : public Unk {
+public:
+    int Destruct();
 };
 
 class EControlHandler : public Unk {
@@ -1227,6 +1253,7 @@ class EFont : public Unk {
 public:
     int Construct();
     int Destruct();
+    float DisplayText2(float, float, int, int, int, int, int, int, float, int, int, float, int);
     bool Load(const char *);
 };
 
@@ -1278,6 +1305,7 @@ class EInGamePage : public Unk {
 public:
     void Func_004fbd30();
     bool IsMapAvailable();
+    int SetForceJournal(int);
 
     char pad0[0x140];
     float m_140;
@@ -1454,6 +1482,7 @@ class ERenderer : public Unk {
 public:
     int BeginSwap();
     int ClearRenderTarget(int, int, int, int, float);
+    int DeleteTexture(int, int);
     int EndSwap(int);
     int LockVertexBuffer(unsigned int, unsigned int, unsigned int, unsigned int);
     int RestoreRenderTarget();
@@ -1495,8 +1524,10 @@ public:
     int CleanupReferences();
     int Construct();
     int CreateScriptObject(int, const char *, int, int, int, int, int, int);
+    bool CutsceneOverride();
     int FindScriptByName(const char *);
     unsigned char GetScriptTableValue_005d25e0(const EScriptObject *, const char *, const char **);
+    bool InCutscene();
     bool ReadPackFile_005cd2c0(int, int);
     bool RunLuaCommands(const char *, EScriptObject *, float *, unsigned int);
     int SendStateMessageToAllScripts(SCRIPT_STATE_MESSAGE);
@@ -1562,12 +1593,14 @@ public:
     int ResetAttractModeTimer();
     int ShowInGame(int);
     int StartUp(const char *);
+    int ToggleInGameMenu();
 };
 
 class EUserInterfaceManager : public Unk {
 public:
     int CleanupReferences();
     int Construct();
+    int DisplayInventory(int, int);
     int PauseModeFrame();
 };
 
@@ -1586,6 +1619,7 @@ public:
     void AssignCameraToChannel_004fa490(ECamera *camera, unsigned int a1);
     int GetCurrentCamera();
     void ProcessDebugInput(Input &input);
+    void ProcessGlobalInput(Input &input);
     void RefreshAllSettings();
     void RefreshGlobalSettings();
     int RefreshInputSettings();
@@ -1617,6 +1651,7 @@ public:
     void InitSound(void *a0);
     void InitSoundFiles(void *a0);
     void ShutdownSound();
+    void DisplayTextv(unsigned int a0, unsigned int a1, unsigned int a2, const char *str, char *a4);
     static void DisplayText(int a0, int a1, int a2, int a3, int a4, int a5);
     int LoadFont(const char *str);
     void SetControlsFromCurrentCamera();
@@ -1625,6 +1660,7 @@ public:
     int InitClairvoyanceCloud(int a0, int a1, int a2, int a3);
     void ExitClairvoyanceCloud();
     int KillRumble();
+    int ResetCameras();
     bool UnloadLocalizedLevelTextBank();
     int InternalLookupLinecode(const char *str);
     int LookupLocalizedString(const char *str);
@@ -1660,7 +1696,7 @@ public:
     int CleanupDestroyedEntities(int);
     int CopyFrameBuffer();
     int Destruct();
-    int DisplayTextv(unsigned int, unsigned int, unsigned int, const char *, char *);
+    int DisplayTextv(int, int, int, int, int);
     int GetLanguageString(int);
     int GetScreenImageTexture();
     int InitEntities();
@@ -1675,7 +1711,6 @@ public:
     int RenderSceneOverlays();
     int RenderSpriteOverlays();
     int ReplaceButtonTokens(int);
-    int ResetCameras();
     int SetActiveSkyBox(int);
     int SetCameraType_004fa400(int, int);
     int SetRenderCamera(ECamera *);
@@ -1697,6 +1732,9 @@ public:
     void Part_004ffa90_1(int &a100, int &a101);
     void Part_004ffa90_2(int &a100, int &a101, int a200);
     void Part_005036b0_1(int &v28);
+    int Part_00503fa0_1(int &a100);
+    void Part_00503fa0_2(int a100, int a101);
+    void Part_00503fa0_3(int a100, int a101);
 
     int m_0;
     char pad4[0xc];
@@ -1726,7 +1764,8 @@ public:
     char padcd[0x10];
     unsigned char m_dd;
     unsigned char m_de;
-    char paddf[0x6];
+    char paddf[0x5];
+    unsigned char m_e4;
     unsigned char m_e5;
     char pade6[0x3];
     unsigned char m_e9;
@@ -2047,7 +2086,9 @@ public:
     char pad9037[0x1];
     float m_9038;
     float m_903c;
-    char pad9040[0x52d];
+    char pad9040[0xc];
+    float m_904c;
+    char pad9050[0x51d];
     unsigned char m_956d;
     char pad956e[0x2];
     int m_9570;
@@ -3016,7 +3057,7 @@ void GameApp::AssignCameraToChannel_004fa490(ECamera *camera, unsigned int a1)
     }
 }
 
-int Class_004fa3d0::Func_004fa560(int a0)
+int Class_004fa560::Func_004fa560(int a0)
 {
     return a0 * 0xab0 + m_8c8c;
 }
@@ -3091,6 +3132,93 @@ void GameApp::ProcessDebugInput(Input &input)
         if (m_8298 == 0 && m_8318 != 0) {
             m_8298 = m_8318;
         }
+    }
+}
+
+// GameApp::ProcessGlobalInput(Input&)
+void GameApp::ProcessGlobalInput(Input &input)
+{
+    S8 v34;
+    S8 v24;
+    int v19;
+    int v8;
+    int v157;
+    int v153;
+    int v117;
+    unsigned char v113;
+    unsigned char v94;
+    unsigned char v93;
+    unsigned char v92;
+    S8 v91;
+    int v83;
+    unsigned char v70;
+    unsigned char v59;
+    unsigned char v45;
+    unsigned char v39;
+    int v28;
+    unsigned char v26;
+    unsigned char v21;
+    unsigned char v11;
+    unsigned char v5;
+
+    if (Bool((int)(*(int *)(*(int *)(m_88d8 + 4) + 16) > 0)) || InControlHandler((CONTROL_HANDLER_TYPE)17) || InControlHandler((CONTROL_HANDLER_TYPE)19) || Bool((int)(*(int *)(*(int *)(m_88dc + 8) + 16) > 0)) || (v92 = *(unsigned char *)(g_78bc20 + 0x8c58), v92)) {
+        return;
+    }
+    v21 = InControlHandler((CONTROL_HANDLER_TYPE)18);
+    v11 = InControlHandler((CONTROL_HANDLER_TYPE)14);
+    v28 = (int)this + 0x8314;
+    v5 = (strncmp((const char *)((int)this + 0x989a), "CABU", 4) ? 0 : 1);
+    if (((*(unsigned char *)((int)&input + 24) && *(unsigned char *)((int)&input + 37)) || (*(unsigned char *)((int)&input + 25) && *(unsigned char *)((int)&input + 36))) && ((Bits8<2, 1> *)&m_9035)->v && m_e4) {
+        *(unsigned char *)((int)&input + 36) = 0;
+        *(unsigned char *)((int)&input + 30) = 0;
+        *(unsigned char *)((int)&input + 29) = 0;
+        v39 = *(unsigned char *)(g_78bc20 + 0x9577);
+        *(unsigned char *)(g_78bc20 + 0x9577) = 0;
+        v117 = *(int *)(m_8c64 + 0x1d0);
+        ((EInGamePage *)v117)->SetForceJournal(0);
+        ((EUIMenu *)m_8c64)->ToggleInGameMenu();
+        *(unsigned char *)(g_78bc20 + 0x9577) = v39;
+    }
+    if (!v5 && *(unsigned char *)((int)&input + 36) && !v21 && ((Bits8<2, 1> *)&*(unsigned char *)(g_78bc20 + 0x9035))->v && !Bool(*(int *)(v153 = *(int *)(g_78bc20 + 0x8c64), v153) != 0)) {
+        ((EUserInterfaceManager *)(g_78bc20 + 0x8930))->DisplayInventory(0, 0);
+    }
+    if (!v5 && *(unsigned char *)((int)&input + 39) && !v11 && ((Bits8<2, 1> *)&m_9035)->v && !Bool(*(int *)(v157 = m_8c64, v157) != 0)) {
+        v83 = ((EUIMenu *)m_8c64)->FindMenu("InGameMenu");
+        if (v83 != 0) {
+            *(int *)((int)&input + 108) = -1;
+            ((EInGamePage *)v83)->SetForceJournal(1);
+            ((EUIMenu *)m_8c64)->ToggleInGameMenu();
+        }
+    }
+    if (*(unsigned char *)((int)&input + 28) && ((Bits8<2, 1> *)&m_9035)->v && !Bool(*(int *)(v8 = m_8c64, v8) != 0) && ((ESayLineDisplayManager *)*(int *)(g_78bc20 + 0x8c70))->DeleteAllDialog(0)) {
+        *(unsigned char *)((int)&input + 28) = 0;
+        m_209 = 1;
+    }
+    if (*(unsigned char *)((int)&input + 29) && ((EScriptVM *)((int)this + 0x9a34))->InCutscene() && !Bool(*(int *)(v19 = m_8c64, v19) != 0)) {
+        ((EScriptVM *)((int)this + 0x9a34))->CutsceneOverride();
+        if (!InControlHandler((CONTROL_HANDLER_TYPE)14)) {
+            *(unsigned char *)((int)&input + 29) = 0;
+        }
+    }
+    if (m_9900) {
+        *(__int64 *)&v24 = ReadTSC();
+        *(__int64 *)&v91 = -*(__int64 *)&v24;
+        Func_00500100();  // GameApp::loadLevel()
+        *(__int64 *)&v34 = ReadTSC();
+        *(__int64 *)&v91 = *(__int64 *)&v91 + *(__int64 *)&v34;
+        Func_006a7130(*(int *)&v91, *(int *)((int)&v91 + 4));
+    }
+    if (m_98ff) {
+        if (((Bits8<2, 1> *)&m_9035)->v) {
+            unloadLevel();
+            m_98cc = 0;
+            m_989a = 0;
+            ((EUIMenu *)m_8c64)->ReInit();
+        }
+        m_98ff = 0;
+    }
+    if (m_9d14) {
+        ((EUIMenu *)m_8c64)->Handle_Controls((Input *)&input);
     }
 }
 
@@ -4705,13 +4833,46 @@ void GameApp::ShutdownSound()
     m_198 = 0;
 }
 
+// GameApp::DisplayTextv(unsigned int, unsigned int, unsigned int, char const*, char*)
+void GameApp::DisplayTextv(unsigned int a0, unsigned int a1, unsigned int a2, const char *str, char *a4)
+{
+    int v70;
+    int v59;
+    int v45;
+    S16 v39;
+    S1024 v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    _vsnprintf((int)&v28, 0x3ff, (int)str, (int)a4);
+    *(char *)((char *)&v28 + 1023) = 0;
+    v45 = ((EListBase *)((int)this + 0x20c))->FindIndex(a0 - 1);
+    v21 = *(int *)(v45 + 8);
+    *(S16 *)&v39 = *(S16 *)((int)this + 0x9040);
+    v11 = 0;
+    if (m_904c == 1.0f) {
+        v11 = v11 | 1;
+    }
+    v5 = 1;
+    if (m_8c64 != 0) {
+        v59 = m_8c64;
+        v5 = (Bool(*(int *)v59 != 0) && (v70 = *(int *)(m_8c64 + 0x1d0), !Bool((int)(*(int *)(v70 + 0x100) == *(int *)(v70 + 0x15c))))) ? 100 : 1;
+        if (InControlHandler((CONTROL_HANDLER_TYPE)17)) {
+            v5 = 100;
+        }
+    }
+    ((EFont *)v21)->DisplayText2((float)(unsigned int)a1, (float)(unsigned int)a2, (int)&v28, v11, (int)&v39, 0, 0, v5, 0.0f, 0, 0, 0.0f, 0);
+}
+
 // GameApp::DisplayText(unsigned int, unsigned int, unsigned int, char const*, ...)
 void GameApp::DisplayText(int a0, int a1, int a2, int a3, int a4, int a5)
 {
     int v5;
 
     v5 = (int)&a5;
-    ((GameApp *)a0)->DisplayTextv(a1, a2, a3, (const char *)a4, (char *)v5);
+    ((GameApp *)a0)->DisplayTextv(a1, a2, a3, a4, v5);
     v5 = 0;
 }
 
@@ -4905,6 +5066,66 @@ int GameApp::KillRumble()
     m_81dc = 1.0f;
     m_81e8 = 1.0f;
     return ((V13_if *)this)->Call(1.0f);
+}
+
+inline int GameApp::Part_00503fa0_1(int &a100)
+{
+    int v70;
+    int v59;
+    *(int *)a100 = 9;
+    v70 = 9;
+    v59 = a100 + 16;
+    while ((v70 = v70 - 1) >= 0) {
+        ((ECamera *)v59)->Construct();
+        v59 = v59 + 0xab0;
+    }
+    return a100 + 16;
+}
+
+inline void GameApp::Part_00503fa0_2(int a100, int a101)
+{
+    *(int *)(a100 + 64) = a101;
+}
+
+inline void GameApp::Part_00503fa0_3(int a100, int a101)
+{
+    *(int *)(a100 + 68) = a101;
+}
+
+// GameApp::ResetCameras()
+int GameApp::ResetCameras()
+{
+    S8 v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    ECamera::ResetStaticGlobals();
+    v28 = m_8c8c;
+    v26 = v28;
+    v26 != 0 ? ((Unk *)v26)->Func_00504180(3) : 0;
+    m_8c8c = 0;
+    v39 = (int)_aligned_malloc(0x6040, 16);
+    m_8c8c = v39 != 0 ? Part_00503fa0_1(v39) : 0;
+    v5 = 0;
+    for (; v5 < 9; v5 = v5 + 1) {
+        ((ECamera *)Func_004fa560(v5))->Init((CAMERATYPE)1);
+        Part_00503fa0_2(Func_004fa560(v5), *(int *)(m_194 + 0x2c4));
+        Part_00503fa0_3(Func_004fa560(v5), *(int *)(m_194 + 0x2c8));
+    }
+    v11 = 0;
+    for (; v11 < 12; v11 = v11 + 1) {
+        v21 = (int)this + (v11 << 6) + 0x8c98;
+        if (*(int *)(v21 + 16) != 0) {
+            ((ERenderer *)m_194)->DeleteTexture(*(int *)(v21 + 16), 1);
+        }
+        Func_006ed06e(v21, 0, 64);  // msvcr90.dll!memset
+        *(int *)v21 = v11 < 8 ? Func_004fa560(v11) : 0;
+    }
+    return SetRenderCamera((ECamera *)(GetCurrentCamera()));
 }
 
 int Class_004cad80::Func_00504180(int a0)
@@ -5736,6 +5957,25 @@ bool Class_00507320::Func_00507320(int a0, int a1, unsigned char a2)
     } else {
         return false;
     }
+}
+
+void Class_004d4ab0::Func_00507370(int a0)
+{
+    int v5;
+
+    *(int *)a0 = 0;
+    ((D_004d37a0 *)a0)->~D_004d37a0();
+    v5 = *(int *)a0 & 0xffff;
+    if (v5 < m_20) {
+        m_20 = v5;
+    }
+    if (v5 == m_14) {
+        do {
+            a0 = a0 - 40;
+            m_14 = m_14 - 1;
+        } while (m_14 >= 0 && !Bool((int)(*(int *)a0 != 0)));
+    }
+    m_10 = m_10 - 1;
 }
 
 bool Class_00507420::Func_00507420(int a0, int a1, unsigned char a2)

@@ -7,10 +7,12 @@ struct S12 { int m[3]; };
 struct S20 { int m[5]; };
 
 // globals, named after their address
+extern char g_795870_c;
 extern char g_795d10_c;
 extern double g_781e98_d_a[];
 extern double g_781eb0_d;
 extern int g_781d90;
+extern int g_795868;
 
 // virtual functions of classes that are not known yet, the number is the slot in the vtable
 struct V0_iiii {
@@ -34,10 +36,16 @@ struct V5_i {
     virtual int Call();
 };
 
+extern "C" __declspec(dllimport) int __stdcall TlsGetValue(int);
+extern "C" __declspec(dllimport) int __cdecl timeGetTime();
+
 // member functions of any class
 struct Unk {
     int Func_00408ca0(int, int);
+    int Func_00408d40(int);
+    int Func_00408db0();
     int Func_00490000();
+    unsigned char Func_006adb20(float);
     int Func_006ade00(int);
     bool Func_006ae100(int, int);
     int Func_006ae190();
@@ -50,6 +58,7 @@ struct Unk {
 
 int Func_006a6e10(int, int);
 int Func_006a6e30(int, int, int);
+int Func_006adac0();
 double StringDuplicateDebug(const char *);
 
 class Class_00490000 : public Unk {
@@ -60,6 +69,16 @@ public:
 class Class_006a72b0 : public Unk {
 public:
     int Func_006ae650(float a0);
+};
+
+class Class_006adb20 : public Unk {
+public:
+    unsigned char Func_006adb20(float a0);
+
+    char pad0[0xc];
+    int m_c;
+    char pad10[0x10];
+    int m_20;
 };
 
 class Class_006adfb0 : public Unk {
@@ -131,6 +150,7 @@ public:
 
 class EHashBase : public Unk {
 public:
+    int Remove(const char *, void *);
     int Set(const char *, void *);
 };
 
@@ -149,6 +169,102 @@ public:
     char pad1c[0x4];
     int m_20;
 };
+
+unsigned char Class_006adb20::Func_006adb20(float a0)
+{
+    int v85;
+    int v80;
+    int v43;
+    int v38;
+    unsigned char v34;
+    unsigned char v24;
+    unsigned char v19;
+    unsigned char v8;
+    int v157;
+    int v153;
+    int v117;
+    int v113;
+    int v94;
+    int v93;
+    unsigned char v92;
+    unsigned char v91;
+    unsigned char v83;
+    unsigned char v70;
+    int v59;
+    int v45;
+    int v39;
+    S12 v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v38 = TlsGetValue(g_795868);
+    if (v38 != (int)&g_795870_c) {
+        v43 = 0;
+    }
+    if (v38 != 0) {
+        v80 = v38;
+        goto L_6adb65;
+    }
+    v80 = (int)&g_795870_c;
+    L_6adb65:;
+    v39 = 0;
+    ((Unk *)&v28)->Func_00408d40(v80);
+    v45 = ((Unk *)(*(int *)&v28))->Func_00408ca0(0, 4);
+    v85 = m_c;
+    v11 = v85;
+    v5 = v11;
+    v26 = (unsigned int)(a0 * 1e+03f);
+    v21 = timeGetTime();
+    while (!IsN(v5)) {
+        v93 = Slot(*(int *)(v5 + 4));
+        if ((unsigned int)(v21 - Slot(*(int *)(v93 + 16))) > v26) {
+            ((Unk *)&v45)->Func_006ae540((int)&v93);
+        }
+        if (v5 == 0) {
+        } else {
+            v5 = *(int *)v5;
+        }
+    }
+    v70 = 0;
+    Space<16>();
+    v59 = Slot(v39);
+    if ((float)(unsigned int)Slot(v39) > (float)(unsigned int)Slot(m_20) * 0.5f) {
+        qsort((void *)v45, v39, 4, (int (__cdecl *)(const void *, const void *))(int)&Func_006adac0);
+        v59 = (unsigned int)Slot(m_20) >> 1;
+        v70 = 1;
+    }
+    if (v59 > 0) {
+        v94 = 0;
+        v113 = 0;
+        for (; v113 < v59; v113 = v113 + 1) {
+            v117 = ((int *)v45)[v113];
+            v94 = *(int *)(v117 + 16);
+            ((Unk *)((int)this + 12))->Func_006ae420(v117);
+            Space<8>();
+            ((EHashBase *)((int)this + 36))->Remove((const char *)(Slot(*(int *)v117)), 0);
+            Space<36>();
+            v157 = v117;
+            v153 = v157;
+            v153 != 0 ? ((Unk *)v153)->Func_006ade00(1) : 0;
+        }
+        v8 = 1;
+        ((Unk *)&v28)->Func_00408db0();
+        return v8;
+    } else {
+        if (a0 > 0.5f) {
+            v19 = Func_006adb20((float)(a0 * 0.5f));
+            ((Unk *)&v28)->Func_00408db0();
+            return v19;
+        } else {
+            v24 = 0;
+            ((Unk *)&v28)->Func_00408db0();
+            return v24;
+        }
+    }
+    return ((Unk *)&v28)->Func_00408db0();
+}
 
 int Class_00490000::Func_006ade00(int a0)
 {

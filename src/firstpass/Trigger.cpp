@@ -262,7 +262,7 @@ public:
 
 class ECollisionTree : public Unk {
 public:
-    bool RequestRender(const EMat4 &, COLLISIONPOLYSTYLE, const EVec4 &, const EMesh *);
+    int RequestRender(int, int, int, int);
 };
 
 class EFont : public Unk {
@@ -395,6 +395,7 @@ public:
     int Func_00486e20(int a0);
     bool Contains(EEntity *entity);
     void ProcessIntersection(const ESweepHitQuery &sweepHitQuery, bool a1);
+    void Describe(char *a0, int a1);
     int SetBox(const EBox3 &box3);
     int BroadcastCrossed(int, int, int);
 
@@ -1530,6 +1531,12 @@ void ETriggerOBB::ProcessIntersection(const ESweepHitQuery &sweepHitQuery, bool 
     }
 }
 
+// ETriggerOBB::Describe(char*, int) const
+void ETriggerOBB::Describe(char *a0, int a1)
+{
+    _snprintf((char *)a0, a1, "%s/%s", ((V12_i *)this)->Call(), GetOwnerName());
+}
+
 // ETriggerOBB::SetBox(EBox3 const&)
 int ETriggerOBB::SetBox(const EBox3 &box3)
 {
@@ -1927,8 +1934,8 @@ int ETriggerMesh::RequestRender()
     v5 = 1;
     v11 = ((EMesh *)m_34)->GetInclusiveTrans();
     v21 = *(int *)(*(int *)(m_34 + 24) + 128);
-    ((ECollisionTree *)v21)->RequestRender(*(const EMat4 *)v11, (COLLISIONPOLYSTYLE)0, *(const EVec4 *)&g_786bb4_f, 0);
-    ((ECollisionTree *)v21)->RequestRender(*(const EMat4 *)v11, (COLLISIONPOLYSTYLE)3, *(const EVec4 *)&g_786ba4_f, 0);
+    ((ECollisionTree *)v21)->RequestRender(v11, 0, (int)&g_786bb4_f, 0);
+    ((ECollisionTree *)v21)->RequestRender(v11, 3, (int)&g_786ba4_f, 0);
     return ((ETriggerBase *)this)->RequestRenderListenerNames("Mesh Trig", v11 + 48);
 }
 

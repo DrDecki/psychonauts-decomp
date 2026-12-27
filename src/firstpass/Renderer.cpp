@@ -619,8 +619,8 @@ struct Unk {
     int Func_00682230(int);
     bool Func_00682270(int, int);
     bool Func_00682270(int, unsigned char);
-    int Func_006823e0(int);
-    int Func_00682490(int);
+    void Func_006823e0(int);
+    void Func_00682490(int);
 };
 
 int Func_0041c510(int);
@@ -702,11 +702,25 @@ public:
 class Class_0067d930 : public Unk {
 public:
     void Func_00681aa0(int a0);
+    void Func_006823e0(int a0);
+
+    char pad0[0x10];
+    int m_10;
+    int m_14;
+    char pad18[0x8];
+    int m_20;
 };
 
 class Class_0067db30 : public Unk {
 public:
     void Func_00681c40(int a0);
+    void Func_00682490(int a0);
+
+    char pad0[0x10];
+    int m_10;
+    int m_14;
+    char pad18[0x8];
+    int m_20;
 };
 
 class Class_0067e5e0 : public Unk {
@@ -3045,6 +3059,44 @@ bool Class_00681900::Func_00682270(int a0, unsigned char a1)
         m_c = a0;
     }
     return true;
+}
+
+void Class_0067d930::Func_006823e0(int a0)
+{
+    int v5;
+
+    *(int *)a0 = 0;
+    ((D_0067d170 *)a0)->~D_0067d170();
+    v5 = *(int *)a0 & 0xffff;
+    if (v5 < m_20) {
+        m_20 = v5;
+    }
+    if (v5 == m_14) {
+        do {
+            a0 = a0 - 24;
+            m_14 = m_14 - 1;
+        } while (m_14 >= 0 && !Bool((int)(*(int *)a0 != 0)));
+    }
+    m_10 = m_10 - 1;
+}
+
+void Class_0067db30::Func_00682490(int a0)
+{
+    int v5;
+
+    *(int *)a0 = 0;
+    ((D_0067d210 *)a0)->~D_0067d210();
+    v5 = *(int *)a0 & 0xffff;
+    if (v5 < m_20) {
+        m_20 = v5;
+    }
+    if (v5 == m_14) {
+        do {
+            a0 = a0 - 76;
+            m_14 = m_14 - 1;
+        } while (m_14 >= 0 && !Bool((int)(*(int *)a0 != 0)));
+    }
+    m_10 = m_10 - 1;
 }
 
 int Func_00682540(int a0, int a1, int a2)

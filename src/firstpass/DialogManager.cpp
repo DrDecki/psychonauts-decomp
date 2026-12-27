@@ -10,6 +10,8 @@ struct S52 { int m[13]; };
 struct S56 { int m[14]; };
 struct S256 { int m[64]; };
 
+__declspec(align(16)) struct A64 { int m[16]; };
+
 // globals, named after their address
 extern S16 g_79155c_v4;
 extern char g_78cd6c_c;
@@ -21,6 +23,7 @@ extern float g_78cd64_f;
 extern float g_78cd6c_f;
 extern float g_78cd70_f;
 extern int g_78bc20;
+extern int g_7933e0;
 extern unsigned short g_708a2c_w;
 
 struct D_005d9770 {
@@ -37,6 +40,7 @@ struct Unk {
     int Func_0042b7d0(int, int);
     int Func_00484550(int, int);
     int Func_00485280();
+    int Func_005061a0(float);
     int Func_00507a50(int);
     int Func_005d9790();
     int Func_005d9d50();
@@ -46,6 +50,11 @@ struct Unk {
 class Class_005da730 : public Unk {
 public:
     int Func_005daac0(int a0, int a1, int a2, float a3, int a4, int a5, int a6, unsigned char a7, int a8, int a9);
+};
+
+class E2DLinesManager : public Unk {
+public:
+    int DrawHanddrawnCloud(const EMat4 &, float, float, const EVec4 &, float, float, float, float, float, float);
 };
 
 class EDialogLine : public Unk {
@@ -78,6 +87,7 @@ public:
     void SetCollectedItemsText(const char *str, bool a1);
     void renderCollectedItemsText();
     void RenderTextBox(int a0, EVec2 *vec2, EArray<EString> *a2, int a3, const EVec2 &vec2_2, unsigned int a5, bool a6, unsigned int a7, int *a8);
+    void DrawTextBackgroundLineEmitter(float a0, float a1, float a2, float a3, float a4);
     int DrawTextBackground(float a0, float a1, float a2, float a3, int a4, float a5);
     bool IsPrintMessageDone();
     void PrintProductionNote(const char *str);
@@ -587,6 +597,32 @@ void EDialogManager::RenderTextBox(int a0, EVec2 *vec2, EArray<EString> *a2, int
         v185 = v153 * v94 + v70;
         DrawTextBackgroundLineEmitter(*(int *)&v189, *(int *)&v185, v117, v28, *(float *)(a3 + 12));
     }
+}
+
+// EDialogManager::DrawTextBackgroundLineEmitter(EVec2, float, float, float)
+void EDialogManager::DrawTextBackgroundLineEmitter(float a0, float a1, float a2, float a3, float a4)
+{
+    float v5;
+    float v11;
+    S16 v21;
+    A64 v26;
+    S12 v28;
+
+    v5 = a2 / 1.27f;
+    v11 = a3 / 1.35f;
+    *(float *)&v21 = 128.0f;
+    *(float *)((int)&v21 + 4) = 178.0f;
+    *(float *)((int)&v21 + 8) = 20.0f;
+    *(float *)((int)&v21 + 12) = a4 * 128.0f;
+    ((Unk *)&v21)->Func_005061a0(255.0f);
+    v26 = *(A64 *)&g_7933e0;
+    *(float *)&v28 = a0;
+    *(float *)((int)&v28 + 4) = a1;
+    *(float *)((int)&v28 + 8) = 0.0f;
+    *(float *)((int)&v26 + 0x30) = *(float *)&v28;
+    *(float *)((int)&v26 + 0x34) = *(float *)((int)&v28 + 4);
+    *(float *)((int)&v26 + 0x38) = *(float *)((int)&v28 + 8);
+    ((E2DLinesManager *)*(int *)(g_78bc20 + 0x8c84))->DrawHanddrawnCloud(*(const EMat4 *)&v26, v5, v11, *(const EVec4 *)&v21, 0.25f, 0.9f, 0.95f, 5.0f, 5.0f, 0.0f);
 }
 
 // EDialogManager::DrawTextBackground(EVec2, float, float, unsigned int, float)

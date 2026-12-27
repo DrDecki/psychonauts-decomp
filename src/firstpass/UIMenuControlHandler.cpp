@@ -26,6 +26,122 @@ extern float g_78bad0_f;
 extern int g_7811e4_a[];
 extern int g_78bc20;
 
+// virtual functions of classes that are not known yet, the number is the slot in the vtable
+struct V14_i {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual int Call();
+};
+struct V19_if {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual int Call(float);
+};
+struct V25_iif {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual void v19();
+    virtual void v20();
+    virtual void v21();
+    virtual void v22();
+    virtual void v23();
+    virtual void v24();
+    virtual int Call(int, float);
+};
+struct V44_fi {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual void v19();
+    virtual void v20();
+    virtual void v21();
+    virtual void v22();
+    virtual void v23();
+    virtual void v24();
+    virtual void v25();
+    virtual void v26();
+    virtual void v27();
+    virtual void v28();
+    virtual void v29();
+    virtual void v30();
+    virtual void v31();
+    virtual void v32();
+    virtual void v33();
+    virtual void v34();
+    virtual void v35();
+    virtual void v36();
+    virtual void v37();
+    virtual void v38();
+    virtual void v39();
+    virtual void v40();
+    virtual void v41();
+    virtual void v42();
+    virtual void v43();
+    virtual float Call(int);
+};
+
 // member functions of any class
 struct Unk {
     int Func_00401e20(int, int);
@@ -63,6 +179,7 @@ struct Unk {
 };
 
 bool Func_00405d50(int);
+int Func_00503950();
 int Func_005cfee0(int, const char *, int, int, const char *, int);
 int Func_006ed06e(int, int, int);
 
@@ -120,6 +237,11 @@ public:
     int Func_0064f5b0();
 };
 
+class EBubbleControlHandler : public Unk {
+public:
+    int ResetInventorySelection();
+};
+
 class ECamera : public Unk {
 public:
     int SetIdealRadius(float);
@@ -142,6 +264,11 @@ public:
     int FindTextureByName(const char *);
 };
 
+class EInGamePage : public Unk {
+public:
+    int SetForceJournal(int);
+};
+
 class EListBase : public Unk {
 public:
     int FindIndex(unsigned int);
@@ -149,11 +276,14 @@ public:
 
 class ELoadSaveGame : public Unk {
 public:
+    unsigned char Load(ESavedGameInfo *);
+    int SetCurrentProfile(int);
     int initProfileInfo(int);
 };
 
 class EMainPage : public Unk {
 public:
+    int LoadBunkhouseUI(unsigned int);
     int ResetLogoIntro();
 };
 
@@ -165,6 +295,7 @@ public:
     int Destruct();
     void updateTitleText(const char *str);
     void clearUneedeedControls(int a0, bool a1);
+    int ProcessMenuSelection(int a0);
     void HandleControls_Internal(Input &input);
     bool Activate(void *a0);
     int AddCreditTextToPoly(int a0, int a1, float a2, int a3, float a4, int a5, float a6, float a7, int a8, float a9, int a10);
@@ -174,7 +305,6 @@ public:
     void SetDoorAndDisplayTextPos(EScriptObject *scriptObject, EScriptObject *scriptObject2, int a2, int a3, int a4);
     void InitMenuItem(int a0);
     void drawMenuOptionText(EMenuOptionUI *menuOptionUI, int a1);
-    int ProcessMenuSelection(int);
     int SetDoorAndDisplayTextPos(EScriptObject *, EScriptObject *, EVec3 &, EVec3 &, float &);
     int SetRandomCreditTextColor(ECreditsText *);
     int clearUneedeedControls(int, int);
@@ -258,15 +388,22 @@ public:
     int ResetFrame();
 };
 
+class EUIMenu : public Unk {
+public:
+    int ToggleInGameMenu();
+};
+
 class EUserInterfaceManager : public Unk {
 public:
     int EnableEndDemoTexture(int, int);
+    int ResetProgrammableButtons();
 };
 
 class GameApp : public Unk {
 public:
     int GetCurrentCamera();
     int LookupLocalizedString(const char *);
+    unsigned char PlayVideo(const char *, int, int, float, int, int);
     int SetCameraType_004fa400(ECamera *, CAMERATYPE);
 };
 
@@ -631,6 +768,72 @@ void EMenuControlHandler::clearUneedeedControls(int a0, bool a1)
         *(int *)a0 = 0;
         *(int *)(a0 + 12) = 0;
         g_78bad0_f = 0.0f;
+    }
+}
+
+// EMenuControlHandler::ProcessMenuSelection(int)
+int EMenuControlHandler::ProcessMenuSelection(int a0)
+{
+    int v93;
+    int v92;
+    int v91;
+    int v83;
+    S8 v70;
+    int v59;
+    S8 v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    S8 v11;
+    int v5;
+
+    ((V25_iif *)*(int *)(g_78bc20 + 0x198))->Call(11, 0.0f);
+    ((V19_if *)*(int *)(g_78bc20 + 0x198))->Call(0.01f);
+    if (a0 == 0) {
+        ((Bits8<0, 1> *)&*(unsigned char *)(g_78bc20 + 0x9035))->v = 0;
+        ((Bits8<1, 1> *)&*(unsigned char *)(g_78bc20 + 0x9035))->v = 1;
+        ((V25_iif *)*(int *)(g_78bc20 + 0x198))->Call(11, 0.0f);
+        ((V19_if *)*(int *)(g_78bc20 + 0x198))->Call(0.01f);
+        ((GameApp *)g_78bc20)->PlayVideo("workresource\\cutScenes\\prerendered\\intro.bik", (int)&Func_00503950, 0, ((V44_fi *)*(int *)(g_78bc20 + 0x198))->Call(11), 0, 0);  // GameApp::RendererInputCallback()
+        ((Unk *)((int)this + 0x438))->Func_006517e0();
+        ((EBubbleControlHandler *)*(int *)(g_78bc20 + 0x823c))->ResetInventorySelection();
+        ((EUserInterfaceManager *)(g_78bc20 + 0x8930))->ResetProgrammableButtons();
+        v21 = *(int *)(*(int *)(g_78bc20 + 0x8c64) + 0x1cc);
+        return ((EMainPage *)v21)->LoadBunkhouseUI(0);
+    }
+    if (a0 == 1) {
+        v26 = *(int *)(*(int *)(g_78bc20 + 0x8c80) + 0x46ac);
+        if (v26 <= 0) {
+            ((Unk *)g_78bc20)->Func_004ffa40("workresource\\Levels\\Cakc.plb", 0);
+        } else {
+            v28 = *(int *)(g_78bc20 + 0x8c80);
+            *(int *)(v28 + 12) = *(int *)(v28 + 0x46a4);
+            v5 = *(int *)(v28 + 0x46a8);
+            v39 = *(int *)(*(int *)(g_78bc20 + 0x8c80) + 0x46a4);
+            ((ELoadSaveGame *)*(int *)(g_78bc20 + 0x8c80))->SetCurrentProfile(v39);
+            ((ELoadSaveGame *)*(int *)(g_78bc20 + 0x8c80))->Load((ESavedGameInfo *)v5);
+        }
+        return ((Unk *)((int)this + 0x438))->Func_006517e0();
+    }
+    if (a0 == 2) {
+        v59 = *(int *)(*(int *)(g_78bc20 + 0x8c64) + 0x1cc);
+        ((EMainPage *)v59)->LoadBunkhouseUI(1);
+        return ((Unk *)((int)this + 0x438))->Func_006517e0();
+    }
+    if (a0 == 3) {
+        v83 = *(int *)(*(int *)(g_78bc20 + 0x8c64) + 0x1d0);
+        ((EInGamePage *)v83)->SetForceJournal(1);
+        ((EUIMenu *)*(int *)(g_78bc20 + 0x8c64))->ToggleInGameMenu();
+        *(float *)(*(int *)(g_78bc20 + 0x8c64) + 8) = 2e+02f;
+        v91 = *(int *)(*(int *)(g_78bc20 + 0x8c64) + 0x1cc);
+        v92 = *(int *)(v91 + 0x150);
+        v93 = *(int *)(*(int *)(g_78bc20 + 0x8c64) + 0x1d0);
+        *(unsigned char *)(v93 + 0x204) = 1;
+        if (K(1)) {
+            ((V14_i *)v92)->Call();
+        }
+        *(int *)(v93 + 0x100) = v92;
     }
 }
 

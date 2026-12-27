@@ -35,11 +35,12 @@ struct Unk {
     int Func_00408ca0(int, int);
     int Func_00408d40(int);
     int Func_00408db0();
+    int Func_0040a490(int);
     int Func_0040a7f0(float);
     int Func_0040a980(int, int);
     int Func_0040a980(int, unsigned char);
     int Func_0040a9f0();
-    int Func_0040aa50();
+    void Func_0040aa50();
     int Func_0040ab00();
     int Func_0040ab10(int);
     int Func_0040ab40();
@@ -80,13 +81,15 @@ public:
     int m_8;
 };
 
-class Class_0040ab40 : public Unk {
+class Class_0040aa50 : public Unk {
 public:
+    void Func_0040aa50();
     int Func_0040ab40();
 
     int m_0;
     int m_4;
     int m_8;
+    int m_c;
 };
 
 class EAnimManager : public Unk {
@@ -103,11 +106,11 @@ public:
     void PurgeOneAnim(const char *str);
     void SafePurgeCache(bool a0);
     int SqueezeCache(bool a0);
+    void AdjustMemoryUsage(int a0);
     bool RemoveBestItem();
     void AddToReloadQueue(ESkelAnimShared *skelAnimShared);
     int BlockOnReloadQueue();
     void Get_0040a9f0();
-    int AdjustMemoryUsage(int);
     int Get_00409a40(const char *, float, unsigned int);
     int Release(int);
     void Part_0040a640_1(int v5);
@@ -297,7 +300,7 @@ void EAnimManager::onEndLevel()
     while (Bool((int)(v5 != 2))) {
         v28 = *(int *)(*(int *)(v26 + 8) + (v11 & 0x7fffffff) * 12 + 4);
         if (!((ESkelAnimShared *)v28)->GetRefCount() && !((Bits8<0, 1> *)&*(unsigned char *)(v28 + 104))->v) {
-            AdjustMemoryUsage(-Slot(*(int *)(v28 + 32)));
+            Func_0040a490(-Slot(*(int *)(v28 + 32)));  // EAnimManager::AdjustMemoryUsage(int)
             delete (D_00496050 *)((Unk *)&v26)->Func_0040ab40();
         } else {
             ((Unk *)&v26)->Func_0040aa50();
@@ -310,7 +313,7 @@ void EAnimManager::onEndLevel()
 int EAnimManager::SetCacheSize(unsigned int a0)
 {
     m_30 = a0;
-    return AdjustMemoryUsage(0);
+    return Func_0040a490(0);  // EAnimManager::AdjustMemoryUsage(int)
 }
 
 // EAnimManager::LoadEventAnim(EFileReader&, unsigned int)
@@ -394,7 +397,7 @@ void EAnimManager::PurgeOneAnim(const char *str)
     if (v5 == 0) {
         return;
     }
-    AdjustMemoryUsage(-Slot(*(int *)(v5 + 32)));
+    Func_0040a490(-Slot(*(int *)(v5 + 32)));  // EAnimManager::AdjustMemoryUsage(int)
     if (!((ESkelAnimShared *)v5)->GetRefCount()) {
         delete (D_00496050 *)v5;
     }
@@ -419,7 +422,7 @@ void EAnimManager::SafePurgeCache(bool a0)
         if (!((ESkelAnimShared *)v28)->GetRefCount() || a0) {
             ((Unk *)&v26)->Func_0040ab40();
             Space<12>();
-            AdjustMemoryUsage(-Slot(*(int *)(v28 + 32)));
+            Func_0040a490(-Slot(*(int *)(v28 + 32)));  // EAnimManager::AdjustMemoryUsage(int)
             if (!((ESkelAnimShared *)v28)->GetRefCount()) {
                 delete (D_00496050 *)v28;
             }
@@ -470,7 +473,20 @@ int EAnimManager::SqueezeCache(bool a0)
             }
         }
     }
-    return AdjustMemoryUsage(v5);
+    return Func_0040a490(v5);  // EAnimManager::AdjustMemoryUsage(int)
+}
+
+// EAnimManager::AdjustMemoryUsage(int)
+void EAnimManager::AdjustMemoryUsage(int a0)
+{
+    m_2c = m_2c + a0;
+    if (a0 >= 0) {
+        while ((unsigned int)m_2c > (unsigned int)m_30) {
+            if (!RemoveBestItem()) {
+                break;
+            }
+        }
+    }
 }
 
 // EAnimManager::RemoveBestItem()
@@ -594,6 +610,23 @@ void EAnimManager::Get_0040a9f0()
     Func_00408960(0, 0);
 }
 
+void Class_0040aa50::Func_0040aa50()
+{
+    switch (m_c) {
+    case 0:
+        for (m_4 = 0; (unsigned int)m_4 < *(unsigned int *)(m_0 + 0x1c); m_4 = m_4 + 1) {
+            m_8 = ((int *)*(int *)(m_0 + 0x18))[m_4];
+            while (m_8 != -1) {
+                m_c = 1;
+                return;
+    case 1:
+                m_8 = *(int *)(*(int *)(m_0 + 0x8) + (m_8 & 0x7fffffff) * 12 + 8);
+            }
+        }
+        m_c = 2;
+    }
+}
+
 int EStream::Func_0040ab00()
 {
     return 0;
@@ -608,7 +641,7 @@ int EStream::Func_0040ab10(int a0)
     return (int)this;
 }
 
-int Class_0040ab40::Func_0040ab40()
+int Class_0040aa50::Func_0040ab40()
 {
     int v21;
     int v11;

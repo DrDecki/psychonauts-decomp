@@ -129,11 +129,13 @@ struct Unk {
     void Func_00627030(int, unsigned char);
     bool Func_006270a0();
     int Func_00627380();
+    int Func_00627450();
     int Func_00627d70();
     int Func_00628100(int);
     int Func_00628210(int, int, int);
     int Func_00628b90(int, int);
     int Func_00628c70();
+    int Func_00629270(int, int);
     int Func_00629410(const char *, const char *, int);
     int Func_00629410(int, const char *, int);
     int Func_00629490();
@@ -251,6 +253,7 @@ public:
     void IncrementMenuSelectionRow();
     void DecrementMenuSelectionRow();
     void IncrementMenuSelectionColumn();
+    void DecrementMenuSelectionColumn();
     void DebugIncrementColumnSelection();
     void DebugDecrementColumnSelection();
     int RenderMenu();
@@ -319,18 +322,20 @@ public:
     void InitTab(const char *str, int a1);
     int NewItem();
     int GetItem(int a0);
+    void ItemSelected(int a0, int a1);
     int GetTextureId(bool a0);
     void Shutdown();
     int DrawTabItems(int, int, int);
     int GetTextureId(int);
     int InitTab(int, int);
-    int ItemSelected(int, int);
     void Part_00628e60_1(int a100, S8 a200);
 
     char pad0[0x4];
     int m_4;
     int m_8;
-    char padc[0x10];
+    char padc[0x8];
+    int m_14;
+    char pad18[0x4];
     int m_1c;
     int m_20;
     int m_24;
@@ -504,6 +509,16 @@ void EInGameDebugPage::IncrementMenuSelectionColumn()
         return;
     }
     Func_00627380();  // EInGameDebugPage::DebugIncrementColumnSelection()
+}
+
+// EInGameDebugPage::DecrementMenuSelectionColumn()
+void EInGameDebugPage::DecrementMenuSelectionColumn()
+{
+    if (m_f0 - 10 >= 0) {
+        m_f0 = m_f0 - 10;
+        return;
+    }
+    Func_00627450();  // EInGameDebugPage::DebugDecrementColumnSelection()
 }
 
 // EInGameDebugPage::DebugIncrementColumnSelection()
@@ -1014,7 +1029,7 @@ void ETabCtrl::ItemSelected(int a0, int a1)
         v11 = ((Unk *)m_4)->Func_0062aca0(((int *)m_10)[v5]);
         v21 = *(int *)(v11 + 32);
         if (v21 == a0) {
-            ((ETab *)v11)->ItemSelected(a0, a1);
+            ((Unk *)v11)->Func_00629270(a0, a1);  // ETab::ItemSelected(int, int)
         }
     }
 }
@@ -1119,6 +1134,25 @@ int ETab::NewItem()
 int ETab::GetItem(int a0)
 {
     return a0 * 0x12c + m_1c;
+}
+
+// ETab::ItemSelected(int, int)
+void ETab::ItemSelected(int a0, int a1)
+{
+    int v21;
+    int v11;
+    int v5;
+
+    if (((unsigned int)m_14 >> 5 & 0x7ffffff) <= 0) {
+        return;
+    }
+    for (v5 = 0; (unsigned int)v5 < ((unsigned int)m_14 >> 5 & 0x7ffffff); v5 = v5 + 1) {
+        v11 = GetItem(v5);
+        v21 = *(int *)(v11 + 0x14);
+        if (v21 == a1) {
+            ((ETabItem *)v11)->ProcessSelection();
+        }
+    }
 }
 
 // ETab::GetTextureId(bool)

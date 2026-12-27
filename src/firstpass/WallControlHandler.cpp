@@ -53,7 +53,7 @@ struct Unk {
     int Func_0069ba90(int);
 };
 
-int Func_0040a7c0(int, int, const char *, int);
+int Func_0040a7c0(int, int, const char *, ...);
 int Func_004135c0(int, float, int);
 bool Func_005677a0(int, int, float, float);
 bool Func_00567de0(int, int, int, float);

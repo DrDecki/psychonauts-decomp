@@ -91,7 +91,7 @@ struct Unk {
     int Func_0042dc00(int, int, int, int);
     void Func_0042dcd0();
     int Func_0042dd80();
-    int Func_0042df60(int);
+    void Func_0042df60(int);
     int Func_0042e010(int);
     int Func_0042e040(int);
     int Func_0042e140(int);
@@ -229,6 +229,17 @@ public:
     int m_24;
     int m_28;
     int m_2c;
+};
+
+class Class_0042df60 : public Unk {
+public:
+    void Func_0042df60(int a0);
+
+    char pad0[0x10];
+    int m_10;
+    int m_14;
+    char pad18[0x8];
+    int m_20;
 };
 
 class Class_0042e010 : public Unk {
@@ -1682,6 +1693,25 @@ int Class_0042dd80::Func_0042dd80()
         return *(int *)v11;
     }
     return 0;
+}
+
+void Class_0042df60::Func_0042df60(int a0)
+{
+    int v5;
+
+    *(int *)a0 = 0;
+    ((D_00429fc0 *)a0)->~D_00429fc0();
+    v5 = *(int *)a0 & 0xffff;
+    if (v5 < m_20) {
+        m_20 = v5;
+    }
+    if (v5 == m_14) {
+        do {
+            a0 = a0 - 0x170;
+            m_14 = m_14 - 1;
+        } while (m_14 >= 0 && !Bool((int)(*(int *)a0 != 0)));
+    }
+    m_10 = m_10 - 1;
 }
 
 int Class_0042e010::Func_0042e010(int a0)

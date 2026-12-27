@@ -8,6 +8,7 @@ struct S16 { int m[4]; };
 struct S28 { int m[7]; };
 struct S32 { int m[8]; };
 struct S36 { int m[9]; };
+struct S48 { int m[12]; };
 struct S52 { int m[13]; };
 struct S56 { int m[14]; };
 struct S60 { int m[15]; };
@@ -82,6 +83,7 @@ extern "C" __declspec(dllimport) int __cdecl fseek(int, int, int);
 struct Unk {
     int Func_00408960(int, int);
     int Func_00408bc0(int, int, int);
+    int Func_0040acc0(int, int, int);
     int Func_0040af40(int, int);
     int Func_0040afb0();
     int Func_0040ba30(const char *, int);
@@ -93,6 +95,7 @@ struct Unk {
     int Func_00484550(int, int);
     int Func_00485280();
     int Func_00499920(int, int);
+    int Func_004ea8a0(const char *, int);
     int Func_004ea8a0(int, int);
     int Func_004ffa40(int, int);
     int Func_0054db60();
@@ -267,6 +270,7 @@ public:
     void CalculateSignatureUpdate(void *a0, unsigned char *a1, int a2);
     void CalculateSignatureEnd(void *a0, void *a1);
     int SaveLuaSaveableState(EArray<EString> *a0, void *a1);
+    void LoadLuaSaveableState(char *a0, void *a1, bool a2);
     int SaveLuaSaveableStateToString(EString &a0);
     int LoadLuaSaveableStateFromString(EString &a0);
     int CalculateSignatureUpdate(int, int, int);
@@ -317,10 +321,19 @@ public:
     int GetMsgBoxResult(unsigned int, char *);
 };
 
+class EScriptObject : public Unk {
+public:
+    unsigned char SetTableValue_005cb4d0(const char *, float);
+    unsigned char SetTableValue_005cb540(const char *, const char *);
+};
+
 class EScriptVM : public Unk {
 public:
+    unsigned char CheckOrCreateTable(EScriptObject *, const char *);
     int FindScriptByName(const char *);
     bool RunLuaCommands(const char *, EScriptObject *, float *, unsigned int);
+    unsigned char SetScriptTableArrayValue_005d1ad0(const EScriptObject *, const char *, int, const char *);
+    unsigned char SetScriptTableArrayValue_005d1c10(const EScriptObject *, const char *, int, float);
     int TableWriteToFile(int, int, const char *, int, int);
 };
 
@@ -342,10 +355,11 @@ public:
 
 class Path : public Unk {
 public:
+    static void Join(EString &a0, const char *str);
     static void ReplaceChar(EString &a0, char a1, char a2);
     static int ColonToDash(int a0);
     static int ColonToDash(EString &);
-    static int Join(EString &, const char *);
+    static int Join(int, int);
     static int ReplaceChar(int, int, int);
 };
 
@@ -678,7 +692,7 @@ bool ELoadSaveGame::CreateSaveGameFile(const char *str, char *a1, int a2, int a3
             ((Unk *)&v59)->Func_0040af40(26, 0);
             ((Unk *)&v59)->Func_0040ba30((int)a1, -1);
             v117 = v70;
-            Path::Join(*(EString *)&v59, (const char *)v117);
+            Path::Join((int)&v59, v117);
             ((Unk *)&v59)->Func_0040afb0();
             ((Unk *)&v59)->Func_00408960(0, 0);
             ((Unk *)&v83)->Func_0040afb0();
@@ -1620,6 +1634,98 @@ int ELoadSaveGame::SaveLuaSaveableState(EArray<EString> *a0, void *a1)
     return ((EScriptVM *)(g_78bc20 + 0x9a34))->TableWriteToFile((int)a0, (int)&a1, "Global", (int)this + 0x4680, g_7808f4);
 }
 
+// ELoadSaveGame::LoadLuaSaveableState(char*, void*, bool)
+void ELoadSaveGame::LoadLuaSaveableState(char *a0, void *a1, bool a2)
+{
+    int v19;
+    int v8;
+    int v157;
+    int v153;
+    S256 v117;
+    int v113;
+    int v94;
+    int v93;
+    int v92;
+    S256 v91;
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    unsigned char v39;
+    int v28;
+    int v26;
+    float v21;
+    int v11;
+    int v5;
+
+    v8 = g_78bc20 + 0x9a34;
+    v5 = ((EScriptVM *)v8)->FindScriptByName("Global");
+    v11 = 0;
+    while (v11 = Path::ColonToDash(*(EString *)&a0), v11 != 0) {
+        v45 = strlen((const char *)v11);
+        if ((int)a1 != -1) {
+            CalculateSignatureUpdate((int)a1, v11, v45);
+        }
+        if (!a2) {
+            continue;
+        }
+        if (*(char *)v11 == 2) {
+            return;
+        }
+        v59 = (int)strtok((char *)v11, (const char *)g_7808f4);
+        if (v59 == 0) {
+            return;
+        }
+        v28 = (int)strtok((char *)0, (const char *)g_7808f4);
+        if (v28 == 0) {
+            v28 = (int)"";
+        }
+        v21 = atof((const char *)v28);
+        v26 = 0;
+        if ((int)strchr((const char *)v59, 46)) {
+            (int)strncpy((char *)(int)&v91, (const char *)v59, 255);
+            *(char *)((char *)&v91 + 254) = 0;
+            v83 = (int)_strrev((char *)(int)&v91);
+            v70 = (int)strchr((const char *)v83, 46);
+            if ((v70 = v70 + 1)) {
+                v26 = (int)_strrev((char *)v70);
+            }
+        } else {
+            v26 = v59;
+        }
+        v19 = g_78bc20 + 0x9a34;
+        v39 = ((EScriptVM *)v19)->CheckOrCreateTable((EScriptObject *)v5, (const char *)v26);
+        if (strcmp((const char *)("Table"), (const char *)(v59)) == 0) {
+            ((EScriptVM *)(g_78bc20 + 0x9a34))->CheckOrCreateTable((EScriptObject *)v5, (const char *)v28);
+        } else {
+            v93 = (int)strchr((const char *)v59, 91);
+            v92 = 0;
+            if (v93 != 0 && v92 == 0) {
+                (int)strncpy((char *)(int)&v117, (const char *)v59, 255);
+                *(char *)((char *)&v117 + 254) = 0;
+                v157 = (int)strchr((const char *)(int)&v117, 91);
+                v113 = v157 + 1;
+                v94 = (int)strchr((const char *)v59, 93);
+                *(unsigned char *)v94 = 0;
+                v153 = atoi((const char *)v113);
+                v157 = v157 - 1;
+                *(unsigned char *)v157 = 0;
+                if (v21 == 0.0f && strcmp((const char *)(v28), (const char *)("0")) != 0) {
+                    ((EScriptVM *)(g_78bc20 + 0x9a34))->SetScriptTableArrayValue_005d1ad0((const EScriptObject *)v5, (const char *)&v117, v153, (const char *)v28);
+                } else {
+                    ((EScriptVM *)(g_78bc20 + 0x9a34))->SetScriptTableArrayValue_005d1c10((const EScriptObject *)v5, (const char *)&v117, v153, v21);
+                }
+            } else {
+                if (v21 == 0.0f && strcmp((const char *)(v28), (const char *)("0")) != 0) {
+                    ((EScriptObject *)v5)->SetTableValue_005cb540((const char *)v59, (const char *)v28);
+                } else {
+                    ((EScriptObject *)v5)->SetTableValue_005cb4d0((const char *)v59, v21);
+                }
+            }
+        }
+    }
+}
+
 // ELoadSaveGame::SaveLuaSaveableStateToString(EString&)
 int ELoadSaveGame::SaveLuaSaveableStateToString(EString &a0)
 {
@@ -1658,6 +1764,26 @@ int ELoadSaveGame::LoadLuaSaveableStateFromString(EString &a0)
 {
     Func_00550830();  // ELoadSaveGame::clearStatePriorToLoad()
     return LoadLuaSaveableState(*(int *)((int)&a0 + 8), -1, 1);
+}
+
+// Path::Join(EString&, char const*)
+void Path::Join(EString &a0, const char *str)
+{
+    S48 v26;
+    int v21;
+    int v11;
+    int v5;
+
+    while ((((unsigned int)*(int *)&a0 >> 5 & 0x7ffffff) ? (int)(((unsigned int)*(int *)&a0 >> 5 & 0x7ffffff) - 1) : 0) > 0 && ((char *)*(int *)((int)&a0 + 8))[(((unsigned int)*(int *)&a0 >> 5 & 0x7ffffff) ? (int)(((unsigned int)*(int *)&a0 >> 5 & 0x7ffffff) - 1) : 0) - 1] == '\\') {
+        v21 = (((unsigned int)*(int *)&a0 >> 5 & 0x7ffffff) ? (int)(((unsigned int)*(int *)&a0 >> 5 & 0x7ffffff) - 1) : 0) - 1;
+        if (0) {
+            for (v5 = v21; v5 < v21 + 1; v5 = v5 + 1) {
+            }
+        }
+        ((Unk *)&a0)->Func_0040acc0(1, v21, 1);
+    }
+    ((Unk *)&a0)->Func_004ea8a0("\\", -1);
+    ((Unk *)&a0)->Func_004ea8a0((const char *)str, -1);
 }
 
 int Func_005545f0(int a0, int a1)

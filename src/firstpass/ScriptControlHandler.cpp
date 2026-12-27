@@ -2,10 +2,13 @@
 
 #include "firstpass.h"
 
+struct S8 { int m[2]; };
 struct S12 { int m[3]; };
 
 // globals, named after their address
 extern char g_70ee5c_c;
+extern int g_780908;
+extern int g_78090c;
 extern int g_78bc20;
 
 // member functions of any class
@@ -19,6 +22,15 @@ struct Unk {
     int Func_00558380();
     int Func_00558390(int);
 };
+
+int Func_006aef40(int, int);
+int Func_006af600(int, float);
+int Func_006af650(int, int);
+int Func_006af7b0(int, const char *);
+int Func_006af7b0(int, int);
+int Func_006af8c0(int, const char *);
+int Func_006af930(int, int);
+int Func_006afc90(int, int);
 
 class Class_004cada0 : public Unk {
 public:
@@ -83,6 +95,7 @@ public:
     bool Activate(void *a0);
     void SetControllingScript(EScriptObject *scriptObject);
     bool Deactivate();
+    unsigned char HandleControls_Internal(Input &input);
     void CleanupReferences();
 
     int m_0;
@@ -90,6 +103,11 @@ public:
     int m_18;
     char pad1c[0x214];
     int m_230;
+};
+
+class EScriptObject : public Unk {
+public:
+    static unsigned char CallMethodf(int, const char *, int);
 };
 
 class EScriptVM : public Unk {
@@ -243,6 +261,71 @@ bool EScriptControlHandler::Deactivate()
     }
     m_230 = 0;
     return ((EControlHandler *)this)->Deactivate();
+}
+
+// EScriptControlHandler::HandleControls_Internal(Input&)
+unsigned char EScriptControlHandler::HandleControls_Internal(Input &input)
+{
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    if (m_230 == 0) {
+        return ((GameApp *)g_78bc20)->SetControlHandler((CONTROL_HANDLER_TYPE)0, 0);
+    }
+    v5 = m_18 + 0x9a34;
+    v11 = *(int *)(v5 + 8);
+    Func_006af8c0(v11, "ControlTable");  // lua_getglobal
+    Func_006af7b0(v11, "forward");  // lua_pushstring
+    Func_006af650(v11, *(int *)&input);  // lua_pushint
+    Func_006afc90(v11, -3);  // lua_settable
+    Func_006af7b0(v11, "side");  // lua_pushstring
+    Func_006af650(v11, *(int *)((int)&input + 12));  // lua_pushint
+    Func_006afc90(v11, -3);  // lua_settable
+    Func_006af7b0(v11, "rotatex");  // lua_pushstring
+    Func_006af650(v11, *(int *)((int)&input + 8));  // lua_pushint
+    Func_006afc90(v11, -3);  // lua_settable
+    Func_006af7b0(v11, "rotatey");  // lua_pushstring
+    Func_006af650(v11, *(int *)((int)&input + 4));  // lua_pushint
+    Func_006afc90(v11, -3);  // lua_settable
+    Func_006af7b0(v11, "button_pressed");  // lua_pushstring
+    Func_006af930(v11, -2);  // lua_gettable
+    v21 = 0;
+    for (; (unsigned int)v21 < 12; v21 = v21 + 1) {
+        Func_006af7b0(v11, *(int *)&((S8 *)&g_780908)[v21]);  // lua_pushstring
+        if (*(unsigned char *)(g_78bc20 + 0x209) && *(int *)&((S8 *)&g_78090c)[v21] == 0) {
+            Func_006af600(v11, 1.0f);  // lua_pushnumber
+        } else {
+            Func_006af600(v11, (float)*(unsigned char *)((int)&input + *(int *)&((S8 *)&g_78090c)[v21] + 28));  // lua_pushnumber
+        }
+        Func_006afc90(v11, -3);  // lua_settable
+    }
+    Func_006af7b0(v11, "pov");  // lua_pushstring
+    Func_006af650(v11, *(int *)((int)&input + 108));  // lua_pushint
+    Func_006afc90(v11, -3);  // lua_settable
+    Func_006aef40(v11, -2);  // lua_settop
+    Func_006af7b0(v11, "button_released");  // lua_pushstring
+    Func_006af930(v11, -2);  // lua_gettable
+    v26 = 0;
+    for (; (unsigned int)v26 < 12; v26 = v26 + 1) {
+        Func_006af7b0(v11, *(int *)&((S8 *)&g_780908)[v26]);  // lua_pushstring
+        Func_006af600(v11, (float)*(unsigned char *)((int)&input + *(int *)&((S8 *)&g_78090c)[v26] + 40));  // lua_pushnumber
+        Func_006afc90(v11, -3);  // lua_settable
+    }
+    Func_006aef40(v11, -2);  // lua_settop
+    Func_006af7b0(v11, "button_state");  // lua_pushstring
+    Func_006af930(v11, -2);  // lua_gettable
+    v28 = 0;
+    for (; (unsigned int)v28 < 12; v28 = v28 + 1) {
+        Func_006af7b0(v11, *(int *)&((S8 *)&g_780908)[v28]);  // lua_pushstring
+        Func_006af600(v11, (float)*(unsigned char *)((int)&input + *(int *)&((S8 *)&g_78090c)[v28] + 16));  // lua_pushnumber
+        Func_006afc90(v11, -3);  // lua_settable
+    }
+    Func_006aef40(v11, -2);  // lua_settop
+    Func_006aef40(v11, -2);  // lua_settop
+    return EScriptObject::CallMethodf(m_230, "handleScriptControls", 0);
 }
 
 // EScriptControlHandler::CleanupReferences()

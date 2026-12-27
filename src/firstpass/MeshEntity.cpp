@@ -13,6 +13,7 @@ struct S44 { int m[11]; };
 struct S48 { int m[12]; };
 struct S60 { int m[15]; };
 struct S64 { int m[16]; };
+struct S192 { int m[48]; };
 struct S13104 { int m[3276]; };
 
 __declspec(align(16)) struct A64 { int m[16]; };
@@ -34,6 +35,8 @@ extern float g_703ebc_f;
 extern float g_703ec0_f;
 extern float g_703ec4_f;
 extern float g_703ef0_f;
+extern float g_77eaa4_f;
+extern float g_77eaa8_f;
 extern float g_7835b0_f;
 extern float g_7835b4_f;
 extern float g_7835b8_f;
@@ -48,6 +51,7 @@ extern int g_782f24;
 extern int g_782f4c;
 extern int g_7835c8;
 extern int g_78bc20;
+extern int g_7933e0;
 extern int g_795868;
 
 struct D_0043c770 {
@@ -61,6 +65,13 @@ struct D_00454190 {
 };
 
 // virtual functions of classes that are not known yet, the number is the slot in the vtable
+struct V4_b {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual bool Call();
+};
 struct V9_i {
     virtual void v0();
     virtual void v1();
@@ -126,6 +137,39 @@ struct V26_ii {
     virtual void v24();
     virtual void v25();
     virtual int Call(int);
+};
+struct V30_iiiiii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual void v19();
+    virtual void v20();
+    virtual void v21();
+    virtual void v22();
+    virtual void v23();
+    virtual void v24();
+    virtual void v25();
+    virtual void v26();
+    virtual void v27();
+    virtual void v28();
+    virtual void v29();
+    virtual int Call(int, int, int, int, int);
 };
 struct V31_bi {
     virtual void v0();
@@ -232,11 +276,12 @@ struct Unk {
     int Func_0043d520();
     bool Func_0043d5a0();
     int Func_0043d6e0();
-    bool Func_0043d770();
+    unsigned char Func_0043d770();
     void Func_0043df90(float);
     void Func_0043e190(float);
     unsigned char Func_00441190(float);
     int Func_00443410(int);
+    int Func_00443500(int);
     bool Func_00443600(int);
     int Func_00444610();
     int Func_00444670();
@@ -294,6 +339,7 @@ struct Unk {
     int Func_0069f650(int);
 };
 
+float Func_00401640(float, float);
 float Func_00401850(int, int);
 bool Func_00401990(int, int);
 float Func_0042e260(float, float);
@@ -329,8 +375,38 @@ public:
 class Class_0043d6e0 : public Unk {
 public:
     int Func_0043d6e0();
+    unsigned char Func_0043d770();
 
-    char pad0[0xc0];
+    float m_0;
+    float m_4;
+    float m_8;
+    float m_c;
+    float m_10;
+    float m_14;
+    float m_18;
+    float m_1c;
+    float m_20;
+    float m_24;
+    float m_28;
+    float m_2c;
+    float m_30;
+    float m_34;
+    float m_38;
+    float m_3c;
+    float m_40;
+    float m_44;
+    float m_48;
+    float m_4c;
+    float m_50;
+    float m_54;
+    float m_58;
+    float m_5c;
+    float m_60;
+    float m_64;
+    float m_68;
+    int m_6c;
+    int m_70;
+    char pad74[0x4c];
     unsigned char m_c0;
 };
 
@@ -382,6 +458,16 @@ public:
 class Class_00443410 : public Unk {
 public:
     int Func_00443410(int a0);
+
+    char pad0[0x6c];
+    int m_6c;
+    char pad70[0x38];
+    int m_a8;
+};
+
+class Class_00443500 : public Unk {
+public:
+    int Func_00443500(int a0);
 
     char pad0[0x6c];
     int m_6c;
@@ -704,6 +790,7 @@ public:
 class EDomain : public Unk {
 public:
     unsigned char CheckForCollision(ECollide &);
+    bool LineCheck(const EVec3 &, const EVec3 &, ECollide &, EEntity *, float);
 };
 
 class EEntity : public Unk {
@@ -779,6 +866,7 @@ public:
     int SetLookTarget(EEntity *entity, bool a1, bool a2);
     bool QuickCullLookTarget(EEntity *entity, int a1, unsigned int a2);
     int GetCandidateLookTargets(ETempArray<LookTarget> &a0, int a1, unsigned int a2, const EVec3 *vec3, const EVec3 *vec3_2);
+    int FindNextInterestingTarget(int a0, const EVec3 *vec3, unsigned int a2);
     unsigned char GetGroundPlane(int a0);
     void InstanceRenderOptionsSemiCommon();
     void InstanceRenderOptionsRare();
@@ -1355,6 +1443,11 @@ int Class_0043d6e0::Func_0043d6e0()
     }
     Space<8>();
     return (int)this;
+}
+
+unsigned char Class_0043d6e0::Func_0043d770()
+{
+    return (((K(1) && m_0 == 0.0f && m_4 == 0.0f && m_8 == 0.0f && m_c == 0.0f && m_10 == 0.0f && m_14 == 1.0f && m_18 == 1.0f && m_1c == 0.0f && m_20 == 0.0f && m_24 == 0.0f && m_28 == 0.0f && m_2c == 0.8f && m_30 == 0.2f && m_34 == 0.2f && m_38 == 1.0f && m_3c == 0.0f && m_40 == 0.0f && m_44 == 0.0f && m_48 == 0.0f && m_4c == 0.0f && m_50 == 1e+01f && m_54 == 1.0f && m_58 == 1.0f) && m_5c == 1.0f && m_60 == 1.0f && m_64 == 1.0f && m_68 == 1.0f && m_6c == 0 && m_70 == 0) && Bool((int)(memcmp((void *)&g_7933e0_c, (void *)((int)this + 128), 64) == 0))) ? 1 : 0;
 }
 
 // EMeshEntity::RunAffectors()
@@ -2170,6 +2263,211 @@ int EMeshEntity::GetCandidateLookTargets(ETempArray<LookTarget> &a0, int a1, uns
     return ((Unk *)&v45)->Func_0040cb10();  // ECollisionManager::CollideeInfo::Iter::~Iter()
 }
 
+// EMeshEntity::FindNextInterestingTarget(EEntity*, EVec3 const*, unsigned int)
+int EMeshEntity::FindNextInterestingTarget(int a0, const EVec3 *vec3, unsigned int a2)
+{
+    int v167;
+    int v163;
+    S12 v127;
+    S12 v88;
+    int v52;
+    int v216;
+    S12 v212;
+    S16 v189;
+    float v185;
+    float v181;
+    S12 v137;
+    S16 v133;
+    float v31;
+    float v25;
+    S12 v12;
+    S16 v7;
+    float v236;
+    float v232;
+    S12 v227;
+    S16 v223;
+    float v198;
+    float v194;
+    S12 v190;
+    S12 v148;
+    S12 v144;
+    int v140;
+    int v106;
+    int v102;
+    A64 v96;
+    int v85;
+    int v80;
+    S192 v43;
+    int v38;
+    unsigned char v34;
+    int v24;
+    int v19;
+    S16 v8;
+    S12 v157;
+    int v153;
+    S12 v117;
+    S12 v113;
+    S12 v94;
+    int v93;
+    S12 v92;
+    int v91;
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    float v28;
+    float v26;
+    S12 v21;
+    S12 v11;
+    int v5;
+    int v208;
+    int v204;
+    int v200;
+    S8 v179;
+    S12 v175;
+    S12 v171;
+    int v168;
+    int v164;
+    float v160;
+    S12 v126;
+    int v122;
+    float v82;
+    S20 v78;
+    int v71;
+    int v68;
+    int v51;
+    int v30;
+    float v29;
+
+    v29 = 0.0f;
+    if (a0 == 0) {
+        a0 = (int)this;
+    } else {
+        v30 = *(int *)(a0 + 88);
+        v29 = (float)v30;
+    }
+    v51 = TlsGetValue(g_795868);
+    if (v51 != (int)&g_795870_c) {
+        v68 = 0;
+    }
+    if (v51 != 0) {
+        v71 = v51;
+        goto L_4428fd;
+    }
+    v71 = (int)&g_795870_c;
+    L_4428fd:;
+    *(int *)((int)&v78 + 4) = 0;
+    ((Unk *)((int)&v78 + 8))->Func_00408d40(v71);
+    (*(int *)&v78) = ((Unk *)(*(int *)((int)&v78 + 8)))->Func_00408ca0(0, 4);
+    v82 = -1.0f;
+    v122 = *(int *)(a0 + 16);
+    *(S12 *)&v126 = *(S12 *)(v122 + 64);
+    ((V30_iiiiii *)this)->Call((int)&v78, (int)&v82, a2, (int)vec3, (int)&v126);
+    if (v29 > v82) {
+        v160 = v29;
+    } else {
+        v160 = v82;
+    }
+    v29 = v160 - g_77eaa8_f;
+    v29 = 0.0f;
+    v164 = m_10;
+    v168 = *(int *)(a0 + 16);
+    *(S12 *)&v171 = *(S12 *)(v168 + 64);
+    *(S12 *)&v175 = *(S12 *)(v164 + 200);
+    (*(int *)&v179) = (int)&v78;
+    *(int *)((int)&v179 + 4) = 0;
+    for (; v200 = *(int *)((*(int *)&v179) + 4), Bool((int)((unsigned int)*(int *)((int)&v179 + 4) < v200)); *(int *)((int)&v179 + 4) = *(int *)((int)&v179 + 4) + 1) {
+        if (*(int *)(*(int *)((int)&v179 + 4) * 12 + *(int *)(*(int *)&v179)) == a0 || *(float *)(*(int *)(*(int *)&v179) + *(int *)((int)&v179 + 4) * 12 + 4) <= v29) {
+            *(float *)(*(int *)(*(int *)&v179) + *(int *)((int)&v179 + 4) * 12 + 8) = 0.0f;
+            continue;
+        }
+        v204 = *(int *)((int)&v179 + 4) * 12 + *(int *)(*(int *)&v179);
+        v208 = *(int *)v204;
+        v5 = *(int *)(v208 + 16);
+        *(S12 *)&v11 = *(S12 *)(v5 + 64);
+        ((Unk *)&v11)->Func_00401e20((int)&v21, (int)&v171);
+        v26 = ((Unk *)&v21)->Func_00413310();  // EVec3::Normalize
+        if (vec3 != 0) {
+            v28 = ((EVec3 *)&v21)->Dot(*vec3);
+        } else {
+            v28 = ((EVec3 *)&v21)->Dot(*(const EVec3 *)&v175);
+            if (*(float *)(*(int *)(*(int *)&v179) + *(int *)((int)&v179 + 4) * 12 + 4) >= g_77eaa4_f) {
+                v28 = (v28 + 3.0f) / 4.0f;
+            }
+        }
+        v39 = *(int *)((int)&v179 + 4) * 12 + *(int *)(*(int *)&v179);
+        *(float *)(v39 + 8) = Func_00401640(1e+03f, v26) * v28;
+        v45 = AtN<12>(*(int *)(*(int *)&v179) + 8, *(int *)((int)&v179 + 4));
+        *(float *)v45 = *(float *)v45 * *(float *)(*(int *)(*(int *)&v179) + *(int *)((int)&v179 + 4) * 12 + 4);
+    }
+    v59 = m_34;
+    if (m_6c != 0) {
+        v70 = m_6c + 48;
+        v83 = m_a8;
+        v91 = ((EMesh *)v83)->GetInclusiveTrans();
+        ((Unk *)v91)->Func_004136d0((int)&v92, v70);  // EMat4::TransformPoint
+        v93 = (int)&v92;
+    } else {
+        *(S12 *)&v94 = *(S12 *)(v164 + 64);
+        v93 = ((Unk *)&v94)->Func_00401dc0((int)&v117, ((Unk *)(v164 + 224))->Func_00401e80((int)&v113, 1.5e+02f));
+    }
+    v153 = v93;
+    *(S12 *)&v157 = *(S12 *)v153;
+    while (K(1)) {
+        *(int *)((int)&v8 + 12) = 0;
+        *(float *)((int)&v8 + 8) = 0.0f;
+        (*(int *)&v8) = (int)&v78;
+        *(int *)((int)&v8 + 4) = 0;
+        for (; v19 = *(int *)((*(int *)&v8) + 4), Bool((int)((unsigned int)*(int *)((int)&v8 + 4) < v19)); *(int *)((int)&v8 + 4) = *(int *)((int)&v8 + 4) + 1) {
+            if ((*(int *)((int)&v8 + 12) != 0 && *(float *)(*(int *)(*(int *)&v8) + *(int *)((int)&v8 + 4) * 12 + 8) > *(float *)(*(int *)((int)&v8 + 12) + 8)) || (*(int *)((int)&v8 + 12) == 0 && *(float *)(*(int *)(*(int *)&v8) + *(int *)((int)&v8 + 4) * 12 + 8) > *(float *)((int)&v8 + 8))) {
+                *(int *)((int)&v8 + 12) = *(int *)((int)&v8 + 4) * 12 + *(int *)(*(int *)&v8);
+            }
+        }
+        if (*(int *)((int)&v8 + 12) == 0) {
+            v24 = 0;
+            ((Unk *)((int)&v78 + 8))->Func_00408db0();
+            return v24;
+        }
+        v34 = 0;
+        if (*(unsigned char *)(g_78bc20 + 212)) {
+            ((Unk *)&v43)->Func_004156d0(0);
+            (*(int *)((int)&v43 + 56)) = (*(int *)((int)&v43 + 56)) | 136;
+            *(int *)((int)&v43 + 4) = *(int *)*(int *)((int)&v8 + 12);
+            if (((V4_b *)*(int *)*(int *)((int)&v8 + 12))->Call()) {
+                v80 = *(int *)*(int *)((int)&v8 + 12);
+                v85 = *(int *)(v80 + 168);
+                memcpy((void *)&v96, (void *)((EMesh *)v85)->GetInclusiveTrans(), 64);
+                v102 = v85 + 28;
+                v106 = v102;
+                v140 = v102 + 12;
+                ((Unk *)((Unk *)(v102 + 12))->Func_00401dc0((int)&v148, v102))->Func_00401e80((int)&v144, 0.5f);
+                ((Unk *)&v96)->Func_004136d0((int)&v190, (int)&v144);  // EMat4::TransformPoint
+                if (((((((EDomain *)v59)->LineCheck(*(const EVec3 *)&v157, *(const EVec3 *)&v190, *(ECollide *)&v43, (EEntity *)this, 0.0f)) && (v194 = *(float *)v106, v198 = *(float *)(v106 + 4), *(float *)((int)&v223 + 12) = *(float *)(v106 + 8), (*(float *)&v223) = v194, *(float *)((int)&v223 + 4) = v198, *(float *)((int)&v223 + 8) = *(float *)((int)&v223 + 12), ((Unk *)&v96)->Func_004136d0((int)&v227, (int)&v223), ((EDomain *)v59)->LineCheck(*(const EVec3 *)&v157, *(const EVec3 *)&v227, *(ECollide *)&v43, (EEntity *)this, 0.0f))) && (v232 = *(float *)v106, v236 = *(float *)(v140 + 4), *(float *)((int)&v7 + 12) = *(float *)(v140 + 8), (*(float *)&v7) = v232, *(float *)((int)&v7 + 4) = v236, *(float *)((int)&v7 + 8) = *(float *)((int)&v7 + 12), ((Unk *)&v96)->Func_004136d0((int)&v12, (int)&v7), ((EDomain *)v59)->LineCheck(*(const EVec3 *)&v157, *(const EVec3 *)&v12, *(ECollide *)&v43, (EEntity *)this, 0.0f))) && (v25 = *(float *)v140, v31 = *(float *)(v106 + 4), *(float *)((int)&v133 + 12) = *(float *)(v140 + 8), (*(float *)&v133) = v25, *(float *)((int)&v133 + 4) = v31, *(float *)((int)&v133 + 8) = *(float *)((int)&v133 + 12), ((Unk *)&v96)->Func_004136d0((int)&v137, (int)&v133), ((EDomain *)v59)->LineCheck(*(const EVec3 *)&v157, *(const EVec3 *)&v137, *(ECollide *)&v43, (EEntity *)this, 0.0f))) && (v181 = *(float *)v140, v185 = *(float *)(v140 + 4), *(float *)((int)&v189 + 12) = *(float *)(v106 + 8), (*(float *)&v189) = v181, *(float *)((int)&v189 + 4) = v185, *(float *)((int)&v189 + 8) = *(float *)((int)&v189 + 12), ((Unk *)&v96)->Func_004136d0((int)&v212, (int)&v189), ((EDomain *)v59)->LineCheck(*(const EVec3 *)&v157, *(const EVec3 *)&v212, *(ECollide *)&v43, (EEntity *)this, 0.0f))) {  // EMat4::TransformPoint
+                    v216 = 1;
+                } else {
+                    v216 = 0;
+                }
+                L_443328:;
+                v34 = (unsigned char)v216;
+            } else {
+                v52 = *(int *)(*(int *)*(int *)((int)&v8 + 12) + 16);
+                ((Unk *)(v52 + 16))->Func_004136d0((int)&v127, K(((V22_ii *)*(int *)*(int *)((int)&v8 + 12))->Call((int)&v88)));  // EMat4::TransformPoint
+                v34 = ((EDomain *)v59)->LineCheck(*(const EVec3 *)&v157, *(const EVec3 *)&v127, *(ECollide *)&v43, 0, 0.0f);
+            }
+        }
+        if (!v34) {
+            v163 = *(int *)*(int *)((int)&v8 + 12);
+            ((Unk *)((int)&v78 + 8))->Func_00408db0();
+            return v163;
+        }
+        *(float *)(*(int *)((int)&v8 + 12) + 8) = *(float *)((int)&v8 + 8);
+    }
+    v167 = 0;
+    ((Unk *)((int)&v78 + 8))->Func_00408db0();
+    return v167;
+}
+
 int Class_00443410::Func_00443410(int a0)
 {
     int v39;
@@ -2192,6 +2490,34 @@ int Class_00443410::Func_00443410(int a0)
     ((Unk *)v11)->Func_00433e50((int)&v21, v5);
     v39 = ((Unk *)((Unk *)((int)this + 112))->Func_00445b80((int)&v28))->Func_0069f3b0((int)&v26);
     ((Unk *)&v21)->Func_00433e50(a0, v39);
+    return a0;
+}
+
+int Class_00443500::Func_00443500(int a0)
+{
+    A64 v5;
+    S12 v11;
+    int v21;
+    int v26;
+    S12 v28;
+
+    v5 = *(A64 *)&g_7933e0;
+    *(float *)((int)&v11 + 8) = 0.0f;
+    *(float *)((int)&v11 + 4) = 0.0f;
+    *(float *)&v11 = 0.0f;
+    if (m_6c != 0) {
+        v21 = ((EMesh *)m_a8)->GetInclusiveTrans();
+        memcpy((void *)&v5, (void *)v21, 64);
+        v26 = m_6c + 0x30;
+        v11 = *(S12 *)((Unk *)&v5)->Func_004137f0((int)&v28, v26);
+        ((Unk *)&v11)->Func_004130b0((int)&v5 + 0x30);
+        *(S12 *)a0 = v11;
+        return a0;
+    }
+    *(float *)&v11 = 0.0f;
+    *(float *)((int)&v11 + 4) = 0.0f;
+    *(float *)((int)&v11 + 8) = 0.0f;
+    *(S12 *)a0 = v11;
     return a0;
 }
 

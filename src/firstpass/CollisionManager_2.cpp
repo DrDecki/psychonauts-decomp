@@ -19,6 +19,8 @@ struct Unk {
     int Func_00408ca0(int, int);
     int Func_0040bb00();
     int Func_0040c860(int);
+    int Func_0040cbe0(int);
+    int Func_0040cc40();
     int Func_004127a0();
     int Func_00412bf0();
 };
@@ -26,6 +28,17 @@ struct Unk {
 int Func_0040c5a0();
 bool Func_0040c690(int, int, int);
 int Func_006aad00(int);
+
+class Class_0040ca80 : public Unk {
+public:
+    int Func_0040cbe0(int a0);
+
+    int m_0;
+    int m_4;
+    char pad8[0x1c];
+    int m_24;
+    int m_28;
+};
 
 class EQueuedReloadAnim : public Unk {
 public:
@@ -126,6 +139,15 @@ bool Func_0040c690(int a0, int a1, int a2)
         v94 = v94 + 1;
     }
     return true;
+}
+
+// ECollisionManager::CollideeInfo::Iter::Reset(unsigned int)
+int Class_0040ca80::Func_0040cbe0(int a0)
+{
+    m_28 = 0;
+    m_24 = 0;
+    m_4 = a0 == -1 ? (*(int *)(m_0 + 44) = *(int *)(m_0 + 44) + 1, *(int *)(m_0 + 44)) : a0;
+    return Func_0040cc40();  // ECollisionManager::CollideeInfo::Iter::Advance()
 }
 
 // ETriCache::~ETriCache()

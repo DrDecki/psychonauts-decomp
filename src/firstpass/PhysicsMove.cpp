@@ -188,6 +188,7 @@ public:
     unsigned char SetAbsPosition(const EVec3 &vec3, bool a1);
     unsigned char SetAbsRotation_0046f2d0(const EVec3 &vec3, const EVec3 &vec3_2, const EVec3 &vec3_3, bool a3);
     unsigned char SetAbsRotation_0046f400(const EMat4 &mat4, bool a1);
+    void SetRelPosition(const EVec3 &vec3, bool a1);
     unsigned char SetRelRotation(const EMat4 &mat4, bool a1);
     unsigned char onMeshChange();
     bool FindSafePosition(int, int, int, int, int);
@@ -204,7 +205,9 @@ public:
     int UpdateCollision();
 
     int m_0;
-    char pad4[0x4c];
+    char pad4[0xc];
+    int m_10;
+    char pad14[0x3c];
     int m_50;
     int m_54;
     int m_58;
@@ -778,6 +781,20 @@ unsigned char EPhysics::SetAbsRotation_0046f400(const EMat4 &mat4, bool a1)
     *(float *)((int)((int)&v5 + 48) + 4) = *(float *)((int)&v39 + 4);
     *(float *)((int)((int)&v5 + 48) + 8) = *(float *)((int)&v39 + 8);
     return SetRelTrans((int)&v5, (a1 ? 8 : 4) | 2, 0);
+}
+
+// EPhysics::SetRelPosition(EVec3 const&, bool)
+void EPhysics::SetRelPosition(const EVec3 &vec3, bool a1)
+{
+    int v11;
+    A64 v5;
+
+    v11 = m_b8 != 0 ? m_b8 : (int)&m_10;
+    v5 = *(A64 *)v11;
+    *(float *)((int)&v5 + 0x30) = *(float *)&vec3;
+    *(float *)((int)&v5 + 0x34) = *(float *)((int)&vec3 + 4);
+    *(float *)((int)&v5 + 0x38) = *(float *)((int)&vec3 + 8);
+    SetRelTrans((int)&v5, (a1 ? 8 : 4) | 1, 0);
 }
 
 // EPhysics::SetRelRotation(EMat4 const&, bool)

@@ -5,6 +5,7 @@
 struct S8 { int m[2]; };
 struct S12 { int m[3]; };
 struct S16 { int m[4]; };
+struct S20 { int m[5]; };
 struct S28 { int m[7]; };
 struct S32 { int m[8]; };
 struct S36 { int m[9]; };
@@ -267,6 +268,7 @@ public:
     bool HC_DoHotkeys(Input &input, bool a1);
     int CheckForSplines(int a0, EEntity *entity, int a2);
     bool TryAttachNewRail(int a0, const EVec3 &vec3, int a2, int a3);
+    bool TryAttachNewLadder_Front(int a0, const EVec3 &vec3, float a2);
     bool TryAttachNewLadder_Top(int a0, const EVec3 &vec3, float a2);
     void attachToTrapeze();
     void attachToCantilever();
@@ -293,6 +295,7 @@ public:
     int MaybeApplyConfusion(Input &);
     bool OpenThoughtBubble(int, int);
     int UpdateHeadAnims(Input &);
+    int attachToLadder(int);
     int enableLean(int, int, int);
     bool interpToPosition(int, float, int);
     void Part_004e61a0_1(int &a100, int a101);
@@ -365,7 +368,7 @@ public:
     unsigned char SetAbsPosition(int, int);
     unsigned char SetAbsRotation_0046f400(int, int);
     int SetFlag(int, int);
-    bool SetRelPosition(int, int);
+    int SetRelPosition(int, int);
 };
 
 class EScriptObject : public Unk {
@@ -1667,6 +1670,96 @@ bool EControlHandler::TryAttachNewRail(int a0, const EVec3 &vec3, int a2, int a3
     v19 = *(int *)(a0 + 4);
     v24 = *(int *)v19;
     ((GameApp *)g_78bc20)->SetControlHandler((CONTROL_HANDLER_TYPE)16, (void *)v24);
+    return true;
+}
+
+// EControlHandler::TryAttachNewLadder_Front(EHitResult const*, EVec3 const&, float)
+bool EControlHandler::TryAttachNewLadder_Front(int a0, const EVec3 &vec3, float a2)
+{
+    int v144;
+    int v140;
+    int v106;
+    int v102;
+    S12 v96;
+    int v85;
+    int v80;
+    int v43;
+    int v38;
+    int v34;
+    unsigned char v24;
+    int v19;
+    int v8;
+    int v157;
+    S12 v153;
+    float v117;
+    float v113;
+    float v94;
+    float v93;
+    int v92;
+    S12 v91;
+    S12 v83;
+    S12 v70;
+    int v59;
+    S20 v45;
+    int v11;
+    S16 v5;
+
+    v157 = Func_004e5d90();
+    v92 = *(int *)(v157 + 16);
+    v19 = K(57) >> 5;
+    v8 = 1 << (K(57) & 31);
+    v24 = (int)((((int *)(v92 + 148))[v19] & v8) != 0);
+    if (v24) {
+        return false;
+    }
+    if (*(float *)(v92 + 0x10c) != 0.0f) {
+        return false;
+    }
+    if (a2 == 0.0f) {
+        return false;
+    }
+    for (; a0 != 0; a0 = *(int *)(a0 + 36)) {
+        if (Func_004e8f10(a0)) {
+            break;
+        }
+    }
+    if (a0 == 0) {
+        return false;
+    }
+    v34 = (int)&v5;
+    *(float *)(v34 + 8) = 0.0f;
+    *(float *)(v34 + 4) = 0.0f;
+    *(float *)v34 = 0.0f;
+    v113 = 0.0f;
+    v94 = 105.0f;
+    v93 = 4e+01f;
+    ((Unk *)(v92 + 16))->Func_004136d0((int)&v83, (int)&v113);  // EMat4::TransformPoint
+    *(S12 *)&v153 = *(S12 *)&v83;
+    v117 = 1e+01f;
+    v38 = *(int *)(a0 + 4);
+    v43 = *(int *)v38;
+    if (!((EEntity *)v43)->CheckForIntersection_00422280(*(const ESphere *)&v153, (EHitResult *)&v45)) {
+        return false;
+    }
+    v59 = ((unsigned int)*(int *)((*(int *)((int)&v45 + 4)) + 188) >> 5 & 0x7ffffff) - 1;
+    if ((!(*(unsigned short *)((int)&v45 + 18)) && (*(float *)((int)&v45 + 12)) == 0.0f) || ((*(unsigned short *)((int)&v45 + 18)) == v59 - 1 && (*(float *)((int)&v45 + 12)) >= 1.0f)) {
+        return false;
+    }
+    v106 = (*(unsigned short *)((int)&v45 + 18));
+    v102 = (*(int *)((int)&v45 + 4));
+    v80 = v106 * 12 + *(int *)(v102 + 208);
+    v85 = *(int *)(*(int *)v102 + 16);
+    ((Unk *)(v85 + 16))->Func_004137f0((int)&v91, v80);
+    *(S12 *)&v70 = *(S12 *)(v92 + 200);
+    if (((EVec3 *)&v91)->Dot(*(const EVec3 *)&v70) > 0.1f) {
+        return false;
+    }
+    if (((EVec3 *)&v91)->Dot(vec3) > -0.5f) {
+        return false;
+    }
+    v140 = *(int *)(a0 + 4);
+    v144 = *(int *)v140;
+    attachToLadder(v144);
     return true;
 }
 

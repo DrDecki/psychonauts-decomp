@@ -2,6 +2,11 @@
 
 #include "firstpass.h"
 
+// globals, named after their address
+extern char g_793308_c;
+extern int g_79331c;
+extern int g_793320;
+
 // virtual functions of classes that are not known yet, the number is the slot in the vtable
 struct V18_b {
     virtual void v0();
@@ -27,6 +32,7 @@ struct V18_b {
 
 // member functions of any class
 struct Unk {
+    int Func_00690380(int);
     int Func_00691a90(int);
 };
 
@@ -44,6 +50,11 @@ public:
     int m_0;
     char pad4[0x5c];
     int m_60;
+};
+
+class ELoopingSound : public Unk {
+public:
+    static int SoundStopped(unsigned int a0);
 };
 
 // EISACTSoundManager::StopSoundCue(unsigned int, unsigned int, unsigned int)
@@ -68,5 +79,20 @@ void EISACTSoundManager::StopSoundCue(unsigned int a0, unsigned int a1, unsigned
     }
     if (a0 != 0) {
         stopAllByCue(a0, 0);
+    }
+}
+
+// ELoopingSound::SoundStopped(unsigned int)
+int ELoopingSound::SoundStopped(unsigned int a0)
+{
+    int v11;
+    int v5;
+
+    v5 = 0;
+    for (; v5 <= g_79331c; v5 = v5 + 1) {
+        v11 = v5 * 20 + g_793320;
+        if (Bool((int)(*(int *)v11 != 0)) && *(int *)(v11 + 12) == a0) {
+            return ((Unk *)&g_793308_c)->Func_00690380(v11);
+        }
     }
 }

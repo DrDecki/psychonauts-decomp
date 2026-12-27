@@ -128,8 +128,8 @@ bool Func_0043c180(int, int, int, int);
 int Func_004946b0(int, int, int, float, int);
 int Func_00691e00(int, int);
 int Func_00692300(int, int);
-float NormalizeAngle(float);
 unsigned char SphereLineCollision(int, int, float);
+float NormalizeAngle(float);
 
 class Class_00407c90 : public Unk {
 public:
@@ -353,6 +353,7 @@ public:
     void SetMeshFragFlagRecursive(int a0, unsigned char a1, int a2);
     void SetMaterialFlagRecursive(int a0, unsigned char a1, int a2);
     void SetPosition(const EVec3 &vec3);
+    void SetRotation_00439c10(const EMat4 &mat4);
     int SetRotation_00439cc0(const EEuler &euler);
     int SetRotationRad(const EEuler &euler);
     void SetScale(const EVec3 &vec3);
@@ -388,7 +389,7 @@ public:
     unsigned char GetLODForCamera(ECamera *);
     int SetMaterialFlagRecursive(int, int, int);
     int SetMeshFragFlagRecursive(int, int, int);
-    int SetRotation_00439c10(const EMat4 &);
+    int SetRotation_00439c10(int);
     int StartAnimation(int, int);
     int StopAnimation(int);
     bool loadBlendAnim(int, int, int, int, float, int, int);
@@ -1664,6 +1665,27 @@ void EMesh::SetPosition(const EVec3 &vec3)
     *(S12 *)((int)this + 156) = *(S12 *)&vec3;
 }
 
+// EMesh::SetRotation(EMat4 const&)
+void EMesh::SetRotation_00439c10(const EMat4 &mat4)
+{
+    int v21;
+    int v11;
+    S12 v5;
+
+    if (Bool((int)(memcmp((void *)((int)this + 0xb0), (void *)&mat4, 0x40) != 0))) {
+        Func_00439fb0();  // EMesh::InvalidateCachedData()
+    }
+    v11 = (int)this + 0xb0;
+    memcpy((void *)v11, (void *)&mat4, 64);
+    *(float *)&v5 = 0.0f;
+    *(float *)((int)&v5 + 4) = 0.0f;
+    *(float *)((int)&v5 + 8) = 0.0f;
+    v21 = (int)this + 0xb0;
+    *(float *)(v21 + 0x30) = *(float *)&v5;
+    *(float *)(v21 + 0x34) = *(float *)((int)&v5 + 4);
+    *(float *)(v21 + 0x38) = *(float *)((int)&v5 + 8);
+}
+
 // EMesh::SetRotation(EEuler const&)
 int EMesh::SetRotation_00439cc0(const EEuler &euler)
 {
@@ -1672,7 +1694,7 @@ int EMesh::SetRotation_00439cc0(const EEuler &euler)
 
     *(S12 *)&v5 = *(S12 *)&euler;
     ((Unk *)&v5)->Func_0043be60();
-    return SetRotation_00439c10(*(const EMat4 *)(Func_00692300((int)&v11, (int)&v5)));
+    return SetRotation_00439c10(Func_00692300((int)&v11, (int)&v5));
 }
 
 // EMesh::SetRotationRad(EEuler const&)
@@ -2366,6 +2388,20 @@ int Class_0043bec0::Func_0043bec0(int a0)
     *(float *)(a0 + 4) = v11;
     *(float *)(a0 + 8) = v5;
     return a0;
+}
+
+// SphereLineCollision(ESphere const&, EVec3 const&, EVec3 const&, float&)
+unsigned char SphereLineCollision(int a0, int a1, float a2)
+{
+    float v26;
+    float v21;
+    float v11;
+    float v5;
+
+    v5 = KD(*(float *)a0) - *(float *)a1;
+    v26 = v5 * v5;
+    L_43c010:;
+    return (unsigned char)(((((bool)(v26 <= RetF(a2 * a2) ? 1 : 0)) && (v11 = KD(*(float *)K(a0 + 4) - *(float *)(a1 + 4)), (unsigned char)(RetF(v11 * v11) <= RetF(a2 * a2) ? 1 : 0))) && (v21 = KD(*(float *)(a0 + 8)) - *(float *)(a1 + 8), (bool)(K(v21 * v21) <= RetF(a2 * a2) ? 1 : 0))) ? 1 : 0);
 }
 
 void Class_0043c020::Func_0043c020(float a0, float a1, float a2)

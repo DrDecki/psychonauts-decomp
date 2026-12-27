@@ -2,12 +2,17 @@
 
 #include "firstpass.h"
 
+struct S8 { int m[2]; };
 struct S80 { int m[20]; };
 
 // globals, named after their address
 extern char g_795a28_c;
+extern double g_703620_d;
 extern int g_795a14_a[];
 extern int g_795a20;
+
+extern "C" __declspec(dllimport) int __stdcall QueryPerformanceCounter(int);
+extern "C" __declspec(dllimport) int __stdcall QueryPerformanceFrequency(int);
 
 // member functions of any class
 struct Unk {
@@ -17,8 +22,10 @@ struct Unk {
     int Func_006ae650(float);
 };
 
+double Func_006a7130(__int64);
 int Func_006a7390(int, int);
 int Func_006a75c0(int);
+double Func_006a7640();
 int StringToLower(double);
 
 class Class_006a72b0 : public Unk {
@@ -40,6 +47,16 @@ public:
     int GetUniqueFilename(float);
 };
 
+class EProfileOneShot : public Unk {
+public:
+    int Construct(const char *str);
+    void Destruct();
+    __int64 Rdtsc();
+
+    __int64 m_0;
+    int m_8;
+};
+
 class EProfileZone : public Unk {
 public:
     float GetSelfTime();
@@ -56,8 +73,45 @@ public:
 class EProfilerStats : public Unk {
 public:
     void Destruct();
+    void GetDt(int a0, int a1);
     int GetDt(double &, double &);
+
+    char pad0[0x68];
+    int m_68;
+    int m_6c;
+    char pad70[0x4];
+    int m_74;
 };
+
+// EProfileOneShot::EProfileOneShot(char const*)
+int EProfileOneShot::Construct(const char *str)
+{
+    __int64 v5;
+
+    m_0 = 0;
+    m_8 = (int)str;
+    v5 = ReadTSC();
+    m_0 = m_0 - v5;
+    return (int)this;
+}
+
+inline __int64 EProfileOneShot::Rdtsc()
+{
+    __int64 v5;
+    v5 = ReadTSC();
+    return v5;
+}
+
+// EProfileOneShot::~EProfileOneShot()
+void EProfileOneShot::Destruct()
+{
+    __int64 v11;
+    double v5;
+
+    v11 = ReadTSC();
+    m_0 = m_0 + v11;
+    v5 = Func_006a7130(m_0);
+}
 
 int Class_006a72b0::Func_006a72b0()
 {
@@ -117,6 +171,30 @@ void Class_006a72b0::Func_006a73f0()
     m_68 = m_68 + 1;
 }
 
+// EProfilerStats::GetDt(double&, double&)
+void EProfilerStats::GetDt(int a0, int a1)
+{
+    __int64 v28;
+    __int64 v26;
+    __int64 v21;
+    __int64 v11;
+    __int64 v5;
+
+    if (m_68 == 0) {
+        *(double *)a0 = 0.001;
+        return;
+    }
+    QueryPerformanceCounter((int)&v11);
+    v28 = ReadTSC();
+    v21 = v11 - *(__int64 *)&m_6c;
+    v26 = v28 - *(__int64 *)&m_74;
+    *(__int64 *)&m_6c = v11;
+    *(__int64 *)&m_74 = v28;
+    QueryPerformanceFrequency((int)&v5);
+    *(double *)a0 = (double)v21 / (double)v5;
+    *(double *)a1 = *(double *)a0 / (double)v26;
+}
+
 // EProfileZoneStats::UpdateFrom(EProfileZone*, bool)
 void EProfileZoneStats::UpdateFrom(EProfileZone *profileZone, int a1)
 {
@@ -160,4 +238,41 @@ int Func_006a75c0(int a0)
         return (int)"Camera";
     }
     return (int)"--unnamed--";
+}
+
+double Func_006a7640()
+{
+    double v92;
+    double v91;
+    int v83;
+    __int64 v70;
+    S8 v59;
+    __int64 v45;
+    int v39;
+    S8 v28;
+    int v26;
+    __int64 v21;
+    double v11;
+    __int64 v5;
+
+    v11 = 0.0;
+    v21 = 0;
+    QueryPerformanceFrequency((int)&v5);
+    for (v26 = 0; v26 < 15; v26 = v26 + 1) {
+        v39 = 1 << v26 * 2;
+        QueryPerformanceCounter((int)&v28);
+        v45 = ReadTSC();
+        for (v83 = 0; v83 < v39; v83 = v83 + 1) {
+            v91 = 1.0;
+            v92 = sqrt(v91);
+        }
+        QueryPerformanceCounter((int)&v59);
+        v70 = ReadTSC();
+        v11 = (double)(*(__int64 *)&v59 - *(__int64 *)&v28) / (double)v5;
+        v21 = v70 - v45;
+        if (v11 > 0.05) {
+            break;
+        }
+    }
+    return v11 / (double)v21;
 }

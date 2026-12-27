@@ -228,7 +228,7 @@ class EPhysics : public Unk {
 public:
     int AddEffectiveAnimationVelocity();
     unsigned char SetAbsPosition(int, int);
-    bool SetRelPosition(int, int);
+    int SetRelPosition(int, int);
     unsigned char SetRelRotation(int, int);
 };
 

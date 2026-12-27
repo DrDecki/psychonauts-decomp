@@ -223,7 +223,7 @@ public:
     float m_4;
 };
 
-class Class_0069b910 : public Unk {
+class Class_0069b880 : public Unk {
 public:
     int Func_0069b910();
     void Func_0069b940();
@@ -1750,7 +1750,7 @@ int Class_0069b6d0::Func_0069b800(int a0, int a1)
     return a0;
 }
 
-int Class_0069b910::Func_0069b910()
+int Class_0069b880::Func_0069b910()
 {
     Func_0069b950(0);
     Func_0069b940();
@@ -1758,7 +1758,7 @@ int Class_0069b910::Func_0069b910()
     return (int)this;
 }
 
-void Class_0069b910::Func_0069b940()
+void Class_0069b880::Func_0069b940()
 {
 }
 

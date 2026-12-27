@@ -26,6 +26,7 @@ extern int g_7922b0;
 extern int g_7922b4;
 extern int g_7932b8;
 extern int g_7932fc;
+extern int g_793300;
 extern int g_79613c;
 
 // virtual functions of classes that are not known yet, the number is the slot in the vtable
@@ -48,6 +49,15 @@ struct V4_iii {
     virtual void v2();
     virtual void v3();
     virtual int Call(int, int);
+};
+struct W6_iii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual int __stdcall Call(int, int);
 };
 struct W12_ii {
     virtual void v0();
@@ -502,7 +512,10 @@ struct W109_iiii {
     virtual int __stdcall Call(int, int, int);
 };
 
+extern "C" __declspec(dllimport) int __stdcall BinkOpenDirectSound(int);
+extern "C" __declspec(dllimport) int __stdcall BinkSetSoundSystem(int, int);
 extern "C" __declspec(dllimport) int __stdcall EnterCriticalSection(int);
+extern "C" __declspec(dllimport) int __stdcall FindWindowA(const char *, const char *);
 extern "C" __declspec(dllimport) int __stdcall LeaveCriticalSection(int);
 
 // member functions of any class
@@ -526,13 +539,12 @@ struct Unk {
     int Func_00686c80();
     float Func_006873e0();
     int Func_00688bf0();
-    int Func_00688dd0(int);
+    void Func_00688dd0(int);
     int Func_00689720();
     int Func_00689770(int);
     int Func_006897d0(int);
-    int Func_00689820(int);
     int Func_00689870();
-    int Func_00689a40(int);
+    void Func_00689a40(int);
     int Func_00689ae0(int);
     int Func_00689b10(int);
 };
@@ -549,6 +561,7 @@ int Func_00688f40(int);
 int Func_00688fd0(int);
 int Func_00689060(int);
 int Func_00689130(int);
+int Func_00689150(int);
 int Func_00689270(int);
 int Func_006892d0(int);
 int Func_00689330(int);
@@ -570,10 +583,12 @@ int Func_0068a040(int, int, int);
 int Func_0068a1a0(int, int, int, int, int);
 int Func_0068a240(int, int, int, int, int);
 void Func_0068a410();
+void Func_0068a680();
 void Func_0068a6f0(int);
 void Func_0068a720(int);
 int __stdcall Func_006c4a43(int);
 int __stdcall Func_006eccf4(int, int, int, int);
+int __stdcall Func_006ecd36(int, int, int);
 int Func_006ed06e(int, int, int);
 int Func_006ed156(int, int, int);
 int GetCubemapNormal(int, int, float, float);
@@ -634,12 +649,15 @@ public:
     int m_2c;
 };
 
-class Class_00689820 : public Unk {
+class Class_00688dd0 : public Unk {
 public:
-    int Func_00689820(int a0);
+    void Func_00688dd0(int a0);
 
-    char pad0[0x4];
-    int m_4;
+    char pad0[0x10];
+    int m_10;
+    int m_14;
+    char pad18[0x8];
+    int m_20;
 };
 
 class Class_00689870 : public Unk {
@@ -656,6 +674,17 @@ public:
     int m_24;
     int m_28;
     int m_2c;
+};
+
+class Class_00689a40 : public Unk {
+public:
+    void Func_00689a40(int a0);
+
+    char pad0[0x10];
+    int m_10;
+    int m_14;
+    char pad18[0x8];
+    int m_20;
 };
 
 class Class_00689ae0 : public Unk {
@@ -2031,6 +2060,27 @@ int Class_00688bf0::Func_00688bf0()
     return 0;
 }
 
+void Class_00688dd0::Func_00688dd0(int a0)
+{
+    int v5;
+
+    *(int *)a0 = 0;
+    if ((K(0) & 1)) {
+        _aligned_free((void *)a0);
+    }
+    v5 = *(int *)a0 & 0xffff;
+    if (v5 < m_20) {
+        m_20 = v5;
+    }
+    if (v5 == m_14) {
+        do {
+            a0 = a0 - 44;
+            m_14 = m_14 - 1;
+        } while (m_14 >= 0 && !Bool((int)(*(int *)a0 != 0)));
+    }
+    m_10 = m_10 - 1;
+}
+
 int Func_00688e70(int a0)
 {
     return Func_006c4a43(a0);
@@ -2156,6 +2206,41 @@ int Func_00689060(int a0)
 int Func_00689130(int a0)
 {
     return Func_00689060(a0);
+}
+
+int Func_00689150(int a0)
+{
+    switch (a0) {
+    case 0x15:
+        return 0;
+    case 0x16:
+        return 1;
+    case 0x1a:
+        return 2;
+    case 0x19:
+        return 3;
+    case 0x18:
+        return 4;
+    case 0x17:
+        return 5;
+    case 0x1c:
+        return 6;
+    case 0x32:
+        return 7;
+    case 0x31545844:
+        return 9;
+    case 0x33545844:
+        return 10;
+    case 0x35545844:
+        return 11;
+    case 0x3c:
+        return 12;
+    case 0x40:
+        return 13;
+    case 0x29:
+        return 14;
+    }
+    return 0;
 }
 
 int Func_00689270(int a0)
@@ -2337,18 +2422,6 @@ int Class_0067a9e0::Func_006897d0(int a0)
     return LeaveCriticalSection((int)&g_791490_c);
 }
 
-int Class_00689820::Func_00689820(int a0)
-{
-    int v11;
-    int v5;
-
-    v5 = ((Unk *)m_4)->Func_00689ae0(a0);
-    v11 = *(int *)(v5 + 8);
-    _aligned_free((void *)v11);
-    *(int *)(v5 + 8) = 0;
-    return ((Unk *)m_4)->Func_00689a40(v5);
-}
-
 int Class_00689870::Func_00689870()
 {
     int v83;
@@ -2401,6 +2474,27 @@ int Class_00689870::Func_00689870()
         return *(int *)v11;
     }
     return 0;
+}
+
+void Class_00689a40::Func_00689a40(int a0)
+{
+    int v5;
+
+    *(int *)a0 = 0;
+    if ((K(0) & 1)) {
+        _aligned_free((void *)a0);
+    }
+    v5 = *(int *)a0 & 0xffff;
+    if (v5 < m_20) {
+        m_20 = v5;
+    }
+    if (v5 == m_14) {
+        do {
+            a0 = a0 - 12;
+            m_14 = m_14 - 1;
+        } while (m_14 >= 0 && !Bool((int)(*(int *)a0 != 0)));
+    }
+    m_10 = m_10 - 1;
 }
 
 int Class_00689ae0::Func_00689ae0(int a0)
@@ -2735,6 +2829,20 @@ void Func_0068a410()
                 g_791a30_a[v93] = (v83 * v83 - v93 * v93 << 8) / (v83 * v83) * v21;
             }
         }
+    }
+}
+
+void Func_0068a680()
+{
+    int v5;
+
+    if (g_793300 != 0) {
+        return;
+    }
+    if (Func_006ecd36(0, (int)&g_793300, 0) >= 0) {  // dsound.dll!ord_1
+        v5 = FindWindowA("Psychonauts", "Psychonauts");
+        ((W6_iii *)g_793300)->Call(v5, 1);
+        BinkSetSoundSystem((int)BinkOpenDirectSound, g_793300);
     }
 }
 

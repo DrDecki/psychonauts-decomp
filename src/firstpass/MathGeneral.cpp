@@ -2,6 +2,7 @@
 
 #include "firstpass.h"
 
+struct S6 { char m[6]; };
 struct S8 { int m[2]; };
 struct S12 { int m[3]; };
 struct S16 { int m[4]; };
@@ -43,6 +44,7 @@ struct Unk {
     int Func_0069fae0(int);
     int Func_0069fbf0(int, int);
     void Func_0069fe90(int);
+    int Func_006a00a0(int);
     int Func_006a0290(int, int);
     int Func_006a0300(int, int, float);
     void Func_006a04f0(int);
@@ -124,6 +126,14 @@ public:
 
     int m_0;
     unsigned short m_4;
+};
+
+class Class_006a00a0 : public Unk {
+public:
+    int Func_006a00a0(int a0);
+
+    int m_0;
+    short m_4;
 };
 
 class Class_006a0380 : public Unk {
@@ -565,6 +575,94 @@ void Class_0069fe90::Func_0069fe90(int a0)
     v91 = v26 << 14;
     v19 = v59 << 1;
     m_4 = v91 | v19 | v45;
+}
+
+int Class_006a00a0::Func_006a00a0(int a0)
+{
+    float v106;
+    float v102;
+    short v96;
+    int v85;
+    S6 v80;
+    float v34;
+    float v24;
+    float v19;
+    float v8;
+    float v157;
+    float v153;
+    float v117;
+    float v113;
+    float v94;
+    int v93;
+    float v92;
+    float v91;
+    int v83;
+    float v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v85 = m_0;
+    v93 = m_4;
+    v28 = v85 >> 29;
+    v85 = v28 << 29 ^ v85;
+    v21 = v85 >> 28;
+    v85 = v21 << 28 ^ v85;
+    v59 = v85 >> 14;
+    v85 = v59 << 14 ^ v85;
+    v11 = v85 >> 13;
+    v85 = v11 << 13 ^ v85;
+    v45 = v85;
+    v85 = v45 ^ v85;
+    v5 = v93 >> 14;
+    v93 = v5 << 14 ^ v93;
+    v39 = v93 >> 1;
+    v93 = v39 << 1 ^ v93;
+    v26 = v93;
+    v83 = 0;
+    v96 = 0;
+    for (; v96 < 4; v96++) {
+        if (v96 == v28) {
+            continue;
+        }
+        ((float *)&v24)[v96] = (float)((int *)&v59)[v83] / 8192.0f;
+        if (((int *)&v21)[v83] == 1) {
+            ((float *)&v24)[v96] = -((float *)&v24)[v96];
+        }
+        ((unsigned short *)&v80)[v83] = v96;
+        v83 = v83 + 1;
+    }
+    v34 = ((float *)&v24)[(*(short *)&v80)];
+    v92 = ((float *)&v24)[(*(short *)((int)&v80 + 2))];
+    v91 = ((float *)&v24)[(*(short *)((int)&v80 + 4))];
+    v70 = 1.0f - (v34 * v34 + v92 * v92 + v91 * v91);
+    v102 = v70;
+    __asm { fld v102
+    fsqrt
+    fstp v102 }
+    v106 = v102;
+    ((float *)&v24)[v28] = v106;
+    if (v26 == 1) {
+        ((float *)&v24)[v28] = -((float *)&v24)[v28];
+    }
+    v153 = 0.0f;
+    v117 = 0.0f;
+    v113 = 0.0f;
+    v94 = 1.0f;
+    v153 = v24;
+    v117 = v19;
+    v113 = v8;
+    v94 = v157;
+    *(float *)a0 = v153;
+    *(float *)(a0 + 4) = v117;
+    *(float *)(a0 + 8) = v113;
+    *(float *)(a0 + 12) = v94;
+    return a0;
 }
 
 int Class_004944c0::Func_006a0290(int a0, int a1)

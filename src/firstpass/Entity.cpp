@@ -17,6 +17,13 @@ __declspec(align(16)) struct A64 { int m[16]; };
 // globals, named after their address
 extern char g_7038e4_c;
 extern char g_7831f8_c;
+extern char g_783208_c;
+extern char g_7834b4_c;
+extern char g_786c60_c;
+extern char g_786ca4_c;
+extern char g_786cc8_c;
+extern char g_7878d0_c;
+extern char g_787908_c;
 extern char g_795870_c;
 extern int g_7831f0;
 extern int g_7831f4;
@@ -520,7 +527,7 @@ struct Unk {
     void Func_00422e40(int);
     int Func_00422e70(int);
     int Func_00422eb0(int);
-    int Func_00422ee0(int);
+    void Func_00422ee0(int);
     int Func_00422f80(int);
     void Func_00422fe0();
     int Func_006927c0(int);
@@ -528,6 +535,7 @@ struct Unk {
 };
 
 int Func_004207c0(int);
+int Func_00420850(int);
 int Func_00422970(int, int);
 int Func_005cfee0(int, const char *, int, int, const char *, double, double, double);
 int Func_005cfee0(int, const char *, int, int, const char *, int, int);
@@ -616,9 +624,14 @@ public:
     void Func_00422e40(int a0);
     int Func_00422e70(int a0);
     int Func_00422eb0(int a0);
+    void Func_00422ee0(int a0);
 
-    char pad0[0x18];
+    char pad0[0x10];
+    int m_10;
+    int m_14;
     int m_18;
+    char pad1c[0x4];
+    int m_20;
 };
 
 class Class_00422f80 : public Unk {
@@ -967,6 +980,37 @@ int Func_004207c0(int a0)
     for (; v5 != 0; v5 = *(int *)(v5 + 12)) {
         if (strcmp((const char *)(a0), (const char *)(*(int *)v5)) == 0) {
             return v5;
+        }
+    }
+    return 0;
+}
+
+int Func_00420850(int a0)
+{
+    int v5;
+
+    switch (a0) {
+    case -1:
+        return 0;
+    case 0:
+        return (int)&g_783208_c;
+    case 1:
+        return (int)&g_7834b4_c;
+    case 2:
+        return (int)&g_7878d0_c;
+    case 3:
+        return (int)&g_786cc8_c;
+    case 7:
+        return (int)&g_786c60_c;
+    case 11:
+        return (int)&g_786ca4_c;
+    case 13:
+        return (int)&g_787908_c;
+    default:
+        for (v5 = g_7831f4; v5 != 0; v5 = *(int *)(v5 + 12)) {
+            if (a0 == *(int *)(v5 + 4)) {
+                return v5;
+            }
         }
     }
     return 0;
@@ -2013,6 +2057,26 @@ int Class_00422e40::Func_00422eb0(int a0)
 
     v5 = Func_00422e70(a0);
     return v5;
+}
+
+void Class_00422e40::Func_00422ee0(int a0)
+{
+    S12 v11;
+    int v5;
+
+    *(int *)a0 = 0;
+    ((Unk *)a0)->Func_00422f80(0);
+    v5 = *(int *)a0 & 0xffff;
+    if (v5 < m_20) {
+        m_20 = v5;
+    }
+    if (v5 == m_14) {
+        do {
+            a0 = a0 - 36;
+            m_14 = m_14 - 1;
+        } while (m_14 >= 0 && !Bool((int)(*(int *)a0 != 0)));
+    }
+    m_10 = m_10 - 1;
 }
 
 int Class_00422f80::Func_00422f80(int a0)

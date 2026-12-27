@@ -22,7 +22,10 @@ struct S144 { int m[36]; };
 struct S172 { int m[43]; };
 struct S208 { int m[52]; };
 struct S240 { int m[60]; };
+struct S260 { int m[65]; };
+struct S264 { int m[66]; };
 struct S5304 { int m[1326]; };
+struct S16384 { int m[4096]; };
 
 __declspec(align(16)) struct A64 { int m[16]; };
 
@@ -43,9 +46,45 @@ extern char g_7952c4_c;
 extern float g_7952b8_f;
 extern float g_7952bc_f;
 extern float g_7952c0_f;
+extern int g_781d90;
 extern int g_78bc20;
 extern int g_78c140;
 extern int g_78c798;
+extern int g_78c7a4;
+extern int g_78c7a8;
+extern int g_78c7ac;
+extern int g_78c7b0;
+
+// virtual functions of classes that are not known yet, the number is the slot in the vtable
+struct V0_iiii {
+    virtual int Call(int, int, int);
+};
+struct V1_i {
+    virtual void v0();
+    virtual int Call();
+};
+struct V2_iii {
+    virtual void v0();
+    virtual void v1();
+    virtual int Call(int, int);
+};
+struct V5_i {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual int Call();
+};
+struct V6__ {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual __int64 Call();
+};
 
 // member functions of any class
 struct Unk {
@@ -63,6 +102,10 @@ struct Unk {
     float Func_00528ff0(int);
     int Func_00529040(int, float);
     void Func_005291a0();
+    int Func_0067af60(const char *, int, int, int, int, int);
+    int Func_0067af60(int, int, int, int, int, int);
+    int Func_0067b6b0(const char *, int, int, int, int);
+    int Func_0067b6b0(int, int, int, int, int);
     int Func_0067d2a0(int, int, int);
     int Func_0067ec20(int);
     int Func_0067ecb0();
@@ -75,6 +118,9 @@ float Func_00401640(float, float);
 float Func_005291b0(float, float, float);
 int Func_00691d70(int, float, float, float);
 int Func_00691eb0(int, float, float, float);
+int Func_006ed156(int, const char *, int);
+int Func_006ed156(int, int, int);
+int sprintf_safe(int, int, const char *, int);
 
 class Class_0051ca60 : public Unk {
 public:
@@ -147,6 +193,9 @@ public:
 
 class GameApp : public Unk {
 public:
+    int LoadShaderSource(const char *str, int a1, int a2, bool a3);
+    int LoadVertexShader(const char *str, const VBFORMAT *vbformat);
+    int LoadPixelShader(const char *str);
     bool InitVertexShaders();
     bool InitPixelShaders();
     bool ShutdownVertexShaders();
@@ -204,9 +253,7 @@ public:
     void SetAnisotropicFiltering(ETextureStageState *textureStageState, int a1);
     int GetRenderCamera();
     int InitRunTimeVertexShaders();
-    int LoadPixelShader(const char *);
     int LoadShaderSource(int, int, int, int);
-    int LoadVertexShader(const char *, const VBFORMAT *);
     int SetAnisotropicFiltering(int, int);
     int SetShaderParticleBillboard(float, float, const EVec4 &);
     int SetVertexLightingConstants(int, int, int, int, int);
@@ -314,6 +361,131 @@ public:
     char pad80c4[0xa0];
     int m_8164;
 };
+
+// GameApp::LoadShaderSource(char const*, unsigned int&, long long&, bool)
+int GameApp::LoadShaderSource(const char *str, int a1, int a2, bool a3)
+{
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    S264 v5;
+
+    if (a3) {
+        if ((int)strstr((const char *)str, "fpo")) {
+            sprintf_safe((int)&v5, 0x104, "Workresource\\PixelShaders\\fpo\\%s", (int)str);
+        } else {
+            if ((int)strstr((const char *)str, "hlps")) {
+                sprintf_safe((int)&v5, 0x104, "Workresource\\PixelShaders\\hlps\\%s", (int)str);
+            } else {
+                sprintf_safe((int)&v5, 0x104, "Workresource\\PixelShaders\\Preprocessed_win32\\%s", (int)str);
+            }
+        }
+    } else {
+        _snprintf((char *)(int)&v5, 0x103, "Workresource\\VertexShaders\\%s", (int)str);
+        *(char *)((char *)&v5 + 259) = 0;
+    }
+    v21 = ((V0_iiii *)g_781d90)->Call((int)&v5, 0x400, 0);
+    if (v21 == 0) {
+        return 0;
+    }
+    *(int *)a1 = ((V5_i *)v21)->Call();
+    *(__int64 *)a2 = ((V6__ *)v21)->Call();
+    v28 = *(int *)a1;
+    v26 = (int)_aligned_malloc(v28, 16);
+    v11 = v26;
+    v39 = *(int *)a1;
+    ((V2_iii *)v21)->Call(v11, K(1) * v39);
+    ((V1_i *)v21)->Call();
+    return v11;
+}
+
+// GameApp::LoadVertexShader(char const*, VBFORMAT const*)
+int GameApp::LoadVertexShader(const char *str, const VBFORMAT *vbformat)
+{
+    int v83;
+    S16384 v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    if (K(1)) {
+        v39 = LoadShaderSource((int)str, (int)&v28, (int)&v26, 0);
+        if (v39 == 0) {
+            return 0;
+        }
+        v45 = 0;
+        if ((int)strstr((const char *)str, "vpo")) {
+            Func_006ed156((int)&v70, v39, v28);  // msvcr90.dll!memcpy
+            ((unsigned char *)&v70)[v28] = 0;
+            v45 = v28;
+        } else {
+            Func_006ed156((int)&v70 + v45, "", g_78c7a4);  // msvcr90.dll!memcpy
+            v45 = v45 + g_78c7a4;
+            Func_006ed156((int)&v70 + v45, v39, v28);  // msvcr90.dll!memcpy
+            v45 = v45 + v28;
+            Func_006ed156((int)&v70 + v45, "", g_78c7a8);  // msvcr90.dll!memcpy
+            v45 = v45 + g_78c7a8;
+            ((unsigned char *)&v70)[v45] = 0;
+            v45 = v28;
+        }
+        v83 = v39;
+        _aligned_free((void *)v83);
+        v39 = 0;
+        v5 = ((Unk *)m_194)->Func_0067af60((int)&v70, v45, (int)str, (int)vbformat, v26, v21);
+    } else {
+        v5 = ((Unk *)m_194)->Func_0067af60("", 0, (int)str, (int)vbformat, 0, 0);
+    }
+    return v5;
+}
+
+// GameApp::LoadPixelShader(char const*)
+int GameApp::LoadPixelShader(const char *str)
+{
+    int v83;
+    S16384 v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    if (K(1)) {
+        v39 = LoadShaderSource((int)str, (int)&v28, (int)&v26, 1);
+        if (v39 == 0) {
+            return 0;
+        }
+        v45 = 0;
+        if ((int)strstr((const char *)str, "hlps") || (int)strstr((const char *)str, "fpo")) {
+            Func_006ed156((int)&v70, v39, v28);  // msvcr90.dll!memcpy
+            ((unsigned char *)&v70)[v28] = 0;
+            v45 = v28;
+        } else {
+            Func_006ed156((int)&v70 + v45, "ps.1.1\n", g_78c7ac);  // msvcr90.dll!memcpy
+            v45 = v45 + g_78c7ac;
+            Func_006ed156((int)&v70 + v45, v39, v28);  // msvcr90.dll!memcpy
+            v45 = v45 + v28;
+            Func_006ed156((int)&v70 + v45, "", g_78c7b0);  // msvcr90.dll!memcpy
+            v45 = v45 + g_78c7b0;
+        }
+        v83 = v39;
+        _aligned_free((void *)v83);
+        v39 = 0;
+        v5 = ((Unk *)m_194)->Func_0067b6b0((int)&v70, v45, (int)str, v26, v21);
+    } else {
+        v5 = ((Unk *)m_194)->Func_0067b6b0("", 0, (int)str, 0, 0);
+    }
+    return v5;
+}
 
 // GameApp::InitVertexShaders()
 bool GameApp::InitVertexShaders()

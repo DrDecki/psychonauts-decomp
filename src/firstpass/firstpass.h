@@ -91,9 +91,47 @@ template <int K, class T> struct Memb { char pad[K]; T v; void Set(const T &x) {
 // an expression without an effect. It leaves no code behind, but the compiler takes the
 // next register after it. Probably what is left of asserts in the original
 #define UNUSED(x) (x) && 0
-// two floats that are put together on the spot
+// floats that are put together on the spot
 struct V2 { float x, y; V2(float a, float b) : x(a), y(b) {} };
+struct V3 { float x, y, z; V3(float a, float b, float c) : x(a), y(b), z(c) {} };
+struct V4 { float x, y, z, w; V4(float a, float b, float c, float d) : x(a), y(b), z(c), w(d) {} };
+// one kind of vector made from another one
+struct W2 { float x, y; W2(const V2 &v) { x = v.x; y = v.y; } };
+struct W3 { float x, y, z; W3(const V3 &v) { x = v.x; y = v.y; z = v.z; } };
+struct W4 { float x, y, z, w; W4(const V4 &v) { x = v.x; y = v.y; z = v.z; w = v.w; } };
+// a vector of two numbers, all of it is inline
+struct EVec2 {
+    float x, y;
+    EVec2() {}
+    EVec2(float a, float b) { x = a; y = b; }
+    void Set(float a, float b) { x = a; y = b; }
+};
+inline EVec2 operator+(const EVec2 &a, const EVec2 &b) { return EVec2(a.x + b.x, a.y + b.y); }
+inline EVec2 operator-(const EVec2 &a, const EVec2 &b) { return EVec2(a.x - b.x, a.y - b.y); }
+inline EVec2 operator*(const EVec2 &a, const EVec2 &b) { return EVec2(a.x * b.x, a.y * b.y); }
+inline EVec2 operator*(const EVec2 &a, float s) { return EVec2(a.x * s, a.y * s); }
+inline EVec2 operator*(float s, const EVec2 &a) { return EVec2(s * a.x, s * a.y); }
+inline EVec2 operator/(const EVec2 &a, float s) { return EVec2(a.x / s, a.y / s); }
+inline EVec2 operator-(const EVec2 &a) { return EVec2(-a.x, -a.y); }
 struct Heap { int Func_00408ca0(int size, int flags); };
+// the clock of the processor
+__forceinline __int64 ReadTSC() { __asm rdtsc }
+// the heap of the current thread
+extern "C" __declspec(dllimport) int __stdcall TlsGetValue(int);
+extern int g_795868;
+extern char g_795870;
+inline int CurHeap()
+{
+    int v5 = TlsGetValue(g_795868);
+    if (v5 != (int)&g_795870) {
+        int v11 = 0;
+    }
+    if (v5 != 0) {
+        return v5;
+    } else {
+        return (int)&g_795870;
+    }
+}
 struct Vec0 { float x, y, z; Vec0() { z = 0.0f; y = 0.0f; x = 0.0f; } };
 // an array of flags
 struct Bits {

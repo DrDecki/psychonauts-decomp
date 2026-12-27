@@ -37,7 +37,10 @@ extern float g_781cd0_f;
 extern float g_781cd8_f_a[];
 extern float g_781d08_f_a[];
 extern float g_793354_f_a[];
+extern int g_781880;
+extern int g_781bb0;
 extern int g_7932c0;
+extern int g_7932c4;
 extern int g_7932c4_a[];
 extern int g_7932f4;
 extern int g_7932f8;
@@ -2006,6 +2009,155 @@ struct V83_iii {
     virtual void v82();
     virtual int Call(int, int);
 };
+struct V146_iii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual void v19();
+    virtual void v20();
+    virtual void v21();
+    virtual void v22();
+    virtual void v23();
+    virtual void v24();
+    virtual void v25();
+    virtual void v26();
+    virtual void v27();
+    virtual void v28();
+    virtual void v29();
+    virtual void v30();
+    virtual void v31();
+    virtual void v32();
+    virtual void v33();
+    virtual void v34();
+    virtual void v35();
+    virtual void v36();
+    virtual void v37();
+    virtual void v38();
+    virtual void v39();
+    virtual void v40();
+    virtual void v41();
+    virtual void v42();
+    virtual void v43();
+    virtual void v44();
+    virtual void v45();
+    virtual void v46();
+    virtual void v47();
+    virtual void v48();
+    virtual void v49();
+    virtual void v50();
+    virtual void v51();
+    virtual void v52();
+    virtual void v53();
+    virtual void v54();
+    virtual void v55();
+    virtual void v56();
+    virtual void v57();
+    virtual void v58();
+    virtual void v59();
+    virtual void v60();
+    virtual void v61();
+    virtual void v62();
+    virtual void v63();
+    virtual void v64();
+    virtual void v65();
+    virtual void v66();
+    virtual void v67();
+    virtual void v68();
+    virtual void v69();
+    virtual void v70();
+    virtual void v71();
+    virtual void v72();
+    virtual void v73();
+    virtual void v74();
+    virtual void v75();
+    virtual void v76();
+    virtual void v77();
+    virtual void v78();
+    virtual void v79();
+    virtual void v80();
+    virtual void v81();
+    virtual void v82();
+    virtual void v83();
+    virtual void v84();
+    virtual void v85();
+    virtual void v86();
+    virtual void v87();
+    virtual void v88();
+    virtual void v89();
+    virtual void v90();
+    virtual void v91();
+    virtual void v92();
+    virtual void v93();
+    virtual void v94();
+    virtual void v95();
+    virtual void v96();
+    virtual void v97();
+    virtual void v98();
+    virtual void v99();
+    virtual void v100();
+    virtual void v101();
+    virtual void v102();
+    virtual void v103();
+    virtual void v104();
+    virtual void v105();
+    virtual void v106();
+    virtual void v107();
+    virtual void v108();
+    virtual void v109();
+    virtual void v110();
+    virtual void v111();
+    virtual void v112();
+    virtual void v113();
+    virtual void v114();
+    virtual void v115();
+    virtual void v116();
+    virtual void v117();
+    virtual void v118();
+    virtual void v119();
+    virtual void v120();
+    virtual void v121();
+    virtual void v122();
+    virtual void v123();
+    virtual void v124();
+    virtual void v125();
+    virtual void v126();
+    virtual void v127();
+    virtual void v128();
+    virtual void v129();
+    virtual void v130();
+    virtual void v131();
+    virtual void v132();
+    virtual void v133();
+    virtual void v134();
+    virtual void v135();
+    virtual void v136();
+    virtual void v137();
+    virtual void v138();
+    virtual void v139();
+    virtual void v140();
+    virtual void v141();
+    virtual void v142();
+    virtual void v143();
+    virtual void v144();
+    virtual void v145();
+    virtual int Call(int, int);
+};
 struct V149_iif {
     virtual void v0();
     virtual void v1();
@@ -2194,7 +2346,7 @@ struct Unk {
     int Func_0068d4e0();
     void Func_0068ec60(int);
     int Func_0068ecc0(int);
-    int Func_0068ecf0();
+    void Func_0068ecf0();
     int Func_0068f780();
     void Func_0068f8c0(int);
     int Func_0068faf0();
@@ -2209,7 +2361,7 @@ struct Unk {
     int Func_0068ff40();
     int Func_00690150();
     int Func_006901b0();
-    int Func_00690380(int);
+    void Func_00690380(int);
     void Func_00690410();
     int Func_006904a0(int);
     int Func_006904d0(const char *, int, int, int);
@@ -2323,6 +2475,17 @@ public:
     int m_2c;
 };
 
+class Class_00690380 : public Unk {
+public:
+    void Func_00690380(int a0);
+
+    char pad0[0x10];
+    int m_10;
+    int m_14;
+    char pad18[0x8];
+    int m_20;
+};
+
 class Class_00690410 : public Unk {
 public:
     void Func_00690410();
@@ -2432,10 +2595,12 @@ public:
     void SetListenerOrientation(const EVec3 &vec3, const EVec3 &vec3_2);
     void ReInitChannels();
     int getFurthestSoundSource();
+    int isactFindSampleBank(const char *str);
     int isactLoadSampleBank(const char *str, bool a1, int a2, bool a3);
     void Func_0068ec60(int a0);
     int Func_0068ecc0(int a0);
     float isactVolume(float a0);
+    void Func_0068ecf0();
     bool isactGetCategoryFromGroupHandle(void *a0, int a1);
     bool isactVoiceCheck(ESoundCue *soundCue);
     void stopAllBySource_0068ee10(unsigned int a0, bool a1);
@@ -2448,7 +2613,6 @@ public:
     int GetOpenALDeviceVoiceCount(const char *);
     bool InitOpenAL();
     int OpenISACT(int);
-    int isactFindSampleBank(const char *);
     int stopAllBySource_0068ee10(int, int);
     int stopAllBySource_0068ee50(int, int);
 
@@ -2501,8 +2665,8 @@ public:
     void Resume();
     void Update();
     static void UpdateLoops();
-    static int SoundStopped(unsigned int a0);
     static void PurgeList();
+    static int SoundStopped(int);
 
     char pad0[0x4];
     float m_4;
@@ -3938,6 +4102,29 @@ int EISACTSoundManager::getFurthestSoundSource()
     return v11;
 }
 
+// EISACTSoundManager::isactFindSampleBank(char const*)
+int EISACTSoundManager::isactFindSampleBank(const char *str)
+{
+    int v11;
+    int v5;
+
+    v5 = (int)strrchr((const char *)str, '/');
+    if (v5 == 0) {
+        v5 = (int)strrchr((const char *)str, '\\');
+    }
+    if (v5 != 0) {
+        v5 = v5 + 1;
+    } else {
+        v5 = (int)str;
+    }
+    for (v11 = 0; v11 < 256; v11 = v11 + 1) {
+        if (_stricmp((const char *)v5, (const char *)*(int *)&((S8 *)&g_781880)[v11]) == 0) {
+            return (int)&((S8 *)&g_781880)[v11];
+        }
+    }
+    return 0;
+}
+
 // EISACTSoundManager::isactLoadSampleBank(char const*, bool, int, bool)
 int EISACTSoundManager::isactLoadSampleBank(const char *str, bool a1, int a2, bool a3)
 {
@@ -3987,6 +4174,17 @@ int EISACTSoundManager::Func_0068ecc0(int a0)
 float EISACTSoundManager::isactVolume(float a0)
 {
     return a0;
+}
+
+void EISACTSoundManager::Func_0068ecf0()
+{
+    int v5;
+
+    for (v5 = 0; v5 < 12; v5 = v5 + 1) {
+        if (((V146_iii *)g_7932f8)->Call((int)&((int *)&g_7932c4)[v5], ((int *)&g_781bb0)[v5])) {
+            ((int *)&g_7932c4)[v5] = 0;
+        }
+    }
 }
 
 // EISACTSoundManager::isactGetCategoryFromGroupHandle(void*, unsigned int*)
@@ -4487,21 +4685,6 @@ void ELoopingSound::UpdateLoops()
     }
 }
 
-// ELoopingSound::SoundStopped(unsigned int)
-int ELoopingSound::SoundStopped(unsigned int a0)
-{
-    int v11;
-    int v5;
-
-    v5 = 0;
-    for (; v5 <= g_79331c; v5 = v5 + 1) {
-        v11 = v5 * 20 + g_793320;
-        if (Bool((int)(*(int *)v11 != 0)) && *(int *)(v11 + 12) == a0) {
-            return ((Unk *)&g_793308_c)->Func_00690380(v11);
-        }
-    }
-}
-
 // ELoopingSound::PurgeList()
 void ELoopingSound::PurgeList()
 {
@@ -4592,6 +4775,24 @@ int Class_006901b0::Func_006901b0()
         return *(int *)v11;
     }
     return 0;
+}
+
+void Class_00690380::Func_00690380(int a0)
+{
+    int v5;
+
+    *(int *)a0 = 0;
+    v5 = *(int *)a0 & 0xffff;
+    if (v5 < m_20) {
+        m_20 = v5;
+    }
+    if (v5 == m_14) {
+        do {
+            a0 = a0 - 20;
+            m_14 = m_14 - 1;
+        } while (m_14 >= 0 && !Bool((int)(*(int *)a0 != 0)));
+    }
+    m_10 = m_10 - 1;
 }
 
 void Class_00690410::Func_00690410()

@@ -27,6 +27,12 @@ extern char g_703630_c;
 extern char g_703640_c;
 extern char g_703650_c;
 extern char g_7122b4_c;
+extern char g_7122b8_c;
+extern char g_7122d0_c;
+extern char g_7122dc_c;
+extern char g_7122ec_c;
+extern char g_7122f8_c;
+extern char g_712300_c;
 extern char g_712344_c;
 extern char g_712348_c;
 extern char g_71236c_c;
@@ -138,7 +144,7 @@ struct Unk {
     int Func_005d4470(int);
     void Func_005d44e0(int);
     int Func_005d45a0();
-    int Func_005d45f0();
+    void Func_005d45f0();
     int Func_005d46a0();
     void Func_005d4700(int, int);
     int Func_005d4740(int, int);
@@ -151,16 +157,15 @@ struct Unk {
     int Func_005d4b40();
     void Func_005d4cf0(int);
     int Func_005d4d20(int);
-    int Func_005d4dd0(int);
+    void Func_005d4dd0(int);
     int Func_005d4e60(int);
     int Func_006a6b90(int, int);
     int Func_006a6c80(int);
 };
 
 int Func_00406ba0();
-int Func_0040a7c0(int, int, const char *, int, int);
-int Func_0040a7c0(int, int, int, int);
-int Func_0040a7c0(int, int, int, int, int);
+int Func_0040a7c0(int, int, const char *, ...);
+int Func_0040a7c0(int, int, int, ...);
 int Func_004207c0(int);
 int Func_00420850(int);
 bool Func_005ca8a0(int, int);
@@ -363,13 +368,15 @@ public:
     int m_4;
 };
 
-class Class_005d46a0 : public Unk {
+class Class_005d45f0 : public Unk {
 public:
+    void Func_005d45f0();
     int Func_005d46a0();
 
     int m_0;
     int m_4;
     int m_8;
+    int m_c;
 };
 
 class Class_005d47d0 : public Unk {
@@ -432,10 +439,15 @@ class Class_005d4cf0 : public Unk {
 public:
     void Func_005d4cf0(int a0);
     int Func_005d4d20(int a0);
+    void Func_005d4dd0(int a0);
     int Func_005d4e60(int a0);
 
-    char pad0[0x18];
+    char pad0[0x10];
+    int m_10;
+    int m_14;
     int m_18;
+    char pad1c[0x4];
+    int m_20;
 };
 
 class DFConsole : public Unk {
@@ -612,6 +624,7 @@ public:
     void SendStateMessageToAllScripts(SCRIPT_STATE_MESSAGE a0);
     void CreateTimer(EScriptObject *scriptObject, float a1, unsigned short a2, unsigned short a3, const char *str);
     void KillAllTimers(EScriptObject *scriptObject);
+    bool KillTimer(EScriptObject *scriptObject, int a1, const char *str);
     void ProcessRemovals();
     static unsigned char CallFunctionf(int a0, int a1, int a2, int a3);
     bool RunLuaCommands(const char *str, EScriptObject *scriptObject, int a2, unsigned int a3);
@@ -639,6 +652,7 @@ public:
     void DebugInstallLineHook(bool a0);
     void DebugInstallCallHook(bool a0);
     void DebugListAllScripts(EString &a0);
+    int DebugParseLuaTable(char *a0, int a1);
     int DebugGetLuaTableEntries(const char *str, int a1);
     unsigned char CheckOrCreateTable(EScriptObject *scriptObject, const char *str);
     unsigned char GetLuaTableFromName(const char *str, bool a1);
@@ -676,9 +690,9 @@ public:
     bool CallFunctionv(const char *, const char *, char *, EScriptObject *);
     int CreateScriptObject(int, int, int, int, int, bool, bool, bool);
     unsigned char DebugCreateLocalTable(const char *);
-    int DebugParseLuaTable(char *, int);
     int DebugRunCallHook(int, int);
     int DebugRunLineHook(int, int);
+    int FindTimer(EScriptObject *, unsigned short, const char *, unsigned int *);
     int FindTimer(int, int, int, int);
     int GetBaseClass(int, const char *, int);
     unsigned char GetLuaTableFromName(int, int);
@@ -2095,6 +2109,27 @@ void EScriptVM::KillAllTimers(EScriptObject *scriptObject)
     }
 }
 
+// EScriptVM::KillTimer(EScriptObject*, unsigned short, char const*)
+bool EScriptVM::KillTimer(EScriptObject *scriptObject, int a1, const char *str)
+{
+    int v21;
+    int v11;
+    bool v5;
+
+    v5 = true;
+    do {
+        v11 = FindTimer(scriptObject, (unsigned short)a1, str, (unsigned int *)&v21);
+        if (v11 == 0) {
+            v5 = false;
+            break;
+        }
+        ((Unk *)m_12c)->Func_005d44e0(v21);
+        delete (D_005ca980 *)v11;
+    } while (0);
+    Space<20>();
+    return v5;
+}
+
 inline void EScriptVM::Part_005ce710_1(int &v5, int v11, int v21)
 {
     int v39;
@@ -2768,6 +2803,32 @@ void EScriptVM::DebugListAllScripts(EString &a0)
         ((Unk *)&a0)->Func_004ea8a0("\n", -1);
     }
     Space<56>();
+}
+
+// EScriptVM::DebugParseLuaTable(char*, int)
+int EScriptVM::DebugParseLuaTable(char *a0, int a1)
+{
+    S264 v5;
+
+    if (Func_006af080(m_8, -2) == 4) {  // lua_type
+        sprintf_safe((int)&v5, 0x104, "0x%X", Func_006af570(m_8, -2));  // lua_topointer
+    } else {
+        (int)strncpy((char *)(int)&v5, (const char *)Func_006af410(m_8, -2), 0x104);  // lua_tostring
+        *(char *)((char *)&v5 + 259) = 0;
+    }
+    switch (Func_006af080(m_8, -1)) {  // lua_type
+    case 3:
+        return _snprintf((char *)a0, a1, (const char *)(int)&g_712300_c, (int)&v5, Func_006af410(m_8, -1));  // lua_tostring
+    case 2:
+        return _snprintf((char *)a0, a1, (const char *)(int)&g_7122f8_c, (int)&v5, Func_006af380(m_8, -1));  // lua_tonumber
+    case 4:
+        return _snprintf((char *)a0, a1, (const char *)(int)&g_7122ec_c, (int)&v5);
+    case 5:
+        return _snprintf((char *)a0, a1, (const char *)(int)&g_7122dc_c, (int)&v5);
+    case 0:
+        return _snprintf((char *)a0, a1, (const char *)(int)&g_7122d0_c, (int)&v5, Func_006af520(m_8, -1));  // lua_touserdata
+    }
+    return _snprintf((char *)a0, a1, (const char *)(int)&g_7122b8_c, (int)&v5, Func_006af080(m_8, -1));  // lua_type
 }
 
 // EScriptVM::DebugGetLuaTableEntries(char const*, int&)
@@ -4079,7 +4140,24 @@ int Class_005d45a0::Func_005d45a0()
     return ((EListBase *)m_0)->RemoveAt(v5);
 }
 
-int Class_005d46a0::Func_005d46a0()
+void Class_005d45f0::Func_005d45f0()
+{
+    switch (m_c) {
+    case 0:
+        for (m_4 = 0; (unsigned int)m_4 < *(unsigned int *)(m_0 + 0x1c); m_4 = m_4 + 1) {
+            m_8 = ((int *)*(int *)(m_0 + 0x18))[m_4];
+            while (m_8 != -1) {
+                m_c = 1;
+                return;
+    case 1:
+                m_8 = *(int *)(*(int *)(m_0 + 0x8) + (m_8 & 0x7fffffff) * 12 + 8);
+            }
+        }
+        m_c = 2;
+    }
+}
+
+int Class_005d45f0::Func_005d46a0()
 {
     int v21;
     int v11;
@@ -4316,6 +4394,24 @@ int Func_005d4d50(int a0)
     a0 = ((unsigned int)a0 >> 8) + a0;
     a0 = ((unsigned int)a0 >> 16) + a0;
     return a0 & 63;
+}
+
+void Class_005d4cf0::Func_005d4dd0(int a0)
+{
+    int v5;
+
+    *(int *)(a0 + 8) = 0;
+    v5 = *(int *)(a0 + 8) & 0xffff;
+    if (v5 < m_20) {
+        m_20 = v5;
+    }
+    if (v5 == m_14) {
+        do {
+            a0 = a0 - 12;
+            m_14 = m_14 - 1;
+        } while (m_14 >= 0 && !Bool((int)(*(int *)(a0 + 8) != 0)));
+    }
+    m_10 = m_10 - 1;
 }
 
 int Class_005d4cf0::Func_005d4e60(int a0)

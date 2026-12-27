@@ -14,6 +14,7 @@ struct S44 { int m[11]; };
 struct S52 { int m[13]; };
 struct S56 { int m[14]; };
 struct S60 { int m[15]; };
+struct S64 { int m[16]; };
 
 __declspec(align(16)) struct A64 { int m[16]; };
 
@@ -24,6 +25,7 @@ extern S12 g_7952ec_v3;
 extern char g_71d3ac_c;
 extern char g_7933e0_c;
 extern char g_793420_c;
+extern char g_793450_c;
 extern double g_793448_d;
 extern float g_71d628_f;
 extern float g_793444_f;
@@ -62,6 +64,7 @@ struct Unk {
     float Func_00413570();
     int Func_004136d0(int, int);
     int Func_004137f0(int, int);
+    int Func_0042e2a0(int);
     int Func_0042e6f0();
     int Func_00433b50(int, int);
     int Func_00433c40(int, float);
@@ -72,31 +75,33 @@ struct Unk {
     int Func_006904d0(int, int, int, int);
     void Func_006905a0();
     int Func_00690640();
-    int Func_00690810(int);
+    void Func_00690810(int);
     void Func_006908c0(int);
     int Func_006908f0(int);
     int Func_00690920(int, int, int, int);
     void Func_006909f0();
     int Func_00690a90();
-    int Func_00690c60(int);
+    void Func_00690c60(int);
     void Func_00690d10(int);
     int Func_00690d40(int);
     int Func_00690d80(int);
     int Func_00690db0(int, int, int, int);
     void Func_00690e80();
     int Func_00690f20();
-    int Func_006910f0(int);
+    void Func_006910f0(int);
     void Func_006911a0(int);
     int Func_006911d0(int);
     int Func_00691210(int);
     int Func_00691240(int, int, int, int);
     void Func_00691310();
     int Func_006913b0();
+    void Func_00691580(int);
     int Func_00691630(int);
     int Func_00691670(int);
     int Func_006916a0(int, int, int, int);
     void Func_00691770();
     int Func_00691810();
+    void Func_006919e0(int);
     int Func_00691a90(int);
     int Func_00691ad0(int);
     int Func_00691b00(int);
@@ -106,6 +111,7 @@ struct Unk {
     int Func_00692700(int);
     int Func_00692720(int, int);
     int Func_00692760(int);
+    int Func_006927c0(int);
     void Func_00692bb0(int);
     int Func_00692c10(int);
     void Func_00692c50(int, int);
@@ -134,6 +140,7 @@ int Func_00692220(int, float);
 int Func_00692300(int, int);
 int Func_00692480(int, int, int, int);
 int Func_006924d0(int, float, float, float, float);
+int Func_00692540(int, float, float, float, float);
 int Func_00692660(int, float, float, float, float);
 int Func_006926c0(int, int);
 int Func_0069c750(int, int, int);
@@ -150,6 +157,11 @@ class Class_004137f0 : public Unk {
 public:
     int Func_00692e80(int a0, int a1);
     int Func_00692fe0(int a0, int a1);
+};
+
+class Class_0042e2a0 : public Unk {
+public:
+    int Func_006927c0(int a0);
 };
 
 class Class_00433e50 : public Unk {
@@ -215,14 +227,19 @@ public:
     int m_2c;
 };
 
-class Class_006908c0 : public Unk {
+class Class_00690810 : public Unk {
 public:
+    void Func_00690810(int a0);
     void Func_006908c0(int a0);
     int Func_006908f0(int a0);
     int Func_00691b40(int a0);
 
-    char pad0[0x18];
+    char pad0[0x10];
+    int m_10;
+    int m_14;
     int m_18;
+    char pad1c[0x4];
+    int m_20;
 };
 
 class Class_00690920 : public Unk {
@@ -267,14 +284,19 @@ public:
     int m_2c;
 };
 
-class Class_00690d10 : public Unk {
+class Class_00690c60 : public Unk {
 public:
+    void Func_00690c60(int a0);
     void Func_00690d10(int a0);
     int Func_00690d40(int a0);
     int Func_00690d80(int a0);
 
-    char pad0[0x18];
+    char pad0[0x10];
+    int m_10;
+    int m_14;
     int m_18;
+    char pad1c[0x4];
+    int m_20;
 };
 
 class Class_00690db0 : public Unk {
@@ -319,14 +341,19 @@ public:
     int m_2c;
 };
 
-class Class_006911a0 : public Unk {
+class Class_006910f0 : public Unk {
 public:
+    void Func_006910f0(int a0);
     void Func_006911a0(int a0);
     int Func_006911d0(int a0);
     int Func_00691210(int a0);
 
-    char pad0[0x18];
+    char pad0[0x10];
+    int m_10;
+    int m_14;
     int m_18;
+    char pad1c[0x4];
+    int m_20;
 };
 
 class Class_00691240 : public Unk {
@@ -369,6 +396,17 @@ public:
     int m_24;
     int m_28;
     int m_2c;
+};
+
+class Class_00691580 : public Unk {
+public:
+    void Func_00691580(int a0);
+
+    char pad0[0x10];
+    int m_10;
+    int m_14;
+    char pad18[0x8];
+    int m_20;
 };
 
 class Class_00691630 : public Unk {
@@ -420,6 +458,17 @@ public:
     int m_24;
     int m_28;
     int m_2c;
+};
+
+class Class_006919e0 : public Unk {
+public:
+    void Func_006919e0(int a0);
+
+    char pad0[0x10];
+    int m_10;
+    int m_14;
+    char pad18[0x8];
+    int m_20;
 };
 
 class Class_00691a90 : public Unk {
@@ -644,7 +693,26 @@ int Class_00690640::Func_00690640()
     return 0;
 }
 
-void Class_006908c0::Func_006908c0(int a0)
+void Class_00690810::Func_00690810(int a0)
+{
+    int v5;
+
+    *(int *)a0 = 0;
+    ((D_0068f500 *)a0)->~D_0068f500();
+    v5 = *(int *)a0 & 0xffff;
+    if (v5 < m_20) {
+        m_20 = v5;
+    }
+    if (v5 == m_14) {
+        do {
+            a0 = a0 - 16;
+            m_14 = m_14 - 1;
+        } while (m_14 >= 0 && !Bool((int)(*(int *)a0 != 0)));
+    }
+    m_10 = m_10 - 1;
+}
+
+void Class_00690810::Func_006908c0(int a0)
 {
     int v5;
 
@@ -654,7 +722,7 @@ void Class_006908c0::Func_006908c0(int a0)
     }
 }
 
-int Class_006908c0::Func_006908f0(int a0)
+int Class_00690810::Func_006908f0(int a0)
 {
     int v5;
 
@@ -760,7 +828,26 @@ int Class_00690a90::Func_00690a90()
     return 0;
 }
 
-void Class_00690d10::Func_00690d10(int a0)
+void Class_00690c60::Func_00690c60(int a0)
+{
+    int v5;
+
+    *(int *)a0 = 0;
+    ((D_0068f560 *)a0)->~D_0068f560();
+    v5 = *(int *)a0 & 0xffff;
+    if (v5 < m_20) {
+        m_20 = v5;
+    }
+    if (v5 == m_14) {
+        do {
+            a0 = a0 - 16;
+            m_14 = m_14 - 1;
+        } while (m_14 >= 0 && !Bool((int)(*(int *)a0 != 0)));
+    }
+    m_10 = m_10 - 1;
+}
+
+void Class_00690c60::Func_00690d10(int a0)
 {
     int v5;
 
@@ -770,7 +857,7 @@ void Class_00690d10::Func_00690d10(int a0)
     }
 }
 
-int Class_00690d10::Func_00690d40(int a0)
+int Class_00690c60::Func_00690d40(int a0)
 {
     int v11;
     int v5;
@@ -785,7 +872,7 @@ int Class_00690d10::Func_00690d40(int a0)
     return 0;
 }
 
-int Class_00690d10::Func_00690d80(int a0)
+int Class_00690c60::Func_00690d80(int a0)
 {
     int v5;
 
@@ -891,7 +978,26 @@ int Class_00690f20::Func_00690f20()
     return 0;
 }
 
-void Class_006911a0::Func_006911a0(int a0)
+void Class_006910f0::Func_006910f0(int a0)
+{
+    int v5;
+
+    *(int *)a0 = 0;
+    ((D_0068f670 *)a0)->~D_0068f670();
+    v5 = *(int *)a0 & 0xffff;
+    if (v5 < m_20) {
+        m_20 = v5;
+    }
+    if (v5 == m_14) {
+        do {
+            a0 = a0 - 40;
+            m_14 = m_14 - 1;
+        } while (m_14 >= 0 && !Bool((int)(*(int *)a0 != 0)));
+    }
+    m_10 = m_10 - 1;
+}
+
+void Class_006910f0::Func_006911a0(int a0)
 {
     int v5;
 
@@ -901,7 +1007,7 @@ void Class_006911a0::Func_006911a0(int a0)
     }
 }
 
-int Class_006911a0::Func_006911d0(int a0)
+int Class_006910f0::Func_006911d0(int a0)
 {
     int v11;
     int v5;
@@ -916,7 +1022,7 @@ int Class_006911a0::Func_006911d0(int a0)
     return 0;
 }
 
-int Class_006911a0::Func_00691210(int a0)
+int Class_006910f0::Func_00691210(int a0)
 {
     int v5;
 
@@ -1020,6 +1126,25 @@ int Class_006913b0::Func_006913b0()
         return *(int *)v11;
     }
     return 0;
+}
+
+void Class_00691580::Func_00691580(int a0)
+{
+    int v5;
+
+    *(int *)a0 = 0;
+    ((D_0068fd30 *)a0)->~D_0068fd30();
+    v5 = *(int *)a0 & 0xffff;
+    if (v5 < m_20) {
+        m_20 = v5;
+    }
+    if (v5 == m_14) {
+        do {
+            a0 = a0 - 36;
+            m_14 = m_14 - 1;
+        } while (m_14 >= 0 && !Bool((int)(*(int *)a0 != 0)));
+    }
+    m_10 = m_10 - 1;
 }
 
 int Class_00691630::Func_00691630(int a0)
@@ -1143,6 +1268,25 @@ int Class_00691810::Func_00691810()
     return 0;
 }
 
+void Class_006919e0::Func_006919e0(int a0)
+{
+    int v5;
+
+    *(int *)a0 = 0;
+    ((D_0068f6d0 *)a0)->~D_0068f6d0();
+    v5 = *(int *)a0 & 0xffff;
+    if (v5 < m_20) {
+        m_20 = v5;
+    }
+    if (v5 == m_14) {
+        do {
+            a0 = a0 - 28;
+            m_14 = m_14 - 1;
+        } while (m_14 >= 0 && !Bool((int)(*(int *)a0 != 0)));
+    }
+    m_10 = m_10 - 1;
+}
+
 int Class_00691a90::Func_00691a90(int a0)
 {
     int v11;
@@ -1181,7 +1325,7 @@ int Class_006904a0::Func_00691b00(int a0)
     return 0;
 }
 
-int Class_006908c0::Func_00691b40(int a0)
+int Class_00690810::Func_00691b40(int a0)
 {
     int v11;
     int v5;
@@ -1522,6 +1666,46 @@ int Func_006924d0(int a0, float a1, float a2, float a3, float a4)
     return a0;
 }
 
+int Func_00692540(int a0, float a1, float a2, float a3, float a4)
+{
+    A64 v83;
+    float v70;
+    float v59;
+    double v45;
+    float v39;
+    float v28;
+    float v26;
+    float v21;
+    float v11;
+    float v5;
+
+    v5 = a1 / 2.0f;
+    v11 = v5 * 0.5f;
+    v21 = tan(v11 * g_793448_d);
+    v26 = 1.0f / v21;
+    if (a2 > g_71d628_f) {
+        v28 = a2;
+    } else {
+        v28 = 1e-05f;
+    }
+    v39 = v26 / v28;
+    if (a3 - a4 < -g_71d628_f) {
+        v45 = a3 - a4;
+    } else {
+        v45 = -g_71d628_f;
+    }
+    v59 = a4 / v45;
+    v70 = v59 * a3;
+    memcpy((void *)&v83, (void *)&g_793450_c, 64);
+    (*(float *)&v83) = 1.0f / v39;
+    (*(float *)((int)&v83 + 20)) = 1.0f / v26;
+    (*(float *)((int)&v83 + 44)) = 1.0f / v70;
+    (*(float *)((int)&v83 + 56)) = -1.0f;
+    *(float *)((int)((int)&v83 + 56) + 4) = 1.0f / a3;
+    memcpy((void *)a0, (void *)&v83, 64);
+    return a0;
+}
+
 int Func_00692660(int a0, float a1, float a2, float a3, float a4)
 {
     A64 v5;
@@ -1565,6 +1749,35 @@ int Class_00433e50::Func_00692760(int a0)
         memcpy((void *)&v5, (void *)&g_7933e0_c, 64);
     }
     memcpy((void *)a0, (void *)&v5, 64);
+    return a0;
+}
+
+int Class_0042e2a0::Func_006927c0(int a0)
+{
+    S12 v70;
+    A64 v5;
+    S12 v21;
+    float v26;
+    float v28;
+    float v39;
+    S12 v45;
+
+    v70 = *(S12 *)((int)this + 0x30);
+    Func_0042e2a0((int)&v5);
+    *(float *)((int)&v5 + 0xc) = 0.0f;
+    *(float *)((int)&v5 + 0x1c) = 0.0f;
+    *(float *)((int)&v5 + 0x2c) = 0.0f;
+    ((Unk *)&v5)->Func_004137f0((int)&v21, (int)&v70);
+    v26 = -*(float *)&v21;
+    v28 = -*(float *)((int)&v21 + 4);
+    v39 = -*(float *)((int)&v21 + 8);
+    *(float *)&v45 = v26;
+    *(float *)((int)&v45 + 4) = v28;
+    *(float *)((int)&v45 + 8) = v39;
+    *(float *)((int)&v5 + 0x30) = *(float *)&v45;
+    *(float *)((int)&v5 + 0x34) = *(float *)((int)&v45 + 4);
+    *(float *)((int)&v5 + 0x38) = *(float *)((int)&v45 + 8);
+    *(A64 *)a0 = v5;
     return a0;
 }
 

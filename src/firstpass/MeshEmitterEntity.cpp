@@ -11,6 +11,11 @@ struct S60 { int m[15]; };
 struct S300 { int m[75]; };
 struct S304 { int m[76]; };
 
+struct N4 {
+    char m[4];
+    void *operator new[](unsigned int size) { return _aligned_malloc(size, 16); }
+};
+
 // globals, named after their address
 extern char g_706f1c_c;
 extern char g_706fb4_c;
@@ -44,6 +49,7 @@ struct Unk {
     bool Func_004a3f00();
     bool Func_004a3f20();
     int Func_004a3f30(int);
+    int Func_004a4610();
     int Func_004a4770();
     int Func_004a6950(int);
 };
@@ -72,11 +78,11 @@ public:
     void RequestRender();
     void ProcessFrame(float a0);
     void InitParticleEmitter();
+    void LoadMeshes();
     void PurgeMeshes();
     void SetMaxParticles(int a0);
     int Update(float a0);
     int DebugDumpInfo();
-    int LoadMeshes();
 
     int m_0;
     char pad4[0xc];
@@ -122,6 +128,7 @@ public:
 class EMeshManager : public Unk {
 public:
     static bool Initialize();
+    int LoadMesh(const char *, DATATYPE);
     int UnloadMesh(EMesh *);
 };
 
@@ -140,7 +147,7 @@ public:
 
 class EPhysics : public Unk {
 public:
-    bool SetRelPosition(int, int);
+    int SetRelPosition(int, int);
 };
 
 class SingletonDFConsole : public Unk {
@@ -391,7 +398,32 @@ void EMeshEmitterEntity::InitParticleEmitter()
 {
     ((EParticleEmitterEntity *)this)->InitParticleEmitter();
     Func_004a4770();  // EMeshEmitterEntity::PurgeMeshes()
-    LoadMeshes();
+    Func_004a4610();  // EMeshEmitterEntity::LoadMeshes()
+}
+
+// EMeshEmitterEntity::LoadMeshes()
+void EMeshEmitterEntity::LoadMeshes()
+{
+    int v5;
+
+    if (m_a4 > 0) {
+        m_1a4 = K((int)new N4[m_a4]);
+    } else {
+        m_1a4 = 0;
+    }
+    v5 = 0;
+    for (; v5 < m_a4; v5 = v5 + 1) {
+        if (g_783a30 == 0) {
+            EMeshManager::Initialize();
+        }
+        ((int *)m_1a4)[v5] = ((EMeshManager *)Slot(g_783a30))->LoadMesh((const char *)((int)this + 0x1a8), (DATATYPE)3);
+        if (((int *)m_1a4)[v5] == 0) {
+            continue;
+        }
+        *(int *)(((int *)m_1a4)[v5] + 20) = m_1a0;
+        ((EMesh *)((int *)m_1a4)[v5])->SetPosition(*(const EVec3 *)((int)&V3(0.0f, 0.0f, 0.0f)));
+        ((EMesh *)((int *)m_1a4)[v5])->SetRotation_00439cc0(*(const EEuler *)((int)&W3(V3(0.0f, 0.0f, 0.0f))));
+    }
 }
 
 // EMeshEmitterEntity::PurgeMeshes()
@@ -422,7 +454,7 @@ void EMeshEmitterEntity::SetMaxParticles(int a0)
 {
     Func_004a4770();  // EMeshEmitterEntity::PurgeMeshes()
     ((EParticleEmitterEntity *)this)->SetMaxParticles(a0);
-    LoadMeshes();
+    Func_004a4610();  // EMeshEmitterEntity::LoadMeshes()
 }
 
 // EMeshEmitterEntity::Update(float)

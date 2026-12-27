@@ -187,6 +187,7 @@ int Func_00573d40(int);
 int Func_00574280(int);
 int Func_00575380(int);
 int Func_00575410(int);
+int Func_00575720(int);
 int Func_005762a0(int);
 void Func_005765d0();
 int Func_0057b1c0(int);
@@ -235,6 +236,11 @@ public:
     int DebugDumpMem(const char *);
 };
 
+class EDisplayOptions : public Unk {
+public:
+    int Construct();
+};
+
 class EFont : public Unk {
 public:
     int Display3dText(const EVec3 &, const char *, float, float, const EVec4 &, const EVec2 &, unsigned int);
@@ -281,6 +287,11 @@ class EPhysics : public Unk {
 public:
     int GetTriCache(int);
     bool SafeSetAbsPosition(int, int, int);
+};
+
+class ERenderer : public Unk {
+public:
+    int Reset(unsigned int);
 };
 
 class EScriptVM : public Unk {
@@ -906,6 +917,42 @@ int Func_00575410(int a0)
     }
     return 0;
     L_57553c:;
+    return 0;
+}
+
+// SetPCDisplayOptions_impl
+int Func_00575720(int a0)
+{
+    int v91;
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    unsigned char v21;
+    int v11;
+    unsigned char v5;
+
+    v11 = Func_006aef20(a0);  // lua_gettop
+    if (!_lh_checkArgs((lua_State *)a0, 2, 4)) {
+        return 0;
+    }
+    v28 = (unsigned int)Lua_ToNumberStrict(a0, 1, 0);
+    v26 = (unsigned int)Lua_ToNumberStrict(a0, 2, 0);
+    v21 = (unsigned char)(v11 >= 3 ? (Lua_ToNumberStrict(a0, 3, 1) != 0.0f) ? 1 : 0 : 0);
+    v5 = (unsigned char)(v11 >= 4 ? (Lua_ToNumberStrict(a0, 4, 1) != 0.0f) ? 1 : 0 : 0);
+    ((EDisplayOptions *)&v83)->Construct();
+    v83 = v28;
+    v70 = v26;
+    *(unsigned char *)&v45 = v5;
+    *(unsigned char *)(g_78bc20 + 198) = v21;
+    if (memcmp((void *)(*(int *)(g_78bc20 + 0x194) + 0x2c4), (void *)&v83, 20)) {
+        *(S20 *)(*(int *)(g_78bc20 + 0x194) + 0x2c4) = *(S20 *)&v83;
+        v91 = *(int *)(*(int *)(g_78bc20 + 0x194) + 0x59c);
+        ((ERenderer *)*(int *)(g_78bc20 + 0x194))->Reset(v91);
+    }
     return 0;
 }
 

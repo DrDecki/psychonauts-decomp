@@ -174,6 +174,7 @@ struct Unk {
     int Func_00453f60();
     void Func_00453f80(int, int);
     int Func_004540c0(int, int, int, int);
+    void Func_004543f0(int);
     void Func_004544c0(int, int, int);
     void Func_00454780(int, int, float);
     bool Func_00454800(unsigned char);
@@ -346,6 +347,17 @@ public:
     int m_24;
     int m_28;
     int m_2c;
+};
+
+class Class_004543f0 : public Unk {
+public:
+    void Func_004543f0(int a0);
+
+    char pad0[0x10];
+    int m_10;
+    int m_14;
+    char pad18[0x8];
+    int m_20;
 };
 
 class Class_00454490 : public Unk {
@@ -2983,6 +2995,25 @@ int EMeshFrag::getDebugModeColor()
         return *(int *)(v11 + 12);
     }
     return 0;
+}
+
+void Class_004543f0::Func_004543f0(int a0)
+{
+    int v5;
+
+    *(int *)(a0 + 12) = 0;
+    ((V0_ii *)a0)->Call(0);
+    v5 = *(int *)(a0 + 12) & 0xffff;
+    if (v5 < m_20) {
+        m_20 = v5;
+    }
+    if (v5 == m_14) {
+        do {
+            a0 = a0 - 116;
+            m_14 = m_14 - 1;
+        } while (m_14 >= 0 && !Bool((int)(*(int *)(a0 + 12) != 0)));
+    }
+    m_10 = m_10 - 1;
 }
 
 // EMeshAnimInfo::EMeshAnimInfo()

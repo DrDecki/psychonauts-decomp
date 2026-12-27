@@ -43,7 +43,9 @@ struct Unk {
     int Func_00408bc0(int, int, int);
     int Func_00413050(int, int);
     int Func_004130b0(int);
+    int Func_004137f0(int, int);
     int Func_00418ca0(int, int, int, int);
+    int Func_00445b80();
     int Func_00445b80(int);
     int Func_004942e0(int, int);
     int Func_005f56d0();
@@ -53,12 +55,14 @@ struct Unk {
     int Func_005f6750(float);
     int Func_005f6790(float);
     int Func_005f6920(int);
+    int Func_005f6f10(int);
     int Func_005f6fd0(int, int);
     int Func_005f6fd0(int, unsigned char);
     int Func_005f7040();
     int Func_0069bd70(int);
     int Func_0069f320(int, int);
     int Func_0069f3b0(int);
+    int Func_0069f3b0(int, int);
     int Func_0069f590(int);
 };
 
@@ -100,6 +104,11 @@ public:
     float m_0;
     float m_4;
     float m_8;
+};
+
+class Class_005f6f10 : public Unk {
+public:
+    int Func_005f6f10(int a0);
 };
 
 class Class_005f6fd0 : public Unk {
@@ -705,6 +714,31 @@ int ERBWaterSpring::Construct(float a0, float a1, float a2, float a3, const EVec
     v5 = 0.0f;
     *(S12 *)((int)this + 16) = *(S12 *)&v21;
     return (int)this;
+}
+
+int Class_005f6f10::Func_005f6f10(int a0)
+{
+    A64 v5;
+    S16 v21;
+    S12 v26;
+    float v28;
+    float v39;
+    float v45;
+    S12 v59;
+
+    ((Unk *)((Unk *)((int)this + 0x18))->Func_00445b80())->Func_0069f3b0((int)&v21, (int)&v5);
+    ((Unk *)&v5)->Func_004137f0((int)&v26, (int)this);
+    v28 = -*(float *)&v26;
+    v39 = -*(float *)((int)&v26 + 4);
+    v45 = -*(float *)((int)&v26 + 8);
+    *(float *)&v59 = v28;
+    *(float *)((int)&v59 + 4) = v39;
+    *(float *)((int)&v59 + 8) = v45;
+    *(float *)((int)&v5 + 0x30) = *(float *)&v59;
+    *(float *)((int)&v5 + 0x34) = *(float *)((int)&v59 + 4);
+    *(float *)((int)&v5 + 0x38) = *(float *)((int)&v59 + 8);
+    *(A64 *)a0 = v5;
+    return a0;
 }
 
 int Class_005f6fd0::Func_005f6fd0(int a0, unsigned char a1)

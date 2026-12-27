@@ -18,12 +18,16 @@ extern char g_70f05c_c;
 extern char g_791508_c;
 extern char g_7915fc_c;
 extern char g_7952b0_c;
+extern float g_704fb0_f;
+extern float g_70d354_f;
 extern float g_70f044_f;
 extern float g_70f048_f;
+extern float g_70f174_f;
 extern float g_78c968_f;
 extern float g_78c96c_f;
 extern float g_78c970_f;
 extern float g_78c978_f;
+extern float g_78c988_f;
 extern int g_781d90;
 extern int g_78bc20;
 
@@ -154,18 +158,28 @@ struct Unk {
     int Func_0055b3d0(int);
     int Func_0055b830();
     void Func_0055e160();
+    void Func_0055e1f0(int, float);
     int Func_006846c0(int, int, int, int, int, int);
 };
 
+float NormalizeAngle(float);
 int sprintf_safe(int, int, const char *, int);
 
 class Class_004cada0 : public Unk {
 public:
     void Func_0055e160();
+    void Func_0055e1f0(int a0, float a1);
 
     int m_0;
     char pad4[0x598];
     float m_59c;
+    float m_5a0;
+    float m_5a4;
+};
+
+class ECamera : public Unk {
+public:
+    int CartesianToQuaternion(const EVec3 &);
 };
 
 class EControlHandler : public Unk {
@@ -228,9 +242,9 @@ public:
     void springUpdate(int a0);
     int GetCurrentSlide();
     int GetNextSlide();
+    int GetPrevSlide();
     void OffscreenBlurr();
     int displayTitleText(int a0, int a1, float a2, int a3, int a4);
-    int GetPrevSlide();
     int showCurrentSlide();
 
     int m_0;
@@ -833,6 +847,18 @@ int ESlideshowControlHandler::GetNextSlide()
     return v5;
 }
 
+// ESlideshowControlHandler::GetPrevSlide()
+int ESlideshowControlHandler::GetPrevSlide()
+{
+    int v5;
+
+    v5 = m_23c - 1;
+    if (m_23c - 1 < 0) {
+        v5 = m_244 - 1;
+    }
+    return v5;
+}
+
 // ESlideshowControlHandler::OffscreenBlurr()
 void ESlideshowControlHandler::OffscreenBlurr()
 {
@@ -991,4 +1017,89 @@ void Class_004cada0::Func_0055e160()
     *(S12 *)((int)this + 0x59c) = *(S12 *)Func_004d5130((int)&v5);  // ECamera::GetChaseAngles
     m_59c = 735.0f;
     *(S12 *)((int)this + 8) = *(S12 *)((Unk *)Func_004cf990((int)&v11, 1))->Func_00401dc0((int)&v26, Func_004d15e0((int)&v21, (int)this + 0x59c));
+}
+
+void Class_004cada0::Func_0055e1f0(int a0, float a1)
+{
+    S12 v8;
+    float v157;
+    float v153;
+    float v117;
+    float v113;
+    int v94;
+    float v93;
+    float v92;
+    S12 v91;
+    S12 v83;
+    S12 v70;
+    S12 v59;
+    float v45;
+    float v39;
+    float v28;
+    float v26;
+    float v21;
+    float v11;
+    float v5;
+
+    if (a0 == 0) {
+        return;
+    }
+    v11 = (float)*(int *)(a0 + 8);
+    v5 = (float)*(int *)(a0 + 4);
+    v21 = (float)*(unsigned char *)(a0 + 22) / 255.0f;
+    v28 = (float)*(unsigned char *)(a0 + 23) / 255.0f;
+    v26 = a1 * g_78c988_f;
+    if (v11 != 0.0f) {
+        v39 = *(unsigned char *)(g_78bc20 + 174) ? 1.0f : -1.0f;
+        m_5a4 = v11 * v39 * v26 / 8e+01f + m_5a4;
+        v92 = m_5a4;
+        if (v92 > g_70d354_f) {
+            v93 = 89.0f;
+            goto L_55e305;
+        }
+        if (v92 < g_70f174_f) {
+            v93 = -89.0f;
+            goto L_55e305;
+        }
+        v93 = v92;
+        L_55e305:;
+        m_5a4 = v93;
+    }
+    if (v5 != 0.0f) {
+        v45 = *(unsigned char *)(g_78bc20 + 173) ? -1.0f : 1.0f;
+        m_5a0 = v5 * v45 * v26 / 6e+01f + m_5a0;
+        NormalizeAngle(m_5a0);
+    }
+    if (v21 != 0.0f) {
+        m_59c = v21 * 2e+01f * v26 + m_59c;
+        v113 = m_59c;
+        if (v113 > g_704fb0_f) {
+            v117 = 2e+03f;
+            goto L_55e3fe;
+        }
+        if (v113 < K(1.0f)) {
+            v117 = 1.0f;
+            goto L_55e3fe;
+        }
+        v117 = v113;
+        L_55e3fe:;
+        m_59c = v117;
+    }
+    if (v28 != 0.0f) {
+        m_59c = m_59c - v28 * 2e+01f * v26;
+        v153 = m_59c;
+        if (v153 > g_704fb0_f) {
+            v157 = 2e+03f;
+            goto L_55e480;
+        }
+        if (v153 < K(1.0f)) {
+            v157 = 1.0f;
+            goto L_55e480;
+        }
+        v157 = v153;
+        L_55e480:;
+        m_59c = v157;
+    }
+    *(S12 *)((int)this + 8) = *(S12 *)((Unk *)Func_004cf990((int)&v59, 1))->Func_00401dc0((int)&v83, Func_004d15e0((int)&v70, (int)this + 0x59c));
+    ((ECamera *)this)->CartesianToQuaternion(*(const EVec3 *)(Func_004cf990((int)&v91, 1)));
 }

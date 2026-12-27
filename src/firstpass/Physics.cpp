@@ -234,6 +234,7 @@ public:
 class Class_00466120 : public Unk {
 public:
     int Func_00467090(int a0, int a1, int a2, int a3);
+    int Func_0046a320();
     void Func_0046de70(unsigned char a0);
 
     char pad0[0x8c];
@@ -249,11 +250,6 @@ public:
 class Class_00466d80 : public Unk {
 public:
     void Func_00466d80();
-};
-
-class Class_00468790 : public Unk {
-public:
-    int Func_0046a320();
 };
 
 class Class_0046a200 : public Unk {
@@ -412,7 +408,7 @@ public:
     unsigned char SetAbsTrans(const EMat4 &, unsigned int);
     int SetBase(int, int);
     int SetFlag(int, int);
-    bool SetRelPosition(int, int);
+    int SetRelPosition(int, int);
     unsigned char SetRelTrans(int, int, int);
     int _SetFlag(EPhysicsFlag);
     int _UnsetFlag(int);
@@ -1708,7 +1704,7 @@ int Class_0046a200::Func_0046a200(int a0, int a1)
     return a0;
 }
 
-int Class_00468790::Func_0046a320()
+int Class_00466120::Func_0046a320()
 {
     int v25;
     int v12;

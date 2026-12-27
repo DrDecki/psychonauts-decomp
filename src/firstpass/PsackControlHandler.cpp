@@ -114,7 +114,7 @@ public:
 
 class EPhysics : public Unk {
 public:
-    bool SetRelPosition(int, int);
+    int SetRelPosition(int, int);
     unsigned char SetRelRotation(int, int);
 };
 

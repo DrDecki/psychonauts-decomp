@@ -74,7 +74,7 @@ public:
 class EPhysics : public Unk {
 public:
     unsigned char SetAbsRotation_0046f400(int, int);
-    bool SetRelPosition(int, int);
+    int SetRelPosition(int, int);
 };
 
 class ETrapezeControlHandler : public Unk {

@@ -2,6 +2,9 @@
 
 #include "firstpass.h"
 
+struct S18 { char m[18]; };
+struct S20 { int m[5]; };
+
 // globals, named after their address
 extern int g_781d90;
 
@@ -40,17 +43,43 @@ struct V5_i {
     virtual int Call();
 };
 
+extern "C" __declspec(dllimport) int __cdecl fclose(int);
+extern "C" __declspec(dllimport) int __cdecl fopen(const char *, const char *);
+extern "C" __declspec(dllimport) int __cdecl fwrite(int, int, int, int);
 extern "C" __declspec(dllimport) int __cdecl timeGetTime();
 
 // member functions of any class
 struct Unk {
+    int Func_006ad170(int);
     bool Func_006ad910(int);
     bool Func_006ae3b0(int);
 };
 
 int Func_006a6e10(int, int);
 int Func_006a6e30(int, int, int);
+bool Func_006ad830(int, int);
 int Func_006adac0(int, int);
+
+class Class_006ad170 : public Unk {
+public:
+    int Func_006ad170(int a0);
+
+    char pad0[0x200];
+    unsigned char m_200;
+    unsigned char m_201;
+    unsigned char m_202;
+    char pad203[0x1];
+    unsigned short m_204;
+    unsigned short m_206;
+    unsigned char m_208;
+    char pad209[0x1];
+    unsigned short m_20a;
+    unsigned short m_20c;
+    unsigned short m_20e;
+    unsigned short m_210;
+    unsigned char m_212;
+    unsigned char m_213;
+};
 
 class Class_006ad910 : public Unk {
 public:
@@ -203,6 +232,53 @@ int ETGAFile::WriteImage(EFile *file, EBitmap *bitmap, void *a2)
     L_6acbaf:;
     m_1fc = 0;
     return 0;
+}
+
+int Class_006ad170::Func_006ad170(int a0)
+{
+    S18 v5;
+
+    if ((unsigned int)((V2_iii *)a0)->Call((int)&v5, K(1) * 18) / K(1) != 18) {
+        return 0;
+    }
+    m_200 = (*(unsigned char *)&v5);
+    m_201 = (*(unsigned char *)((int)&v5 + 1));
+    m_202 = (*(unsigned char *)((int)&v5 + 2));
+    m_204 = (*(unsigned short *)((int)&v5 + 3));
+    m_206 = (*(unsigned short *)((int)&v5 + 5));
+    m_208 = (*(unsigned char *)((int)&v5 + 7));
+    m_20a = (*(unsigned short *)((int)&v5 + 8));
+    m_20c = (*(unsigned short *)((int)&v5 + 10));
+    m_20e = (*(unsigned short *)((int)&v5 + 12));
+    m_210 = (*(unsigned short *)((int)&v5 + 14));
+    m_212 = (*(unsigned char *)((int)&v5 + 16));
+    m_213 = (*(unsigned char *)((int)&v5 + 17));
+    return 1;
+}
+
+bool Func_006ad830(int a0, int a1)
+{
+    S20 v11;
+    int v5;
+
+    if (K(*(int *)(a0 + 0xc)) != 0) {
+        return false;
+    }
+    memset((void *)&v11, 0, 18);
+    *(unsigned char *)&v11 = 0;
+    *(unsigned char *)((int)&v11 + 2) = 2;
+    *(short *)((int)&v11 + 12) = K(*(int *)(a0 + 4));
+    *(short *)((int)&v11 + 14) = K(*(int *)(a0 + 8));
+    *(unsigned char *)((int)&v11 + 16) = 32;
+    *(unsigned char *)((int)&v11 + 17) = 40;
+    v5 = (int)fopen((const char *)a1, "wb");
+    if (v5 == 0) {
+        return false;
+    }
+    fwrite((int)&v11, 18, 1, v5);
+    fwrite(K(*(int *)a0), 1, K(*(int *)(a0 + 4)) * K(*(int *)(a0 + 8)) * 4, v5);
+    fclose(v5);
+    return true;
 }
 
 bool Class_006ad910::Func_006ad910(int a0)
