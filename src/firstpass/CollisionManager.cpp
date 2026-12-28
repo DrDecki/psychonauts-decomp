@@ -799,6 +799,7 @@ public:
     void GetBucketsForInsert_0040c5e0(EEntity *entity, ETempArray<unsigned short> &a1);
     void GetBucketsForInsert_0040c650(const EBox3 &box3, ETempArray<unsigned short> &a1);
     int GetBucketsForQuery_0040c980(const ECollide &collide, ETempArray<unsigned short> &a1);
+    int GetBucketsForQuery_0040c9b0(const EBox3 &box3, ETempArray<unsigned short> &a1);
     void RefreshTriggersFor(EPhysics *physics, bool a1);
     void CheckTriggers(const EVec3 &vec3, const EVec3 &vec3_2, EEntity *entity, bool a3, const EBox3 &box3);
     unsigned char LineCheck(const EVec3 &vec3, const EVec3 &vec3_2, int a2, EEntity *entity, float a4);
@@ -817,11 +818,11 @@ public:
     int Collide_Spheres_Cache(ECollide &, ETriCache &, bool &);
     int Collide_Spheres_Entities(int);
     int GetBucketsForInsert_0040c650(int, int);
-    int GetBucketsForQuery_0040c9b0(const EBox3 &, ETempArray<unsigned short> &);
     int RemoveFragments(int);
     int RequestRenderCell(int, int, int);
     int Update_0040c410(int);
     int Update_0040c530(int);
+    void Part_0040c9b0_1(int a100);
 
     char pad0[0x4];
     int m_4;
@@ -1661,6 +1662,31 @@ int ECollisionManager::GetBucketsForQuery_0040c980(const ECollide &collide, ETem
     S24 v5;
 
     return GetBucketsForQuery_0040c9b0(*(const EBox3 *)(((Unk *)&collide)->Func_00412440((int)&v5)), a1);
+}
+
+inline void ECollisionManager::Part_0040c9b0_1(int a100)
+{
+    int v28;
+    int v26;
+    v28 = *(int *)(a100 + 4);
+    v26 = ((Unk *)*(int *)(a100 + 8))->Func_00408ca0(K(0x7ff) << 1, 1);
+    *(int *)(a100 + 4) = *(int *)(a100 + 4) + 0x7ff;
+}
+
+// ECollisionManager::GetBucketsForQuery(EBox3 const&, ETempArray<unsigned short>&)
+int ECollisionManager::GetBucketsForQuery_0040c9b0(const EBox3 &box3, ETempArray<unsigned short> &a1)
+{
+    int v5;
+
+    if (!Func_0040c690((int)&box3, (int)&a1, 0x3e8)) {
+        Part_0040c9b0_1((int)&a1);
+        v5 = 0;
+        for (; (unsigned int)v5 < 0x7ff; v5 = v5 + 1) {
+            ((unsigned short *)*(int *)&a1)[v5] = v5 + 1;
+        }
+    }
+    Space<32>();
+    return ((Unk *)&a1)->Func_00412b10(RefW(0));
 }
 
 void Class_0040ca50::Func_0040ca50(int a0)

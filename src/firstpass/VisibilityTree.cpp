@@ -66,6 +66,7 @@ struct Unk {
     int Func_00438900(int);
     void Func_00489bb0(int, unsigned char);
     void Func_00489c50();
+    void Func_00489d90(int, unsigned char);
     void Func_00489e20(int, int);
     void Func_00489eb0();
     void Func_0048a130();
@@ -127,6 +128,14 @@ public:
 
     char pad0[0x14];
     int m_14;
+};
+
+class Class_00489d90 : public Unk {
+public:
+    void Func_00489d90(int a0, unsigned char a1);
+
+    char pad0[0x4];
+    int m_4;
 };
 
 class Class_00489e20 : public Unk {
@@ -455,6 +464,11 @@ bool Func_00489d00(int a0)
         ((Unk *)*(int *)(g_78bc20 + 0x1c4))->Func_00418ca0(((Unk *)&v11)->Func_00402040(a0), 0, (int)&g_7914d0_c, 0);
     }
     return true;
+}
+
+void Class_00489d90::Func_00489d90(int a0, unsigned char a1)
+{
+    a1 ? (*(int *)(int)Enum(m_4 + ((unsigned int)a0 >> 5) * 4) |= 1 << (unsigned int)a0 % 32, 0) : (*(int *)(int)Enum(m_4 + ((unsigned int)a0 >> 5) * 4) &= ~(1 << (unsigned int)a0 % 32), 0);
 }
 
 void Class_00489e20::Func_00489e20(int a0, int a1)

@@ -75,6 +75,7 @@ struct Unk {
     int Func_00413970();
     int Func_00418ca0(int, int, int, int);
     int Func_0041d0a0();
+    int Func_0041d390();
     int Func_0041ebc0();
     void Func_0041ec80();
     bool Func_0041ed00(int, int);
@@ -208,6 +209,7 @@ public:
     void SetSleepFlag(bool a0);
     void RequestRender(bool a0);
     void UpdateBoundingBox();
+    void InvalidateCachedData();
     int AddMesh(EMesh *mesh);
     unsigned char LoadDomain_0041ee40(EFileReader &fileReader, DATATYPE a1);
     unsigned char LoadDomain_0041f070(const char *str, DATATYPE a1);
@@ -239,6 +241,8 @@ public:
     void Part_0041cd10_3(int &a100, int a101, unsigned char a102);
     void Part_0041cea0_1(int &a100, int a101);
     void Part_0041cea0_2(int &a100, int a101);
+    void Part_0041d390_1(int &a100, int a101);
+    void Part_0041d390_2(int &a100, int a101);
     void Part_0041f740_1(int &a100, int a101, float a102);
     void Part_0041f740_2(int &a100, int a101, float a102);
     void Part_0041f860_1(int &a100, int a101);
@@ -294,6 +298,7 @@ public:
     int FindMesh(const char *);
     int FindTrigger(const char *);
     int GetInclusiveTrans();
+    int InvalidateCachedData();
     int RequestRender();
     unsigned char RunAffectors(float);
     int SetOwnerDomain(EDomain *);
@@ -301,9 +306,14 @@ public:
     int onDomainSleep(int);
 };
 
+class EMeshEntity : public Unk {
+public:
+    int InvalidateCachedLights();
+};
+
 class EScene : public Unk {
 public:
-    bool LoadSceneInto_0047b980(int, int, int, int);
+    unsigned char LoadSceneInto_0047b980(int, int, int, int);
     int SwapDomainsInRuntimeReferences(EDomain *, EDomain *);
 };
 
@@ -709,6 +719,64 @@ void EDomain::UpdateBoundingBox()
         v92 = *(int *)(v190 + 8);
         ((Unk *)v92)->Func_0041d0a0();  // EDomain::UpdateBoundingBox()
         *(S24 *)((int)this + 76) = *(S24 *)((Unk *)((int)this + 76))->Func_00420060((int)&v153, v92 + 76);
+    }
+}
+
+inline void EDomain::Part_0041d390_1(int &a100, int a101)
+{
+    int v21;
+    int v11;
+    int v5;
+    v21 = (int)&a100;
+    v11 = a101;
+    v5 = *(int *)v21;
+    *(int *)v21 = *(int *)*(int *)v21;
+}
+
+inline void EDomain::Part_0041d390_2(int &a100, int a101)
+{
+    int v21;
+    int v11;
+    int v5;
+    v21 = (int)&a100;
+    v11 = a101;
+    v5 = *(int *)v21;
+    *(int *)v21 = *(int *)*(int *)v21;
+}
+
+// EDomain::InvalidateCachedData()
+void EDomain::InvalidateCachedData()
+{
+    int v152;
+    int v118;
+    int v114;
+    int v110;
+    int v67;
+    int v58;
+    int v56;
+    int v54;
+    int v48;
+    int v46;
+
+    v48 = (int)this + 28;
+    v46 = !K(0) ? (int)Enum(*(int *)(v48 + 16)) : (int)Enum(*(int *)(v48 + 20));
+    for (; Bool((int)(v46 != 0)); Part_0041d390_1(v46, v48)) {
+        ((EMesh *)Slot(*(int *)(v46 + 8)))->InvalidateCachedData();
+    }
+    Space<12>();
+    ((EEntityIter *)&v67)->Construct((int)this, 0, 0);
+    for (; Bool((int)((unsigned int)v56 < ((unsigned int)*(int *)Slot(v58) >> 5 & 0x7ffffff))); ((Unk *)&v67)->Func_00420210()) {  // EEntityIter::operator++()
+        v110 = *(int *)((Iter<4, 8, 8> *)&v67)->At();
+        if (((V4_b *)v110)->Call()) {
+            v114 = v110;
+            ((EMeshEntity *)v114)->InvalidateCachedLights();
+        }
+    }
+    ((EEntityIter *)&v67)->Destruct();
+    v152 = (int)this + 4;
+    v118 = !K(0) ? (int)Enum(*(int *)(v152 + 16)) : (int)Enum(*(int *)(v152 + 20));
+    for (; Bool((int)(v118 != 0)); Part_0041d390_2(v118, v152)) {
+        ((Unk *)Slot(*(int *)(v118 + 8)))->Func_0041d390();  // EDomain::InvalidateCachedData()
     }
 }
 

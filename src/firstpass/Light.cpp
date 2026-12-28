@@ -17,11 +17,37 @@ struct S268 { int m[67]; };
 
 __declspec(align(16)) struct A64 { int m[16]; };
 
+struct NE_6 {
+    NE_6() {}
+    void *operator new[](size_t size) { return _aligned_malloc(size, 16); }
+    void *operator new[](size_t size, Heap *heap) { return (void *)heap->Func_00408ca0(size, 0); }
+    char m[6];
+};
+
+struct NV1_16 {
+    NV1_16() {}
+    void *operator new[](size_t size) { return _aligned_malloc(size, 16); }
+    void *operator new[](size_t size, Heap *heap) { return (void *)heap->Func_00408ca0(size, 0); }
+    Vec0 v0;
+    char m[4];
+};
+
+struct N1 {
+    char m[1];
+    void *operator new[](unsigned int size) { return _aligned_malloc(size, 16); }
+};
+
+struct N2 {
+    char m[2];
+    void *operator new[](unsigned int size) { return _aligned_malloc(size, 16); }
+};
+
 // globals, named after their address
 extern S12 g_7952b8_v3;
 extern S12 g_7952e0_v3;
 extern S12 g_7952ec_v3;
 extern char g_7933e0_c;
+extern double g_783278_d;
 extern float g_7021cc_f;
 extern float g_7021e8_f;
 extern float g_703cb0_f;
@@ -61,11 +87,21 @@ struct D_004cad80 {
     void operator delete(void *p) { _aligned_free(p); }
 };
 
+// virtual functions of classes that are not known yet, the number is the slot in the vtable
+struct V2_iii {
+    virtual void v0();
+    virtual void v1();
+    virtual int Call(int, int);
+};
+
 // member functions of any class
 struct Unk {
     int Func_00401dc0(int, int);
     int Func_00401e20(int, int);
     int Func_00401e80(int, float);
+    int Func_00408960(int, int);
+    int Func_0040af40(int, int);
+    int Func_0040afb0();
     int Func_00413050(int, int);
     int Func_004130b0(int);
     int Func_00413150(float);
@@ -82,6 +118,7 @@ struct Unk {
     int Func_0042b2a0(int, int, int);
     int Func_0042b500();
     int Func_0042b630(int);
+    int Func_0042b7d0(int, int);
     int Func_0042b7d0(int, unsigned char);
     void Func_0042b830(int);
     int Func_0042b840(int, int, int);
@@ -119,6 +156,8 @@ float Func_00401640(float, float);
 float Func_00401850(int, int);
 float Func_0042e1e0(float);
 float Func_0042e260(float, float);
+int Func_006a57b0(int, int);
+int Func_006a5a10(int, int);
 int Func_006a6e50(int, int);
 int Func_006ed156(int, int, int);
 float NormalizeAngle(float);
@@ -326,8 +365,15 @@ public:
     bool TestSphereInScene(const EVec3 &, float);
 };
 
+class EGameTextureManager : public Unk {
+public:
+    int AddTexture(const char *, unsigned int, EBitmap *);
+    int GetTextureHandle(unsigned int, ETexAnimInfo *);
+};
+
 class EHaloManager : public Unk {
 public:
+    int AddHalo(unsigned int, const EVec3 &, float, float, const EVec3 *, EMesh *);
     int DeleteHalo(unsigned int);
 };
 
@@ -335,6 +381,7 @@ class ELight : public Unk {
 public:
     int Construct();
     void Destruct();
+    bool Read(EStream &stream, unsigned int a1, EMesh *mesh);
     void SetEnabled(bool a0);
     bool IsVisible();
     void InvalidateCachedData();
@@ -344,6 +391,14 @@ public:
     float GetRegionVisibility(const EVec3 &vec3);
     void CleanupReferences();
     int GetInclusivePosition(const EVec3 *, EMeshEntity *);
+    void Part_0042a210_1(float a100);
+    void Part_0042a210_2(float a100);
+    void Part_0042a210_3(float a100);
+    void Part_0042a210_4(int a100, int a200, int a201);
+    float Cly_0042a210(float x, float lo, float hi);
+    void Rd1_0042a210(int a100, int a200, int a201);
+    void Rd16_0042a210(int a100, int a200, int a201);
+    void Rd6_0042a210(int a100, int a200, int a201);
 
     char pad0[0x4];
     int m_4;
@@ -352,7 +407,10 @@ public:
     int m_10;
     char pad14[0xc];
     float m_20;
-    char pad24[0x30];
+    float m_24;
+    float m_28;
+    float m_2c;
+    char pad30[0x24];
     float m_54;
     int m_58;
     char pad5c[0xc];
@@ -452,8 +510,10 @@ public:
 
 class GameApp : public Unk {
 public:
+    int ConvertNameToMonitorChannel(const char *);
     int GetCurrentCamera();
     int GetRenderCamera();
+    int SetMonitorChannelDimensions(int, unsigned int);
 };
 
 // ELight::ELight()
@@ -573,6 +633,184 @@ int Class_0042a100::Func_0042a100(int a0)
     }
     Func_0042af40();  // ELight::InvalidateCachedData()
     return (int)this;
+}
+
+inline void ELight::Part_0042a210_1(float a100)
+{
+    m_24 = a100 > K(0.0f) ? a100 : 0.0f;
+}
+
+inline void ELight::Part_0042a210_2(float a100)
+{
+    m_28 = a100 > K(0.0f) ? a100 : 0.0f;
+}
+
+inline void ELight::Part_0042a210_3(float a100)
+{
+    m_2c = a100 > K(0.0f) ? a100 : 0.0f;
+}
+
+inline void ELight::Part_0042a210_4(int a100, int a200, int a201)
+{
+    ((V2_iii *)a100)->Call(a200, K(2) * a201);
+}
+
+inline float ELight::Cly_0042a210(float x, float lo, float hi)
+{
+    if (x > hi) { return hi; }
+    else { if (x < lo) { return lo; } else { return x; } }
+}
+
+inline void ELight::Rd1_0042a210(int a100, int a200, int a201)
+{
+    ((V2_iii *)a100)->Call(a200, K(1) * a201);
+}
+
+inline void ELight::Rd16_0042a210(int a100, int a200, int a201)
+{
+    ((V2_iii *)a100)->Call(a200, K(16) * a201);
+}
+
+inline void ELight::Rd6_0042a210(int a100, int a200, int a201)
+{
+    ((V2_iii *)a100)->Call(a200, K(6) * a201);
+}
+
+// ELight::Read(EStream&, unsigned int, EMesh*)
+bool ELight::Read(EStream &stream, unsigned int a1, EMesh *mesh)
+{
+    int v94;
+    int v93;
+    int v92;
+    int v91;
+    unsigned char v83;
+    int v70;
+    S8 v59;
+    int v45;
+    int v39;
+    S8 v28;
+    int v26;
+    int v21;
+    float v11;
+    float v5;
+
+    m_4 = (int)mesh;
+    ((V2_iii *)&stream)->Call((int)this + 12, K(4) * K(1));
+    Func_006a5a10((int)&stream, (int)this + 16);  // operator<<(EStream&, char*&)
+    v21 = 0;
+    v5 = 4e+02f;
+    v11 = 0.15f;
+    if ((m_c & 4)) {
+        ((Unk *)&v28)->Func_0040af40(26, 0);
+        Func_006a57b0((int)&stream, (int)&v28);  // operator<<(EStream&, EString&)
+        if ((((unsigned int)(*(int *)&v28) >> 5 & 0x7ffffff) ? ((unsigned int)(*(int *)&v28) >> 5 & 0x7ffffff) - 1 : 0) != 0) {
+            v21 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture((const char *)(Slot(v26)), 0, 0);
+        }
+        ((V2_iii *)&stream)->Call((int)&v5, 4);
+        v5 = v5 * 0.5f;
+        ((V2_iii *)&stream)->Call((int)&v11, 4);
+        ((Unk *)&v28)->Func_0040afb0();
+        ((Unk *)&v28)->Func_00408960(0, 0);
+    }
+    if ((m_c & 2)) {
+        v39 = v21 != 0 ? ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(v21, 0) : *(int *)(g_78bc20 + 0x80bc);
+        m_58 = ((EHaloManager *)*(int *)(g_78bc20 + 0x1bc))->AddHalo(v39, *(const EVec3 *)((int)this + 48), v5, v11, 0, 0);
+    }
+    ((V2_iii *)&stream)->Call((int)this + 20, K(12) * K(1));
+    ((V2_iii *)&stream)->Call((int)this + 36, K(12) * K(1));
+    Part_0042a210_1(m_24);
+    Part_0042a210_2(m_28);
+    Part_0042a210_3(m_2c);
+    ((V2_iii *)&stream)->Call((int)this + 48, K(12) * K(1));
+    if (m_8 == 3) {
+        ((V2_iii *)&stream)->Call((int)this + 60, K(12) * K(1));
+    }
+    if (m_8 == 4) {
+        v93 = (int)_aligned_malloc(16, 16);
+        m_74 = v93 != 0 ? ((ESpotLight *)v93)->Construct() : 0;
+        ((V2_iii *)&stream)->Call((int)this + 60, K(12) * K(1));
+        ((V2_iii *)&stream)->Call(Slot(m_74), K(4) * K(1));
+        ((V2_iii *)&stream)->Call(Slot(m_74 + 4), K(4) * K(1));
+        *(float *)(m_74 + 4) = Cly_0042a210(*(float *)(m_74 + 4), *(float *)m_74 * 0.33f, *(float *)m_74);
+        *(float *)(m_74 + 8) = SlotF(cos(SlotF(*(float *)m_74) * g_783278_d));
+        *(float *)(m_74 + 12) = SlotF(cos(SlotF(*(float *)m_74 - *(float *)(m_74 + 4)) * g_783278_d));
+    }
+    if (m_8 == 5) {
+        v94 = (int)_aligned_malloc(0x10c, 16);
+        m_78 = v94 != 0 ? ((EProjectedLight *)v94)->Construct() : 0;
+        ((Unk *)&v59)->Func_0042b7d0(26, 0);
+        v45 = 0;
+        Func_006a57b0((int)&stream, (int)&v59);  // operator<<(EStream&, EString&)
+        if ((((unsigned int)(*(int *)&v59) >> 5 & 0x7ffffff) ? ((unsigned int)(*(int *)&v59) >> 5 & 0x7ffffff) - 1 : 0) != 0) {
+            v70 = 0;
+            if (*(int *)(*(int *)((int)mesh + 24) + 4) == 1) {
+                v70 = v70 | 0x10001;
+            } else {
+                if (*(int *)(*(int *)((int)mesh + 24) + 4) == 2) {
+                    v70 = v70 | 0x20000;
+                } else {
+                    if (*(int *)(*(int *)((int)mesh + 24) + 4) == 3) {
+                        v70 = v70 | 0x30000;
+                    } else {
+                        if (*(int *)(*(int *)((int)mesh + 24) + 4) == 4) {
+                            v70 = v70 | 0x40000;
+                        }
+                    }
+                }
+            }
+            *(int *)(m_78 + 24) = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture((const char *)(Slot(v45)), v70, 0);
+            *(unsigned short *)(m_78 + 28) = ((GameApp *)g_78bc20)->ConvertNameToMonitorChannel((const char *)(Slot(v45)));
+            if (*(short *)(m_78 + 28) != -1) {
+                ((GameApp *)g_78bc20)->SetMonitorChannelDimensions(*(short *)(m_78 + 28), ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(*(int *)(m_78 + 24), 0));
+            }
+        }
+        ((V2_iii *)&stream)->Call((int)this + 60, K(12) * K(1));
+        ((V2_iii *)&stream)->Call((int)this + 72, K(12) * K(1));
+        ((V2_iii *)&stream)->Call(Slot(m_78), K(4) * K(1));
+        ((V2_iii *)&stream)->Call(Slot(m_78 + 4), K(4) * K(1));
+        ((V2_iii *)&stream)->Call(Slot(m_78 + 8), K(4) * K(1));
+        ((V2_iii *)&stream)->Call(Slot(m_78 + 12), K(4) * K(1));
+        ((V2_iii *)&stream)->Call(Slot(m_78 + 16), K(4) * K(1));
+        ((V2_iii *)&stream)->Call(Slot(m_78 + 20), K(4) * K(1));
+        m_c = m_c | 1;
+        ((Unk *)&v59)->Func_0040afb0();
+        ((Unk *)&v59)->Func_00408960(0, 0);
+    }
+    if ((m_c & 0x200)) {
+        v83 = (int)(m_8 == 3);
+        v91 = v83 ? 1 : 6;
+        ((V2_iii *)&stream)->Call((int)this + 124, K(2) * v91);
+        ((V2_iii *)&stream)->Call((int)this + 136, K(2) * v91);
+        if (v83) {
+            ((V2_iii *)&stream)->Call((int)this + 208, K(64) * K(1));
+            ((V2_iii *)&stream)->Call((int)this + 0x110, K(24) * K(1));
+        }
+        v92 = 0;
+        for (; v92 < v91; v92 = v92 + 1) {
+            if (((unsigned short *)((int)this + 124))[v92]) {
+                if (((unsigned short *)((int)this + 136))[v92] > 0x100) {
+                ;
+                Space<4>();
+                    ((int *)((int)this + 148))[v92] = ((int)new N2[((unsigned short *)((int)this + 124))[v92]]);
+                    Part_0042a210_4((int)&stream, ((int *)((int)this + 148))[v92], ((unsigned short *)((int)this + 124))[v92]);
+                } else {
+                    ((int *)((int)this + 148))[v92] = (int)new N1[((unsigned short *)((int)this + 124))[v92]];
+                    Rd1_0042a210((int)&stream, ((int *)((int)this + 148))[v92], ((unsigned short *)((int)this + 124))[v92]);
+                }
+            }
+            if (((unsigned short *)((int)this + 136))[v92]) {
+                if (v83) {
+                    ((int *)((int)this + 172))[v92] = (int)new NV1_16[((unsigned short *)((int)this + 136))[v92]];
+                    Rd16_0042a210((int)&stream, ((int *)((int)this + 172))[v92], ((unsigned short *)((int)this + 136))[v92]);
+                } else {
+                    ((int *)((int)this + 172))[v92] = (int)new NE_6[((unsigned short *)((int)this + 136))[v92]];
+                    Rd6_0042a210((int)&stream, ((int *)((int)this + 172))[v92], ((unsigned short *)((int)this + 136))[v92]);
+                }
+            }
+        }
+    }
+    ;
+    return true;
 }
 
 // ELight::SetEnabled(bool)

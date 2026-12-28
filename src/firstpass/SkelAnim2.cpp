@@ -68,6 +68,7 @@ public:
 
 class EListBase : public Unk {
 public:
+    int InsertBefore(int, int);
     int RemoveAt(int);
 };
 
@@ -91,6 +92,7 @@ public:
     bool IsInterruptible(float a0);
     void DisableTrans();
     void ConvertTransMode(int a0, bool a1);
+    void SetStackPosition(unsigned short a0);
     bool LoadEventAnim(bool a0, int a1, EEntity *entity);
     void UpdateEventAnim();
     void HACK_SetAnimCompletionName(const char *str);
@@ -99,6 +101,8 @@ public:
     void Part_004948a0_1();
     void Part_004948a0_2();
     void Part_004948a0_3();
+    void NextP_00495600(int &cur, int &list);
+    void SetX_00495600(int a, float &v45, float &v59);
     int Part_00495850_1(int a100);
     void Part_00495850_2();
 
@@ -531,6 +535,72 @@ void ESkelAnim::ConvertTransMode(int a0, bool a1)
     if (a1) {
         v5 = m_4;
         *(int *)(v5 + 20) = *(int *)(v5 + 20) & -4 | a0;
+    }
+}
+
+inline void ESkelAnim::NextP_00495600(int &cur, int &list)
+{
+    int v21;
+    int v11;
+    int v5;
+    v21 = (int)&cur;
+    v11 = list;
+    v5 = *(int *)v21;
+    *(int *)v21 = *(int *)(*(int *)v21 + 4);
+}
+
+__forceinline void ESkelAnim::SetX_00495600(int a, float &v45, float &v59)
+{
+    int v11;
+    float v5;
+    v11 = a;
+    m_0 = (double)v45 * (1.0f - v59);
+    *(float *)v11 = m_0 >= 1.0f ? 1.0f : (v5 = v59 / (1.0f - m_0), K(1.0f) < v5 ? 1.0f : v5);
+}
+
+// ESkelAnim::SetStackPosition(unsigned short)
+void ESkelAnim::SetStackPosition(unsigned short a0)
+{
+    int v70;
+    float v59;
+    float v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v70 = m_30;
+    v11 = v70 + 36;
+    v5 = !Bool(1) ? (int)Enum(*(int *)(v11 + 16)) : (int)Enum(*(int *)(v11 + 20));
+    for (; Bool((int)(v5 != 0)); NextP_00495600(v5, v11)) {
+        if (Slot(*(int *)(v5 + 8)) == (int)this) {
+            break;
+        }
+    }
+    v21 = 0;
+    v28 = v11;
+    v26 = v5;
+    NextR(v26, v28);
+    while (Bool((int)(v26 != 0)) && *(int *)(Slot(*(int *)(v26 + 8)) + 68) <= m_44) {
+        NextR(v26, v28);
+        v21 = v21 + 1;
+    }
+    v21 = K(v21) - a0;
+    if (v21 <= 0) {
+        return;
+    }
+    while (v21 > 0) {
+        NextR(v5, v11);
+        v21 = v21 - 1;
+        v39 = Slot(*(int *)(v5 + 8));
+        ((Unk *)&v11)->Func_00495ad0();
+        ((EListBase *)v11)->InsertBefore(v5, v39);
+        v59 = *(float *)v39;
+        v45 = m_0;
+        Space<16>();
+        SetX_00495600(v39, v45, v59);
     }
 }
 

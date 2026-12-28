@@ -9,6 +9,16 @@ struct S304 { int m[76]; };
 
 __declspec(align(16)) struct A64 { int m[16]; };
 
+struct N1 {
+    char m[1];
+    void *operator new[](unsigned int size) { return _aligned_malloc(size, 16); }
+};
+
+struct N4 {
+    char m[4];
+    void *operator new[](unsigned int size) { return _aligned_malloc(size, 16); }
+};
+
 // globals, named after their address
 extern int g_78bc20;
 
@@ -53,13 +63,15 @@ public:
     bool CleanupReferences();
     static void Free1(int a0, int a1);
     void Free();
+    void Createv(const char *str, EScriptObject *scriptObject, EScriptObject *scriptObject2, EMessagePriority a3, int a4, int a5);
     bool SetArg_005c9e20(int a0, const char *str);
     bool SetArg_005c9ee0(int a0, float a1);
     bool SetArg_005c9f20(int a0, int a1);
     bool Dispatch(lua_State *L);
 
     unsigned char m_0;
-    char pad1[0x27];
+    char pad1[0x26];
+    char m_27;
     char m_28;
     char pad29[0x3];
     int m_2c;
@@ -160,6 +172,97 @@ void EScriptMessage::Free()
     Func_005c9a00((int)this + 40, (int)this + 52);  // EScriptMessage::Free1(char*, EScriptMessage::Arg*)
     m_2c = 0;
     m_30 = 0;
+}
+
+// EScriptMessage::Createv(char const*, EScriptObject*, EScriptObject*, EMessagePriority, char const*, char*)
+void EScriptMessage::Createv(const char *str, EScriptObject *scriptObject, EScriptObject *scriptObject2, EMessagePriority a3, int a4, int a5)
+{
+    int v59;
+    double v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    if (a4 == 0) {
+        a4 = (int)"";
+    }
+    (int)strncpy((char *)(int)this, (const char *)str, 40);
+    if (m_27) {
+        (*(unsigned char *)&m_27) = 0;
+    }
+    m_2c = (int)scriptObject;
+    m_30 = (int)scriptObject2;
+    v21 = strlen((const char *)a4);
+    if (v21 <= 3) {
+        v5 = (int)this + 40;
+        v11 = (int)this + 52;
+    } else {
+        v59 = (int)_aligned_malloc(v21 + 1, 16);
+        v5 = v59;
+        v11 = K((int)new N4[v21 + 1]);
+        (*(unsigned char *)&m_28) = 43;
+        m_34 = v11;
+        *(int *)v11 = v5;
+        v11 = v11 + 4;
+    }
+    while (*(char *)a4) {
+        *(unsigned char *)v5 = *(unsigned char *)a4;
+        switch (*(char *)v5) {
+        case 76:
+            a5 = a5 + 4;
+            *(int *)v11 = *(int *)(a5 - 4);
+            if (*(int *)v11 == 0) {
+                *(unsigned char *)v5 = 45;
+            }
+            break;
+        case 69:
+            a5 = a5 + 4;
+            *(int *)v11 = *(int *)(a5 - 4);
+            if (*(int *)v11 == 0) {
+                *(unsigned char *)v5 = 45;
+            }
+            break;
+        case 83:
+        case 115:
+            a5 = a5 + 4;
+            v26 = *(int *)(a5 - 4);
+            if (v26 != 0) {
+                if (*(char *)v5 == 115) {
+                    v28 = strlen((const char *)v26) + 1;
+                    v39 = (int)new N1[v28];
+                    (int)strncpy((char *)v39, (const char *)v26, v28);
+                    v26 = v39;
+                }
+                *(int *)v11 = v26;
+            } else {
+                *(unsigned char *)v5 = 45;
+            }
+            break;
+        case 102:
+            a5 = a5 + 8;
+            v45 = *(double *)(a5 - 8);
+            *(float *)v11 = v45;
+            break;
+        case 72:
+        case 105:
+            a5 = a5 + 4;
+            *(int *)v11 = *(int *)(a5 - 4);
+            break;
+        case 116:
+            a5 = a5 + 4;
+            *(int *)v11 = *(int *)(a5 - 4);
+            break;
+        default:
+            *(unsigned char *)v5 = 45;
+        }
+        a4 = a4 + 1;
+        v11 = v11 + 4;
+        v5 = v5 + 1;
+    }
+    *(unsigned char *)v5 = 0;
 }
 
 // EScriptMessage::SetArg(int, char const*)

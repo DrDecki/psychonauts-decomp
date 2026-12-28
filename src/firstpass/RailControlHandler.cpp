@@ -20,6 +20,7 @@ extern double g_78c8f8_d;
 extern float g_704ae0_f;
 extern float g_7808c8_f;
 extern float g_7808f0_f;
+extern int g_77e930;
 extern int g_77e968;
 extern int g_77e9e8;
 extern int g_77ecd4;
@@ -119,6 +120,7 @@ struct Unk {
     int Func_00549380();
     int Func_005493a0(int);
     int Func_0054b330();
+    int Func_0054b810(int);
     bool Func_0054bad0(int);
     int Func_0054be00();
     void Func_0054beb0();
@@ -134,23 +136,6 @@ int Func_005cfee0(int, const char *, int, int, int);
 float Func_0069be00(int, int, int);
 int Func_0069bf40(int, int, int, int);
 int Func_006ed06e(int, int, int);
-
-class Class_0054bad0 : public Unk {
-public:
-    bool Func_0054bad0(int a0);
-
-    char pad0[0x230];
-    int m_230;
-    char pad234[0x68];
-    float m_29c;
-    int m_2a0;
-    float m_2a4;
-    float m_2a8;
-    float m_2ac;
-    float m_2b0;
-    float m_2b4;
-    float m_2b8;
-};
 
 class Class_0054be00 : public Unk {
 public:
@@ -188,6 +173,8 @@ public:
     int CleanupReferences();
     int Construct(GameApp *);
     bool Deactivate();
+    static int Detach_DisableAirControl(float);
+    int Detach_DisableAttach(float);
     float GetPlayerControlInputWorldSpace_004e7db0(int, int, int, int);
     bool HC_DoHotkeys(int, int);
     bool InAction(int);
@@ -221,11 +208,13 @@ public:
 
 class EMeshEntity : public Unk {
 public:
+    int LoadAnim(const char *, float, int, int);
     bool SetNewActionEx_00440b30(int, int, int, int);
 };
 
 class EPhysics : public Unk {
 public:
+    int AddEffectiveAnimationVelocity();
     bool SafeSetAbsPosition(int, int, int);
     unsigned char SetRelRotation(int, int);
 };
@@ -266,6 +255,11 @@ public:
     float Dot(const EVec3 &);
 };
 
+class GameApp : public Unk {
+public:
+    unsigned char SetControlHandler(CONTROL_HANDLER_TYPE, void *);
+};
+
 class RailControlHandler : public Unk {
 public:
     int Construct(GameApp *gameApp);
@@ -285,7 +279,8 @@ public:
     void PostHandleControls_Internal(Input &input);
     void HC_DoSlideAnim();
     void Debug_ShowTransfers();
-    int Detach(int);
+    void Detach(int a0);
+    bool Func_0054bad0(int a0);
     int EnableSlideEffects(int);
     int HC_DoRailTransfer();
     int SetRailslide(int);
@@ -307,7 +302,12 @@ public:
     char pad281[0x1b];
     float m_29c;
     int m_2a0;
-    char pad2a4[0x18];
+    float m_2a4;
+    float m_2a8;
+    float m_2ac;
+    float m_2b0;
+    float m_2b4;
+    float m_2b8;
     int m_2bc;
 };
 
@@ -643,12 +643,12 @@ void RailControlHandler::HandleControls_Internal(Input &input)
             v70 = *(int *)(v59 + 16);
             v5 = ((EVec3 *)&v11)->Dot(*(const EVec3 *)(v70 + 212));
             if (v21 == 0) {
-                Detach(3);
+                Func_0054b810(3);  // RailControlHandler::Detach(RailControlHandler::EDetach)
             } else {
                 v83 = v5;
                 *(int *)&v83 = *(int *)&v83 & 0x7fffffff;
                 if (v83 > 0.866f) {
-                    Detach(v5 > 0.0f ? 2 : 1);
+                    Func_0054b810(v5 > 0.0f ? 2 : 1);  // RailControlHandler::Detach(RailControlHandler::EDetach)
                 } else {
                     ((EMeshEntity *)Func_004e5d90())->SetNewActionEx_00440b30(g_77e968, 0, 1, 0);
                 }
@@ -754,11 +754,11 @@ void RailControlHandler::PostHandleControls_Internal(Input &input)
     }
     v71 = m_29c;
     if (!UpdateRailInfo()) {
-        Detach(0);
+        Func_0054b810(0);  // RailControlHandler::Detach(RailControlHandler::EDetach)
         return;
     }
     if (m_280 && !((EControlHandler *)this)->InAction(g_77e968)) {
-        Detach(0);
+        Func_0054b810(0);  // RailControlHandler::Detach(RailControlHandler::EDetach)
         return;
     }
     if (v71 < 0.0f) {
@@ -872,12 +872,11 @@ void RailControlHandler::PostHandleControls_Internal(Input &input)
         }
     } else {
         if (m_29c <= 0.0f || (*(int *)((int)&v7 + 8) = (unsigned int)*(int *)(v194 + 224) >> 5 & 0x7ffffff, *(float *)((int)&v7 + 4) = ((float *)(*(int *)(v194 + 232) + -4))[*(int *)((int)&v7 + 8)], m_29c >= *(float *)((int)&v7 + 4))) {
-            Detach(0); return;
+            Func_0054b810(0); return;  // RailControlHandler::Detach(RailControlHandler::EDetach)
         }
-        
         ((ELineCollision *)v194)->GetDistances(m_29c, (int)&v12, (int)&v7);
         if (v12 < g_7808f0_f || (*(float *)&v7) < g_7808f0_f) {
-            Detach(0);
+            Func_0054b810(0);  // RailControlHandler::Detach(RailControlHandler::EDetach)
             return;
         }
     }
@@ -1059,7 +1058,100 @@ void RailControlHandler::Debug_ShowTransfers()
     }
 }
 
-bool Class_0054bad0::Func_0054bad0(int a0)
+// RailControlHandler::Detach(RailControlHandler::EDetach)
+void RailControlHandler::Detach(int a0)
+{
+    int v240;
+    int v156;
+    int v152;
+    float v118;
+    int v114;
+    int v110;
+    unsigned char v67;
+    unsigned char v58;
+    unsigned char v56;
+    unsigned char v54;
+    int v48;
+    int v46;
+    float v209;
+    int v205;
+    int v201;
+    unsigned char v176;
+    unsigned char v172;
+    unsigned char v167;
+    unsigned char v163;
+    int v127;
+    int v123;
+    S12 v88;
+    float v52;
+    float v189;
+    int v185;
+    float v181;
+    S12 v137;
+    unsigned char v133;
+    unsigned char v31;
+    unsigned char v25;
+    unsigned char v12;
+    int v7;
+
+    switch (a0) {
+    case 0:
+        if (((EControlHandler *)this)->InAction(g_77e968)) {
+            v123 = Func_004e5d90();
+            v7 = *(int *)(v123 + 16);
+            ((EPhysics *)v7)->AddEffectiveAnimationVelocity();
+            ((EMeshEntity *)Func_004e5d90())->SetNewActionEx_00440b30(g_77e930, 0, 1, 0);
+        }
+        break;
+    case 1:
+    case 2:
+    case 3:
+        if ((v12 = UpdateRailInfo(), UNUSED(K(1)), UNUSED(K(1)), v12) && Func_0054bad0(a0)) {
+            if (a0 == 1) {
+                v46 = Func_004e5d90();
+                v209 = 0.0f;
+                v205 = 0;
+                v201 = -1;
+                v176 = 0;
+                v172 = 0;
+                v127 = 0;
+                m_2bc = ((EMeshEntity *)v46)->LoadAnim("anims/dartnew/RailTumbleLeft.jan", 0.0f, 0, (int)&v209);
+            } else {
+                v152 = Func_004e5d90();
+                v118 = 0.0f;
+                v114 = 0;
+                v110 = -1;
+                v67 = 0;
+                v58 = 0;
+                v48 = 0;
+                m_2bc = ((EMeshEntity *)v152)->LoadAnim("anims/dartnew/RailTumbleRight.jan", 0.0f, 0, (int)&v118);
+            }
+            if (m_2bc != 0) {
+                v52 = (float)*(int *)(m_2bc + 64) / 3e+01f;
+                v189 = m_2b8 - m_2b4;
+                v156 = m_2bc;
+                ((Unk *)v156)->Func_00494c10();
+                *(float *)(v156 + 76) = KD(v52) / v189;
+            }
+            return;
+        }
+        v181 = a0 == 2 ? 1.0f : a0 == 1 ? -1.0f : 0.0f;
+        if (a0 != 3) {
+            EControlHandler::Detach_DisableAirControl(1.0f);
+        }
+        ((EControlHandler *)this)->Detach_DisableAttach(0.5f);
+        v240 = Func_004e5d90();
+        v185 = *(int *)(v240 + 16);
+        *(S12 *)&v137 = *(S12 *)(v185 + 104);
+        ((Unk *)&v137)->Func_004130b0(((Unk *)(v185 + 212))->Func_00401e80((int)&v88, (float)(v181 * 4e+02f)));
+        *(S12 *)(v185 + 104) = *(S12 *)&v137;
+        ((EMeshEntity *)Func_004e5d90())->SetNewActionEx_00440b30(g_77e968, 0, 1, 0);
+    }
+    ((GameApp *)g_78bc20)->SetControlHandler((CONTROL_HANDLER_TYPE)0, 0);
+    Space<12>();
+}
+
+bool RailControlHandler::Func_0054bad0(int a0)
 {
     int v38;
     float v34;

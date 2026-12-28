@@ -45,6 +45,7 @@ extern float g_7934f4_f;
 extern float g_7934f8_f;
 extern float g_7934fc_f;
 extern int g_793500;
+extern unsigned char g_793520_b;
 
 // member functions of any class
 struct Unk {
@@ -77,11 +78,12 @@ struct Unk {
     int Func_0069b6d0(int, int);
     int Func_0069b780(int, int);
     int Func_0069b800(int, int);
-    int Func_0069b880();
+    void Func_0069b880();
     int Func_0069b910();
     void Func_0069b940();
     float Func_0069ba10();
     float Func_0069ba40();
+    int Func_0069ba90(int);
     int Func_0069bb70(int);
     int Func_0069bbe0(int, int);
     int Func_0069bc40(int, int);
@@ -98,6 +100,7 @@ int Func_004135c0(int, float, int);
 float Func_0042e1e0(float);
 float Func_0042e260(float, float);
 float Func_004649b0(float);
+int Func_00692140(int, float);
 int Func_00692300(int, int);
 void Func_00698880();
 int Func_00698880(int, int, int, int);
@@ -250,6 +253,7 @@ public:
 
 class Class_0069b880 : public Unk {
 public:
+    void Func_0069b880();
     int Func_0069b910();
     void Func_0069b940();
 };
@@ -270,6 +274,13 @@ public:
     float m_0;
     float m_4;
     float m_8;
+};
+
+class Class_0069ba90 : public Unk {
+public:
+    int Func_0069ba90(int a0);
+
+    S12 m_0;
 };
 
 class Class_0069bb70 : public Unk {
@@ -1946,6 +1957,24 @@ int Class_0069b6d0::Func_0069b800(int a0, int a1)
     return a0;
 }
 
+void Class_0069b880::Func_0069b880()
+{
+    int v5;
+
+    v5 = 0;
+    __try {
+        __asm mov eax, 0
+        __asm cpuid
+        __asm mov eax, 1
+        __asm cpuid
+        __asm mov v5, edx
+    } __except (1) {
+    }
+    if (v5 & 0x2000000) {
+        g_793520_b = 1;
+    }
+}
+
 int Class_0069b880::Func_0069b910()
 {
     Func_0069b950(0);
@@ -2012,6 +2041,26 @@ float Class_0069ba40::Func_0069ba40()
     fstp v5 }
     v11 = v5;
     return Func_0042e260(m_4, v11);
+}
+
+int Class_0069ba90::Func_0069ba90(int a0)
+{
+    A64 v28;
+    S12 v26;
+    S12 v21;
+    float v11;
+    float v5;
+
+    v5 = 0.0f;
+    v11 = 0.0f;
+    *(float *)((int)&v21 + 12) = 0.0f;
+    *(S12 *)&v21 = m_0;
+    v11 = Func_0042e260(-(*(float *)&v21), -*(float *)((int)&v21 + 8));
+    *(S12 *)&v21 = *(S12 *)((Unk *)Func_00692140((int)&v28, -v11))->Func_004137f0((int)&v26, (int)&v21);
+    *(float *)((int)&v21 + 12) = Func_0042e260(*(float *)((int)&v21 + 4), -*(float *)((int)&v21 + 8));
+    v5 = 0.0f;
+    *(S12 *)a0 = *(S12 *)((int)&v21 + 12);
+    return a0;
 }
 
 int Class_0069bb70::Func_0069bb70(int a0)

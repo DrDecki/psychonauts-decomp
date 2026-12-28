@@ -15,6 +15,8 @@ struct S88 { int m[22]; };
 
 // globals, named after their address
 extern char g_7834b4_c;
+extern char g_786cc8_c;
+extern char g_7878d0_c;
 extern char g_791490_c;
 extern char g_791508_c;
 extern char g_7952b0_c;
@@ -23,10 +25,18 @@ extern float g_70d44c_f;
 extern float g_70d458_f;
 extern float g_78c828_f;
 extern int g_7834c4;
+extern int g_786cd8;
 extern int g_78bc20;
 extern int g_78c7f0;
 extern int g_795868;
 extern unsigned char g_78c7f4_b;
+
+// classes that are only known from new, the number is the size
+struct Q_004b64e0_44 {
+    Q_004b64e0_44();
+    void *operator new(size_t size) { return _aligned_malloc(size, 16); }
+    char m[44];
+};
 
 // virtual functions of classes that are not known yet, the number is the slot in the vtable
 struct V0_ii {
@@ -197,11 +207,13 @@ struct Unk {
     void Func_005318c0(int);
     void Func_00531920(int, int);
     int Func_00531a40(int);
+    int Func_00531af0(int, int, int);
     void Func_00531af0(int, int, unsigned char);
     void Func_00531cc0(int, float, float, float, float, float);
     int Func_005331c0(int, int);
     int Func_005331c0(int, unsigned char);
     int Func_00533230();
+    int Func_00533400(int, const char *);
     int Func_00533400(int, int);
     bool Func_0067e5e0();
     int Func_0067e630();
@@ -711,6 +723,7 @@ public:
 
 class EGameTextureManager : public Unk {
 public:
+    int AddTexture(const char *, unsigned int, EBitmap *);
     int DeleteTexture(int, int);
 };
 
@@ -746,10 +759,27 @@ public:
     void updateCAJALevelLoadScreen(int a0);
     int loadMesh(const char *str, const char *str2, const char *str3, const EVec3 &vec3);
     void initMentalLevelLoadScreen();
+    void initCAJALevelLoadScreen();
     static void DisplayLoadingTextOneshot();
     int InitRun();
     int RunLoadingScreenMentalWorld();
     int RunLoadingScreenRealWorld();
+    int Mk_00531270(int v7);
+    int Mk2_00531270(int v54);
+    int Get150_00531270(int p);
+    void Set150_00531270(int p, int v);
+    void Set184_00531270(int p, int v);
+    void Set128_00531270(int p);
+    void Set208_00531270(int p);
+    void Set100_00531270(int p);
+    void Set248_00531270(int p);
+    void Set252_00531270(int p);
+    void Set148_00531270(int p, unsigned int n);
+    void Set120_00531270(int p);
+    void Set172_00531270(int v56);
+    void Set531_00531270(int p);
+    void SetPos_00531270(int p, int v);
+    int Mk3_00531270(int v54);
 
     int m_0;
     char pad4[0x4];
@@ -794,9 +824,24 @@ public:
     int RenderAll();
 };
 
+class EParticleEmitterEntity : public Unk {
+public:
+    int ReleaseDistribution();
+    int SetActive(int);
+    int SetEndColor(float, float, float, float);
+    int SetNumStages(unsigned int);
+    int SetParticleStageSize(float);
+    int SetParticleStartEndSize(float, float);
+    int SetStageDuration(float);
+    int SetStartColor(float, float, float, float);
+    int SetTexAnimInfo(int, int, int, float, int);
+    int killAllParticles();
+};
+
 class EPhysics : public Unk {
 public:
     int SetFlag(int, int);
+    int SetRelPosition(int, int);
 };
 
 class ERenderer : public Unk {
@@ -830,6 +875,11 @@ public:
     int DrawAll(const EVec2 *, const EVec2 *);
     int PreprocessAll();
     int ResetFrame();
+};
+
+class EVolumeDistribution : public Unk {
+public:
+    int Construct();
 };
 
 class GameApp : public Unk {
@@ -3064,6 +3114,180 @@ void ELoadingScreen::initMentalLevelLoadScreen()
     v190 = *(int *)(m_54 + 168);
     ((EMesh *)v190)->SetRotation_00439cc0(*(const EEuler *)&v83);
     m_18 = -1.1e+02f;
+}
+
+inline int ELoadingScreen::Mk_00531270(int v7)
+{
+    int v223;
+    v223 = ((Unk *)&g_7878d0_c)->Func_00533400(v7, "GlowBugs");
+    return v223;
+}
+
+inline int ELoadingScreen::Mk2_00531270(int v54)
+{
+    int v48;
+    v48 = ((int (*)(int, const char *))g_786cd8)(v54, "GlowBugsAffector");
+    *(int *)(v48 + 28) = (int)&g_786cc8_c;
+    ((V0_ii *)v48)->Call(v54);
+    return v48;
+}
+
+inline int ELoadingScreen::Get150_00531270(int p)
+{
+    return *(int *)(p + 0x150);
+}
+
+inline void ELoadingScreen::Set150_00531270(int p, int v)
+{
+    *(int *)(p + 0x150) = v;
+}
+
+inline void ELoadingScreen::Set184_00531270(int p, int v)
+{
+    *(int *)(p + 184) = v;
+}
+
+inline void ELoadingScreen::Set128_00531270(int p)
+{
+    *(int *)(p + 0x128) = 5;
+}
+
+inline void ELoadingScreen::Set208_00531270(int p)
+{
+    *(float *)(p + 208) = 0.0f;
+    *(float *)(p + 212) = 0.0f;
+}
+
+inline void ELoadingScreen::Set100_00531270(int p)
+{
+    *(float *)(p + 0x100) = 1.0f;
+    *(float *)(p + 0x104) = 3.0f;
+    ((EParticleEmitterEntity *)p)->killAllParticles();
+}
+
+inline void ELoadingScreen::Set248_00531270(int p)
+{
+    *(float *)(p + 248) = 5e+02f;
+}
+
+inline void ELoadingScreen::Set252_00531270(int p)
+{
+    *(float *)(p + 252) = 5e+02f;
+    if (*(float *)(p + 252) < *(float *)(p + 248)) {
+        *(float *)(p + 248) = *(float *)(p + 252);
+    }
+}
+
+inline void ELoadingScreen::Set148_00531270(int p, unsigned int n)
+{
+    if (((unsigned int)*(int *)(p + 136) >> 5 & 0x7ffffff) - 1 < n) { return; } else
+    *(int *)(p + 148) = n;
+}
+
+inline void ELoadingScreen::Set120_00531270(int p)
+{
+    *(int *)(p + 0x120) = *(int *)(p + 0x120) | 0x80000;
+}
+
+inline void ELoadingScreen::Set172_00531270(int v56)
+{
+    *(float *)v56 = 1.0f;
+    *(float *)(v56 + 4) = 1.0f;
+    *(float *)(v56 + 8) = -1.0f;
+}
+
+inline void ELoadingScreen::Set531_00531270(int p)
+{
+    float v39;
+    float v28;
+    float v26;
+    float v21;
+    float v11;
+    float v5;
+    v21 = 0.0f;
+    v11 = 0.0f;
+    v5 = 0.0f;
+    v39 = 0.0f;
+    v28 = 0.0f;
+    v26 = 0.0f;
+    ((Unk *)p)->Func_00531af0((int)&v39, (int)&v21, 1);
+}
+
+inline void ELoadingScreen::SetPos_00531270(int p, int v)
+{
+    int v67;
+    v67 = *(int *)(p + 16);
+    ((EPhysics *)v67)->SetRelPosition(v, 1);
+}
+
+inline int ELoadingScreen::Mk3_00531270(int v54)
+{
+    int v46;
+    v46 = Mk2_00531270(v54);
+    return v46;
+}
+
+// ELoadingScreen::initCAJALevelLoadScreen()
+void ELoadingScreen::initCAJALevelLoadScreen()
+{
+    float v80;
+    float v43;
+    float v38;
+    int v34;
+    float v24;
+    int v19;
+    int v8;
+
+    v80 = 0.6745098f;
+    v43 = 0.99607843f;
+    v38 = 0.3882353f;
+    v24 = 3e+02f;
+    v19 = Mk_00531270(m_58);
+    ((V26_ii *)v19)->Call(50);
+    if (Get150_00531270(v19) == 0 || Slot(*(int *)(Slot(*(int *)(v19 + 0x150)) + 8)) != 4) {
+        ((EParticleEmitterEntity *)v19)->ReleaseDistribution();
+        v8 = (int)new Q_004b64e0_44();
+        Set150_00531270(v19, v8);
+    } else {
+        v8 = *(int *)(v19 + 0x150);
+    }
+    *(S12 *)(v8 + 20) = *(S12 *)&V3(0.0f, 0.0f, 0.0f);
+    *(float *)(v8 + 32) = v24 * 0.5f;
+    *(float *)(v8 + 36) = v24 * 0.5f;
+    *(float *)(v8 + 40) = v24;
+    *(int *)(v8 + 16) = 1;
+    *(int *)(v8 + 8) = 4;
+    Set184_00531270(v19, ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture("textures/fxtextures/bugs/bug_flying_glow.dds", 0, 0));
+    ((EParticleEmitterEntity *)v19)->SetTexAnimInfo(8, -1, 0, 0.0f, 0);
+    Set128_00531270(v19);
+    ((EParticleEmitterEntity *)v19)->SetParticleStartEndSize(0.0f, 15.0f);
+    Set208_00531270(v19);
+    Set531_00531270(v19);
+    Set100_00531270(v19);
+    Set248_00531270(v19);
+    Set252_00531270(v19);
+    ((EParticleEmitterEntity *)v19)->SetNumStages(3);
+    Set148_00531270(v19, 0);
+    ((EParticleEmitterEntity *)v19)->SetStartColor(v80, v43, v38, 0.0f);
+    ((EParticleEmitterEntity *)v19)->SetParticleStageSize(0.0f);
+    Set148_00531270(v19, 1);
+    ((EParticleEmitterEntity *)v19)->SetStageDuration(0.5f);
+    ((EParticleEmitterEntity *)v19)->SetStartColor(v80, v43, v38, 1.0f);
+    ((EParticleEmitterEntity *)v19)->SetParticleStageSize(15.0f);
+    Set148_00531270(v19, 2);
+    ((EParticleEmitterEntity *)v19)->SetStageDuration(0.5f);
+    ((EParticleEmitterEntity *)v19)->SetEndColor(v80, v43, v38, 0.0f);
+    ((EParticleEmitterEntity *)v19)->SetParticleStageSize(0.0f);
+    Set120_00531270(v19);
+    ((EParticleEmitterEntity *)v19)->SetActive(1);
+    v34 = Mk3_00531270(m_58);
+    ((Unk *)v34)->Func_00531cc0(1, (float)(v24 * 0.5f), (float)(v24 * 0.5f), 2.0f, 0.0f, 0.0f);
+    Set172_00531270(v34 + 172);
+    ((Unk *)v19)->Func_005318c0(v34);
+    Space<4>();
+    SetPos_00531270(v19, (int)&V3(-75.0f, -v24 * 0.5f, -5e+02f));
+    SetPos_00531270(v34, (int)&V3(-75.0f, 0.0f, -5e+02f));
+    ((List<int> *)((int)this + 12))->AddS<32>(v19);
 }
 
 void Class_005318c0::Func_005318c0(int a0)

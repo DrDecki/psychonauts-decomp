@@ -103,7 +103,7 @@ public:
 class EBlendAnimShared : public Unk {
 public:
     int Construct();
-    bool loadFromMemoryFixup(char *, unsigned int);
+    unsigned char loadFromMemoryFixup(char *, unsigned int);
 };
 
 class EFileManager : public Unk {

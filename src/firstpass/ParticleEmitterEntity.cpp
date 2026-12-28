@@ -18,12 +18,17 @@ struct S60 { int m[15]; };
 struct S64 { int m[16]; };
 struct S256 { int m[64]; };
 
+__declspec(align(16)) struct A64 { int m[16]; };
+
 // globals, named after their address
 extern char g_707174_c;
 extern char g_7878a8_c;
 extern char g_7878b8_c;
 extern char g_7878c4_c;
 extern char g_7878d0_c;
+extern char g_793f00_c;
+extern float g_7036cc_f;
+extern float g_7036d0_f;
 extern float g_703a74_f;
 extern float g_703db8_f;
 extern float g_707130_f;
@@ -183,6 +188,41 @@ struct V31_i {
     virtual void v30();
     virtual int Call();
 };
+struct V32_if {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual void v19();
+    virtual void v20();
+    virtual void v21();
+    virtual void v22();
+    virtual void v23();
+    virtual void v24();
+    virtual void v25();
+    virtual void v26();
+    virtual void v27();
+    virtual void v28();
+    virtual void v29();
+    virtual void v30();
+    virtual void v31();
+    virtual int Call(float);
+};
 struct V33_i {
     virtual void v0();
     virtual void v1();
@@ -222,6 +262,7 @@ struct V33_i {
 
 // member functions of any class
 struct Unk {
+    int Func_00401dc0(int, int);
     int Func_00401e20(int, int);
     int Func_00402100();
     int Func_004021c0();
@@ -229,10 +270,13 @@ struct Unk {
     int Func_00408bc0(int, int, int);
     int Func_0040ac00(int, int, int);
     int Func_0040acc0(int, int, int);
+    int Func_0040da60(int, int);
+    float Func_00413310();
     int Func_00413970();
     int Func_004139f0(int, float);
     int Func_00413a90(int);
     int Func_00413e20(int, float);
+    int Func_004156d0(int);
     int Func_00420210();
     bool Func_00420920(int);
     float Func_00422a10();
@@ -276,8 +320,10 @@ struct Unk {
     int Func_0067b860(int, int);
     int Func_0067b8d0(int);
     int Func_0069a980(int, int);
+    int Func_0069bc40(int, int);
 };
 
+int Func_004135c0(int, float, int);
 int Func_0041c510(int);
 int Func_004a51f0(int, int, float);
 bool Func_004adce0(int, int);
@@ -305,6 +351,29 @@ public:
 class Class_00454830 : public Unk {
 public:
     void Func_004b5110(int a0, int a1, int a2);
+};
+
+class Class_004a6950 : public Unk {
+public:
+    int Func_004a6950(int a0);
+
+    char pad0[0x10];
+    int m_10;
+    char pad14[0x74];
+    int m_88;
+    char pad8c[0x4];
+    int m_90;
+    char pad94[0x14];
+    int m_a8;
+    char padac[0x30];
+    float m_dc;
+    float m_e0;
+    float m_e4;
+    char pade8[0x38];
+    int m_120;
+    char pad124[0x3c];
+    float m_160;
+    float m_164;
 };
 
 class Class_004a7c00 : public Unk {
@@ -516,8 +585,14 @@ public:
 
 class ECamera : public Unk {
 public:
+    bool BoxVisible(S24, int, int);
     float CalculateScreenDiagonal(const EBox3 &);
     int CalculateScreenRect(int, int);
+};
+
+class EDomain : public Unk {
+public:
+    unsigned char CheckForCollision(ECollide &);
 };
 
 class EEntity : public Unk {
@@ -525,35 +600,13 @@ public:
     int CleanupReferences();
     int Construct(EDomain *, const char *);
     int Destruct();
+    int ProcessFrame(float);
 };
 
 class EEntityIter : public Unk {
 public:
     int Construct(int, int, int);
     int Destruct();
-};
-
-class EMeshEmitterEntity : public Unk {
-public:
-    int Func_004a6950(int a0);
-
-    char pad0[0x10];
-    int m_10;
-    char pad14[0x74];
-    int m_88;
-    char pad8c[0x4];
-    int m_90;
-    char pad94[0x14];
-    int m_a8;
-    char padac[0x30];
-    float m_dc;
-    float m_e0;
-    float m_e4;
-    char pade8[0x38];
-    int m_120;
-    char pad124[0x3c];
-    float m_160;
-    float m_164;
 };
 
 class EParticleEmitterEntity : public Unk {
@@ -570,6 +623,7 @@ public:
     void GetTexAnimInfo(int a0, int a1, int a2, int a3);
     void SetTexAnimInfo2D(int a0, int a1, int a2, int a3, float a4, bool a5);
     float CalcVisibility(const EBox3 &box3);
+    void ProcessFrame(float a0);
     void SetInitialParticles(int a0);
     void SetMaxStartOffset(float a0);
     void SetStartColor(float a0, float a1, float a2, float a3);
@@ -601,13 +655,18 @@ public:
     int DetachChildEmitter(int);
     int SetActive(int);
     int SetTexAnimInfo2D(int, int, int, int, float, int);
+    void Part_004a6c90_1(S20 &a100);
+    void Part_004a6c90_2(S36 &a100, S12 &a101, S12 &a102, int a103);
+    void Part_004a6c90_3(int &a100);
 
     int m_0;
     char pad4[0xc];
     int m_10;
     char pad14[0xc];
     int m_20;
-    char pad24[0x48];
+    char pad24[0x10];
+    int m_34;
+    char pad38[0x34];
     int m_6c;
     int m_70;
     int m_74;
@@ -650,7 +709,7 @@ public:
     unsigned char m_124;
     char pad125[0x3];
     int m_128;
-    char pad12c[0x4];
+    float m_12c;
     float m_130;
     float m_134;
     char pad138[0x18];
@@ -680,6 +739,7 @@ public:
     static void StaticCleanupReferences();
     int GetMemUsage();
     int DebugDumpParticles(bool a0, bool a1);
+    void AddEmitter(EParticleEmitterEntity *particleEmitterEntity);
     void ResetFrame();
     void StartRender();
     int DrawEmitter_004aee00(int a0);
@@ -689,6 +749,7 @@ public:
     void DrawAnimatedQuadSprites(EParticleEmitterEntity *particleEmitterEntity, int a1, int a2, int a3, int a4);
     void DrawRotatedQuadSprites(EParticleEmitterEntity *particleEmitterEntity, int a1, int a2, int a3, int a4);
     void DrawAnimatedRotatedQuadSprites(EParticleEmitterEntity *particleEmitterEntity, int a1, int a2, int a3, int a4);
+    void DrawAnimatedOrientedQuadSprites(EParticleEmitterEntity *particleEmitterEntity, int a1, int a2, int a3, int a4);
     int DrawAnimatedOrientedQuadSprites(EParticleEmitterEntity *, int, int, int, unsigned int **);
     int DrawAnimatedQuadSprites(EParticleEmitterEntity *, int, int, int, unsigned int **);
     int DrawAnimatedRotatedOrientedQuadSprites(EParticleEmitterEntity *, int, int, int, unsigned int **);
@@ -716,6 +777,17 @@ public:
     int m_28;
 };
 
+class EPhysics : public Unk {
+public:
+    int GetUltimateGravityDir();
+    int ProcessFrame(float);
+};
+
+class ERand : public Unk {
+public:
+    int rand();
+};
+
 class ERenderProfileZone : public Unk {
 public:
     int Construct(const char *, const EVec4 &);
@@ -730,6 +802,7 @@ public:
 
 class EVec3 : public Unk {
 public:
+    int Cross(int, int);
     float Dot(const EVec3 &);
 };
 
@@ -1307,7 +1380,7 @@ float EParticleEmitterEntity::CalcVisibility(const EBox3 &box3)
     return v11 > v21 ? v11 : v21;
 }
 
-int EMeshEmitterEntity::Func_004a6950(int a0)
+int Class_004a6950::Func_004a6950(int a0)
 {
     S52 v157;
     S60 v153;
@@ -1380,6 +1453,102 @@ int EMeshEmitterEntity::Func_004a6950(int a0)
     }
     ((Unk *)&v11)->Func_00413e20(a0, v5);
     return a0;
+}
+
+inline void EParticleEmitterEntity::Part_004a6c90_1(S20 &a100)
+{
+    int v5;
+    v5 = m_34;
+    ((EDomain *)v5)->CheckForCollision(*(ECollide *)&a100);
+}
+
+inline void EParticleEmitterEntity::Part_004a6c90_2(S36 &a100, S12 &a101, S12 &a102, int a103)
+{
+    float v5;
+    v5 = ((EVec3 *)&a100)->Dot(*(const EVec3 *)&a101);
+    *(S12 *)&a102 = *(S12 *)(a103 + 64);
+    m_12c = (double)v5 - ((EVec3 *)&a102)->Dot(*(const EVec3 *)&a101);
+}
+
+inline void EParticleEmitterEntity::Part_004a6c90_3(int &a100)
+{
+    int v5;
+    v5 = m_10;
+    *(S12 *)&a100 = *(S12 *)(v5 + 64);
+}
+
+// EParticleEmitterEntity::ProcessFrame(float)
+void EParticleEmitterEntity::ProcessFrame(float a0)
+{
+    int v38;
+    S8 v34;
+    S12 v24;
+    S12 v19;
+    S12 v8;
+    S12 v157;
+    S12 v153;
+    S12 v117;
+    S12 v113;
+    int v94;
+    S20 v93;
+    S36 v92;
+    int v91;
+    S16 v83;
+    S60 v70;
+    S60 v59;
+    S12 v45;
+    unsigned char v39;
+    unsigned char v28;
+    unsigned char v26;
+    unsigned char v21;
+    float v11;
+    S24 v5;
+
+    ((EEntity *)this)->ProcessFrame(a0);
+    ((EPhysics *)m_10)->ProcessFrame(a0);
+    if (*(unsigned char *)(g_78bc20 + 83)) {
+        v11 = KD(*(double *)(g_78bc20 + 0x150));
+        Space<116>();
+        Func_004a6950((int)&v5);
+        v21 = (((!Bool((int)((m_120 & 0x20000000) != 0))) && (!((ECamera *)((GameApp *)g_78bc20)->GetRenderCamera())->BoxVisible(*(S24 *)&v5, 0, 0) || CalcVisibility(*(const EBox3 *)&v5) == 0.0f)) ? 0 : 1);
+        v26 = 0;
+        if (!v21 && v11 > m_134) {
+            v26 = 1;
+            m_134 = v11 + ((Rnd *)&g_793f00_c)->R1(0.2f, 0.4f);
+        }
+        if (v21 || ((Bits8<0, 1> *)&m_124)->v || v26 || !*(unsigned char *)(g_78bc20 + 213)) {
+            ((Bits8<0, 1> *)&m_124)->v = 0;
+            if ((m_120 & 4)) {
+                v94 = m_10;
+                ((Unk *)&v93)->Func_004156d0(0);
+                *(S12 *)&v45 = *(S12 *)((EPhysics *)v94)->GetUltimateGravityDir();
+                *(S12 *)&v113 = *(S12 *)(v94 + 64);
+                *(S12 *)&v157 = *(S12 *)(v94 + 64);
+                ((Unk *)&v93)->Func_0040da60(((Unk *)&v157)->Func_00401dc0((int)&v19, Func_004135c0((int)&v8, 15.0f, (int)&v45)), ((Unk *)&v113)->Func_00401e20((int)&v153, Func_004135c0((int)&v117, 1e+03f, (int)&v45)));
+                v91 = v91 | 8;
+                Part_004a6c90_1(v93);
+                if ((m_120 & 0x100)) {
+                    Part_004a6c90_2(v92, v45, v24, v94);
+                } else {
+                    m_12c = ((EVec3 *)&v92)->Dot(*(const EVec3 *)&v45);
+                }
+            }
+            if (m_a8 != 0) {
+                g_78787c = g_78787c + 1;
+            } else {
+                g_787880 = g_787880 + 1;
+            }
+            g_787888 = g_787888 + m_a8;
+            ((V32_if *)this)->Call((float)(a0 * 0.001f));
+        } else {
+            g_787884 = g_787884 + 1;
+            g_78788c = g_78788c + m_a8;
+        }
+    }
+    if (a0 > 0.0f) {
+        Part_004a6c90_3(v38);
+        *(S12 *)((int)this + 152) = *(S12 *)&v38;
+    }
 }
 
 // EParticleEmitterEntity::SetInitialParticles(int)
@@ -2054,6 +2223,42 @@ int EParticleManager::DebugDumpParticles(bool a0, bool a1)
         }
     }
     return ((EEntityIter *)&v28)->Destruct();
+}
+
+// EParticleManager::AddEmitter(EParticleEmitterEntity*)
+void EParticleManager::AddEmitter(EParticleEmitterEntity *particleEmitterEntity)
+{
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    unsigned char v21;
+    int v11;
+    unsigned char v5;
+
+    v5 = ((*(unsigned char *)(g_78bc20 + 83) && (v28 = g_78bc20 + 44, ((K((bool)(*(int *)(v28 + 4) != 0 && *(int *)(v28 + 4) != 3 ? 0 : 1)))))) ? 1 : 0);
+    if (!v5) {
+        return;
+    }
+    v39 = *(int *)((int)particleEmitterEntity + 168);
+    if (v39 != 0 && K(1)) {
+        v11 = ((Unk *)m_0)->Func_004b4e90();
+        v26 = ((Unk *)m_0)->Func_00454830(v11);
+        *(int *)(v26 + 4) = (int)particleEmitterEntity;
+        if (Bool((int)((*(int *)((int)particleEmitterEntity + 0x120) & 0x80000) != 0))) {
+            *(unsigned char *)(g_78bc20 + 0x8491) = 1;
+        }
+        v21 = 0;
+        if (v21) {
+            v45 = *(int *)((int)particleEmitterEntity + 168);
+            m_24 = m_24 + v45;
+        } else {
+            v59 = *(int *)((int)particleEmitterEntity + 168);
+            m_14 = m_14 + v59;
+        }
+        *(int *)((int)particleEmitterEntity + 0x198) = *(int *)(g_78bc20 + 0x190);
+    }
 }
 
 bool Func_004adce0(int a0, int a1)
@@ -2910,6 +3115,202 @@ void EParticleManager::DrawAnimatedRotatedQuadSprites(EParticleEmitterEntity *pa
             v88 = v52;
             v194 = v216 << 16 | v88 & 0xffff;
             *(int *)*(int *)a4 = v194;
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+        }
+    }
+}
+
+// EParticleManager::DrawAnimatedOrientedQuadSprites(EParticleEmitterEntity*, int, int, int, unsigned int*&)
+void EParticleManager::DrawAnimatedOrientedQuadSprites(EParticleEmitterEntity *particleEmitterEntity, int a1, int a2, int a3, int a4)
+{
+    int v123;
+    float v88;
+    S12 v52;
+    S12 v216;
+    S12 v212;
+    S12 v189;
+    int v185;
+    float v181;
+    S12 v137;
+    S12 v133;
+    S12 v31;
+    S12 v25;
+    int v12;
+    float v7;
+    S12 v236;
+    S12 v232;
+    S12 v227;
+    S12 v223;
+    int v198;
+    float v194;
+    S12 v190;
+    S12 v148;
+    S12 v144;
+    S12 v140;
+    S12 v106;
+    S12 v102;
+    S12 v96;
+    S12 v85;
+    S12 v80;
+    float v43;
+    float v38;
+    int v34;
+    int v24;
+    int v19;
+    int v8;
+    int v157;
+    int v153;
+    S12 v117;
+    int v113;
+    S16 v94;
+    float v93;
+    float v92;
+    int v91;
+    A64 v83;
+    int v70;
+    unsigned char v59;
+    unsigned char v45;
+    S12 v39;
+    S24 v28;
+    int v11;
+    S8 v5;
+
+    (*(float *)&v5) = 0.0f;
+    *(float *)((int)&v5 + 4) = 1.0f;
+    v11 = a3;
+    *(float *)((int)&v28 + 20) = 0.0f;
+    *(float *)((int)&v28 + 16) = 0.0f;
+    *(float *)((int)&v28 + 12) = 0.0f;
+    *(float *)((int)&v28 + 8) = 0.0f;
+    *(float *)((int)&v28 + 4) = 0.0f;
+    (*(float *)&v28) = 0.0f;
+    *(float *)((int)&v39 + 8) = 0.0f;
+    *(float *)((int)&v39 + 4) = 0.0f;
+    (*(float *)&v39) = 0.0f;
+    v45 = (int)((*(int *)((int)particleEmitterEntity + 0x120) & 0x800000) != 0);
+    v59 = (int)((*(int *)((int)particleEmitterEntity + 0x120) & 0x100) != 0);
+    v70 = *(int *)((int)particleEmitterEntity + 16);
+    *(S64 *)&v83 = *(S64 *)(v70 + 16);
+    v91 = ((GameApp *)g_78bc20)->GetRenderCamera();
+    v92 = -*(float *)(v91 + 88);
+    v93 = -*(float *)(v91 + 104);
+    *(float *)((int)&v94 + 12) = -*(float *)(v91 + 120);
+    (*(float *)&v94) = v92;
+    *(float *)((int)&v94 + 4) = v93;
+    *(float *)((int)&v94 + 8) = *(float *)((int)&v94 + 12);
+    v113 = *(int *)((int)particleEmitterEntity + 16);
+    *(S12 *)&v117 = *(S12 *)((EPhysics *)v113)->GetUltimateGravityDir();
+    while (a1--) {
+        v157 = (a1 != 0) ? 0x120 : a2;
+        v8 = v157 >> 2;
+        a2 = a2 - v157;
+        v19 = 0;
+        for (; v19 < v8; v19 = v19 + 1, v11 = v11 + 1) {
+            if (v11 == *(int *)((int)particleEmitterEntity + 164)) {
+                v11 = 0;
+            }
+            v24 = (v11 << 6) + *(int *)((int)particleEmitterEntity + 116);
+            v34 = v11 * 48 + *(int *)((int)particleEmitterEntity + 128);
+            v38 = *(float *)(v24 + 16) * 0.5f;
+            if (*(float *)((int)particleEmitterEntity + 0x160) > 0.0f) {
+                v43 = v38 * *(float *)((int)particleEmitterEntity + 0x164);
+                v38 = v38 * *(float *)((int)particleEmitterEntity + 0x160);
+            } else {
+                v43 = v38;
+            }
+            if (*(int *)((int)particleEmitterEntity + 0x150) != 0) {
+                *(S12 *)&v28 = *(S12 *)(*(int *)((int)particleEmitterEntity + 132) + v11 * 12);
+                *(S12 *)&v39 = *(S12 *)((Unk *)&v28)->Func_0069bc40((int)&v80, (int)&v117);
+            } else {
+                if (v45) {
+                    *(float *)((int)&v85 + 8) = 0.0f;
+                    *(float *)((int)&v85 + 4) = 0.0f;
+                    (*(float *)&v85) = 0.0f;
+                    if (v59) {
+                        *(S12 *)&v85 = *(S12 *)(*(int *)((int)particleEmitterEntity + 132) + v11 * 12);
+                    } else {
+                        *(S12 *)&v85 = *(S12 *)(*(int *)((int)particleEmitterEntity + 132) + v11 * 12);
+                    }
+                    ((Unk *)&v85)->Func_00413310();  // EVec3::Normalize
+                    *(S12 *)&v28 = *(S12 *)((Unk *)&v85)->Func_0069bc40((int)&v96, (int)&v117);
+                    *(S12 *)&v39 = *(S12 *)((EVec3 *)&v28)->Cross((int)&v102, (int)&v85);
+                } else {
+                    *(S12 *)&v28 = *(S12 *)(*(int *)((int)particleEmitterEntity + 132) + v11 * 12);
+                    ((Unk *)&v28)->Func_00413310();  // EVec3::Normalize
+                    *(S12 *)&v39 = *(S12 *)((Unk *)&v28)->Func_0069bc40((int)&v106, (int)&v94);
+                }
+            }
+            *(S12 *)((int)&v28 + 12) = *(S12 *)((Unk *)((Unk *)v24)->Func_00401e20((int)&v190, Func_004135c0((int)&v148, v38, (int)&v39)))->Func_00401e20((int)&v144, Func_004135c0((int)&v140, v43, (int)&v28));
+            *(S12 *)*(int *)a4 = *(S12 *)((int)&v28 + 12);
+            *(int *)a4 = *(int *)a4 + 12;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 12;
+            *(int *)*(int *)a4 = *(int *)(v24 + 12);
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+            *(int *)*(int *)a4 = *(int *)(v24 + 32);
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+            v194 = 1.0f - *(float *)(v24 + 36);
+            *(int *)*(int *)a4 = *(int *)&v194;
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+            v198 = 0;
+            *(int *)*(int *)a4 = v198;
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+            *(S12 *)((int)&v28 + 12) = *(S12 *)((Unk *)((Unk *)v24)->Func_00401dc0((int)&v236, Func_004135c0((int)&v232, v38, (int)&v39)))->Func_00401e20((int)&v227, Func_004135c0((int)&v223, v43, (int)&v28));
+            *(S12 *)*(int *)a4 = *(S12 *)((int)&v28 + 12);
+            *(int *)a4 = *(int *)a4 + 12;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 12;
+            *(int *)*(int *)a4 = *(int *)(v24 + 12);
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+            *(int *)*(int *)a4 = *(int *)(v24 + 40);
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+            v7 = 1.0f - *(float *)(v24 + 44);
+            *(int *)*(int *)a4 = *(int *)&v7;
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+            v12 = 0;
+            *(int *)*(int *)a4 = v12;
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+            *(S12 *)((int)&v28 + 12) = *(S12 *)((Unk *)((Unk *)v24)->Func_00401dc0((int)&v137, Func_004135c0((int)&v133, v38, (int)&v39)))->Func_00401dc0((int)&v31, Func_004135c0((int)&v25, v43, (int)&v28));
+            *(S12 *)*(int *)a4 = *(S12 *)((int)&v28 + 12);
+            *(int *)a4 = *(int *)a4 + 12;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 12;
+            *(int *)*(int *)a4 = *(int *)(v24 + 12);
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+            *(int *)*(int *)a4 = *(int *)(v24 + 48);
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+            v181 = 1.0f - *(float *)(v24 + 52);
+            *(int *)*(int *)a4 = *(int *)&v181;
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+            v185 = 0;
+            *(int *)*(int *)a4 = v185;
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+            *(S12 *)((int)&v28 + 12) = *(S12 *)((Unk *)((Unk *)v24)->Func_00401e20((int)&v52, Func_004135c0((int)&v216, v38, (int)&v39)))->Func_00401dc0((int)&v212, Func_004135c0((int)&v189, v43, (int)&v28));
+            *(S12 *)*(int *)a4 = *(S12 *)((int)&v28 + 12);
+            *(int *)a4 = *(int *)a4 + 12;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 12;
+            *(int *)*(int *)a4 = *(int *)(v24 + 12);
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+            *(int *)*(int *)a4 = *(int *)(v24 + 56);
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+            v88 = 1.0f - *(float *)(v24 + 60);
+            *(int *)*(int *)a4 = *(int *)&v88;
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+            v123 = 0;
+            *(int *)*(int *)a4 = v123;
             *(int *)a4 = *(int *)a4 + 4;
             *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
         }

@@ -67,6 +67,7 @@ extern char g_791508_c;
 extern char g_7915fc_c;
 extern float g_7021e8_f;
 extern float g_714424_f;
+extern float g_714428_f;
 extern float g_714430_f;
 extern float g_714434_f;
 extern float g_714438_f;
@@ -76,12 +77,17 @@ extern float g_714448_f;
 extern float g_780f28_f;
 extern float g_78d0dc_f;
 extern float g_78d0e0_f;
+extern float g_78d0e4_f;
+extern float g_78d0e8_f;
+extern float g_78d0ec_f;
 extern int g_77ea38;
 extern int g_77ea64;
 extern int g_780ef8_a[];
 extern int g_78bc20;
 extern int g_78d0d8;
 extern unsigned char g_780f2c_b;
+extern unsigned char g_78d0f0_b;
+extern unsigned char g_78d0f1_b;
 
 struct D_00616050 {
     ~D_00616050();
@@ -144,6 +150,10 @@ struct D_00671c40 {
 };
 
 // virtual functions of classes that are not known yet, the number is the slot in the vtable
+struct V1_i {
+    virtual void v0();
+    virtual int Call();
+};
 struct V2_i {
     virtual void v0();
     virtual void v1();
@@ -309,6 +319,7 @@ struct Unk {
     int Func_00616330();
     int Func_00616340();
     int Func_00616390();
+    int Func_006163b0();
     int Func_006173c0();
     int Func_006173d0(int, int);
     void Func_006173f0();
@@ -321,8 +332,10 @@ struct Unk {
     int Func_00618520();
     int Func_0061aa70();
     int Func_0061c160();
+    int Func_0061e4d0();
     void Func_0061f360(int);
     int Func_0061fe80();
+    int Func_0061fee0();
     int Func_00621520();
     int Func_00622450();
     int Func_006224d0();
@@ -334,11 +347,13 @@ struct Unk {
     int Func_006232a0();
     int Func_00623320();
     int Func_006233a0();
+    int Func_00623400();
     int Func_00623830();
     int Func_00623870();
     int Func_00623980();
     int Func_00623a10();
     int Func_00623a80();
+    int Func_00623ae0();
     int Func_00623ef0(const char *);
     int Func_00623ef0(int);
     int Func_00623f30(int);
@@ -347,6 +362,7 @@ struct Unk {
     void Func_00623fc0();
     int Func_00623fd0();
     int Func_00623fe0();
+    int Func_006256f0();
     int Func_006261f0(int, int);
     int Func_006261f0(int, unsigned char);
     int Func_00626260();
@@ -376,6 +392,7 @@ struct Unk {
     void Func_00626db0(int);
     int Func_00626e40();
     void Func_00626ef0();
+    int Func_006733a0();
     int Func_00692760(int);
 };
 
@@ -805,6 +822,7 @@ public:
     float GetCollectibleAlpha();
     void AddCollectible(int a0, int a1, int a2, int a3, int a4, int a5, float a6);
     int ProcessCollectible();
+    int Render();
 
     float m_0;
     float m_4;
@@ -899,6 +917,7 @@ public:
     int CleanupReferences();
     int Construct();
     int Destruct();
+    int Render();
     int Startup();
 };
 
@@ -937,6 +956,7 @@ public:
     void ButtonPressed(int a0, int a1);
     void animateButtons();
     void animatePowers();
+    int Render();
     void Part_006218b0_6(float &x48, float &v19);
     void Part_006218b0_2(float a100, float a101, float &a102, float &a103);
     void Part_006218b0_3();
@@ -1103,6 +1123,7 @@ public:
     unsigned char IsNewGoalDisplayDone();
     unsigned char IsCompletedGoalDisplayDone();
     void HideHudForCutscene();
+    void Render();
     void ForceHideInventory();
     void ResetProgrammableButtons();
     void DisplayInventory(bool a0, int a1);
@@ -1112,7 +1133,9 @@ public:
     void SaveProfile(int a0, const char *str);
     void ProcessKeys(int a0);
     void GetNumberTexture(int a0, int a1, int a2, int a3, int a4);
+    int DisplayInventory(int, int);
     int EnableEndDemoTexture(int, int);
+    int GetNumberTexture(int, unsigned int &, unsigned int &, unsigned int &, unsigned int &);
 
     int m_0;
     int m_4;
@@ -1461,9 +1484,9 @@ void EHealthBar::Startup()
     Func_00616340();  // EHealthBar::ResetHealth()
 }
 
-struct Del_00616260_1
+struct Del1_00616260
 {
-    ~Del_00616260_1()
+    ~Del1_00616260()
     {
         ((Unk *)(int)this)->Func_006264e0();
         ((Unk *)(int)this)->Func_00408960(0, 0);
@@ -1479,7 +1502,7 @@ void EHealthBar::Shutdown()
         m_4 = 0;
     }
     if (m_0 != 0) {
-        delete (Del_00616260_1 *)m_0;
+        delete (Del1_00616260 *)m_0;
         m_0 = 0;
     }
     Space<56>();
@@ -3808,6 +3831,306 @@ void EUserInterfaceManager::HideHudForCutscene()
     ((Unk *)m_0)->Func_0061fe80();  // EPersistentHUD::SetCutsceneHide()
     v21 = m_10;
     *(unsigned char *)(v21 + 26) = 1;
+}
+
+// EUserInterfaceManager::Render()
+void EUserInterfaceManager::Render()
+{
+    unsigned char v176;
+    unsigned char v172;
+    unsigned char v167;
+    unsigned char v163;
+    int v127;
+    unsigned char v123;
+    unsigned char v88;
+    unsigned char v52;
+    unsigned char v216;
+    int v212;
+    int v189;
+    int v185;
+    float v181;
+    float v137;
+    float v133;
+    float v31;
+    float v25;
+    float v12;
+    int v7;
+    int v236;
+    unsigned char v232;
+    unsigned char v227;
+    unsigned char v223;
+    unsigned char v198;
+    int v194;
+    int v190;
+    float v148;
+    unsigned char v144;
+    unsigned char v140;
+    unsigned char v106;
+    unsigned char v102;
+    float v96;
+    float v85;
+    float v80;
+    float v43;
+    float v38;
+    float v34;
+    float v24;
+    float v19;
+    float v8;
+    float v157;
+    float v153;
+    float v117;
+    float v113;
+    float v94;
+    float v93;
+    float v92;
+    unsigned char v91;
+    unsigned char v83;
+    unsigned char v70;
+    unsigned char v59;
+    int v45;
+    float v39;
+    float v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+    float v208;
+    float v204;
+    float v200;
+    float v179;
+    float v175;
+    int v171;
+    int v168;
+    float v164;
+    int v160;
+    float v126;
+    float v122;
+    float v82;
+    int v78;
+    int v71;
+    unsigned char v68;
+    unsigned char v51;
+    unsigned char v30;
+    unsigned char v29;
+
+    if (m_328) {
+        ShowDemoEndTexture();
+        return;
+    }
+    if (*(int *)(g_78bc20 + 0x8238) == *(int *)(g_78bc20 + 0x88c8) || *(int *)(g_78bc20 + 0x8238) == *(int *)(g_78bc20 + 0x88c4)) {
+        return;
+    }
+    v102 = *(unsigned char *)(m_2c + 8);
+    if (v102) {
+        if (*(unsigned char *)(g_78bc20 + 0x9579)) {
+            v148 = *(float *)(g_78bc20 + 0x9e00);
+            *(float *)(g_78bc20 + 0x9038) = v148;
+        }
+        ((Unk *)m_2c)->Func_006256f0();  // EIngameCreditsInterface::Render()
+        return;
+    }
+    if (*(unsigned char *)(g_78bc20 + 214) && m_c4) {
+        return;
+    }
+    v29 = 0;
+    if (!((EMeshEntity *)*(int *)(g_78bc20 + 0x8190))->InAction(g_77ea38) && !((EMeshEntity *)*(int *)(g_78bc20 + 0x8190))->InAction(g_77ea64)) {
+        v29 = 1;
+    }
+    if (!((EScriptVM *)(v190 = g_78bc20 + 0x9a34, v190))->InCutscene()) {
+        if (!g_78d0f1_b) {
+            ((Unk *)m_0)->Func_0061fee0();  // EPersistentHUD::SetCutsceneShow()
+        }
+        if (g_78d0f0_b && !g_78d0f1_b) {
+            DisplayInventory(1, 0);
+        }
+        g_78d0f1_b = 0;
+        g_78d0f0_b = 0;
+    } else {
+        v71 = ((EScriptVM *)(v194 = g_78bc20 + 0x9a34, v194))->FindScriptByName("Global");
+        if (v71 != 0) {
+            v78 = 0;
+            ((EScriptObject *)v71)->GetTableValue_005cb440("levelScript.emoBagCollectionRunning", (int)&v78);
+            if (v78 > 0 && !g_78d0f1_b) {
+                g_78d0f1_b = 1;
+            }
+        }
+        Func_0061e4d0();  // EUserInterfaceManager::HideHudForCutscene()
+        g_78d0f0_b = 1;
+    }
+    v198 = *(unsigned char *)(m_14 + 0x24c);
+    if (v198) {
+        ((ENumberedKeypad *)m_14)->Render();
+    }
+    v51 = *(unsigned char *)(g_78bc20 + 192) && *(unsigned char *)(g_78bc20 + 193) ? 0 : 1;
+    v223 = *(unsigned char *)(*(int *)(g_78bc20 + 0x8c64) + 0x1d5);
+    if (v223) {
+        return;
+    }
+    if (m_310 > 0.0f) {
+        m_30 = (float)(*(float *)(g_78bc20 + 0x148) * 1e+03f) / g_714424_f + m_30;
+        if (m_30 >= 1.0f) {
+            m_30 = 1.0f;
+            m_310 = m_310 - RetF(*(float *)(g_78bc20 + 0x148) * 1e+03f);
+        }
+    } else {
+        m_30 = m_30 - (float)(*(float *)(g_78bc20 + 0x148) * 1e+03f) / g_714424_f;
+        if (m_30 <= 0.0f) {
+            m_30 = 0.0f;
+        }
+    }
+    if (v29) {
+        m_34 = 0.0f;
+        if (!*(unsigned char *)(m_c + 32) && *(float *)(m_c + 28) > m_34) {
+            m_34 = *(float *)(m_c + 28);
+        }
+        if (!*(unsigned char *)(m_8 + 32) && *(float *)(m_8 + 28) > m_34) {
+            m_34 = *(float *)(m_8 + 28);
+        }
+        if (!*(unsigned char *)(m_10 + 32) && *(float *)(m_10 + 28) > m_34) {
+            m_34 = *(float *)(m_10 + 28);
+        }
+        if (m_30 > m_34) {
+            m_34 = m_30;
+        }
+        if (*(int *)(g_78bc20 + 0x8238) != *(int *)(g_78bc20 + 0x88d0)) {
+            ((Unk *)m_4)->Func_006163b0();  // EHealthBar::Render()
+            ((Unk *)m_1c)->Func_006733a0();
+            ((Unk *)m_20)->Func_006733a0();
+            ((V1_i *)m_8)->Call();
+            ((V1_i *)m_10)->Call();
+            ((V1_i *)m_c)->Call();
+        }
+        v171 = 0;
+        v236 = *(int *)(g_78bc20 + 0x818c);
+        v160 = *(int *)(v236 + 12);
+        ((EScriptObject *)v160)->GetTableValue_005cb440("stats.dartLives", (int)&v171);
+        v82 = 0.0f;
+        v168 = m_318;
+        if (v171 < m_318 && m_31c != 0) {
+            g_78d0ec_f = 0.0f;
+            v7 = m_4;
+            *(float *)(v7 + 28) = 0.0f;
+        }
+        if (m_318 != v171) {
+            m_31c = 0;
+        }
+        if (m_324 != v171) {
+            m_324 = v171;
+            g_78d0ec_f = 0.0f;
+        }
+        if (m_31c == 0) {
+            g_78d0e8_f = g_78d0e8_f + RetF(*(float *)(g_78bc20 + 0x148) * 1e+03f);
+            m_320 = g_78d0e8_f / g_714424_f;
+            if (m_320 >= 1.0f) {
+                m_320 = 1.0f;
+            }
+            v175 = g_78d0e8_f / g_714428_f;
+            if (v175 >= 1.0f) {
+                g_78d0e8_f = 0.0f;
+                m_31c = 1;
+            }
+        } else {
+            if ((m_31c == 1 && m_320 > 0.0f) && (g_78d0e8_f = g_78d0e8_f + RetF(*(float *)(g_78bc20 + 0x148) * 1e+03f), m_320 = 1.0f - g_78d0e8_f / g_714424_f, (m_320 <= 0.0f))) {
+                g_78d0e8_f = 0.0f;
+                m_320 = 0.0f;
+            }
+        }
+        if (m_31c == 0) {
+            g_78d0ec_f = g_78d0ec_f + RetF(*(float *)(g_78bc20 + 0x148) * 1e+03f);
+            v179 = g_78d0ec_f / 8e+02f;
+            if (v179 >= 0.5f) {
+                v168 = v171;
+            }
+            if (v179 > 1.0f) {
+                v179 = 1.0f;
+                m_318 = v171;
+            }
+            v200 = v179 * g_714448_f;
+            v82 = (float)sin(v200) * 0.35f;
+        }
+        v12 = *(float *)(m_4 + 24);
+        v25 = m_320;
+        v164 = v25 > v12 ? v25 : v12;
+        v126 = 4e+01f;
+        if (v171 == 1) {
+            v164 = 1.0f;
+            g_78d0e4_f = g_78d0e4_f + RetF(*(float *)(g_78bc20 + 0x148) * 1e+03f);
+            v204 = g_78d0e4_f / 8e+02f;
+            if (v204 > 1.0f) {
+                v204 = 1.0f;
+            }
+            v208 = v204 * g_714448_f;
+            if (v204 >= 1.0f) {
+                g_78d0e4_f = 0.0f;
+            }
+            v82 = (float)sin(v208) * 0.35f;
+        }
+        v122 = *(float *)(*(int *)(g_78bc20 + 0x8934) + 44);
+        if (*(int *)(g_78bc20 + 0x8238) != *(int *)(g_78bc20 + 0x88d0)) {
+            v93 = 1.0f;
+            v92 = 1.0f;
+            v113 = 0.0f;
+            v94 = 0.0f;
+            v8 = 1.0f;
+            v157 = 1.0f;
+            v153 = 1.0f;
+            v117 = v164;
+            ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(m_a8, v126, (float)(v122 - 5e+01f), 0, (const EBox2 *)&g_7915fc_c, (const EVec4 *)&v8, (const EVec2 *)&v113, (const EVec2 *)&v93, 0.0f, 0, 0, 0, 0);
+            v39 = 0.9f;
+            v28 = 0.9f;
+            GetNumberTexture(v168, *(unsigned int *)&v5, *(unsigned int *)&v11, *(unsigned int *)&v21, *(unsigned int *)&v26);
+            v126 = v126 + 77.0f;
+            v45 = 0;
+            for (; v45 < 4; v45 = v45 + 1) {
+                if (((int *)&v26)[v45] != 0) {
+                    v133 = v82 + v39;
+                    v31 = v82 + v28;
+                    v24 = v133;
+                    v19 = v31;
+                    v181 = m_2d8 / 2.0f;
+                    v137 = m_2dc / 2.0f;
+                    v38 = v181;
+                    v34 = v137;
+                    v96 = 1.0f;
+                    v85 = 1.0f;
+                    v80 = 1.0f;
+                    v43 = v164;
+                    ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(((int *)&v26)[v45], v126, (float)(v122 - 2.0f), 0, (const EBox2 *)&g_7915fc_c, (const EVec4 *)&v96, (const EVec2 *)&v38, (const EVec2 *)&v24, 0.0f, 0, 0, 0, 0);
+                    v126 = v126 - (m_2d8 / 2.0f - 2.5f) * (v39 + v82);
+                }
+            }
+        }
+    }
+    v185 = g_78bc20 + 0x9a34;
+    if (!((EScriptVM *)v185)->InCutscene() && *(int *)(g_78bc20 + 0x8238) != *(int *)(g_78bc20 + 0x88d0) && m_30 == 0.0f && v29 && !*(unsigned char *)(g_78bc20 + 0x8464)) {
+        ((EJournalDisplay *)m_18)->Render();
+        ((Unk *)m_24)->Func_00623400();  // ENewGoalDisplay::Render()
+        ((Unk *)m_28)->Func_00623ae0();  // ECompletedGoalDisplay::Render()
+    }
+    v30 = (int)(*(int *)(g_78bc20 + 0x823c) == *(int *)(g_78bc20 + 0x8238));
+    if (!v30) {
+        v189 = m_0;
+        if (!(unsigned char)(!*(unsigned char *)(v189 + 116) && !*(unsigned char *)(v189 + 117) ? 0 : 1)) {
+            v212 = *(int *)(g_78bc20 + 0x8c70);
+            if (*(int *)(v212 + 60) != 0 || *(int *)(v212 + 64) != 0) {
+                v59 = 1;
+            } else {
+                v59 = 0;
+            }
+            v127 = *(int *)(g_78bc20 + 0x8c70);
+            if (*(int *)(v127 + 60) != 0) {
+                v216 = *(unsigned char *)(*(int *)(v127 + 60) + 96);
+                v70 = v216;
+            } else {
+                v70 = 0;
+            }
+            if ((!v59 || v59 && v70) && !(v163 = *(unsigned char *)(*(int *)(g_78bc20 + 0x88d0) + 0x279), v163) && !*(unsigned char *)(g_78bc20 + 214)) {
+                ((EPersistentHUD *)m_0)->Render();
+            }
+            return;
+        }
+    }
+    ((EPersistentHUD *)m_0)->Render();
 }
 
 // EUserInterfaceManager::ForceHideInventory()

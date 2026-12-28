@@ -24,6 +24,7 @@ extern char g_703630_c;
 extern char g_703640_c;
 extern char g_703650_c;
 extern char g_7056c4_c;
+extern int g_781d90;
 extern int g_78bc20;
 
 struct D_0048bc10 {
@@ -37,6 +38,9 @@ struct D_005e5340 {
 };
 
 // virtual functions of classes that are not known yet, the number is the slot in the vtable
+struct V0_iiii {
+    virtual int Call(int, int, int);
+};
 struct V1_i {
     virtual void v0();
     virtual int Call();
@@ -53,6 +57,14 @@ struct V4_iii {
     virtual void v3();
     virtual int Call(int, int);
 };
+struct V5_i {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual int Call();
+};
 
 // member functions of any class
 struct Unk {
@@ -61,6 +73,7 @@ struct Unk {
     int Func_00408960(int, int);
     int Func_00408bc0(int, int, int);
     int Func_0040aeb0(int, int);
+    int Func_004130b0(int);
     int Func_004202b0(int, int);
     int Func_00420320();
     int Func_00426fa0();
@@ -96,10 +109,11 @@ float Func_0042e1e0(float);
 void Func_00496920(int, int, int);
 int Func_00496a70(int, int, int);
 void Func_00496cf0(int, int, int);
-int Func_00496e40(int, int, int);
+void Func_00496e40(int, int, int);
 int Func_00497150(int, int, int, int);
 void Func_00497150(int, int, int, unsigned char);
 int Func_004972a0(int, int, int, int);
+int Func_004972a0(int, int, int, unsigned char);
 void Func_00497bf0(int, int, int);
 int Func_00497d70(int, int, int);
 unsigned short Func_004983b0(int, int, int);
@@ -129,7 +143,7 @@ public:
     int m_8;
 };
 
-class Class_00496190 : public Unk {
+class Class_00495bf0 : public Unk {
 public:
     int Func_00496880(int a0);
     void Func_00496c30(int a0);
@@ -273,6 +287,7 @@ public:
 class ESkelAnimShared : public Unk {
 public:
     int Construct();
+    bool Init(char *a0);
     int InitAsStub(const char *str, EFileReader &fileReader);
     int Destruct();
     bool InitFromFile(EFileReader &fileReader, int a1);
@@ -287,6 +302,9 @@ public:
     int CalculateMemUsage();
     bool InitFromFile(EFileReader &, unsigned int);
     int ReadHeader(EFileReader &);
+    unsigned short Mx_00495bf0(unsigned short a, unsigned short b);
+    void SM_00495bf0(unsigned short x);
+    unsigned short Ls_00495bf0(int a, int n);
 
     int m_0;
     unsigned char m_4;
@@ -298,7 +316,8 @@ public:
     int m_18;
     int m_1c;
     int m_20;
-    char pad24[0x4];
+    unsigned short m_24;
+    unsigned short m_26;
     float m_28;
     int m_2c;
     int m_30;
@@ -341,6 +360,89 @@ int ESkelAnimShared::Construct()
     ((Bits8<1, 1> *)&m_68)->v = 0;
     ((Bits8<2, 1> *)&m_68)->v = 0;
     return (int)this;
+}
+
+inline unsigned short ESkelAnimShared::Mx_00495bf0(unsigned short a, unsigned short b)
+{
+    return a > b ? a : b;
+}
+
+inline void ESkelAnimShared::SM_00495bf0(unsigned short x)
+{
+    m_26 = Mx_00495bf0(m_26, x);
+}
+
+inline unsigned short ESkelAnimShared::Ls_00495bf0(int a, int n)
+{
+    return *(unsigned short *)((*(unsigned short *)a - 1) * n + *(int *)(a + 4));
+}
+
+// ESkelAnimShared::Init(char*)
+bool ESkelAnimShared::Init(char *a0)
+{
+    int v113;
+    int v94;
+    int v93;
+    unsigned char v92;
+    unsigned char v91;
+    unsigned char v83;
+    unsigned char v70;
+    int v59;
+    unsigned char v45;
+    unsigned char v39;
+    unsigned char v28;
+    unsigned char v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v5 = 0;
+    m_18 = Func_006a6e10((int)a0, 9);  // CopyFileName
+    v11 = strlen((const char *)a0);
+    if (v11 == 0) {
+    } else {
+        if (v5 == 0 && (v5 = ((V0_iiii *)g_781d90)->Call((int)a0, 0x400, 0), v5 == 0)) {
+        } else {
+            v21 = ((V5_i *)v5)->Call();
+            v113 = (int)&g_703650_c;
+            v94 = 0;
+            v92 = 0;
+            v113 = (int)&g_703640_c;
+            v59 = v5;
+            v45 = (K(0) - 1 ? 0 : 1);
+            v113 = (int)&g_703630_c;
+            if (!InitFromFile(*(EFileReader *)&v113, v21)) {
+                v113 = (int)&g_703640_c;
+                if (v45) {
+                    ((Unk *)&v113)->Func_00498370();
+                }
+                v113 = (int)&g_703650_c;
+            } else {
+                v113 = (int)&g_703640_c;
+                if (v45) {
+                    ((Unk *)&v113)->Func_00498370();
+                }
+                v113 = (int)&g_703650_c;
+                if (m_0 == 200) {
+                    m_26 = 1;
+                    if (*(int *)((K(0) << 4) + m_3c) != 0) {
+                        SM_00495bf0(Ls_00495bf0(*(int *)Slot((K(0) << 4) + m_3c), 14));
+                    }
+                    if (*(int *)(m_3c + (K(0) << 4) + 8) != 0) {
+                        SM_00495bf0(Ls_00495bf0(*(int *)(Slot((K(0) << 4) + m_3c) + 8), 18));
+                    }
+                }
+                m_24 = m_26;
+                ((V1_i *)v5)->Call();
+                return true;
+            }
+        }
+    }
+    L_495e42:;
+    if (v5 != 0) {
+        ((V1_i *)v5)->Call();
+    }
+    return false;
 }
 
 // ESkelAnimShared::InitAsStub(char const*, EFileReader&)
@@ -555,7 +657,7 @@ unsigned short ESkelAnimShared::GetLoadedDeltaTransLength()
     return ParW(*(unsigned short *)((*(unsigned short *)v5 - 1) * 14 + *(int *)(v5 + 4)));
 }
 
-int Class_00496190::Func_00496880(int a0)
+int Class_00495bf0::Func_00496880(int a0)
 {
     S8 v93;
     S60 v92;
@@ -677,7 +779,7 @@ int Func_00496a70(int a0, int a1, int a2)
     }
 }
 
-void Class_00496190::Func_00496c30(int a0)
+void Class_00495bf0::Func_00496c30(int a0)
 {
     S8 v93;
     S60 v92;
@@ -748,7 +850,94 @@ void Func_00496cf0(int a0, int a1, int a2)
     }
 }
 
-void Class_00496190::Func_00497090(int a0)
+void Func_00496e40(int a0, int a1, int a2)
+{
+    int v85;
+    int v80;
+    int v43;
+    int v38;
+    int v34;
+    int v24;
+
+    Sz<14> v19;
+    int v117;
+    unsigned char v113;
+    unsigned char v94;
+    unsigned char v93;
+    unsigned char v92;
+    S16 v91;
+    unsigned char v83;
+    unsigned char v70;
+    unsigned char v59;
+    unsigned char v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    unsigned short v11;
+    unsigned short v5;
+    v26 = 0;
+    ((Unk *)a2)->Func_006a6070((int)&v5, 2);
+    ((V2_iii *)a1)->Call((int)&v5, 2);
+    v28 = 0;
+    switch (v5) {
+    case 0:
+        v21 = 14;
+        v28 = a0 + 8;
+        break;
+    case 2:
+        v21 = 14;
+        v28 = a0 + 16;
+        break;
+    case 1:
+        v21 = 18;
+        v28 = a0 + 12;
+        break;
+    case 3:
+        v21 = 8;
+        v28 = 0;
+    }
+    ((Unk *)a2)->Func_006a6070((int)&v11, 2);
+    if (!v11) {
+        v11 = 1;
+        ((V2_iii *)a1)->Call((int)&v11, 2);
+        v34 = ((int)&v19 + 2);
+        *(float *)(v34 + 8) = 0.0f;
+        *(float *)(v34 + 4) = 0.0f;
+        *(float *)v34 = 0.0f;
+        v38 = (int)&v93;
+        *(float *)v38 = 0.0f;
+        *(float *)(v38 + 4) = 0.0f;
+        *(float *)(v38 + 8) = 0.0f;
+        *(float *)(v38 + 12) = 1.0f;
+        v43 = (int)&v59;
+        *(int *)v43 = 0;
+        *(unsigned short *)(v43 + 4) = 0;
+        *(unsigned short *)&v19 = 0;
+        ((V2_iii *)a1)->Call((int)&v19, 2);
+        v117 = v21 - 2;
+        v80 = *(int *)(a2 + 16) + *(int *)(a2 + 24);
+        if (Bool((int)(*(int *)(a1 + 4) == 0))) {
+            ((V2_iii *)a1)->Call(0, v117);
+        } else {
+            ((V2_iii *)a1)->Call(v80, v117);
+        }
+        ((V2_iii *)a2)->Call(0, v117);
+        *(int *)v28 = *(int *)v28 - 1;
+        return;
+    }
+    ((V2_iii *)a1)->Call((int)&v11, 2);
+    v24 = v11 * v21;
+    v85 = *(int *)(a2 + 16) + *(int *)(a2 + 24);
+    if (Bool((int)(*(int *)(a1 + 4) == 0))) {
+        ((V2_iii *)a1)->Call(0, v24);
+    } else {
+        ((V2_iii *)a1)->Call(v85, v24);
+    }
+    ((V2_iii *)a2)->Call(0, v24);
+}
+
+void Class_00495bf0::Func_00497090(int a0)
 {
     S8 v93;
     S60 v92;
@@ -816,6 +1005,78 @@ void Func_00497150(int a0, int a1, int a2, unsigned char a3)
     v28 = 0;
     for (; v28 < v11; v28++) {
         Func_00497150(a0, a1, a2, 0);
+    }
+}
+
+int Func_004972a0(int a0, int a1, int a2, unsigned char a3)
+{
+    int v117;
+    int v113;
+    int v94;
+    unsigned short v93;
+    int v92;
+
+    Sz<14> v91;
+    unsigned short v59;
+    int v45;
+    unsigned short v39;
+    float v28;
+    float v26;
+    float v21;
+    int v11;
+    unsigned short v5;
+    v11 = 0;
+    ((Unk *)a2)->Func_006a6070((int)&v5, 2);
+    ((V2_iii *)a1)->Call((int)&v5, 2);
+    if (!v5 && a3) {
+        v45 = *(int *)(a0 + 20) & 3;
+        ((Unk *)a2)->Func_006a6070((int)&v39, 2);
+        ((V2_iii *)a1)->Call((int)&v39, 2);
+        v28 = 0.0f;
+        v26 = 0.0f;
+        v21 = 0.0f;
+        v59 = 0;
+        for (; v59 < v39; v59++) {
+            v113 = ((int)&v91 + 2);
+            *(float *)(v113 + 8) = 0.0f;
+            *(float *)(v113 + 4) = 0.0f;
+            *(float *)v113 = 0.0f;
+            ((V2_iii *)a2)->Call((int)&v91, 14);
+            switch (v45) {
+            case 1:
+            case 3:
+                v26 = 0.0f;
+                ((Unk *)&v28)->Func_004130b0(((int)&v91 + 2));
+                *(S12 *)((int)&v91 + 2) = *(S12 *)&v28;
+                break;
+            case 2:
+                ((Unk *)&v28)->Func_004130b0(((int)&v91 + 2));
+                *(S12 *)((int)&v91 + 2) = *(S12 *)&v28;
+            }
+            ((V2_iii *)a1)->Call((int)&v91, 14);
+        }
+    } else {
+        switch (v5) {
+        case 0:
+        case 2:
+            v94 = 14;
+            break;
+        case 1:
+            v94 = 18;
+            break;
+        case 3:
+            v94 = 8;
+        }
+        ((Unk *)a2)->Func_006a6070((int)&v93, 2);
+        ((V2_iii *)a1)->Call((int)&v93, 2);
+        v92 = v93 * v94;
+        v117 = *(int *)(a2 + 16) + *(int *)(a2 + 24);
+        if (Bool((int)(*(int *)(a1 + 4) == 0))) {
+            ((V2_iii *)a1)->Call(0, v92);
+        } else {
+            ((V2_iii *)a1)->Call(v117, v92);
+        }
+        return ((V2_iii *)a2)->Call(0, v92);
     }
 }
 

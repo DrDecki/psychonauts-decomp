@@ -88,7 +88,7 @@ def address_in_name(name, names=None):
     """The first pass sources name everything after its address (Func_00401234, g_78bc20,
     D_00401234 for a class with its destructor there, Q_00401234_16 for a class of 16
     bytes with its constructor there) or use a name that is listed in engine/names.csv."""
-    m = re.match(r"\?Func_([0-9a-f]{8})@|\?\?(?:1D|0Q|0NCD?A?)_([0-9a-f]{8})(?:_\d+)?@@|\?g_([0-9a-f]{6})(?:_[a-z0-9]+)*@@3", name)
+    m = re.match(r"\?Func_([0-9a-f]{8})@|\?\?(?:1D|0Q|0NCD?A?\d*)_([0-9a-f]{8})(?:_\d+)?@@|\?g_([0-9a-f]{6})(?:_[a-z0-9]+)*@@3", name)
     if m:
         return int(m.group(1) or m.group(2) or m.group(3), 16)
     m = re.match(r"\?(\w+(?:@\w+)*)@@[A-Z]", name)

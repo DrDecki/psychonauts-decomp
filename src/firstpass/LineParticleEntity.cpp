@@ -13,6 +13,7 @@ struct S352 { int m[88]; };
 struct S1056 { int m[264]; };
 
 __declspec(align(16)) struct A64 { int m[16]; };
+__declspec(align(16)) struct A112 { int m[28]; };
 
 struct NV1_12 {
     NV1_12() {}
@@ -42,6 +43,7 @@ extern float g_77efac_f;
 extern float g_77efb0_f;
 extern float g_77efb4_f;
 extern float g_786c5c_f;
+extern float g_786c74_f;
 extern float g_786c8c_f;
 extern float g_7872c0_f_a[];
 extern int g_77efc0;
@@ -355,10 +357,13 @@ public:
     void AddLine_0049b0e0(const EVec3 &vec3, const EVec3 &vec3_2, float a2, const EVec4 *vec4);
     void Func_0049b2f0(int a0, float a1, int a2);
     bool Func_0049b4b0(int a0, int a1);
+    void AddLine_0049b5d0(const EVec3 &vec3, const EVec3 &vec3_2, float a2, float a3, const EVec4 *vec4);
     void DrawLine(EVec3 *vec3, int a1, const EVec4 &vec4);
     void DrawCurve(EVec3 *vec3, int a1, int a2, const EVec4 &vec4, const int *a4, const float *a5);
     void DrawCurveSeg(EPositionCurveSegment &positionCurveSegment, int a1, const EVec4 &vec4, float a3, float a4);
+    void DrawWaveyCircle(const EMat4 &mat4, float a1, const EVec4 &vec4);
     void DrawJoint(const EMat4 &mat4, EJoint *joint, EJoint *joint2, const EVec4 &vec4, EVec3 &vec3, EVec3 &vec3_2, EVec3 &vec3_3, EVec3 &vec3_4, float a8);
+    int DrawSkeleton(const EMat4 &mat4, ESkeleton *skeleton, const EVec4 &vec4, float a3, int a4);
     void BufferSizeSanityCheck();
     int DebugDumpInfo();
     void DrawWaveyLineShape(const EMat4 &mat4, const EVec3 &vec3, const EVec3 &vec3_2, int a3, int a4, const EVec4 *vec4);
@@ -774,6 +779,71 @@ bool ELineParticleEntity::Func_0049b4b0(int a0, int a1)
     return true;
 }
 
+// ELineParticleEntity::AddLine(EVec3 const&, EVec3 const&, float, float, EVec4 const*)
+void ELineParticleEntity::AddLine_0049b5d0(const EVec3 &vec3, const EVec3 &vec3_2, float a2, float a3, const EVec4 *vec4)
+{
+    S12 v240;
+    int v156;
+    float v152;
+    float v118;
+    int v114;
+    float v110;
+    int v67;
+    S8 v58;
+    float v56;
+    float v54;
+    float v48;
+    float v46;
+    float v201;
+    S12 v176;
+    float v172;
+    float v167;
+    float v163;
+    float v127;
+    float v123;
+    float v88;
+    float v52;
+
+    UNUSED(K(1));
+    UNUSED(K(1));
+    ((Unk *)&vec3_2)->Func_00401e20((int)&v172, (int)&vec3);
+    *(S12 *)&v176 = *(S12 *)&vec3;
+    *(S12 *)&v67 = *(S12 *)&vec3_2;
+    v48 = 0.0f;
+    v54 = 0.0f;
+    v56 = 0.0f;
+    v118 = (a2 + a3) * 0.5f;
+    v201 = ((Unk *)&v172)->Func_004134e0();  // EVec3::Length
+    v114 = (int)(v201 / (v118 / m_1c8));
+    if (v114 == 0) {
+        v114 = 1;
+    }
+    v152 = (float)v114;
+    v88 = 0.0f;
+    v123 = 0.0f;
+    v127 = 0.0f;
+    v52 = (a2 - a3) / (float)v114;
+    v46 = a2;
+    if (v152 != 0.0f) {
+        v127 = v172 / v152;
+        v123 = v167 / v152;
+        v88 = v163 / v152;
+        *(S12 *)&v56 = *(S12 *)((Unk *)&v176)->Func_00401dc0((int)&v240, (int)&v127);
+    } else {
+        *(S12 *)&v56 = *(S12 *)&v176;
+    }
+    v110 = ((Rnd *)&g_793f00_c)->R1(-0.5f, 0.5f);
+    v110 = 0.0f;
+    Space<96>();
+    Func_0049b2f0((int)&v176, v46, (int)vec4);
+    v156 = 1;
+    for (; v156 < v114; v156 = v156 + 1) {
+        v46 = v46 + v52;
+        Func_0049b2f0((int)&v56, v46, (int)vec4);
+        ((Unk *)&v56)->Func_004130b0((int)&v127);
+    }
+}
+
 // ELineParticleEntity::DrawLine(EVec3*, int, EVec4 const&)
 void ELineParticleEntity::DrawLine(EVec3 *vec3, int a1, const EVec4 &vec4)
 {
@@ -910,6 +980,69 @@ void ELineParticleEntity::DrawCurveSeg(EPositionCurveSegment &positionCurveSegme
         *(S12 *)&v11 = *(S12 *)&v83;
     }
     v39 = v26;
+}
+
+struct Arr49bd10_1 {
+    float x, y, z;
+    Arr49bd10_1()
+    {
+        z = 0.0f;
+        y = 0.0f;
+        x = 0.0f;
+    }
+};
+
+// ELineParticleEntity::DrawWaveyCircle(EMat4 const&, float, EVec4 const&)
+void ELineParticleEntity::DrawWaveyCircle(const EMat4 &mat4, float a1, const EVec4 &vec4)
+{
+    S12 v34;
+    float v8;
+    float v153;
+    float v117;
+    float v113;
+    float v94;
+    int v93;
+    float v92;
+    unsigned char v91;
+    float v83;
+    float v70;
+    A64 v5;
+
+    Func_0049c0e0(1);
+    if (m_1b0 > 0.0f) {
+        return;
+    }
+    *(S64 *)&v5 = *(S64 *)&mat4;
+    Arr49bd10_1 v45[12];
+    v70 = g_706c8c_f * -4.0f / 9.0f;
+    v83 = *(double *)(g_78bc20 + 0x150) * 1e+03f;
+    v91 = 0;
+    if (a1 < 0.0f) {
+        a1 = -a1;
+        v91 = 1;
+    }
+    v92 = a1 * 0.1f;
+    v93 = 1;
+    for (; v93 < 11; v93 = v93 + 1) {
+        if (v91) {
+            v94 = ((float)v93 * 15.0f + v83) * m_1b4;
+            v70 = fakeRandFloat_0049ac30(v94, -g_786c74_f, g_786c74_f) * m_1b8 + g_786c74_f + v70;
+            v113 = fakeRandFloat_0049ac30(v94, -v92, v92) * m_1b8 + a1;
+        } else {
+            v117 = g_706c8c_f / 6.0f;
+            v153 = g_706c8c_f / 1.6f;
+            v70 = v70 + ((Rnd *)&g_793f00_c)->R1(v117, v153);
+            v8 = -v92;
+            v113 = a1 + ((Rnd *)&g_793f00_c)->R1(v8, v92);
+        }
+        *(float *)((int)&v45 + v93 * 12) = SlotF(sin(v70)) * v113;
+        *(float *)((int)((int)&v45 + 4) + v93 * 12) = SlotF(cos(v70)) * v113;
+        *(float *)((int)((int)&v45 + 8) + v93 * 12) = 0.0f;
+        *(S12 *)((int)&v45 + v93 * 12) = *(S12 *)((Unk *)&v5)->Func_004136d0((int)&v34, (int)&v45 + v93 * 12);  // EMat4::TransformPoint
+    }
+    *(S12 *)&v45 = *(S12 *)&(*(int *)&v45[10].x);
+    *(S12 *)&(*(int *)&v45[11].x) = *(S12 *)((int)&v45 + 12);
+    DrawCurve((int)&v45, 12, 10, (int)&vec4, 0, 0);
 }
 
 int Class_0049c0e0::Func_0049c0e0(unsigned char a0)
@@ -1227,6 +1360,27 @@ void ELineParticleEntity::DrawJoint(const EMat4 &mat4, EJoint *joint, EJoint *jo
             DrawJoint((int)&mat4, v21, (int)joint, (int)&vec4, (int)&vec3_2, (int)&vec3_3, (int)&v11, (int)&vec3_4, a8);
         }
     }
+}
+
+// ELineParticleEntity::DrawSkeleton(EMat4 const&, ESkeleton*, EVec4 const&, float, EJoint*)
+int ELineParticleEntity::DrawSkeleton(const EMat4 &mat4, ESkeleton *skeleton, const EVec4 &vec4, float a3, int a4)
+{
+    float v127;
+    float v123;
+    float v88;
+
+    Func_0049c0e0(1);
+    g_786c54 = 0;
+    g_786c58 = 0;
+    V3 v46((((Rnd *)&g_793f00_c)->Get(3.051851e-05f) - 0.5f) * a3, (((Rnd *)&g_793f00_c)->Get(3.051851e-05f) - 0.5f) * a3, (((Rnd *)&g_793f00_c)->Get(3.051851e-05f) - 0.5f) * a3);
+    v127 = 0.0f;
+    v123 = 0.0f;
+    v88 = 0.0f;
+    V3 v52((((Rnd *)&g_793f00_c)->Get(3.051851e-05f) - 0.5f) * a3, (((Rnd *)&g_793f00_c)->Get(3.051851e-05f) - 0.5f) * a3, (((Rnd *)&g_793f00_c)->Get(3.051851e-05f) - 0.5f) * a3);
+    if (a4 == 0) {
+        a4 = *(int *)((int)skeleton + 8);
+    }
+    return DrawJoint((int)&mat4, a4, a4, (int)&vec4, (int)&v46, (int)&v127, (int)&v52, (int)skeleton + 20, a3);
 }
 
 // ELineParticleEntity::BufferSizeSanityCheck()

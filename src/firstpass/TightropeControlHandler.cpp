@@ -9,6 +9,7 @@ struct S20 { int m[5]; };
 struct S24 { int m[6]; };
 struct S28 { int m[7]; };
 struct S32 { int m[8]; };
+struct S40 { int m[10]; };
 struct S48 { int m[12]; };
 struct S60 { int m[15]; };
 
@@ -19,6 +20,8 @@ extern S12 g_7952b8_v3;
 extern char g_70f194_c;
 extern char g_7933e0_c;
 extern char g_795870_c;
+extern double g_703698_d;
+extern float g_703fb8_f;
 extern float g_70f248_f;
 extern float g_70f24c_f;
 extern float g_70f250_f;
@@ -27,13 +30,18 @@ extern float g_7809dc_f;
 extern float g_7809e0_f;
 extern float g_7809e4_f;
 extern float g_7809e8_f;
+extern float g_7809ec_f;
 extern float g_780a18_f;
 extern float g_780a1c_f;
 extern float g_780a20_f;
 extern float g_780a24_f;
 extern float g_780a28_f;
 extern int g_77e8fc;
+extern int g_77e930;
+extern int g_77e968;
+extern int g_77e9ec;
 extern int g_77ea00;
+extern int g_77ecfc;
 extern int g_78bc20;
 extern int g_795868;
 
@@ -62,6 +70,7 @@ struct Unk {
     int Func_00408d40(int);
     int Func_00408db0();
     int Func_0040da60(int, int);
+    int Func_004130b0(int);
     int Func_00413100(int);
     float Func_00413310();
     float Func_00413530();
@@ -71,6 +80,7 @@ struct Unk {
     int Func_00432ca0(int, float);
     int Func_00433e50(int, int);
     int Func_0045aaa0(int, float);
+    int Func_0046a200(int, int);
     int Func_0046cbb0(int);
     int Func_00494c10();
     int Func_004e5d70();
@@ -105,13 +115,21 @@ public:
     int CheckForSplines(int, int, int);
     int Construct(GameApp *);
     bool Deactivate();
+    int Detach_IgnoreEntity(EEntity *, float);
     bool InAction(int);
+    static bool InActions(int, int, int, int, int);
     int LevelInit();
 };
 
 class EDomain : public Unk {
 public:
     unsigned char CheckForCollision(ECollide &);
+};
+
+class EEntity : public Unk {
+public:
+    int CheckForIntersection_00422280(const ESphere &, EHitResult *);
+    unsigned char GetValue_004217f0(const char *, float &);
 };
 
 class ELineCollision : public Unk {
@@ -172,8 +190,11 @@ public:
     bool PostHandleControls_Internal(Input &input);
     void InterpolateToSpline(float a0);
     int SetT(float a0);
+    unsigned char Detach(bool a0);
     int DrawDebug(DisplayTextHelper &displayTextHelper);
     unsigned char Detach(int);
+    void Zero9_005607a0(float *p);
+    void Part_005607a0_9(int &a, int &b, int p);
 
     int m_0;
     char pad4[0x22c];
@@ -197,6 +218,11 @@ public:
 class EVec3 : public Unk {
 public:
     float Dot(const EVec3 &);
+};
+
+class GameApp : public Unk {
+public:
+    unsigned char SetControlHandler(CONTROL_HANDLER_TYPE, void *);
 };
 
 // ETightropeControlHandler::ETightropeControlHandler(GameApp*)
@@ -839,6 +865,113 @@ int ETightropeControlHandler::SetT(float a0)
     *(S12 *)((int)this + 0x250) = *(S12 *)((Unk *)v5)->Func_00431dc0((int)&v21, m_238, 0);
     *(S12 *)((int)this + 0x25c) = *(S12 *)((Unk *)v5)->Func_00432ca0((int)&v26, m_238);
     return ((ETightropeEntity *)m_230)->SetRazPosition(m_238);
+}
+
+inline void ETightropeControlHandler::Zero9_005607a0(float *p)
+{
+    p[2] = 0.0f;
+    p[1] = 0.0f;
+    p[0] = 0.0f;
+}
+
+inline void ETightropeControlHandler::Part_005607a0_9(int &a, int &b, int p)
+{
+    a = 0xca1771;
+    b = p;
+}
+
+// ETightropeControlHandler::Detach(bool)
+unsigned char ETightropeControlHandler::Detach(bool a0)
+{
+    float v190;
+    float v148;
+    float v144;
+    float v140;
+    float v106;
+    int v102;
+    S12 v96;
+    int v85;
+    int v80;
+    int v43;
+    int v38;
+    float v34;
+    float v24;
+    float v19;
+    EVec2 v8;
+    float v153;
+    S12 v117;
+    S16 v113;
+    S40 v94;
+    float v83;
+    float v70;
+    float v59;
+    float v45;
+    float v39;
+    float v28;
+    S12 v26;
+    S12 v21;
+    float v11;
+    int v5;
+
+    v85 = Func_004e5d90();
+    v5 = *(int *)(v85 + 16);
+    if (m_230 != 0) {
+        *(S12 *)&v26 = *(S12 *)(v5 + 64);
+        ((Unk *)*(int *)(m_230 + 104))->Func_00431dc0((int)&v21, m_238, 0);
+        v102 = ((Unk *)&v26)->Func_00401e20((int)&v117, (int)&v21);
+        v11 = ((EVec3 *)v102)->Dot(*(const EVec3 *)(v5 + 224));
+        if (v11 < 0.0f) {
+            v28 = 2.8e+02f;
+            v70 = 1.1e+03f;
+            v106 = v28 * *(float *)g_77ecfc;
+            *(int *)&v106 = *(int *)&v106 & 0x7fffffff;
+            v45 = v106;
+            v83 = v45;
+            v140 = -v11 * *(float *)g_77ecfc;
+            *(int *)&v140 = *(int *)&v140 & 0x7fffffff;
+            v83 = v83 + v140;
+            v144 = (double)g_7809ec_f * -v11;
+            v148 = (v144 < g_703fb8_f ? v144 : 3e+02f) * *(float *)g_77ecfc;
+            *(int *)&v148 = *(int *)&v148 & 0x7fffffff;
+            v83 = v83 + v148;
+            v190 = v83 * g_703698_d;
+            __asm { fld v190
+            fsqrt
+            fstp v190 }
+            v59 = v190;
+            v59 = v59 - v70;
+            v39 = 1.0f;
+            ((EEntity *)m_230)->GetValue_004217f0("fSpringiness", *(float *)&v39);
+            v8.Set(0.0f, v59 * v39);
+            v153 = 0.0f;
+            ((Unk *)(v5 + 104))->Func_004130b0((int)&v8);
+        }
+    }
+    if (m_230 != 0 && a0) {
+        ((Unk *)v5)->Func_0046a200((int)&v113, 0);
+        Zero9_005607a0((float *)((int)&v94 + 24));
+        if ((((EEntity *)m_230)->CheckForIntersection_00422280(*(const ESphere *)&v113, (EHitResult *)&v94)) && Slot(*(int *)v94.m[1]) == m_230) {
+            v34 = 0.0f;
+            v24 = 0.0f;
+            v19 = 0.0f;
+            *(S12 *)(v5 + 104) = *(S12 *)&v34;
+            Part_005607a0_9(v80, v43, m_230);
+            v38 = (int)&v94;
+            ((GameApp *)g_78bc20)->SetControlHandler((CONTROL_HANDLER_TYPE)5, (void *)&v80);
+        } else {
+            ((EMeshEntity *)Func_004e5d90())->SetNewActionEx_00440b30(g_77e930, 0, 1, 0);
+            goto L_560b0b;
+        }
+    } else {
+        L_560b0b:;
+        if (m_230 != 0) {
+            ((EControlHandler *)this)->Detach_IgnoreEntity((EEntity *)(m_230), 0.3f);
+        }
+        if (!EControlHandler::InActions((int)this, g_77e9ec, g_77e968, g_77e930, 0)) {
+            ((EMeshEntity *)Func_004e5d90())->SetNewActionEx_00440b30(g_77e9ec, 0, 1, 0);
+        }
+        return ((GameApp *)g_78bc20)->SetControlHandler((CONTROL_HANDLER_TYPE)0, 0);
+    }
 }
 
 // ETightropeControlHandler::DrawDebug(DisplayTextHelper&)

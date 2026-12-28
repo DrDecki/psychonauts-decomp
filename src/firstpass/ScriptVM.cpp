@@ -68,6 +68,11 @@ struct D_005ca980 {
     void operator delete(void *p) { _aligned_free(p); }
 };
 
+struct D_005d4ad0 {
+    ~D_005d4ad0();
+    void operator delete(void *p) { _aligned_free(p); }
+};
+
 // virtual functions of classes that are not known yet, the number is the slot in the vtable
 struct V0_iiii {
     virtual int Call(int, int, int);
@@ -250,6 +255,7 @@ int Func_006b0f30(int, int, int);
 int Func_006b10f0(int, int, int);
 int Func_006b12b0(int, const char *, int);
 int Func_006b1f70(int, int, int, int);
+int Func_006b83b0(int);
 int Func_006ed06e(int, int, int);
 int Func_006ed156(int, int, int);
 int Func_006ed41c(int, int);
@@ -501,6 +507,8 @@ public:
     int Construct(EMemType);
     int Destruct();
     int Find(const char *, void *);
+    int Rehash(unsigned int);
+    int RemoveAll();
     int RemoveFromBucket(unsigned int, unsigned int);
     int Set(const char *, void *);
 };
@@ -511,6 +519,7 @@ public:
     int Construct(int);
     int Destruct();
     int Find(int, int);
+    int RemoveAll();
     int RemoveAt(int);
     int RemoveHead();
     int RemoveTail();
@@ -633,6 +642,7 @@ public:
     void GCThreadCallback(int a0);
     int Construct();
     int Destruct();
+    void Shutdown();
     void onRunAllScripts(int a0);
     void CleanupReferences();
     void MarkContainedTablesAsReadOnly(bool a0);
@@ -649,8 +659,11 @@ public:
     int GetNumFreeThreads();
     int GetNumUsedThreads();
     void FreeUnusedThreads();
+    unsigned char GetFreeThreadIndex();
+    void ReturnFreeThread(EScriptThread *scriptThread);
     void SendStateMessageToAllScripts(SCRIPT_STATE_MESSAGE a0);
     void CreateTimer(EScriptObject *scriptObject, float a1, unsigned short a2, unsigned short a3, const char *str);
+    int FindTimer(EScriptObject *scriptObject, unsigned short a1, const char *str, int a3);
     void KillAllTimers(EScriptObject *scriptObject);
     bool KillTimer(EScriptObject *scriptObject, int a1, const char *str);
     void ProcessRemovals();
@@ -713,6 +726,7 @@ public:
     unsigned char GetTableArray_005d3780(EScriptObject *scriptObject, const char *str, EArray<EString> *a2);
     unsigned char GetTableArray_005d3970(EScriptObject *scriptObject, const char *str, EArray<int> *a2);
     unsigned char GetTableArray_005d3bb0(EScriptObject *scriptObject, const char *str, int a2);
+    int DebugDumpDupeLSOs();
     void DoFile(const char *str, int a1);
     void PreloadLuaClass(const char *str);
     int GetLevelScriptObject();
@@ -739,37 +753,46 @@ public:
     int QueueScriptMessagev(int, int, int, int, int, int);
     int ReadPackFile_005cccc0(int);
     int RemoveScript(int, int);
-    int ReturnFreeThread(EScriptThread *);
+    int ReturnFreeThread(int);
     bool RunLuaCommands(const char *, EScriptObject *, float *, unsigned int);
     int RunScript(int);
     int TableWriteToFile(int, int, int, int, int);
     int tableWriteRecurse(int, int, int, int, int);
+    void Part_005cc3d0_1();
     void Part_005cca70_1(int &v26, int &v28);
     void Part_005cca70_2(int &a100, int &a101);
+    int & Part_005ce130_91(int p, unsigned int n);
     void Part_005ce2c0_1(int &v5, int a0, int v11);
     void Part_005ce710_1(int &v5, int v11, int v21);
     void Part_005cf580_1(int &v28, int &v39);
     void Part_005d0940_1(int &a100, int a101);
     void Part_005d0940_2(int a100, int a101);
+    void Part_005d3e20_1(int &a100, int a101);
+    void Part_005d3e20_2(int &a100, int a101);
+    void Part_005d3e20_3(int a100);
+    void Part_005d3e20_5(int &a100, int a101);
+    void Part_005d3e20_5(int &a100, int &a101, int a102);
     void Part_005d40c0_1(S12 &v21, int a0);
 
     unsigned char m_0;
     unsigned char m_1;
     unsigned char m_2;
     unsigned char m_3;
-    char pad4[0x4];
+    int m_4;
     int m_8;
     char padc[0x10];
     unsigned char m_1c;
     unsigned char m_1d;
     char pad1e[0xf2];
     int m_110;
-    char pad114[0x10];
+    int m_114;
+    char pad118[0xc];
     int m_124;
     char pad128[0x4];
     int m_12c;
     int m_130;
-    char pad134[0x10c];
+    int m_134;
+    char pad138[0x108];
     int m_240;
     char pad244[0x14];
     int m_258;
@@ -795,6 +818,7 @@ public:
 
 class GameApp : public Unk {
 public:
+    int CleanupDestroyedEntities(int);
     int DelayedDelete_004fa190(EEntity *);
     int DelayedDelete_004fa240(EScriptObject *);
 };
@@ -1288,7 +1312,7 @@ int EScriptObject::SetState(lua_State *L)
         if (v21 == 4) {
             m_1f = 0;
             ((Unk *)v5)->Func_005ca870();
-            ((EScriptVM *)(g_78bc20 + 0x9a34))->ReturnFreeThread((EScriptThread *)v5);
+            ((EScriptVM *)(g_78bc20 + 0x9a34))->ReturnFreeThread(v5);
         }
     }
 }
@@ -1656,6 +1680,72 @@ int Func_005cc2f0(int a0)
 void Func_005cc3b0(int a0)
 {
     ((Unk *)(g_78bc20 + 0x9a34))->Func_005cbae0(a0);  // EScriptVM::GCThreadCallback(void (*)(lua_State*))
+}
+
+struct Del1_005cc3d0
+{
+    ~Del1_005cc3d0()
+    {
+        ((Unk *)(int)this)->Func_005d4840();
+        ((Unk *)(int)this)->Func_00408960(0, 0);
+    }
+    void operator delete(void *p) { _aligned_free(p); }
+};
+
+inline void EScriptVM::Part_005cc3d0_1()
+{
+    int v11;
+    int v5;
+    v5 = K(0) ? -1 : 0;
+    v11 = 0;
+    for (; (unsigned int)v11 < 2; v11 = v11 + 1) {
+        ((int *)((int)this + 0x238))[v11] = v5;
+    }
+}
+
+// EScriptVM::Shutdown()
+void EScriptVM::Shutdown()
+{
+    int v21;
+    int v11;
+    int v5;
+
+    v5 = 0;
+    for (; (unsigned int)v5 < ((unsigned int)*(int *)Slot(m_12c) >> 5 & 0x7ffffff); v5 = v5 + 1) {
+        delete (D_005ca980 *)((int *)*(int *)(m_12c + 8))[v5];
+        Space<16>();
+    }
+    delete (Del1_005cc3d0 *)m_12c;
+    m_12c = 0;
+    delete (FR *)(m_4);
+    m_4 = 0;
+    ((Unk *)((int)this + 0x29c))->Func_00485280();
+    ((Unk *)((int)this + 0x2a8))->Func_00485280();
+    while (!Bool((int)(m_114 == 0))) {
+        v11 = *(int *)(Slot(m_124) + 8);
+        if (!((Bits8<0, 1> *)&*(unsigned char *)(v11 + 28))->v) {
+            ((EScriptObject *)v11)->DebugGetName();
+        }
+        RemoveScript(v11, 1);
+    }
+    ((GameApp *)g_78bc20)->CleanupDestroyedEntities(0);
+    delete (D_005d4ad0 *)m_2dc;
+    v21 = 0;
+    for (; (unsigned int)v21 < 64; v21 = v21 + 1) {
+        delete (D_005ca5e0 *)((int *)((int)this + 0x138))[v21];
+        ((int *)((int)this + 0x138))[v21] = 0;
+    }
+    Part_005cc3d0_1();
+    m_130 = 0;
+    m_134 = 0;
+    if (m_8 != 0) {
+        Func_006b83b0(m_8);  // lua_close
+    }
+    m_8 = 0;
+    m_110 = 0;
+    ((EHashBase *)((int)this + 0x2bc))->RemoveAll();
+    ((EHashBase *)((int)this + 0x2bc))->Rehash(7);
+    m_0 = 0;
 }
 
 void Class_005cb740::Func_005cc6c0(int a0)
@@ -2243,6 +2333,48 @@ void EScriptVM::FreeUnusedThreads()
     }
 }
 
+inline int & EScriptVM::Part_005ce130_91(int p, unsigned int n)
+{
+    return ((int *)p)[n >> 5];
+}
+
+// EScriptVM::GetFreeThreadIndex()
+unsigned char EScriptVM::GetFreeThreadIndex()
+{
+    S12 v21;
+    int v11;
+    int v5;
+
+    v5 = ((Unk *)((int)this + 0x238))->Func_005d4970();
+    if ((unsigned int)v5 >= 64) {
+        return 0;
+    }
+    Part_005ce130_91((int)this + 0x238, v5) |= 1 << (v5 & 31);
+    if (((int *)((int)this + 0x138))[v5] == 0) {
+        v11 = (int)_aligned_malloc(104, 16);
+        ((int *)((int)this + 0x138))[v5] = v11 != 0 ? ((EScriptThread *)v11)->Construct((lua_State *)(m_8)) : 0;
+        m_130 = m_130 + 1;
+        if (m_134 < m_130) {
+            m_134 = m_130;
+        }
+    }
+    return v5 + 1;
+}
+
+// EScriptVM::ReturnFreeThread(EScriptThread*)
+void EScriptVM::ReturnFreeThread(EScriptThread *scriptThread)
+{
+    int v5;
+
+    v5 = 0;
+    for (; (unsigned int)v5 < 64; v5 = v5 + 1) {
+        if (Bool((int)((1 << (v5 & 31) & ((int *)((int)this + 0x238))[(unsigned int)v5 >> 5]) != 0)) && ((int *)((int)this + 0x138))[v5] == (int)scriptThread) {
+            *(int *)(int)Enum((int)this + ((unsigned int)v5 >> 5) * 4 + 0x238) &= ~(1 << (v5 & 31));
+            return;
+        }
+    }
+}
+
 inline void EScriptVM::Part_005ce2c0_1(int &v5, int a0, int v11)
 {
     int v39;
@@ -2291,6 +2423,43 @@ void EScriptVM::CreateTimer(EScriptObject *scriptObject, float a1, unsigned shor
     v11 = (int)_aligned_malloc(28, 16);
     v5 = v11 != 0 ? ((EScriptTimer *)v11)->Construct((int)this, (int)scriptObject, a1, a2, a3, (int)str) : 0;
     ((Unk *)m_12c)->Func_005d4470((int)&v5);
+}
+
+// EScriptVM::FindTimer(EScriptObject*, unsigned short, char const*, unsigned int*)
+int EScriptVM::FindTimer(EScriptObject *scriptObject, unsigned short a1, const char *str, int a3)
+{
+    int v26;
+    int v21;
+    int v11;
+    S8 v5;
+
+    v26 = m_12c;
+    v5.m[0] = v26;
+    v5.m[1] = 0;
+    for (; Bool((int)((unsigned int)v5.m[1] < ((unsigned int)*(int *)v5.m[0] >> 5 & 0x7ffffff))); v5.m[1] = v5.m[1] + 1) {
+        v11 = *(int *)((Iter<0, 8, 4> *)&v5)->At();
+        if (*(unsigned short *)AddrW(*(unsigned short *)(v11 + 24)) != a1) {
+            continue;
+        }
+        if (Slot(*(int *)(v11 + 4)) != (int)scriptObject) {
+            continue;
+        }
+        v21 = *(int *)(v11 + 8);
+        if ((int)str == v21 || (str != 0 && v21 != 0 && strcmp((const char *)((int)str), (const char *)(v21)) == 0)) {
+            {
+                {
+                    if (a3 != 0) {
+                        *(int *)a3 = Slot(v5.m[1]);
+                    }
+        if (a3 != 0) {
+        }
+        return v11; }
+        }}
+    }
+    if (a3 != 0) {
+        *(int *)a3 = -1;
+    }
+    return 0;
 }
 
 // EScriptVM::KillAllTimers(EScriptObject*)
@@ -2867,7 +3036,7 @@ int EScriptVM::RemoveScript(EScriptObject *scriptObject, bool a1)
         v26 = GetThreadFromIndex(*(unsigned char *)((int)scriptObject + 31));
         *(unsigned char *)((int)scriptObject + 31) = 0;
         ((Unk *)v26)->Func_005ca870();
-        ReturnFreeThread((EScriptThread *)v26);
+        ReturnFreeThread(v26);
     }
     return ((GameApp *)g_78bc20)->DelayedDelete_004fa240(scriptObject);
 }
@@ -4492,6 +4661,96 @@ unsigned char EScriptVM::GetTableArray_005d3bb0(EScriptObject *scriptObject, con
     }
     Func_006aef40(m_8, v5);  // lua_settop
     return v11;
+}
+
+inline void EScriptVM::Part_005d3e20_1(int &a100, int a101)
+{
+    int v21;
+    int v11;
+    int v5;
+    v21 = (int)&a100;
+    v11 = a101;
+    v5 = *(int *)v21;
+    *(int *)v21 = *(int *)*(int *)v21;
+}
+
+inline void EScriptVM::Part_005d3e20_2(int &a100, int a101)
+{
+    int v21;
+    int v11;
+    int v5;
+    v21 = (int)&a100;
+    v11 = a101;
+    v5 = *(int *)v21;
+    *(int *)v21 = *(int *)*(int *)v21;
+}
+
+inline void EScriptVM::Part_005d3e20_3(int a100)
+{
+    int v5;
+    v5 = *(int *)a100;
+}
+
+inline void EScriptVM::Part_005d3e20_5(int &a100, int a101)
+{
+    int v21;
+    int v11;
+    int v5;
+    v21 = (int)&a100;
+    v11 = a101;
+    v5 = *(int *)v21;
+    *(int *)v21 = *(int *)*(int *)v21;
+}
+
+inline void EScriptVM::Part_005d3e20_5(int &a100, int &a101, int a102)
+{
+    int v11;
+    int v5;
+    a100 = ((EScriptObject *)Slot(*(int *)(a101 + 8)))->GetName();
+    v11 = (int)&a101;
+    v5 = a102;
+    Part_005d3e20_3(v11);
+    *(int *)v11 = *(int *)*(int *)v11;
+}
+
+// EScriptVM::DebugDumpDupeLSOs()
+int EScriptVM::DebugDumpDupeLSOs()
+{
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    S24 v5;
+
+    ((EListBase *)&v5)->Construct(1);
+    v21 = (int)this + 0x114;
+    Space<12>();
+    v11 = !K(0) ? (int)Enum(*(int *)(v21 + 16)) : (int)Enum(*(int *)(v21 + 20));
+    for (; Bool((int)(v11 != 0)); Part_005d3e20_1(v11, v21)) {
+        ((EListBase *)&v5)->AddTail_006a5300((void *)(Slot(*(int *)(v11 + 8))));
+    }
+    v28 = (int)&v5;
+    v26 = !K(0) ? (int)Enum(*(int *)(v28 + 16)) : (int)Enum(*(int *)(v28 + 20));
+    for (; Bool((int)(v26 != 0)); Part_005d3e20_2(v26, v28)) {
+        v39 = ((EScriptObject *)Slot(*(int *)(v26 + 8)))->GetName();
+        Next(v26, v28);
+        if (Bool((int)(v26 != 0))) {
+            v45 = 0;
+            v70 = v28;
+            v59 = v26;
+            for (; Bool((int)(v59 != 0)); Part_005d3e20_5(v59, v70)) {
+                if (strcmp((const char *)(v39), (const char *)(((EScriptObject *)Slot(*(int *)(v59 + 8)))->GetName())) == 0) {
+                    v45 = v45 + 1;
+                }
+            }
+        }
+    }
+    ((EListBase *)&v5)->RemoveAll();
+    return ((EListBase *)&v5)->Destruct();
 }
 
 void Class_005d40b0::Func_005d40b0(int a0, int a1)

@@ -174,7 +174,7 @@ public:
 class ESkeleton : public Unk {
 public:
     int AddSkelAnim(ESkelAnim *);
-    int EnsureSpaceForAnims(unsigned int, unsigned int, const char *);
+    bool EnsureSpaceForAnims(unsigned int, unsigned int, const char *);
     int Transform();
     int removeInactiveSkelAnims();
 };

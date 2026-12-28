@@ -20,6 +20,7 @@ struct S256 { int m[64]; };
 struct S260 { int m[65]; };
 struct S264 { int m[66]; };
 struct S296 { int m[74]; };
+struct S300 { int m[75]; };
 struct S304 { int m[76]; };
 struct S500 { int m[125]; };
 struct S504 { int m[126]; };
@@ -56,8 +57,18 @@ struct D_0064f590 {
     void operator delete(void *p) { _aligned_free(p); }
 };
 
+struct D_00654310 {
+    ~D_00654310();
+    void operator delete(void *p) { _aligned_free(p); }
+};
+
 struct D_006570d0 {
     ~D_006570d0();
+    void operator delete(void *p) { _aligned_free(p); }
+};
+
+struct D_0065b990 {
+    ~D_0065b990();
     void operator delete(void *p) { _aligned_free(p); }
 };
 
@@ -91,6 +102,18 @@ struct V3_i {
     virtual void v1();
     virtual void v2();
     virtual int Call();
+};
+struct V3_isi {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual int Call(const char *, int);
+};
+struct V3_iii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual int Call(int, int);
 };
 struct V4_i {
     virtual void v0();
@@ -556,7 +579,9 @@ struct Unk {
     int Func_0040ba30(const char *, int);
     int Func_0040ba30(int, int);
     int Func_0040bb00();
+    int Func_004202b0(int, int);
     int Func_00426da0(int);
+    int Func_00426fa0();
     int Func_0042b7d0(int, int);
     int Func_0043b710(int, int);
     int Func_0043b780();
@@ -571,6 +596,7 @@ struct Unk {
     float Func_0052bdd0();
     int Func_0052be20(int);
     int Func_00536a40();
+    int Func_00649830(int, int, int);
     int Func_0064f590();
     int Func_00651790(int);
     int Func_006517e0();
@@ -582,6 +608,7 @@ struct Unk {
     int Func_00653060();
     int Func_00653340();
     int Func_00653c80();
+    int Func_006541b0();
     int Func_00654310();
     void Func_00655480(float);
     unsigned char Func_00655540();
@@ -598,10 +625,12 @@ struct Unk {
     int Func_00657190();
     int Func_00657ab0(const char *);
     int Func_00658280();
+    int Func_00659730();
     int Func_00659fa0();
     int Func_0065b990();
     int Func_0065cf80();
     int Func_00662d10(float);
+    int Func_006635c0(int, int);
     int Func_006635c0(int, unsigned char);
     int Func_00663630();
     int Func_00663680(int);
@@ -917,6 +946,11 @@ public:
     unsigned char m_130;
 };
 
+class EFile : public Unk {
+public:
+    int ReadAndAlloc_006a9760(EArray<unsigned char> &);
+};
+
 class EFileManager : public Unk {
 public:
     int GetDirectory(int, const char *, const char *, int);
@@ -956,8 +990,10 @@ public:
 
 class ELevelPage : public Unk {
 public:
+    int AddLevelToPreferences(char *a0);
     int Construct();
     int initLevelDirectory();
+    void setupLastPlayedLevelPrefs();
     void addSpecifiedLevelsToList(ELevelSeparator *levelSeparator, int a1);
     void freeLevelSeparatorMem();
     int Shutdown();
@@ -972,7 +1008,7 @@ public:
     void ItemSelected();
     int GoBack();
     int RefreshLevelMenu();
-    int setupLastPlayedLevelPrefs();
+    void Part_00659730_9(int v190, int src);
     int Part_00659fa0_1(int a100);
 
     int m_0;
@@ -1031,7 +1067,7 @@ public:
     bool HasSpaceForSaveGame(unsigned int *);
     int InitDemoProfile();
     int ShowHardDriveErrorSaveGame(unsigned int);
-    int WriteProfileOptionsToFile(int, EGameOptions *);
+    int WriteProfileOptionsToFile(int, int);
     int initProfileInfo(int);
 };
 
@@ -1120,6 +1156,7 @@ public:
     void ShowSaveWarning(bool a0);
     void StartUp(EMenuPage *menuPage);
     float RenderFlipBubbleBackground(unsigned char a0, float a1, float a2, int a3, int a4, int a5, unsigned char a6, int a7);
+    float RenderGraphPaperBackground(float a0, float a1, int a2, int a3, int a4, int a5, unsigned char a6, unsigned char a7, int a8, int a9);
     void Activate();
     float GetMenuTextAlpha();
     float RenderBubbleBackground(float a0, float a1, float a2, float a3, int a4, unsigned char a5);
@@ -1127,6 +1164,7 @@ public:
     void SetParentName(const char *str);
     int ShowSaveWarning(int);
     int StartUp(int);
+    void St2_006565e0(float *p, float a, float b);
 
     int m_0;
     char pad4[0x10];
@@ -1200,6 +1238,7 @@ public:
 class EOfficialLevelsPage : public Unk {
 public:
     int Construct();
+    int Shutdown();
     void ResetMenuSelection();
     void IncrementMenuSelectionRow();
     void DecrementMenuSelectionRow();
@@ -1214,6 +1253,7 @@ public:
     void ExpandMenu();
     int ItemSelected();
     int GoBack();
+    int Part_0065b8b0_9(int v39);
 
     int m_0;
     char pad4[0x78];
@@ -1416,6 +1456,7 @@ public:
     void DebugIncrementColumnSelection();
     void DebugDecrementColumnSelection();
     void OffScreenRender(const Input *input);
+    void Shutdown();
     void UpdateMouseSelection();
     void ClearMouseSelection();
     bool ItemSelected(bool a0, bool a1);
@@ -1435,8 +1476,9 @@ public:
     void StartGame();
     void DrawMouseCursor(unsigned int a0);
     int DrawMouseCursor(int);
-    int Shutdown();
     int ToggleInGameMenu();
+    int Dl_006541b0(int p);
+    void Part_006541b0_2();
 
     int m_0;
     char pad4[0x14];
@@ -2050,7 +2092,7 @@ int Class_00653060::Func_00653060()
     int v11;
     S32 v5;
 
-    ((EUIMenu *)this)->Shutdown();
+    Func_006541b0();  // EUIMenu::Shutdown()
     ((EListBase *)((int)this + 0x190))->Destruct();
     v11 = (int)this + 124;
     ((Unk *)v11)->Func_00536a40();
@@ -2416,6 +2458,47 @@ void EUIMenu::OffScreenRender(const Input *input)
 {
     if (m_0 == 1) {
         ((EInGamePage *)m_1d0)->OffscreenRender(input);
+    }
+}
+
+__forceinline int EUIMenu::Dl_006541b0(int p)
+{
+    ((EListBase *)(p + 0x134))->Destruct();
+    if ((K(1) & 1)) {
+        _aligned_free((void *)p);
+    }
+    return p;
+}
+
+__forceinline void EUIMenu::Part_006541b0_2()
+{
+    int v5;
+    v5 = Slot(m_1cc);
+    v5 != 0 ? Dl_006541b0(v5) : 0;
+}
+
+// EUIMenu::Shutdown()
+void EUIMenu::Shutdown()
+{
+    int v46;
+
+    ((EListBase *)((int)this + 0x190))->RemoveAll();
+    if (m_1c8 != 0) {
+        ((V2_i *)m_1c8)->Call();
+        v46 = m_1c8;
+        _aligned_free((void *)v46);
+        m_1c8 = 0;
+    }
+    if (m_1d0 != 0) {
+        ((V2_i *)m_1d0)->Call();
+        delete (D_00654310 *)m_1d0;
+        m_1d0 = 0;
+    }
+    if (m_1cc != 0) {
+        ((V2_i *)m_1cc)->Call();
+        Part_006541b0_2();
+        Space<16>();
+        m_1cc = 0;
     }
 }
 
@@ -3021,6 +3104,90 @@ float EMenuPage::RenderFlipBubbleBackground(unsigned char a0, float a1, float a2
     return v11;
 }
 
+struct Ar6565e0 { float x, y; Ar6565e0() {} };
+
+inline void EMenuPage::St2_006565e0(float *p, float a, float b)
+{
+    p[0] = a;
+    p[1] = b;
+}
+
+// EMenuPage::RenderGraphPaperBackground(EVec2, EVec2&, float&, EVec2&, unsigned int, bool, bool, unsigned int, EVec4*)
+float EMenuPage::RenderGraphPaperBackground(float a0, float a1, int a2, int a3, int a4, int a5, unsigned char a6, unsigned char a7, int a8, int a9)
+{
+    float v48;
+    float v46;
+    int v209;
+    float v205;
+    float v201;
+    float v176;
+    float v172;
+    float v167;
+    float v163;
+    float v127;
+    float v123;
+    float v88;
+    float v52;
+    int v216;
+    int v212;
+    int v189;
+    float v185;
+    float v181;
+    float v137;
+
+    v216 = a8 != 0 ? a8 : *(int *)(g_78bc20 + 0x89e0);
+    v209 = 0x12c;
+    v181 = 0.0f;
+    v137 = 0.0f;
+    m_11c = m_11c + RetF(*(float *)(g_78bc20 + 0x14c) * 1e+03f);
+    v137 = m_11c / 3e+02f;
+    if (v137 > 1.0f) {
+        v137 = 1.0f;
+        m_11c = 3e+02f;
+    }
+    Ar6565e0 v133[4];
+    v167 = v137 * 1.8e+02f + -1.8e+02f;
+    if (a6) {
+        v133[0].x = 3e+02f;
+        v133[0].y = 6.5e+02f;
+        St2_006565e0(&v133[1].x, 8e+01f, 4.6e+02f);
+        St2_006565e0(&v133[2].x, 1.2e+02f, 3.8e+02f);
+        *(S8 *)&v133[3].x = *(S8 *)a2;
+    } else {
+        *(S8 *)&v133[0].x = *(S8 *)a2;
+        St2_006565e0(&v133[1].x, 1.6e+02f, 3.8e+02f);
+        St2_006565e0(&v133[2].x, 8e+01f, 4.6e+02f);
+        St2_006565e0(&v133[3].x, 1.2e+02f, 6.5e+02f);
+        v167 = v137 * -1.8e+02f + 1.8e+02f;
+    }
+    Func_00651990((int)&v48, v137, (int)&v133[0].x, (int)&v133[1].x, (int)&v133[2].x, (int)&v133[3].x);
+    v163 = 1.0f;
+    v127 = 1.0f;
+    v123 = 1.0f;
+    v88 = 1.0f;
+    if (a9 != 0) {
+        *(S16 *)&v163 = *(S16 *)a9;
+    }
+    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetTextureDimensions(v216, *(unsigned int *)&v212, *(unsigned int *)&v189);
+    v52 = (float)(unsigned int)v212;
+    v185 = (float)(unsigned int)v189;
+    v205 = v52 / 2.0f;
+    v201 = v185 / 2.0f;
+    v176 = KD(a0) / v52;
+    v172 = KD(a1) / v185;
+    if (a7) {
+        v48 = v48 - v205;
+        v46 = v46 - v201;
+    }
+    ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(v216, v48, v46, a5, (const EBox2 *)&g_7915fc_c, (const EVec4 *)&v163, (const EVec2 *)&v205, (const EVec2 *)&v176, v167, 0, 0, 0, 0);
+    *(S8 *)a2 = *(S8 *)&v48;
+    *(float *)a3 = v167;
+    UNUSED(K(1));
+    UNUSED(a4);
+    *(EVec2 *)a4 = *(EVec2 *)&v48 + *(EVec2 *)&v205;
+    return v137;
+}
+
 // EMenuPage::Activate()
 void EMenuPage::Activate()
 {
@@ -3170,9 +3337,9 @@ int EMainPage::ResetAllMenuSelection()
     return ((V15_i *)m_158)->Call();
 }
 
-struct Del_00656ea0_1
+struct Del1_00656ea0
 {
-    ~Del_00656ea0_1()
+    ~Del1_00656ea0()
     {
         int v26;
         v26 = (int)this + 0x134;
@@ -3182,9 +3349,9 @@ struct Del_00656ea0_1
     void operator delete(void *p) { _aligned_free(p); }
 };
 
-struct Del_00656ea0_2
+struct Del2_00656ea0
 {
-    ~Del_00656ea0_2()
+    ~Del2_00656ea0()
     {
         int v28;
         v28 = (int)this + 0x138;
@@ -3200,7 +3367,7 @@ void EMainPage::Shutdown()
     ((EListBase *)((int)this + 0x134))->RemoveAll();
     if (m_158 != 0) {
         ((V2_i *)m_158)->Call();
-        delete (Del_00656ea0_1 *)m_158;
+        delete (Del1_00656ea0 *)m_158;
         m_158 = 0;
     }
     if (m_150 != 0) {
@@ -3216,7 +3383,7 @@ void EMainPage::Shutdown()
     if (m_154 != 0) {
         ((V2_i *)m_154)->Call();
         Space<48>();
-        delete (Del_00656ea0_2 *)m_154;
+        delete (Del2_00656ea0 *)m_154;
     }
 }
 
@@ -3689,6 +3856,60 @@ void EMainPage::DecrementTabSelectionColumn()
     }
 }
 
+// ELevelPage::AddLevelToPreferences(char*)
+int ELevelPage::AddLevelToPreferences(char *a0)
+{
+    int v91;
+    int v83;
+    unsigned char v70;
+    int v59;
+    S8 v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    S304 v5;
+
+    v21 = (int)"LastPlayedLevels.txt";
+    _snprintf((char *)(int)&v5, 0x12c, "%s.plb", (int)a0);
+    *(char *)((char *)&v5 + 299) = 0;
+    v11 = ((V0_iiii *)g_781d90)->Call(v21, 0x400, 4);
+    if (v11 != 0) {
+        ((Unk *)&v45)->Func_004202b0(0, 0);
+        ((EFile *)v11)->ReadAndAlloc_006a9760(*(EArray<unsigned char> *)&v45);
+        ((V1_i *)v11)->Call();
+        v70 = 0;
+        v83 = ((Unk *)&v45)->Func_00408bc0(1, 1, 0);
+        (v91 = v39 + v83) ? (*(unsigned char *)v91 = v70, v91) : 0;
+        v26 = v39;
+        v28 = 0;
+        v11 = ((V0_iiii *)g_781d90)->Call(v21, 0xb00, 4);
+        if (v11 != 0) {
+            ((V3_iii *)v11)->Call((int)&v5, K(1) * K((int)strlen((const char *)(int)&v5)));
+            ((V3_isi *)v11)->Call("\n", K(1) * K(1));
+            v59 = 1;
+            for (; (v28 = Func_006638e0((int)&v26)) && v59 < 3; ) {
+                if (_stricmp((const char *)v28, (const char *)(int)&v5)) {
+                    ((V3_iii *)v11)->Call(v28, K(1) * K((int)strlen((const char *)v28)));
+                    ((V3_isi *)v11)->Call("\n", K(1) * K(1));
+                    Space<28>();
+                    v59 = v59 + 1;
+                }
+            }
+            ((V1_i *)v11)->Call();
+        }
+        ((Unk *)&v45)->Func_00426fa0();
+        return ((Unk *)&v45)->Func_00408960(0, 0);
+    }
+    v11 = ((V0_iiii *)g_781d90)->Call(v21, 0xb00, 4);
+    if (v11 != 0) {
+        ((V3_iii *)v11)->Call((int)&v5, K(1) * K((int)strlen((const char *)(int)&v5)));
+        ((V3_isi *)v11)->Call("\n", K(1) * K(1));
+        ((V1_i *)v11)->Call();
+    }
+}
+
 // ELevelPage::ELevelPage()
 int ELevelPage::Construct()
 {
@@ -3719,6 +3940,110 @@ int ELevelPage::Construct()
 int ELevelPage::initLevelDirectory()
 {
     return RefreshLevelMenu();
+}
+
+inline void ELevelPage::Part_00659730_9(int v190, int src)
+{
+    int v148;
+    int v144;
+    v144 = ((Unk *)v190)->Func_00649830(0x100, 0, 1);
+    (v148 = (v144 << 8) + *(int *)(v190 + 8)) ? (memcpy((void *)v148, (void *)src, 256), v148) : 0;
+}
+
+// ELevelPage::setupLastPlayedLevelPrefs()
+void ELevelPage::setupLastPlayedLevelPrefs()
+{
+    int v240;
+    int v156;
+    int v152;
+    int v118;
+    int v114;
+    int v110;
+    unsigned char v67;
+    unsigned char v58;
+    unsigned char v56;
+    unsigned char v54;
+    int v48;
+    S8 v46;
+    S4 v209;
+    S12 v205;
+    int v201;
+    int v176;
+    S256 v172;
+    S256 v167;
+    int v163;
+    int v127;
+    int v123;
+    S8 v88;
+    int v52;
+    int v181;
+    int v137;
+    int v133;
+    S8 v31;
+    int v25;
+    int v12;
+    int v7;
+
+    v152 = (int)this + 0x144;
+    if (K(1)) {
+        v118 = 0;
+        for (; (unsigned int)v118 < ((unsigned int)*(int *)v152 >> 5 & 0x7ffffff); v118 = v118 + 1) {
+        }
+    }
+    ((Unk *)v152)->Func_00408960(0x100, 0);
+    v12 = (int)"LastPlayedLevels.txt";
+    v7 = ((V0_iiii *)g_781d90)->Call(v12, 0x400, 4);
+    if (v7 != 0) {
+        ((Unk *)&v88)->Func_0042b7d0(0, 0);
+        v52 = 0;
+        ((EFile *)v7)->ReadAndAlloc_006a9760(*(EArray<unsigned char> *)&v88);
+        ((V1_i *)v7)->Call();
+        v54 = 0;
+        v156 = ((Unk *)&v88)->Func_00408bc0(1, 1, 0);
+        (v240 = v52 + v156) ? (*(unsigned char *)v240 = v54, v240) : 0;
+        v133 = v52;
+        ((Unk *)&v31)->Func_006635c0(0, 0);
+        v181 = 0;
+        while ((v137 = Func_006638e0((int)&v133)) != 0 && v181 < 3) {
+            v127 = strlen((const char *)v137);
+            v110 = (int)_aligned_malloc(v127 + 1, 16);
+            v123 = v110;
+            (int)strncpy((char *)v123, (const char *)v137, v127 + 1);
+            *(unsigned char *)(v123 + v127) = 0;
+            ((List<int> *)&v31)->Add(v123);
+            v181 = v181 + 1;
+        }
+        v163 = v181 - 1;
+        for (; v163 > -1; v163 = v163 - 1) {
+            (*(unsigned char *)&v172) = 0;
+            (*(unsigned char *)((int)&v172 + 255)) = 0;
+            (int)strncpy((char *)(int)&v172, (const char *)*(int *)IxB<8, 4>((int)&v31, v163), 255);
+            *(char *)((char *)&v172 + 254) = 0;
+            _snprintf((char *)(int)&v167, 255, "workresource\\levels\\%s", (int)&v172);
+            *(char *)((char *)&v167 + 254) = 0;
+            v176 = ((V0_iiii *)g_781d90)->Call((int)&v167, 0x400, 0);
+            v201 = 0;
+            if (v176 != 0) {
+                *(__int64 *)&v46 = ((V6__ *)v176)->Call();
+                FileTimeToSystemTime((int)&v46, (int)&v209);
+                v201 = m_262 - (*(unsigned short *)((int)&v209 + 2));
+                ((V1_i *)v176)->Call();
+            }
+            (*(unsigned char *)((int)&v172 + 255)) = v201 > 3;
+            Part_00659730_9((int)this + 0x144, (int)&v172);
+        }
+        v48 = 0;
+        for (; (unsigned int)v48 < ((unsigned int)(*(int *)&v31) >> 5 & 0x7ffffff); v48 = v48 + 1) {
+            v114 = *(int *)IxB<8, 4>((int)&v31, v48);
+            _aligned_free((void *)v114);
+        }
+        ((Unk *)&v31)->Func_00663630();
+        ((Unk *)&v31)->Func_00663630();
+        ((Unk *)&v31)->Func_00408960(0, 0);
+        ((Unk *)&v88)->Func_00426fa0();
+        ((Unk *)&v88)->Func_00408960(0, 0);
+        Space<36>();
+    }
 }
 
 int Func_00659d00(int a0, int a1)
@@ -4266,7 +4591,7 @@ void ELevelPage::StartUp(EMenuPage *menuPage)
 int ELevelPage::ReInit()
 {
     m_f4 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture("Workresource\\Textures\\MenuUi\\LoadScreen_right.tga", 0, 0);
-    return setupLastPlayedLevelPrefs();
+    return Func_00659730();  // ELevelPage::setupLastPlayedLevelPrefs()
 }
 
 // ELevelPage::ItemSelected()
@@ -4318,6 +4643,34 @@ int EOfficialLevelsPage::Construct()
     m_144 = 0;
     m_140 = 0.0f;
     return (int)this;
+}
+
+inline int EOfficialLevelsPage::Part_0065b8b0_9(int v39)
+{
+    int v26;
+    Space<24>();
+    if (K(1)) {
+        v26 = 0;
+        for (; (unsigned int)v26 < ((unsigned int)*(int *)v39 >> 5 & 0x7ffffff); v26 = v26 + 1) {
+        }
+    }
+    return ((Unk *)v39)->Func_00408960(4, 0);
+}
+
+// EOfficialLevelsPage::Shutdown()
+int EOfficialLevelsPage::Shutdown()
+{
+    int v48;
+    int v46;
+
+    v46 = 0;
+    for (; (unsigned int)v46 < ((unsigned int)m_134 >> 5 & 0x7ffffff); v46 = v46 + 1) {
+        v48 = ((int *)m_13c)[v46];
+        delete (D_0065b990 *)v48;
+        v48 = 0;
+    }
+    Space<16>();
+    return Part_0065b8b0_9((int)this + 0x134);
 }
 
 int Class_00407c90::Func_0065b990()
@@ -5349,7 +5702,7 @@ int ESoundPage::SaveCurrentProfileOptions()
     v11 = *(int *)(g_78bc20 + 0x8c80);
     v5 = (int)&((S5924 *)(v11 + 32))[*(int *)(v11 + 12)];
     v21 = *(int *)(g_78bc20 + 0x8c80);
-    return ((ELoadSaveGame *)v21)->WriteProfileOptionsToFile(*(int *)(v21 + 12), (EGameOptions *)v5);
+    return ((ELoadSaveGame *)v21)->WriteProfileOptionsToFile(*(int *)(v21 + 12), v5);
 }
 
 // ESoundPage::GoBack()
@@ -5690,7 +6043,7 @@ int ECameraPage::GoBack()
     v11 = *(int *)(g_78bc20 + 0x8c80);
     v5 = (int)&((S5924 *)(v11 + 32))[*(int *)(v11 + 12)];
     v21 = *(int *)(g_78bc20 + 0x8c80);
-    ((ELoadSaveGame *)v21)->WriteProfileOptionsToFile(*(int *)(v21 + 12), (EGameOptions *)v5);
+    ((ELoadSaveGame *)v21)->WriteProfileOptionsToFile(*(int *)(v21 + 12), v5);
     if (!m_fc) {
         m_fc = 1;
         m_120 = 0.0f;
@@ -5845,7 +6198,7 @@ int EControllerPage::GoBack()
     v11 = *(int *)(g_78bc20 + 0x8c80);
     v5 = (int)&((S5924 *)(v11 + 32))[*(int *)(v11 + 12)];
     v21 = *(int *)(g_78bc20 + 0x8c80);
-    ((ELoadSaveGame *)v21)->WriteProfileOptionsToFile(*(int *)(v21 + 12), (EGameOptions *)v5);
+    ((ELoadSaveGame *)v21)->WriteProfileOptionsToFile(*(int *)(v21 + 12), v5);
     if (!m_fc) {
         m_fc = 1;
         m_120 = 0.0f;

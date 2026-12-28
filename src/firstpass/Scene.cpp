@@ -4,14 +4,23 @@
 
 struct S12 { int m[3]; };
 struct S16 { int m[4]; };
+struct S264 { int m[66]; };
+
+struct N4 {
+    char m[4];
+    void *operator new[](unsigned int size) { return _aligned_malloc(size, 16); }
+    void *operator new[](size_t size, Heap *heap) { return (void *)heap->Func_00408ca0(size, 0); }
+};
 
 // globals, named after their address
 extern S16 g_791508_v4;
 extern char g_703630_c;
 extern char g_703640_c;
 extern char g_703650_c;
+extern char g_795870_c;
 extern int g_781d90;
 extern int g_78bc20;
+extern int g_795868;
 
 struct D_0041c720 {
     ~D_0041c720();
@@ -20,6 +29,11 @@ struct D_0041c720 {
 
 struct D_0045b110 {
     ~D_0045b110();
+    void operator delete(void *p) { _aligned_free(p); }
+};
+
+struct D_0047ae80 {
+    ~D_0047ae80();
     void operator delete(void *p) { _aligned_free(p); }
 };
 
@@ -33,9 +47,31 @@ struct D_004896e0 {
     void operator delete(void *p) { _aligned_free(p); }
 };
 
+// classes that are only known from new, the number is the size
+struct Q_0045ac00_128 {
+    Q_0045ac00_128();
+    void *operator new(size_t size) { return _aligned_malloc(size, 16); }
+    char m[128];
+};
+
+struct Q_004896a0_44 {
+    Q_004896a0_44();
+    void *operator new(size_t size) { return _aligned_malloc(size, 16); }
+    char m[44];
+};
+
 // virtual functions of classes that are not known yet, the number is the slot in the vtable
 struct V0_iiii {
     virtual int Call(int, int, int);
+};
+struct V1_i {
+    virtual void v0();
+    virtual int Call();
+};
+struct V2_iii {
+    virtual void v0();
+    virtual void v1();
+    virtual int Call(int, int);
 };
 struct V18_i {
     virtual void v0();
@@ -59,14 +95,24 @@ struct V18_i {
     virtual int Call();
 };
 
+extern "C" __declspec(dllimport) int __stdcall TlsGetValue(int);
+
 // member functions of any class
 struct Unk {
+    int Func_00408960(int, int);
+    int Func_00408d40(int);
+    int Func_00408db0();
+    int Func_0040aeb0(int, int);
+    int Func_0040afb0();
     int Func_0047b130();
     bool Func_0047c5f0(int);
+    int Func_00482a00(int, int);
     bool Func_00489a30();
     int Func_004fa580(int);
+    int Func_005d40b0(int, int);
 };
 
+int Func_0040a7c0(int, int, const char *, ...);
 int Func_006a6e10(int, int);
 int Func_006a6e30(int, int, int);
 
@@ -82,6 +128,9 @@ public:
     int Construct(EScene *, ECollisionManager *);
     int Destruct();
     int FindMesh(const char *);
+    unsigned char LoadDomain_0041ee40(EFileReader &, DATATYPE);
+    unsigned char LoadDomain_0041f070(const char *, DATATYPE);
+    bool Read(int, int, int, int, int);
     int RequestRender(int);
 };
 
@@ -92,6 +141,7 @@ public:
 
 class EGameTextureManager : public Unk {
 public:
+    int AddTexture(const char *, unsigned int, EBitmap *);
     int PurgeTextures(int);
 };
 
@@ -100,12 +150,17 @@ public:
     int AddTail_006a5300(void *);
     int Construct(int);
     int Destruct();
+    int FindIndex(unsigned int);
+    int RemoveAll();
     int RemoveTail();
 };
 
 class ENavMesh : public Unk {
 public:
+    int Construct_0045ac00();
     int Destruct();
+    bool Read(EFileReader &, unsigned int, int);
+    int SetMesh(EMesh *);
 };
 
 class EScene : public Unk {
@@ -117,11 +172,12 @@ public:
     int AddRuntimeReferenceToList(EDomain *domain, char *a1);
     void SwapDomainsInRuntimeReferences(EDomain *domain, EDomain *domain2);
     unsigned char LoadSceneInto_0047b8e0(EDomain *domain, const char *str, bool a2, DATATYPE a3);
+    unsigned char LoadSceneInto_0047b980(EDomain *domain, EFileReader &fileReader, bool a2, DATATYPE a3);
     int RequestRender(RENDERMODE a0, int a1);
     void Update(float a0, float a1);
     int FindMesh(const char *str);
     int GetNavMesh();
-    bool LoadSceneInto_0047b980(int, int, int, int);
+    unsigned char LoadSceneInto_0047b980(int, int, int, int);
     int SetMotionBlurState(int, float);
     void Part_0047b130_1();
     void Part_0047b130_2();
@@ -225,9 +281,16 @@ public:
     int m_4;
 };
 
+class EStream : public Unk {
+public:
+    int StreamString_4b(char *, int);
+};
+
 class EVisibilityTree : public Unk {
 public:
+    int Construct();
     int Destruct();
+    bool Read(EStream &);
 };
 
 class GameApp : public Unk {
@@ -601,6 +664,149 @@ unsigned char EScene::LoadSceneInto_0047b8e0(EDomain *domain, const char *str, b
     v94 = LoadSceneInto_0047b980((int)domain, (int)&v93, a2, (int)a3);
     ((EFileStream *)&v93)->Destruct();
     return v94;
+}
+
+struct Lk47b980 {
+    int m[3];
+    ~Lk47b980() { ((Unk *)this)->Func_00408db0(); }
+};
+
+// EScene::LoadSceneInto(EDomain*, EFileReader&, bool, DATATYPE)
+unsigned char EScene::LoadSceneInto_0047b980(EDomain *domain, EFileReader &fileReader, bool a2, DATATYPE a3)
+{
+    S12 v240;
+    int v156;
+    int v152;
+    int v118;
+    int v114;
+    int v110;
+    int v67;
+    unsigned char v58;
+    unsigned char v56;
+    unsigned char v54;
+    unsigned char v48;
+    S264 v46;
+    int v209;
+    int v205;
+    int v201;
+    int v176;
+    Lk47b980 v172;
+    int v163;
+    unsigned char v127;
+    unsigned char v123;
+    unsigned char v88;
+    unsigned char v52;
+    int v185;
+    unsigned char v181;
+    unsigned char v137;
+    unsigned char v133;
+    unsigned char v31;
+    int v25;
+    int v12;
+    int v7;
+
+    ((Unk *)&v172)->Func_00408d40((int)Enum(CurHeap()));
+    m_188 = m_188 + 1;
+    v52 = m_15f;
+    v31 = 1;
+    Space<4>();
+    ((Unk *)&fileReader)->Func_0040aeb0((int)&v12, 4);  // EFileReader::ReadBytes
+    if (v12 != 0x50535943) {
+        v31 = 0;
+    } else {
+        ((Unk *)&fileReader)->Func_0040aeb0((int)&v25, 4);  // EFileReader::ReadBytes
+        *(int *)((int)&fileReader + 8) = Slot(v25);
+        if ((unsigned int)v25 < 0x13d || (unsigned int)v25 > 0x13f) {
+            ((Unk *)(g_78bc20 + 0x9a34))->Func_005d40b0(Slot(*(int *)(K(Func_0040a7c0((int)&v240, 0, "%s: unsupported plb version %#04x (require %#04x - %#04x)", ((V1_i *)&fileReader)->Call(), v25, 0x13d, 0x13f)) + 8)), 0);
+            ((Unk *)&v240)->Func_0040afb0();
+            ((Unk *)&v240)->Func_00408960(0, 0);
+            v31 = 0;
+        } else {
+            ((V2_iii *)&fileReader)->Call((int)&v163, K(4) * K(1));
+            if (v163 != 0) {
+                if (m_4 != 0) {
+                    ((V1_i *)&fileReader)->Call();
+                } else {
+                    m_4 = v163;
+                }
+            }
+            ((Unk *)&fileReader)->Func_0040aeb0((int)&v7, 4);  // EFileReader::ReadBytes
+            v185 = ((int)new ((Heap *)CurHeap()) N4[v7]);
+            v205 = 0;
+            for (; v205 < v7; v205 = v205 + 1) {
+                ((EStream *)&fileReader)->StreamString_4b((char *)&v46, 0x104);
+                ((V2_iii *)&fileReader)->Call((int)&v54, K(1) * K(1));
+                ((V2_iii *)&fileReader)->Call((int)&v48, K(1) * K(1));
+                v209 = 0;
+                if ((int)a3 == 1) {
+                    v209 = v209 | 0x10001;
+                } else {
+                    if ((int)a3 == 2) {
+                        v209 = v209 | 0x20000;
+                    } else {
+                        if ((int)a3 == 3) {
+                            v209 = v209 | 0x30000;
+                        } else {
+                            if ((int)a3 == 4) {
+                                v209 = v209 | 0x40000;
+                            }
+                        }
+                    }
+                }
+                if (v54) {
+                    v209 = v209 | 2;
+                }
+                if (!v48) {
+                    v209 = v209 | 16;
+                }
+                ((Unk *)*(int *)(g_78bc20 + 0x19c))->Func_00482a00((int)&v46, ((V1_i *)&fileReader)->Call());
+                ((int *)v185)[v205] = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture((const char *)&v46, v209, 0);
+            }
+            v201 = *(int *)((int)domain + 28);
+            if (!((EDomain *)domain)->Read((int)&fileReader, v25, v185, a2, (int)a3)) {
+                ((V1_i *)&fileReader)->Call();
+                v31 = 0;
+            } else {
+                ((Unk *)&fileReader)->Func_0040aeb0((int)&v176, 4);  // EFileReader::ReadBytes
+                if (v176 != 0) {
+                    v67 = ((EListBase *)((int)domain + 28))->FindIndex(v201);
+                    v110 = *(int *)(v67 + 8);
+                    *(int *)(v110 + 52) = (int)new Q_0045ac00_128();
+                    ((ENavMesh *)*(int *)(v110 + 52))->Read(fileReader, v25, v176);
+                    ((ENavMesh *)*(int *)(v110 + 52))->SetMesh((EMesh *)v110);
+                }
+                if ((v163 & 1)) {
+                    v114 = (int)new Q_004896a0_44();
+                    ((EVisibilityTree *)v114)->Read(*(EStream *)&fileReader);
+                    if (m_140 != 0) {
+                        ((V1_i *)&fileReader)->Call();
+                        delete (D_004896e0 *)v114;
+                    } else {
+                        m_140 = v114;
+                    }
+                }
+                if (m_188 == 1 && !v52) {
+                    m_15f = 1;
+                    v152 = (int)this + 0x16c;
+                    v118 = !K(0) ? (int)Enum(*(int *)(v152 + 16)) : (int)Enum(*(int *)(v152 + 20));
+                    for (; Bool((int)(v118 != 0)); Next(v118, v152)) {
+                        v156 = *(int *)(v118 + 8);
+                        if (m_160) {
+                            ((EDomain *)Slot(*(int *)v156))->LoadDomain_0041ee40(fileReader, a3);
+                        } else {
+                            ((EDomain *)Slot(*(int *)v156))->LoadDomain_0041f070((const char *)(K(*(int *)(v156 + 4))), a3);
+                        }
+                        delete (D_0047ae80 *)v156;
+                    }
+                    ((EListBase *)((int)this + 0x16c))->RemoveAll();
+                    m_15f = 0;
+                }
+            }
+        }
+    }
+    m_188 = m_188 - 1;
+    Space<8>();
+    return v31;
 }
 
 // EScene::RequestRender(RENDERMODE, int)

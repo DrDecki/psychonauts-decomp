@@ -16,6 +16,15 @@ struct S128 { int m[32]; };
 
 __declspec(align(16)) struct A64 { int m[16]; };
 
+struct NV2_32 {
+    NV2_32() {}
+    void *operator new[](size_t size) { return _aligned_malloc(size, 16); }
+    void *operator new[](size_t size, Heap *heap) { return (void *)heap->Func_00408ca0(size, 0); }
+    Vec0 v0;
+    Vec0 v1;
+    char m[8];
+};
+
 // globals, named after their address
 extern char g_7933e0_c;
 extern double g_703698_d;
@@ -150,6 +159,7 @@ public:
     int divideAndConquer(int a0, int a1, float a2, float a3, const EPositionCurveSegment &positionCurveSegment, const EVec3 &vec3, const EVec3 &vec3_2);
     void InitialiseLinearValues();
     bool SetExplicitParametricValues(float *a0, unsigned int a1);
+    void createGravityPath(int a0, const EVec3 &vec3, const EVec3 &vec3_2, float a3, float a4, const EVec3 &vec3_3);
     float getNearestPoint(const EVec3 &vec3);
     int GetMemUsage();
     int ExplicitEvaluationIncludingUpVector(unsigned int *, float, float, EVec3 *, EVec3 *, EVec3 *);
@@ -170,6 +180,7 @@ public:
 class EVec3 : public Unk {
 public:
     int Cross(int, int);
+    float Dot(const EVec3 &);
 };
 
 // EPositionCurveSegment::InitCatmullRom(EVec3 const*)
@@ -1064,6 +1075,58 @@ bool ESplinePath::SetExplicitParametricValues(float *a0, unsigned int a1)
         *(float *)(m_4 + (m_0 - 1) * 88 + 8) = 1.0f;
     }
     return true;
+}
+
+// ESplinePath::createGravityPath(int, EVec3 const&, EVec3 const&, float, float, EVec3 const&)
+void ESplinePath::createGravityPath(int a0, const EVec3 &vec3, const EVec3 &vec3_2, float a3, float a4, const EVec3 &vec3_3)
+{
+    int v93;
+    float v92;
+    float v91;
+    float v83;
+    S12 v70;
+    float v59;
+    float v45;
+    float v39;
+    S12 v28;
+    float v26;
+    float v21;
+    float v11;
+    int v5;
+
+    v93 = m_10;
+    _aligned_free((void *)v93);
+    m_c = a0;
+    m_10 = (int)new NV2_32[m_c];
+    v21 = (double)((EVec3 *)&vec3_2)->Dot(vec3_3) - ((EVec3 *)&vec3)->Dot(vec3_3);
+    ((Unk *)((Unk *)&vec3_2)->Func_00401e20((int)&Tm<12>(), (int)&vec3))->Func_00401e20((int)&v28, Func_004135c0((int)&Tm<12>(), v21, (int)&vec3_3));
+    v26 = ((Unk *)&v28)->Func_00413310();  // EVec3::Normalize
+    v45 = (v21 - a4 * a3 * a3 * 0.5f) / a3;
+    v11 = v26 / a3;
+    v39 = v45 / -a4;
+    v59 = v45 * v39 + a4 * 0.5f * v39 * v39;
+    v5 = 0;
+    v5 = 0;
+    for (; v5 < a0 - 1; v5 = v5 + 1) {
+        v83 = (float)v5 / (float)(a0 - 1);
+        v92 = v83 * a3;
+        *(S12 *)(m_10 + (v5 << 5) + 12) = *(S12 *)&vec3_3;
+        *(float *)(m_10 + (v5 << 5) + 24) = v83;
+        v91 = v45 * v92 + a4 * 0.5f * v92 * v92;
+        ((Unk *)((Unk *)&vec3)->Func_00401dc0((int)&Tm<12>(), Func_004135c0((int)&Tm<12>(), (float)(v92 * v11), (int)&v28)))->Func_00401dc0((int)&v70, Func_004135c0((int)&Tm<12>(), v91, (int)&vec3_3));
+        *(S12 *)(m_10 + (v5 << 5)) = *(S12 *)&v70;
+        if (v92 < v39) {
+            *(int *)(m_10 + (v5 << 5) + 28) = 0;
+        } else {
+            *(int *)(m_10 + (v5 << 5) + 28) = 1;
+        }
+    }
+    *(S12 *)(m_10 + (v5 << 5) + 12) = *(S12 *)&vec3_3;
+    *(float *)(m_10 + (v5 << 5) + 24) = 1.0f;
+    *(S12 *)(m_10 + (v5 << 5)) = *(S12 *)&vec3_2;
+    *(int *)(m_10 + (v5 << 5) + 28) = 1;
+    m_0 = 2;
+    Space<104>();
 }
 
 // ESplinePath::getNearestPoint(EVec3 const&)

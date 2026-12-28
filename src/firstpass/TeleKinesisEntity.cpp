@@ -32,6 +32,7 @@ extern float g_713998_f;
 extern float g_7139a0_f;
 extern float g_7139a8_f;
 extern float g_7139ac_f;
+extern float g_7139c8_f;
 extern float g_780db8_f;
 extern int g_77e9ec;
 extern int g_77ecfc;
@@ -138,6 +139,8 @@ struct Unk {
     float Func_00413310();
     float Func_004134e0();
     float Func_00413570();
+    int Func_004136d0(int, int);
+    int Func_004137f0(int, int);
     int Func_004156d0(int);
     int Func_00418c80(int, int, int, int);
     int Func_00418c90(int, int, int, int);
@@ -148,7 +151,9 @@ struct Unk {
     int Func_00430130();
     int Func_00433e50(int, int);
     int Func_00438e00(int, const char *);
+    int Func_00445e40(int);
     int Func_0046a200(int, int);
+    int Func_0046dd20(int, int, int);
     int Func_0046de70(int);
     int Func_00492b70(int);
     int Func_004d4cd0(int);
@@ -163,17 +168,25 @@ struct Unk {
     void Func_00608270();
     float Func_00608d00(int);
     int Func_00608d70();
+    int Func_0069ba90(int);
+    int Func_0069bbe0(int, int);
+    int Func_0069bdb0(int);
     int Func_006a0bc0(int, float);
 };
 
 float Func_00401850(int, int);
 int Func_004135c0(int, float, int);
+float Func_0042e1e0(float);
 bool Func_00564390(int);
 int Func_005cfee0(int, const char *, int, int, const char *, int);
 int Func_005cfee0(int, const char *, int, int, int);
 unsigned char Func_005fd150(int, int, int);
 void Func_00608cf0();
 int Func_00691e00(int, int);
+int Func_00692060(int, float);
+int Func_00692140(int, float);
+int Func_00692220(int, float);
+int Func_00692300(int, int);
 int Func_006932c0(int, int, int);
 
 class Class_005fdb10 : public Unk {
@@ -299,11 +312,13 @@ public:
 class EMat4 : public Unk {
 public:
     int GetRotation(int);
+    int ToEuler(int);
 };
 
 class EMesh : public Unk {
 public:
     int FindJoint(const char *);
+    int SetRotation_00439cc0(const EEuler &);
 };
 
 class EMeshEntity : public Unk {
@@ -312,6 +327,7 @@ public:
     int Construct(EDomain *, const char *);
     int Destruct();
     int LoadAnim(const char *, float, int, int);
+    int LoadAnim(int, float, int, int);
     int SetAlpha(float, float);
     bool SetNewActionEx_00440b30(int, int, int, int);
 };
@@ -324,6 +340,7 @@ public:
     int SetCollision(const ESphere *, int);
     int SetFlag(int, int);
     int SetRelPosition(int, int);
+    unsigned char SetRelRotation(int, int);
 };
 
 class EPositionCurveSegment : public Unk {
@@ -339,7 +356,13 @@ public:
 class EScriptVM : public Unk {
 public:
     unsigned char GetScriptTableValueFromFloat(const EScriptObject *, const char *, int &);
+    unsigned char GetScriptTableValue_005d2390(const EScriptObject *, const char *, float &);
     int QueueScriptMessage_005cff50(const char *, const char *, EScriptObject *, EScriptObject *, EMessagePriority);
+};
+
+class ESkelAnim : public Unk {
+public:
+    int GetName();
 };
 
 class ETelekinesisEntity : public Unk {
@@ -355,7 +378,9 @@ public:
     bool CloneTargetCollision();
     void ReleaseTarget(bool a0);
     void CalculateArc(int a0, int a1, const EVec3 &vec3, const EVec3 &vec3_2, bool a4);
+    unsigned char RotateClaw(int a0, float a1);
     void RequestRender();
+    void SetTargetEntity(EMeshEntity *meshEntity);
     void PunchBalloon();
     void FormClaw();
     bool OpenClaw();
@@ -371,6 +396,7 @@ public:
     bool AllowedToDrop();
     bool TargetRemoved(EEntity *entity, bool a1);
     void CleanupReferences();
+    void HandleSettling();
     void AdjustCameraTarget(float a0, const EVec3 &vec3);
     void BoundTargetDistance(int a0, const EVec3 &vec3, int a2);
     void ShowTrajectory(bool a0, const EVec3 &vec3, const EVec3 &vec3_2, const EVec3 &vec3_3, float a4, float a5, const EVec4 &vec4);
@@ -381,11 +407,28 @@ public:
     int ReleaseTarget(int);
     bool RotateClaw(EVec3 &, float);
     bool SetState(TKState);
-    int SetTargetEntity(EMeshEntity *);
+    int SetTargetEntity(int);
     bool TargetRemoved(int, int);
     void Part_005fd560_1(int v83);
     void Part_005fd560_2(int v70);
     void Part_005fd560_3(S160 &v21);
+    void Part_005ff890_1(S16 &a100, S12 a200);
+    void Part_005ff890_2(S16 &a100, S12 a200);
+    void Part_005ff890_3(S12 a200);
+    void PlC_005ff890(int &a100, int &a101);
+    void PlB_005ff890(int a100, int &a101);
+    void PlA_005ff890(int a100);
+    void VlC_005ff890(int &a100, S12 &a101);
+    void VlB_005ff890(int a100, S12 &a101);
+    void VlA_005ff890();
+    void PlN_005ff890();
+    void Part_00607c80_1(int &a100, int a101);
+    void Part_00607c80_2(float &a100);
+    void Part_00607c80_3();
+    void Part_00607c80_4(float &a100);
+    void Part_00607c80_5(S12 &a100);
+    void Part_00607c80_6(S12 &a100, S12 &a101, S12 &a102);
+    float Frc_00607c80(int a100);
 
     int m_0;
     char pad4[0x8];
@@ -409,7 +452,8 @@ public:
     float m_140;
     float m_144;
     float m_148;
-    char pad14c[0xd];
+    char pad14c[0xc];
+    unsigned char m_158;
     unsigned char m_159;
     unsigned char m_15a;
     unsigned char m_15b;
@@ -421,7 +465,11 @@ public:
     char pad164[0x4];
     float m_168;
     float m_16c;
-    char pad170[0x130];
+    char pad170[0x70];
+    float m_1e0;
+    char pad1e4[0x90];
+    unsigned char m_274;
+    char pad275[0x2b];
     unsigned char m_2a0;
     char pad2a1[0x6f];
     float m_310;
@@ -785,7 +833,7 @@ int ETelekinesisEntity::GrabTarget()
             }
         }
         if (v28 != 0) {
-            SetTargetEntity((EMeshEntity *)v28);
+            SetTargetEntity(v28);
         }
     }
     if (m_11c == 0) {
@@ -1055,9 +1103,451 @@ void ETelekinesisEntity::CalculateArc(int a0, int a1, const EVec3 &vec3, const E
     }
 }
 
+// ETelekinesisEntity::RotateClaw(EVec3&, float)
+unsigned char ETelekinesisEntity::RotateClaw(int a0, float a1)
+{
+    int v133;
+    S12 v31;
+    S12 v25;
+    S12 v12;
+    int v7;
+    A64 v236;
+    A64 v232;
+    float v227;
+    int v223;
+    A64 v198;
+    A64 v194;
+    float v190;
+    int v148;
+    A64 v144;
+    A64 v140;
+    float v106;
+    float v102;
+    float v96;
+    float v85;
+    float v80;
+    float v43;
+    float v38;
+    float v34;
+    float v24;
+    S12 v19;
+    S16 v8;
+    float v157;
+    int v153;
+    S12 v117;
+    S12 v113;
+    S12 v94;
+    S12 v93;
+    S12 v92;
+    S12 v91;
+    S16 v83;
+    float v70;
+    S12 v59;
+    S16 v45;
+    S12 v39;
+    S12 v28;
+    int v26;
+    int v21;
+    A64 v11;
+    float v5;
+
+    v5 = *(float *)(g_78bc20 + 0x148);
+    m_148 = a1 * v5 + m_148;
+    if (m_148 > 3.6e+02f) {
+        m_148 = m_148 - 3.6e+02f;
+    } else {
+        if (m_148 < 0.0f) {
+            m_148 = m_148 + 3.6e+02f;
+        }
+    }
+    memcpy((void *)&v11, (void *)&g_7933e0_c, 64);
+    v21 = *(int *)(g_78bc20 + 0x818c);
+    v26 = *(int *)(v21 + 16);
+    *(S12 *)&v28 = *(S12 *)(v26 + 224);
+    (*(float *)&v39) = 0.0f;
+    *(float *)((int)&v39 + 4) = 1.0f;
+    *(float *)((int)&v39 + 8) = 0.0f;
+    *(float *)((int)&v45 + 12) = ((EVec3 *)&v28)->Dot(*(const EVec3 *)&v39);
+    if (*(float *)((int)&v45 + 12) < 1.0f) {
+        (*(float *)&v45) = 0.0f;
+        *(float *)((int)&v45 + 4) = 1.0f;
+        *(float *)((int)&v45 + 8) = 0.0f;
+        ((EVec3 *)&v28)->Cross((int)&v59, (int)&v45);
+        ((Unk *)&v59)->Func_00413310();  // EVec3::Normalize
+        v70 = Func_0042e1e0(*(float *)((int)&v45 + 12));
+        (*(float *)&v83) = (*(float *)&v59);
+        *(float *)((int)&v83 + 4) = *(float *)((int)&v59 + 4);
+        *(float *)((int)&v83 + 8) = *(float *)((int)&v59 + 8);
+        *(float *)((int)&v83 + 12) = v70;
+        ((Unk *)&v83)->Func_0069bdb0((int)&v91);
+        (*(float *)&v92) = 1.0f;
+        *(float *)((int)&v92 + 4) = 0.0f;
+        *(float *)((int)&v92 + 8) = 0.0f;
+        ((Unk *)&v92)->Func_0069bbe0((int)&v93, (int)&v91);
+        (*(float *)&v94) = 0.0f;
+        *(float *)((int)&v94 + 4) = 0.0f;
+        *(float *)((int)&v94 + 8) = 1.0f;
+        ((Unk *)&v94)->Func_0069bbe0((int)&v113, (int)&v91);
+        ((Unk *)&v11)->Func_0046dd20((int)&v93, (int)&v28, (int)&v113);
+        *(S12 *)a0 = *(S12 *)((Unk *)&v11)->Func_004136d0((int)&v117, a0);  // EMat4::TransformPoint
+    } else {
+        memcpy((void *)&v11, (void *)&g_7933e0_c, 64);
+    }
+    v153 = m_11c;
+    if (v153 != 0) {
+        v157 = 0.0f;
+        *(float *)((int)&v8 + 12) = 0.0f;
+    } else {
+        v157 = -*(float *)a0 * 5e+01f;
+        *(float *)((int)&v8 + 12) = *(float *)(a0 + 8) * 5e+01f;
+    }
+    (*(float *)&v8) = *(float *)((int)&v8 + 12);
+    *(float *)((int)&v8 + 4) = 0.0f;
+    *(float *)((int)&v8 + 8) = v157;
+    *(S12 *)&v19 = *(S12 *)((int)this + 0x14c);
+    *(float *)((int)&v19 + 4) = 0.0f;
+    if (((Unk *)&v8)->Func_00422a10() > 0.0f) {
+        if ((*(float *)&v8) - (*(float *)&v19) > 11.25f) {
+            (*(float *)&v8) = (*(float *)&v19) + 11.25f;
+        } else {
+            if ((*(float *)&v19) - (*(float *)&v8) > 11.25f) {
+                (*(float *)&v8) = (*(float *)&v19) - 11.25f;
+            }
+        }
+        if (*(float *)((int)&v8 + 8) - *(float *)((int)&v19 + 8) > 11.25f) {
+            *(float *)((int)&v8 + 8) = *(float *)((int)&v19 + 8) + 11.25f;
+        } else {
+            if (*(float *)((int)&v19 + 8) - *(float *)((int)&v8 + 8) > 11.25f) {
+                *(float *)((int)&v8 + 8) = *(float *)((int)&v19 + 8) - 11.25f;
+            }
+        }
+    } else {
+        if (((Unk *)&v19)->Func_00422a10() > 0.0f) {
+            v24 = (*(float *)&v19);
+            v34 = (float)fabs(v24);
+            if (v34 > 2.0f) {
+                (*(float *)&v19) = (*(float *)&v19) / 2.0f;
+            }
+            v38 = (*(float *)&v19);
+            v43 = (float)fabs(v38);
+            if (v43 < 2.0f) {
+                (*(float *)&v19) = 0.0f;
+            }
+            v80 = *(float *)((int)&v19 + 8);
+            v85 = (float)fabs(v80);
+            if (v85 > 2.0f) {
+                *(float *)((int)&v19 + 8) = *(float *)((int)&v19 + 8) / 2.0f;
+            }
+            v96 = *(float *)((int)&v19 + 8);
+            v102 = (float)fabs(v96);
+            if (v102 < 2.0f) {
+                *(float *)((int)&v19 + 8) = 0.0f;
+            }
+            *(S12 *)&v8 = *(S12 *)&v19;
+        }
+    }
+    *(S12 *)((int)this + 0x14c) = *(S12 *)&v8;
+    v106 = (*(float *)&v8);
+    if (v106 != 0.0f) {
+        v148 = ((Unk *)&v11)->Func_00433e50((int)&v144, Func_00692060((int)&v140, v106));
+        memcpy((void *)&v11, (void *)v148, 64);
+    }
+    v190 = *(float *)((int)&v8 + 8);
+    if (v190 != 0.0f) {
+        v223 = ((Unk *)&v11)->Func_00433e50((int)&v198, Func_00692220((int)&v194, v190));
+        memcpy((void *)&v11, (void *)v223, 64);
+    }
+    v227 = m_148;
+    if (v227 != 0.0f) {
+        v7 = ((Unk *)&v11)->Func_00433e50((int)&v236, Func_00692140((int)&v232, v227));
+        memcpy((void *)&v11, (void *)v7, 64);
+    }
+    *(int *)((int)&v25 + 8) = ((EMat4 *)&v11)->ToEuler((int)&v12);
+    *(float *)((int)&v31 + 12) = *(float *)*(int *)((int)&v25 + 8);
+    (*(float *)&v25) = *(float *)(*(int *)((int)&v25 + 8) + 4);
+    *(float *)((int)&v25 + 4) = *(float *)(*(int *)((int)&v25 + 8) + 8);
+    *(S12 *)&v8 = *(S12 *)((int)&v31 + 12);
+    (*(float *)&v31) = (*(float *)&v8);
+    *(float *)((int)&v31 + 4) = *(float *)((int)&v8 + 4);
+    *(float *)((int)&v31 + 8) = *(float *)((int)&v8 + 8);
+    ((EMesh *)m_a8)->SetRotation_00439cc0(*(const EEuler *)&v31);
+    v133 = m_10;
+    return ((EPhysics *)v133)->SetRelRotation((int)&v11, 0);
+}
+
 // ETelekinesisEntity::RequestRender()
 void ETelekinesisEntity::RequestRender()
 {
+}
+
+inline void ETelekinesisEntity::Part_005ff890_1(S16 &a100, S12 a200)
+{
+    *(S12 *)&a100 = *(S12 *)&a200;
+}
+
+inline void ETelekinesisEntity::Part_005ff890_2(S16 &a100, S12 a200)
+{
+    *(S12 *)&a100 = *(S12 *)&a200;
+}
+
+inline void ETelekinesisEntity::Part_005ff890_3(S12 a200)
+{
+    *(S12 *)((int)this + 0x278) = *(S12 *)&a200;
+}
+
+__forceinline void ETelekinesisEntity::PlC_005ff890(int &a100, int &a101)
+{
+    S20 v5;
+    (*(float *)&v5) = 0.0f;
+    *(int *)((int)&v5 + 4) = 0;
+    *(int *)((int)&v5 + 8) = -1;
+    (*(unsigned char *)((int)&v5 + 12)) = 0;
+    (*(unsigned char *)((int)&v5 + 13)) = 0;
+    (*(int *)((int)&v5 + 16)) = 0;
+    ((EMeshEntity *)a100)->LoadAnim(a101, 0.0f, 0, (int)&v5);
+}
+
+__forceinline void ETelekinesisEntity::PlB_005ff890(int a100, int &a101)
+{
+    PlC_005ff890(a100, a101);
+}
+
+__forceinline void ETelekinesisEntity::PlA_005ff890(int a100)
+{
+    PlB_005ff890(m_128, a100);
+}
+
+inline void ETelekinesisEntity::VlC_005ff890(int &a100, S12 &a101)
+{
+    int v5;
+    v5 = *(int *)(a100 + 16);
+    *(S12 *)(v5 + 104) = *(S12 *)&a101;
+}
+
+inline void ETelekinesisEntity::VlB_005ff890(int a100, S12 &a101)
+{
+    VlC_005ff890(a100, a101);
+}
+
+inline void ETelekinesisEntity::VlA_005ff890()
+{
+    S12 v5;
+    (*(float *)&v5) = 0.0f;
+    *(float *)((int)&v5 + 4) = 0.0f;
+    *(float *)((int)&v5 + 8) = 0.0f;
+    VlB_005ff890(m_11c, v5);
+}
+
+__forceinline void ETelekinesisEntity::PlN_005ff890()
+{
+    int v5;
+    v5 = (int)"Anims/DartNew/MeleeArms/TK/Grab.jan";
+    ((EEntity *)m_11c)->GetValue_00421840("TKGripAnim", (const char **)&v5);
+    PlA_005ff890(v5);
+}
+
+// ETelekinesisEntity::SetTargetEntity(EMeshEntity*)
+void ETelekinesisEntity::SetTargetEntity(EMeshEntity *meshEntity)
+{
+    S8 v52;
+    int v216;
+    S12 v212;
+    int v189;
+    int v185;
+    S16 v181;
+    float v137;
+    float v133;
+    int v31;
+    int v25;
+    A64 v12;
+    int v7;
+    int v236;
+    S16 v232;
+    float v227;
+    float v223;
+    S16 v198;
+    float v194;
+    float v190;
+    S16 v148;
+    float v144;
+    float v140;
+    int v106;
+    int v102;
+    int v96;
+    int v85;
+    int v80;
+    S12 v43;
+    S12 v38;
+    S12 v34;
+    int v24;
+    int v19;
+    S12 v8;
+    S12 v157;
+    int v153;
+    int v117;
+    int v93;
+    int v92;
+    A64 v91;
+    S12 v83;
+    S16 v70;
+    S12 v59;
+    int v45;
+    int v39;
+    int v28;
+    A64 v26;
+    int v21;
+    int v208;
+    int v204;
+    int v200;
+    A64 v179;
+    int v175;
+    int v164;
+    S16 v160;
+    int v126;
+    S12 v122;
+    int v82;
+    S12 v78;
+    float v71;
+    int v68;
+    int v51;
+    int v30;
+    int v29;
+
+    m_11c = (int)meshEntity;
+    if (meshEntity != 0) {
+        v29 = (int)this + 0x1dc;
+        *(float *)v29 = 0.0f;
+        *(float *)(v29 + 4) = 0.0f;
+        *(float *)(v29 + 8) = 0.0f;
+        v30 = g_78bc20 + 0x9a34;
+        v51 = *(int *)((int)meshEntity + 12);
+        if (v51 != 0) {
+            ((EScriptVM *)v30)->GetScriptTableValue_005d2390((const EScriptObject *)v51, "TK_XOffset", *(float *)((int)this + 0x1dc));
+            if (!((EScriptVM *)v30)->GetScriptTableValue_005d2390((const EScriptObject *)v51, "TK_YOffset", *(float *)((int)this + 0x1e0))) {
+                v68 = *(int *)((int)meshEntity + 168);
+                if (((unsigned int)*(int *)(v68 + 84) >> 5 & 0x7ffffff)) {
+                    v71 = *(float *)(*(int *)(*(int *)(v68 + 92) + (K(0) << 2)) + 24);
+                } else {
+                    v71 = 1.0f;
+                }
+                *(S12 *)&v78 = *(S12 *)(v68 + 0x1b0);
+                m_1e0 = ((Unk *)(v68 + 28))->Func_00608d00(2) * *(float *)((int)&v78 + 4) * v71 * 2.0f * 0.9f;
+            }
+            ((EScriptVM *)v30)->GetScriptTableValue_005d2390((const EScriptObject *)v51, "TK_ZOffset", *(float *)((int)this + 0x1e4));
+            v82 = *(int *)((int)meshEntity + 16);
+            *(S12 *)((int)this + 0x1dc) = *(S12 *)Func_004135c0((int)&v122, m_1e0, v82 + 236);
+        }
+        ((Unk *)meshEntity)->Func_00445e40(23);
+        ((Unk *)m_11c)->Func_00421e00();
+        if (!g_78c990_b) {
+            v126 = *(int *)(m_11c + 16);
+            *(int *)((int)&v160 + 12) = v126 + (K(0) << 4) + 0x140;
+            *(float *)((int)&v160 + 8) = 0.0f;
+            *(float *)((int)&v160 + 4) = 0.0f;
+            (*(float *)&v160) = 0.0f;
+            if (g_78c990_b || m_11c == 0) {
+                v164 = m_10;
+                Part_005ff890_1(v160, *(S12 *)(v164 + 64));
+                v175 = m_10;
+                ((EMat4 *)(v175 + 16))->GetRotation((int)&v179);
+                v200 = (int)this + 0x210;
+                memcpy((void *)v200, (void *)&v179, 64);
+            } else {
+                v204 = m_11c;
+                v208 = *(int *)(v204 + 16);
+                Part_005ff890_2(v160, *(S12 *)(v208 + 64));
+                v21 = *(int *)(m_11c + 16);
+                ((EMat4 *)(v21 + 16))->GetRotation((int)&v26);
+                v28 = (int)this + 0x210;
+                memcpy((void *)v28, (void *)&v26, 64);
+                v39 = *(int *)(m_11c + 16);
+                *(S12 *)((int)this + 0x250) = *(S12 *)(v39 + 224);
+            }
+            *(S12 *)((int)this + 0x1e8) = *(S12 *)&v160;
+            v45 = *(int *)(m_11c + 16);
+            *(int *)((int)&v70 + 12) = ((Unk *)(v45 + 224))->Func_0069ba90((int)&v59);
+            (*(float *)&v70) = *(float *)*(int *)((int)&v70 + 12);
+            *(float *)((int)&v70 + 4) = *(float *)(*(int *)((int)&v70 + 12) + 4);
+            *(float *)((int)&v70 + 8) = *(float *)(*(int *)((int)&v70 + 12) + 8);
+            ((Unk *)Func_00692300((int)&v91, (int)&v70))->Func_004137f0((int)&v83, *(int *)((int)&v160 + 12));
+            v92 = m_11c;
+            v93 = *(int *)(v92 + 16);
+            Part_005ff890_3(*(S12 *)(v93 + 64));
+            *(S12 *)((int)this + 0x25c) = *(S12 *)((int)this + 0x278);
+            v117 = *(int *)(g_78bc20 + 0x818c);
+            v153 = *(int *)(v117 + 16);
+            *(S12 *)&v157 = *(S12 *)(v153 + 64);
+            ((Unk *)((int)this + 0x25c))->Func_00401e20((int)&v8, (int)&v157);
+            v19 = *(int *)(g_78bc20 + 0x818c);
+            v24 = *(int *)(v19 + 16);
+            *(S12 *)&v34 = *(S12 *)(v24 + 224);
+            *(S12 *)&v8 = *(S12 *)((Unk *)&v8)->Func_00401e20((int)&v43, Func_004135c0((int)&v38, ((EVec3 *)&v8)->Dot(*(const EVec3 *)&v34), (int)&v34));
+            if (((Unk *)&v8)->Func_00413310() < 0.1f) {  // EVec3::Normalize
+                v80 = *(int *)(m_11c + 16);
+                *(S12 *)&v8 = *(S12 *)(v80 + 200);
+            }
+            v85 = m_10;
+            ((EPhysics *)v85)->SetRelPosition((int)this + 0x25c, 1);
+            v96 = m_124;
+            v102 = *(int *)(v96 + 16);
+            ((EPhysics *)v102)->SetRelPosition((int)this + 0x25c, 1);
+            v106 = *(int *)(m_11c + 16);
+            *(S12 *)((int)this + 0x268) = *(S12 *)(v106 + 236);
+            m_274 = 0;
+            v140 = -(*(float *)&v8);
+            v144 = -*(float *)((int)&v8 + 4);
+            *(float *)((int)&v148 + 12) = -*(float *)((int)&v8 + 8);
+            (*(float *)&v148) = v140;
+            *(float *)((int)&v148 + 4) = v144;
+            *(float *)((int)&v148 + 8) = *(float *)((int)&v148 + 12);
+            Func_005fd150((int)this, (int)this + 0x268, (int)&v148);
+            v190 = -(*(float *)&v8);
+            v194 = -*(float *)((int)&v8 + 4);
+            *(float *)((int)&v198 + 12) = -*(float *)((int)&v8 + 8);
+            (*(float *)&v198) = v190;
+            *(float *)((int)&v198 + 4) = v194;
+            *(float *)((int)&v198 + 8) = *(float *)((int)&v198 + 12);
+            Func_005fd150(m_124, (int)this + 0x268, (int)&v198);
+            v223 = -(*(float *)&v8);
+            v227 = -*(float *)((int)&v8 + 4);
+            *(float *)((int)&v232 + 12) = -*(float *)((int)&v8 + 8);
+            (*(float *)&v232) = v223;
+            *(float *)((int)&v232 + 4) = v227;
+            *(float *)((int)&v232 + 8) = *(float *)((int)&v232 + 12);
+            Func_005fd150(m_128, (int)this + 0x268, (int)&v232);
+            v236 = m_120;
+            v7 = *(int *)(v236 + 16);
+            ((EPhysics *)v7)->SetRelPosition((int)this + 0x278, 1);
+            memcpy((void *)&v12, (void *)&g_7933e0_c, 64);
+            v25 = *(int *)(m_128 + 16);
+            v31 = v25 + 200;
+            v133 = -*(float *)v31;
+            v137 = -*(float *)(v31 + 4);
+            *(float *)((int)&v181 + 12) = -*(float *)(v31 + 8);
+            (*(float *)&v181) = v133;
+            *(float *)((int)&v181 + 4) = v137;
+            *(float *)((int)&v181 + 8) = *(float *)((int)&v181 + 12);
+            v185 = *(int *)(m_128 + 16);
+            v189 = *(int *)(m_128 + 16);
+            ((Unk *)&v12)->Func_0046dd20(v189 + 212, v185 + 224, (int)&v181);
+            v216 = ((Unk *)((int)this + 0x25c))->Func_00401dc0((int)&v212, (int)this + 0x1dc);
+            *(int *)((int)&v52 + 4) = m_128;
+            (*(int *)&v52) = *(int *)(*(int *)((int)&v52 + 4) + 16);
+            ((EPhysics *)(*(int *)&v52))->SetRelPosition(v216, 1);
+            ((EMeshEntity *)m_128)->SetAlpha(0.0f, 0.0f);
+            ((EMeshEntity *)m_128)->SetAlpha(1.0f, g_7139c8_f * 0.5f);
+            PlN_005ff890();
+            m_144 = 0.0f;
+            m_15b = (int)((K(8) & *(int *)(Slot(*(int *)(m_11c + 16)) + 84)) != 0);
+            if (m_15b) {
+                ((EPhysics *)Slot(*(int *)(m_11c + 16)))->SetFlag(8, 0);
+                VlA_005ff890();
+            }
+            if (Slot(*(int *)(m_11c + 12)) != 0) {
+                ((EScriptVM *)(g_78bc20 + 0x9a34))->QueueScriptMessage_005cff50("TKPickup", "", (EScriptObject *)(Slot(*(int *)(m_11c + 12))), 0, (EMessagePriority)0);
+            }
+        }
+    }
 }
 
 // ETelekinesisEntity::PunchBalloon()
@@ -2626,6 +3116,118 @@ void ETelekinesisEntity::CleanupReferences()
     if (m_128 != 0 && Bool((int)((*(int *)(m_128 + 100) & 3) != 0))) {
         m_128 = 0;
     }
+}
+
+inline void ETelekinesisEntity::Part_00607c80_1(int &a100, int a101)
+{
+    int v21;
+    int v11;
+    int v5;
+    v21 = (int)&a100;
+    v11 = a101;
+    v5 = *(int *)v21;
+    *(int *)v21 = *(int *)(*(int *)v21 + 4);
+}
+
+inline void ETelekinesisEntity::Part_00607c80_2(float &a100)
+{
+    int v11;
+    int v5;
+    v11 = m_11c;
+    v5 = *(int *)(v11 + 16);
+    *(S12 *)(v5 + 104) = *(S12 *)&a100;
+}
+
+inline void ETelekinesisEntity::Part_00607c80_3()
+{
+    int v5;
+    v5 = *(int *)(m_11c + 16);
+    ((Unk *)v5)->Func_0046de70(0);
+}
+
+inline void ETelekinesisEntity::Part_00607c80_4(float &a100)
+{
+    int v5;
+    v5 = *(int *)(m_11c + 16);
+    a100 = ((EVec3 *)(v5 + 236))->Dot(*(const EVec3 *)((int)this + 0x268));
+}
+
+inline void ETelekinesisEntity::Part_00607c80_5(S12 &a100)
+{
+    int v5;
+    v5 = *(int *)(m_11c + 16);
+    *(S12 *)&a100 = *(S12 *)(v5 + 200);
+}
+
+inline void ETelekinesisEntity::Part_00607c80_6(S12 &a100, S12 &a101, S12 &a102)
+{
+    int v5;
+    v5 = *(int *)(m_11c + 16);
+    ((EPhysics *)v5)->SetAbsRotation_0046f2d0((int)&a100, (int)&a101, (int)&a102, 0);
+}
+
+inline float ETelekinesisEntity::Frc_00607c80(int a100)
+{
+    return (float)(*(float *)(a100 + 8) / (float)*(int *)(a100 + 64));
+}
+
+// ETelekinesisEntity::HandleSettling()
+void ETelekinesisEntity::HandleSettling()
+{
+    int v94;
+    S12 v93;
+    float v92;
+    float v91;
+    float v83;
+    int v70;
+    int v59;
+    int v45;
+    S12 v39;
+    S12 v28;
+    int v26;
+    int v21;
+    float v11;
+    S12 v5;
+
+    v94 = m_a8;
+    v21 = *(int *)(*(int *)(v94 + 92) + (K(0) << 2)) + 36;
+    v59 = v21;
+    v45 = !K(1) ? (int)Enum(*(int *)(v59 + 16)) : (int)Enum(*(int *)(v59 + 20));
+    for (; Bool((int)(v45 != 0)); Part_00607c80_1(v45, v59)) {
+        v70 = *(int *)(v45 + 8);
+        if (_stricmp((const char *)((ESkelAnim *)K(*(int *)(v45 + 8)))->GetName(), "Land.jan")) {
+            continue;
+        }
+        if (Frc_00607c80(*(int *)(v45 + 8)) < 1.0f) {
+            return;
+        }
+    }
+    v26 = ((EEntity *)this)->getSplineController();
+    ((Unk *)v26)->Func_00507660(0);  // ESplineController::setPath
+    SetAt<Bits8<0, 1>, 4>(v26, 0);
+    v92 = 0.0f;
+    v91 = 0.0f;
+    v83 = 0.0f;
+    Part_00607c80_2(v92);
+    ((Unk *)m_11c)->Func_00421e00();
+    Part_00607c80_3();
+    Part_00607c80_4(v11);
+    *(S12 *)&v5 = *(S12 *)((int)this + 0x294);
+    Part_00607c80_5(v39);
+    Space<64>();
+    ((EVec3 *)&v39)->Cross((int)&v28, (int)&v5);
+    ((Unk *)&v28)->Func_00413310();  // EVec3::Normalize
+    *(S12 *)&v39 = *(S12 *)((EVec3 *)&v5)->Cross((int)&v93, (int)&v28);
+    ((Unk *)&v39)->Func_00413310();  // EVec3::Normalize
+    Part_00607c80_6(v28, v39, v5);
+    if (K(*(int *)(m_11c + 12)) != 0) {
+        ((EScriptVM *)(g_78bc20 + 0x9a34))->QueueScriptMessage_005cff50("TKRelease", (const char *)(m_158 ? (int)"1" : (int)""), (EScriptObject *)(Slot(*(int *)(m_11c + 12))), 0, (EMessagePriority)0);
+    }
+    EScriptObject::CallMethodf(K(m_c), "ReleaseTarget", 0);
+    ((EEntity *)this)->SetEntityFlag(1, 0);
+    SetState((TKState)0);
+    m_114 = 0;
+    ReleaseTarget(0);
 }
 
 // ETelekinesisEntity::AdjustCameraTarget(float, EVec3 const&)

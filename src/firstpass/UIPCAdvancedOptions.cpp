@@ -230,7 +230,7 @@ public:
 
 class ELoadSaveGame : public Unk {
 public:
-    int WriteProfileOptionsToFile(int, EGameOptions *);
+    int WriteProfileOptionsToFile(int, int);
 };
 
 class ESlider : public Unk {

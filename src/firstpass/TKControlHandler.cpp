@@ -271,6 +271,7 @@ public:
     void LoadMeshes(const char *str);
     void UnloadMeshes(const char *str);
     bool ActivateClaw();
+    bool TargetAlreadyTKed(EMeshEntity *meshEntity, bool a1);
     void SetAmbientPitch(float a0);
     bool IsActivationPressed(int, int);
     bool TargetAlreadyTKed(int, int);
@@ -1098,6 +1099,33 @@ bool ETKControlHandler::ActivateClaw()
             return true;
         }
         m_240 = (m_240 + 1) % 3;
+    }
+    return false;
+}
+
+// ETKControlHandler::TargetAlreadyTKed(EMeshEntity*, bool)
+bool ETKControlHandler::TargetAlreadyTKed(EMeshEntity *meshEntity, bool a1)
+{
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v5 = 0;
+    for (; v5 < 3; v5 = v5 + 1) {
+        v21 = *(int *)(((int *)((int)this + 0x230))[v5] + 0x110);
+        if (v21 != 0) {
+            v11 = *(int *)(((int *)((int)this + 0x230))[v5] + 0x11c);
+            if (v11 != 0 && (!a1 || (v26 = *(int *)(((int *)((int)this + 0x230))[v5] + 0x110), v26) != 9)) {
+                if (v11 == (int)meshEntity || (v28 = *(int *)((int)meshEntity + 16), (*(int *)(v28 + 184) != 0 ? *(int *)(*(int *)(v28 + 184) + 64) : 0) != 0) && (v39 = *(int *)((int)meshEntity + 16), (*(int *)(v39 + 184) != 0 ? (void)(v45 = *(int *)(*(int *)(v39 + 184) + 64)) : (void)(v45 = 0)), v59 = *(int *)(v45 + 80), v11 == v59)) {
+                    return true;
+                }
+            }
+        }
     }
     return false;
 }

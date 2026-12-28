@@ -9,6 +9,7 @@ struct S24 { int m[6]; };
 struct S60 { int m[15]; };
 struct S104 { int m[26]; };
 struct S256 { int m[64]; };
+struct S500 { int m[125]; };
 
 struct N268 {
     char m[268];
@@ -93,9 +94,11 @@ public:
     void SetUV(char a0, int a1, int a2, int a3, int a4, int a5, int a6);
     unsigned char isStringInIconList(const char *str);
     unsigned char slashIsIcon(const char *str, unsigned int a1);
+    float WordWrap(const char *str, float a1, EArray<EString> &a2, float a3);
     float DisplayText2(float, float, int, int, int, int, int, int, float, int, int, float, int);
     int GetCharRects(int);
     int GetIconDimensions(float &, float &);
+    int TextLength(const char *);
     void Part_00423320_1(S8 &v39, int v28, unsigned char v70, int &v5, int &v11);
     int Part_00423f00_1(float &a100, float &a101, int a102);
 
@@ -680,6 +683,149 @@ unsigned char EFont::slashIsIcon(const char *str, unsigned int a1)
         }
     }
     return v21;
+}
+
+// EFont::WordWrap(char const*, float, EArray<EString>&, float)
+float EFont::WordWrap(const char *str, float a1, EArray<EString> &a2, float a3)
+{
+    int v236;
+    int v232;
+    S16 v227;
+    int v223;
+    int v198;
+    int v194;
+    int v190;
+    float v148;
+    int v144;
+    int v140;
+    int v106;
+    unsigned char v102;
+    bool v96;
+    int v85;
+    float v80;
+    int v43;
+    int v38;
+    float v34;
+    float v24;
+    int v19;
+    int v8;
+    unsigned char v157;
+    float v153;
+    S104 v117;
+    int v113;
+    int v94;
+    int v93;
+    unsigned char v92;
+    S256 v91;
+    int v70;
+    float v59;
+    float v45;
+    S500 v39;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    (int)strncpy((char *)(int)&v39, (const char *)str, 0x1f3);
+    *(char *)((char *)&v39 + 499) = 0;
+    v21 = strlen((const char *)(int)&v39);
+    v11 = 0;
+    v5 = 0;
+    v59 = 0.0f;
+    v45 = 0.0f;
+    while (v11 < v21) {
+        if (v11 < v21) {
+            while (((char *)&v39)[v11] == 32) {
+                v11 = v11 + 1;
+            }
+            if (v11 >= v21) {
+                break;
+            }
+        }
+        v5 = v11;
+        while (v59 < a1 && ((char *)&v39)[v11] && ((char *)&v39)[v11] != 10) {
+            v92 = ((unsigned char *)&v39)[v11];
+            if (v92 == 47 && (v93 = (int)&v39 + 1 + v11, v94 = (int)strchr((const char *)v93, 47), v94 != 0)) {
+                v8 = v94 - v93;
+                Func_006ed156((int)&v117, v93, v8);  // msvcr90.dll!memcpy
+                ((unsigned char *)&v117)[v8] = 0;
+                v157 = 0;
+                v153 = 0.0f;
+                v19 = 0;
+                for (; (unsigned int)v19 < m_124; v19 = v19 + 1) {
+                    if (!_stricmp((const char *)(int)&v117, (const char *)(v19 * 0x10c + m_120))) {
+                        GetIconDimensions(*(float *)&v24, *(float *)&v38);
+                        v34 = 1.0f - (1.0f - v24 / g_703a04_f);
+                        v153 = (float)(unsigned int)((unsigned int)(v24 * v34) + (unsigned int)((ELanguageInfo *)*(int *)(g_78bc20 + 0x1e0))->GetFontIconSpacing(0)) + v153;
+                        v157 = 1;
+                        break;
+                    }
+                }
+                if (v157) {
+                    GetIconDimensions(*(float *)&v80, *(float *)&v43);
+                    v59 = v80 * a3 + v59;
+                    v85 = K(v94) - ((int)&v39 + v11) + 1;
+                    v11 = v11 + v85;
+                    continue;
+                }
+            }
+            if (v92 < 0) {
+                v194 = GetCharRects(32);
+                v190 = *(int *)(v194 + 8) - *(int *)v194;
+                v59 = (float)(unsigned int)(((ELanguageInfo *)*(int *)(g_78bc20 + 0x1e0))->GetFontKerningLength() + ((v190 & -0x80000000) ? -v190 : v190)) * a3 + v59;
+            } else {
+                if (v92 != 32) {
+                    v223 = GetCharRects(v92);
+                    v198 = *(int *)(v223 + 8) - *(int *)v223;
+                    v59 = (float)(unsigned int)(((ELanguageInfo *)*(int *)(g_78bc20 + 0x1e0))->GetFontKerningLength() + ((v198 & -0x80000000) ? -v198 : v198)) * a3 + v59;
+                } else {
+                    v59 = a3 * 9.0f + v59;
+                }
+            }
+            v11 = v11 + 1;
+        }
+        if (((char *)&v39)[v11] && ((char *)&v39)[v11 + 1] && ((char *)&v39)[v11 + 1] != 32 && ((char *)&v39)[v11] != 10) {
+            v106 = v11;
+            v102 = (int)(*(int *)(g_78bc20 + 0x8238) == *(int *)(g_78bc20 + 0x88c8));
+            v96 = v102 && ((char *)&v39)[v106] == 47;
+            while ((((char *)&v39)[v106] != 32 && !v96 && ((char *)&v39)[v106] != 45 && v106 >= v5) || slashIsIcon((const char *)&v39, v106)) {
+                v106 = v106 - 1;
+                v96 = v102 && ((char *)&v39)[v106] == 47;
+            }
+            if (!v96 || ((char *)&v39)[v106] != 45) {
+                v106 = v106 + 1;
+            }
+            if (v106 > v5) {
+                v11 = v106;
+            }
+        }
+        if (!((char *)&v39)[v11 + 1] || ((char *)&v39)[v11 + 1] == 32 || ((char *)&v39)[v11] == 10) {
+            v11 = v11 + 1;
+        }
+        v70 = v11 - v5;
+        Func_006ed156((int)&v91, (int)&v39 + v5, v70);  // msvcr90.dll!memcpy
+        if (((char *)&v92)[v70] == 10) {
+            ((unsigned char *)&v92)[v70] = 32;
+            ((unsigned char *)&v91)[v70] = 0;
+        } else {
+            ((unsigned char *)&v91)[v70] = 0;
+        }
+        if (*(char *)&v91) {
+            ((Unk *)&a2)->Func_00426da0((int)&v91);
+        }
+        v59 = 0.0f;
+    }
+    v144 = (int)&a2;
+    v140 = 0;
+    for (; Bool((int)((unsigned int)v140 < ((unsigned int)*(int *)v144 >> 5 & 0x7ffffff))); v140 = v140 + 1) {
+        v232 = v140 * 12 + *(int *)(v144 + 8);
+        v236 = *(int *)(v232 + 8);
+        v148 = (float)(unsigned int)TextLength((const char *)v236) * a3;
+        if (v148 > v45) {
+            v45 = v148;
+        }
+    }
+    return v45;
 }
 
 int Class_00407c90::Func_00426da0(int a0)

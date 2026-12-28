@@ -12,6 +12,7 @@ __declspec(align(16)) struct A64 { int m[16]; };
 
 // globals, named after their address
 extern char g_71422c_c;
+extern char g_795870_c;
 extern double g_703698_d;
 extern float g_780e64_f;
 extern float g_780e6c_f;
@@ -20,6 +21,9 @@ extern int g_77e8cc;
 extern int g_77e930;
 extern int g_77ecfc;
 extern int g_78bc20;
+extern int g_795868;
+
+extern "C" __declspec(dllimport) int __stdcall TlsGetValue(int);
 
 // member functions of any class
 struct Unk {
@@ -27,9 +31,16 @@ struct Unk {
     int Func_00401e20(int, int);
     int Func_00401e80(int, float);
     int Func_00408ca0(int, int);
+    int Func_00408d40(int);
+    int Func_00408db0();
+    int Func_00413410(int);
     int Func_004136d0(int, int);
+    int Func_004137f0(int, int);
+    int Func_00413970();
+    int Func_00413b50(int);
     int Func_00418770(int, int);
     int Func_004187e0();
+    int Func_005926f0(int);
     int Func_00611b30(int, int);
     int Func_00612250(int);
     int Func_00612450(int);
@@ -43,6 +54,7 @@ struct Unk {
 
 int Func_004135c0(int, float, int);
 int Func_006122a0(int, int, float);
+int Func_00612b60(int, int, int, int, int);
 int Func_006130b0(int, int, int, int);
 int Func_006135b0(int, int);
 int Func_006142c0(int, const char *, int);
@@ -90,6 +102,11 @@ public:
     float m_c;
 };
 
+class ECamera : public Unk {
+public:
+    bool BoxVisible(S24, int, int);
+};
+
 class EEntity : public Unk {
 public:
     unsigned char GetValue_004217f0(const char *, float &);
@@ -107,6 +124,7 @@ public:
     int Destruct();
     static bool InActions(int, int, int, int);
     int ProcessFrame(float);
+    int RequestRender();
     bool SetNewActionEx_00440b30(int, int, int, int);
 };
 
@@ -126,25 +144,37 @@ public:
     int Func_00612450(int a0);
     int Destruct();
     void ProcessFrame(float a0);
+    int RequestRender();
     void onBeginLevel();
     int Func_00613680(int a0);
     void CalculateCenter();
     void SetBouncer(EMeshEntity *meshEntity);
     int DoBounce();
     int SetBouncer(int);
+    void Cst_00612510(int h, int &z, int l);
+    void Part_00612510_2(float &a100, S12 &a101, float &a102, float &a103, float &a104, S12 &a105, S12 &a106);
+    void Part_00612510_3(S12 &a100, S12 &a101, S12 &a102, float &a103, float &a104);
+    void Part_00612510_12(S24 &a101, int &a, int &b);
 
     int m_0;
     char pad4[0x8];
     int m_c;
     int m_10;
-    char pad14[0xfc];
+    char pad14[0x94];
+    int m_a8;
+    char padac[0x64];
     int m_110;
     int m_114;
     int m_118;
     int m_11c;
     char pad120[0x10];
     float m_130;
-    char pad134[0x24];
+    char pad134[0x10];
+    float m_144;
+    char pad148[0x4];
+    float m_14c;
+    int m_150;
+    char pad154[0x4];
     int m_158;
     float m_15c;
     float m_160;
@@ -165,6 +195,7 @@ public:
 class GameApp : public Unk {
 public:
     int GetControlHandlerType();
+    int GetRenderCamera();
 };
 
 class TrampolineDampedSpring : public Unk {
@@ -333,6 +364,164 @@ void ETrampolineEntity::ProcessFrame(float a0)
     ((EMeshEntity *)this)->ProcessFrame(a0);
     DoBounce();
     Func_006136d0();  // ETrampolineEntity::CalculateCenter()
+}
+
+inline void ETrampolineEntity::Cst_00612510(int h, int &z, int l)
+{
+    z = 0;
+    ((Unk *)l)->Func_00408d40(h);
+}
+
+inline void ETrampolineEntity::Part_00612510_2(float &a100, S12 &a101, float &a102, float &a103, float &a104, S12 &a105, S12 &a106)
+{
+    float v5;
+    v5 = ((EVec3 *)&a100)->Dot(*(const EVec3 *)&a101);
+    a102 = 0.0f;
+    a103 = 1.0f;
+    a104 = 0.0f;
+    ((Unk *)&a102)->Func_00401e20((int)&a105, Func_004135c0((int)&a106, (float)(K((float)(v5))), (int)&a101));
+}
+
+inline void ETrampolineEntity::Part_00612510_3(S12 &a100, S12 &a101, S12 &a102, float &a103, float &a104)
+{
+    float v11;
+    float v5;
+    v5 = ((EVec3 *)&a100)->Dot(*(const EVec3 *)&a101);
+    v11 = ((EVec3 *)&a100)->Dot(*(const EVec3 *)&a102);
+    a103 = v11;
+    a104 = v5;
+}
+
+inline void ETrampolineEntity::Part_00612510_12(S24 &a101, int &a, int &b)
+{
+    int v11;
+    int v5;
+    v5 = a * 12 + b;
+    v11 = a * 12 + b;
+    *(S12 *)&a101 = *(S12 *)v11;
+    ((Memb<12, S12> *)&a101)->Set(*(S12 *)v5);
+}
+
+// ETrampolineEntity::RequestRender()
+int ETrampolineEntity::RequestRender()
+{
+    int v58;
+    float v56;
+    float v54;
+    float v48;
+    float v46;
+    float v209;
+    float v205;
+    S12 v201;
+    float v176;
+    float v172;
+    float v167;
+    S12 v163;
+    S12 v127;
+    S12 v123;
+    float v88;
+    float v52;
+    float v216;
+    float v212;
+    float v189;
+    float v185;
+    S12 v181;
+    S12 v137;
+    S12 v133;
+    float v31;
+    float v25;
+    S12 v12;
+    int v7;
+    S12 v232;
+    S12 v227;
+    int v223;
+    int v198;
+    int v194;
+    int v190;
+    S12 v148;
+    int v144;
+    int v140;
+    S12 v106;
+    S24 v102;
+    int v96;
+    int v85;
+    S12 v80;
+    int v43;
+    int v38;
+    S12 v34;
+    S12 v24;
+    float v19;
+    float v8;
+
+    ((EMeshEntity *)this)->RequestRender();
+    v19 = 1.0f / m_144;
+    v8 = 1.0f / m_14c;
+    if (((unsigned int)m_150 >> 5 & 0x7ffffff) > 1) {
+        v58 = m_10;
+        v190 = v58 + 16;
+        { Cst_00612510(CurHeap(), *(int *)&v140, (int)&v106); }
+        v144 = ((Unk *)(*(int *)&v106))->Func_00408ca0(0, 4);
+        v194 = 0;
+        for (; (unsigned int)v194 < ((unsigned int)m_150 >> 5 & 0x7ffffff); v194 = v194 + 1) {
+            ((Unk *)v190)->Func_004136d0((int)&v133, Slot(v194 * 12 + m_158));  // EMat4::TransformPoint
+            ((Unk *)&v144)->Func_005926f0((int)&v133);
+            Space<40>();
+        }
+        ((Unk *)v190)->Func_004136d0((int)&v137, (int)this + 0x12c);  // EMat4::TransformPoint
+        ((Unk *)&v144)->Func_005926f0((int)&v137);
+        ((Unk *)&v102)->Func_00413970();
+        v198 = 0;
+        for (; (unsigned int)v198 < Slot(v140); v198 = v198 + 1) {
+            if (v198 == 0) {
+                Part_00612510_12(v102, v198, v144);
+            } else {
+                ((Unk *)&v102)->Func_00413b50(v198 * 12 + v144);
+            }
+        }
+        if (!((ECamera *)((GameApp *)g_78bc20)->GetRenderCamera())->BoxVisible(*(S24 *)&v102, Slot(m_a8) + 0x1f4, 0)) {
+            return ((Unk *)&v106)->Func_00408db0();
+        }
+        { Cst_00612510(CurHeap(), *(int *)&v38, (int)&v34); }
+        v43 = ((Unk *)(*(int *)&v34))->Func_00408ca0(0, 4);
+        v223 = 0;
+        for (; (unsigned int)v223 < ((unsigned int)m_150 >> 5 & 0x7ffffff); v223 = v223 + 1) {
+            ((Unk *)((Unk *)Slot(v223 * 12 + m_158))->Func_00401e20((int)&v181, (int)this + 0x12c))->Func_00413410((int)&v232);
+            Space<36>();
+            v88 = 0.0f;
+            v52 = 1.0f;
+            v216 = 0.0f;
+            Part_00612510_2(v88, v232, v212, v189, v185, v227, v123);
+            Space<48>();
+            ((Unk *)v190)->Func_004137f0((int)&v163, K(((Unk *)&v227)->Func_00413410((int)&v127)));
+            ((Unk *)&v43)->Func_005926f0((int)&v163);
+            Space<32>();
+        }
+        v176 = 0.0f;
+        v172 = 1.0f;
+        v167 = 0.0f;
+        ((Unk *)v190)->Func_004137f0((int)&v201, (int)&v176);
+        ((Unk *)&v43)->Func_005926f0((int)&v201);
+        v46 = v19;
+        v209 = 0.0f;
+        v205 = 0.0f;
+        ((Unk *)v190)->Func_004137f0((int)&v148, (int)&v46);
+        v56 = 0.0f;
+        v54 = 0.0f;
+        v48 = v8;
+        ((Unk *)v190)->Func_004137f0((int)&v24, (int)&v56);
+        { Cst_00612510(CurHeap(), *(int *)&v85, (int)&v80); }
+        v96 = ((Unk *)(*(int *)&v80))->Func_00408ca0(0, 4);
+        v7 = 0;
+        for (; (unsigned int)v7 < Slot(v140); v7 = v7 + 1) {
+            ((Unk *)(v7 * 12 + v144))->Func_00401e20((int)&v12, Slot(K(0) * 12 + v144));
+            Part_00612510_3(v12, v24, v148, v31, v25);
+            ((Unk *)&v96)->Func_00614250((int)&v31);
+        }
+        Func_00612b60(m_118, v144, v43, v96, Slot(v140));
+        ((Unk *)&v80)->Func_00408db0();
+        ((Unk *)&v34)->Func_00408db0();
+        ((Unk *)&v106)->Func_00408db0();
+    }
 }
 
 // ETrampolineEntity::onBeginLevel()

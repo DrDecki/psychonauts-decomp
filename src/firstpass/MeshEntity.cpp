@@ -308,6 +308,7 @@ struct Unk {
     int Func_004223f0();
     float Func_00422a10();
     int Func_0042e5c0(int, int);
+    int Func_0042e790(int);
     int Func_0042fae0(int);
     int Func_00433b50(int, int);
     int Func_00433e50(int, int);
@@ -512,6 +513,15 @@ public:
     unsigned char m_c0;
 };
 
+class Class_00440ac0 : public Unk {
+public:
+    void Func_00445de0(int a0);
+    void Func_00445e40(int a0);
+
+    char pad0[0x10];
+    int m_10;
+};
+
 class Class_00441190 : public Unk {
 public:
     unsigned char Func_00441190(float a0);
@@ -701,22 +711,6 @@ public:
     float m_14;
 };
 
-class Class_00445de0 : public Unk {
-public:
-    void Func_00445de0(int a0);
-
-    char pad0[0x10];
-    int m_10;
-};
-
-class Class_00445e40 : public Unk {
-public:
-    void Func_00445e40(int a0);
-
-    char pad0[0x10];
-    int m_10;
-};
-
 class Class_00445f40 : public Unk {
 public:
     void Func_00445f40(int a0);
@@ -891,6 +885,7 @@ public:
 
 class EMesh : public Unk {
 public:
+    unsigned char CheckForCollision(ECollide &);
     int FindJoint(const char *);
     int FindSkeleton(const char *);
     int GetInclusiveTrans();
@@ -947,6 +942,7 @@ public:
     bool InAction(int a0);
     static bool InActions(int a0, int a1, int a2);
     bool InActionType(const char *str);
+    unsigned char CheckForCollision(ECollide &collide);
     bool CheckForCollision_Sphere(ECollide &collide);
     int TransformApplyVelocity(const EVec3 &vec3);
     int SetLookTarget(EEntity *entity, bool a1, bool a2);
@@ -1101,6 +1097,7 @@ class EPhysics : public Unk {
 public:
     int ApplyAnimTranslation(const EVec3 &, ESkelAnim *);
     int ProcessFrame(float);
+    int SetCollision(const ESphere *, int);
     unsigned char SetRelTrans(int, int, int);
     bool onMeshChange();
 };
@@ -1231,9 +1228,9 @@ void EMeshEntity::InitEntity(EDomain *domain)
     *(float *)(v5 + 8) = 0.0f;
 }
 
-struct Del_0043c5d0_1
+struct Del1_0043c5d0
 {
-    ~Del_0043c5d0_1()
+    ~Del1_0043c5d0()
     {
     }
     void operator delete(void *p) { _aligned_free(p); }
@@ -1247,7 +1244,7 @@ int EMeshEntity::Destruct()
         delete (D_0043c770 *)m_108;
     }
     if (m_104 != (int)&g_78347c_c) {
-        delete (Del_0043c5d0_1 *)m_104;
+        delete (Del1_0043c5d0 *)m_104;
     }
     delete (FR *)(m_bc);
     delete (FR *)(m_fc);
@@ -2291,6 +2288,74 @@ bool EMeshEntity::InActionType(const char *str)
         return false;
     }
     return (int)((int)strstr((const char *)v5, (const char *)str) != 0);
+}
+
+// EMeshEntity::CheckForCollision(ECollide&)
+unsigned char EMeshEntity::CheckForCollision(ECollide &collide)
+{
+    int v240;
+    int v156;
+    S60 v152;
+    int v118;
+    int v114;
+    float v110;
+    float v67;
+    float v58;
+    float v56;
+    int v54;
+    unsigned char v48;
+    unsigned char v46;
+    unsigned char v88;
+    unsigned char v52;
+
+    v52 = 0;
+    L_top:;
+        switch (*(int *)((int)&collide + 64)) {
+        case 1:
+            v114 = m_10;
+            switch (*(int *)(v114 + 0x110)) {
+            case 1:
+            case 2:
+            case 3:
+                v52 = CheckForCollision_Sphere(collide);
+                break;
+            case 4:
+                v52 = ((EMesh *)m_a8)->CheckForCollision(collide);
+                break;
+            default:
+                goto L_441e08;
+            }
+            break;
+        case 4:
+            if (*(int *)&collide == 0 || !((V4_b *)*(int *)&collide)->Call()) {
+                goto L_441e08;
+            }
+            v54 = *(int *)&collide;
+            v118 = *(int *)(v54 + 168);
+            ((Unk *)&v110)->Func_0042e790(*(int *)(*(int *)(v118 + 24) + 128) + 32);
+            if (((Unk *)&v110)->Func_004134e0() < v56) {  // EVec3::Length
+                v56 = ((Unk *)&v110)->Func_004134e0() + v56;  // EVec3::Length
+                v110 = 0.0f;
+                v67 = 0.0f;
+                v58 = 0.0f;
+            }
+            v240 = *(int *)(v54 + 16);
+            ((EPhysics *)v240)->SetCollision((const ESphere *)&v110, 1);
+            *(int *)((int)&collide + 64) = 1;
+            *(float *)((int)&collide + 68) = v56;
+            goto L_top;
+        case 0:
+            return 0;
+            default:
+            goto L_441e08;
+        }
+    if (v52) {
+        *(int *)((int)&collide + 168) = (int)this;
+    }
+    return v52;
+    L_441e08:;
+    *(int *)&collide != 0 ? (int)Enum(*(int *)(*(int *)&collide + 32)) : (int)"<trace>";
+    return 0;
 }
 
 // EMeshEntity::CheckForCollision_Sphere(ECollide&)
@@ -3873,7 +3938,7 @@ int Class_00445c80::Func_00445c80(int a0, int a1)
     return a0;
 }
 
-void Class_00445de0::Func_00445de0(int a0)
+void Class_00440ac0::Func_00445de0(int a0)
 {
     int v26;
     int v21;
@@ -3887,7 +3952,7 @@ void Class_00445de0::Func_00445de0(int a0)
     ((int *)v21)[v11] = ((int *)v21)[v11] | v5;
 }
 
-void Class_00445e40::Func_00445e40(int a0)
+void Class_00440ac0::Func_00445e40(int a0)
 {
     int v26;
     int v21;

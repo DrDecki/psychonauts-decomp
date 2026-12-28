@@ -21,6 +21,7 @@ struct N4 {
 };
 
 // globals, named after their address
+extern char g_703630_c;
 extern char g_703640_c;
 extern char g_703650_c;
 extern char g_705284_c;
@@ -41,6 +42,7 @@ struct V0_iiii {
 
 // member functions of any class
 struct Unk {
+    int Func_0040aeb0(int, int);
     int Func_0048bc10();
     int Func_0048bcf0(int);
     int Func_0048c8a0(float);
@@ -130,6 +132,7 @@ public:
 class EBlendAnimChannel : public Unk {
 public:
     int createSamples(unsigned int);
+    int load(EStream &);
     int loadFromMemory(EMemFile &);
     float valueInterpolated(float, int);
     int writeToFile(EStream &);
@@ -146,6 +149,8 @@ public:
     void Destruct();
     int loadFromMemory_0048bd90(EDynamicCacheFile *dynamicCacheFile);
     int loadFromMemory_0048bdd0(char *a0, unsigned int a1);
+    unsigned char load(const char *str);
+    unsigned char loadFromMemoryFixup(char *a0, unsigned int a1);
     float getTotalTimeInSecs();
     void createChannels(unsigned int a0, unsigned int a1);
     void copyChannelNames(const EBlendShape *blendShape);
@@ -304,6 +309,125 @@ int EBlendAnimShared::loadFromMemory_0048bdd0(char *a0, unsigned int a1)
         return ((EMemFile *)&v5)->Destruct();
     }
     return ((EMemFile *)&v5)->Destruct();
+}
+
+struct St48c000 {
+    int m[6];
+    ~St48c000() { ((EFileStream *)this)->Destruct(); }
+};
+
+// EBlendAnimShared::load(char const*)
+unsigned char EBlendAnimShared::load(const char *str)
+{
+    float v67;
+    int v58;
+    int v56;
+    int v54;
+    int v48;
+
+    v48 = ((V0_iiii *)g_781d90)->Call((int)str, 0x400, 0);
+    if (v48 == 0) {
+        return 0;
+    }
+    St48c000 v46;
+    v46.m[0] = (int)&g_703650_c;
+    v46.m[1] = 0;
+    *(unsigned char *)&v46.m[3] = 0;
+    v46.m[0] = (int)&g_703640_c;
+    v46.m[4] = v48;
+    *(unsigned char *)&v46.m[5] = (K(1) - 1 ? 0 : 1);
+    v46.m[0] = (int)&g_703630_c;
+    ((Unk *)&v46)->Func_0040aeb0((int)&v54, 4);  // EFileReader::ReadBytes
+    ((Unk *)&v46)->Func_0040aeb0((int)&v56, 4);  // EFileReader::ReadBytes
+    ((Unk *)&v46)->Func_0040aeb0((int)this, 4);  // EFileReader::ReadBytes
+    m_4 = (int)new NCD_0048d330_12[m_0];
+    m_8 = 0.0f;
+    v58 = 0;
+    for (; (unsigned int)v58 < m_0; v58 = v58 + 1) {
+        ((EBlendAnimChannel *)(v58 * 12 + m_4))->load(*(EStream *)&v46);
+        v67 = (float)(unsigned int)(*(int *)(m_4 + v58 * 12 + 4)) / 3e+01f;
+        if (v67 > m_8) {
+            m_8 = v67;
+        }
+    }
+    return 1;
+}
+
+struct Obj48c1c0_1 {
+    int m[6];
+    ~Obj48c1c0_1() { ((EMemFile *)this)->Destruct(); }
+};
+
+// EBlendAnimShared::loadFromMemoryFixup(char*, unsigned int)
+unsigned char EBlendAnimShared::loadFromMemoryFixup(char *a0, unsigned int a1)
+{
+    unsigned char v240;
+    unsigned char v156;
+    unsigned char v152;
+    unsigned char v118;
+    float v114;
+    int v110;
+    int v67;
+    int v58;
+    int v56;
+    Obj48c1c0_1 v54;
+    int v46;
+
+    ((EMemFile *)&v54)->Construct();
+    v46 = (int)a0;
+    v67 = v46 + a1;
+    v56 = *(int *)v46;
+    v46 = v46 + 4;
+    v58 = *(int *)v46;
+    v46 = v46 + 4;
+    m_0 = *(int *)v46;
+    v46 = v46 + 4;
+    m_14 = (int)a0;
+    m_18 = a1 + strlen((const char *)m_1c) + 1;
+    m_4 = (int)new NCD_0048d330_12[m_0];
+    m_8 = 0.0f;
+    v110 = 0;
+    for (; (unsigned int)v110 < m_0; v110 = v110 + 1) {
+        if ((unsigned int)v46 >= v67) {
+            m_c = 1;
+            *(int *)(v110 * 12 + m_4) = 0;
+            *(int *)(m_4 + v110 * 12 + 8) = 0;
+            *(int *)(m_4 + v110 * 12 + 4) = 0;
+            m_0 = v110;
+            return 0;
+        }
+        v118 = *(unsigned char *)v46;
+        v46 = v46 + 1;
+        *(int *)(v110 * 12 + m_4) = v46;
+        v46 = v118 + v46;
+        if ((unsigned int)v46 >= v67) {
+            v46 == v67 ? *(int *)(v110 * 12 + m_4) : (int)"(incomplete)";
+            m_c = 1;
+            *(int *)(v110 * 12 + m_4) = 0;
+            *(int *)(m_4 + v110 * 12 + 8) = 0;
+            *(int *)(m_4 + v110 * 12 + 4) = 0;
+            m_0 = v110;
+            return 0;
+        }
+        *(int *)(m_4 + v110 * 12 + 4) = *(int *)v46;
+        v46 = v46 + 4;
+        if ((unsigned int)(v46 + *(int *)(m_4 + v110 * 12 + 4)) > v67) {
+            m_c = 1;
+            *(int *)(v110 * 12 + m_4) = 0;
+            *(int *)(m_4 + v110 * 12 + 4) = 0;
+            *(int *)(m_4 + v110 * 12 + 8) = 0;
+            m_0 = v110;
+            return 0;
+        }
+        *(int *)(m_4 + v110 * 12 + 8) = v46;
+        v46 = v46 + *(int *)(m_4 + v110 * 12 + 4);
+        v114 = (float)(unsigned int)*(int *)(m_4 + v110 * 12 + 4) / 3e+01f;
+        if (v114 > m_8) {
+            m_8 = v114;
+        }
+    }
+    m_c = 1;
+    return 1;
 }
 
 // EBlendAnimShared::getTotalTimeInSecs() const

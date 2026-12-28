@@ -2,6 +2,7 @@
 
 #include "firstpass.h"
 
+struct S8 { int m[2]; };
 struct S12 { int m[3]; };
 struct S24 { int m[6]; };
 struct S28 { int m[7]; };
@@ -77,6 +78,7 @@ extern "C" __declspec(dllimport) float __cdecl ceil(double);
 // member functions of any class
 struct Unk {
     int Func_00408960(int, int);
+    int Func_00408bc0(int, int, int);
     int Func_0040ac00(int, int, int);
     int Func_0040aeb0(int, int);
     int Func_0040af40(int, int);
@@ -351,6 +353,7 @@ public:
     int Construct();
     int Destruct();
     int AddTexture(const char *str, int a1, int a2);
+    static void CreateEmptyTexture(const char *str, unsigned int a1);
     void SetTextureHandle(unsigned int a0, unsigned int a1);
     int AddProceduralTexture(unsigned int a0, bool a1, const char *str);
     bool LoadGameTexture(const char *str, EGameTexture *gameTexture);
@@ -378,7 +381,7 @@ public:
     void fixTextureFilename(char *a0, const char *str);
     int AnimateTexture(int, int);
     int AutoReduceTextures(int);
-    static int CreateEmptyTexture(const char *, unsigned int);
+    static int CreateEmptyTexture(int, int);
     int DeleteTexture(int, int);
     bool LoadATXTexture(const char *, const char *, EGameTexture *);
     bool LoadRendererTexture(const char *, unsigned int, unsigned int &, unsigned int &);
@@ -531,7 +534,7 @@ int EGameTextureManager::AddTexture(const char *str, int a1, int a2)
             } else {
                 *(int *)(v39 + 36) = *(int *)(v39 + 36) | 1;
             }
-            EGameTextureManager::CreateEmptyTexture((const char *)&v28, v39);
+            EGameTextureManager::CreateEmptyTexture((int)&v28, v39);
         }
         if (a2 != 0) {
             DeleteTexture(v21, 1);
@@ -599,9 +602,37 @@ int EGameTextureManager::AddTexture(const char *str, int a1, int a2)
             }
         }
     }
-    EGameTextureManager::CreateEmptyTexture((const char *)&v28, v11);
+    EGameTextureManager::CreateEmptyTexture((int)&v28, v11);
     Space<4>();
     return *(int *)v11;
+}
+
+// EGameTextureManager::CreateEmptyTexture(char const*, unsigned int)
+void EGameTextureManager::CreateEmptyTexture(const char *str, unsigned int a1)
+{
+    int v56;
+    int v54;
+    S8 v48;
+    int v46;
+
+    if (!((Bits8<2, 1> *)&*(unsigned char *)(g_78bc20 + 0x9035))->v && (int)strstr((const char *)str, "characters\\dart\\")) {
+        v56 = g_78bc20 + 0x1e8;
+        v48.m[0] = v56;
+        v48.m[1] = 0;
+        for (; Bool((int)((unsigned int)v48.m[1] < ((unsigned int)*(int *)v48.m[0] >> 5 & 0x7ffffff))); v48.m[1] = v48.m[1] + 1) {
+            if (*(int *)((Iter<0, 8, 4> *)&v48)->At() == *(int *)a1) {
+                return;
+            }
+        }
+        v46 = *(int *)(g_78bc20 + 0x1e4);
+        v54 = 0;
+        for (; v54 < (*(int *)(a1 + 16) != 0 ? *(int *)*(int *)(a1 + 16) : 1); v54 = v54 + 1) {
+            *(int *)(g_78bc20 + 0x1e4) = ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetTextureSize(((int *)*(int *)(a1 + 4))[v54], 0) + *(int *)(g_78bc20 + 0x1e4);
+        }
+        if (v46 < 0x200000) {
+            ((List<int> *)(g_78bc20 + 0x1e8))->AddS<32>(*(int *)a1);
+        }
+    }
 }
 
 int Class_00407c90::Func_00480460(int a0, int a1)

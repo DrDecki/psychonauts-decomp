@@ -23,11 +23,17 @@ extern char g_795870_c;
 extern double g_703698_d;
 extern double g_78ba98_d;
 extern float g_7038d8_f;
+extern float g_7084c0_f;
+extern float g_7084c4_f;
+extern float g_7084cc_f;
+extern float g_7084d8_f;
 extern float g_7084dc_f;
 extern float g_78ba8c_f;
 extern float g_78baa0_f;
 extern int g_77e8fc;
 extern int g_77e900;
+extern int g_77e904;
+extern int g_77e930;
 extern int g_77ecfc;
 extern int g_78bc20;
 extern int g_795868;
@@ -67,6 +73,8 @@ struct Unk {
     int Func_004d5f10(int);
     int Func_004d72f0();
     int Func_004d78a0();
+    int Func_004d9e40(float);
+    int Func_004d9f20(float);
     int Func_004da090(int, int);
     int Func_004da090(int, unsigned char);
     bool Func_004da2e0(int);
@@ -84,8 +92,10 @@ struct Unk {
 
 int Func_004135c0(int, float, int);
 int Func_004d9aa0(int, int);
+int Func_004ea550();
 int Func_005cfee0(int, const char *, int, int, const char *, double);
 int Func_005cfee0(int, const char *, int, int, int);
+int Func_00692060(int, float);
 int Func_0069bf40(int, int, int, int);
 float NormalizeAngle(float);
 
@@ -126,13 +136,16 @@ public:
     void CleanupReferences();
     void InitCantileverTrans();
     unsigned char UpdateCantileverInfo(int a0);
+    int HC_ApplyInput(float a0);
     void AddEnergy(float a0);
     void BoundEnergy(float a0);
     void PostHandleControls_Internal(Input &input);
     int DismountToTightrope();
+    bool Dismount(const Input &input, int a1);
     void Detach(int a0);
     void setAnimState(float a0, bool a1, float a2);
     int DrawDebug(DisplayTextHelper &displayTextHelper);
+    int HC_Integrate();
     unsigned char UpdateCantileverInfo(const EHitResult *);
     int setAnimState(float, int, float);
 
@@ -178,6 +191,7 @@ public:
     int Construct(GameApp *);
     int ControlsNeedBothHands(int);
     bool Deactivate();
+    static int Detach_DisableAirControl();
     int Detach_DisableAttach(float);
     int Detach_IgnoreEntity(EEntity *, float);
     int GetCurrentAnim(int);
@@ -894,6 +908,59 @@ int Func_004d9aa0(int a0, int a1)
     return a0;
 }
 
+// ECantileverControlHandler::HC_ApplyInput(float)
+int ECantileverControlHandler::HC_ApplyInput(float a0)
+{
+    float v92;
+    float v91;
+    float v83;
+    float v70;
+    float v59;
+    float v45;
+    float v39;
+    float v28;
+    float v26;
+    float v21;
+    unsigned char v11;
+    unsigned char v5;
+
+    v21 = *(float *)(g_78bc20 + 0x148);
+    v28 = m_364;
+    *(int *)&v28 = *(int *)&v28 & 0x7fffffff;
+    v5 = v28 < 9e+01f ? true : false;
+    v11 = (bool)(v5 && ((v39 = m_364, *(int *)&v39 = *(int *)&v39 & 0x7fffffff, v39 < 15.0f) || ((int)(m_364 < 0.0f) != (int)(m_360 < 0.0f))));
+    if (a0 == 0.0f && v5) {
+        v45 = v21 * g_7084c4_f;
+        m_368 = m_368 - (v45 < K(1.0f) ? v45 : 1.0f) * m_368;
+    }
+    if (a0 != 0.0f && v11 && m_35c == 0.0f) {
+        v59 = m_368;
+        *(int *)&v59 = *(int *)&v59 & 0x7fffffff;
+        if (v59 < 1e+02f) {
+            m_35c = a0 > 0.0f ? 0.35f : -g_7084cc_f;
+        } else {
+            if ((int)(m_368 > 0.0f) == (int)(a0 > 0.0f)) {
+                m_35c = a0 > 0.0f ? 0.35f : -g_7084cc_f;
+            }
+        }
+    }
+    if (m_35c != 0.0f) {
+        v92 = m_35c;
+        v91 = v21 * g_7084d8_f;
+        v70 = -v91;
+        if (v92 > v70) {
+            v83 = v92;
+        } else {
+            v83 = v70;
+        }
+        v26 = v83 < v91 ? v83 : v91;
+        m_35c = m_35c - v26;
+        Func_004d9e40(v26);  // ECantileverControlHandler::AddEnergy(float)
+        Func_004d9f20(m_368 < 0.0f ? 0.8f : 1.08f);  // ECantileverControlHandler::BoundEnergy(float)
+    }
+    return HC_Integrate();
+}
+
 // ECantileverControlHandler::AddEnergy(float)
 void ECantileverControlHandler::AddEnergy(float a0)
 {
@@ -1102,6 +1169,89 @@ int ECantileverControlHandler::DismountToTightrope()
     v11 = 0.0f;
     ((ETightropeEntity *)Func_004d78a0())->AddVelocity(*(const EVec3 *)&v26);
     return Func_004da990(2);  // ECantileverControlHandler::Detach(ECantileverControlHandler::EDetach)
+}
+
+// ECantileverControlHandler::Dismount(Input const&, ECantileverControlHandler::EDismount)
+bool ECantileverControlHandler::Dismount(const Input &input, int a1)
+{
+    int v24;
+    int v19;
+    S12 v8;
+    S12 v157;
+    S12 v153;
+    int v117;
+    A64 v113;
+    S12 v94;
+    S12 v93;
+    S12 v92;
+    S12 v91;
+    float v83;
+    int v70;
+    float v59;
+    float v45;
+    float v39;
+    int v28;
+    unsigned char v26;
+    unsigned char v21;
+    int v11;
+    int v5;
+
+    v5 = Func_004e5d90();
+    v11 = *(int *)(v5 + 16);
+    v21 = 0;
+    v26 = 0;
+    v28 = (int)(-m_364 / 3.6e+02f * 8.0f + 0.5f + 8.0f) % 8;
+    if (v28 == 0) {
+        v39 = m_368;
+        *(int *)&v39 = *(int *)&v39 & 0x7fffffff;
+        if (v39 < g_7084c0_f) {
+            v26 = 1;
+        }
+    }
+    if ((v28 == 0 || v28 == 5 || v28 == 6 || v28 == 7) && m_368 > g_7084c0_f) {
+        v21 = 1;
+    }
+    v45 = 0.0f;
+    v59 = -1.0f;
+    switch (a1) {
+    case 1:
+        v59 = 0.0f;
+        break;
+    case 3:
+        if (v26) {
+            v59 = 0.0f;
+            v45 = 0.0f;
+            v83 = -1.9e+02f;
+            *(S12 *)&v91 = *(S12 *)(v11 + 64);
+            ((EPhysics *)v11)->SetAbsPosition(((Unk *)&v91)->Func_00401dc0((int)&v93, ((Unk *)(v11 + 224))->Func_00401e80((int)&v92, v83)), 1);
+            setAnimState(0.0f, 1, -v83);
+        }
+        break;
+    case 2:
+        if (v21) {
+            v45 = 2.4e+02f;
+            v59 = 8e+02f;
+            ((void (*)(float))Func_004ea550)(1.0f);  // EControlHandler::Detach_DisableAirControl(float)
+            setAnimState(0.0f, 1, 0.0f);
+            ((EMeshEntity *)v5)->SetNewActionEx_00440b30(g_77e904, 0, 1, 0);
+        }
+    }
+    if (v59 >= 0.0f) {
+        ((EMeshEntity *)v5)->SetNewActionEx_00440b30(g_77e930, 0, 1, 0);
+        Func_004da990(1);  // ECantileverControlHandler::Detach(ECantileverControlHandler::EDetach)
+        (*(float *)&v94) = 0.0f;
+        *(float *)((int)&v94 + 4) = -1.0f;
+        *(float *)((int)&v94 + 8) = 0.0f;
+        v117 = Func_00692060((int)&v113, v45);
+        ((Unk *)v117)->Func_004137f0((int)&v153, (int)&v94);
+        ((Unk *)(v11 + 16))->Func_004137f0((int)&v157, (int)&v153);
+        v19 = ((Unk *)&v157)->Func_00401e80((int)&v8, v59);
+        v24 = *(int *)(v5 + 16);
+        *(S12 *)(v24 + 104) = *(S12 *)v19;
+        return true;
+    } else {
+        return false;
+    }
 }
 
 // ECantileverControlHandler::Detach(ECantileverControlHandler::EDetach)

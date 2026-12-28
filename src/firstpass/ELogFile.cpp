@@ -111,6 +111,7 @@ public:
     bool Open(char *a0, unsigned int a1, bool a2, bool a3);
     void Close();
     int Read(void *a0, int a1, int a2);
+    int Seek(int a0, ESeekType a1);
     int ReadString(char *a0, int a1);
 
     unsigned char m_0;
@@ -290,6 +291,46 @@ int EMemFile::Read(void *a0, int a1, int a2)
     m_c = m_c + v5;
     m_10 = m_10 + v5;
     return v5;
+}
+
+// EMemFile::Seek(int, ESeekType)
+int EMemFile::Seek(int a0, ESeekType a1)
+{
+    if (m_4 == 0) {
+        return 0;
+    }
+    switch ((int)a1) {
+    case 0:
+        if (a0 < 0) {
+            a0 = 0;
+        }
+        if ((unsigned int)a0 > m_8) {
+            a0 = m_8;
+        }
+        m_10 = a0;
+        break;
+    case 2:
+        if (a0 > 0) {
+            a0 = 0;
+        } else {
+            if (a0 < -m_8) {
+                a0 = -m_8;
+            }
+        }
+        m_10 = m_8 + a0;
+    break; case 1:
+        if ((unsigned int)(m_10 + a0) < 0) {
+        m_10 = 0;
+        break;
+        }
+        if ((unsigned int)(m_10 + a0) > m_8) {
+            m_10 = m_8;
+            break;
+        }
+        m_10 = m_10 + a0;
+    }
+    m_c = m_4 + m_10;
+    return m_10;
 }
 
 // EMemFile::ReadString(char*, int)

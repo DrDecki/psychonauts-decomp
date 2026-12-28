@@ -24,6 +24,7 @@ struct S5924 { int m[1481]; };
 
 // globals, named after their address
 extern int g_7808f4;
+extern int g_7808f8;
 extern int g_781d90;
 extern int g_78bc20;
 
@@ -73,6 +74,32 @@ struct V21_biiiiii {
     virtual void v20();
     virtual bool Call(int, int, int, int, int, int);
 };
+struct V23_ii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual void v19();
+    virtual void v20();
+    virtual void v21();
+    virtual void v22();
+    virtual int Call(int);
+};
 
 extern "C" __declspec(dllimport) int __stdcall GetDiskFreeSpaceA(int, int, int, int, int);
 extern "C" __declspec(dllimport) int __cdecl fclose(int);
@@ -93,6 +120,7 @@ struct Unk {
     int Func_00426da0(int);
     int Func_00426fa0();
     int Func_0042b7d0(int, int);
+    int Func_00464fb0();
     int Func_00484550(int, int);
     int Func_00485280();
     int Func_00499920(int, int);
@@ -106,6 +134,8 @@ struct Unk {
     int Func_0054dde0();
     int Func_0054de30();
     int Func_00550830();
+    int Func_00552670();
+    int Func_005546f0(int, int);
     int Func_005546f0(int, unsigned char);
 };
 
@@ -242,6 +272,7 @@ public:
     int GetCurrentProfileSlotFilesize(int a0);
     void writeScrapbookItemsToFile(EArray<EString> *a0, void **a1);
     void writeJournalGoalsToFile(EArray<EString> *a0, void **a1);
+    void WriteTableToFile(const char *str);
     int LoadTableFromFile(const char *str);
     unsigned char AttractModeLoadTable(const char *str);
     unsigned char Load(ESavedGameInfo *savedGameInfo);
@@ -258,6 +289,7 @@ public:
     unsigned char getFriendlyNameFromFile(EFile *file, char *a1, int a2);
     void ClearSaveGameSlot(int a0);
     void RefreshSaveGameSlot(int a0, const char *str);
+    int initProfileInfo(bool a0);
     int GetTotalProfileBlocks();
     void ShowHardDriveErrorProfile(int a0);
     void ShowHardDriveErrorSaveGame(unsigned int a0);
@@ -278,18 +310,22 @@ public:
     void LoadLuaSaveableState(char *a0, void *a1, bool a2);
     int SaveLuaSaveableStateToString(EString &a0);
     int LoadLuaSaveableStateFromString(EString &a0);
+    int CalculateSignatureEnd(int, int);
     int CalculateSignatureUpdate(int, int, int);
     bool CanSaveGame(int, int, int);
     bool CheckForDiskFreeSpace(unsigned int, int *);
     bool DeleteSavedGame(ESavedGameInfo *);
+    bool GetProfileOptionsFrFile(int, EGameOptions *);
     int LoadLuaSaveableState(int, int, int);
     unsigned char LoadTableToGame(int);
     int PreallocateSaveGames(int, int);
     int Save(const char *, int, int);
     int Save(int, int, int);
     int ShowHardDriveErrorSaveGame(int);
-    int WriteProfileOptionsToFile(int, EGameOptions *);
+    int WriteProfileOptionsToFile(int, int);
     int initProfileInfo(int);
+    int updateSaveGamesForProfile(EGameProfile *);
+    void Part_00552aa0_1(unsigned char a100);
 
     int m_0;
     int m_4;
@@ -308,7 +344,10 @@ public:
     int m_4680;
     char pad4684[0xc];
     int m_4690;
-    char pad4694[0x10];
+    char pad4694[0x4];
+    int m_4698;
+    char pad469c[0x4];
+    int m_46a0;
     int m_46a4;
     int m_46a8;
     int m_46ac;
@@ -948,6 +987,51 @@ void ELoadSaveGame::writeJournalGoalsToFile(EArray<EString> *a0, void **a1)
     ((EListBase *)&v28)->Destruct();
 }
 
+// ELoadSaveGame::WriteTableToFile(char const*)
+void ELoadSaveGame::WriteTableToFile(const char *str)
+{
+    int v93;
+    int v92;
+    S8 v91;
+    int v83;
+    int v70;
+    S12 v59;
+    S256 v45;
+    int v28;
+    int v26;
+    int v21;
+
+    v28 = CalculateSignatureBegin(0);
+    if (v28 == -1) {
+        return;
+    }
+    S8 v11 = { { 0 } };
+    v26 = *(int *)(*(int *)(g_78bc20 + 0x818c) + 12);
+    ((Unk *)&v59)->Func_00484550(0, 0);
+    SaveLuaSaveableState((EArray<EString> *)&v59, (void *)v28);
+    CalculateSignatureEnd(v28, (int)&v11);
+    v21 = ((V0_iiii *)g_781d90)->Call((int)str, 0xb00, 9);
+    if (v21 == 0) {
+        ((Unk *)&v59)->Func_00485280();
+        ((Unk *)&v59)->Func_00408960(0, 0);
+        return;
+    }
+    ((V3_iii *)v21)->Call((int)&v11, K(8) * K(1));
+    v83 = (int)&v59;
+    v70 = 0;
+    for (; Bool((int)((unsigned int)v70 < ((unsigned int)*(int *)v83 >> 5 & 0x7ffffff))); v70 = v70 + 1) {
+        v92 = v70 * 12 + *(int *)(v83 + 8);
+        v93 = *(int *)(v92 + 8);
+        (int)strncpy((char *)(int)&v45, (const char *)v93, 255);
+        *(char *)((char *)&v45 + 254) = 0;
+        ((V3_iii *)v21)->Call((int)&v45, K((int)strlen((const char *)(int)&v45)));
+        Space<56>();
+    }
+    ((V1_i *)v21)->Call();
+    ((Unk *)&v59)->Func_00485280();
+    ((Unk *)&v59)->Func_00408960(0, 0);
+}
+
 // ELoadSaveGame::LoadTableFromFile(char const*)
 int ELoadSaveGame::LoadTableFromFile(const char *str)
 {
@@ -1454,6 +1538,142 @@ void ELoadSaveGame::RefreshSaveGameSlot(int a0, const char *str)
     m_46a8 = v11;
     m_46a4 = m_c;
     m_46b1 = 1;
+}
+
+inline void ELoadSaveGame::Part_00552aa0_1(unsigned char a100)
+{
+    m_46b0 = a100;
+}
+
+// ELoadSaveGame::initProfileInfo(bool)
+int ELoadSaveGame::initProfileInfo(bool a0)
+{
+    int v43;
+    int v38;
+    int v34;
+    unsigned char v24;
+    unsigned char v19;
+    unsigned char v8;
+    unsigned char v157;
+    S8 v153;
+    int v117;
+    S8 v113;
+    int v94;
+    int v93;
+    int v92;
+    int v91;
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    S256 v39;
+    int v28;
+    int v26;
+    S8 v21;
+    int v11;
+    S12 v5;
+
+    m_46b0 = 0;
+    m_46b1 = 0;
+    freeSaveGamesDir();
+    ((V23_ii *)g_78bc20)->Call((int)this + 0x4698);
+    v26 = 0;
+    for (; v26 < 3; v26 = v26 + 1) {
+        ((Unk *)(int)&((S5924 *)((int)this + 20))[v26])->Func_0054dca0();  // ELoadSaveGame::~ELoadSaveGame()
+    }
+    ((Unk *)&v5)->Func_005546f0(0, 0);
+    (*(int *)&v21) = 0;
+    *(int *)((int)&v21 + 4) = 0;
+    v11 = 0;
+    v28 = 0;
+    for (; v28 < 3; v28 = v28 + 1) {
+        _snprintf((char *)(int)&v39, 255, "%s %d-", g_7808f8, v28 + 1);
+        *(char *)((char *)&v39 + 254) = 0;
+        v45 = 0;
+        for (; v45 < (int)((unsigned int)m_4698 >> 5 & 0x7ffffff); v45 = v45 + 1) {
+            v83 = (int)&((S5924 *)((int)this + 20))[v28];
+            v157 = *(unsigned char *)(v83 + 0x16f8);
+            if (v157 && !*(unsigned char *)(v83 + 8)) {
+                continue;
+            }
+            v34 = v45 * 12 + m_46a0;
+            v70 = *(int *)(v34 + 8);
+            v59 = Func_00553180(v70, (int)&v39);
+            if (v59 != 0) {
+                v91 = (int)strrchr((const char *)v70, 92);
+                if (v91 != 0) {
+                    v91 = (int)strchr((const char *)v91, 45);
+                }
+                v38 = v83 + 0x16e0;
+                ((Unk *)v38)->Func_0040ba30(v70, -1);
+                v91 = (int)strchr((const char *)v91, 45);
+                if (v91 != 0) {
+                    v91 = v91 + 1;
+                    v91 = v91 + 1;
+                } else {
+                    ((Unk *)v83)->Func_00552670();  // EGameProfile::SetProfileAsCorrupted()
+                    continue;
+                }
+                v43 = v83 + 0x16ec;
+                ((Unk *)v43)->Func_0040ba30(v91, -1);
+                *(int *)(v83 + 4) = 0;
+                ((List<int> *)&v5)->AddS<16>(v45);
+                if (!GetProfileOptionsFrFile(v28, (EGameOptions *)(v83 + 12))) {
+                    ((Unk *)v83)->Func_0054dca0();  // ELoadSaveGame::~ELoadSaveGame()
+                    continue;
+                }
+                updateSaveGamesForProfile((EGameProfile *)v83);
+                v92 = *(int *)(v83 + 0x224);
+                if (v92 != 0 && *(__int64 *)(v83 + 0x228) > *(__int64 *)&v21 && SlotB(*(unsigned char *)(v83 + 0x16f8)) && !*(unsigned char *)(v83 + 8)) {
+                    if (a0) {
+                        (int)strncpy((char *)((int)this + 0x4580), (const char *)(v92 + 1), 255);
+                        m_467e = 0;
+                        if (LoadTableToGame(0)) {
+                            memcpy((void *)&v21, (void *)(v83 + 0x228), 8);
+                            m_46a8 = v92;
+                            m_46a4 = v28;
+                            m_46b1 = 1;
+                        }
+                    } else {
+                        *(__int64 *)&v21 = *(__int64 *)(v83 + 0x228);
+                        m_46a8 = v92;
+                        m_46a4 = v28;
+                        m_46b1 = 1;
+                    }
+                }
+                if (!m_46b0) {
+                    Part_00552aa0_1(*(unsigned char *)(v83 + 0x16f8));
+                }
+            }
+        }
+    }
+    if (!m_46b1) {
+        m_46a8 = 0;
+        v93 = 0;
+        for (; v93 < 3; v93 = v93 + 1) {
+            if (SlotB(*(unsigned char *)((int)this + v93 * 0x1724 + 0x170c)) && !*(unsigned char *)((int)this + v93 * 0x1724 + 28)) {
+                m_46a4 = v93;
+            }
+        }
+    }
+    v94 = -1;
+    (*(int *)&v113) = 0;
+    *(int *)((int)&v113 + 4) = 0;
+    v117 = 0;
+    for (; v117 < 3; v117 = v117 + 1) {
+        if (SlotB(*(unsigned char *)((int)this + v117 * 0x1724 + 0x170c)) && *(__int64 *)((int)this + v117 * 0x1724 + 0x23c) > *(__int64 *)&v113) {
+            Space<52>();
+            v94 = v117;
+            memcpy((void *)&v113, (void *)((int)this + v117 * 0x1724 + 0x23c), 8);
+        }
+    }
+    if (v94 >= 0) {
+        SetCurrentProfile(v94);
+    } else {
+        SetCurrentProfile(0);
+    }
+    ((Unk *)&v5)->Func_00464fb0();
+    return ((Unk *)&v5)->Func_00408960(0, 0);
 }
 
 int Func_00553180(int a0, int a1)

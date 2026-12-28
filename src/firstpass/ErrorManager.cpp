@@ -17,6 +17,7 @@ extern double g_795348_d;
 extern int g_70a810;
 extern int g_70a814;
 extern int g_781d40;
+extern int g_781d90;
 extern int g_795760;
 extern int g_795764;
 extern int g_795768;
@@ -28,13 +29,23 @@ extern int g_79586c;
 extern unsigned char g_795774_b;
 
 // virtual functions of classes that are not known yet, the number is the slot in the vtable
+struct V0_iiii {
+    virtual int Call(int, int, int);
+};
 struct V1_i {
     virtual void v0();
     virtual int Call();
 };
+struct V3_iii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual int Call(int, int);
+};
 
 extern "C" __declspec(dllimport) int __stdcall FormatMessageA(int, int, int, int, int, int, int);
 extern "C" __declspec(dllimport) int __stdcall GetLastError();
+extern "C" __declspec(dllimport) int __stdcall GetSystemTime(int);
 extern "C" __declspec(dllimport) int __stdcall LocalFree(int);
 extern "C" __declspec(dllimport) int __stdcall MessageBoxA(int, int, int, int);
 extern "C" __declspec(dllimport) int __stdcall OutputDebugStringA(int);
@@ -54,10 +65,12 @@ struct Unk {
     int Func_006a4ac0(int);
     int Func_006a4c70();
     int Func_006a4cb0();
+    bool Func_006a4cd0(int);
     void Func_006a4e80();
 };
 
 float Func_0042e260(float, float);
+int Func_00482df0(int, const char *, int, int, int, int, int);
 float Func_006a4000(float, float, float);
 float Func_006a40b0(float, float, float);
 void Func_006a49d0(unsigned char);
@@ -106,12 +119,15 @@ public:
     int Func_006a4cb0();
 };
 
-class Class_006a4e80 : public Unk {
+class Class_006a4cd0 : public Unk {
 public:
+    bool Func_006a4cd0(int a0);
     void Func_006a4e80();
 
     char pad0[0x4];
     unsigned char m_4;
+    char pad5[0xb];
+    int m_10;
 };
 
 class EErrorManager : public Unk {
@@ -183,6 +199,11 @@ public:
     int m_dc;
     char pade0[0x8ec];
     int m_9cc;
+};
+
+class EFileManager : public Unk {
+public:
+    bool Exists(const char *, EFileLoc);
 };
 
 class EListBase : public Unk {
@@ -595,7 +616,37 @@ int Class_006a4cb0::Func_006a4cb0()
     return ((Unk *)((int)this + 8))->Func_0040bb00();
 }
 
-void Class_006a4e80::Func_006a4e80()
+bool Class_006a4cd0::Func_006a4cd0(int a0)
+{
+    int v59;
+    int v45;
+    int v39;
+    S1024 v28;
+    int v26;
+    int v21;
+    S12 v11;
+    int v5;
+
+    if (m_4) {
+        Func_006a4e80();
+    }
+    GetSystemTime((int)&v11);
+    v21 = 0;
+    do {
+        Func_00482df0((int)this + 8, "%s_%i%i%i_%i.log", a0, (*(unsigned short *)((int)&v11 + 2)), (*(unsigned short *)((int)&v11 + 6)), (*(unsigned short *)&v11), v21++);
+        v39 = m_10;
+    } while (((EFileManager *)g_781d90)->Exists((const char *)v39, (EFileLoc)4));
+    v45 = m_10;
+    v26 = ((V0_iiii *)g_781d90)->Call(v45, 0xb00, 4);
+    v59 = m_10;
+    sprintf((char *)(int)&v28, "%s Log file started on %i/%i/%i at %i:%02i\n%s\n", a0, (*(unsigned short *)((int)&v11 + 2)), (*(unsigned short *)((int)&v11 + 6)), (*(unsigned short *)&v11), (*(unsigned short *)((int)&v11 + 8)), (*(unsigned short *)((int)&v11 + 10)), v59);
+    ((V3_iii *)v26)->Call((int)&v28, strlen((const char *)(int)&v28));
+    ((V1_i *)v26)->Call();
+    m_4 = 1;
+    return true;
+}
+
+void Class_006a4cd0::Func_006a4e80()
 {
     int v21;
     S24 v11;

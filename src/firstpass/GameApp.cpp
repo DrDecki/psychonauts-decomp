@@ -28,6 +28,9 @@ struct S1024 { int m[256]; };
 struct S5924 { int m[1481]; };
 
 // globals, named after their address
+extern char g_703630_c;
+extern char g_703640_c;
+extern char g_703650_c;
 extern char g_709828_c;
 extern char g_70abbc_c;
 extern char g_70b068_c;
@@ -132,6 +135,9 @@ struct V0_isii {
 };
 struct V0_ii {
     virtual int Call(int);
+};
+struct V0_iiii {
+    virtual int Call(int, int, int);
 };
 struct V1_i {
     virtual void v0();
@@ -1093,6 +1099,7 @@ struct Unk {
     int Func_004021c0();
     int Func_00408960(int, int);
     int Func_00408bc0(int, int, int);
+    int Func_0040aeb0(int, int);
     int Func_0040af40(int, int);
     int Func_0040afb0();
     int Func_0040ba30(const char *, int);
@@ -1122,6 +1129,7 @@ struct Unk {
     int Func_00485280();
     int Func_0048a170();
     int Func_0048a2d0();
+    int Func_00498370();
     int Func_004cad80();
     int Func_004ea720();
     int Func_004fa170(int);
@@ -1141,6 +1149,7 @@ struct Unk {
     int Func_00503870();
     int Func_00504180(int);
     bool Func_00504220();
+    int Func_00504280();
     int Func_005061a0(float);
     int Func_00506610();
     int Func_00506710();
@@ -1225,6 +1234,7 @@ int Func_004f8f00();
 void Func_005016a0(int);
 void Func_005016e0(int, int);
 void Func_00504270();
+bool Func_00504650(int, const char *, int, int);
 bool Func_00504650(int, int, int, int);
 int Func_00507f40(int, int, int);
 bool Func_0058a4e0(int);
@@ -1516,6 +1526,7 @@ public:
 
 class EAnimManager : public Unk {
 public:
+    int ReadPackFile(int, int);
     int onEndLevel();
 };
 
@@ -1579,6 +1590,7 @@ public:
     int CreateChildDomain(const char *, ECollisionManager *);
     int FindDomain(const char *);
     int InvalidateCachedData();
+    unsigned char LoadDomain_0041ee40(EFileReader &, DATATYPE);
     unsigned char LoadDomain_0041f070(const char *, DATATYPE);
     int SetSleepFlag(int);
 };
@@ -1618,6 +1630,11 @@ public:
     int GetDirectory(int, const char *, const char *, int);
 };
 
+class EFileStream : public Unk {
+public:
+    int Destruct();
+};
+
 class EFont : public Unk {
 public:
     int Construct();
@@ -1654,6 +1671,7 @@ public:
     int GetTextureHandle(unsigned int, ETexAnimInfo *);
     int PurgeTextures(int);
     bool ReadPackFile_00483320(int, int);
+    int ReadPackFile_004833f0(int, int);
     int ValidateTextures();
 };
 
@@ -1764,7 +1782,9 @@ public:
     static bool Initialize();
     int LoadMesh(const char *, DATATYPE);
     int PurgeCache(int);
+    int ReadPackFile_00455200(EFileReader &);
     int ReadPackFile_00455320(const char *);
+    int UnloadMesh(EMesh *);
 };
 
 class EMessageBoxManager : public Unk {
@@ -1944,6 +1964,7 @@ public:
     int FindScriptByName(const char *);
     unsigned char GetScriptTableValue_005d25e0(const EScriptObject *, const char *, const char **);
     bool InCutscene();
+    int ReadPackFile_005cccc0(EFileReader &);
     bool ReadPackFile_005cd2c0(int, int);
     int RemoveScript(int, int);
     bool RunLuaCommands(const char *, EScriptObject *, float *, unsigned int);
@@ -2069,6 +2090,7 @@ public:
     void SetActiveSkyBox(unsigned int a0);
     unsigned char SetSkyBox(const char *str, unsigned int a1);
     void LoadIndividualPackFiles(const char *str, bool a1);
+    unsigned char LoadPackFile(const char *str, bool a1);
     int RebootLuaAndEntities();
     void loadLevel();
     int unloadLevel();
@@ -2093,6 +2115,7 @@ public:
     void ExitClairvoyanceCloud();
     int KillRumble();
     int ResetCameras();
+    void processLevelFigments();
     bool UnloadLocalizedLevelTextBank();
     int InternalLookupLinecode(const char *str);
     int LookupLocalizedString(const char *str);
@@ -2154,7 +2177,6 @@ public:
     bool ShutdownPixelShaders();
     bool ShutdownVertexShaders();
     int UpdateVisibilityQuerys();
-    int processLevelFigments();
     int renderMonitorsToTexture();
     int renderProjectedLightsToTexture();
     int renderProjectedShadowsToTexture();
@@ -2168,6 +2190,7 @@ public:
     int Part_00503fa0_1(int &a100);
     void Part_00503fa0_2(int a100, int a101);
     void Part_00503fa0_3(int a100, int a101);
+    int Mgr_00504280();
 
     int m_0;
     char pad4[0xc];
@@ -4483,6 +4506,109 @@ void GameApp::LoadIndividualPackFiles(const char *str, bool a1)
     }
 }
 
+// GameApp::LoadPackFile(char const*, bool)
+unsigned char GameApp::LoadPackFile(const char *str, bool a1)
+{
+    int v240;
+    int v156;
+    int v152;
+    int v118;
+    unsigned char v114;
+    unsigned char v110;
+    unsigned char v67;
+    unsigned char v58;
+    int v56;
+    int v54;
+    int v48;
+    unsigned char v46;
+    unsigned char v209;
+    unsigned char v205;
+    unsigned char v201;
+    int v176;
+    unsigned char v172;
+    unsigned char v167;
+    unsigned char v163;
+    unsigned char v127;
+    int v123;
+    int v88;
+    int v52;
+    int v216;
+    unsigned char v212;
+    unsigned char v189;
+    unsigned char v185;
+    unsigned char v181;
+    int v137;
+    unsigned char v133;
+    unsigned char v31;
+    unsigned char v25;
+    unsigned char v12;
+    int v7;
+    S264 v43;
+    unsigned char v38;
+    unsigned char v34;
+    unsigned char v24;
+    unsigned char v19;
+    int v8;
+
+    if (m_e5 || !m_9583) {
+        return 0;
+    }
+    v19 = 0;
+    sprintf_safe((int)&v43, 0x104, "PCLevelPackFiles/%s.ppf", a1 ? (int)"common" : (int)str);
+    v8 = ((V0_iiii *)g_781d90)->Call((int)&v43, 0x2400, 1);
+    if (v8 != 0) {
+        v88 = (int)&g_703650_c;
+        v52 = 0;
+        v212 = 0;
+        v88 = (int)&g_703640_c;
+        v137 = v8;
+        v133 = (K(1) - 1 ? 0 : 1);
+        v88 = (int)&g_703630_c;
+        ((Unk *)&v88)->Func_0040aeb0((int)&v123, 4);  // EFileReader::ReadBytes
+        if (v123 != 0x4b415050) {
+            v58 = 0;
+            v88 = (int)&g_703640_c;
+            if (v133) {
+                ((Unk *)&v88)->Func_00498370();
+            }
+            v88 = (int)&g_703650_c;
+            return v58;
+        }
+        ((EGameTextureManager *)m_19c)->ReadPackFile_004833f0((int)&v88, a1);
+        if (g_783a30 == 0) {
+            EMeshManager::Initialize();
+        }
+        ((EMeshManager *)g_783a30)->ReadPackFile_00455200(*(EFileReader *)&v88);
+        ((EScriptVM *)((int)this + 0x9a34))->ReadPackFile_005cccc0(*(EFileReader *)&v88);
+        if (!a1) {
+            v118 = m_1cc;
+            v152 = *(int *)v118;
+            *(unsigned char *)(v152 + 0x160) = 1;
+            v19 = ((EDomain *)m_81b4)->LoadDomain_0041ee40(*(EFileReader *)&v88, (DATATYPE)2);
+            v156 = m_1cc;
+            v240 = *(int *)v156;
+            *(unsigned char *)(v240 + 0x160) = 0;
+        }
+        v19 = 1;
+        ((EFileStream *)&v88)->Destruct();
+    }
+    v7 = strlen((const char *)(int)&v43);
+    (int)strncpy((char *)((int)&v43 + v7 - 3), "apf", 4);
+    v8 = ((V0_iiii *)g_781d90)->Call((int)&v43, 0x2400, 1);
+    if (v8 != 0) {
+        v56 = (int)&g_703650_c;
+        v54 = 0;
+        v46 = 0;
+        v56 = (int)&g_703640_c;
+        v176 = v8;
+        v172 = (K(1) - 1 ? 0 : 1);
+        v56 = (int)&g_703630_c;
+        ((EAnimManager *)g_782f24)->ReadPackFile((int)&v56, a1);
+        ((EFileStream *)&v56)->Destruct();
+    }
+    return v19;
+}
+
 // GameApp::RebootLuaAndEntities()
 int GameApp::RebootLuaAndEntities()
 {
@@ -4742,7 +4868,7 @@ void GameApp::loadLevel()
             ((EUIMenu *)m_8c64)->ReInit();
         }
     }
-    processLevelFigments();
+    Func_00504280();  // GameApp::processLevelFigments()
     m_845c = 1.0f;
     Func_004fb380();  // GameApp::SetDelayedStartMusic()
     Func_004fb3d0();  // GameApp::SetDelayedStartAmbFx()
@@ -5902,6 +6028,88 @@ bool Class_00504220::Func_00504220()
 
 void Func_00504270()
 {
+}
+
+inline int GameApp::Mgr_00504280()
+{
+    if (g_783a30 == 0) {
+        EMeshManager::Initialize();
+    }
+    return g_783a30;
+}
+
+// GameApp::processLevelFigments()
+void GameApp::processLevelFigments()
+{
+    int v240;
+    S12 v156;
+    int v152;
+    int v118;
+    int v114;
+    int v110;
+    int v67;
+    S8 v58;
+    S264 v56;
+    int v54;
+    int v48;
+    int v46;
+    int v209;
+    S256 v205;
+    int v201;
+    int v176;
+    int v172;
+    int v167;
+    int v163;
+    unsigned char v127;
+    unsigned char v123;
+    unsigned char v88;
+    unsigned char v52;
+
+    v240 = *(int *)(m_8c64 + 0x1d0);
+    *(int *)(v240 + 0x14c) = 0;
+    v167 = ParW(*(unsigned short *)(m_1dc + 12));
+    v163 = 255;
+    v52 = 1;
+    v172 = 0;
+    for (; v172 < v167; v172 = v172 + 1) {
+        v176 = Elem<8, 52>(m_1dc, (unsigned short)((unsigned short)v172 & 0x7fff));
+        v209 = Elem<28, 16>(m_1dc, *(unsigned short *)(v176 + 2));
+        (int)strncpy((char *)(int)&v205, (const char *)Slot(*(int *)(v209 + 8)), 255);
+        *(char *)((char *)&v205 + 254) = 0;
+        if (!_stricmp((const char *)(int)&v205, "global.collectibles.Figment")) {
+            ((EFigmentInfo *)&v58)->Construct();
+            v48 = *(int *)(v176 + 4);
+            ((EFigmentInfo *)&v58)->ParseData((const char *)v48);
+            ((List<S8> *)((int)this + 0x88a0))->AddS<8>(*(S8 *)&v58);
+            v46 = 0;
+            if (Func_00504650(v48, "self.textureName", (int)&v56, 0x104)) {
+                v46 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture((const char *)&v56, 8, 0);
+            }
+            if (v52) {
+                v67 = 1;
+                for (; v67 <= 5; v67 = v67 + 1) {
+                    v110 = ((EMeshManager *)Mgr_00504280())->LoadMesh((const char *)(Slot(*(int *)(K(Func_0040a7c0((int)&v156, 0, "globalmodels/co_collectibles/FigmentScale%i.plb", v67)) + 8))), (DATATYPE)3);
+                    ((Unk *)&v156)->Func_0040bb00();
+                    Space<4>();
+                    if (v110 != 0) {
+                        ((EMeshManager *)Mgr_00504280())->UnloadMesh((EMesh *)v110);
+                    }
+                }
+                *(int *)(Slot(*(int *)(m_8c64 + 0x1d0)) + 0x14c) = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(v46, 0);
+                v52 = 0;
+            }
+            ((EFigmentInfo *)&v58)->Destruct();
+        } else {
+            if (!_stricmp((const char *)(int)&v205, "global.collectibles.SplineFigment")) {
+                v152 = *(int *)(v176 + 4);
+                v118 = ((EScriptVM *)Slot(g_78bc20 + 0x9a34))->FindScriptByName("FigmentHelper");
+                v114 = 0;
+                ((EScriptObject *)v118)->GetTableValue_005cb440("nFigments", *(int *)&v114);
+                v114 = v114 + 1;
+                ((EScriptObject *)v118)->SetTableValue_005cb510("nFigments", v114);
+            }
+        }
+    }
 }
 
 bool Func_00504650(int a0, int a1, int a2, int a3)

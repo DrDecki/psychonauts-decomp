@@ -4,6 +4,7 @@
 // and globals and members are named after their address or offset. Functions with a real
 // name have their real parameter types too, both are from the Linux version of the game.
 // Part_00401234_1 is a piece of function 00401234 that was an inline function.
+// Names like Clamp_00401234 are the same, just with a short name.
 // A function moves to src/game once somebody has worked out what it does.
 #ifndef FIRSTPASS_H
 #define FIRSTPASS_H

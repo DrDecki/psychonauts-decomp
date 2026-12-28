@@ -3,14 +3,26 @@
 #include "firstpass.h"
 
 struct S12 { int m[3]; };
+struct S16 { int m[4]; };
+struct S20 { int m[5]; };
 struct S24 { int m[6]; };
 struct S28 { int m[7]; };
 struct S32 { int m[8]; };
+struct S36 { int m[9]; };
+struct S48 { int m[12]; };
 struct S56 { int m[14]; };
+struct S60 { int m[15]; };
 
 // globals, named after their address
 extern char g_712f54_c;
+extern double g_78ce30_d;
+extern float g_703db4_f;
+extern float g_70ad00_f;
+extern float g_780b94_f;
+extern float g_780b98_f;
+extern float g_780b9c_f;
 extern int g_783a30;
+extern int g_78bc20;
 
 struct D_005e8560 {
     ~D_005e8560();
@@ -61,8 +73,14 @@ struct Unk {
     int Func_00408960(int, int);
     int Func_00408bc0(int, int, int);
     int Func_0040acc0(int, int, int);
+    int Func_004130b0(int);
+    int Func_00413100(int);
     int Func_00413150(float);
+    float Func_00413310();
     float Func_004134e0();
+    int Func_004156d0(int);
+    int Func_00433b50(int, int);
+    int Func_004942e0(int, int);
     int Func_005e8560();
     int Func_005e8600(int);
     int Func_005e8940(int);
@@ -71,8 +89,10 @@ struct Unk {
     int Func_005e9440(int, unsigned char);
     int Func_005e94b0(int, int);
     int Func_005e9530();
+    int Func_0069f650(int);
 };
 
+int Func_004135c0(int, float, int);
 int Func_005e95b0(int, int, int);
 int _ExpSlerp(int, int, int, int, float, float);
 
@@ -86,7 +106,7 @@ public:
     int m_8;
 };
 
-class Class_005e8870 : public Unk {
+class Class_005e8940 : public Unk {
 public:
     int Func_005e8940(int a0);
 
@@ -115,11 +135,14 @@ public:
     void SetEnabled(bool a0);
     void SetOwner(EThoughtBubbleEntity *thoughtBubbleEntity);
     void SetNumMeshes(int a0);
+    void ProcessFrame(float a0);
 
     int m_0;
     char pad4[0xc];
     int m_10;
-    char pad14[0x94];
+    char pad14[0x20];
+    int m_34;
+    char pad38[0x70];
     int m_a8;
     char padac[0x64];
     int m_110;
@@ -134,12 +157,18 @@ public:
     float m_13c;
 };
 
+class ECollisionManager : public Unk {
+public:
+    unsigned char LineCheck(const EVec3 &, const EVec3 &, ECollide &, EEntity *, float);
+};
+
 class EMesh : public Unk {
 public:
     int GetBaseTexture();
     int RequestRender();
     int SetBaseTexture(int, int, int);
     int SetMaterialFlagRecursive(int, int, int);
+    int SetPosition(const EVec3 &);
     int SetScale(const EVec3 &);
 };
 
@@ -147,7 +176,10 @@ class EMeshEntity : public Unk {
 public:
     int Construct(EDomain *, const char *);
     int Destruct();
+    float GetGlare();
     int InitEntity(EDomain *);
+    int ProcessFrame(float);
+    int SetGlare(float, float);
 };
 
 class EMeshManager : public Unk {
@@ -159,6 +191,12 @@ public:
 class EPhysics : public Unk {
 public:
     int SetFlag(int, int);
+};
+
+class EVec3 : public Unk {
+public:
+    int Cross(int, int);
+    float Dot(const EVec3 &);
 };
 
 class MiniBall : public Unk {
@@ -334,7 +372,7 @@ void EBallTrailEntity::SetOwner(EThoughtBubbleEntity *thoughtBubbleEntity)
     m_110 = (int)thoughtBubbleEntity;
 }
 
-int Class_005e8870::Func_005e8940(int a0)
+int Class_005e8940::Func_005e8940(int a0)
 {
     int v11;
     int v5;
@@ -396,6 +434,201 @@ int _ExpSlerp(int a0, int a1, int a2, int a3, float a4, float a5)
     ((Unk *)&v11)->Func_00413150((v21 / (((Unk *)&v11)->Func_004134e0() + 1e-05f)));  // EVec3::Length
     ((Unk *)a1)->Func_00401dc0(a0, (int)&v11);
     return a0;
+}
+
+// EBallTrailEntity::ProcessFrame(float)
+void EBallTrailEntity::ProcessFrame(float a0)
+{
+    int v152;
+    int v118;
+    S36 v114;
+    int v110;
+    S24 v67;
+    int v58;
+    S48 v56;
+    int v54;
+    int v48;
+    int v46;
+    S60 v209;
+    int v205;
+    S12 v201;
+    float v176;
+    double v172;
+    int v167;
+    int v163;
+    float v127;
+    S20 v123;
+    float v88;
+    int v52;
+    S12 v216;
+    int v212;
+    S24 v189;
+    float v185;
+    int v181;
+    float v137;
+    float v133;
+    float v31;
+    S32 v25;
+    float v12;
+    float v7;
+    int v236;
+    int v232;
+    float v227;
+    S12 v223;
+    S12 v198;
+    S12 v194;
+    S12 v190;
+    S12 v148;
+    S12 v144;
+    S12 v140;
+    S12 v106;
+    S12 v102;
+    S12 v96;
+    S12 v85;
+    S12 v80;
+    S12 v43;
+    float v38;
+    float v34;
+    float v24;
+    float v19;
+    S12 v8;
+    S12 v157;
+    float v153;
+    float v117;
+    float v113;
+    float v94;
+    int v93;
+    S20 v92;
+    S36 v91;
+    int v83;
+    S16 v70;
+    S60 v59;
+    S60 v45;
+    int v39;
+    int v28;
+    S12 v26;
+    float v21;
+    float v11;
+    int v5;
+    int v208;
+    S12 v204;
+    float v200;
+    S16 v179;
+    S12 v175;
+    S12 v171;
+    float v168;
+    float v164;
+    float v160;
+    int v126;
+    int v122;
+    S12 v82;
+    float v78;
+    float v71;
+    int v68;
+    float v51;
+    float v30;
+    float v29;
+
+    ((EMeshEntity *)this)->ProcessFrame(a0);
+    if (!m_114) {
+        return;
+    }
+    v227 = a0 * 0.001f;
+    v71 = v227 < g_70ad00_f ? v227 : 0.033333335f;
+    if (v71 <= 0.0f) {
+        return;
+    }
+    v232 = m_110;
+    v236 = *(int *)(g_78bc20 + 0x818c);
+    v68 = *(int *)(v236 + 16);
+    *(S12 *)&v51 = *(S12 *)(v68 + 224);
+    v7 = m_130;
+    __asm { fld v7
+    fsqrt
+    fstp v7 }
+    v12 = v7;
+    v78 = m_134 * 2.0f * v12;
+    Func_005e8940((int)&v82);
+    v126 = (int)this + 0x124;
+    v122 = 0;
+    for (; Bool((int)((unsigned int)v122 < ((unsigned int)*(int *)v126 >> 5 & 0x7ffffff))); v122 = v122 + 1) {
+        ((Unk *)AtN<28>(*(int *)(v126 + 8) + 4, v122))->Func_00401e20((int)&v171, (int)&v82);
+        v160 = ((Unk *)&v171)->Func_00413310();  // EVec3::Normalize
+        if (v160 == 0.0f) {
+            v181 = v68 + 200;
+            v137 = -*(float *)v181;
+            v133 = -*(float *)(v181 + 4);
+            v31 = -*(float *)(v181 + 8);
+            v153 = v137;
+            v117 = v133;
+            v113 = v31;
+            *(S12 *)&v171 = *(S12 *)&v153;
+        }
+        v168 = *(float *)(v122 * 28 + *(int *)(v126 + 8));
+        v164 = (v168 - v160) * m_130 - v78 * *(float *)(*(int *)(v126 + 8) + v122 * 28 + 16);
+        v160 = v164 * 0.5f * v71 * v71 + *(float *)(*(int *)(v126 + 8) + v122 * 28 + 16) * v71 + v160;
+        v185 = g_780b9c_f * v168;
+        v160 = v160 < v185 ? v160 : v185;
+        *(float *)(int)Enum((int)((Sz<28> *)*(int *)(v126 + 8) + v122) + 16) += v164 * v71;
+        v212 = v122 * 28 + *(int *)(v126 + 8);
+        *(S12 *)(v212 + 4) = *(S12 *)((Unk *)&v82)->Func_00401dc0((int)&v8, ((Unk *)&v171)->Func_00401e80((int)&v157, v160));
+        *(S12 *)&v82 = *(S12 *)AtN<28>(*(int *)(v126 + 8) + 4, v122);
+    }
+    v38 = v51;
+    v34 = v30;
+    v24 = v29;
+    v19 = -25.0f;
+    ((Unk *)&v179)->Func_0069f650((int)&v38);
+    Func_005e8940((int)&v204);
+    ((Unk *)AtN<28>(m_12c + 4, K(0)))->Func_00401e20((int)&v175, (int)&v204);
+    v52 = K(0) * 28 + m_12c;
+    v88 = ((EVec3 *)&v175)->Dot(*(const EVec3 *)&v51);
+    ((Unk *)&v175)->Func_00413100(Func_004135c0((int)&v43, (float)(*(float *)v52 * g_780b94_f + v88), (int)&v51));
+    *(S12 *)&v80 = *(S12 *)(v68 + 104);
+    v127 = ((Unk *)&v80)->Func_004134e0() / 4e+02f;  // EVec3::Length
+    v200 = v127 < g_703db4_f ? v127 : 3.0f;
+    v5 = (int)this + 0x124;
+    v208 = 0;
+    for (; Bool((int)((unsigned int)v208 < ((unsigned int)*(int *)v5 >> 5 & 0x7ffffff))); v208 = v208 + 1) {
+        v163 = v208;
+        if (v163 == 1) {
+            v167 = v208;
+            v21 = (1.0f + v200) * 3.6e+02f / ((float)v167 * 0.5f + 3.0f);
+            v172 = *(double *)(g_78bc20 + 0x150);
+            v176 = sin((float)(v21 * v172) * g_78ce30_d);
+            v11 = (1.0f + v200 * 1.7f) * m_13c * v176;
+            ((EVec3 *)&v175)->Cross((int)&v85, (int)&v51);
+            ((Unk *)&v85)->Func_00401e80((int)&v26, v11);
+            ((Unk *)&v175)->Func_004130b0((int)&v26);
+        }
+        v205 = v208;
+        if (v205 > 0) {
+            *(S12 *)&v175 = *(S12 *)((Unk *)&v179)->Func_004942e0((int)&v96, (int)&v175);
+        }
+        v46 = v208 * 28 + *(int *)(v5 + 8);
+        v48 = v208 * 28 + *(int *)(v5 + 8);
+        *(S12 *)(v48 + 4) = *(S12 *)_ExpSlerp((int)&v106, (int)&v204, v46 + 4, ((Unk *)&v175)->Func_00433b50((int)&v102, 0), m_138, v71);
+        v54 = v208 * 28 + *(int *)(v5 + 8);
+        *(S12 *)&v175 = *(S12 *)((Unk *)(v54 + 4))->Func_00401e20((int)&v140, (int)&v204);
+        *(S12 *)&v204 = *(S12 *)AtN<28>(*(int *)(v5 + 8) + 4, v208);
+    }
+    v39 = (int)this + 0x124;
+    v28 = 0;
+    for (; Bool((int)((unsigned int)v28 < ((unsigned int)*(int *)v39 >> 5 & 0x7ffffff))); v28 = v28 + 1) {
+        v94 = 8e+01f;
+        v93 = *(int *)m_34;
+        ((Unk *)&v92)->Func_004156d0(0);
+        v83 = v83 | 8;
+        v58 = v28 * 28 + *(int *)(v39 + 8);
+        v110 = v28 * 28 + *(int *)(v39 + 8);
+        if (((ECollisionManager *)v93)->LineCheck(*(const EVec3 *)(((Unk *)(v110 + 4))->Func_00401dc0((int)&v194, ((Unk *)&v51)->Func_00401e80((int)&v190, v94))), *(const EVec3 *)(((Unk *)(v58 + 4))->Func_00401e20((int)&v148, ((Unk *)&v51)->Func_00401e80((int)&v144, g_780b98_f))), *(ECollide *)&v92, 0, 0.0f)) {
+            v118 = v28 * 28 + *(int *)(v39 + 8);
+            *(S12 *)(v118 + 4) = *(S12 *)((Unk *)&v91)->Func_00401dc0((int)&v223, ((Unk *)&v51)->Func_00401e80((int)&v198, g_780b98_f));
+        }
+        v152 = v28 * 28 + *(int *)(v39 + 8);
+        ((EMesh *)*(int *)(*(int *)(v39 + 8) + v28 * 28 + 20))->SetPosition(*(const EVec3 *)(v152 + 4));
+    }
+    ((EMeshEntity *)this)->SetGlare(((EMeshEntity *)m_110)->GetGlare(), 0.0f);
 }
 
 int Class_005e9440::Func_005e9440(int a0, unsigned char a1)

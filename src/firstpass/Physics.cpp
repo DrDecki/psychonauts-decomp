@@ -32,6 +32,7 @@ extern char g_7933e0_c;
 extern char g_795870_c;
 extern float g_7037ac_f;
 extern float g_703df0_f;
+extern float g_704cbc_f;
 extern float g_704d9c_f;
 extern float g_77eb50_f_a[];
 extern int g_77ecfc;
@@ -105,6 +106,19 @@ struct V10_if {
     virtual void v9();
     virtual int Call(float);
 };
+struct V10_iiiiii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual int Call(int, int, int, int, int);
+};
 struct V11_ii {
     virtual void v0();
     virtual void v1();
@@ -165,6 +179,7 @@ struct Unk {
     int Func_0040da60(int, int);
     int Func_0040e580(int);
     int Func_00411070(int);
+    int Func_00412210();
     int Func_004130b0(int);
     int Func_00413100(int);
     float Func_00413310();
@@ -211,6 +226,7 @@ int Func_0046c590(int, int, int, float);
 void Func_0046d1e0(int, int, int, int, int);
 int Func_005cfee0(int, const char *, int, int, const char *, double, double, double);
 int Func_005cfee0(int, const char *, int, int, const char *, int);
+int Func_005cfee0(int, const char *, int, int, const char *, int, int);
 int Func_005cfee0(int, const char *, int, int, int);
 int Func_005cfee0(int, int, int, int, const char *, double, double, double);
 int Func_005cfee0(int, int, int, int, int);
@@ -348,6 +364,7 @@ public:
 class ECollide : public Unk {
 public:
     int Construct(EEntity *);
+    int GetNavPoly(unsigned int &, unsigned int &);
     int InitFor(EEntity *, const EMat4 *);
 };
 
@@ -365,6 +382,11 @@ class EMesh : public Unk {
 public:
     unsigned char CheckForCollision(ECollide &);
     bool HasCollision();
+};
+
+class ENavMesh : public Unk {
+public:
+    int NavPolyGroup(int, int);
 };
 
 class EPhysics : public Unk {
@@ -403,12 +425,14 @@ public:
     void Collide(const EMat4 &mat4, EMat4 &mat4_2, bool a2);
     void End(int a0);
     void End_ProcessTouch();
+    void SendCollideNotification(int a0, int a1);
     static void ProcessTouch_004695b0(const ECollide &collide);
     static void ProcessTouch_004696b0(const EHitResult &hitResult, EEntity *entity);
     void InsertTouch(EEntity *entity, const EVec3 &vec3);
     unsigned char Collide_TryStairStep(int a0, const EVec3 &vec3, const EVec3 &vec3_2);
     float GetMinY();
     void Collide_UnsetFlags();
+    bool Collide_FindGround(bool a0, int a1, int a2);
     void SetupDefaultCollision();
     bool SafeSetNumCollideSpheres(int a0);
     int SetCollision(const ESphere *sphere, int a1);
@@ -448,6 +472,8 @@ public:
     unsigned char SetRelTrans(int, int, int);
     int _SetFlag(int);
     int _UnsetFlag(int);
+    void Part_004693d0_1(float a100, float a101, float a102, int a103);
+    void Part_004693d0_2(int &a100, int a101, unsigned char a200);
     void Part_0046c760_1(int &a100, S12 a200);
 
     int m_0;
@@ -458,7 +484,10 @@ public:
     int m_5c;
     int m_60;
     int m_64;
-    char pad68[0x34];
+    char pad68[0x24];
+    int m_8c;
+    int m_90;
+    char pad94[0x8];
     int m_9c;
     int m_a0;
     int m_a4;
@@ -1694,6 +1723,53 @@ void EPhysics::End_ProcessTouch()
     m_b0 = 0;
 }
 
+inline void EPhysics::Part_004693d0_1(float a100, float a101, float a102, int a103)
+{
+    int v5;
+    v5 = (int)this + 104;
+    if ((bool)(*(float *)v5 == a100 && *(float *)(v5 + 4) == a101 && *(float *)(v5 + 8) == a102 ? 0 : 1)) {
+        *(S12 *)(a103 + 196) = *(S12 *)((int)this + 104);
+        Func_00466d50();
+    }
+}
+
+inline void EPhysics::Part_004693d0_2(int &a100, int a101, unsigned char a200)
+{
+    ;
+    if (!a200) {
+        *(unsigned char *)a100 = 0;
+        *(unsigned char *)(a101 + 208) = 0;
+        *(unsigned char *)(a101 + 209) = 0;
+    }
+}
+
+// EPhysics::SendCollideNotification(EPhysics::ECollideEx&, bool&)
+void EPhysics::SendCollideNotification(int a0, int a1)
+{
+    int v39;
+    int v28;
+    int v26;
+    float v21;
+    float v11;
+    float v5;
+
+    *(S12 *)&v21 = *(S12 *)((int)this + 104);
+    if (*(unsigned char *)(a0 + 208)) {
+        v39 = (int)this + 148;
+        v28 = K(0) >> 5;
+        v26 = 1 << (K(0) & 31);
+        ((int *)v39)[v28] = ((int *)v39)[v28] | v26;
+    }
+    ((V10_iiiiii *)(int)Enum(m_50))->Call(*(int *)(a0 + 168), a0 + 144, *(int *)(a0 + 128), *(int *)(a0 + 172), 0);
+    if (*(int *)(a0 + 168) != 0) {
+        ((V10_iiiiii *)*(int *)(a0 + 168))->Call(Slot(m_50), a0 + 144, -1, 0, 1);
+    }
+    Part_004693d0_1(v21, v11, v5, a0);
+    if (*(unsigned char *)(a0 + 208)) {
+        Part_004693d0_2(a1, a0, ((Bits *)((int)this + 148))->Get(0));
+    }
+}
+
 // EPhysics::ProcessTouch(ECollide const&)
 void EPhysics::ProcessTouch_004695b0(const ECollide &collide)
 {
@@ -2129,6 +2205,182 @@ void EPhysics::Collide_UnsetFlags()
     v8 = 1 << (K(49) & 31);
     ((int *)v24)[v19] = ~v8 & ((int *)v24)[v19];
     m_a0 = 0;
+}
+
+// EPhysics::Collide_FindGround(bool, EVec3&, EPhysics::ECollideEx&)
+bool EPhysics::Collide_FindGround(bool a0, int a1, int a2)
+{
+    S24 v152;
+    float v118;
+    S12 v114;
+    unsigned char v110;
+    int v67;
+    int v58;
+    unsigned char v56;
+    int v54;
+    int v48;
+    unsigned char v46;
+    int v209;
+    int v205;
+    int v201;
+    int v176;
+    int v172;
+    int v167;
+    int v163;
+    int v127;
+    unsigned char v123;
+    int v88;
+    int v52;
+    int v216;
+    S20 v212;
+    int v189;
+    S24 v185;
+    unsigned char v181;
+    int v137;
+    int v133;
+    unsigned char v31;
+    int v25;
+    int v12;
+    unsigned char v7;
+    int v236;
+    int v232;
+    unsigned char v227;
+    int v223;
+    int v198;
+    unsigned char v194;
+    int v190;
+    int v148;
+    unsigned char v144;
+    int v140;
+    int v106;
+    unsigned char v102;
+    int v96;
+    int v85;
+    unsigned char v80;
+    int v43;
+    int v38;
+    S12 v34;
+    S12 v24;
+    S12 v19;
+    S12 v8;
+    S12 v157;
+    S12 v153;
+    float v117;
+    float v113;
+    float v94;
+    int v93;
+    int v92;
+    int v91;
+    int v83;
+    int v70;
+    int v59;
+    unsigned char v45;
+    float v39;
+    unsigned char v28;
+    float v26;
+    int v21;
+    float v11;
+    float v5;
+
+    v28 = (((a0 && Bool((int)((K(8) & m_54) != 0))) && (v43 = K(4) >> 5, v38 = 1 << (K(4) & 31), v80 = (int)((((int *)((int)this + 148))[v43] & v38) != 0), !v80)) && (v96 = K(12) >> 5, v85 = 1 << (K(12) & 31), v102 = (int)((((int *)((int)this + 148))[v96] & v85) != 0), !v102) && (v140 = K(6) >> 5, v106 = 1 << (K(6) & 31), v144 = (int)((((int *)((int)this + 148))[v140] & v106) != 0), !v144) && (v190 = K(7) >> 5, v148 = 1 << (K(7) & 31), v194 = (int)((((int *)((int)this + 148))[v190] & v148) != 0), !v194) && (v223 = K(28) >> 5, v198 = 1 << (K(28) & 31), v227 = (int)((((int *)((int)this + 148))[v223] & v198) != 0), !v227) && (v236 = K(30) >> 5, v232 = 1 << (K(30) & 31), v7 = (int)((((int *)((int)this + 148))[v236] & v232) != 0), !v7) && (v25 = K(45) >> 5, v12 = 1 << (K(45) & 31), v31 = (int)((((int *)((int)this + 148))[v25] & v12) != 0), !v31) && (v137 = K(20) >> 5, v133 = 1 << (K(20) & 31), v181 = (int)((((int *)((int)this + 148))[v137] & v133) != 0), !v181)) ? 1 : 0;
+    L_46ac10:;
+    v39 = *(float *)(g_78bc20 + 0x148);
+    v11 = m_114 * v39 * 3e+01f;
+    v5 = v11 > g_704cbc_f ? v11 : 1e+03f;
+    v189 = ((Unk *)a1)->Func_00401e20((int)&v157, Func_004135c0((int)&v153, v5, (int)this + 236));
+    ((Unk *)a2)->Func_0040da60(a1, v189);
+    *(S12 *)(a2 + 196) = *(S12 *)((int)this + 104);
+    v45 = CollideWithSlide(0, a2, 0);
+    v26 = v45 ? ((Unk *)((Unk *)(a2 + 20))->Func_00401e20((int)&v8, a2 + 8))->Func_00413570() : g_703df0_f;
+    v21 = m_9c;
+    m_9c = v45 ? *(int *)(a2 + 172) : 0;
+    if (v45) {
+        *(Sz<4> *)&m_90 = *(Sz<4> *)&m_8c;
+        if ((m_9c & 0x20000)) {
+            ((ECollide *)a2)->GetNavPoly(*(unsigned int *)&v70, *(unsigned int *)&v59);
+            ((Bits32<0, 8> *)&m_8c)->v = v70;
+            ((Bits32<8, 16> *)&m_8c)->v = v59;
+            if (v70 != 255 && *(int *)(((Unk *)a2)->Func_00412210() + 52) != 0) {
+                ((Bits32<24, 8> *)&m_8c)->v = ((ENavMesh *)*(int *)(((Unk *)a2)->Func_00412210() + 52))->NavPolyGroup(v70, v59);
+            } else {
+                m_8c = m_8c & 0xffffff;
+            }
+            m_130 = v26;
+        } else {
+            m_8c = m_8c | 255;
+        }
+        *(S12 *)((int)this + 0x118) = *(S12 *)(a2 + 144);
+        *(S12 *)((int)this + 0x124) = *(S12 *)(a2 + 156);
+        m_130 = v26;
+    } else {
+        *(S12 *)((int)this + 0x118) = *(S12 *)((int)this + 224);
+        *(S12 *)((int)this + 0x124) = *(S12 *)((int)this + 0x118);
+        m_130 = g_703df0_f;
+    }
+    v83 = (unsigned int)m_9c >> 28 & 15;
+    v91 = (unsigned int)v21 >> 28 & 15;
+    v92 = (unsigned int)m_9c >> 24 & 15;
+    if (v83 != v91) {
+        v216 = m_50;
+        v93 = *(int *)(v216 + 12);
+        Func_005cfee0(v93, "TriggerSurface", 0, 0, "ii", v83, v91);
+    }
+    if (v45 && (float)(v11 * 2.0f) > v26) {
+        v88 = K(6) >> 5;
+        v52 = 1 << (K(6) & 31);
+        v123 = (int)((((int *)((int)this + 148))[v88] & v52) != 0);
+        if (v123) {
+            m_b4 = *(int *)(a2 + 168);
+        }
+    }
+    if (v26 < (v28 ? v11 : 0.0f)) {
+        m_b4 = *(int *)(a2 + 168);
+        *(S12 *)((int)this + 104) = *(S12 *)(a2 + 196);
+        *(S12 *)a1 = *(S12 *)(a2 + 20);
+        if (v28) {
+            v167 = (int)this + 148;
+            v163 = K(0) >> 5;
+            v127 = 1 << (K(0) & 31);
+            ((int *)v167)[v163] = ((int *)v167)[v163] | v127;
+        }
+        if ((*(int *)(a2 + 172) & 0x4000)) {
+            v201 = (int)this + 148;
+            v176 = K(49) >> 5;
+            v172 = 1 << (K(49) & 31);
+            ((int *)v201)[v176] = ((int *)v201)[v176] | v172;
+        }
+        return true;
+    } else {
+        if (v28) {
+            v209 = K(8) >> 5;
+            v205 = 1 << (K(8) & 31);
+            v46 = (int)((((int *)((int)this + 148))[v209] & v205) != 0);
+            if (!v46) {
+                v54 = K(55) >> 5;
+                v48 = 1 << (K(55) & 31);
+                v56 = (int)((((int *)((int)this + 148))[v54] & v48) != 0);
+                if (!v56) {
+                    v67 = K(24) >> 5;
+                    v58 = 1 << (K(24) & 31);
+                    v110 = (int)((((int *)((int)this + 148))[v67] & v58) != 0);
+                    if (!v110) {
+                        v117 = ((EVec3 *)((int)this + 104))->Dot(*(const EVec3 *)((int)this + 224));
+                        ((Unk *)((int)this + 104))->Func_00413100(Func_004135c0((int)&v19, v117, (int)this + 224));
+                        v94 = -v11 * 0.4f;
+                        if (v39 > 0.0f) {
+                            v118 = KD(v94) / v39;
+                            v113 = v118 < v117 ? v118 : v117;
+                        } else {
+                            v113 = v117;
+                        }
+                        ((Unk *)a1)->Func_004130b0(Func_004135c0((int)&v24, v94, (int)this + 224));
+                        ((Unk *)((int)this + 104))->Func_004130b0(Func_004135c0((int)&v34, v113, (int)this + 224));
+                    }
+                }
+            }
+        }
+    }
+    return false;
 }
 
 // EPhysics::SetupDefaultCollision()

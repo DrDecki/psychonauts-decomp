@@ -214,7 +214,7 @@ public:
 
 class ELoadSaveGame : public Unk {
 public:
-    int WriteProfileOptionsToFile(int, EGameOptions *);
+    int WriteProfileOptionsToFile(int, int);
 };
 
 class ETextButton : public Unk {

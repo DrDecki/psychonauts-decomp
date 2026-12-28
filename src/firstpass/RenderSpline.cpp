@@ -4,10 +4,20 @@
 
 struct S12 { int m[3]; };
 struct S16 { int m[4]; };
+struct S24 { int m[6]; };
+struct S48 { int m[12]; };
+
+struct NV1_12 {
+    NV1_12() {}
+    void *operator new[](size_t size) { return _aligned_malloc(size, 16); }
+    void *operator new[](size_t size, Heap *heap) { return (void *)heap->Func_00408ca0(size, 0); }
+    Vec0 v0;
+};
 
 // globals, named after their address
 extern S12 g_7952b8_v3;
 extern S16 g_791508_v4;
+extern char g_791508_c;
 extern int g_78bc20;
 
 struct D_00479060 {
@@ -22,6 +32,8 @@ struct D_0047a8e0 {
 
 // member functions of any class
 struct Unk {
+    int Func_00420060(int, int);
+    int Func_00430130();
     int Func_00479060();
     int Func_0047a810(const char *, int, int, int);
     int Func_0047a810(int, int, int, int);
@@ -34,6 +46,8 @@ struct Unk {
     int Func_0047ac80(int);
     bool Func_0047acd0(int, int);
     bool Func_0047acd0(int, unsigned char);
+    int Func_00699cd0(int, int);
+    int Func_006a0bc0(int, float);
 };
 
 int Func_006ed156(int, int, int);
@@ -118,6 +132,27 @@ public:
     int m_2c;
 };
 
+class ECamera : public Unk {
+public:
+    bool BoxVisible(S24, int, int);
+};
+
+class EGameTextureManager : public Unk {
+public:
+    int GetTextureHandle(unsigned int, ETexAnimInfo *);
+};
+
+class ELightManager : public Unk {
+public:
+    int GetStrongestLights(const EBox3 &, int, unsigned int, ELightBlock *, EMeshEntity *, EMeshEntity *);
+    int SortLightsByType(ELightBlock *);
+};
+
+class EPositionCurveSegment : public Unk {
+public:
+    int InitCatmullRom(const EVec3 *);
+};
+
 class ERenderSpline : public Unk {
 public:
     int Construct();
@@ -139,8 +174,13 @@ class ERenderSplineManager : public Unk {
 public:
     int Construct();
     void Destruct();
+    void AddSpline(const EVec3 *vec3, int a1, float a2, int a3, float a4, int a5, unsigned int a6, BLENDMODE a7, const EVec4 *vec4);
     void ResetFrame();
     bool RestoreSize();
+    void PreprocessAll();
+    void Part_00479230_1(S12 &a100);
+    void Zv_004794b0(int p);
+    void Mks_004794b0(S24 &s, int a, int b);
 
     int m_0;
     int m_4;
@@ -151,6 +191,11 @@ class ERenderer : public Unk {
 public:
     int CreateVertexBuffer(int, int, int, const char *);
     int DeleteVertexBuffer(unsigned int);
+};
+
+class GameApp : public Unk {
+public:
+    int GetCurrentCamera();
 };
 
 // ERenderSpline::ERenderSpline()
@@ -216,6 +261,56 @@ void ERenderSplineManager::Destruct()
     _aligned_free((void *)Slot(m_4));
 }
 
+inline void ERenderSplineManager::Part_00479230_1(S12 &a100)
+{
+    int v5;
+    v5 = (int)&a100;
+    *(float *)(v5 + 8) = 0.0f;
+    *(float *)(v5 + 4) = 0.0f;
+    *(float *)v5 = 0.0f;
+}
+
+// ERenderSplineManager::AddSpline(EVec3 const*, int, float, unsigned int, float, int, unsigned int, BLENDMODE, EVec4 const*)
+void ERenderSplineManager::AddSpline(const EVec3 *vec3, int a1, float a2, int a3, float a4, int a5, unsigned int a6, BLENDMODE a7, const EVec4 *vec4)
+{
+    float v39;
+    float v28;
+    float v26;
+    S12 v21;
+    int v11;
+    int v5;
+
+    if (!*(unsigned char *)(g_78bc20 + 104)) {
+        return;
+    }
+    if (a3 == 0) {
+        a3 = *(int *)(g_78bc20 + 0x814c);
+    }
+    v26 = 0.0f;
+    v28 = 0.0f;
+    v39 = 0.0f;
+    Part_00479230_1(v21);
+    ((Unk *)&v39)->Func_00699cd0((int)vec3, a1);
+    if (!((ECamera *)((GameApp *)g_78bc20)->GetCurrentCamera())->BoxVisible(*(S24 *)&v39, 0, 0)) {
+        return;
+    }
+    v11 = ((Unk *)m_0)->Func_0047a990();
+    if (v11 == 0) {
+        return;
+    }
+    v5 = ((Unk *)m_0)->Func_0047ac20(v11);
+    *(int *)(v5 + 4) = (int)new NV1_12[a1];
+    Func_006ed156(*(int *)(v5 + 4), (int)vec3, a1 * 12);  // msvcr90.dll!memcpy
+    *(int *)(v5 + 8) = a1;
+    *(float *)(v5 + 12) = a2;
+    *(int *)(v5 + 16) = *(unsigned char *)(g_78bc20 + 115) ? *(int *)(g_78bc20 + 0x80a4) : ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(a3, 0);
+    *(float *)(v5 + 20) = a4;
+    *(S16 *)(v5 + 24) = (vec4 != 0 ? *(S16 *)((int)vec4) : *(S16 *)((int)&g_791508_c));
+    *(int *)(v5 + 40) = a5;
+    *(int *)(v5 + 44) = (int)a7;
+    *(int *)(v5 + 172) = a6;
+}
+
 // ERenderSplineManager::ResetFrame()
 void ERenderSplineManager::ResetFrame()
 {
@@ -226,6 +321,96 @@ void ERenderSplineManager::ResetFrame()
 bool ERenderSplineManager::RestoreSize()
 {
     return ((Unk *)m_0)->Func_0047ac50(0);
+}
+
+struct Arr4794b0_1 {
+    float x, y, z;
+    Arr4794b0_1()
+    {
+        z = 0.0f;
+        y = 0.0f;
+        x = 0.0f;
+    }
+};
+
+inline void ERenderSplineManager::Zv_004794b0(int p)
+{
+    *(float *)(p + 8) = 0.0f;
+    *(float *)(p + 4) = 0.0f;
+    *(float *)p = 0.0f;
+}
+
+inline void ERenderSplineManager::Mks_004794b0(S24 &s, int a, int b)
+{
+    *(float *)((int)&s + 8) = 0.0f;
+    *(float *)((int)&s + 4) = 0.0f;
+    *(float *)&s = 0.0f;
+    Zv_004794b0((int)&s + 12);
+    *(S12 *)&s = *(S12 *)a;
+    ((Memb<12, S12> *)&s)->Set(*(S12 *)b);
+}
+
+struct Sg_004794b0 { float x, y, z; float w[3]; Sg_004794b0(int a, int b) { z = 0.0f; y = 0.0f; x = 0.0f; Zw((int)&w); *(S12 *)&x = *(S12 *)a; ((Memb<12, S12> *)this)->Set(*(S12 *)b); } void Zw(int p) { *(float *)(p + 8) = 0.0f; *(float *)(p + 4) = 0.0f; *(float *)p = 0.0f; } };
+
+// ERenderSplineManager::PreprocessAll()
+void ERenderSplineManager::PreprocessAll()
+{
+    int v114;
+    int v110;
+    int v67;
+    int v58;
+    S24 v56;
+    int v54;
+    int v48;
+    int v46;
+
+    v48 = 0;
+    v46 = Elem<24, 176>(m_0, v48);
+    for (; v48 <= *(int *)(m_0 + 20); v48 = v48 + 1, v46 = v46 + 176) {
+        if (!Bool((int)(*(int *)v46 != 0))) {
+            continue;
+        }
+        Mks_004794b0(v56, *(int *)(v46 + 4), *(int *)(v46 + 4));
+        v110 = 1;
+        for (; v110 < *(int *)(v46 + 8); v110 = v110 + 1) {
+            *(S24 *)&v56 = *(S24 *)((Unk *)&v56)->Func_00420060((int)&Tm<24>(), (int)&Sg_004794b0(v110 * 12 + *(int *)(v46 + 4), v110 * 12 + *(int *)(v46 + 4)));
+        }
+        ((ELightManager *)*(int *)(g_78bc20 + 0x1b8))->GetStrongestLights(*(const EBox3 *)&v56, 12, 3, (ELightBlock *)(v46 + 48), 0, 0);
+        ((ELightManager *)*(int *)(g_78bc20 + 0x1b8))->SortLightsByType((ELightBlock *)(v46 + 48));
+        if ((*(int *)(v46 + 172) & 1)) {
+            continue;
+        }
+        v58 = (*(int *)(v46 + 8) - 1) * (*(int *)(v46 + 40) - 1) + 1;
+        Space<92>();
+        v54 = (int)new NV1_12[v58];
+        Space<16>();
+        v67 = 0;
+        *(S12 *)(v67 * 12 + v54) = *(S12 *)*(int *)(v46 + 4);
+        v67 = v67 + 1;
+        v114 = 0;
+        for (; v114 < *(int *)(v46 + 8) - 1; v114 = v114 + 1) {
+        S48 v12;
+        int v52;
+        float v118;
+            ((Unk *)&v12)->Func_00430130();
+            Arr4794b0_1 v7[4];
+            *(S12 *)&v7 = (v114 > 0 ? *(S12 *)((v114 - 1) * 12 + *(int *)(v46 + 4)) : *(S12 *)(v114 * 12 + *(int *)(v46 + 4)));
+            *(S12 *)&(*(int *)&v7[1].x) = *(S12 *)(*(int *)(v46 + 4) + v114 * 12);
+            *(S12 *)&(*(int *)&v7[2].x) = *(S12 *)(*(int *)(v46 + 4) + (v114 + 1) * 12);
+            *(S12 *)&(*(int *)&v7[3].x) = (v114 < *(int *)(v46 + 8) - 2 ? *(S12 *)((v114 + 2) * 12 + *(int *)(v46 + 4)) : *(S12 *)((v114 + 1) * 12 + *(int *)(v46 + 4)));
+            ((EPositionCurveSegment *)&v12)->InitCatmullRom((const EVec3 *)&v7);
+            v52 = 1;
+            for (; v52 < *(int *)(v46 + 40); v52 = v52 + 1) {
+                v118 = (float)v52 / (float)(*(int *)(v46 + 40) - 1);
+                *(S12 *)(v67 * 12 + v54) = *(S12 *)((Unk *)&v12)->Func_006a0bc0((int)&Tm<12>(), v118);
+                v67 = v67 + 1;
+            }
+        }
+        delete (FR *)(*(int *)(v46 + 4));
+        *(int *)(v46 + 4) = 0;
+        *(int *)(v46 + 4) = v54;
+        *(int *)(v46 + 8) = v58;
+    }
 }
 
 int Class_0047a810::Func_0047a810(int a0, int a1, int a2, int a3)

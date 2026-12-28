@@ -11,11 +11,20 @@ struct S60 { int m[15]; };
 
 __declspec(align(16)) struct A64 { int m[16]; };
 
+struct N4 {
+    char m[4];
+    void *operator new[](unsigned int size) { return _aligned_malloc(size, 16); }
+    void *operator new[](size_t size, Heap *heap) { return (void *)heap->Func_00408ca0(size, 0); }
+};
+
 // globals, named after their address
+extern char g_791508_c;
+extern char g_795870_c;
 extern float g_7021cc_f;
 extern float g_703a58_f;
 extern float g_7109e0_f;
 extern int g_78bc20;
+extern int g_795868;
 
 // virtual functions of classes that are not known yet, the number is the slot in the vtable
 struct V4_b {
@@ -38,6 +47,21 @@ struct V11_iiii {
     virtual void v9();
     virtual void v10();
     virtual int Call(int, int, int);
+};
+struct V12_i {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual int Call();
 };
 struct V12_iiii {
     virtual void v0();
@@ -133,11 +157,15 @@ struct V59_iii {
     virtual int Call(int, int);
 };
 
+extern "C" __declspec(dllimport) int __stdcall TlsGetValue(int);
+
 // member functions of any class
 struct Unk {
     int Func_00408960(int, int);
     int Func_00408bc0(int, int, int);
     int Func_00408ca0(int, int);
+    int Func_00408d40(int);
+    int Func_00408db0();
     int Func_004137f0(int, int);
     int Func_00420210();
     int Func_00422920();
@@ -157,7 +185,9 @@ int Func_00590810(int);
 int Func_00591020(int);
 int Func_00591590(int);
 int Func_005918e0(int);
+int Func_00592320(int);
 bool Func_005925a0(int, int, int);
+int Func_005927d0(int);
 int Func_005931b0(int);
 int Func_00593bf0(int);
 int Func_005943d0(int);
@@ -167,7 +197,8 @@ void Func_00597d50();
 int Func_00597d60(int, int);
 int Func_005980d0(int);
 int Func_0059b670(int, int, unsigned char, unsigned char, int);
-int Func_0059f860(int, int);
+int Func_0059f110(int);
+void Func_0059f860(int, int);
 void Func_0059f970(int, int);
 int Func_0059fa80();
 float Func_006a7130(__int64);
@@ -182,7 +213,9 @@ int Func_006af7b0(int, const char *);
 int Func_006af930(int, int);
 int Func_006afa10(int, int, int);
 int Func_006b0180(int, int);
+int FindTexture(lua_State *, int);
 int GetScriptName(lua_State *);
+int Lua_GetFrameInfo(lua_State *);
 bool Lua_GetLSOOrientation(lua_State *, int, EEuler &);
 bool Lua_GetLSOPosition(lua_State *, int, EVec3 &);
 int Lua_LSOToMeshEntity(int, int, int);
@@ -222,6 +255,11 @@ public:
     int GetLight(unsigned int);
 };
 
+class ELightTrailManager : public Unk {
+public:
+    int AddTrail(const EVec3 **, int, int, float, unsigned int, unsigned int, float, float, int, BLENDMODE, const EVec4 &, unsigned int);
+};
+
 class EMesh : public Unk {
 public:
     bool loadBlendAnim(int, int, int, int, float, int, int);
@@ -237,6 +275,11 @@ public:
     int SetSolidColor(const EVec4 &);
 };
 
+class ERenderSplineManager : public Unk {
+public:
+    int AddSpline(const EVec3 *, int, float, unsigned int, float, int, unsigned int, BLENDMODE, const EVec4 *);
+};
+
 class ESayLineDisplayManager : public Unk {
 public:
     unsigned char DeleteAllDialog(int);
@@ -249,6 +292,7 @@ public:
 
 class ESplinePath : public Unk {
 public:
+    bool SetExplicitParametricValues(float *, unsigned int);
     int setPath(int, int, int, int, bool);
 };
 
@@ -258,6 +302,11 @@ public:
     int KillRumble();
     unsigned char PlayVideo(int, int, int, float, int, int);
     static bool RendererInputCallback();
+};
+
+class SingletonDFConsole : public Unk {
+public:
+    static int AddStringf(const char *);
 };
 
 // SetShadowColor_impl
@@ -529,6 +578,83 @@ int Func_005918e0(int a0)
     return 0;
 }
 
+// RenderSpline_impl
+int Func_00592320(int a0)
+{
+    S12 v8;
+    int v157;
+    int v153;
+    int v117;
+    int v113;
+    int v94;
+    S16 v93;
+    int v92;
+    float v91;
+    int v83;
+    S16 v70;
+    int v59;
+    int v45;
+    S12 v39;
+    int v28;
+    int v26;
+    int v21;
+    float v11;
+    int v5;
+
+    v21 = Func_006aef20(a0);  // lua_gettop
+    if (!_lh_checkArgs((lua_State *)a0, 5, 10)) {
+        return 0;
+    }
+    v26 = Func_006aef20(a0);  // lua_gettop
+    v28 = FindTexture((lua_State *)a0, 1);
+    v11 = Lua_ToNumberStrict(a0, 2, 0);
+    v91 = Lua_ToNumberStrict(a0, 3, 0);
+    v83 = (int)Lua_ToNumberStrict(a0, 4, 0);
+    v5 = 2;
+    if (v21 >= 6) {
+        if (Func_006af080(a0, 6) == 1) {  // lua_type
+            Lua_GetFrameInfo((lua_State *)a0);
+            return 0;
+        }
+        v5 = (unsigned int)Func_006af380(a0, 6);  // lua_tonumber
+    }
+    v92 = (v21 >= 7 ? Lua_ToColor((int)&v93, a0, 7, 1) : (int)&g_791508_c);
+    *(S16 *)&v70 = *(S16 *)v92;
+    if (v83 > 100) {
+        v83 = 100;
+        goto L_59249f;
+    }
+    if (v83 < 4) {
+        v83 = 4;
+        goto L_59249f;
+    }
+    v83 = v83;
+    L_59249f:;
+    v117 = TlsGetValue(g_795868);
+    if (v117 != (int)&g_795870_c) {
+        v153 = 0;
+    }
+    if (v117 != 0) {
+        v157 = v117;
+        goto L_5924d6;
+    }
+    v157 = (int)&g_795870_c;
+    L_5924d6:;
+    v45 = 0;
+    ((Unk *)&v39)->Func_00408d40(v157);
+    v59 = ((Unk *)(*(int *)&v39))->Func_00408ca0(0, 4);
+    if (!Func_005925a0(a0, (int)&v59, 5)) {
+        v94 = 0;
+        ((Unk *)&v39)->Func_00408db0();
+        return v94;
+    }
+    ((ERenderSplineManager *)*(int *)(g_78bc20 + 0x1d0))->AddSpline((const EVec3 *)v59, Slot(v45), v11, (v28 != 0 ? *(int *)v28 : *(int *)(g_78bc20 + 0x8144)), v91, v83, 0, (BLENDMODE)v5, (const EVec4 *)&v70);
+    Space<8>();
+    v113 = 0;
+    ((Unk *)&v39)->Func_00408db0();
+    return v113;
+}
+
 bool Func_005925a0(int a0, int a1, int a2)
 {
     int v70;
@@ -593,6 +719,88 @@ int Class_005926f0::Func_005926f0(int a0)
     v5 = v21 != 0 ? (*(S12 *)v21 = *(S12 *)a0, v21) : 0;
     m_4 = m_4 + 1;
     return v11;
+}
+
+inline void Cst_005927d0(int h, int &z, int l)
+{
+    z = 0;
+    ((Unk *)l)->Func_00408d40(h);
+}
+
+struct Lk5927d0 {
+    int m[3];
+    ~Lk5927d0() { ((Unk *)this)->Func_00408db0(); }
+};
+
+// RenderLightTrail_impl
+int Func_005927d0(int a0)
+{
+    int v58;
+    int v56;
+    float v54;
+    int v48;
+    int v205;
+    int v201;
+    S16 v176;
+    float v172;
+    int v167;
+    int v163;
+    int v127;
+    int v123;
+    int v88;
+    int v31;
+    int v25;
+    float v12;
+    int v7;
+
+    v25 = Func_006aef20(a0);  // lua_gettop
+    if (!_lh_checkArgs((lua_State *)a0, 13, 20)) {
+        return 0;
+    }
+    v31 = Func_006aef20(a0);  // lua_gettop
+    v127 = FindTexture((lua_State *)a0, 1);
+    v201 = FindTexture((lua_State *)a0, 2);
+    v12 = Lua_ToNumberStrict(a0, 3, 0);
+    v172 = Lua_ToNumberStrict(a0, 4, 0);
+    v54 = Lua_ToNumberStrict(a0, 5, 0);
+    v48 = (int)Lua_ToNumberStrict(a0, 6, 0);
+    v7 = (unsigned int)Lua_ToNumberStrict(a0, 7, 0);
+    if (Func_006af080(a0, 7) == 1) {  // lua_type
+        Lua_GetFrameInfo((lua_State *)a0);
+        return 0;
+    }
+    Lua_ToColor((int)&v176, a0, 8, 0);
+    Lk5927d0 v46;
+    ((Unk *)&v46)->Func_00408d40(K(CurHeap()));
+    Space<4>();
+    v205 = Func_006aef20(a0) - 11;  // lua_gettop
+    v167 = ((int)new ((Heap *)CurHeap()) N4[v205]);
+    Lk5927d0 v52;
+    { Cst_005927d0(CurHeap(), *(int *)&v88, (int)&v52); }
+    v123 = ((Unk *)(*(int *)&v52))->Func_00408ca0(0, 4);
+    Space<4>();
+    v163 = -1;
+    v56 = 0;
+    for (; v56 < v205; v56 = v56 + 1) {
+        v58 = Slot(v88);
+        if (!Func_005925a0(a0, (int)&v123, v56 + 12)) {
+            Space<16>();
+            return 0;
+        }
+        if (v163 != -1) {
+            if (v163 != Slot(v88) - v58) {
+                SingletonDFConsole::AddStringf("Sample point lines do not match!\n");
+                Space<16>();
+                return 0;
+            }
+        } else {
+            v163 = Slot(v88) - v58;
+            Space<16>();
+        }
+        ((int *)v167)[v56] = v58 * 12 + v123;
+    }
+    ((ELightTrailManager *)*(int *)(g_78bc20 + 0x1d8))->AddTrail((const EVec3 **)v167, v205, v163, v12, (v127 != 0 ? *(int *)v127 : *(int *)(g_78bc20 + 0x8144)), (v201 != 0 ? *(int *)v201 : 0), v172, v54, v48, (BLENDMODE)v7, *(const EVec4 *)&v176, 0);
+    return 0;
 }
 
 // PlayVideo_impl
@@ -1314,6 +1522,93 @@ int Func_0059b670(int a0, int a1, unsigned char a2, unsigned char a3, int a4)
     ((Unk *)&v5)->Func_00422920();
     ((Unk *)&v5)->Func_00408960(0, 0);
     return v80;
+}
+
+struct Lk59f110 {
+    int m[3];
+    ~Lk59f110() { ((Unk *)this)->Func_00408db0(); }
+};
+
+struct Kn4_0059f110 { char m[4]; void *operator new[](size_t size, Heap *heap) { Space<8>(); return (void *)heap->Func_00408ca0(size, 0); } };
+
+// SplineSetValues_impl
+int Func_0059f110(int a0)
+{
+    int v54;
+    int v48;
+    int v163;
+    int v127;
+    int v123;
+    int v88;
+    int v52;
+
+    v88 = Func_006aef20(a0);  // lua_gettop
+    if (!_lh_checkArgs((lua_State *)a0, 2, 2)) {
+        return 0;
+    }
+    v48 = Func_006af3d0(a0, 1);  // lua_toid
+    if (v48 == 0) {
+        return 0;
+    }
+    Lk59f110 v46;
+    ((Unk *)&v46)->Func_00408d40((int)Enum(CurHeap()));
+    v127 = Func_006b0180(a0, 2);  // lua_getn
+    v52 = 0;
+    Space<4>();
+    v123 = ((int)new ((Heap *)CurHeap()) Kn4_0059f110[v127 + 1]);
+    v54 = 0;
+    for (; (unsigned int)v54 <= v127; v54 = v54 + 1) {
+        Func_006afa10(a0, 2, v54);  // lua_rawgeti
+        ((float *)v123)[v52] = Func_006af380(a0, -1);  // lua_tonumber
+        v52 = v52 + 1;
+        Func_006aef40(a0, -2);  // lua_settop
+    }
+    Space<16>();
+    v163 = ((Unk *)Slot(*(int *)(g_78bc20 + 28)))->Func_005076d0(v48);  // EPathManager::getPathByReference
+    Space<8>();
+    if (v163 != 0) {
+        ((ESplinePath *)v163)->SetExplicitParametricValues((float *)v123, v52);
+    }
+    return 0;
+}
+
+void Func_0059f860(int a0, int a1)
+{
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v5 = 0;
+    for (; (unsigned int)v5 < *(int *)(*(int *)(a0 + 24) + 160); v5 = v5 + 1) {
+        if (*(int *)(a0 + 20) != 0) {
+            v70 = v26;
+            v70 = *(int *)(*(int *)(a0 + 20) + 32);
+        } else {
+            v70 = (int)"-";
+        }
+        v28 = *(int *)(a0 + 24);
+        v39 = *(int *)v28;
+        if (v39 != 0) {
+            v45 = *(int *)(a0 + 24);
+            v59 = *(int *)v45;
+            v83 = v59;
+        } else {
+            v83 = (int)"-";
+        }
+        ((V12_i *)(*(int *)(a0 + 152) + v5 * 144))->Call();
+    }
+    v11 = 0;
+    for (; (unsigned int)v11 < ((unsigned int)*(int *)(a0 + 72) >> 5 & 0x7ffffff); v11 = v11 + 1) {
+        v21 = ((int *)*(int *)(a0 + 80))[v11];
+        Func_0059f860(v21, a1 + 1);
+    }
 }
 
 void Func_0059f970(int a0, int a1)

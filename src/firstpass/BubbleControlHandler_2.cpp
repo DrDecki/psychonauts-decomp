@@ -6,6 +6,8 @@ struct S8 { int m[2]; };
 struct S12 { int m[3]; };
 struct S16 { int m[4]; };
 struct S20 { int m[5]; };
+struct S60 { int m[15]; };
+struct S116 { int m[29]; };
 
 // globals, named after their address
 extern float g_707834_f;
@@ -33,6 +35,12 @@ struct V1_bifii {
 struct V1_iifii {
     virtual void v0();
     virtual int Call(int, float, int, int);
+};
+struct V3_i {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual int Call();
 };
 struct V4_b {
     virtual void v0();
@@ -134,14 +142,89 @@ struct V22_ii {
     virtual void v21();
     virtual int Call(int);
 };
+struct V32_ii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual void v19();
+    virtual void v20();
+    virtual void v21();
+    virtual void v22();
+    virtual void v23();
+    virtual void v24();
+    virtual void v25();
+    virtual void v26();
+    virtual void v27();
+    virtual void v28();
+    virtual void v29();
+    virtual void v30();
+    virtual void v31();
+    virtual int Call(int);
+};
+struct V35_i {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual void v19();
+    virtual void v20();
+    virtual void v21();
+    virtual void v22();
+    virtual void v23();
+    virtual void v24();
+    virtual void v25();
+    virtual void v26();
+    virtual void v27();
+    virtual void v28();
+    virtual void v29();
+    virtual void v30();
+    virtual void v31();
+    virtual void v32();
+    virtual void v33();
+    virtual void v34();
+    virtual int Call();
+};
 
 // member functions of any class
 struct Unk {
     int Func_00401dc0(int, int);
     int Func_00408960(int, int);
     float Func_004134e0();
+    int Func_00445e40(int);
     int Func_00484550(int, int);
     int Func_00485280();
+    int Func_004bd5e0(int, int);
     int Func_004becb0();
     int Func_004bed10();
     int Func_004c13f0(int);
@@ -149,11 +232,13 @@ struct Unk {
 };
 
 float Func_0042e260(float, float);
+int Func_004bd8c0();
 int Func_005cfee0(int, const char *, int, int, const char *, int);
 int Func_005cfee0(int, const char *, int, int, int);
 
 class EBubbleControlHandler : public Unk {
 public:
+    bool Activate(void *a0);
     void DrawName(EBubbleLayout *bubbleLayout);
     void HandleControls_Internal(Input &input);
     bool Power_Invisibility();
@@ -169,6 +254,7 @@ public:
     bool HC_DoQuickPicks(const Input &);
     int HandleControls_DoIdle(int);
     bool IsPowerReady_Int(int, const char *, const char *, const char *, int);
+    int LoadPowersIntoLayout(int, int);
     bool Power_Confusion();
     bool Power_Levitation(int);
     bool Power_PsiBlast();
@@ -177,6 +263,8 @@ public:
     bool Power_Telekinesis();
     int ResetCamera();
     int ResetGameSpeed();
+    int SlowGameSpeed();
+    int ZoomCamera();
     void Part_004be260_1(int &a100, int a101);
     void Part_004bf850_1(int &a100, int &a101);
     void Part_004bf850_2();
@@ -189,7 +277,9 @@ public:
 
     char pad0[0x18];
     int m_18;
-    char pad1c[0x21c];
+    char pad1c[0x214];
+    int m_230;
+    char pad234[0x4];
     int m_238;
     int m_23c;
     int m_240;
@@ -202,11 +292,12 @@ public:
     int m_260;
     int m_264;
     int m_268;
-    char pad26c[0x4];
+    int m_26c;
     int m_270;
     unsigned char m_274;
     unsigned char m_275;
-    char pad276[0x2];
+    unsigned char m_276;
+    char pad277[0x1];
     int m_278;
     char pad27c[0x4];
     int m_280;
@@ -222,8 +313,14 @@ public:
     int m_5a8;
 };
 
+class EControlHandler : public Unk {
+public:
+    bool Activate(void *);
+};
+
 class EEntity : public Unk {
 public:
+    unsigned char GetValue_004217f0(const char *, float &);
     unsigned char GetValue_00421840(const char *, const char **);
     unsigned char GetValue_004218e0(const char *, int &);
     int SetEntityFlag(int, int);
@@ -246,7 +343,9 @@ public:
 
 class EListBase : public Unk {
 public:
+    int AddTail_006a5300(void *);
     int FindIndex(unsigned int);
+    int Sort(int);
 };
 
 class EMesh : public Unk {
@@ -258,6 +357,7 @@ class EMeshEntity : public Unk {
 public:
     float GetCurInvisibility();
     bool InAction(int);
+    int ResetIdleAnimationTimer();
     int SetIdealInvisibility(float);
     bool SetNewAction(const char *, int);
     bool SetNewAction(int, int);
@@ -282,6 +382,7 @@ public:
     static unsigned char CallMethodf(int, const char *, int);
     bool CanHandleMessage(const char *);
     int GetMeshEntity();
+    unsigned char GetTableValue_005cb470(const char *, const char **);
     int SendMessage(const char *, EScriptObject *, const char *, EMessagePriority);
     unsigned char SetTableValue_005cb510(const char *, int);
 };
@@ -311,6 +412,222 @@ public:
     int SetClairvoyanceTarget(int, int);
     unsigned char SetControlHandler(CONTROL_HANDLER_TYPE, void *);
 };
+
+// EBubbleControlHandler::Activate(void*)
+bool EBubbleControlHandler::Activate(void *a0)
+{
+    int v31;
+    S12 v25;
+    S60 v12;
+    int v7;
+    int v236;
+    int v232;
+    int v227;
+    int v223;
+    int v198;
+    int v194;
+    int v190;
+    int v148;
+    int v144;
+    int v140;
+    int v106;
+    int v102;
+    int v96;
+    int v85;
+    int v80;
+    int v43;
+    int v38;
+    int v34;
+    int v24;
+    int v19;
+    double v8;
+    float v157;
+    int v153;
+    int v117;
+    int v113;
+    int v94;
+    int v93;
+    int v92;
+    int v91;
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    m_238 = (int)a0;
+    ((EControlHandler *)this)->Activate(a0);
+    m_240 = 1;
+    m_248 = 0.0f;
+    *(unsigned char *)(g_78bc20 + 0x8462) = 1;
+    v8 = *(double *)(g_78bc20 + 0x158);
+    m_29c = v8;
+    ((EMeshEntity *)Func_004e5d90())->ResetIdleAnimationTimer();
+    m_230 = 0;
+    v59 = Func_004e5d90();
+    v26 = m_3cc;
+    LoadPowersIntoLayout(0, v26);
+    v19 = Func_004e5d90();
+    v83 = *(int *)(v19 + 12);
+    EScriptObject::CallMethodf(v83, "passInventoryToPsack", 0);
+    while ((unsigned int)(v24 = *(int *)(m_264 + 4), v24) <= 0 || (unsigned int)(v34 = *(int *)(m_264 + 4), v34) % 8) {
+        v38 = m_264 + 4;
+        ((EListBase *)v38)->AddTail_006a5300(0);
+    }
+    v43 = *(int *)(m_264 + 4);
+    *(int *)(m_264 + 28) = v43;
+    v70 = 0;
+    ((EScriptObject *)v83)->GetTableValue_005cb470("HeldItem", (const char **)&v70);
+    m_26c = -1;
+    if (m_278 != -1) {
+        if (m_276) {
+            v80 = *(int *)(m_264 + 20);
+            v92 = v80;
+            v93 = 0;
+            while (v92 != 0) {
+                v96 = m_264 + 4;
+                v85 = v92;
+                v92 = *(int *)v92;
+                v94 = *(int *)(v85 + 8);
+                if (v94 != 0 && (v102 = *(int *)(v94 + 32), (strcmp((const char *)(v102), (const char *)((int)&((S116 *)((int)this + 0x2e8))[m_278])) == 0))) {
+                    m_278 = v93;
+                    break;
+                }
+                v93 = v93 + 1;
+            }
+            m_26c = *(int *)(m_264 + 32);
+            *(int *)(m_264 + 32) = m_278;
+            m_23c = 1;
+        } else {
+            m_26c = *(int *)(m_260 + 32);
+            *(int *)(m_260 + 32) = m_278;
+            m_23c = 0;
+        }
+    } else {
+        ((GameApp *)g_78bc20)->KillRumble();
+        ((V35_i *)*(int *)(g_78bc20 + 0x198))->Call();
+        ((V32_ii *)*(int *)(g_78bc20 + 0x198))->Call(0);
+        if (*(unsigned char *)(g_78bc20 + 0x8464)) {
+            v113 = 0;
+            v106 = *(int *)(m_18 + 0x818c);
+            ((EEntity *)v106)->GetValue_004218e0("bUninterruptible", *(int *)&v113);
+            if (v113 == 0) {
+                v140 = *(int *)(m_18 + 0x818c);
+                v144 = *(int *)(v140 + 12);
+                EScriptObject::CallMethodf(v144, "cancelClairvoyance", "i", 1);
+            }
+        }
+    }
+    ((V3_i *)m_260)->Call();
+    v190 = *(int *)(m_260 + 28) - 1;
+    v148 = *(int *)(m_260 + 32);
+    if (v148 > v190) {
+        v194 = v190;
+        goto L_4bcffc;
+    }
+    if (v148 < 0) {
+        v194 = 0;
+        goto L_4bcffc;
+    }
+    v194 = v148;
+    L_4bcffc:;
+    *(int *)(m_260 + 32) = v194;
+    if (*(int *)(m_260 + 28) > 0 && *(int *)(m_260 + 32) >= 0) {
+        v198 = g_78bc20 + 0x9a34;
+        v117 = ((EScriptVM *)v198)->GetLevelScriptObject();
+        if (v117 != 0 && *(int *)(m_260 + 32) != -1) {
+            if (m_278 != -1) {
+                ((EScriptObject *)v117)->SendMessage("QuickSelectedPower", 0, (const char *)(g_77f1e0_a[*(int *)(m_260 + 32)]), (EMessagePriority)0);
+            } else {
+                ((EScriptObject *)v117)->SendMessage("SelectedPower", 0, (const char *)(g_77f1e0_a[*(int *)(m_260 + 32)]), (EMessagePriority)0);
+            }
+        }
+    }
+    v91 = 0;
+    if (v70 != 0) {
+        v223 = g_78bc20 + 0x9a34;
+        v91 = ((EScriptVM *)v223)->FindScriptByName((const char *)v70);
+    }
+    v11 = 0;
+    v45 = 0;
+    if (v91 != 0) {
+        ((EScriptVM *)(g_78bc20 + 0x9a34))->GetScriptTableValue_005d25e0((const EScriptObject *)v91, "loadedPower", (const char **)&v11);
+        ((EScriptVM *)(g_78bc20 + 0x9a34))->GetScriptTableValue_005d25e0((const EScriptObject *)v91, "Type", (const char **)&v45);
+    }
+    if (v70 != 0 && v45 != 0 && !_stricmp((const char *)v45, "Global.Props.PsiPopper") && (v11 == 0 || !*(char *)v11)) {
+        m_246 = 1;
+    } else {
+        m_246 = 0;
+    }
+    ((V3_i *)m_264)->Call();
+    ((EListBase *)(m_264 + 4))->Sort((int)&Func_004bd8c0);
+    v227 = *(int *)(m_264 + 32);
+    *(int *)(m_264 + 32) = v227 > 0 ? v227 : K(0);
+    v21 = (v232 = *(int *)(m_264 + 20), v232);
+    v39 = 0;
+    v5 = -1;
+    v28 = -1;
+    while (v21 != 0) {
+        v7 = m_264 + 4;
+        v236 = v21;
+        v21 = *(int *)v21;
+        v153 = *(int *)(v236 + 8);
+        v157 = 5.0f;
+        if (v153 != 0) {
+            ((EEntity *)v153)->GetValue_004217f0("invSortKey", *(float *)&v157);
+        }
+        UNUSED(v157 > 14.0f); if (v157 > 14.0f && v28 == -1) {
+            v28 = v39;
+        }
+        v39 = v39 + 1;
+    }
+    ((Unk *)m_264)->Func_004bd5e0(v5, v28);
+    ((V1_iifii *)m_264)->Call(-1, 0.1f, 0, 0);
+    ((V4_ii *)m_260)->Call(1);
+    ((V4_ii *)m_264)->Call(1);
+    if (m_23c == 0) {
+        ((V5_ii *)m_260)->Call(1);
+        if (m_278 == -1) {
+            ((V1_iifii *)m_260)->Call(-1, 0.1f, 0, 0);
+        }
+        ((V5_ii *)m_264)->Call(2);
+        *(float *)(m_264 + 44) = 0.0f;
+        *(float *)(m_264 + 48) = 0.0f;
+    } else {
+        ((V5_ii *)m_264)->Call(1);
+        if (m_278 == -1) {
+            ((V1_iifii *)m_264)->Call(-1, 0.1f, 0, 0);
+        }
+        ((V5_ii *)m_260)->Call(2);
+        *(float *)(m_260 + 44) = 0.0f;
+        *(float *)(m_260 + 48) = 0.0f;
+    }
+    m_244 = 1;
+    m_245 = 1;
+    ((Unk *)v59)->Func_00445e40(7);
+    ((Unk *)v59)->Func_00445e40(8);
+    if (Bool((int)((*(int *)(v59 + 4) & 128) != 0))) {
+        v31 = *(int *)(v59 + 128);
+        m_5a8 = v31;
+    } else {
+        m_5a8 = 0;
+    }
+    ((EEntity *)v59)->SetEntityFlag(64, 0);
+    ((EEntity *)v59)->SetEntityFlag(128, 1);
+    if (m_278 == -1) {
+        ZoomCamera();
+    }
+    if (m_278 == -1) {
+        SlowGameSpeed();
+        ((V11_iiii *)*(int *)(g_78bc20 + 0x198))->Call(*(int *)(g_78bc20 + 0x83f0), 0, 0);
+    }
+    return true;
+}
 
 inline void EBubbleControlHandler::Part_004be260_1(int &a100, int a101)
 {

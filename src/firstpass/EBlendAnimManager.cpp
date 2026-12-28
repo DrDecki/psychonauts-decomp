@@ -254,7 +254,7 @@ public:
 class EBlendAnimShared : public Unk {
 public:
     int Construct();
-    bool loadFromMemoryFixup(char *, unsigned int);
+    unsigned char loadFromMemoryFixup(char *, unsigned int);
     int loadFromMemory_0048bd90(EDynamicCacheFile *);
 };
 

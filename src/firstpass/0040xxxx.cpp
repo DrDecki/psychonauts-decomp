@@ -2,6 +2,7 @@
 
 #include "firstpass.h"
 
+struct S4 { int m[1]; };
 struct S8 { int m[2]; };
 struct S12 { int m[3]; };
 struct S16 { int m[4]; };
@@ -485,6 +486,18 @@ struct W8_isi {
     virtual void v7();
     virtual int __stdcall Call(const char *, int);
 };
+struct W9_iii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual int __stdcall Call(int, int);
+};
 struct W10_iiiii {
     virtual void v0();
     virtual void v1();
@@ -618,6 +631,34 @@ struct V19_if {
     virtual void v18();
     virtual int Call(float);
 };
+struct W25_i {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual void v19();
+    virtual void v20();
+    virtual void v21();
+    virtual void v22();
+    virtual void v23();
+    virtual void v24();
+    virtual int __stdcall Call();
+};
 
 extern "C" __declspec(dllimport) int __stdcall CoCreateInstance(int, int, int, int, int);
 extern "C" __declspec(dllimport) int __stdcall CoInitialize(int);
@@ -748,6 +789,7 @@ bool Func_00405db0(int);
 unsigned char Func_00405e50(int);
 int Func_004062e0();
 int Func_004065f0(int);
+int Func_00406740(float, float);
 unsigned char Func_004067c0();
 int Func_00406930(int, int, int);
 void Func_00406ba0();
@@ -755,6 +797,7 @@ int Func_00406bb0(int);
 void Func_00406bd0(int);
 bool Func_00465440();
 int __stdcall Func_006ecd8a(int, int);
+int __stdcall Func_006ecd90(int, int);
 int Func_006ed06e(int, int, int);
 int sprintf_safe(int, int, const char *, int);
 
@@ -1615,6 +1658,133 @@ int Func_00402ea0(int a0)
         g_782f08_f = (float)g_782f10 * v113;
         *(int *)(a0 + 8) = (int)((float)K(g_782f0c * g_77e064) * v113);
         *(int *)(a0 + 20) = (int)((float)K(g_782f10 * g_77e064) * v113);
+    }
+    return 0;
+}
+
+inline void Part_00403120_1(int a100, float a101)
+{
+    if ((float)((a100 & -0x80000000) ? -a100 : a100) > a101) {
+        Func_00405550(0x13a);
+    }
+}
+
+inline void Part_00403120_2(int a100, float a101)
+{
+    if ((float)((a100 & -0x80000000) ? -a100 : a100) > a101) {
+        Func_00405550(0x13b);
+    }
+}
+
+inline void Part_00403120_3(int a100, float a101)
+{
+    if ((float)((a100 & -0x80000000) ? -a100 : a100) > a101) {
+        Func_00405550(0x13c);
+    }
+}
+
+inline void Part_00403120_4(int a100, float a101)
+{
+    if ((float)((a100 & -0x80000000) ? -a100 : a100) > a101) {
+        Func_00405550(0x13d);
+    }
+}
+
+inline void Part_00403120_5(int a100, float a101)
+{
+    if ((float)((a100 & -0x80000000) ? -a100 : a100) > a101) {
+        Func_00405550(0x13e);
+    }
+}
+
+inline void Part_00403120_6(int a100, float a101)
+{
+    if ((float)((a100 & -0x80000000) ? -a100 : a100) > a101) {
+        Func_00405550(0x13f);
+    }
+}
+
+inline void Part_00403120_9(int a0, unsigned char &v26, unsigned char &v21, unsigned char &v28, unsigned char &v39)
+{
+    switch (*(unsigned int *)(a0 + 32)) {
+    case 0: v26 = 1; break;
+    case 0x1194: v26 = 1; v39 = 1; break;
+    case 0x2328: v39 = 1; break;
+    case 0x34bc: v39 = 1; v21 = 1; break;
+    case 0x4650: v21 = 1; break;
+    case 0x57e4: v21 = 1; v28 = 1; break;
+    case 0x6978: v28 = 1; break;
+    case 0x7b0c: v28 = 1; v26 = 1;
+    }
+}
+
+int Func_00403120(int a0)
+{
+    int v93;
+    int v92;
+    int v91;
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    unsigned char v39;
+    unsigned char v28;
+    unsigned char v26;
+    unsigned char v21;
+    float v11;
+    int v5;
+
+    if (a0 == 0) {
+        return -0x7fffbffb;
+    }
+    Func_006ed06e(a0, 0, 80);  // msvcr90.dll!memset
+    if (!Func_00465440()) {
+        return -0x7fffbffb;
+    }
+    if (g_782ef4 != 0) {
+        v5 = ((W25_i *)g_782ef4)->Call();
+        if (v5 < 0) {
+            v5 = ((W7_i *)g_782ef4)->Call();
+            while (v5 == -0x7ff8ffe2) {
+                v5 = ((W7_i *)g_782ef4)->Call();
+            }
+            return 0;
+        }
+        v5 = ((W9_iii *)g_782ef4)->Call(80, a0);
+        if (v5 < 0) {
+            return v5;
+        }
+        v45 = 0;
+        for (; v45 < 32; v45 = v45 + 1) {
+            Func_00405470(v45 + 0x118, IsSet(*(unsigned char *)(a0 + v45 + 48) & 128));
+        }
+        v26 = 0;
+        v21 = 0;
+        v39 = 0;
+        v28 = 0;
+        if ((*(int *)(a0 + 32) & 0xffff) != 0xffff) {
+            Part_00403120_9(a0, v26, v21, v28, v39);
+        }
+        Func_00405470(0x114, v26);
+        Func_00405470(0x115, v21);
+        Func_00405470(0x116, v28);
+        Func_00405470(0x117, v39);
+        v11 = 7.5e+02f;
+        v59 = *(int *)(a0 + 8);
+        Part_00403120_1(v59, v11);
+        v70 = *(int *)(a0 + 12);
+        Part_00403120_2(v70, v11);
+        v83 = *(int *)(a0 + 16);
+        Part_00403120_3(v83, v11);
+        v91 = *(int *)(a0 + 20);
+        Part_00403120_4(v91, v11);
+        v92 = *(int *)(a0 + 24);
+        Part_00403120_5(v92, v11);
+        v93 = *(int *)(a0 + 28);
+        Part_00403120_6(v93, v11);
+    } else {
+        memset(&*(S32 *)(a0 + 48), 0, 32);
+        *(int *)(a0 + 32) = -1;
     }
     return 0;
 }
@@ -3085,6 +3255,16 @@ int Func_004065f0(int a0)
         *(int *)(a0 + 4) = Func_004038b0((float)(*(short *)((int)&v70 + 12)) / g_7023b8_f, g_77e074_f, 1e+02f);
     }
     return 0;
+}
+
+int Func_00406740(float a0, float a1)
+{
+    S4 v11;
+
+    a0 > 0.0f || a1 > 0.0f;
+    *(unsigned short *)&v11 = (unsigned short)(a0 * 65535.0f);
+    *(unsigned short *)((int)&v11 + 2) = (unsigned short)(a1 * 65535.0f);
+    return Func_006ecd90(0, (int)&v11);  // xinput1_3.dll!ord_3
 }
 
 unsigned char Func_004067c0()

@@ -19,6 +19,11 @@ extern float g_704a08_f;
 extern int g_783a34;
 extern int g_78bc20;
 
+struct D_00414020 {
+    ~D_00414020();
+    void operator delete(void *p) { _aligned_free(p); }
+};
+
 struct D_00455bf0 {
     ~D_00455bf0();
     void operator delete(void *p) { _aligned_free(p); }
@@ -43,9 +48,11 @@ struct D_0045a240 {
 struct Unk {
     int Func_00408960(int, int);
     int Func_00413970();
+    int Func_00420320();
     int Func_00422650();
     int Func_00426e00(int);
     int Func_00433730(int, int);
+    int Func_00436ee0(int);
     int Func_00455500();
     int Func_004555b0();
     int Func_00455610();
@@ -78,6 +85,7 @@ struct Unk {
     int Func_0045ab00(int);
 };
 
+int Func_00406bd0(int);
 int Func_006a6e10(int, int);
 int Func_006a6e30(int, int, int);
 int Func_006ed156(int, int, int);
@@ -274,6 +282,12 @@ public:
 class EBlendShapeController : public Unk {
 public:
     int Construct();
+    int Destruct();
+};
+
+class ECollisionTree : public Unk {
+public:
+    int Destruct();
 };
 
 class EHashBase : public Unk {
@@ -284,7 +298,12 @@ public:
 class EModel : public Unk {
 public:
     int Construct(int a0);
+    int Destruct();
     void Init();
+    int SetName(const char *);
+    void Part_00455760_1();
+    int Dl_00455760(int p);
+    void Part_00455760_3();
 
     int m_0;
     int m_4;
@@ -427,6 +446,45 @@ int EModel::Construct(int a0)
     Func_00455890();  // EModel::Init()
     g_783a34 = g_783a34 + 1;
     return (int)this;
+}
+
+inline void EModel::Part_00455760_1()
+{
+    int v5;
+    v5 = Slot(m_9c);
+    v5 != 0 ? ((Unk *)v5)->Func_00436ee0(3) : 0;
+}
+
+__forceinline int EModel::Dl_00455760(int p)
+{
+    ((Unk *)(p + 4))->Func_00420320();
+    if ((K(1) & 1)) {
+        _aligned_free((void *)p);
+    }
+    return p;
+}
+
+__forceinline void EModel::Part_00455760_3()
+{
+    int v5;
+    v5 = Slot(m_a4);
+    v5 != 0 ? Dl_00455760(v5) : 0;
+}
+
+// EModel::~EModel()
+int EModel::Destruct()
+{
+    SetName(0);
+    Func_00406bd0(m_7c);
+    delete (D_00414020 *)m_80;
+    m_80 = -0x21524111;
+    Part_00455760_1();
+    m_9c = -0x21524111;
+    Part_00455760_3();
+    Space<36>();
+    m_a4 = -0x21524111;
+    g_783a34 = g_783a34 - 1;
+    return ((EBlendShapeController *)((int)this + 108))->Destruct();
 }
 
 // EModel::Init()

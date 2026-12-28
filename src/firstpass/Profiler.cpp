@@ -52,7 +52,6 @@ class EProfileOneShot : public Unk {
 public:
     int Construct(const char *str);
     void Destruct();
-    __int64 Rdtsc();
 
     __int64 m_0;
     int m_8;
@@ -94,13 +93,6 @@ int EProfileOneShot::Construct(const char *str)
     v5 = ReadTSC();
     m_0 = m_0 - v5;
     return (int)this;
-}
-
-inline __int64 EProfileOneShot::Rdtsc()
-{
-    __int64 v5;
-    v5 = ReadTSC();
-    return v5;
 }
 
 // EProfileOneShot::~EProfileOneShot()

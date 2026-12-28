@@ -126,6 +126,7 @@ public:
 class ESkelAnim : public Unk {
 public:
     int Destruct();
+    int GetFullName();
 };
 
 class ESkeleton : public Unk {
@@ -136,8 +137,11 @@ public:
     int Transform();
     bool Constrain(EJoint *joint);
     void deactivatePreceedingAnims(ESkelAnim *skelAnim);
+    bool EnsureSpaceForAnims(unsigned int a0, unsigned int a1, const char *str);
     void RemoveSkelAnim(ESkelAnim *skelAnim);
+    void removeInactiveSkelAnims();
     void RemoveAllSkelAnims(bool a0);
+    void Part_0049a550_1(int &a100);
     void Part_0049a860_1(int &v5, int &v21);
 
     int m_0;
@@ -147,7 +151,8 @@ public:
     int m_10;
     char pad14[0xc];
     int m_20;
-    char pad24[0x10];
+    int m_24;
+    char pad28[0xc];
     int m_34;
     int m_38;
     unsigned char m_3c;
@@ -413,6 +418,49 @@ void ESkeleton::deactivatePreceedingAnims(ESkelAnim *skelAnim)
     }
 }
 
+inline void ESkeleton::Part_0049a550_1(int &a100)
+{
+    int v5;
+    v5 = m_c;
+    while (*(int *)(v5 + 16) != 0) {
+        v5 = *(int *)(v5 + 16);
+    }
+    a100 = *(int *)(v5 + 20);
+}
+
+// ESkeleton::EnsureSpaceForAnims(unsigned int, unsigned int, char const*)
+bool ESkeleton::EnsureSpaceForAnims(unsigned int a0, unsigned int a1, const char *str)
+{
+    int v58;
+    int v56;
+    int v54;
+    int v48;
+    int v46;
+
+    if ((unsigned int)a0 > 8) {
+        return false;
+    }
+    v46 = K(8) - a0;
+    if ((unsigned int)Slot(m_24) > v46) {
+        Part_0049a550_1(v56);
+            v56 != 0 ? (int)Enum(*(int *)(v56 + 32)) : (int)"";
+        v54 = (int)this + 36;
+        v48 = !K(0) ? (int)Enum(*(int *)(v54 + 16)) : (int)Enum(*(int *)(v54 + 20));
+        while (Bool((int)(v48 != 0))) {
+            if (!((Bits8<1, 1> *)&*(unsigned char *)(Slot(*(int *)(v48 + 8)) + 72))->v && (unsigned int)*(int *)(Slot(*(int *)(v48 + 8)) + 68) <= a1) {
+                v58 = *(int *)(v48 + 8);
+                Space<16>();
+                ((Unk *)&v54)->Func_0049a9f0();
+                ((ESkelAnim *)v58)->GetFullName();
+                delete (D_00494b50 *)v58;
+            } else {
+                NextR(v48, v54);
+            }
+        }
+    }
+    return (int)(Slot(m_24) <= (unsigned int)v46);
+}
+
 // ESkeleton::RemoveSkelAnim(ESkelAnim*)
 void ESkeleton::RemoveSkelAnim(ESkelAnim *skelAnim)
 {
@@ -423,6 +471,27 @@ void ESkeleton::RemoveSkelAnim(ESkelAnim *skelAnim)
         ((EListBase *)((int)this + 36))->RemoveAt(v5);
         delete (D_00494b50 *)skelAnim;
     }
+}
+
+// ESkeleton::removeInactiveSkelAnims()
+void ESkeleton::removeInactiveSkelAnims()
+{
+    int v48;
+    int v46;
+
+    v48 = (int)this + 36;
+    v46 = !K(0) ? (int)Enum(*(int *)(v48 + 16)) : (int)Enum(*(int *)(v48 + 20));
+    while (Bool((int)(v46 != 0))) {
+        if (!((Bits8<0, 1> *)&*(unsigned char *)(Slot(*(int *)(v46 + 8)) + 15))->v && !((Bits8<1, 1> *)&*(unsigned char *)(Slot(*(int *)(v46 + 8)) + 72))->v) {
+            delete (D_00494b50 *)*(int *)(v46 + 8);
+            Space<12>();
+            ((Unk *)&v48)->Func_0049a9f0();
+            Space<4>();
+        } else {
+            NextR(v46, v48);
+        }
+    }
+    ;
 }
 
 inline void ESkeleton::Part_0049a860_1(int &v5, int &v21)

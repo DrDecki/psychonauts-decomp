@@ -23,6 +23,7 @@ struct N4 {
 };
 
 // globals, named after their address
+extern S8 g_791390_v2;
 extern char g_71c788_c;
 extern char g_78d338_c;
 extern char g_78d350_c;
@@ -30,8 +31,10 @@ extern float g_71c670_f;
 extern float g_71c674_f;
 extern int g_71c970_a[];
 extern int g_71c9c8_a[];
+extern int g_7815d0_a[];
 extern int g_781d90;
 extern int g_78d388;
+extern int g_791394;
 
 // virtual functions of classes that are not known yet, the number is the slot in the vtable
 struct V0_iiii {
@@ -561,6 +564,95 @@ struct W83_iiiii {
     virtual void v82();
     virtual int __stdcall Call(int, int, int, int);
 };
+struct W86_iii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual void v19();
+    virtual void v20();
+    virtual void v21();
+    virtual void v22();
+    virtual void v23();
+    virtual void v24();
+    virtual void v25();
+    virtual void v26();
+    virtual void v27();
+    virtual void v28();
+    virtual void v29();
+    virtual void v30();
+    virtual void v31();
+    virtual void v32();
+    virtual void v33();
+    virtual void v34();
+    virtual void v35();
+    virtual void v36();
+    virtual void v37();
+    virtual void v38();
+    virtual void v39();
+    virtual void v40();
+    virtual void v41();
+    virtual void v42();
+    virtual void v43();
+    virtual void v44();
+    virtual void v45();
+    virtual void v46();
+    virtual void v47();
+    virtual void v48();
+    virtual void v49();
+    virtual void v50();
+    virtual void v51();
+    virtual void v52();
+    virtual void v53();
+    virtual void v54();
+    virtual void v55();
+    virtual void v56();
+    virtual void v57();
+    virtual void v58();
+    virtual void v59();
+    virtual void v60();
+    virtual void v61();
+    virtual void v62();
+    virtual void v63();
+    virtual void v64();
+    virtual void v65();
+    virtual void v66();
+    virtual void v67();
+    virtual void v68();
+    virtual void v69();
+    virtual void v70();
+    virtual void v71();
+    virtual void v72();
+    virtual void v73();
+    virtual void v74();
+    virtual void v75();
+    virtual void v76();
+    virtual void v77();
+    virtual void v78();
+    virtual void v79();
+    virtual void v80();
+    virtual void v81();
+    virtual void v82();
+    virtual void v83();
+    virtual void v84();
+    virtual void v85();
+    virtual int __stdcall Call(int, int);
+};
 struct W87_ii {
     virtual void v0();
     virtual void v1();
@@ -649,6 +741,100 @@ struct W87_ii {
     virtual void v84();
     virtual void v85();
     virtual void v86();
+    virtual int __stdcall Call(int);
+};
+struct W91_ii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual void v19();
+    virtual void v20();
+    virtual void v21();
+    virtual void v22();
+    virtual void v23();
+    virtual void v24();
+    virtual void v25();
+    virtual void v26();
+    virtual void v27();
+    virtual void v28();
+    virtual void v29();
+    virtual void v30();
+    virtual void v31();
+    virtual void v32();
+    virtual void v33();
+    virtual void v34();
+    virtual void v35();
+    virtual void v36();
+    virtual void v37();
+    virtual void v38();
+    virtual void v39();
+    virtual void v40();
+    virtual void v41();
+    virtual void v42();
+    virtual void v43();
+    virtual void v44();
+    virtual void v45();
+    virtual void v46();
+    virtual void v47();
+    virtual void v48();
+    virtual void v49();
+    virtual void v50();
+    virtual void v51();
+    virtual void v52();
+    virtual void v53();
+    virtual void v54();
+    virtual void v55();
+    virtual void v56();
+    virtual void v57();
+    virtual void v58();
+    virtual void v59();
+    virtual void v60();
+    virtual void v61();
+    virtual void v62();
+    virtual void v63();
+    virtual void v64();
+    virtual void v65();
+    virtual void v66();
+    virtual void v67();
+    virtual void v68();
+    virtual void v69();
+    virtual void v70();
+    virtual void v71();
+    virtual void v72();
+    virtual void v73();
+    virtual void v74();
+    virtual void v75();
+    virtual void v76();
+    virtual void v77();
+    virtual void v78();
+    virtual void v79();
+    virtual void v80();
+    virtual void v81();
+    virtual void v82();
+    virtual void v83();
+    virtual void v84();
+    virtual void v85();
+    virtual void v86();
+    virtual void v87();
+    virtual void v88();
+    virtual void v89();
+    virtual void v90();
     virtual int __stdcall Call(int);
 };
 struct W100_iiiii {
@@ -1019,6 +1205,7 @@ struct Unk {
     bool Func_0067bc80();
     int Func_0067c1a0(int);
     void Func_0067c1f0(int);
+    int Func_0067c370(int, int);
     int Func_0067c570(int, int);
     int Func_0067c720();
     int Func_0067c830();
@@ -1236,6 +1423,18 @@ public:
 
     char pad0[0x4];
     int m_4;
+};
+
+class Class_0067c370 : public Unk {
+public:
+    int Func_0067c370(int a0, int a1);
+
+    char pad0[0x14];
+    int m_14;
+    char pad18[0xc];
+    int m_24;
+    char pad28[0x6c];
+    int m_94;
 };
 
 class Class_0067d0e0 : public Unk {
@@ -2276,6 +2475,58 @@ void Class_0067a9e0::Func_0067c1f0(int a0)
             *(int *)(m_24 + 0x160) = 1;
         }
     }
+}
+
+int Class_0067c370::Func_0067c370(int a0, int a1)
+{
+    int v94;
+    int v93;
+    int v92;
+    int v91;
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    S8 v39;
+
+    *(unsigned short *)&v39 = 255;
+    *(unsigned short *)((int)&v39 + 2) = 0;
+    *(unsigned char *)((int)&v39 + 4) = 17;
+    *(unsigned char *)((int)&v39 + 5) = 0;
+    *(unsigned char *)((int)&v39 + 6) = 0;
+    *(unsigned char *)((int)&v39 + 7) = 0;
+    v83 = 0;
+    v92 = 0;
+    while (((int *)a1)[v83] != -1) {
+        v94 = g_7815d0_a[((int *)a1)[v83]];
+        while (*(unsigned char *)(v94 + 4) != 17) {
+            ((S8 *)&g_791390_v2)[v92] = *(S8 *)v94;
+            *(unsigned short *)&((S8 *)&g_791390_v2)[v92] = (unsigned short)v83;
+            v92 = v92 + 1;
+            v94 = v94 + 8;
+        }
+        v83 = v83 + 1;
+    }
+    ((S8 *)&g_791390_v2)[v92] = *(S8 *)&v39;
+    v92 = v92 + 1;
+    v91 = ((W86_iii *)*(int *)(m_24 + 4))->Call((int)&g_791390_v2, (int)&v59);
+    if (v91 < 0) {
+        Func_00688e70(v91);
+        return 0;
+    }
+    v91 = ((W91_ii *)*(int *)(m_24 + 4))->Call(((W3_ii *)a0)->Call((int)&v70));
+    if (v91 < 0) {
+        return 0;
+    }
+    v93 = ((Unk *)m_14)->Func_0067d760();
+    v45 = ((Unk *)m_14)->Func_0067d930(v93);
+    *(int *)(v45 + 4) = v70;
+    *(int *)(v45 + 12) = ((int)new N4[v83]);
+    Func_006ed156(*(int *)(v45 + 12), a1, v83 << 2);  // msvcr90.dll!memcpy
+    *(int *)(v45 + 16) = v59;
+    *(int *)(v45 + 20) = v83;
+    m_94 = ((W4_i *)a0)->Call() + m_94;
+    return v93;
 }
 
 int Class_0067b6b0::Func_0067c570(int a0, int a1)

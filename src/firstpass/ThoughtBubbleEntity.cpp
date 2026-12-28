@@ -20,8 +20,13 @@ extern char g_786c78_c;
 extern char g_7933e0_c;
 extern char g_793f00_c;
 extern char g_7952b0_c;
+extern float g_7036d0_f;
+extern float g_703d00_f;
 extern float g_703d14_f;
+extern float g_704040_f;
 extern float g_7046a0_f;
+extern float g_708a30_f;
+extern float g_70ad00_f;
 extern float g_713ea4_f;
 extern float g_713eac_f;
 extern float g_713eb0_f;
@@ -30,6 +35,10 @@ extern float g_713ec8_f;
 extern float g_780de0_f;
 extern float g_780de4_f;
 extern float g_780de8_f;
+extern float g_780dec_f;
+extern float g_780df0_f;
+extern float g_780df4_f;
+extern float g_780df8_f;
 extern float g_78cff0_f;
 extern int g_77e8cc;
 extern int g_77e8e8;
@@ -412,6 +421,7 @@ struct Unk {
     int Func_0049cc80(int, float, float, int, float, float, float, float, float, float);
     int Func_0049d8f0(int, float, float, int, float, float, float, float, float, float);
     int Func_00608f20(int);
+    int Func_0060a6f0(float);
     int Func_0060aa70(float);
     int Func_0060eb50();
     int Func_0060eea0();
@@ -506,6 +516,7 @@ class EMesh : public Unk {
 public:
     int FindJoint(const char *);
     int GetInclusiveTrans();
+    int InvalidateCachedData();
     int SetMaterialFlagRecursive(int, int, int);
 };
 
@@ -581,6 +592,7 @@ public:
     void EnableTrail(bool a0);
     void onActionChanged();
     void ProcessFrame(float a0);
+    void ProcessFrame_UpdateSquish(float a0);
     void ProcessFrame_MaybeAttachToPlayer(float a0);
     int CreateRollEmitter();
     int CreateSpiroEmitter();
@@ -600,7 +612,6 @@ public:
     int SetThinking(bool a0);
     void GetMeshTrans(EMat4 &mat4);
     int EnableTrail(int);
-    int ProcessFrame_UpdateSquish(float);
     int RenderScreenThoughtCloud();
     int SetThinking(int);
 
@@ -644,6 +655,7 @@ public:
 class EVec3 : public Unk {
 public:
     int Cross(int, int);
+    float Dot(const EVec3 &);
 };
 
 class GameApp : public Unk {
@@ -1142,7 +1154,7 @@ void EThoughtBubbleEntity::ProcessFrame(float a0)
             EScriptObject::CallMethodf(v102, "onBubbleUpdate", "fi", m_150, 0);
         }
     }
-    ProcessFrame_UpdateSquish(v26);
+    Func_0060a6f0(v26);  // EThoughtBubbleEntity::ProcessFrame_UpdateSquish(float)
     v106 = *(int *)(g_78bc20 + 0x818c);
     v140 = *(int *)(v106 + 16);
     v148 = K(0) >> 5;
@@ -1177,6 +1189,98 @@ void EThoughtBubbleEntity::ProcessFrame(float a0)
     v153 = 0.0f;
     v117 = 0.0f;
     *(S12 *)((int)this + 0x12c) = *(S12 *)&v157;
+}
+
+// EThoughtBubbleEntity::ProcessFrame_UpdateSquish(float)
+void EThoughtBubbleEntity::ProcessFrame_UpdateSquish(float a0)
+{
+    float v102;
+    float v96;
+    float v85;
+    float v80;
+    float v43;
+    float v38;
+    float v34;
+    unsigned char v24;
+    int v19;
+    int v8;
+    float v157;
+    float v153;
+    int v117;
+    int v113;
+    unsigned char v94;
+    int v93;
+    int v92;
+    unsigned char v91;
+    int v83;
+    int v70;
+    int v59;
+    float v45;
+    unsigned char v39;
+    float v28;
+    int v26;
+    float v21;
+    float v11;
+    float v5;
+
+    v59 = *(int *)(g_78bc20 + 0x818c);
+    v26 = *(int *)(v59 + 16);
+    v39 = (bool)((((GameApp *)g_78bc20)->GetControlHandlerType() == 3 && (v83 = K(8) >> 5, v70 = 1 << (K(8) & 31), v91 = (int)((((int *)(v26 + 148))[v83] & v70) != 0), v91)) && (v93 = K(9) >> 5, v92 = 1 << (K(9) & 31), v94 = (int)((((int *)(v26 + 148))[v93] & v92) != 0), !v94));
+    if (!v39) {
+        m_158 = 1.0f;
+        m_15c = 0.0f;
+        return;
+    }
+    if (a0 == 0.0f) {
+        return;
+    }
+    v113 = *(int *)(g_78bc20 + 0x818c);
+    v117 = *(int *)(v113 + 168);
+    ((EMesh *)v117)->InvalidateCachedData();
+    a0 = a0 < g_70ad00_f ? a0 : 0.033333335f;
+    v28 = g_780dec_f;
+    v153 = v28;
+    __asm { fld v153
+    fsqrt
+    fstp v153 }
+    v157 = v153;
+    v21 = v157 * -2.0f * g_780df0_f;
+    v19 = K(0) >> 5;
+    v8 = 1 << (K(0) & 31);
+    v24 = (int)((((int *)(v26 + 148))[v19] & v8) != 0);
+    v11 = v24 ? g_780df4_f : g_780df8_f;
+    v5 = 1.0f;
+    v45 = (1.0f - m_158) * v28 + m_15c * v21;
+    v45 = ((EVec3 *)(v26 + 224))->Dot(*(const EVec3 *)((int)this + 0x144)) * v11 + v45;
+    v34 = -g_704040_f;
+    if (v45 > v34) {
+        v38 = v45;
+    } else {
+        v38 = v34;
+    }
+    v45 = v38 < g_704040_f ? v38 : 5e+02f;
+    m_158 = m_15c * a0 + v45 * 0.5f * a0 * a0 + m_158;
+    v43 = m_158;
+    if (v43 > g_708a30_f) {
+        v80 = 1.1f;
+        goto L_60a9d7;
+    }
+    if (v43 < g_7036d0_f) {
+        v80 = 0.2f;
+        goto L_60a9d7;
+    }
+    v80 = v43;
+    L_60a9d7:;
+    m_158 = v80;
+    m_15c = v45 * a0 + m_15c;
+    v102 = m_15c;
+    v85 = -g_703d00_f;
+    if (v102 > v85) {
+        v96 = v102;
+    } else {
+        v96 = v85;
+    }
+    m_15c = v96 < g_703d00_f ? v96 : 1e+01f;
 }
 
 // EThoughtBubbleEntity::ProcessFrame_MaybeAttachToPlayer(float)

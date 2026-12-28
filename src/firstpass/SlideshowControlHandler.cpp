@@ -20,12 +20,16 @@ extern char g_7915fc_c;
 extern char g_7952b0_c;
 extern float g_704fb0_f;
 extern float g_70d354_f;
+extern float g_70f040_f;
 extern float g_70f044_f;
 extern float g_70f048_f;
+extern float g_70f04c_f;
 extern float g_70f174_f;
+extern float g_78c964_f;
 extern float g_78c968_f;
 extern float g_78c96c_f;
 extern float g_78c970_f;
+extern float g_78c974_f;
 extern float g_78c978_f;
 extern float g_78c988_f;
 extern int g_781d90;
@@ -157,6 +161,7 @@ struct Unk {
     int Func_0055b3c0();
     int Func_0055b3d0(int);
     int Func_0055b830();
+    int Func_0055d060();
     void Func_0055e160();
     void Func_0055e1f0(int, float);
     int Func_006846c0(int, int, int, int, int, int);
@@ -245,7 +250,9 @@ public:
     int GetPrevSlide();
     void OffscreenBlurr();
     int displayTitleText(int a0, int a1, float a2, int a3, int a4);
-    int showCurrentSlide();
+    void showCurrentSlide();
+    int springUpdate(float *);
+    void Part_0055d060_9(float &a100, float &a101, int a102, float a103, float a104, float &a105, float &a106, float a107);
 
     int m_0;
     char pad4[0x19];
@@ -670,7 +677,7 @@ void ESlideshowControlHandler::RequestRender()
     if (!m_410) {
         return;
     }
-    showCurrentSlide();
+    Func_0055d060();  // ESlideshowControlHandler::showCurrentSlide()
 }
 
 // ESlideshowControlHandler::UnloadAssets()
@@ -1003,6 +1010,285 @@ int ESlideshowControlHandler::displayTitleText(int a0, int a1, float a2, int a3,
     }
     ((Unk *)&v21)->Func_00485280();
     return ((Unk *)&v21)->Func_00408960(0, 0);
+}
+
+inline void ESlideshowControlHandler::Part_0055d060_9(float &a100, float &a101, int a102, float a103, float a104, float &a105, float &a106, float a107)
+{
+    float v11;
+    float v5;
+    v11 = 1.0f;
+    v5 = 1.0f;
+    a100 = 1.0f;
+    a101 = 1.0f;
+    ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(a102, a103, a104, 68, (const EBox2 *)&g_7915fc_c, (const EVec4 *)&v11, (const EVec2 *)&a105, (const EVec2 *)&a106, (float)(g_78c978_f * a107 + 9e+01f), 0, 2, 0, 0);
+}
+
+// ESlideshowControlHandler::showCurrentSlide()
+void ESlideshowControlHandler::showCurrentSlide()
+{
+    float v152;
+    float v118;
+    float v114;
+    float v110;
+    float v67;
+    float v58;
+    float v56;
+    float v54;
+    float v48;
+    float v46;
+    float v209;
+    float v205;
+    float v201;
+    float v176;
+    float v172;
+    float v167;
+    float v163;
+    float v127;
+    float v123;
+    float v88;
+    float v52;
+    float v216;
+    float v212;
+    float v189;
+    float v185;
+    float v181;
+    float v137;
+    float v133;
+    float v31;
+    float v25;
+    float v12;
+    int v7;
+    int v236;
+    int v232;
+    int v227;
+    float v223;
+    float v198;
+    int v194;
+    int v190;
+    float v148;
+    float v144;
+    float v140;
+    float v106;
+    int v102;
+    int v96;
+    int v85;
+    int v80;
+    float v43;
+    S8 v38;
+    int v34;
+    float v24;
+    float v19;
+    float v8;
+    int v157;
+    float v153;
+    int v117;
+    int v113;
+    int v94;
+    int v93;
+    float v92;
+    int v91;
+    int v83;
+    float v70;
+    float v59;
+    int v45;
+    float v39;
+    float v28;
+    float v26;
+    float v21;
+    int v11;
+    float v5;
+
+    v227 = ((EListBase *)(g_78bc20 + 0x20c))->FindIndex(*(int *)(g_78bc20 + 0x83ac) - 1);
+    v45 = *(int *)(v227 + 8);
+    v117 = 0;
+    v113 = 0;
+    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetTextureDimensions(m_2f0, *(unsigned int *)&v117, *(unsigned int *)&v113);
+    v102 = 0x280;
+    v83 = 0x1e0;
+    v223 = (float)(unsigned int)(v102 + 40) / (float)(unsigned int)v117;
+    v198 = (float)(unsigned int)(v83 + 30) / (float)(unsigned int)v113;
+    if (m_418) {
+        v223 = (float)(unsigned int)(v102 + 140) / (float)(unsigned int)v117;
+        v198 = (float)(unsigned int)(v83 + 30) / (float)(unsigned int)v113;
+        v31 = 0.0f;
+        v25 = 0.0f;
+        ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(m_2f0, -65.0f, -2e+01f, 72, (const EBox2 *)&g_7915fc_c, 0, (const EVec2 *)&v31, (const EVec2 *)&v223, 0.0f, 0, 0, 0, 0);
+    } else {
+        v137 = 0.0f;
+        v133 = 0.0f;
+        ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(m_2f0, -2e+01f, -2e+01f, 72, (const EBox2 *)&g_7915fc_c, 0, (const EVec2 *)&v137, (const EVec2 *)&v223, 0.0f, 0, 0, 0, 0);
+    }
+    v80 = GetPrevSlide();
+    v194 = GetNextSlide();
+    v157 = *(int *)((int)this + m_23c * 8 + 0x24c);
+    v94 = *(int *)((int)this + v80 * 8 + 0x24c);
+    v34 = *(int *)((int)this + v194 * 8 + 0x24c);
+    v96 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(v157, 0);
+    v190 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(v94, 0);
+    v11 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(v34, 0);
+    v93 = m_2f4;
+    v19 = 3.2e+02f;
+    v8 = 7.9e+02f;
+    v5 = 5.5e+02f;
+    if (m_2e8 >= 1.0f) {
+        springUpdate((float *)((int)this + m_23c * 8 + 0x248));
+    } else {
+        v96 = m_428;
+        if (m_304) {
+            v11 = m_42c;
+        } else {
+            v190 = m_42c;
+        }
+        v93 = m_430;
+        ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetTextureDimensions(v96, *(unsigned int *)&v117, *(unsigned int *)&v113);
+    }
+    v26 = *(float *)((int)this + m_23c * 8 + 0x248);
+    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetTextureDimensions(v96, *(unsigned int *)&v117, *(unsigned int *)&v113);
+    v140 = 4.7e+02f;
+    v106 = 4.7e+02f;
+    v24 = (float)(unsigned int)v117;
+    v92 = (float)(unsigned int)v113;
+    v223 = v140 / v24;
+    v198 = v106 / v92;
+    v148 = (float)cos(v26) * v5;
+    v144 = (float)sin(v26) * v5;
+    v43 = (float)(unsigned int)v117 / 2.0f;
+    v21 = (float)(unsigned int)v113 / 2.0f;
+    v148 = v148 - v43;
+    v144 = v144 - v21;
+    v148 = v148 + v19;
+    v144 = v144 + v8;
+    v39 = v148 + v43;
+    v28 = v144 + v21;
+    if (m_23c == 0) {
+        v227 = ((EListBase *)(g_78bc20 + 0x20c))->FindIndex(*(int *)(g_78bc20 + 0x83b8) - 1);
+        v232 = *(int *)(v227 + 8);
+        displayTitleText((int)this + 0x30c, v232, v26, *(int *)&v19, *(int *)&v8);
+    }
+    v212 = 1.0f;
+    v189 = 1.0f;
+    v185 = 1.0f;
+    v181 = 1.0f;
+    ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(v96, v148, v144, 70, (const EBox2 *)&g_7915fc_c, (const EVec4 *)&v212, (const EVec2 *)&v39, (const EVec2 *)&v223, (float)(g_78c978_f * v26 + 9e+01f), 0, 2, 0, 0);
+    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetTextureDimensions(v11, *(unsigned int *)&v117, *(unsigned int *)&v113);
+    v223 = v140 / (float)(unsigned int)v117;
+    v198 = v106 / (float)(unsigned int)v113;
+    v43 = (float)(unsigned int)v117 / 2.0f;
+    v21 = (float)(unsigned int)v113 / 2.0f;
+    v26 = v26 + g_78c964_f;
+    v148 = (float)cos(v26) * v5;
+    v144 = (float)sin(v26) * v5;
+    v148 = v148 - v43;
+    v144 = v144 - v21;
+    v148 = v148 + v19;
+    v144 = v144 + v8;
+    v39 = v148 + v43;
+    v28 = v144 + v21;
+    if (v194 == 0) {
+        v227 = ((EListBase *)(g_78bc20 + 0x20c))->FindIndex(*(int *)(g_78bc20 + 0x83b8) - 1);
+        v236 = *(int *)(v227 + 8);
+        displayTitleText((int)this + 0x30c, v236, v26, *(int *)&v19, *(int *)&v8);
+    }
+    v123 = 1.0f;
+    v88 = 1.0f;
+    v52 = 1.0f;
+    v216 = 1.0f;
+    ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(v11, v148, v144, 69, (const EBox2 *)&g_7915fc_c, (const EVec4 *)&v123, (const EVec2 *)&v39, (const EVec2 *)&v223, (float)(g_78c978_f * v26 + 9e+01f), 0, 2, 0, 0);
+    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetTextureDimensions(v190, *(unsigned int *)&v117, *(unsigned int *)&v113);
+    v223 = v140 / (float)(unsigned int)v117;
+    v198 = v106 / (float)(unsigned int)v113;
+    v43 = (float)(unsigned int)v117 / 2.0f;
+    v21 = (float)(unsigned int)v113 / 2.0f;
+    v26 = *(float *)((int)this + m_23c * 8 + 0x248) - g_78c964_f;
+    v148 = (float)cos(v26) * v5;
+    v144 = (float)sin(v26) * v5;
+    v148 = v148 - v43;
+    v144 = v144 - v21;
+    v148 = v148 + v19;
+    v144 = v144 + v8;
+    v39 = v148 + v43;
+    v28 = v144 + v21;
+    if (v80 == 0) {
+        v227 = ((EListBase *)(g_78bc20 + 0x20c))->FindIndex(*(int *)(g_78bc20 + 0x83b8) - 1);
+        displayTitleText((int)this + 0x30c, (v7 = *(int *)(v227 + 8), v7), v26, *(int *)&v19, *(int *)&v8);
+    }
+    v172 = 1.0f;
+    v167 = 1.0f;
+    v163 = 1.0f;
+    v127 = 1.0f;
+    ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(v190, v148, v144, 69, (const EBox2 *)&g_7915fc_c, (const EVec4 *)&v172, (const EVec2 *)&v39, (const EVec2 *)&v223, (float)(g_78c978_f * v26 + 9e+01f), 0, 2, 0, 0);
+    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetTextureDimensions(v93, *(unsigned int *)&v85, *(unsigned int *)&v91);
+    v70 = v140 / (float)(unsigned int)v85;
+    v59 = v106 / (float)(unsigned int)v91;
+    v43 = (float)(unsigned int)v85 / 2.0f;
+    v21 = (float)(unsigned int)v91 / 2.0f;
+    v153 = *(float *)((int)this + m_23c * 8 + 0x248) + g_70f04c_f / 6.0f;
+    v148 = (float)cos(v153) * v5;
+    v144 = (float)sin(v153) * v5;
+    v148 = v148 - v43;
+    v144 = v144 - v21;
+    v148 = v148 + v19;
+    v144 = v144 + v8;
+    v39 = v148 + v43;
+    v28 = v144 + v21;
+    v209 = 1.0f;
+    v205 = 1.0f;
+    v201 = 1.0f;
+    v176 = 1.0f;
+    ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(v93, v148, v144, 68, (const EBox2 *)&g_7915fc_c, (const EVec4 *)&v209, (const EVec2 *)&v39, (const EVec2 *)&v70, (float)(g_78c978_f * v153 + 9e+01f), 0, 2, 0, 0);
+    v153 = g_70f04c_f / 3.0f + v153;
+    v148 = (float)cos(v153) * v5;
+    v144 = (float)sin(v153) * v5;
+    v148 = v148 - v43;
+    v144 = v144 - v21;
+    v148 = v148 + v19;
+    v144 = v144 + v8;
+    v39 = v148 + v43;
+    v28 = v144 + v21;
+    v56 = 1.0f;
+    v54 = 1.0f;
+    v48 = 1.0f;
+    v46 = 1.0f;
+    ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(v93, v148, v144, 68, (const EBox2 *)&g_7915fc_c, (const EVec4 *)&v56, (const EVec2 *)&v39, (const EVec2 *)&v70, (float)(g_78c978_f * v153 + 9e+01f), 0, 2, 0, 0);
+    v153 = *(float *)((int)this + m_23c * 8 + 0x248) - g_70f04c_f / 6.0f;
+    v148 = (float)cos(v153) * v5;
+    v144 = (float)sin(v153) * v5;
+    v148 = v148 - v43;
+    v144 = v144 - v21;
+    v148 = v148 + v19;
+    v144 = v144 + v8;
+    v39 = v148 + v43;
+    v28 = v144 + v21;
+    v114 = 1.0f;
+    v110 = 1.0f;
+    v67 = 1.0f;
+    v58 = 1.0f;
+    ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(v93, v148, v144, 68, (const EBox2 *)&g_7915fc_c, (const EVec4 *)&v114, (const EVec2 *)&v39, (const EVec2 *)&v70, (float)(g_78c978_f * v153 + 9e+01f), 0, 2, 0, 0);
+    v153 = v153 - g_70f04c_f / 3.0f;
+    v148 = (float)cos(v153) * v5;
+    v144 = (float)sin(v153) * v5;
+    v148 = v148 - v43;
+    v144 = v144 - v21;
+    v148 = v148 + v19;
+    v144 = v144 + v8;
+    v39 = v148 + v43;
+    v28 = v144 + v21;
+    Part_0055d060_9(v152, v118, v93, v148, v144, v39, v70, v153);
+    m_2ec = m_2ec + RetF(*(float *)(g_78bc20 + 0x14c) * 1e+03f);
+    m_2e8 = m_2ec / g_70f040_f;
+    if (m_2e8 >= 1.0f) {
+        m_2e8 = 1.0f;
+        m_2ec = 4e+02f;
+        Func_0055b830();  // ESlideshowControlHandler::resetSlides()
+        return;
+    }
+    v12 = (float)(*(float *)(g_78bc20 + 0x14c) * 1e+03f) / g_70f040_f;
+    v12 = v12 * g_78c974_f;
+    if (m_304) {
+        *(float *)((int)this + m_23c * 8 + 0x248) = *(float *)((int)this + m_23c * 8 + 0x248) + v12;
+        return;
+    }
+    *(float *)((int)this + m_23c * 8 + 0x248) = *(float *)((int)this + m_23c * 8 + 0x248) - v12;
 }
 
 void Class_004cada0::Func_0055e160()

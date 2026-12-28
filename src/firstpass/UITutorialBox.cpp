@@ -7,13 +7,12 @@ struct S8 { int m[2]; };
 struct S16 { int m[4]; };
 struct S28 { int m[7]; };
 struct S36 { int m[9]; };
-struct S52 { int m[13]; };
 struct S56 { int m[14]; };
 struct S60 { int m[15]; };
 struct S128 { int m[32]; };
-struct S256 { int m[64]; };
 
 // globals, named after their address
+extern char g_7915fc_c;
 extern float g_71bc74_f;
 extern int g_77ea38;
 extern int g_77ea64;
@@ -217,7 +216,6 @@ struct Unk {
     int Func_00484550(int, int);
     int Func_00485280();
     int Func_004ea720();
-    int Func_005061a0(float);
     int Func_0052acf0(int);
     float Func_0052ad60();
     int Func_0066dca0();
@@ -242,6 +240,7 @@ struct Unk {
 };
 
 int Func_005cfee0(int, const char *, int, int, const char *, int, int);
+int Func_00651990(int, float, int, int, int, int);
 int Func_006ed06e(int, int, int);
 int Func_006ed156(int, int, int);
 
@@ -362,10 +361,8 @@ public:
 
 class EFont : public Unk {
 public:
-    float DisplayText2(float, float, int, int, int, int, int, int, float, int, int, float, int);
     int GetIconDimensions(float &, float &);
     float GetStringHeight(const char *, int &, int &);
-    int TextLength(const char *);
     float WordWrap(const char *, float, EArray<EString> &, float);
 };
 
@@ -373,11 +370,6 @@ class EGameTextureManager : public Unk {
 public:
     int AddTexture(const char *, unsigned int, EBitmap *);
     int GetTextureHandle(unsigned int, ETexAnimInfo *);
-};
-
-class EInGamePage : public Unk {
-public:
-    int DrawFlashingBox(int, int, int, int, int);
 };
 
 class EListBase : public Unk {
@@ -400,15 +392,15 @@ public:
     void ShowMessage(char *a0, unsigned int a1);
     int GetResult();
     void Handle_controls(Input *input);
-    void Render(unsigned int a0);
+    float RenderGraphPaperBackground(float a0, float a1, int a2, int a3, int a4, int a5, unsigned char a6, unsigned char a7);
     void IncrementMenuSelectionRow();
     void DecrementMenuSelectionRow();
     int Cancel();
     void ItemSelected();
     int Handle_controls(int);
     int Render(int);
-    float RenderGraphPaperBackground(int, int, int, int, int, int, int, int);
     int ShowMessage(int, int);
+    void St2_0066faf0(float *p, float a, float b);
 
     char pad0[0x4];
     int m_4;
@@ -422,8 +414,7 @@ public:
     int m_118;
     int m_11c;
     int m_120;
-    char pad124[0x4];
-    int m_128;
+    char pad124[0x8];
     int m_12c;
     float m_130;
     float m_134;
@@ -477,6 +468,11 @@ public:
 class EScriptVM : public Unk {
 public:
     int FindScriptByName(const char *);
+};
+
+class ESpriteManager : public Unk {
+public:
+    int AddSprite(unsigned int, float, float, unsigned int, const EBox2 *, const EVec4 *, const EVec2 *, const EVec2 *, float, EVec2 *, unsigned int, unsigned int, EBox2 *);
 };
 
 class ETutorialBox : public Unk {
@@ -1045,221 +1041,90 @@ void EMessageBox::Handle_controls(Input *input)
     }
 }
 
-// EMessageBox::Render(unsigned int)
-void EMessageBox::Render(unsigned int a0)
+struct Ar66faf0 { float x, y; Ar66faf0() {} };
+
+inline void EMessageBox::St2_0066faf0(float *p, float a, float b)
 {
-    int v176;
+    p[0] = a;
+    p[1] = b;
+}
+
+// EMessageBox::RenderGraphPaperBackground(EVec2, EVec2&, float&, EVec2&, unsigned int, bool, bool)
+float EMessageBox::RenderGraphPaperBackground(float a0, float a1, int a2, int a3, int a4, int a5, unsigned char a6, unsigned char a7)
+{
+    float v48;
+    float v46;
+    float v209;
+    float v205;
+    float v201;
+    float v176;
     int v172;
-    int v167;
-    int v163;
-    int v127;
-    int v123;
-    int v88;
-    int v52;
+    float v167;
+    float v163;
+    float v127;
+    float v123;
+    float v88;
+    float v52;
     float v216;
     float v212;
     float v189;
     float v185;
-    float v181;
-    float v137;
+    int v181;
+    int v137;
     float v133;
     float v31;
     float v25;
-    float v12;
-    float v7;
-    float v236;
-    S16 v232;
-    int v227;
-    int v223;
-    unsigned char v198;
-    unsigned char v194;
-    unsigned char v190;
-    unsigned char v148;
-    int v144;
-    float v140;
-    S16 v106;
-    int v102;
-    int v96;
-    unsigned char v85;
-    unsigned char v80;
-    unsigned char v43;
-    unsigned char v38;
-    int v34;
-    int v24;
-    int v19;
-    int v8;
-    float v157;
-    float v153;
-    float v117;
-    float v113;
-    float v94;
-    float v93;
-    float v92;
-    float v91;
-    float v83;
-    float v70;
-    float v59;
-    S256 v45;
-    unsigned char v39;
-    S52 v28;
-    float v26;
-    int v21;
-    int v11;
-    float v5;
-    float v208;
-    int v204;
-    float v200;
-    float v179;
-    S52 v175;
-    float v171;
-    float v168;
-    float v164;
-    S52 v160;
-    float v126;
-    float v122;
-    float v82;
-    float v78;
-    float v71;
-    float v68;
-    float v51;
-    float v30;
-    float v29;
 
-    ((GameApp *)g_78bc20)->KillRumble();
-    v126 = 197.0f;
-    v122 = 1e+02f;
-    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetTextureDimensions(m_114, *(unsigned int *)&v21, *(unsigned int *)&v11);
-    v70 = (float)(unsigned int)v21;
-    v5 = (float)(unsigned int)v11;
-    v171 = v70 / 2.0f;
-    v168 = v5 / 2.0f;
-    v82 = 3e+01f;
-    v26 = m_134 * 77.0f;
-    v59 = m_150;
-    v200 = m_13c / 2.0f;
-    if ((m_10 & 1)) {
-        v59 = v82 * 2.0f + v59;
-        v59 = v82 / 2.0f + v59;
+    v172 = 0x12c;
+    v31 = 0.0f;
+    v25 = 0.0f;
+    m_140 = m_140 + RetF(*(float *)(g_78bc20 + 0x14c) * 1e+03f);
+    v25 = m_140 / 3e+02f;
+    if (v25 > 1.0f) {
+        v25 = 1.0f;
+        m_140 = 3e+02f;
+    }
+    Ar66faf0 v12[4];
+    v88 = v25 * 1.8e+02f + -1.8e+02f;
+    if (a6) {
+        v12[0].x = 3e+02f;
+        v12[0].y = 6.5e+02f;
+        St2_0066faf0(&v12[1].x, 8e+01f, 4.6e+02f);
+        St2_0066faf0(&v12[2].x, 1.2e+02f, 3.8e+02f);
+        *(S8 *)&v12[3].x = *(S8 *)a2;
     } else {
-        if ((m_10 & 2)) {
-            v59 = v59 + v82;
-            v59 = v82 / 2.0f + v59;
-        }
+        *(S8 *)&v12[0].x = *(S8 *)a2;
+        St2_0066faf0(&v12[1].x, 1.6e+02f, 3.8e+02f);
+        St2_0066faf0(&v12[2].x, 8e+01f, 4.6e+02f);
+        St2_0066faf0(&v12[3].x, 1.2e+02f, 6.5e+02f);
+        v88 = v25 * -1.8e+02f + 1.8e+02f;
     }
-    v91 = 0.0f;
-    v83 = v59 + v26;
-    v31 = 3.2e+02f;
-    v25 = 2.4e+02f;
-    v137 = 3.2e+02f;
-    v133 = 2.5e+02f;
-    v216 = m_13c + 95.0f;
-    v185 = v216;
-    v181 = v83;
-    v208 = RenderGraphPaperBackground(*(int *)&v185, *(int *)&v181, (int)&v137, (int)&v91, (int)&v31, a0, m_148, 1);
-    m_14c = v208;
-    if (v208 < 1.0f) {
-        return;
+    Func_00651990((int)&v201, v25, (int)&v12[0].x, (int)&v12[1].x, (int)&v12[2].x, (int)&v12[3].x);
+    v52 = 0.5f;
+    v216 = 0.7f;
+    v212 = 1.0f;
+    v189 = 1.0f;
+    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetTextureDimensions(m_114, *(unsigned int *)&v181, *(unsigned int *)&v137);
+    v185 = (float)(unsigned int)v181;
+    v133 = (float)(unsigned int)v137;
+    v167 = v185 / 2.0f;
+    v163 = v133 / 2.0f;
+    v127 = KD(a0) / v185;
+    v123 = KD(a1) / v133;
+    if (a7) {
+        v201 = v201 - v167;
+        v176 = v176 - v163;
     }
-    if (v208 >= 1.0f && !m_148) {
-        Func_006709e0();  // EMessageBox::ItemSelected()
-        return;
-    }
-    v52 = K(0) * 12 + m_128;
-    v88 = *(int *)(v52 + 8);
-    (int)strncpy((char *)(int)&v45, (const char *)v88, 255);
-    *(char *)((char *)&v45 + 254) = 0;
-    ((EFont *)m_12c)->GetStringHeight((const char *)&v45, *(int *)&v204, *(int *)&v8);
-    v179 = (float)v8 * m_134;
-    v153 = 266.0f - v59 / 2.0f;
-    v164 = v126 + v171 - v200;
-    v78 = 138.0f;
-    v71 = 236.0f;
-    v68 = 98.0f;
-    v51 = 255.0f;
-    v117 = 0.0f;
-    v113 = 0.0f;
-    v94 = 0.0f;
-    v93 = 1.0f;
-    ((Unk *)&v78)->Func_005061a0(255.0f);
-    v30 = 0.0f;
-    v29 = 0.0f;
-    v92 = 0.0f;
-    v157 = 0.0f;
-    v39 = 1;
-    (int)strncpy((char *)(int)&v175, (const char *)((GameApp *)g_78bc20)->LookupLocalizedString("/GLZD383TO/"), 50);
-    *(char *)((char *)&v175 + 49) = 0;
-    (int)strncpy((char *)(int)&v160, (const char *)((GameApp *)g_78bc20)->LookupLocalizedString("/GLZD384TO/"), 50);
-    *(char *)((char *)&v160 + 49) = 0;
-    (int)strncpy((char *)(int)&v28, (const char *)((GameApp *)g_78bc20)->LookupLocalizedString("/GLZD325TO/"), 50);
-    *(char *)((char *)&v28 + 49) = 0;
-    v24 = (int)this + 0x120;
-    v19 = 0;
-    for (; Bool((int)((unsigned int)v19 < ((unsigned int)*(int *)v24 >> 5 & 0x7ffffff))); v19 = v19 + 1) {
-        v127 = v19 * 12 + *(int *)(v24 + 8);
-        v163 = *(int *)(v127 + 8);
-        ((EFont *)m_12c)->DisplayText2(v164, v153, v163, 0, (int)&v78, (int)&v117, (int)this + 0x130, a0 + 1, 0.0f, 0, 0, 0.0f, 0);
-        v167 = v19 * 12 + *(int *)(v24 + 8);
-        v172 = *(int *)(v167 + 8);
-        ((EFont *)m_12c)->GetStringHeight((const char *)v172, *(int *)&v204, *(int *)&v8);
-        if (v39) {
-            v157 = (float)v204 + v157;
-            v39 = 0;
-        } else {
-            v157 = v157 + v82;
-        }
-        v153 = v153 + v82;
-    }
-    v157 = (float)v8 + v157;
-    if ((m_10 & 1)) {
-        v153 = v82 / 2.0f + v153;
-        v102 = (int)this + 0x118;
-        v96 = 0;
-        v85 = 1;
-        v80 = 0;
-        v34 = 0;
-        v140 = ((EFont *)m_12c)->DisplayText2(3.2e+02f, v153, (int)&v175, 8, (int)&v78, (int)&v117, (int)this + 0x130, a0 + 1, 0.0f, 0, 0, 0.0f, (int)&v106) * m_130;
-        if (m_118 == 0) {
-            v30 = 3.2e+02f;
-            v29 = v153;
-            v92 = (float)(unsigned int)((EFont *)m_12c)->TextLength((const char *)&v175) * m_130;
-        }
-        v153 = v153 + v82;
-        v102 = (int)this + 0x118;
-        v96 = 1;
-        v85 = 1;
-        v80 = 0;
-        v34 = 0;
-        v140 = ((EFont *)m_12c)->DisplayText2(3.2e+02f, v153, (int)&v160, 8, (int)&v78, (int)&v117, (int)this + 0x130, a0 + 1, 0.0f, 0, 0, 0.0f, (int)&v106) * m_130;
-        if (m_118 == 1) {
-            v30 = 3.2e+02f;
-            v29 = v153;
-            v92 = (float)(unsigned int)((EFont *)m_12c)->TextLength((const char *)&v160) * m_130;
-        }
-    } else {
-        if ((m_10 & 2)) {
-            if (!(m_10 & 8)) {
-                v227 = (int)this + 0x118;
-                v223 = 0;
-                v198 = 1;
-                v194 = 0;
-                v144 = 0;
-                v92 = ((EFont *)m_12c)->DisplayText2(3.2e+02f, v153, (int)&v28, 8, (int)&v78, (int)&v117, (int)this + 0x130, a0 + 1, 0.0f, 0, 0, 0.0f, (int)&v232) * m_130;
-            }
-            v30 = 3.2e+02f;
-            v29 = v153;
-        }
-    }
-    if (!(m_10 & 8)) {
-        v236 = 1e+01f;
-        v7 = 17.0f;
-        v12 = 1e+01f;
-        v30 = v30 - (v92 / 2.0f + v7 + v12 / 2.0f);
-        v29 = v29 - (v82 + v236);
-        v212 = v12 + v92;
-        v189 = v82;
-        v176 = *(int *)(*(int *)(g_78bc20 + 0x8c64) + 0x1d0);
-        ((EInGamePage *)v176)->DrawFlashingBox(*(int *)&v30, *(int *)&v29, *(int *)&v212, *(int *)&v189, a0 + 5);
-    }
+    ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(m_114, v201, v176, a5, (const EBox2 *)&g_7915fc_c, (const EVec4 *)&v52, (const EVec2 *)&v167, (const EVec2 *)&v127, v88, 0, 0, 0, 0);
+    v48 = 0.0f;
+    v46 = 0.0f;
+    v209 = 0.0f;
+    v205 = 1.0f;
+    ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(m_114, v201, (float)(v176 + 4.0f), a5 - 1, (const EBox2 *)&g_7915fc_c, (const EVec4 *)&v48, (const EVec2 *)&v167, (const EVec2 *)&v127, v88, 0, 0, 0, 0);
+    *(S8 *)a2 = *(S8 *)&v201;
+    *(float *)a3 = v88;
+    *(EVec2 *)a4 = *(EVec2 *)&v201 + *(EVec2 *)&v167;
+    return v25;
 }
 
 // EMessageBox::IncrementMenuSelectionRow()

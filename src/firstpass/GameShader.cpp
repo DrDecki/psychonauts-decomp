@@ -13,12 +13,14 @@ struct S40 { int m[10]; };
 struct S52 { int m[13]; };
 struct S60 { int m[15]; };
 struct S64 { int m[16]; };
+struct S68 { int m[17]; };
 struct S72 { int m[18]; };
 struct S76 { int m[19]; };
 struct S104 { int m[26]; };
 struct S132 { int m[33]; };
 struct S136 { int m[34]; };
 struct S144 { int m[36]; };
+struct S156 { int m[39]; };
 struct S172 { int m[43]; };
 struct S208 { int m[52]; };
 struct S240 { int m[60]; };
@@ -40,10 +42,19 @@ extern char g_70c208_c;
 extern char g_78bec0_c;
 extern char g_78bf00_c;
 extern char g_78c198_c;
+extern char g_78c7b8_c;
 extern char g_791508_c;
+extern char g_79155c_c;
 extern char g_7933e0_c;
 extern char g_7952c4_c;
+extern double g_78c7d8_d;
+extern float g_70c21c_f;
+extern float g_70c220_f;
 extern float g_70c224_f;
+extern float g_70c228_f;
+extern float g_78c7c8_f;
+extern float g_78c7cc_f;
+extern float g_78c7d0_f;
 extern float g_7952b8_f;
 extern float g_7952bc_f;
 extern float g_7952c0_f;
@@ -91,6 +102,7 @@ struct V6__ {
 struct Unk {
     int Func_00401e80(int, float);
     int Func_00402100();
+    int Func_00413050(int, int);
     int Func_004136d0(int, int);
     int Func_004137f0(int, int);
     int Func_0042b2a0(int, int, int);
@@ -98,6 +110,10 @@ struct Unk {
     int Func_004300c0(int, int);
     int Func_00433e50(int, int);
     int Func_00445ad0(int, int, int);
+    int Func_00475e50(float);
+    int Func_0048b070();
+    int Func_0048b0d0();
+    int Func_0048b130();
     int Func_0051ca60();
     void Func_0051caa0();
     int Func_0051cad0();
@@ -186,6 +202,7 @@ public:
 
 class ERenderer : public Unk {
 public:
+    int BumpEnvMatSet(int, float, float, float, float);
     int GetTextureFlags(unsigned int);
     int GetTextureFormat(unsigned int);
     int SetPixelShaderConstant(int, const EVec4 *, int);
@@ -215,6 +232,11 @@ public:
     int SetShaderEdgeAlpha(const EVec4 &vec4, unsigned int a1, bool a2);
     int SetShaderInvEdgeAlpha(const EVec4 &vec4, unsigned int a1, bool a2);
     int SetShaderXRay(const EVec4 &vec4, unsigned int a1);
+    void SetShaderAttenLight(const EVec4 &vec4, ELight *light, unsigned int a2, unsigned int a3, bool a4, bool a5);
+    void SetShaderAttenLightLM(const EVec4 &vec4, ELight *light, unsigned int a2, unsigned int a3, int a4, bool a5);
+    void SetShaderAttenLightVL(const EVec4 &vec4, ELight *light, unsigned int a2, unsigned int a3, bool a4, ELightBlock *lightBlock, int a6);
+    void SetShaderDiffuseLightPixel(ELight *light, float a1, unsigned int a2);
+    void SetShaderDiffuseLightPixelVL(ELight *light, float a1, unsigned int a2, ELightBlock *lightBlock, int a4);
     void SetShaderColor1Tex(const EVec4 &vec4, unsigned int a1, unsigned int a2, bool a3, bool a4, bool a5);
     void SetShaderColor1TexLM(const EVec4 &vec4, unsigned int a1, unsigned int a2, unsigned int a3, bool a4);
     void SetShaderColor1TexVL(const EVec4 &vec4, unsigned int a1, bool a2, ELightBlock *lightBlock, int a4);
@@ -235,10 +257,14 @@ public:
     void SetShaderLightmapBump(const EVec4 &vec4, unsigned int a1, unsigned int a2, unsigned int a3, int a4);
     void SetShaderLightmapInterp(const EVec4 &vec4, unsigned int a1, unsigned int a2, unsigned int a3, unsigned int a4, int a5);
     int SetShaderSpecularLightVL(const EVec4 &vec4, float a1, unsigned int a2, ELightBlock *lightBlock, int a4);
+    void SetShaderSpecularLightPixel(ELight *light, float a1, const EVec4 &vec4, float a3, unsigned int a4, unsigned int a5);
+    void SetShaderSpecularLightmap(const EVec4 &vec4, float a1, unsigned int a2, unsigned int a3, unsigned int a4, int a5);
+    void SetShaderSpecularVertexColor(const EVec4 &vec4, float a1, unsigned int a2);
     void SetHWSkinningConstants(unsigned int a0);
     int SetBlendShapeConstants(float a0, float a1, float a2, float a3, float a4, float a5, float a6, float a7, float a8);
     int SetShaderPointSprite(const EVec4 &vec4);
     int SetShaderParticleBillboard(float a0, float a1, const EVec4 &vec4);
+    int SetShaderProjectedTexture(unsigned int a0, unsigned int a1, const EVec4 &vec4, const EMat4 &mat4, const EVec3 &vec3, const EVec3 &vec3_2, float a6, float a7, bool a8, float a9);
     int SetShaderHalo(int a0, int a1, int a2, int a3, int a4);
     int SetShaderDestAlpha(const EVec4 &vec4, unsigned int a1);
     int SetShaderColorBlit(const EVec2 &vec2, const EVec2 &vec2_2, const EVec2 &vec2_3, const EVec4 &vec4);
@@ -254,17 +280,27 @@ public:
     int SetShaderDebugNormals();
     int SetShaderDebugBases();
     int SetShaderZSprite(const EVec4 &vec4);
+    void SetShaderWater(const EMat4 &mat4, unsigned int a1, bool a2, bool a3);
     void SetAnisotropicFiltering(ETextureStageState *textureStageState, int a1);
     int GetRenderCamera();
     int InitRunTimeVertexShaders();
     int LoadShaderSource(int, int, int, int);
     int SetAnisotropicFiltering(int, int);
     int SetVertexLightingConstants(int, int, int, int, int);
-    int Part_00524dd0_1();
+    float Part_005287e0_1();
+    float Part_005287e0_2();
 
-    char pad0[0x194];
+    char pad0[0xed];
+    unsigned char m_ed;
+    char padee[0x62];
+    double m_150;
+    char pad158[0x3c];
     int m_194;
-    char pad198[0x98];
+    char pad198[0x8];
+    int m_1a0;
+    char pad1a4[0x28];
+    int m_1cc;
+    char pad1d0[0x60];
     int m_230;
     char pad234[0x4];
     int m_238;
@@ -360,9 +396,11 @@ public:
     int m_809c;
     int m_80a0;
     int m_80a4;
-    char pad80a8[0x18];
+    char pad80a8[0x14];
+    int m_80bc;
     int m_80c0;
-    char pad80c4[0xa0];
+    int m_80c4;
+    char pad80c8[0x9c];
     int m_8164;
 };
 
@@ -1674,6 +1712,579 @@ int GameApp::SetShaderXRay(const EVec4 &vec4, unsigned int a1)
     return ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetTextureStages((ETextureStageState *)&v8, 1);
 }
 
+struct Arr51e990_1 {
+    int m[17];
+    Arr51e990_1()
+    {
+        ((Unk *)this)->Func_00402100();
+    }
+    ~Arr51e990_1()
+    {
+    }
+};
+
+// GameApp::SetShaderAttenLight(EVec4 const&, ELight*, unsigned int, unsigned int, bool, bool)
+void GameApp::SetShaderAttenLight(const EVec4 &vec4, ELight *light, unsigned int a2, unsigned int a3, bool a4, bool a5)
+{
+    int v25;
+    int v12;
+    S24 v227;
+    S32 v144;
+    int v106;
+    S16 v96;
+    S16 v85;
+    int v80;
+    S12 v43;
+    S12 v38;
+    int v34;
+    float v24;
+    float v19;
+    S16 v8;
+    S16 v157;
+    float v153;
+    double v117;
+    int v113;
+    S16 v94;
+    int v93;
+    S12 v92;
+    S12 v91;
+    A64 v83;
+    int v70;
+    S16 v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v5 = *(int *)(g_78bc20 + 0x1cc);
+    v11 = *(int *)v5;
+    v21 = m_238;
+    v26 = (int)(a4 != 0);
+    v28 = 30;
+    if (a4) {
+        v39 = (int)&vec4;
+    } else {
+        v39 = (int)&g_79155c_c;
+    }
+    v45 = v39;
+    *(S16 *)&v59 = *(S16 *)v45;
+    if (a2 != 0) {
+        v28 = 31;
+    } else {
+        if (a3 != 0) {
+            v28 = 32;
+        }
+    }
+    ((Unk *)m_194)->Func_0067ec20(((int *)((int)&((S5304 *)((int)this + 0x360))[v21] + v26 * 0x138))[v28]);
+    SetMaterialVertexConstants(*(const EVec4 *)&v59);
+    SetProjectionVertexConstants();
+    v70 = m_300;
+    *(S64 *)&v83 = *(S64 *)((int)this + 0x2c0);
+    v93 = ((Unk *)&v83)->Func_004136d0((int)&v92, ((Unk *)light)->Func_0042b2a0((int)&v91, (int)this + 0x304, v70));  // EMat4::TransformPoint
+    (*(float *)&v94) = *(float *)v93;
+    *(float *)((int)&v94 + 4) = *(float *)(v93 + 4);
+    *(float *)((int)&v94 + 8) = *(float *)(v93 + 8);
+    *(float *)((int)&v94 + 12) = 1.0f;
+    ((ERenderer *)m_194)->SetVertexShaderConstant(10, (const EVec4 *)&v94, 1);
+    if (*(float *)((int)light + 84) != 0.0f) {
+        v117 = 1.0f / *(float *)((int)light + 84);
+    } else {
+        v117 = K(1e+09f);
+    }
+    v153 = v117;
+    (*(float *)&v157) = v153;
+    *(float *)((int)&v157 + 4) = v153;
+    *(float *)((int)&v157 + 8) = v153;
+    *(float *)((int)&v157 + 12) = 1.0f;
+    ((ERenderer *)m_194)->SetVertexShaderConstant(11, (const EVec4 *)&v157, 1);
+    (*(float *)&v8) = 0.5f;
+    *(float *)((int)&v8 + 4) = 0.5f;
+    *(float *)((int)&v8 + 8) = 0.5f;
+    *(float *)((int)&v8 + 12) = 0.5f;
+    ((ERenderer *)m_194)->SetVertexShaderConstant(12, (const EVec4 *)&v8, 1);
+    if (a2 != 0) {
+        ((ERenderer *)m_194)->SetVertexShader(m_801c);
+    } else {
+        if (a3 != 0) {
+            ((ERenderer *)m_194)->SetVertexShader(m_8024);
+        } else {
+            ((ERenderer *)m_194)->SetVertexShader(m_8018);
+        }
+    }
+    if (a5) {
+        v19 = 0.5f;
+    } else {
+        v19 = 1.0f;
+    }
+    v24 = v19;
+    v34 = m_300;
+    v80 = ((Unk *)((ELight *)light)->GetInclusivePosition((const EVec3 *)&v43, (EMeshEntity *)v34))->Func_00401e80((int)&v38, v24);
+    (*(float *)&v85) = *(float *)v80;
+    *(float *)((int)&v85 + 4) = *(float *)(v80 + 4);
+    *(float *)((int)&v85 + 8) = *(float *)(v80 + 8);
+    *(float *)((int)&v85 + 12) = 1.0f;
+    ((Unk *)&v85)->Func_004300c0((int)&v96, (int)&vec4);
+    ((Unk *)m_194)->Func_0067d2a0(0, (int)&v96, 1);
+    Arr51e990_1 v236[4];
+    v236[0].m[1] = m_80bc;
+    (v236[0].m[8]) = 3;
+    v236[1].m[1] = m_80bc;
+    v236[1].m[8] = 3;
+    v236[2].m[1] = m_80c0;
+    v236[2].m[8] = 3;
+    if (a2 != 0) {
+        *(int *)((int)&(*(S64 *)&v236[3].m[0]) + 4) = a2;
+        SetAnisotropicFiltering((int)&(*(S64 *)&v236[3].m[0]), 1);
+        ((ERenderer *)m_194)->SetTextureStages((ETextureStageState *)&v236, 4);
+    } else {
+        if (a3 != 0) {
+            *(int *)((int)&(*(S64 *)&v236[3].m[0]) + 4) = a3;
+            if (((ERenderer *)m_194)->GetTextureFormat(a3) == 14) {
+                (*(int *)((int)&(*(S64 *)&v236[3].m[0]) + 60)) = m_8164;
+            }
+            ((ERenderer *)m_194)->SetTextureStages((ETextureStageState *)&v236, 4);
+        } else {
+            ((ERenderer *)m_194)->SetTextureStages((ETextureStageState *)&v236, 3);
+        }
+    }
+}
+
+struct Arr51ef70_1 {
+    int m[17];
+    Arr51ef70_1()
+    {
+        ((Unk *)this)->Func_00402100();
+    }
+    ~Arr51ef70_1()
+    {
+    }
+};
+
+// GameApp::SetShaderAttenLightLM(EVec4 const&, ELight*, unsigned int, unsigned int, int, bool)
+void GameApp::SetShaderAttenLightLM(const EVec4 &vec4, ELight *light, unsigned int a2, unsigned int a3, int a4, bool a5)
+{
+    int v12;
+    int v7;
+    S24 v223;
+    S36 v194;
+    S24 v148;
+    S36 v140;
+    S24 v85;
+    int v43;
+    S16 v34;
+    int v24;
+    S12 v19;
+    S12 v8;
+    int v157;
+    float v153;
+    float v117;
+    S16 v113;
+    S16 v94;
+    float v93;
+    double v92;
+    int v91;
+    S16 v83;
+    int v70;
+    S12 v59;
+    S12 v45;
+    A64 v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v5 = *(int *)(g_78bc20 + 0x1cc);
+    v11 = *(int *)v5;
+    v21 = m_238;
+    v26 = a4 + 32;
+    ((Unk *)m_194)->Func_0067ec20(((int *)(int)&((S5304 *)((int)this + 0x360))[v21])[v26]);
+    SetMaterialVertexConstants(vec4);
+    SetProjectionVertexConstants();
+    v28 = m_300;
+    *(S64 *)&v39 = *(S64 *)((int)this + 0x2c0);
+    v70 = ((Unk *)&v39)->Func_004136d0((int)&v59, ((Unk *)light)->Func_0042b2a0((int)&v45, (int)this + 0x304, v28));  // EMat4::TransformPoint
+    (*(float *)&v83) = *(float *)v70;
+    *(float *)((int)&v83 + 4) = *(float *)(v70 + 4);
+    *(float *)((int)&v83 + 8) = *(float *)(v70 + 8);
+    *(float *)((int)&v83 + 12) = 1.0f;
+    ((ERenderer *)m_194)->SetVertexShaderConstant(10, (const EVec4 *)&v83, 1);
+    if (*(float *)((int)light + 84) != 0.0f) {
+        v92 = 1.0f / *(float *)((int)light + 84);
+    } else {
+        v92 = g_70c228_f;
+    }
+    v93 = v92;
+    (*(float *)&v94) = v93;
+    *(float *)((int)&v94 + 4) = v93;
+    *(float *)((int)&v94 + 8) = v93;
+    *(float *)((int)&v94 + 12) = 1.0f;
+    ((ERenderer *)m_194)->SetVertexShaderConstant(11, (const EVec4 *)&v94, 1);
+    (*(float *)&v113) = 0.5f;
+    *(float *)((int)&v113 + 4) = 0.5f;
+    *(float *)((int)&v113 + 8) = 0.5f;
+    *(float *)((int)&v113 + 12) = 0.5f;
+    ((ERenderer *)m_194)->SetVertexShaderConstant(12, (const EVec4 *)&v113, 1);
+    ((ERenderer *)m_194)->SetVertexShader(m_8020);
+    if (a5) {
+        v117 = 0.5f;
+    } else {
+        v117 = 1.0f;
+    }
+    v153 = v117;
+    v157 = m_300;
+    v24 = ((Unk *)((ELight *)light)->GetInclusivePosition((const EVec3 *)&v19, (EMeshEntity *)v157))->Func_00401e80((int)&v8, v153);
+    (*(float *)&v34) = *(float *)v24;
+    *(float *)((int)&v34 + 4) = *(float *)(v24 + 4);
+    *(float *)((int)&v34 + 8) = *(float *)(v24 + 8);
+    *(float *)((int)&v34 + 12) = 1.0f;
+    ((Unk *)m_194)->Func_0067d2a0(0, (int)&v34, 1);
+    Arr51ef70_1 v232[4];
+    v232[0].m[1] = m_80bc;
+    (v232[0].m[8]) = 3;
+    v232[1].m[1] = m_80bc;
+    v232[1].m[8] = 3;
+    v232[2].m[1] = m_80c0;
+    v232[2].m[8] = 3;
+    v232[3].m[1] = a2;
+    v232[3].m[8] = 3;
+    if (a3 != 0) {
+        v232[3].m[15] = a3;
+    }
+    ((ERenderer *)m_194)->SetTextureStages((ETextureStageState *)&v232, 4);
+}
+
+struct Arr51f3d0_1 {
+    int m[17];
+    Arr51f3d0_1()
+    {
+        ((Unk *)this)->Func_00402100();
+    }
+    ~Arr51f3d0_1()
+    {
+    }
+};
+
+// GameApp::SetShaderAttenLightVL(EVec4 const&, ELight*, unsigned int, unsigned int, bool, ELightBlock*, int)
+void GameApp::SetShaderAttenLightVL(const EVec4 &vec4, ELight *light, unsigned int a2, unsigned int a3, bool a4, ELightBlock *lightBlock, int a6)
+{
+    int v236;
+    int v232;
+    S24 v194;
+    S32 v102;
+    int v85;
+    S16 v43;
+    int v38;
+    S12 v34;
+    S12 v24;
+    int v19;
+    float v8;
+    float v157;
+    S16 v153;
+    S16 v117;
+    float v113;
+    double v94;
+    int v93;
+    S16 v92;
+    int v91;
+    S12 v83;
+    S12 v70;
+    A64 v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    bool v21;
+    int v11;
+    int v5;
+
+    v5 = *(int *)(g_78bc20 + 0x1cc);
+    v11 = *(int *)v5;
+    v21 = *(int *)((int)lightBlock + 96) > a6 && *(int *)(Slot(((int *)lightBlock)[a6]) + 8) == 4;
+    v26 = m_238;
+    v28 = (int)(v21 != 0) + 2;
+    v39 = 30;
+    if (a2 != 0) {
+        v39 = 31;
+    } else {
+        if (a3 != 0) {
+            v39 = 32;
+        }
+    }
+    ((Unk *)m_194)->Func_0067ec20(((int *)((int)&((S5304 *)((int)this + 0x360))[v26] + v28 * 0x138))[v39]);
+    SetVertexLightingConstants((int)lightBlock, a6, (int)&vec4, v21, 0);
+    v45 = m_300;
+    *(S64 *)&v59 = *(S64 *)((int)this + 0x2c0);
+    v91 = ((Unk *)&v59)->Func_004136d0((int)&v83, ((Unk *)light)->Func_0042b2a0((int)&v70, (int)this + 0x304, v45));  // EMat4::TransformPoint
+    (*(float *)&v92) = *(float *)v91;
+    *(float *)((int)&v92 + 4) = *(float *)(v91 + 4);
+    *(float *)((int)&v92 + 8) = *(float *)(v91 + 8);
+    *(float *)((int)&v92 + 12) = 1.0f;
+    ((ERenderer *)m_194)->SetVertexShaderConstant(10, (const EVec4 *)&v92, 1);
+    if (*(float *)((int)light + 84) != 0.0f) {
+        v94 = 1.0f / *(float *)((int)light + 84);
+    } else {
+        v94 = g_70c228_f;
+    }
+    v113 = v94;
+    (*(float *)&v117) = v113;
+    *(float *)((int)&v117 + 4) = v113;
+    *(float *)((int)&v117 + 8) = v113;
+    *(float *)((int)&v117 + 12) = 1.0f;
+    ((ERenderer *)m_194)->SetVertexShaderConstant(11, (const EVec4 *)&v117, 1);
+    (*(float *)&v153) = 0.5f;
+    *(float *)((int)&v153 + 4) = 0.5f;
+    *(float *)((int)&v153 + 8) = 0.5f;
+    *(float *)((int)&v153 + 12) = 0.5f;
+    ((ERenderer *)m_194)->SetVertexShaderConstant(12, (const EVec4 *)&v153, 1);
+    if (a2 != 0) {
+        ((ERenderer *)m_194)->SetVertexShader(m_801c);
+    } else {
+        if (a3 != 0) {
+            ((ERenderer *)m_194)->SetVertexShader(m_8024);
+        } else {
+            ((ERenderer *)m_194)->SetVertexShader(m_8018);
+        }
+    }
+    if (a4) {
+        v157 = 0.5f;
+    } else {
+        v157 = 1.0f;
+    }
+    v8 = v157;
+    v19 = m_300;
+    v38 = ((Unk *)((ELight *)light)->GetInclusivePosition((const EVec3 *)&v34, (EMeshEntity *)v19))->Func_00401e80((int)&v24, v8);
+    (*(float *)&v43) = *(float *)v38;
+    *(float *)((int)&v43 + 4) = *(float *)(v38 + 4);
+    *(float *)((int)&v43 + 8) = *(float *)(v38 + 8);
+    *(float *)((int)&v43 + 12) = 1.0f;
+    ((Unk *)m_194)->Func_0067d2a0(0, (int)&v43, 1);
+    Arr51f3d0_1 v223[4];
+    v223[0].m[1] = m_80bc;
+    (v223[0].m[8]) = 3;
+    v223[1].m[1] = m_80bc;
+    v223[1].m[8] = 3;
+    v223[2].m[1] = m_80c0;
+    v223[2].m[8] = 3;
+    if (a2 != 0) {
+        *(int *)((int)&(*(S64 *)&v223[3].m[0]) + 4) = a2;
+        SetAnisotropicFiltering((int)&(*(S64 *)&v223[3].m[0]), 1);
+        ((ERenderer *)m_194)->SetTextureStages((ETextureStageState *)&v223, 4);
+    } else {
+        if (a3 != 0) {
+            *(int *)((int)&(*(S64 *)&v223[3].m[0]) + 4) = a3;
+            if (((ERenderer *)m_194)->GetTextureFormat(a3) == 14) {
+                (*(int *)((int)&(*(S64 *)&v223[3].m[0]) + 60)) = m_8164;
+            }
+            ((ERenderer *)m_194)->SetTextureStages((ETextureStageState *)&v223, 4);
+        } else {
+            ((ERenderer *)m_194)->SetTextureStages((ETextureStageState *)&v223, 3);
+        }
+    }
+}
+
+struct Arr51f9a0_1 {
+    int m[17];
+    Arr51f9a0_1()
+    {
+        ((Unk *)this)->Func_00402100();
+    }
+    ~Arr51f9a0_1()
+    {
+    }
+};
+
+// GameApp::SetShaderDiffuseLightPixel(ELight*, float, unsigned int)
+void GameApp::SetShaderDiffuseLightPixel(ELight *light, float a1, unsigned int a2)
+{
+    int v194;
+    int v190;
+    S24 v106;
+    S16 v80;
+    int v43;
+    S12 v38;
+    S12 v34;
+    int v24;
+    S16 v19;
+    float v8;
+    float v157;
+    float v153;
+    S16 v117;
+    int v113;
+    A64 v94;
+    S12 v93;
+    A64 v92;
+    S12 v91;
+    S16 v83;
+    int v70;
+    S16 v59;
+    int v45;
+    S12 v39;
+    S12 v28;
+    A64 v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v5 = m_238;
+    v11 = (int)(*(int *)((int)light + 8) == 4) + 14;
+    ((Unk *)m_194)->Func_0067ec20(((int *)(int)&((S5304 *)((int)this + 0x360))[v5])[v11]);
+    SetMaterialVertexConstants(*(const EVec4 *)&g_79155c_c);
+    SetProjectionVertexConstants();
+    v21 = m_300;
+    *(S64 *)&v26 = *(S64 *)((int)this + 0x2c0);
+    v45 = ((Unk *)&v26)->Func_004136d0((int)&v39, ((Unk *)light)->Func_0042b2a0((int)&v28, (int)this + 0x304, v21));  // EMat4::TransformPoint
+    (*(float *)&v59) = *(float *)v45;
+    *(float *)((int)&v59 + 4) = *(float *)(v45 + 4);
+    *(float *)((int)&v59 + 8) = *(float *)(v45 + 8);
+    *(float *)((int)&v59 + 12) = 1.0f;
+    ((ERenderer *)m_194)->SetVertexShaderConstant(10, (const EVec4 *)&v59, 1);
+    v70 = (int)light + 36;
+    (*(float *)&v83) = *(float *)v70;
+    *(float *)((int)&v83 + 4) = *(float *)(v70 + 4);
+    *(float *)((int)&v83 + 8) = *(float *)(v70 + 8);
+    *(float *)((int)&v83 + 12) = 1.0f;
+    ((ERenderer *)m_194)->SetVertexShaderConstant(11, (const EVec4 *)&v83, 1);
+    if (*(int *)((int)light + 8) == 4) {
+        ((ELight *)light)->UpdateCachedData();
+        *(S12 *)&v91 = *(S12 *)((int)light + 0x134);
+        *(S64 *)&v92 = *(S64 *)((int)this + 0x240);
+        v113 = ((Unk *)((Unk *)&v92)->Func_0042e2a0((int)&v94))->Func_004136d0((int)&v93, (int)&v91);  // EMat4::TransformPoint
+        (*(float *)&v117) = *(float *)v113;
+        *(float *)((int)&v117 + 4) = *(float *)(v113 + 4);
+        *(float *)((int)&v117 + 8) = *(float *)(v113 + 8);
+        *(float *)((int)&v117 + 12) = 1.0f;
+        ((ERenderer *)m_194)->SetVertexShaderConstant(12, (const EVec4 *)&v117, 1);
+        v157 = Func_00401640(1.0f, (*(float *)(*(int *)((int)light + 116) + 8) - *(float *)(*(int *)((int)light + 116) + 12)));
+        v8 = v157 * *(float *)K(*(int *)((int)light + 116) + 8);
+        (*(float *)&v19) = -v157;
+        *(float *)((int)&v19 + 4) = v8;
+        *(float *)((int)&v19 + 8) = 0.0f;
+        *(float *)((int)&v19 + 12) = 0.0f;
+        ((ERenderer *)m_194)->SetVertexShaderConstant(13, (const EVec4 *)&v19, 1);
+    }
+    ((ERenderer *)m_194)->SetVertexShader(m_8014);
+    v24 = m_300;
+    v43 = ((Unk *)((ELight *)light)->GetInclusivePosition((const EVec3 *)&v38, (EMeshEntity *)v24))->Func_00401e80((int)&v34, a1);
+    (*(float *)&v80) = *(float *)v43;
+    *(float *)((int)&v80 + 4) = *(float *)(v43 + 4);
+    *(float *)((int)&v80 + 8) = *(float *)(v43 + 8);
+    *(float *)((int)&v80 + 12) = 1.0f;
+    ((ERenderer *)m_194)->SetPixelShaderConstant(0, (const EVec4 *)&v80, 1);
+    Arr51f9a0_1 v144[2];
+    v144[0].m[1] = a2;
+    if (((ERenderer *)m_194)->GetTextureFormat(a2) == 14) {
+        (v144[0].m[15]) = m_8164;
+    }
+    v144[1].m[1] = m_80c0;
+    v144[1].m[8] = 3;
+    ((ERenderer *)m_194)->SetTextureStages((ETextureStageState *)&v144, 2);
+}
+
+struct Arr51fe90_1 {
+    int m[17];
+    Arr51fe90_1()
+    {
+        ((Unk *)this)->Func_00402100();
+    }
+    ~Arr51fe90_1()
+    {
+    }
+};
+
+// GameApp::SetShaderDiffuseLightPixelVL(ELight*, float, unsigned int, ELightBlock*, int)
+void GameApp::SetShaderDiffuseLightPixelVL(ELight *light, float a1, unsigned int a2, ELightBlock *lightBlock, int a4)
+{
+    int v223;
+    int v198;
+    S24 v144;
+    S16 v96;
+    int v85;
+    S12 v80;
+    S12 v43;
+    int v38;
+    S16 v34;
+    float v24;
+    float v19;
+    float v8;
+    S16 v157;
+    int v153;
+    A64 v117;
+    S12 v113;
+    A64 v94;
+    S12 v93;
+    S16 v92;
+    int v91;
+    S16 v83;
+    int v70;
+    S12 v59;
+    S12 v45;
+    A64 v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    bool v5;
+
+    v5 = *(int *)((int)lightBlock + 96) > a4 && *(int *)(Slot(((int *)lightBlock)[a4]) + 8) == 4;
+    v11 = m_238;
+    v21 = (int)(v5 != 0) + 2;
+    v26 = (int)(*(int *)((int)light + 8) == 4) + 14;
+    ((Unk *)m_194)->Func_0067ec20(((int *)((int)&((S5304 *)((int)this + 0x360))[v11] + v21 * 0x138))[v26]);
+    SetVertexLightingConstants((int)lightBlock, a4, (int)&g_791508_c, v5, 0);
+    v28 = m_300;
+    *(S64 *)&v39 = *(S64 *)((int)this + 0x2c0);
+    v70 = ((Unk *)&v39)->Func_004136d0((int)&v59, ((Unk *)light)->Func_0042b2a0((int)&v45, (int)this + 0x304, v28));  // EMat4::TransformPoint
+    (*(float *)&v83) = *(float *)v70;
+    *(float *)((int)&v83 + 4) = *(float *)(v70 + 4);
+    *(float *)((int)&v83 + 8) = *(float *)(v70 + 8);
+    *(float *)((int)&v83 + 12) = 1.0f;
+    ((ERenderer *)m_194)->SetVertexShaderConstant(10, (const EVec4 *)&v83, 1);
+    v91 = (int)light + 36;
+    (*(float *)&v92) = *(float *)v91;
+    *(float *)((int)&v92 + 4) = *(float *)(v91 + 4);
+    *(float *)((int)&v92 + 8) = *(float *)(v91 + 8);
+    *(float *)((int)&v92 + 12) = 1.0f;
+    ((ERenderer *)m_194)->SetVertexShaderConstant(11, (const EVec4 *)&v92, 1);
+    if (*(int *)((int)light + 8) == 4) {
+        ((ELight *)light)->UpdateCachedData();
+        *(S12 *)&v93 = *(S12 *)((int)light + 0x134);
+        *(S64 *)&v94 = *(S64 *)((int)this + 0x240);
+        v153 = ((Unk *)((Unk *)&v94)->Func_0042e2a0((int)&v117))->Func_004136d0((int)&v113, (int)&v93);  // EMat4::TransformPoint
+        (*(float *)&v157) = *(float *)v153;
+        *(float *)((int)&v157 + 4) = *(float *)(v153 + 4);
+        *(float *)((int)&v157 + 8) = *(float *)(v153 + 8);
+        *(float *)((int)&v157 + 12) = 1.0f;
+        ((ERenderer *)m_194)->SetVertexShaderConstant(12, (const EVec4 *)&v157, 1);
+        v19 = Func_00401640(1.0f, (*(float *)(*(int *)((int)light + 116) + 8) - *(float *)(*(int *)((int)light + 116) + 12)));
+        v24 = v19 * KD(*(float *)(*(int *)((int)light + 116) + 8));
+        (*(float *)&v34) = -v19;
+        *(float *)((int)&v34 + 4) = v24;
+        *(float *)((int)&v34 + 8) = 0.0f;
+        *(float *)((int)&v34 + 12) = 0.0f;
+        ((ERenderer *)m_194)->SetVertexShaderConstant(13, (const EVec4 *)&v34, 1);
+    }
+    ((ERenderer *)m_194)->SetVertexShader(m_8014);
+    v38 = m_300;
+    v85 = ((Unk *)((ELight *)light)->GetInclusivePosition((const EVec3 *)&v80, (EMeshEntity *)v38))->Func_00401e80((int)&v43, a1);
+    (*(float *)&v96) = *(float *)v85;
+    *(float *)((int)&v96 + 4) = *(float *)(v85 + 4);
+    *(float *)((int)&v96 + 8) = *(float *)(v85 + 8);
+    *(float *)((int)&v96 + 12) = 1.0f;
+    ((ERenderer *)m_194)->SetPixelShaderConstant(0, (const EVec4 *)&v96, 1);
+    Arr51fe90_1 v190[2];
+    v190[0].m[1] = a2;
+    if (((ERenderer *)m_194)->GetTextureFormat(a2) == 14) {
+        (v190[0].m[15]) = m_8164;
+    }
+    v190[1].m[1] = m_80c0;
+    v190[1].m[8] = 3;
+    ((ERenderer *)m_194)->SetTextureStages((ETextureStageState *)&v190, 2);
+}
+
 // GameApp::SetShaderColor1Tex(EVec4 const&, unsigned int, unsigned int, bool, bool, bool)
 void GameApp::SetShaderColor1Tex(const EVec4 &vec4, unsigned int a1, unsigned int a2, bool a3, bool a4, bool a5)
 {
@@ -2918,6 +3529,312 @@ int GameApp::SetShaderSpecularLightVL(const EVec4 &vec4, float a1, unsigned int 
     return ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetTextureStages((ETextureStageState *)&v93, 1);
 }
 
+struct Arr5234a0_1 {
+    int m[17];
+    Arr5234a0_1()
+    {
+        ((Unk *)this)->Func_00402100();
+    }
+    ~Arr5234a0_1()
+    {
+    }
+};
+
+// GameApp::SetShaderSpecularLightPixel(ELight*, float, EVec4 const&, float, unsigned int, unsigned int)
+void GameApp::SetShaderSpecularLightPixel(ELight *light, float a1, const EVec4 &vec4, float a3, unsigned int a4, unsigned int a5)
+{
+    int v227;
+    int v223;
+    int v148;
+    int v106;
+    S16 v102;
+    S16 v96;
+    int v85;
+    S16 v80;
+    int v43;
+    S12 v38;
+    S12 v34;
+    int v24;
+    S16 v19;
+    int v8;
+    S12 v157;
+    S12 v153;
+    int v117;
+    A64 v113;
+    S16 v94;
+    int v93;
+    S12 v92;
+    S12 v91;
+    S12 v83;
+    int v70;
+    S16 v59;
+    float v45;
+    float v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v5 = *(int *)(g_78bc20 + 0x1cc);
+    v11 = *(int *)v5;
+    v21 = m_238;
+    if (!*(unsigned char *)(v11 + 28) && !*(unsigned char *)(v11 + 29)) {
+        v26 = 0;
+    } else {
+        v26 = 1;
+    }
+    v28 = v26;
+    ((Unk *)m_194)->Func_0067ec20(*(int *)((int)&((S5304 *)((int)this + 0x360))[v21] + v28 * 156 + 0x658));
+    v39 = *(float *)&vec4;
+    v45 = *(float *)((int)&vec4 + 4);
+    *(float *)((int)&v59 + 12) = *(float *)((int)&vec4 + 8);
+    (*(float *)&v59) = v39;
+    *(float *)((int)&v59 + 4) = v45;
+    *(float *)((int)&v59 + 8) = *(float *)((int)&v59 + 12);
+    v70 = m_300;
+    v93 = ((Unk *)((Unk *)((ELight *)light)->GetInclusivePosition((const EVec3 *)&v92, (EMeshEntity *)v70))->Func_00413050((int)&v91, (int)&v59))->Func_00401e80((int)&v83, a1);
+    (*(float *)&v94) = *(float *)v93;
+    *(float *)((int)&v94 + 4) = *(float *)(v93 + 4);
+    *(float *)((int)&v94 + 8) = *(float *)(v93 + 8);
+    *(float *)((int)&v94 + 12) = 1.0f;
+    SetMaterialVertexConstants(*(const EVec4 *)&v94);
+    SetProjectionVertexConstants();
+    Func_0051d3a0();  // GameApp::SetFogVertexConstants()
+    *(S64 *)&v113 = *(S64 *)((int)this + 0x280);
+    v117 = GetRenderCamera();
+    *(S12 *)&v153 = *(S12 *)(v117 + 8);
+    v8 = ((Unk *)&v113)->Func_004136d0((int)&v157, (int)&v153);  // EMat4::TransformPoint
+    (*(float *)&v19) = *(float *)v8;
+    *(float *)((int)&v19 + 4) = *(float *)(v8 + 4);
+    *(float *)((int)&v19 + 8) = *(float *)(v8 + 8);
+    *(float *)((int)&v19 + 12) = 1.0f;
+    ((ERenderer *)m_194)->SetVertexShaderConstant(10, (const EVec4 *)&v19, 1);
+    v24 = m_300;
+    v43 = ((Unk *)&v113)->Func_004136d0((int)&v38, ((Unk *)light)->Func_0042b2a0((int)&v34, 0, v24));  // EMat4::TransformPoint
+    (*(float *)&v80) = *(float *)v43;
+    *(float *)((int)&v80 + 4) = *(float *)(v43 + 4);
+    *(float *)((int)&v80 + 8) = *(float *)(v43 + 8);
+    *(float *)((int)&v80 + 12) = 1.0f;
+    ((ERenderer *)m_194)->SetVertexShaderConstant(11, (const EVec4 *)&v80, 1);
+    v85 = (int)light + 36;
+    (*(float *)&v96) = *(float *)v85;
+    *(float *)((int)&v96 + 4) = *(float *)(v85 + 4);
+    *(float *)((int)&v96 + 8) = *(float *)(v85 + 8);
+    *(float *)((int)&v96 + 12) = 1.0f;
+    ((ERenderer *)m_194)->SetVertexShaderConstant(12, (const EVec4 *)&v96, 1);
+    (*(float *)&v102) = 0.5f;
+    *(float *)((int)&v102 + 4) = 0.5f;
+    *(float *)((int)&v102 + 8) = 0.5f;
+    *(float *)((int)&v102 + 12) = 0.5f;
+    ((ERenderer *)m_194)->SetVertexShaderConstant(13, (const EVec4 *)&v102, 1);
+    switch ((int)a3) {
+    case 2:
+        ((ERenderer *)m_194)->SetVertexShader(m_805c);
+        break;
+    case 4:
+        ((ERenderer *)m_194)->SetVertexShader(m_8060);
+        break;
+    case 8:
+        ((ERenderer *)m_194)->SetVertexShader(m_8064);
+        break;
+    case 16:
+        ((ERenderer *)m_194)->SetVertexShader(m_8068);
+        break;
+    case 32:
+        ((ERenderer *)m_194)->SetVertexShader(m_806c);
+    }
+    Arr5234a0_1 v194[2];
+    if (a4 != 0) {
+        v194[0].m[1] = a4;
+        if (((ERenderer *)m_194)->GetTextureFormat(a4) == 14) {
+            (v194[0].m[15]) = m_8164;
+        }
+    } else {
+        v194[0].m[1] = m_80c0;
+        (v194[0].m[8]) = 3;
+    }
+    v194[1].m[1] = a5;
+    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetTextureStages((ETextureStageState *)&v194, 2);
+}
+
+struct T523ad0 {
+    int m[17];
+    T523ad0() { ((Unk *)this)->Func_00402100(); }
+    ~T523ad0() {}
+};
+
+// GameApp::SetShaderSpecularLightmap(EVec4 const&, float, unsigned int, unsigned int, unsigned int, int)
+void GameApp::SetShaderSpecularLightmap(const EVec4 &vec4, float a1, unsigned int a2, unsigned int a3, unsigned int a4, int a5)
+{
+    S16 v93;
+    S16 v92;
+    int v91;
+    S12 v83;
+    A64 v70;
+    S12 v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v5 = *(int *)(g_78bc20 + 0x1cc);
+    v11 = *(int *)v5;
+    v21 = m_238;
+    if (!*(unsigned char *)(v11 + 28) && !*(unsigned char *)(v11 + 29)) {
+        v26 = 0;
+    } else {
+        v26 = 1;
+    }
+    v28 = v26;
+    v39 = a5 + 22;
+    ((Unk *)m_194)->Func_0067ec20(((int *)(int)&((S156 *)((int)&((S5304 *)((int)this + 0x360))[v21] + 0x750))[v28])[v39]);
+    SetMaterialVertexConstants(vec4);
+    SetProjectionVertexConstants();
+    Func_0051d3a0();  // GameApp::SetFogVertexConstants()
+    v45 = GetRenderCamera();
+    *(S12 *)&v59 = *(S12 *)(v45 + 8);
+    *(S64 *)&v70 = *(S64 *)((int)this + 0x280);
+    v91 = ((Unk *)&v70)->Func_004136d0((int)&v83, (int)&v59);  // EMat4::TransformPoint
+    (*(float *)&v92) = *(float *)v91;
+    *(float *)((int)&v92 + 4) = *(float *)(v91 + 4);
+    *(float *)((int)&v92 + 8) = *(float *)(v91 + 8);
+    *(float *)((int)&v92 + 12) = 1.0f;
+    ((ERenderer *)m_194)->SetVertexShaderConstant(10, (const EVec4 *)&v92, 1);
+    (*(float *)&v93) = 0.5f;
+    *(float *)((int)&v93 + 4) = 0.5f;
+    *(float *)((int)&v93 + 8) = 0.5f;
+    *(float *)((int)&v93 + 12) = 0.5f;
+    ((ERenderer *)m_194)->SetVertexShaderConstant(11, (const EVec4 *)&v93, 1);
+    switch ((int)a1) {
+    case 2:
+        ((ERenderer *)m_194)->SetVertexShader(m_8070);
+        break;
+    case 4:
+        ((ERenderer *)m_194)->SetVertexShader(m_8074);
+        break;
+    case 8:
+        ((ERenderer *)m_194)->SetVertexShader(m_8078);
+        break;
+    case 16:
+        ((ERenderer *)m_194)->SetVertexShader(m_807c);
+        break;
+    case 32:
+        ((ERenderer *)m_194)->SetVertexShader(m_8080);
+    }
+    T523ad0 v19[2];
+    if (a2 != 0) {
+        v19[0].m[1] = a2;
+        if (((ERenderer *)m_194)->GetTextureFormat(a2) == 14) {
+            v19[0].m[15] = m_8164;
+        }
+    } else {
+        v19[0].m[1] = m_80c0;
+        v19[0].m[8] = 3;
+    }
+    v19[1].m[1] = a3;
+    if (a4 != 0) {
+        v19[1].m[15] = a4;
+    }
+    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetTextureStages((ETextureStageState *)&v19, 2);
+}
+
+struct Arr523f30_1 {
+    int m[17];
+    Arr523f30_1()
+    {
+        ((Unk *)this)->Func_00402100();
+    }
+    ~Arr523f30_1()
+    {
+    }
+};
+
+// GameApp::SetShaderSpecularVertexColor(EVec4 const&, float, unsigned int)
+void GameApp::SetShaderSpecularVertexColor(const EVec4 &vec4, float a1, unsigned int a2)
+{
+    int v24;
+    int v19;
+    int v94;
+    S16 v93;
+    S16 v92;
+    S16 v91;
+    int v83;
+    S12 v70;
+    S12 v59;
+    int v45;
+    A64 v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v5 = *(int *)(g_78bc20 + 0x1cc);
+    v11 = *(int *)v5;
+    v21 = m_238;
+    if (!*(unsigned char *)(v11 + 28) && !*(unsigned char *)(v11 + 29)) {
+        v26 = 0;
+    } else {
+        v26 = 1;
+    }
+    v28 = v26;
+    ((Unk *)m_194)->Func_0067ec20(*(int *)((int)&((S5304 *)((int)this + 0x360))[v21] + v28 * 156 + 0x8c8));
+    SetMaterialVertexConstants(vec4);
+    SetProjectionVertexConstants();
+    Func_0051d3a0();  // GameApp::SetFogVertexConstants()
+    *(S64 *)&v39 = *(S64 *)((int)this + 0x280);
+    v45 = GetRenderCamera();
+    *(S12 *)&v59 = *(S12 *)(v45 + 8);
+    v83 = ((Unk *)&v39)->Func_004136d0((int)&v70, (int)&v59);  // EMat4::TransformPoint
+    (*(float *)&v91) = *(float *)v83;
+    *(float *)((int)&v91 + 4) = *(float *)(v83 + 4);
+    *(float *)((int)&v91 + 8) = *(float *)(v83 + 8);
+    *(float *)((int)&v91 + 12) = 1.0f;
+    ((ERenderer *)m_194)->SetVertexShaderConstant(10, (const EVec4 *)&v91, 1);
+    (*(float *)&v92) = 0.5f;
+    *(float *)((int)&v92 + 4) = 0.5f;
+    *(float *)((int)&v92 + 8) = 0.5f;
+    *(float *)((int)&v92 + 12) = 0.5f;
+    ((ERenderer *)m_194)->SetVertexShaderConstant(11, (const EVec4 *)&v92, 1);
+    (*(float *)&v93) = 1.0f;
+    *(float *)((int)&v93 + 4) = 1.0f;
+    *(float *)((int)&v93 + 8) = 1.0f;
+    *(float *)((int)&v93 + 12) = 1.0f;
+    ((ERenderer *)m_194)->SetVertexShaderConstant(5, (const EVec4 *)&v93, 1);
+    switch ((int)a1) {
+    case 2:
+        ((ERenderer *)m_194)->SetVertexShader(m_8070);
+        break;
+    case 4:
+        ((ERenderer *)m_194)->SetVertexShader(m_8074);
+        break;
+    case 8:
+        ((ERenderer *)m_194)->SetVertexShader(m_8078);
+        break;
+    case 16:
+        ((ERenderer *)m_194)->SetVertexShader(m_807c);
+        break;
+    case 32:
+        ((ERenderer *)m_194)->SetVertexShader(m_8080);
+    }
+    Arr523f30_1 v157[2];
+    if (a2 != 0) {
+        v157[0].m[1] = a2;
+        if (((ERenderer *)m_194)->GetTextureFormat(a2) == 14) {
+            (v157[0].m[15]) = m_8164;
+        }
+    } else {
+        v157[0].m[1] = m_80c0;
+        (v157[0].m[8]) = 3;
+    }
+    v157[1].m[1] = m_80a4;
+    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetTextureStages((ETextureStageState *)&v157, 2);
+}
+
 // GameApp::SetHWSkinningConstants(unsigned int)
 void GameApp::SetHWSkinningConstants(unsigned int a0)
 {
@@ -3043,12 +3960,6 @@ int GameApp::SetShaderPointSprite(const EVec4 &vec4)
     return ((ERenderer *)m_194)->SetVertexShader(0);
 }
 
-inline int GameApp::Part_00524dd0_1()
-{
-    return 0;
-    return 1;
-}
-
 // GameApp::SetShaderParticleBillboard(float, float, EVec4 const&)
 int GameApp::SetShaderParticleBillboard(float a0, float a1, const EVec4 &vec4)
 {
@@ -3149,6 +4060,134 @@ int GameApp::SetShaderParticleBillboard(float a0, float a1, const EVec4 &vec4)
     *(float *)((int)&v148 + 12) = v140;
     ((ERenderer *)m_194)->SetVertexShaderConstant(17, (const EVec4 *)&v148, 1);
     return ((ERenderer *)m_194)->SetVertexShader(0);
+}
+
+struct Arr525220_1 {
+    int m[17];
+    Arr525220_1()
+    {
+        ((Unk *)this)->Func_00402100();
+    }
+    ~Arr525220_1()
+    {
+    }
+};
+
+// GameApp::SetShaderProjectedTexture(unsigned int, unsigned int, EVec4 const&, EMat4 const&, EVec3 const&, EVec3 const&, float, float, bool, float)
+int GameApp::SetShaderProjectedTexture(unsigned int a0, unsigned int a1, const EVec4 &vec4, const EMat4 &mat4, const EVec3 &vec3, const EVec3 &vec3_2, float a6, float a7, bool a8, float a9)
+{
+    S68 v137;
+    S8 v7;
+    int v236;
+    int v232;
+    unsigned char v194;
+    unsigned char v190;
+    unsigned char v148;
+    int v144;
+    int v106;
+    float v85;
+    float v80;
+    S16 v43;
+    A64 v38;
+    int v34;
+    S16 v24;
+    int v19;
+    S16 v8;
+    int v157;
+    A64 v153;
+    S12 v117;
+    A64 v113;
+    S16 v94;
+    float v93;
+    float v92;
+    S16 v91;
+    int v83;
+    S12 v70;
+    A64 v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    bool v21;
+    int v11;
+    int v5;
+
+    v5 = *(int *)(g_78bc20 + 0x1cc);
+    v11 = *(int *)v5;
+    v21 = a7 != 0.0f && a6 <= a7;
+    v26 = m_238;
+    if (!*(unsigned char *)(v11 + 28) && !*(unsigned char *)(v11 + 29)) {
+        v28 = 0;
+    } else {
+        v28 = 1;
+    }
+    v39 = v28;
+    v45 = 36;
+    if (a1 != 0) {
+        v45 = 37;
+    }
+    ((Unk *)m_194)->Func_0067ec20(((int *)(int)&((S156 *)((int)&((S5304 *)((int)this + 0x360))[v26] + 0xaf8))[v39])[v45]);
+    SetMaterialVertexConstants(vec4);
+    SetProjectionVertexConstants();
+    Func_0051d3a0();  // GameApp::SetFogVertexConstants()
+    *(S64 *)&v59 = *(S64 *)((int)this + 0x2c0);
+    v83 = ((Unk *)&v59)->Func_004136d0((int)&v70, (int)&vec3);  // EMat4::TransformPoint
+    (*(float *)&v91) = *(float *)v83;
+    *(float *)((int)&v91 + 4) = *(float *)(v83 + 4);
+    *(float *)((int)&v91 + 8) = *(float *)(v83 + 8);
+    *(float *)((int)&v91 + 12) = a9;
+    ((ERenderer *)m_194)->SetVertexShaderConstant(10, (const EVec4 *)&v91, 1);
+    v92 = -*(float *)&vec3_2;
+    v93 = -*(float *)((int)&vec3_2 + 4);
+    *(float *)((int)&v94 + 12) = -*(float *)((int)&vec3_2 + 8);
+    (*(float *)&v94) = v92;
+    *(float *)((int)&v94 + 4) = v93;
+    *(float *)((int)&v94 + 8) = *(float *)((int)&v94 + 12);
+    *(S64 *)&v113 = *(S64 *)((int)this + 0x240);
+    v157 = ((Unk *)((Unk *)&v113)->Func_0042e2a0((int)&v153))->Func_004136d0((int)&v117, (int)&v94);  // EMat4::TransformPoint
+    (*(float *)&v8) = *(float *)v157;
+    *(float *)((int)&v8 + 4) = *(float *)(v157 + 4);
+    *(float *)((int)&v8 + 8) = *(float *)(v157 + 8);
+    *(float *)((int)&v8 + 12) = 1.0f;
+    ((ERenderer *)m_194)->SetVertexShaderConstant(11, (const EVec4 *)&v8, 1);
+    v19 = a8;
+    (*(float *)&v24) = (float)v19;
+    v34 = (int)!a8;
+    *(float *)((int)&v24 + 4) = (float)v34;
+    *(float *)((int)&v24 + 8) = 0.0f;
+    *(float *)((int)&v24 + 12) = 0.0f;
+    ((ERenderer *)m_194)->SetVertexShaderConstant(12, (const EVec4 *)&v24, 1);
+    ((Unk *)&mat4)->Func_0042e2a0((int)&v38);
+    ((ERenderer *)m_194)->SetVertexShaderConstant(13, (const EVec4 *)&v38, 3);
+    (*(float *)&v43) = 0.0f;
+    *(float *)((int)&v43 + 4) = 1.0f;
+    *(float *)((int)&v43 + 8) = 0.0f;
+    *(float *)((int)&v43 + 12) = 0.0f;
+    if (v21) {
+        v85 = Func_00401640(1.0f, (a7 - a6));
+        (*(float *)&v43) = -v85;
+        *(float *)((int)&v43 + 4) = a7 * v85;
+    }
+    ((ERenderer *)m_194)->SetVertexShaderConstant(16, (const EVec4 *)&v43, 1);
+    if (a1 != 0) {
+        ((ERenderer *)m_194)->SetVertexShader(m_808c);
+    } else {
+        ((ERenderer *)m_194)->SetVertexShader(m_7fb8);
+    }
+    if (a1 != 0) {
+        Arr525220_1 v223[2];
+        v223[0].m[1] = a0;
+        (v223[0].m[8]) = 4;
+        (*(unsigned char *)&v223[0].m[16]) = 1;
+        v223[1].m[1] = a1;
+        ((ERenderer *)m_194)->SetTextureStages((ETextureStageState *)&v223, 2);
+    } else {
+        ((Unk *)&v137)->Func_00402100();
+        *(int *)((int)&v137 + 4) = a0;
+        (*(int *)((int)&v137 + 32)) = 4;
+        *(unsigned char *)((int)&v137 + 64) = 1;
+        return ((ERenderer *)m_194)->SetTextureStages((ETextureStageState *)&v137, 1);
+    }
 }
 
 // GameApp::SetShaderHalo(EVec4, unsigned int)
@@ -4394,6 +5433,155 @@ int GameApp::SetShaderDebugBases()
 int GameApp::SetShaderZSprite(const EVec4 &vec4)
 {
     return SetShaderParticleBillboard(1.0f, 1.0f, vec4);
+}
+
+struct Arr5287e0_1 {
+    int m[17];
+    Arr5287e0_1()
+    {
+        ((Unk *)this)->Func_00402100();
+    }
+    ~Arr5287e0_1()
+    {
+    }
+};
+
+inline float GameApp::Part_005287e0_1()
+{
+    return KD(-g_70c21c_f * 1.0f) / (g_70c220_f - g_70c21c_f);
+}
+
+inline float GameApp::Part_005287e0_2()
+{
+    return 1.0f / (g_70c220_f - g_70c21c_f);
+}
+
+// GameApp::SetShaderWater(EMat4 const&, unsigned int, bool, bool)
+void GameApp::SetShaderWater(const EMat4 &mat4, unsigned int a1, bool a2, bool a3)
+{
+    int v12;
+    int v7;
+    int v236;
+    int v232;
+    int v227;
+    S24 v190;
+    S36 v144;
+    S24 v106;
+    S36 v96;
+    S16 v24;
+    float v19;
+    float v8;
+    int v157;
+    double v153;
+    S16 v117;
+    S16 v113;
+    S16 v94;
+    S16 v93;
+    S16 v92;
+    S16 v91;
+    float v83;
+    float v70;
+    S16 v59;
+    float v45;
+    float v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    A64 v5;
+
+    if (m_ed) {
+        ((Unk *)m_194)->Func_0067ec20(m_358);
+    } else {
+        ((Unk *)m_194)->Func_0067ec20(m_354);
+    }
+    SetMaterialVertexConstants(*(const EVec4 *)&g_791508_c);
+    SetProjectionVertexConstants();
+    ((Unk *)&mat4)->Func_0042e2a0((int)&v5);
+    ((ERenderer *)m_194)->SetVertexShaderConstant(10, (const EVec4 *)&v5, 4);
+    v11 = m_1cc;
+    v21 = *(int *)v11;
+    v26 = m_1cc;
+    v28 = *(int *)v26;
+    v39 = *(float *)(v28 + 188);
+    v45 = *(float *)(v21 + 192);
+    (*(float *)&v59) = v39;
+    *(float *)((int)&v59 + 4) = 0.5f;
+    *(float *)((int)&v59 + 8) = v45;
+    *(float *)((int)&v59 + 12) = 0.5f;
+    v70 = Part_005287e0_2();
+    v83 = Part_005287e0_1();
+    (*(float *)&v91) = v70;
+    *(float *)((int)&v91 + 4) = v83;
+    *(float *)((int)&v91 + 8) = 0.0f;
+    *(float *)((int)&v91 + 12) = 0.0f;
+    (*(float *)&v92) = -g_78c7c8_f;
+    *(float *)((int)&v92 + 4) = g_78c7d0_f;
+    *(float *)((int)&v92 + 8) = g_78c7cc_f;
+    *(float *)((int)&v92 + 12) = 1.0f;
+    ((Unk *)&v92)->Func_00475e50(0.5f);
+    (*(float *)&v92) = (*(float *)&v92) + 0.5f;
+    *(float *)((int)&v92 + 4) = *(float *)((int)&v92 + 4) + 0.5f;
+    *(float *)((int)&v92 + 8) = *(float *)((int)&v92 + 8) + 0.5f;
+    *(float *)((int)&v92 + 12) = 0.497f;
+    *(S16 *)&v93 = *(S16 *)&g_78c7c8_f;
+    (*(float *)((int)&v93 + 12)) = 32.0f;
+    *(int *)((int)&v94 + 12) = GetRenderCamera();
+    *(S12 *)&v94 = *(S12 *)(*(int *)((int)&v94 + 12) + 8);
+    (*(float *)&v113) = (*(float *)&v94);
+    *(float *)((int)&v113 + 4) = *(float *)((int)&v94 + 4);
+    *(float *)((int)&v113 + 8) = *(float *)((int)&v94 + 8);
+    *(float *)((int)&v113 + 12) = 0.5f;
+    (*(float *)&v117) = 0.0f;
+    *(float *)((int)&v117 + 4) = 0.0f;
+    *(float *)((int)&v117 + 8) = 1.0f;
+    *(float *)((int)&v117 + 12) = 1.0f;
+    v153 = m_150;
+    v157 = (int)(v153 / 1e+01f) % 0x168;
+    v8 = (float)v157;
+    v19 = sin(v8 * g_78c7d8_d);
+    (*(float *)&v24) = 0.002f;
+    *(float *)((int)&v24 + 4) = 0.5f;
+    *(float *)((int)&v24 + 8) = v19;
+    *(float *)((int)&v24 + 12) = 0.0f;
+    ((ERenderer *)m_194)->SetVertexShaderConstant(14, (const EVec4 *)&v24, 1);
+    ((ERenderer *)m_194)->SetVertexShaderConstant(15, (const EVec4 *)&g_78c7b8_c, 1);
+    ((ERenderer *)m_194)->SetVertexShaderConstant(16, (const EVec4 *)&v59, 1);
+    ((ERenderer *)m_194)->SetVertexShaderConstant(17, (const EVec4 *)&v113, 1);
+    ((ERenderer *)m_194)->SetVertexShaderConstant(18, (const EVec4 *)&v91, 1);
+    ((ERenderer *)m_194)->SetVertexShaderConstant(19, (const EVec4 *)&v92, 1);
+    ((ERenderer *)m_194)->SetVertexShaderConstant(20, (const EVec4 *)&v93, 1);
+    ((ERenderer *)m_194)->SetVertexShaderConstant(21, (const EVec4 *)&v117, 1);
+    if (m_ed) {
+        ((ERenderer *)m_194)->SetVertexShader(m_8050);
+    } else {
+        ((ERenderer *)m_194)->SetVertexShader(m_804c);
+    }
+    Arr5287e0_1 v198[4];
+    if (a2) {
+        v198[0].m[1] = ((Unk *)m_1a0)->Func_0048b070();
+    } else {
+        v198[0].m[1] = *(int *)(g_78bc20 + 0x80a8);
+    }
+    (*(unsigned char *)((int)&v198 + 56)) = 1;
+    (*(float *)&v198[0].m[12]) = -3.0f;
+    v198[1].m[1] = a1;
+    v198[1].m[8] = 3;
+    v198[2].m[1] = ((Unk *)m_1a0)->Func_0048b0d0();
+    v198[2].m[8] = 1;
+    if (a3) {
+        v198[3].m[1] = ((Unk *)m_1a0)->Func_0048b130();
+    } else {
+        v198[3].m[1] = m_80c4;
+    }
+    v198[3].m[8] = 3;
+    ((ERenderer *)m_194)->SetTextureStages((ETextureStageState *)&v198, 4);
+    v227 = m_1a0 + 80;
+    v232 = m_1a0 + 144;
+    v236 = m_1a0 + 208;
+    ((ERenderer *)m_194)->BumpEnvMatSet(1, *(float *)v227, *(float *)(v227 + 4), *(float *)(v227 + 16), *(float *)(v227 + 20));
+    ((ERenderer *)m_194)->BumpEnvMatSet(2, -*(float *)v232, -*(float *)(v232 + 4), -*(float *)(v232 + 16), -*(float *)(v232 + 20));
+    ((ERenderer *)m_194)->BumpEnvMatSet(3, *(float *)v236, *(float *)(v236 + 4), *(float *)(v236 + 16), *(float *)(v236 + 20));
 }
 
 // GameApp::SetAnisotropicFiltering(ETextureStageState*, int)

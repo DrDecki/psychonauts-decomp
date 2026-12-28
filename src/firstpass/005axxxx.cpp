@@ -101,6 +101,7 @@ int Func_005a77c0(int);
 int Func_005a7ac0(int);
 int Func_005a7cb0(int);
 int Func_005a7eb0(int);
+int Func_005a8380(int);
 int Func_005a8e20(int);
 int Func_005a9070(int);
 int Func_005a96a0(int);
@@ -240,6 +241,7 @@ public:
 class EScriptSpriteManager : public Unk {
 public:
     int AddSprite_00558970(int, int, int, float, float, float, float, float, float, int, int, S16);
+    int GetSprite(unsigned int);
 };
 
 class EScriptTextManager : public Unk {
@@ -2331,6 +2333,157 @@ int Func_005a7eb0(int a0)
     v21 = ((EScriptSpriteManager *)*(int *)(g_78bc20 + 0x8c7c))->AddSprite_00558970(*(int *)v45, *(int *)&v34, *(int *)&v24, v11, v92, -1.0f, v157, v83, v28, v39, v5, *(S16 *)&v153);
     Func_006af700(a0, v21);  // lua_pushid
     return 1;
+}
+
+inline float Clm30_005a8380(float x)
+{
+    if (x > K(1.0f)) {
+        return 1.0f;
+    } else {
+        if (x < K(0.0f)) {
+            return 0.0f;
+        } else {
+            return x;
+        }
+    }
+}
+
+inline float Clm42_005a8380(float x)
+{
+    if (x > K(1.0f)) {
+        return 1.0f;
+    } else {
+        if (x < K(0.0f)) {
+            return 0.0f;
+        } else {
+            return x;
+        }
+    }
+}
+
+inline float Clm54_005a8380(float x)
+{
+    if (x > K(1.0f)) {
+        return 1.0f;
+    } else {
+        if (x < K(0.0f)) {
+            return 0.0f;
+        } else {
+            return x;
+        }
+    }
+}
+
+// SpriteAdjust_impl
+int Func_005a8380(int a0)
+{
+    float v8;
+    float v157;
+    float v153;
+    float v117;
+    float v113;
+    float v94;
+    float v93;
+    float v92;
+    float v91;
+    float v83;
+    float v70;
+    float v59;
+    float v45;
+    float v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v5 = Func_006aef20(a0);  // lua_gettop
+    if (!_lh_checkArgs((lua_State *)a0, 1, 12)) {
+        return 0;
+    }
+    v21 = Func_006af3d0(a0, 1);  // lua_toid
+    v11 = Func_006aef20(a0);  // lua_gettop
+    v26 = ((EScriptSpriteManager *)*(int *)(g_78bc20 + 0x8c7c))->GetSprite(v21);
+    if (v26 == 0) {
+        return 0;
+    }
+    v28 = 2;
+    if (v11 >= v28) {
+        if (Func_006af080(a0, v28++) != 1) {  // lua_type
+            v39 = v5 >= 2 ? Lua_ToNumberStrict(a0, 2, 1) : *(float *)(v26 + 8);
+            *(float *)(v26 + 8) = v39;
+        }
+    }
+    if (v11 >= v28) {
+        if (Func_006af080(a0, v28++) != 1) {  // lua_type
+            v45 = v5 >= 3 ? Lua_ToNumberStrict(a0, 3, 1) : *(float *)(v26 + 12);
+            *(float *)(v26 + 12) = v45;
+        }
+    }
+    if (v11 >= v28) {
+        if (Func_006af080(a0, v28++) != 1) {  // lua_type
+            v59 = v5 >= 4 ? Lua_ToNumberStrict(a0, 4, 1) : *(float *)(v26 + 60);
+            if (v59 > 1.0f) {
+                v59 = v59 / 255.0f;
+            }
+            *(float *)(v26 + 60) = v59;
+        }
+    }
+    if (v11 >= v28) {
+        if (Func_006af080(a0, v28++) != 1) {  // lua_type
+            v70 = v5 >= 5 ? Lua_ToNumberStrict(a0, 5, 1) : *(float *)(v26 + 28);
+            *(float *)(v26 + 28) = v70;
+        }
+    }
+    if (v11 >= v28) {
+        if (Func_006af080(a0, v28++) != 1) {  // lua_type
+            v83 = v5 >= 6 ? Lua_ToNumberStrict(a0, 6, 1) : *(float *)(v26 + 32);
+            *(float *)(v26 + 32) = v83;
+        }
+    }
+    if (v11 >= v28) {
+        if (Func_006af080(a0, v28++) != 1) {  // lua_type
+            v91 = v5 >= 7 ? Lua_ToNumberStrict(a0, 7, 1) : *(float *)(v26 + 44);
+            *(float *)(v26 + 44) = v91;
+        }
+    }
+    if (v11 >= v28) {
+        if (Func_006af080(a0, v28++) != 1) {  // lua_type
+            v92 = v5 >= 8 ? Lua_ToNumberStrict(a0, 8, 1) : *(float *)(v26 + 72);
+            *(float *)(v26 + 72) = v92;
+        }
+    }
+    if (v11 >= v28) {
+        if (Func_006af080(a0, v28++) != 1) {  // lua_type
+            v93 = v5 >= 9 ? Lua_ToNumberStrict(a0, 9, 1) : *(float *)(v26 + 76);
+            *(float *)(v26 + 76) = v93;
+        }
+    }
+    if (v11 >= v28) {
+        if (Func_006af080(a0, v28++) != 1) {  // lua_type
+            v94 = v5 >= 10 ? Lua_ToNumberStrict(a0, 10, 1) : (float)(*(float *)(v26 + 48) * 255.0f);
+            v94 = v94 / 255.0f;
+            v153 = Clm30_005a8380(v94);
+            *(float *)(v26 + 48) = v153;
+        }
+    }
+    if (v11 >= v28) {
+        if (Func_006af080(a0, v28++) != 1) {  // lua_type
+            v113 = v5 >= 11 ? Lua_ToNumberStrict(a0, 11, 1) : (float)(*(float *)(v26 + 52) * 255.0f);
+            v113 = v113 / 255.0f;
+            v157 = Clm42_005a8380(v113);
+            *(float *)(v26 + 52) = v157;
+        }
+    }
+    if (v11 >= v28) {
+        if (Func_006af080(a0, v28++) != 1) {  // lua_type
+            v117 = v5 >= 12 ? Lua_ToNumberStrict(a0, 12, 1) : (float)(*(float *)(v26 + 56) * 255.0f);
+            v117 = v117 / 255.0f;
+            v8 = Clm54_005a8380(v117);
+            *(float *)(v26 + 56) = v8;
+        }
+    }
+    return 0;
 }
 
 // RegisterCollectible_impl

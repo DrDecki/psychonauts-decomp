@@ -175,6 +175,7 @@ bool Func_00401990(int, int);
 int Func_004857d0(int, int);
 void Func_00488100(int);
 int Func_00488b60(int, int, int);
+int Func_005cfee0(int, const char *, int, int, const char *, int, int, int, double, double, double);
 int Func_005cfee0(int, int, int, int, int, int, int);
 int Func_005cfee0(int, int, int, int, int, int, int, double, double, double);
 int Func_00692300(int, int);
@@ -402,6 +403,7 @@ public:
     void ProcessIntersection(const ESweepHitQuery &sweepHitQuery, bool a1);
     void Describe(char *a0, int a1);
     int SetBox(const EBox3 &box3);
+    void BroadcastCrossed(EEntity *entity, bool a1, const EVec3 &vec3);
     int BroadcastCrossed(int, int, int);
 
     int m_0;
@@ -409,7 +411,7 @@ public:
     int m_10;
     char pad14[0x8];
     int m_1c;
-    char pad20[0x4];
+    int m_20;
     int m_24;
     char pad28[0xc];
     int m_34;
@@ -1559,6 +1561,22 @@ int ETriggerOBB::SetBox(const EBox3 &box3)
     *(S24 *)(m_38 + 4) = *(S24 *)&box3;
     v21 = m_24;
     return ((ECollisionManager *)v21)->Update_0040c530((ETriggerBase *)this);
+}
+
+// ETriggerOBB::BroadcastCrossed(EEntity*, bool, EVec3 const&) const
+void ETriggerOBB::BroadcastCrossed(EEntity *entity, bool a1, const EVec3 &vec3)
+{
+    int v54;
+    S8 v48;
+    int v46;
+
+    v46 = entity != 0 ? (int)Enum(*(int *)((int)entity + 12)) : 0;
+    v48.m[0] = (int)this + 16;
+    v48.m[1] = 0;
+    for (; Bool((int)((unsigned int)v48.m[1] < ((unsigned int)*(int *)v48.m[0] >> 5 & 0x7ffffff))); v48.m[1] = v48.m[1] + 1) {
+        v54 = *(int *)((Iter<0, 8, 4> *)&v48)->At();
+        Func_005cfee0(v54, "CrossedTriggerPlane", v46, 0, "SiHfff", Slot(*(int *)Slot(m_38)), a1, Slot(m_20), *(float *)&vec3, *(float *)((int)&vec3 + 4), *(float *)((int)&vec3 + 8));
+    }
 }
 
 // ETriggerSphere::ETriggerSphere(ESphere const&, EEntity*)

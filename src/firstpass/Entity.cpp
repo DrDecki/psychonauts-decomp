@@ -522,7 +522,8 @@ struct Unk {
     void Func_00422920();
     float Func_00422a10();
     int Func_00422a50();
-    int Func_00422cc0();
+    void Func_00422cc0();
+    bool Func_00422d80(int);
     bool Func_00422de0();
     void Func_00422e40(int);
     int Func_00422e70(int);
@@ -619,6 +620,16 @@ public:
     int m_9c;
 };
 
+class Class_00422cc0 : public Unk {
+public:
+    void Func_00422cc0();
+    int Part_00422cc0_1();
+
+    char pad0[0x98];
+    int m_98;
+    int m_9c;
+};
+
 class Class_00422e40 : public Unk {
 public:
     void Func_00422e40(int a0);
@@ -679,6 +690,7 @@ public:
     int GetLookTargetOffset_Local(int a0);
     void SetEntityFlag(ENTITYFLAG a0, bool a1);
     bool ResetPhysics();
+    bool SetPhysics(EPhysics *physics);
     int SetupDefaultCollision();
     int CheckForCollision_new(ECollide &collide, int a1);
     int CheckForIntersection_00422280(const ESphere &sphere, int a1);
@@ -696,8 +708,9 @@ public:
     int PlaySoundCue(int, int, int);
     int SetEntityFlag(int, int);
     int SetOwnerDomain(int);
-    bool SetPhysics(EPhysics *);
     void Part_00421240_1(int a0, int v5);
+    void Part_00421f40_1();
+    int Get64_00421f40(int v21);
 
     int m_0;
     int m_4;
@@ -793,6 +806,7 @@ class EPhysics : public Unk {
 public:
     int AttachToParent(EPhysics *, const EMat4 *, const char *);
     int DetachFromParent();
+    int InitFrom(EPhysics *);
 };
 
 class EPhysicsFactory : public Unk {
@@ -1617,6 +1631,48 @@ bool EEntity::ResetPhysics()
     return SetPhysics((EPhysics *)(EPhysicsFactory::CreatePhysics((EEntity *)this)));
 }
 
+inline void EEntity::Part_00421f40_1()
+{
+    int v11;
+    int v5;
+    v5 = m_10;
+    if (*(int *)(v5 + 184) != 0) {
+        v11 = *(int *)(*(int *)(v5 + 184) + 64);
+    } else {
+        v11 = 0;
+    }
+    m_18 = Slot(*(int *)(v11 + 80));
+}
+
+inline int EEntity::Get64_00421f40(int v21)
+{
+    return *(int *)(v21 + 184) != 0 ? *(int *)(*(int *)(v21 + 184) + 64) : 0;
+}
+
+// EEntity::SetPhysics(EPhysics*)
+bool EEntity::SetPhysics(EPhysics *physics)
+{
+    int v5;
+
+    v5 = m_10;
+    if (physics != 0 && m_10 != 0) {
+        ((EPhysics *)physics)->InitFrom((EPhysics *)(m_10));
+    }
+    if (v5 != 0) {
+        ((V2_iii *)v5)->Call(m_34, 0);
+        delete (DV0 *)v5;
+    }
+    m_10 = (int)physics;
+    if ((m_10 != 0) && Get64_00421f40(m_10) != 0) {
+        Part_00421f40_1();
+    } else {
+        m_18 = 0;
+    }
+    L_422048:;
+    ((V2_iii *)physics)->Call(0, m_34);
+    return true;
+}
+
 // EEntity::SetupDefaultCollision()
 int EEntity::SetupDefaultCollision()
 {
@@ -1993,6 +2049,34 @@ int Class_00422a50::Func_00422a50()
     m_74 = 0.0f;
     m_70 = 0.0f;
     return (int)this;
+}
+
+__forceinline int Class_00422cc0::Part_00422cc0_1()
+{
+    int v26;
+    int v21;
+    int v11;
+    v26 = m_9c;
+    for (v11 = 0; v11 <= *(int *)(*(int *)v26 + 20); v11 = v11 + 1) {
+        v21 = Elem<24, 36>(*(int *)v26, v11);
+        if (Bool((int)(*(int *)v21 != 0)) && v21 + 4 == m_98) {
+            return *(int *)v21;
+        }
+    }
+    return 0;
+}
+
+void Class_00422cc0::Func_00422cc0()
+{
+    int v46;
+
+    if (m_98 != 0 && m_9c != 0) {
+        v46 = Part_00422cc0_1();
+        if (v46 != 0) {
+            ((Unk *)m_9c)->Func_00422d80(v46);  // EPathManager::releasePath
+        }
+    }
+    Space<4>();
 }
 
 bool EEntity::Func_00422de0()

@@ -272,11 +272,14 @@ public:
 class Class_00447ea0 : public Unk {
 public:
     int Func_0044d800(int a0);
+    int Func_0044edf0(int a0);
+    int Func_0044ee60(int a0);
 
     char pad0[0x10];
     int m_10;
     int m_14;
-    char pad18[0x4c];
+    int m_18;
+    char pad1c[0x48];
     int m_64;
     char pad68[0x8];
     int m_70;
@@ -297,16 +300,6 @@ public:
 
     char pad0[0x10];
     int m_10;
-};
-
-class Class_0044edf0 : public Unk {
-public:
-    int Func_0044edf0(int a0);
-
-    char pad0[0x10];
-    int m_10;
-    char pad14[0x4];
-    int m_18;
 };
 
 class Class_0044f020 : public Unk {
@@ -2493,7 +2486,7 @@ int EMeshFrag::GetTexCoordTransVel()
     return (int)this;
 }
 
-int Class_0044edf0::Func_0044edf0(int a0)
+int Class_00447ea0::Func_0044edf0(int a0)
 {
     int v26;
     S8 v21;
@@ -2507,6 +2500,32 @@ int Class_0044edf0::Func_0044edf0(int a0)
         v5 = v5 + *(float *)(v26 + 4);
     }
     *(S8 *)a0 = *(S8 *)&v11;
+    return a0;
+}
+
+int Class_00447ea0::Func_0044ee60(int a0)
+{
+    float v70;
+    float v59;
+    float v45;
+    float v39;
+    S8 v28;
+    S8 v26;
+    float v21;
+    float v11;
+    float v5;
+
+    Func_0044edf0((int)&v21);
+    v5 = ((*(double *)&v26) = *(double *)(g_78bc20 + 0x150), (*(double *)&v26));
+    if (m_18 != 0 && Bool((int)((*(int *)(m_18 + 4) & 0x1000) != 0))) {
+        v5 = ((*(double *)&v28) = *(double *)(g_78bc20 + 0x158), (*(double *)&v28));
+    }
+    v39 = v5 * v11;
+    v45 = RetF((float)(fmod(v39, 1.0f)));
+    v59 = v5 * v21;
+    v70 = (float)(RetF(fmod(v59, 1.0f)));
+    *(float *)a0 = v70;
+    *(float *)(a0 + 4) = v45;
     return a0;
 }
 

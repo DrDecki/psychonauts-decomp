@@ -16,6 +16,7 @@ extern char g_714410_c;
 extern char g_7933e0_c;
 extern double g_703698_d;
 extern float g_7037a4_f;
+extern float g_703d0c_f;
 extern float g_780ed4_f;
 extern float g_780ed8_f;
 extern float g_78d0bc_f;
@@ -178,9 +179,11 @@ public:
     float GetAngleCosine();
     void Push(float a0, float a1);
     float CalculateEnergy(float a0, int a1);
+    float GetMaxTheta(float a0);
     void SetTheta_ConstantEnergy(float a0);
     int Move(EMat4 &mat4, float a1);
     float CalculateEnergy(float, float *);
+    float Clmq_00614f10(float x);
 
     int m_0;
     char pad4[0x4c];
@@ -475,6 +478,29 @@ float ETrapezePhysics::CalculateEnergy(float a0, int a1)
         *(float *)a1 = v21;
     }
     return v11 + v21;
+}
+
+inline float ETrapezePhysics::Clmq_00614f10(float x)
+{
+    if (x > g_703d0c_f) {
+        return 2.0f;
+    } else {
+        if (x < K(0.0f)) {
+            return 0.0f;
+        } else {
+            return x;
+        }
+    }
+}
+
+// ETrapezePhysics::GetMaxTheta(float) const
+float ETrapezePhysics::GetMaxTheta(float a0)
+{
+    Space<16>();
+    if (a0 <= 0.0f) {
+        a0 = CalculateEnergy(-2.0f, 0);
+    }
+    return (float)acos((float)(1.0f - Clmq_00614f10(a0 / (-*(float *)g_77ed84 * SlotF(m_1c0)))));
 }
 
 void Class_00614fc0::Func_00614fc0(float a0)

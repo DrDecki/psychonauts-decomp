@@ -47,6 +47,49 @@ struct V12_ii {
     virtual void v11();
     virtual int Call(int);
 };
+struct V18_ii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual int Call(int);
+};
+struct V19_b {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual bool Call();
+};
 struct V19_i {
     virtual void v0();
     virtual void v1();
@@ -112,6 +155,29 @@ struct V19_if {
     virtual void v17();
     virtual void v18();
     virtual int Call(float);
+};
+struct V20_b {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual void v19();
+    virtual bool Call();
 };
 struct V20_ff {
     virtual void v0();
@@ -538,6 +604,8 @@ extern "C" __declspec(dllimport) int __cdecl fopen(int, const char *);
 // member functions of any class
 struct Unk {
     int Func_0066c7f0(int);
+    int Func_0066cd60();
+    int Func_0066cf50();
     int Func_0066d5d0();
 };
 
@@ -569,12 +637,15 @@ public:
     int Func_0066c7f0(int a0);
     int Destruct();
     int OnDragged(EWidget *widget);
+    void OnClicked(EWidget *widget);
     void Open();
     void CommitVolumes();
     void RestoreVolumes();
     int LoadDefaults();
     int RefreshSliders();
     void WriteOptionsToDisk();
+    void SetB9_0066c9b0(int p, unsigned char v);
+    void SetC9_0066c9b0(int p, unsigned char v);
 
     int m_0;
     char pad4[0x8c];
@@ -602,6 +673,11 @@ class ETextButton : public Unk {
 public:
     int Construct(const char *);
     int SetSizeFromString();
+};
+
+class ETutorialBoxManager : public Unk {
+public:
+    int AddTutuorialBox(const char *, unsigned int, const char *, const char *, EScriptObject *);
 };
 
 class EWidget : public Unk {
@@ -914,6 +990,71 @@ int EPCSoundOptionsWidget::OnDragged(EWidget *widget)
     }
     if ((int)widget == m_a8) {
         ((V41_if *)*(int *)(g_78bc20 + 0x198))->Call(((V20_ff *)m_a8)->Call(0.0f));
+    }
+}
+
+inline void EPCSoundOptionsWidget::SetB9_0066c9b0(int p, unsigned char v)
+{
+    *(unsigned char *)(p + 0x46d) = v;
+}
+
+inline void EPCSoundOptionsWidget::SetC9_0066c9b0(int p, unsigned char v)
+{
+    *(unsigned char *)(p + 0x46e) = v;
+}
+
+// EPCSoundOptionsWidget::OnClicked(EWidget*)
+void EPCSoundOptionsWidget::OnClicked(EWidget *widget)
+{
+    if ((int)widget == m_90) {
+        Func_0066cd60();  // EPCSoundOptionsWidget::CommitVolumes()
+        ((V20_ii *)this)->Call(1);
+        return;
+    }
+    if ((int)widget == m_94) {
+        Func_0066cf50();  // EPCSoundOptionsWidget::RestoreVolumes()
+        ((V20_ii *)this)->Call(1);
+        return;
+    }
+    if ((int)widget == m_98) {
+        LoadDefaults();
+        return;
+    }
+    if ((int)widget == m_9c) {
+        ((V42_if *)*(int *)(g_78bc20 + 0x198))->Call(((V20_ff *)m_9c)->Call(0.0f));
+        return;
+    }
+    if ((int)widget == m_a0) {
+        ((V40_if *)*(int *)(g_78bc20 + 0x198))->Call(((V20_ff *)m_a0)->Call(0.0f));
+        return;
+    }
+    if ((int)widget == m_a4) {
+        ((V39_if *)*(int *)(g_78bc20 + 0x198))->Call(((V20_ff *)m_a4)->Call(0.0f));
+        return;
+    }
+    if ((int)widget == m_a8) {
+        ((V41_if *)*(int *)(g_78bc20 + 0x198))->Call(((V20_ff *)m_a8)->Call(0.0f));
+        return;
+    }
+    if ((int)widget == m_ac) {
+        *(unsigned char *)(g_78bc20 + 186) = ((V19_i *)m_ac)->Call();
+        return;
+    }
+    if ((int)widget == m_b4 && m_b4 != 0) {
+        SetB9_0066c9b0(*(int *)(g_78bc20 + 0x198), ((V20_b *)m_b4)->Call());
+        return;
+    }
+    if ((int)widget == m_b0 && m_b0 != 0) {
+        if (!m_c0) {
+            m_c0 = 1;
+            ((ETutorialBoxManager *)*(int *)(g_78bc20 + 0x88dc))->AddTutuorialBox("/GLPC069TO/", 0, 0, 0, 0);
+        }
+        SetC9_0066c9b0(*(int *)(g_78bc20 + 0x198), ((V19_b *)m_b0)->Call());
+        if (!SlotB(*(unsigned char *)(*(int *)(g_78bc20 + 0x198) + 0x46e)) || !SlotB(*(unsigned char *)(*(int *)(g_78bc20 + 0x198) + 0x46c))) {
+            ((V18_ii *)m_b4)->Call(0);
+            return;
+        }
+        ((V18_ii *)m_b4)->Call(1);
     }
 }
 

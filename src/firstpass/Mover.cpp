@@ -33,10 +33,13 @@ struct Unk {
     int Func_00401e20(int, int);
     int Func_00401e80(int, float);
     int Func_004130b0(int);
+    int Func_00413150(float);
     float Func_00413570();
+    int Func_00413610(int, int, int, int);
     int Func_004136d0(int, int);
     int Func_00414770(int, int);
     int Func_00433c40(int, float);
+    int Func_00433d10(int, int);
     int Func_00433e00(int);
     int Func_00433e50(int, int);
     int Func_005ec6c0(int);
@@ -49,6 +52,7 @@ struct Unk {
     void Func_005ed550(int);
     float Func_005ed5f0();
     int Func_006927c0(int);
+    int Func_00693100();
     int Func_00697130(int, int);
     int Func_0069f380(int);
     int Func_0069f3b0(int);
@@ -79,6 +83,13 @@ public:
     float m_0;
 };
 
+class Class_005ecd10 : public Unk {
+public:
+    int Func_005ecd10(int a0, int a1);
+
+    float m_0;
+};
+
 class Class_005ed4f0 : public Unk {
 public:
     void Func_005ed4f0(int a0);
@@ -100,6 +111,11 @@ class EEntity : public Unk {
 public:
     bool SetPhysics(EPhysics *);
     int onSupporting(EEntity *);
+};
+
+class EMat3 : public Unk {
+public:
+    int GetEigenStuff(float *, EVec3 *);
 };
 
 class EMeshEntity : public Unk {
@@ -380,6 +396,115 @@ int Class_005ecc90::Func_005ecc90(int a0, float a1)
     m_0 = m_0 + a1;
     ((Unk *)((int)this + 4))->Func_004130b0(((Unk *)a0)->Func_00401e80((int)&v5, a1));
     return ((Unk *)((int)this + 16))->Func_00433e00(((Unk *)Func_0069c750((int)&v11, a0, a0))->Func_00433c40((int)&v21, a1));
+}
+
+struct Arr5ecd10_1 {
+    float x, y, z;
+    Arr5ecd10_1()
+    {
+        z = 0.0f;
+        y = 0.0f;
+        x = 0.0f;
+    }
+};
+
+int Class_005ecd10::Func_005ecd10(int a0, int a1)
+{
+    float v227;
+    int v223;
+    S12 v198;
+    int v194;
+    float v190;
+    int v148;
+    int v144;
+    S12 v140;
+    int v106;
+    int v102;
+    float v96;
+    float v85;
+    float v80;
+    float v43;
+    int v38;
+    S12 v34;
+    int v24;
+    float v19;
+    float v8;
+    float v157;
+    int v153;
+    A64 v117;
+    float v113;
+    float v94;
+    int v93;
+    S36 v45;
+    S36 v39;
+    S36 v28;
+    S36 v26;
+    S12 v21;
+    float v11;
+    int v5;
+
+    v11 = 1.0f / m_0;
+    ((Unk *)((int)this + 4))->Func_00401e80((int)&v21, v11);
+    ((Unk *)((Unk *)((int)this + 16))->Func_00433c40((int)&v45, v11))->Func_00433d10((int)&v39, ((Unk *)Func_0069c750((int)&v28, (int)&v21, (int)&v21))->Func_00433c40((int)&v26, 1.0f));
+    Arr5ecd10_1 v91[3];
+    ((EMat3 *)&v39)->GetEigenStuff((float *)a1, (EVec3 *)&v91);
+    v93 = 0;
+    for (; v93 < 3; v93 = v93 + 1) {
+        v94 = ((float *)a1)[v93];
+        __asm { fld v94
+        fsqrt
+        fstp v94 }
+        v113 = v94;
+        ((float *)a1)[v93] = v113;
+    }
+    v153 = ((Unk *)&v117)->Func_00413610((int)&v91, (int)&(*(S12 *)&v91[1].x), (int)&(*(S12 *)&v91[2].x), (int)&v21);
+    memcpy((void *)a0, (void *)v153, 64);
+    v157 = *(float *)(a0 + 4);
+    *(int *)&v157 = *(int *)&v157 & 0x7fffffff;
+    v8 = v157;
+    v19 = *(float *)(a0 + 20);
+    *(int *)&v19 = *(int *)&v19 & 0x7fffffff;
+    if (v8 > v19) {
+        v24 = a0 + 16;
+        *(S12 *)&v34 = *(S12 *)a0;
+        *(S12 *)a0 = *(S12 *)v24;
+        *(S12 *)v24 = *(S12 *)&v34;
+        v38 = a1 + 4;
+        v43 = *(float *)a1;
+        *(float *)a1 = *(float *)v38;
+        *(float *)v38 = v43;
+    }
+    v80 = *(float *)(a0 + 36);
+    *(int *)&v80 = *(int *)&v80 & 0x7fffffff;
+    v85 = v80;
+    v96 = *(float *)(a0 + 20);
+    *(int *)&v96 = *(int *)&v96 & 0x7fffffff;
+    if (v85 > v96) {
+        v102 = a0 + 16;
+        v106 = a0 + 32;
+        *(S12 *)&v140 = *(S12 *)v106;
+        *(S12 *)v106 = *(S12 *)v102;
+        *(S12 *)v102 = *(S12 *)&v140;
+        v144 = a1 + 4;
+        v148 = a1 + 8;
+        v190 = *(float *)v148;
+        *(float *)v148 = *(float *)v144;
+        *(float *)v144 = v190;
+    }
+    if (*(float *)(a0 + 20) < 0.0f) {
+        ((Unk *)(a0 + 16))->Func_00413150(-1.0f);
+    }
+    if (*(float *)a0 > *(float *)(a0 + 32)) {
+        v194 = a0 + 32;
+        *(S12 *)&v198 = *(S12 *)a0;
+        *(S12 *)a0 = *(S12 *)v194;
+        *(S12 *)v194 = *(S12 *)&v198;
+        v223 = a1 + 8;
+        v227 = *(float *)a1;
+        *(float *)a1 = *(float *)v223;
+        *(float *)v223 = v227;
+    }
+    return ((Unk *)a0)->Func_00693100();
 }
 
 // EMoverPhysics::ResetBody()

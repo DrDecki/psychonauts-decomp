@@ -145,6 +145,7 @@ struct Unk {
     int Func_00408ca0(int, int);
     int Func_00408d40(int);
     int Func_00408db0();
+    int Func_004130b0(int);
     float Func_00413310();
     float Func_004134e0();
     int Func_004136d0(int, int);
@@ -203,7 +204,9 @@ struct Unk {
     int Func_0069bdb0(int);
 };
 
+int __stdcall Func_00401820(int, int, int, int);
 int Func_004135c0(int, float, int);
+int Func_004450a0();
 int Func_0045f610(int, int);
 float Func_004649b0(float);
 void Func_00465360();
@@ -265,7 +268,7 @@ public:
     int m_54;
 };
 
-class Class_0045bde0 : public Unk {
+class Class_0045b7e0 : public Unk {
 public:
     unsigned char Func_0045f3c0(int a0, int a1, int a2);
     int Func_0045fe00(int a0, int a1, int a2, int a3, int a4, int a5, int a6, int a7, int a8, int a9, int a10);
@@ -398,6 +401,7 @@ public:
     int Construct_0045acb0(ENavMesh &navMesh);
     int Destruct();
     bool Read(EFileReader &fileReader, unsigned int a1, int a2);
+    void MarkAdjacentPolys(int a0, int a1, int a2, int a3, int a4, EArray<int> &a5);
     int ProcessNormals();
     bool GetCollisionPoly_0045c310(int a0, int a1, ECollisionPoly2 &collisionPoly2);
     int NavPolyGroup(int a0, int a1);
@@ -419,19 +423,21 @@ public:
     bool DeregisterObject(EEntity *entity, int a1, int a2);
     void AdjustForObstacles(int a0, const EVec3 &vec3, const EVec3 &vec3_2, float a3, const EEntity *entity, const EEntity *entity2);
     void DumpInfo();
+    int ListObstacles(int a0);
     void CleanupReferences();
     void ClearObstacles();
     unsigned char HasStraightPath(ENavQuery *navQuery);
     int GetMemUsage();
     int GetNextSolidPoly(int a0, int a1, int a2);
     int GetLastSolidPoly(int a0, int a1, int a2);
+    void GetPush(int a0, int a1, int a2, int a3);
     int AdjustForObstacles(EVec3 &, const EVec3 &, const EVec3 &, float, const EEntity *, const EEntity *);
     int FindExitEdge(int, const EVec3 &, EVec3 &);
     bool GetCollisionPoly_0045c6d0(int, ECollisionPoly2 &);
     bool GetCollisionTri(int, ETri3 &);
     bool IsReachable_0045e850(int);
     int Lookahead2(int, int, int, int, int, int, int, int, int, int, int, int, int);
-    int MarkAdjacentPolys(int, int, int, int, int, EArray<int> &);
+    int MarkAdjacentPolys(int, int, int, int, int, int);
     int RenderPath(int, int, int);
     int RenderPoly_0045e6d0(int, int);
     int RenderReachable_0045c8d0(int);
@@ -852,6 +858,114 @@ bool ENavMesh::Read(EFileReader &fileReader, unsigned int a1, int a2)
     return true;
 }
 
+// ENavMesh::MarkAdjacentPolys(int, int, int, int, int, EArray<int>&)
+void ENavMesh::MarkAdjacentPolys(int a0, int a1, int a2, int a3, int a4, EArray<int> &a5)
+{
+    S8 v140;
+    S60 v106;
+    S60 v102;
+    S60 v96;
+    S60 v85;
+    S12 v80;
+    S12 v43;
+    S12 v38;
+    S12 v34;
+    int v24;
+    S36 v19;
+    S12 v8;
+    S12 v157;
+    S12 v153;
+    int v117;
+    S36 v113;
+    S12 v94;
+    S12 v93;
+    S12 v92;
+    int v91;
+    S12 v83;
+    S12 v70;
+    S12 v59;
+    S12 v45;
+    S12 v39;
+    S12 v28;
+    int v26;
+    S36 v21;
+    int v11;
+    int v5;
+
+    v5 = (a0 << 5) + m_24;
+    if (a1 == -1) {
+        v26 = a4 * 12 + m_30;
+        ((Unk *)&v21)->Func_00418be0();
+        if (!GetCollisionTri(a0, *(ETri3 *)&v21)) {
+            return;
+        }
+        if (a2 == a3) {
+            ((Unk *)((int)&v21 + (a3 + 1) % 3 * 12))->Func_00401e20((int)&v39, (int)&v21 + a3 * 12);
+            ((Unk *)((int)&v21 + (a3 + 2) % 3 * 12))->Func_00401e20((int)&v28, (int)&v21 + a3 * 12);
+            ((EVec3 *)&v28)->Cross((int)&v45, (int)&v39);
+            *(S12 *)&v39 = *(S12 *)((EVec3 *)&v39)->Cross((int)&v34, (int)&v45);
+            ((Unk *)&v39)->Func_00413310();  // EVec3::Normalize
+            ((Unk *)v26)->Func_004130b0((int)&v39);
+            *(int *)(int)Enum(*(int *)((int)&a5 + 8) + a4 * 4) += 1;
+        } else {
+            ((Unk *)((int)&v21 + (a3 + 2) % 3 * 12))->Func_00401e20((int)&v70, (int)&v21 + a3 * 12);
+            ((Unk *)((int)&v21 + (a3 + 1) % 3 * 12))->Func_00401e20((int)&v59, (int)&v21 + a3 * 12);
+            ((EVec3 *)&v70)->Cross((int)&v83, (int)&v59);
+            *(S12 *)&v70 = *(S12 *)((EVec3 *)&v83)->Cross((int)&v38, (int)&v70);
+            ((Unk *)&v70)->Func_00413310();  // EVec3::Normalize
+            ((Unk *)v26)->Func_004130b0((int)&v70);
+            *(int *)(int)Enum(*(int *)((int)&a5 + 8) + a4 * 4) += 1;
+        }
+        return;
+    }
+    v11 = (a1 << 5) + m_24;
+    v91 = 0;
+    for (; v91 < 3; v91 = v91 + 1) {
+        if (((int *)(v11 + 8))[v91] == a0) {
+            if (a2 == a3) {
+                if (((int *)(v11 + 8))[(v91 + 1) % 3] < 0) {
+                    ((int *)(v11 + 20))[(v91 + 1) % 3] = a4;
+                    v117 = a4 * 12 + m_30;
+                    Func_00401820((int)&v113, 12, 3, (int)&Func_004450a0);
+                    if (!GetCollisionTri(a1, *(ETri3 *)&v113)) {
+                        return;
+                    }
+                    ((Unk *)((int)&v113 + (v91 + 2) % 3 * 12))->Func_00401e20((int)&v93, (int)&v113 + (v91 + 1) % 3 * 12);
+                    ((Unk *)((int)&v113 + v91 * 12))->Func_00401e20((int)&v92, (int)&v113 + (v91 + 1) % 3 * 12);
+                    ((EVec3 *)&v92)->Cross((int)&v94, (int)&v93);
+                    *(S12 *)&v93 = *(S12 *)((EVec3 *)&v93)->Cross((int)&v43, (int)&v94);
+                    ((Unk *)&v93)->Func_00413310();  // EVec3::Normalize
+                    ((Unk *)v117)->Func_004130b0((int)&v93);
+                    *(int *)(int)Enum(*(int *)((int)&a5 + 8) + a4 * 4) += 1;
+                } else {
+                    ((int *)(v11 + 20))[(v91 + 1) % 3] = a4;
+                    MarkAdjacentPolys(a1, ((int *)(v11 + 8))[(v91 + 1) % 3], (v91 + 1) % 3, (v91 + 1) % 3, a4, (int)&a5);
+                }
+            } else {
+                if (((int *)(v11 + 8))[(v91 - 1) % 3] < 0) {
+                    ((int *)(v11 + 20))[v91] = a4;
+                    v24 = a4 * 12 + m_30;
+                    Func_00401820((int)&v19, 12, 3, (int)&Func_004450a0);
+                    if (!GetCollisionTri(a1, *(ETri3 *)&v19)) {
+                        return;
+                    }
+                    ((Unk *)((int)&v19 + (v91 + 2) % 3 * 12))->Func_00401e20((int)&v157, (int)&v19 + v91 * 12);
+                    ((Unk *)((int)&v19 + (v91 + 1) % 3 * 12))->Func_00401e20((int)&v153, (int)&v19 + v91 * 12);
+                    ((EVec3 *)&v157)->Cross((int)&v8, (int)&v153);
+                    *(S12 *)&v157 = *(S12 *)((EVec3 *)&v8)->Cross((int)&v80, (int)&v157);
+                    ((Unk *)&v157)->Func_00413310();  // EVec3::Normalize
+                    ((Unk *)v24)->Func_004130b0((int)&v157);
+                    *(int *)(int)Enum(*(int *)((int)&a5 + 8) + a4 * 4) += 1;
+                } else {
+                    ((int *)(v11 + 20))[v91] = a4;
+                    MarkAdjacentPolys(a1, ((int *)(v11 + 8))[(v91 + 2) % 3], (v91 + 2) % 3, v91, a4, (int)&a5);
+                }
+            }
+            return;
+        }
+    }
+}
+
 // ENavMesh::ProcessNormals()
 int ENavMesh::ProcessNormals()
 {
@@ -931,7 +1045,7 @@ int ENavMesh::ProcessNormals()
                     *(S12 *)v83 = *(S12 *)((EVec3 *)&v92)->Cross((int)&v34, (int)&v93);
                     ((Unk *)v83)->Func_00413310();  // EVec3::Normalize
                     *(int *)Elem<8, 4>((int)&v11, v94) = 1;
-                    MarkAdjacentPolys(v39, ((int *)(v45 + 8))[(v70 + 2) % 3], (v70 + 2) % 3, v70, v113, *(EArray<int> *)&v11);
+                    MarkAdjacentPolys(v39, ((int *)(v45 + 8))[(v70 + 2) % 3], (v70 + 2) % 3, v70, v113, (int)&v11);
                 }
                 if (((int *)(v45 + 20))[(v70 + 1) % 3] == -1) {
                     v19 = ((Unk *)((int)this + 40))->Func_00464c30(1, 0);
@@ -951,7 +1065,7 @@ int ENavMesh::ProcessNormals()
                     *(S12 *)v117 = *(S12 *)((EVec3 *)&v153)->Cross((int)&v43, (int)&v157);
                     ((Unk *)v117)->Func_00413310();  // EVec3::Normalize
                     *(int *)IxB<8, 4>((int)&v11, v8) = 1;
-                    MarkAdjacentPolys(v39, ((int *)(v45 + 8))[(v70 + 1) % 3], (v70 + 1) % 3, (v70 + 1) % 3, v19, *(EArray<int> *)&v11);
+                    MarkAdjacentPolys(v39, ((int *)(v45 + 8))[(v70 + 1) % 3], (v70 + 1) % 3, (v70 + 1) % 3, v19, (int)&v11);
                 }
             }
         }
@@ -1480,7 +1594,7 @@ bool ENavMesh::IsReachable_0045e7e0(int a0, int a1, int a2, int a3, float a4, co
     return IsReachable_0045e850((int)&v91);
 }
 
-unsigned char Class_0045bde0::Func_0045f3c0(int a0, int a1, int a2)
+unsigned char Class_0045b7e0::Func_0045f3c0(int a0, int a1, int a2)
 {
     int v21;
     int v11;
@@ -1698,7 +1812,7 @@ bool ENavMesh::IsReachable_Internal(ENavQuery *navQuery)
     return true;
 }
 
-int Class_0045bde0::Func_0045fe00(int a0, int a1, int a2, int a3, int a4, int a5, int a6, int a7, int a8, int a9, int a10)
+int Class_0045b7e0::Func_0045fe00(int a0, int a1, int a2, int a3, int a4, int a5, int a6, int a7, int a8, int a9, int a10)
 {
     S8 v43;
     S60 v38;
@@ -2086,6 +2200,43 @@ void ENavMesh::DumpInfo()
     }
 }
 
+// ENavMesh::ListObstacles(int)
+int ENavMesh::ListObstacles(int a0)
+{
+    int v91;
+    float v83;
+    int v70;
+    float v59;
+    unsigned char v45;
+    unsigned char v39;
+    unsigned char v28;
+    unsigned char v26;
+    int v21;
+    int v11;
+    int v5;
+
+    if (((unsigned int)m_4c >> 5 & 0x7ffffff)) {
+        v5 = (a0 << 7) + m_54;
+        return ((ENavMesh *)v5)->ListObstacles(255);
+    }
+    v21 = (int)this + 104;
+    v11 = !K(0) ? (int)Enum(*(int *)(v21 + 16)) : (int)Enum(*(int *)(v21 + 20));
+    v59 = 0.0f;
+    v26 = 0;
+    while (Bool((int)(v11 != 0))) {
+        v70 = *(int *)(v11 + 8);
+        v83 = 5e+01f;
+        if (((EPhysics *)K(*(int *)(v70 + 16)))->GetCollisionType() == 1 && ((EPhysics *)Slot(*(int *)(v70 + 16)))->GetCollisionType() == 2) {
+            v91 = Slot(*(int *)(v70 + 16)) + (K(0) << 4) + 0x140;
+            v83 = *(float *)(v91 + 12);
+        } else {
+            ((EEntity *)v70)->GetValue_004217f0("navRadius", *(float *)&v83);
+        }
+        UNUSED(this);
+        Next(v11, v21);
+    }
+}
+
 inline void ENavMesh::Part_00463640_1(int &a100, int &a101)
 {
     int v28;
@@ -2400,6 +2551,139 @@ int ENavMesh::GetLastSolidPoly(int a0, int a1, int a2)
         return -1;
     }
     return v21;
+}
+
+// ENavMesh::GetPush(int, int, EVec3&, EVec3&)
+void ENavMesh::GetPush(int a0, int a1, int a2, int a3)
+{
+    S12 v144;
+    float v140;
+    float v106;
+    float v102;
+    float v96;
+    S12 v85;
+    float v80;
+    S32 v43;
+    S12 v38;
+    S12 v34;
+    int v24;
+    float v19;
+    S12 v8;
+    S12 v157;
+    float v153;
+    float v117;
+    float v113;
+    float v94;
+    float v93;
+    int v92;
+    float v91;
+    S12 v83;
+    S12 v70;
+    float v59;
+    float v45;
+    S36 v39;
+    S12 v28;
+    float v26;
+    float v21;
+    float v11;
+    S12 v5;
+
+    Func_00401820((int)&v39, 12, 3, (int)&Func_004450a0);
+    if (!GetCollisionTri(a0, *(ETri3 *)&v39)) {
+        *(float *)a2 = 0.0f;
+        *(float *)(a2 + 4) = 0.0f;
+        *(float *)(a2 + 8) = 0.0f;
+        *(float *)a3 = 0.0f;
+        *(float *)(a3 + 4) = 0.0f;
+        *(float *)(a3 + 8) = 0.0f;
+        return;
+    }
+    *(S12 *)&v28 = *(S12 *)((int)&v39 + a1 * 12);
+    *(S12 *)&v5 = *(S12 *)((int)&v39 + (a1 + 1) % 3 * 12);
+    ((Unk *)&v5)->Func_00401e20((int)&v26, (int)&v28);
+    ((Unk *)&v26)->Func_00413310();  // EVec3::Normalize
+    if (((unsigned int)m_34 >> 5 & 0x7ffffff) && ((int *)((a0 << 5) + m_24 + 20))[a1] >= 0) {
+        v92 = ((int *)((a0 << 5) + m_24 + 20))[a1];
+        *(S12 *)&v83 = *(S12 *)(m_3c + v92 * 12);
+        *(S12 *)&v70 = *(S12 *)(m_48 + v92 * 12);
+        v59 = ((EVec3 *)&v83)->Dot(*(const EVec3 *)&v26);
+        v91 = ((EVec3 *)&v70)->Dot(*(const EVec3 *)&v26);
+        if (v59 < -1.0f) {
+            v59 = -1.0f;
+        } else {
+            if (v59 > 1.0f) {
+                v59 = 1.0f;
+            }
+        }
+        if (v91 < -1.0f) {
+            v91 = -1.0f;
+        } else {
+            if (v91 > 1.0f) {
+                v91 = 1.0f;
+            }
+        }
+        v80 = RetF((float)fabs(v59));
+        if (v80 < KD((float)(float)fabs(v91))) {
+            v45 = KD((float)(double)sqrt((float)(1.0f - v59 * v59)));
+        } else {
+            v45 = KD((float)(double)sqrt((float)(1.0f - v91 * v91)));
+        }
+        if (v45 > g_704acc_f) {
+            *(S12 *)a2 = *(S12 *)Func_004135c0((int)&v34, (float)(g_77eafc_f / v45), (int)&v26);
+        } else {
+            *(float *)a2 = 0.0f;
+            *(float *)(a2 + 4) = 0.0f;
+            *(float *)(a2 + 8) = 0.0f;
+        }
+    } else {
+        *(float *)a2 = 0.0f;
+        *(float *)(a2 + 4) = 0.0f;
+        *(float *)(a2 + 8) = 0.0f;
+    }
+    if (((unsigned int)m_34 >> 5 & 0x7ffffff) && ((int *)((a0 << 5) + m_24 + 20))[(a1 + 1) % 3] >= 0) {
+        v106 = -v26;
+        v102 = -v21;
+        v96 = -v11;
+        v153 = v106;
+        v117 = v102;
+        v113 = v96;
+        v24 = ((int *)((a0 << 5) + m_24 + 20))[(a1 + 1) % 3];
+        *(S12 *)&v8 = *(S12 *)(m_3c + v24 * 12);
+        *(S12 *)&v157 = *(S12 *)(m_48 + v24 * 12);
+        v94 = ((EVec3 *)&v8)->Dot(*(const EVec3 *)&v153);
+        v19 = ((EVec3 *)&v157)->Dot(*(const EVec3 *)&v153);
+        if (v94 < -1.0f) {
+            v94 = -1.0f;
+        } else {
+            if (v94 > 1.0f) {
+                v94 = 1.0f;
+            }
+        }
+        if (v19 < -1.0f) {
+            v19 = -1.0f;
+        } else {
+            if (v19 > 1.0f) {
+                v19 = 1.0f;
+            }
+        }
+        v140 = RetF((float)fabs(v94));
+        if (v140 < K((float)(float)fabs(v19))) {
+            v93 = KD((float)(double)sqrt((float)(1.0f - v94 * v94)));
+        } else {
+            v93 = KD((float)(double)sqrt((float)(1.0f - v19 * v19)));
+        }
+        if (v93 > g_704acc_f) {
+            *(S12 *)a3 = *(S12 *)Func_004135c0((int)&v38, (float)(g_77eafc_f / v93), (int)&v153);
+        } else {
+            *(float *)a3 = 0.0f;
+            *(float *)(a3 + 4) = 0.0f;
+            *(float *)(a3 + 8) = 0.0f;
+        }
+        return;
+    }
+    *(float *)a3 = 0.0f;
+    *(float *)(a3 + 4) = 0.0f;
+    *(float *)(a3 + 8) = 0.0f;
 }
 
 float Func_004649b0(float a0)

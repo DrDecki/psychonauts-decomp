@@ -55,6 +55,21 @@ struct V5_iif {
     virtual void v4();
     virtual int Call(int, float);
 };
+struct V12_i {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual int Call();
+};
 
 extern "C" __declspec(dllimport) int __stdcall TlsGetValue(int);
 
@@ -85,6 +100,7 @@ struct Unk {
     int Func_00436f80(int);
     int Func_00437020(int);
     int Func_00437bd0();
+    int Func_00437c20();
     int Func_00437ca0();
     int Func_00438830(int);
     int Func_00438900(int);
@@ -172,6 +188,18 @@ public:
     int m_14;
     char pad18[0x7c];
     unsigned char m_94;
+};
+
+class Class_00437c20 : public Unk {
+public:
+    int Func_00437c20();
+    int Part_00437c20_7();
+    int Part_00437c20_6();
+
+    char pad0[0x10];
+    int m_10;
+    int m_14;
+    int m_18;
 };
 
 class Class_004385e0 : public Unk {
@@ -382,8 +410,10 @@ public:
     void updateBlendAnim(float a0);
     void getBlendWeights(int a0);
     void UpdateTriggers();
+    int FindTrigger(const char *str);
     int Instantiate();
     void CreateBlendShapeController();
+    void removeAllSkelAnimsWithPriority(int a0, float a1);
     void SetBaseTexture(unsigned int a0, unsigned int a1, bool a2);
     int GetBaseTexture();
     void SetTexturePlayMode(unsigned int a0, ANIMTEXMODE a1, float a2, int a3);
@@ -408,6 +438,8 @@ public:
     int StopAnimation(int);
     bool loadBlendAnim(int, int, int, int, float, int, int);
     int onDomainChange(int, int);
+    void Beg_0043aee0(int a, int &v21, int &v11);
+    int AtL_0043aee0(S8 &v5);
 
     int m_0;
     int m_4;
@@ -484,6 +516,7 @@ class ESkelAnim : public Unk {
 public:
     int HACK_SetAnimCompletionName(const char *);
     bool LoadEventAnim(int, int, int);
+    int StartBlendOut(float);
 };
 
 class ETriggerBase : public Unk {
@@ -1084,6 +1117,26 @@ int Class_00437060::Func_00437bd0()
     } else {
         return m_1d0;
     }
+}
+
+inline int Class_00437c20::Part_00437c20_7()
+{
+    return m_10 != 0 ? *(int *)(m_10 + 20) : m_14;
+}
+
+inline int Class_00437c20::Part_00437c20_6()
+{
+    if (m_10 != 0) {
+        return *(int *)(m_10 + 20);
+    }
+    return m_14;
+}
+
+int Class_00437c20::Func_00437c20()
+{
+    int v5;
+
+    return Part_00437c20_7() != 0 ? (v5 = Part_00437c20_6(), (int)Enum(*(int *)(v5 + 32))) : Slot(*(int *)Slot(m_18));
 }
 
 // EMesh::RequestRender()
@@ -2026,6 +2079,31 @@ void EMesh::UpdateTriggers()
     }
 }
 
+// EMesh::FindTrigger(char const*)
+int EMesh::FindTrigger(const char *str)
+{
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v5 = 0;
+    for (; (unsigned int)v5 < *(int *)(m_18 + 160); v5 = v5 + 1) {
+        if (strcmp((const char *)((int)str), (const char *)(((V12_i *)(m_98 + v5 * 144))->Call())) == 0) {
+            return v5 * 144 + m_98;
+        }
+    }
+    v11 = 0;
+    for (; (unsigned int)v11 < ((unsigned int)m_48 >> 5 & 0x7ffffff); v11 = v11 + 1) {
+        v26 = m_50 + v11 * 4;
+        v21 = ((EMesh *)*(int *)v26)->FindTrigger(str);
+        if (v21 != 0) {
+            return v21;
+        }
+    }
+    return 0;
+}
+
 int Class_004385e0::Func_0043a360(int a0)
 {
     int v59;
@@ -2128,6 +2206,36 @@ int Class_0043a8c0::Func_0043a8c0(int a0)
 // EMesh::CreateBlendShapeController()
 void EMesh::CreateBlendShapeController()
 {
+}
+
+inline void EMesh::Beg_0043aee0(int a, int &v21, int &v11)
+{
+    v21 = a;
+    v11 = !K(0) ? (int)Enum(*(int *)(v21 + 16)) : (int)Enum(*(int *)(v21 + 20));
+}
+
+inline int EMesh::AtL_0043aee0(S8 &v5)
+{
+    return ((int *)*(int *)(v5.m[0] + 8))[v5.m[1]] + 36;
+}
+
+// EMesh::removeAllSkelAnimsWithPriority(int, float)
+void EMesh::removeAllSkelAnimsWithPriority(int a0, float a1)
+{
+    int v21;
+    int v11;
+    S8 v5;
+
+    v5.m[0] = (int)this + 84;
+    v5.m[1] = 0;
+    for (; Bool((int)((unsigned int)v5.m[1] < ((unsigned int)*(int *)v5.m[0] >> 5 & 0x7ffffff))); v5.m[1] = v5.m[1] + 1) {
+        Beg_0043aee0(AtL_0043aee0(v5), v21, v11);
+        for (; Bool((int)(v11 != 0)); NextR(v11, v21)) {
+            if (*(int *)(Slot(*(int *)(v11 + 8)) + 68) == a0) {
+                ((ESkelAnim *)Slot(*(int *)(v11 + 8)))->StartBlendOut(a1);
+            }
+        }
+    }
 }
 
 // EMesh::SetBaseTexture(unsigned int, unsigned int, bool)

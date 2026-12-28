@@ -7,6 +7,7 @@ struct S12 { int m[3]; };
 struct S16 { int m[4]; };
 struct S20 { int m[5]; };
 struct S24 { int m[6]; };
+struct S32 { int m[8]; };
 struct S36 { int m[9]; };
 struct S48 { int m[12]; };
 struct S60 { int m[15]; };
@@ -19,6 +20,8 @@ extern double g_703698_d;
 extern float g_707548_f;
 extern float g_707550_f;
 extern float g_7076a8_f;
+extern float g_77f180_f;
+extern float g_77f184_f;
 extern float g_77f1d8_f;
 extern float g_77f1dc_f;
 extern int g_77e8cc;
@@ -30,18 +33,28 @@ extern int g_77e8e8;
 extern int g_77e8ec;
 extern int g_77e8f0;
 extern int g_77e8f4;
+extern int g_77e92c;
 extern int g_77e970;
+extern int g_77e9a0;
+extern int g_77e9ac;
+extern int g_77e9b0;
 extern int g_77e9ec;
 extern int g_77ea4c;
 extern int g_77ea54;
 extern int g_77ea58;
 extern int g_77ea5c;
+extern int g_77eca8;
+extern int g_77ecdc;
+extern int g_77ece8;
+extern int g_77ecec;
+extern int g_77ecf0;
 extern int g_77ecf8;
 extern int g_77ecfc;
 extern int g_77f188;
 extern int g_77f18c;
 extern int g_77f190;
 extern int g_78bc20;
+extern unsigned char g_77f17c_b;
 
 // virtual functions of classes that are not known yet, the number is the slot in the vtable
 struct V11_iiii {
@@ -93,11 +106,18 @@ struct V13_bi {
 // member functions of any class
 struct Unk {
     int Func_00401dc0(int, int);
+    int Func_00401e20(int, int);
     int Func_00401e80(int, float);
     int Func_0040da60(int, int);
     int Func_004130b0(int);
+    int Func_00413150(float);
+    float Func_00413310();
+    int Func_00413410(int);
     float Func_004134e0();
+    float Func_00413530();
+    float Func_00413570();
     int Func_004156d0(int);
+    int Func_00445de0(int);
     int Func_00494c10();
     void Func_004b7700(int);
     int Func_004b7720();
@@ -105,6 +125,7 @@ struct Unk {
     int Func_004b7740();
     int Func_004b7750(int);
     int Func_004b7780();
+    int Func_004b8c30();
     void Func_004bbc30(int);
     int Func_004e5d70();
     int Func_004e5d90();
@@ -137,6 +158,7 @@ public:
     void InhibitJump(float a0);
     bool Deactivate();
     bool IsPlayingAnimBefore(const char *str, int a1);
+    void HC_IdleWalk(Input &input, float a1, const EVec3 &vec3);
     void AdjustVelocityForJump();
     void HC_WalkAnim(Input &input, int a1, const EVec3 &vec3);
     bool HC_ActivatePowers(Input &input);
@@ -145,7 +167,10 @@ public:
     void moreHandleControls();
     float getBallGroundDeltaHeight();
     void PopBall(bool a0);
+    bool IsPlayingAnimBefore(const char *, float);
     int PopBall(int);
+    float Clm0_004b80c0(float x);
+    float Frc_004b80c0(int a100);
 
     int m_0;
     char pad4[0x14];
@@ -178,6 +203,7 @@ public:
     void DrawDebug(DisplayTextHelper &displayTextHelper);
     void onActionChanged(int a0, int a1);
     bool Activate(void *);
+    static bool ButtonPressed(int, float);
     static int ClearButtonBuffer();
     int Construct(GameApp *);
     bool Deactivate();
@@ -554,6 +580,208 @@ bool EBallControlHandler::IsPlayingAnimBefore(const char *str, int a1)
         return false;
     }
     return (float)(*(float *)(v5 + 8) / (float)*(int *)(v5 + 64)) < 0.6f;
+}
+
+inline float EBallControlHandler::Clm0_004b80c0(float x)
+{
+    if (x > K(1.0f)) {
+        return 1.0f;
+    } else {
+        if (x < K(0.0f)) {
+            return 0.0f;
+        } else {
+            return x;
+        }
+    }
+}
+
+inline float EBallControlHandler::Frc_004b80c0(int a100)
+{
+    return (float)(*(float *)(a100 + 8) / (float)*(int *)(a100 + 64));
+}
+
+// EBallControlHandler::HC_IdleWalk(Input&, float, EVec3 const&)
+void EBallControlHandler::HC_IdleWalk(Input &input, float a1, const EVec3 &vec3)
+{
+    int v240;
+    int v156;
+    S12 v152;
+    S60 v118;
+    float v114;
+    float v110;
+    S16 v67;
+    S60 v58;
+    float v56;
+    float v54;
+    float v48;
+    S8 v46;
+    int v209;
+    S32 v205;
+    float v201;
+    float v176;
+    float v172;
+    S32 v167;
+    S12 v163;
+    int v127;
+    int v123;
+    double v88;
+    int v52;
+    S12 v216;
+    S12 v212;
+    S12 v189;
+    S12 v185;
+    S12 v181;
+    S12 v137;
+    S12 v133;
+    S12 v31;
+    S12 v25;
+    S12 v12;
+    S12 v7;
+    S12 v236;
+    S12 v232;
+    S12 v227;
+    S12 v223;
+    S12 v198;
+    S12 v194;
+    S12 v190;
+    float v148;
+    S12 v144;
+    S12 v140;
+    S12 v106;
+    S12 v102;
+    float v96;
+    S12 v85;
+    float v80;
+    float v43;
+    float v38;
+    float v34;
+    float v24;
+    S12 v19;
+    float v8;
+    float v91;
+    float v83;
+    float v70;
+    float v59;
+    int v45;
+    float v39;
+    int v28;
+    int v26;
+    int v21;
+    S12 v11;
+    S12 v5;
+
+    v21 = *(int *)(m_18 + 0x818c);
+    v45 = *(int *)(v21 + 16);
+    v26 = *(int *)((v52 = Func_004e5d90(), v52) + 0x118);
+    v39 = *(float *)(m_18 + 0x148);
+    v88 = *(double *)(m_18 + 0x150);
+    v59 = v88;
+    v123 = *(int *)(v21 + 16);
+    *(S12 *)&v5 = *(S12 *)(v123 + 104);
+    v127 = *(int *)(v21 + 16);
+    *(S12 *)&v11 = *(S12 *)(v127 + 104);
+    v28 = v45 + 0x118;
+    if (a1 > 0.1f) {
+        Func_004135c0((int)&v163, ((EVec3 *)&vec3)->Dot(*(const EVec3 *)v28), v28);
+        ((Unk *)&vec3)->Func_00401e20((int)&v194, (int)&v163);
+        ((Unk *)&v194)->Func_00413410((int)&v19);
+        v176 = a1 * *(float *)g_77ecdc;
+        v172 = ((Unk *)&v11)->Func_00413570();
+        v70 = v176 > v172 ? v176 : v172;
+        v91 = *(float *)g_77ece8;
+        v8 = ((EVec3 *)&v19)->Dot(*(const EVec3 *)(v45 + 224));
+        if (v8 > 0.0f) {
+            v24 = 1.0f - (float)(v8 * v8);
+            v201 = (double)v24 * (v24 * v24);
+            v91 = (float)(v201 * v201) * v91;
+        }
+        ((Unk *)&v11)->Func_004130b0(((Unk *)&v19)->Func_00401e80((int)&v198, (float)(v91 * v39)));
+        v83 = ((Unk *)&v11)->Func_00413310();  // EVec3::Normalize
+        ((Unk *)&v11)->Func_00413150(v83 < v70 ? v83 : v70);
+    } else {
+        v209 = *(int *)(v45 + 156);
+        if (!(v209 & 0x100)) {
+            v38 = ((Unk *)&v11)->Func_00413570();
+            v43 = *(float *)g_77ecec;
+            v34 = ((EVec3 *)v28)->Dot(*(const EVec3 *)(v45 + 224));
+            if (v34 > 0.866f && v38 < *(float *)g_77ecf0) {
+                v48 = KD(v38) / *(float *)g_77ecf0;
+                v80 = v48 * v48;
+                v43 = v80 * *(float *)g_77ecec + (1.0f - v80) * *(float *)g_77ece8;
+            }
+            v54 = (double)v34 * (v34 * v34);
+            v43 = v43 * RetF(v54 * v54);
+            v56 = v38 - v39 * v43;
+            v38 = K(0.0f) > v56 ? 0.0f : v56;
+            ((Unk *)&v11)->Func_00413310();  // EVec3::Normalize
+            ((Unk *)&v11)->Func_00413150(v38);
+        }
+    }
+    *(S12 *)&v85 = *(S12 *)(v45 + 104);
+    ((Unk *)((Unk *)&v11)->Func_00401e20((int)&v223, (int)&v85))->Func_00401e80((int)&v102, (float)(1.0f / v39));
+    ((Unk *)((Unk *)&v85)->Func_00401e20((int)&v227, (int)this + 0x230))->Func_00401e80((int)&v106, (float)(1.0f / v39));
+    if ((double)((Unk *)&v106)->Func_00413530() < ((Unk *)&v102)->Func_00413530()) {
+        *(S12 *)&v102 = *(S12 *)&v106;
+    }
+    *(S12 *)&v232 = *(S12 *)(v45 + 104);
+    v110 = (((Unk *)&v232)->Func_004134e0() - 5e+01f) * 0.0125f;  // EVec3::Length
+    v114 = Clm0_004b80c0(v110);
+    v96 = v114 * 1.6e+04f;
+    v96 = (1.1f - ((EVec3 *)v28)->Dot(*(const EVec3 *)(v45 + 224))) * v96;
+    v240 = ((Unk *)((Unk *)((Unk *)&v102)->Func_00401dc0((int)&v7, ((Unk *)v28)->Func_00401e80((int)&v236, v96)))->Func_00401dc0((int)&v25, ((Unk *)(v45 + 224))->Func_00401e80((int)&v12, 6e+03f)))->Func_00413410((int)&v31);
+    v156 = Func_004e5d90();
+    *(S12 *)(v156 + 0x160) = *(S12 *)v240;
+    *(unsigned char *)(v156 + 0x146) = 0;
+    *(S12 *)((int)this + 0x230) = *(S12 *)&v85;
+    if (((EControlHandler *)this)->InAction(g_77e92c) || (((EControlHandler *)this)->InAction(g_77e9a0) && Frc_004b80c0(*(int *)(Slot(*(int *)(*(int *)Slot((K(0) << 2) + *(int *)(Slot(*(int *)(v21 + 168)) + 92)) + 56)) + 8)) < 0.6) || EControlHandler::InActions((int)this, g_77e9ac, g_77e9b0, 0)) { } else {
+    if (!m_247 && m_260 <= KD(*(double *)(g_78bc20 + 0x150)) && EControlHandler::ButtonPressed(0, 0.09f) && !IsPlayingAnimBefore("BubbleBomb_end.jan", 0.6f)) {
+            if (!((V13_bi *)*(int *)(g_78bc20 + 0x198))->Call(*(int *)(g_78bc20 + 0x83e0))) {
+                ((V11_iiii *)*(int *)(g_78bc20 + 0x198))->Call(*(int *)(g_78bc20 + 0x83e0), 0, 0);
+            }
+            ((Unk *)v21)->Func_00445de0(20);
+            if (g_77f17c_b) {
+                ((EMeshEntity *)v21)->SetNewActionEx_00440b30(g_77e8f0, 0, 1, 0);
+            } else {
+                ((EMeshEntity *)v21)->SetNewActionEx_00440b30(g_77e8dc, 0, 1, 0);
+                Space<16>();
+            }
+            *(float *)(v26 + 0x158) = SlotF(g_77f180_f);
+            *(float *)(v26 + 0x15c) = SlotF(g_77f184_f);
+            ((EPhysics *)v45)->AddEffectiveAnimationVelocity();
+            Func_004b8c30();  // EBallControlHandler::AdjustVelocityForJump()
+            if (K(*(int *)(v45 + 92)) != 0) {
+                *(S12 *)&v190 = *(S12 *)(K(*(int *)(v45 + 92)) + 104);
+                *(S12 *)&v133 = *(S12 *)(v45 + 104);
+                Space<12>();
+                *(S12 *)(v45 + 104) = *(S12 *)K(((Unk *)&v133)->Func_00401dc0((int)&v137, (int)&v190));
+            }
+            m_247 = 1;
+            *(S12 *)&v140 = *(S12 *)(v45 + 224);
+            v148 = 7e+02f;
+            ((Unk *)v28)->Func_00401e20((int)&v144, Func_004135c0((int)&v181, (float)(K((float)(((EVec3 *)v28)->Dot(*(const EVec3 *)&v140)))), (int)&v140));
+            *(S12 *)&v185 = *(S12 *)(v45 + 104);
+            Space<48>();
+            *(S12 *)(v45 + 104) = *(S12 *)K(((Unk *)&v185)->Func_00401dc0((int)&v212, ((Unk *)&v144)->Func_00401e80((int)&v189, v148)));
+            m_25c = RetF((float)KD(*(double *)(g_78bc20 + 0x150)));
+            m_244 = 0;
+    } else {
+        if (!((EControlHandler *)this)->InAction(g_77e8f4) && ((Unk *)&v5)->Func_00413570() > 35.0f && (float)(m_25c + *(float *)g_77eca8) < v59) {
+            if (!IsPlayingAnimBefore("BubbleBomb_end.jan", 0.6f)) {
+                ((EMeshEntity *)v21)->SetNewActionEx_00440b30(g_77e8f4, 0, 1, 0);
+            }
+        } else {
+            if (((EControlHandler *)this)->InAction(g_77e8f4) && ((Unk *)&v5)->Func_00413570() < 25.0f) {
+                ((EMeshEntity *)v21)->SetNewActionEx_00440b30(g_77e8d8, 0, 1, 0);
+            }
+        }
+    }
+    L_4b8b8a:;
+    } Space<16>();
+    if (!((Bits *)(v45 + 148))->GetB(20)) {
+        Space<12>();
+        ((Unk *)&v11)->Func_004130b0(((Unk *)(v45 + 224))->Func_00401e80((int)&v216, (float)(*(float *)g_77ecf8 * v39)));
+        *(S12 *)(v45 + 104) = *(S12 *)&v11;
+    }
 }
 
 // EBallControlHandler::AdjustVelocityForJump()

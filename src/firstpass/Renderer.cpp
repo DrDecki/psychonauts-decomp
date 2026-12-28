@@ -530,6 +530,103 @@ struct W92_ii {
     virtual void v91();
     virtual int __stdcall Call(int);
 };
+struct W94_iiii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual void v19();
+    virtual void v20();
+    virtual void v21();
+    virtual void v22();
+    virtual void v23();
+    virtual void v24();
+    virtual void v25();
+    virtual void v26();
+    virtual void v27();
+    virtual void v28();
+    virtual void v29();
+    virtual void v30();
+    virtual void v31();
+    virtual void v32();
+    virtual void v33();
+    virtual void v34();
+    virtual void v35();
+    virtual void v36();
+    virtual void v37();
+    virtual void v38();
+    virtual void v39();
+    virtual void v40();
+    virtual void v41();
+    virtual void v42();
+    virtual void v43();
+    virtual void v44();
+    virtual void v45();
+    virtual void v46();
+    virtual void v47();
+    virtual void v48();
+    virtual void v49();
+    virtual void v50();
+    virtual void v51();
+    virtual void v52();
+    virtual void v53();
+    virtual void v54();
+    virtual void v55();
+    virtual void v56();
+    virtual void v57();
+    virtual void v58();
+    virtual void v59();
+    virtual void v60();
+    virtual void v61();
+    virtual void v62();
+    virtual void v63();
+    virtual void v64();
+    virtual void v65();
+    virtual void v66();
+    virtual void v67();
+    virtual void v68();
+    virtual void v69();
+    virtual void v70();
+    virtual void v71();
+    virtual void v72();
+    virtual void v73();
+    virtual void v74();
+    virtual void v75();
+    virtual void v76();
+    virtual void v77();
+    virtual void v78();
+    virtual void v79();
+    virtual void v80();
+    virtual void v81();
+    virtual void v82();
+    virtual void v83();
+    virtual void v84();
+    virtual void v85();
+    virtual void v86();
+    virtual void v87();
+    virtual void v88();
+    virtual void v89();
+    virtual void v90();
+    virtual void v91();
+    virtual void v92();
+    virtual void v93();
+    virtual int __stdcall Call(int, int, int);
+};
 struct W107_ii {
     virtual void v0();
     virtual void v1();
@@ -639,6 +736,118 @@ struct W107_ii {
     virtual void v105();
     virtual void v106();
     virtual int __stdcall Call(int);
+};
+struct W109_iiii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual void v19();
+    virtual void v20();
+    virtual void v21();
+    virtual void v22();
+    virtual void v23();
+    virtual void v24();
+    virtual void v25();
+    virtual void v26();
+    virtual void v27();
+    virtual void v28();
+    virtual void v29();
+    virtual void v30();
+    virtual void v31();
+    virtual void v32();
+    virtual void v33();
+    virtual void v34();
+    virtual void v35();
+    virtual void v36();
+    virtual void v37();
+    virtual void v38();
+    virtual void v39();
+    virtual void v40();
+    virtual void v41();
+    virtual void v42();
+    virtual void v43();
+    virtual void v44();
+    virtual void v45();
+    virtual void v46();
+    virtual void v47();
+    virtual void v48();
+    virtual void v49();
+    virtual void v50();
+    virtual void v51();
+    virtual void v52();
+    virtual void v53();
+    virtual void v54();
+    virtual void v55();
+    virtual void v56();
+    virtual void v57();
+    virtual void v58();
+    virtual void v59();
+    virtual void v60();
+    virtual void v61();
+    virtual void v62();
+    virtual void v63();
+    virtual void v64();
+    virtual void v65();
+    virtual void v66();
+    virtual void v67();
+    virtual void v68();
+    virtual void v69();
+    virtual void v70();
+    virtual void v71();
+    virtual void v72();
+    virtual void v73();
+    virtual void v74();
+    virtual void v75();
+    virtual void v76();
+    virtual void v77();
+    virtual void v78();
+    virtual void v79();
+    virtual void v80();
+    virtual void v81();
+    virtual void v82();
+    virtual void v83();
+    virtual void v84();
+    virtual void v85();
+    virtual void v86();
+    virtual void v87();
+    virtual void v88();
+    virtual void v89();
+    virtual void v90();
+    virtual void v91();
+    virtual void v92();
+    virtual void v93();
+    virtual void v94();
+    virtual void v95();
+    virtual void v96();
+    virtual void v97();
+    virtual void v98();
+    virtual void v99();
+    virtual void v100();
+    virtual void v101();
+    virtual void v102();
+    virtual void v103();
+    virtual void v104();
+    virtual void v105();
+    virtual void v106();
+    virtual void v107();
+    virtual void v108();
+    virtual int __stdcall Call(int, int, int);
 };
 
 extern "C" __declspec(dllimport) int __stdcall DeleteCriticalSection(int);
@@ -1261,6 +1470,8 @@ public:
     void GetViewportDimensions(int a0, int a1);
     void GetRenderTargetDimensions(int a0, int a1);
     void SetVertexShader(unsigned int a0);
+    void SetVertexShaderConstant(int a0, const EVec4 *vec4, int a2);
+    void SetPixelShaderConstant(int a0, const EVec4 *vec4, int a2);
     static int CreatePerspectiveTexGenMatrix(int a0, int a1, int a2, int a3, float a4, float a5, float a6, float a7);
     static int CreateOrthoTexGenMatrix(int a0, int a1, int a2, int a3, float a4, float a5, float a6, float a7);
     static int CreateCubemapViewMatrix(int a0, int a1);
@@ -1296,7 +1507,7 @@ public:
     int SetRenderState(int);
     int SetTextureStages(ETextureStageState *, unsigned int);
     int SetVertexShader(int);
-    int SetVertexShaderConstant(int, const EVec4 *, int);
+    int SetVertexShaderConstant(int, int, int);
     int setAlphaTestCompareFunc(int);
     int setAlphaTestEnable(int);
     int setAlphaTestRefValue(int);
@@ -1313,6 +1524,7 @@ public:
     int setZBufferCompareFunc(int);
     int setZBufferEnable(int);
     int setZBufferWriteEnable(int);
+    int & Part_0067ee30_91(int p, unsigned int n);
     double Part_00680190_1(float a100);
 
     int m_0;
@@ -1774,6 +1986,75 @@ void Class_0067edf0::Func_0067edf0(int a0)
     }
     ((Unk *)m_18)->Func_00681c40(a0);
     m_94 = -1;
+}
+
+inline int & ERenderer::Part_0067ee30_91(int p, unsigned int n)
+{
+    return ((int *)*(int *)(p + 4))[n >> 5];
+}
+
+// ERenderer::SetVertexShaderConstant(int, EVec4 const*, int)
+void ERenderer::SetVertexShaderConstant(int a0, const EVec4 *vec4, int a2)
+{
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    unsigned char v5;
+
+    v5 = 0;
+    v11 = 0;
+    for (; v11 < a2; v11 = v11 + 1) {
+        v26 = v11 + a0;
+        if (!Bool((int)((1 << (unsigned int)v26 % 32 & ((int *)*(int *)(m_5a4 + 4))[(unsigned int)v26 >> 5]) != 0)) || ((Unk *)((int)this + (v11 + a0 << 4) + 0x5a8))->Func_006813a0((v11 << 4) + (int)vec4)) {
+            v5 = 1;
+            break;
+        }
+    }
+    if (!v5) {
+        return;
+    }
+    ((W94_iiii *)*(int *)(m_24 + 4))->Call(a0, (int)vec4, a2);
+    v21 = 0;
+    for (; v21 < a2; v21 = v21 + 1) {
+        v39 = v21 + a0;
+        v28 = m_5a4;
+        Part_0067ee30_91(v28, v39) |= 1 << (unsigned int)v39 % 32;
+    }
+    Func_006ed156((int)this + (a0 << 4) + 0x5a8, (int)vec4, a2 << 4);  // msvcr90.dll!memcpy
+}
+
+// ERenderer::SetPixelShaderConstant(int, EVec4 const*, int)
+void ERenderer::SetPixelShaderConstant(int a0, const EVec4 *vec4, int a2)
+{
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    unsigned char v5;
+
+    v5 = 0;
+    v11 = 0;
+    for (; v11 < a2; v11 = v11 + 1) {
+        v26 = v11 + a0;
+        if (!Bool((int)((1 << (unsigned int)v26 % 32 & ((int *)*(int *)(m_15b8 + 4))[(unsigned int)v26 >> 5]) != 0)) || ((Unk *)((int)this + (v11 + a0 << 4) + 0x15bc))->Func_006813a0((v11 << 4) + (int)vec4)) {
+            v5 = 1;
+            break;
+        }
+    }
+    if (!v5) {
+        return;
+    }
+    ((W109_iiii *)*(int *)(m_24 + 4))->Call(a0, (int)vec4, a2);
+    v21 = 0;
+    for (; v21 < a2; v21 = v21 + 1) {
+        v39 = v21 + a0;
+        v28 = m_15b8;
+        *(int *)(int)Enum(*(int *)(v28 + 4) + ((unsigned int)v39 >> 5) * 4) |= 1 << (unsigned int)v39 % 32;
+    }
+    Func_006ed156((int)this + (a0 << 4) + 0x15bc, (int)vec4, a2 << 4);  // msvcr90.dll!memcpy
 }
 
 // ERenderer::CreatePerspectiveTexGenMatrix(EVec3 const&, EVec3 const&, EVec3 const&, float, float, float, float)
@@ -2320,7 +2601,7 @@ void ERenderer::setDefaultShaderConstants()
         g_7914c4_f = 1.0f;
         g_7914c8_f = 1.0f;
     }
-    SetVertexShaderConstant(0, (const EVec4 *)&g_7914ac_f, 2);
+    SetVertexShaderConstant(0, (int)&g_7914ac_f, 2);
     GetTextureDimensions(m_4c0, *(unsigned int *)&v70, *(unsigned int *)&v59);
     v11 = (float)(unsigned int)v70;
     v45 = (float)(unsigned int)v59;
@@ -2335,7 +2616,7 @@ void ERenderer::setDefaultShaderConstants()
     v28 = KD(v5) / v45;
     v26 = 0.0f;
     v21 = 0.0f;
-    SetVertexShaderConstant(50, (const EVec4 *)&v39, 1);
+    SetVertexShaderConstant(50, (int)&v39, 1);
     m_598 = 1;
 }
 

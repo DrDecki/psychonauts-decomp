@@ -21,6 +21,7 @@ extern char g_7878d0_c;
 extern char g_791508_c;
 extern char g_7933e0_c;
 extern char g_7952b0_c;
+extern float g_710598_f;
 extern int g_77eaac;
 extern int g_77eab0;
 extern int g_780af4;
@@ -330,9 +331,13 @@ public:
 
 class EParticleEmitterEntity : public Unk {
 public:
+    void SetParticleForce(float a0, float a1, float a2);
     int ReleaseDistribution();
     int SetInitialParticles(int);
     int SetTexAnimInfo(int, int, int, float, int);
+
+    char pad0[0x120];
+    int m_120;
 };
 
 class EPhysics : public Unk {
@@ -1104,6 +1109,31 @@ int Func_005762a0(int a0)
 
 void Func_005765d0()
 {
+}
+
+// EParticleEmitterEntity::SetParticleForce(float, float, float)
+void EParticleEmitterEntity::SetParticleForce(float a0, float a1, float a2)
+{
+    int v58;
+    int v56;
+    float v54;
+    float v48;
+    float v46;
+
+    v46 = RetF((float)fabs(a0));
+    if (v46 > g_710598_f || (v48 = RetF((float)fabs(a1)), v48 > g_710598_f) || (v54 = RetF((float)fabs(a2)), v54 > g_710598_f)) {
+                m_120 = m_120 | 0x200;
+                v56 = (int)this + 0x154;
+                *(float *)v56 = a0;
+                *(float *)(v56 + 4) = a1;
+            *(float *)(v56 + 8) = a2;
+    } else {
+    m_120 = m_120 & -0x201;
+    v58 = (int)this + 0x154;
+    *(float *)v58 = 0.0f;
+    *(float *)(v58 + 4) = 0.0f;
+    *(float *)(v58 + 8) = 0.0f;
+    }
 }
 
 // LPEDrawWaveyCircle_impl

@@ -7,6 +7,8 @@ struct S12 { int m[3]; };
 struct S16 { int m[4]; };
 
 // globals, named after their address
+extern char g_7915fc_c;
+extern float g_718074_f;
 extern int g_78bc20;
 
 // member functions of any class
@@ -24,6 +26,26 @@ public:
     int TextLength(const char *);
 };
 
+class EGameTextureManager : public Unk {
+public:
+    int GetTextureHandle(unsigned int, ETexAnimInfo *);
+};
+
+class EInGamePage : public Unk {
+public:
+    float playPageTurn();
+
+    char pad0[0x154];
+    float m_154;
+    char pad158[0x48];
+    unsigned char m_1a0;
+    char pad1a1[0x3];
+    float m_1a4;
+    char pad1a8[0x14];
+    float m_1bc;
+    float m_1c0;
+};
+
 class EListBase : public Unk {
 public:
     int FindIndex(unsigned int);
@@ -34,6 +56,79 @@ public:
     void drawLabels();
     int drawLabelBackets(int, int, int, int, int, float, S16, float);
 };
+
+class ERenderer : public Unk {
+public:
+    int GetTextureDimensions(unsigned int, unsigned int &, unsigned int &);
+};
+
+class ESpriteManager : public Unk {
+public:
+    int AddSprite(unsigned int, float, float, unsigned int, const EBox2 *, const EVec4 *, const EVec2 *, const EVec2 *, float, EVec2 *, unsigned int, unsigned int, EBox2 *);
+};
+
+// EInGamePage::playPageTurn()
+float EInGamePage::playPageTurn()
+{
+    float v34;
+    float v24;
+    float v19;
+    float v8;
+    int v157;
+    float v153;
+    float v117;
+    int v113;
+    float v94;
+    float v93;
+    int v92;
+    int v91;
+    int v83;
+    float v70;
+    int v59;
+    float v45;
+    int v39;
+    int v28;
+    int v26;
+    float v21;
+    float v11;
+    float v5;
+
+    m_1a4 = m_1a4 + RetF(*(float *)(g_78bc20 + 0x14c) * 1e+03f);
+    v5 = m_1a4 / g_718074_f;
+    if (v5 > 1.0f) {
+        v5 = 1.0f;
+        m_1a4 = 3e+02f;
+    } else {
+        v28 = (int)(v5 * 5.0f);
+        if (!m_1a0) {
+            if (!(v28 = 5 - (v28 + 1))) {
+                v28 = v28;
+            }
+        }
+        v113 = Elem<20, 4>(*(int *)(g_78bc20 + 0x8c64), 0);
+        v59 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(*(int *)v113, 0);
+        ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetTextureDimensions(v59, *(unsigned int *)&v91, *(unsigned int *)&v83);
+        v153 = m_154 * 1.3f;
+        v117 = m_154 * 0.9f;
+        v94 = v153;
+        v93 = v117;
+        v70 = (float)(unsigned int)v91 * v94;
+        v45 = (float)(unsigned int)v83 * v93;
+        v157 = *(int *)(*(int *)(g_78bc20 + 0x8c64) + 20) + v28 * 4 + 28;
+        v39 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(*(int *)v157, 0);
+        ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetTextureDimensions(v39, *(unsigned int *)&v26, *(unsigned int *)&v92);
+        v19 = v70 / (float)(unsigned int)v26;
+        v8 = v45 / (float)(unsigned int)v92;
+        v94 = v19;
+        v93 = v8;
+        v34 = m_1bc;
+        v24 = m_1c0;
+        v21 = v34;
+        v11 = v24;
+        ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(v39, (float)(m_1bc - 4.0f), m_1c0, 65, (const EBox2 *)&g_7915fc_c, 0, (const EVec2 *)&v21, (const EVec2 *)&v94, 0.0f, 0, 2, 0, 0);
+    }
+    return v5;
+}
 
 // EMapRenderWindow::drawLabels()
 void EMapRenderWindow::drawLabels()

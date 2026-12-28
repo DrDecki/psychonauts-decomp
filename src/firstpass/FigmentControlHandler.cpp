@@ -2,14 +2,19 @@
 
 #include "firstpass.h"
 
+struct S4 { int m[1]; };
 struct S8 { int m[2]; };
+struct S12 { int m[3]; };
 struct S16 { int m[4]; };
 struct S32 { int m[8]; };
 struct S48 { int m[12]; };
 struct S52 { int m[13]; };
+struct S248 { int m[62]; };
+struct S256 { int m[64]; };
 
 // globals, named after their address
 extern char g_70a4e4_c;
+extern char g_7915fc_c;
 extern float g_78bbf0_f;
 extern float g_78bbf4_f;
 extern int g_78bbe8;
@@ -47,6 +52,8 @@ struct Unk {
     int Func_00408bc0(int, int, int);
     int Func_0042b7d0(int, int);
     int Func_00445a90(float, float, float, float);
+    int Func_00484550(int, int);
+    int Func_00485280();
     int Func_004e5d70();
     int Func_004f2f40();
     int Func_004f2f50(int);
@@ -54,6 +61,12 @@ struct Unk {
     int Func_004f3460();
     int Func_004f6a90();
     int Func_004f6af0(int);
+    int Func_0052a760(int);
+    int Func_0052a7f0(int);
+    int Func_0052a870(int);
+    int Func_0052a900(int);
+    int Func_0052a990(int);
+    int Func_0052aa20(int);
     int Func_006846c0(int, int, int, int, int, int);
 };
 
@@ -98,6 +111,7 @@ public:
     void HandleControls_Internal(Input &input);
     int getFigmentValue(int a0);
     static bool NewSelectionCallback();
+    void RequestRender();
     int getCurrentSelectionUnZoomedPosition(int a0);
     bool Deactivate();
 
@@ -152,11 +166,22 @@ public:
     int m_4;
 };
 
+class EFont : public Unk {
+public:
+    float DisplayText2(float, float, int, int, int, int, int, int, float, int, int, float, int);
+    float WordWrap(const char *, float, EArray<EString> &, float);
+};
+
 class EGameTextureManager : public Unk {
 public:
     int AddTexture(const char *, unsigned int, EBitmap *);
     int DeleteTexture(int, int);
     int GetTextureHandle(unsigned int, ETexAnimInfo *);
+};
+
+class ELanguageInfo : public Unk {
+public:
+    float GetFigmentViewerBorderPos();
 };
 
 class EListBase : public Unk {
@@ -167,6 +192,7 @@ public:
 class ERenderer : public Unk {
 public:
     int DeleteTexture(int, int);
+    int GetTextureDimensions(unsigned int, unsigned int &, unsigned int &);
 };
 
 class EScriptObject : public Unk {
@@ -179,8 +205,14 @@ public:
     int FindScriptByName(const char *);
 };
 
+class ESpriteManager : public Unk {
+public:
+    int AddSprite(unsigned int, float, float, unsigned int, const EBox2 *, const EVec4 *, const EVec2 *, const EVec2 *, float, EVec2 *, unsigned int, unsigned int, EBox2 *);
+};
+
 class GameApp : public Unk {
 public:
+    int LookupLocalizedString(const char *);
     int OverrideIngameLoading(int);
     int SetUIControlHandler(CONTROL_HANDLER_TYPE);
 };
@@ -774,6 +806,256 @@ bool EFigmentControlHandler::NewSelectionCallback()
         *(float *)(*(int *)(g_78bc20 + 0x88cc) + 0x240) = 0.0f;
     }
     return true;
+}
+
+// EFigmentControlHandler::RequestRender()
+void EFigmentControlHandler::RequestRender()
+{
+    S4 v46;
+    float v209;
+    float v205;
+    float v201;
+    float v176;
+    float v172;
+    float v167;
+    float v163;
+    S8 v127;
+    S8 v123;
+    S8 v88;
+    S8 v52;
+    float v216;
+    float v212;
+    float v189;
+    float v185;
+    S8 v181;
+    float v137;
+    float v133;
+    float v31;
+    float v25;
+    float v12;
+    float v7;
+    float v236;
+    float v232;
+    float v227;
+    float v223;
+    float v198;
+    float v194;
+    float v190;
+    float v148;
+    float v144;
+    float v140;
+    float v106;
+    float v102;
+    float v96;
+    float v85;
+    int v80;
+    int v43;
+    float v38;
+    float v34;
+    float v24;
+    float v19;
+    int v8;
+    float v157;
+    float v153;
+    float v117;
+    float v113;
+    float v94;
+    float v93;
+    float v92;
+    float v91;
+    float v83;
+    float v70;
+    S248 v59;
+    int v45;
+    unsigned char v39;
+    unsigned char v28;
+    unsigned char v26;
+    unsigned char v21;
+    int v11;
+    int v5;
+    S12 v208;
+    float v204;
+    S8 v200;
+    int v179;
+    int v175;
+    S256 v171;
+    int v168;
+    float v164;
+    float v160;
+    S52 v126;
+    S16 v122;
+    int v82;
+    int v78;
+    unsigned char v71;
+    unsigned char v68;
+    unsigned char v51;
+    unsigned char v30;
+    int v29;
+
+    if (!m_232) {
+        return;
+    }
+    (int)strncpy((char *)(int)&v126, (const char *)((GameApp *)g_78bc20)->LookupLocalizedString("/GLZD300TO/"), 50);
+    *(char *)((char *)&v126 + 49) = 0;
+    v43 = ((EListBase *)(g_78bc20 + 0x20c))->FindIndex(*(int *)(g_78bc20 + 0x83ac) - 1);
+    v168 = *(int *)(v43 + 8);
+    v11 = 0;
+    v5 = 0;
+    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetTextureDimensions(m_28c, *(unsigned int *)&v11, *(unsigned int *)&v5);
+    v24 = ((ELanguageInfo *)*(int *)(g_78bc20 + 0x1e0))->GetFigmentViewerBorderPos();
+    v8 = 0x280;
+    v175 = 0x208;
+    v38 = (float)(unsigned int)v8 / (float)(unsigned int)v11;
+    v34 = (float)(unsigned int)v175 / (float)(unsigned int)v5;
+    v96 = 0.0f;
+    v85 = 0.0f;
+    ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(m_28c, 0.0f, v24, 56, (const EBox2 *)&g_7915fc_c, 0, (const EVec2 *)&v96, (const EVec2 *)&v38, 0.0f, 0, 0, 0, 0);
+    switch ((int)Enum(*(int *)(g_78bc20 + 0x9570))) {
+    case 1:
+    case 2:
+        v106 = 0.9f;
+        v102 = 0.9f;
+        v190 = 1.0f;
+        v148 = 1.0f;
+        v144 = 1.0f;
+        v140 = 1.0f;
+        ((EFont *)v168)->DisplayText2(3.2e+02f, 8e+01f, ((GameApp *)g_78bc20)->LookupLocalizedString("/GLZD355TO/"), 8, (int)&v190, 0, (int)&v106, 57, 0.0f, 0, 0, 0.0f, 0);
+        _snprintf((char *)(int)&v59, 255, "%d %s %d", m_250, (int)&v126, m_25c);
+        v26 = 0;
+        v198 = 0.9f;
+        v194 = 0.9f;
+        v236 = 1.0f;
+        v232 = 1.0f;
+        v227 = 1.0f;
+        v223 = 1.0f;
+        ((EFont *)v168)->DisplayText2(3.2e+02f, 1.1e+02f, (int)&v59, 8, (int)&v236, 0, (int)&v198, 57, 0.0f, 0, 0, 0.0f, 0);
+        break;
+    default:
+        _snprintf((char *)(int)&v59, 255, "%s %d %s %d", ((GameApp *)g_78bc20)->LookupLocalizedString("/GLZD355TO/"), m_250, (int)&v126, m_25c);
+        v26 = 0;
+        v12 = 0.9f;
+        v7 = 0.9f;
+        v137 = 1.0f;
+        v133 = 1.0f;
+        v31 = 1.0f;
+        v25 = 1.0f;
+        ((EFont *)v168)->DisplayText2(3.2e+02f, 1e+02f, (int)&v59, 8, (int)&v137, 0, (int)&v12, 57, 0.0f, 0, 0, 0.0f, 0);
+    }
+    v164 = m_26c / m_24c;
+    if (v164 > 1.0f) {
+        v164 = 1.0f;
+    } else {
+        if (v164 < 0.0f) {
+            v164 = 0.0f;
+        }
+    }
+    if (m_254) {
+        v164 = 1.0f - v164;
+    }
+    v157 = 1.0f;
+    v153 = 1.0f;
+    v117 = 1.0f;
+    v113 = v164;
+    *(S16 *)&v208 = *(S16 *)&v157;
+    ((Unk *)*(int *)(g_78bc20 + 0x1e0))->Func_0052a760((int)&v94);
+    *(S8 *)&v38 = *(S8 *)((Unk *)*(int *)(g_78bc20 + 0x1e0))->Func_0052a7f0((int)&v181);
+    ((Unk *)&v200)->Func_00484550(0, 0);
+    v19 = 4.4e+02f;
+    ((EFont *)v168)->WordWrap((const char *)(((GameApp *)g_78bc20)->LookupLocalizedString("/GLZD356TO/")), 158.5f, *(EArray<EString> *)&v200, v38);
+    v80 = 0;
+    for (; (unsigned int)v80 < ((unsigned int)(*(int *)&v200) >> 5 & 0x7ffffff); v80 = v80 + 1) {
+        v216 = 1.0f;
+        v212 = 1.0f;
+        v189 = 1.0f;
+        v185 = 1.0f;
+        ((EFont *)v168)->DisplayText2(v94, v19, Slot(*(int *)(Slot(v80 * 12 + v179) + 8)), 0, (int)&v216, 0, (int)&v38, 57, 0.0f, 0, 0, 0.0f, 0);
+        v19 = v19 + 25.0f;
+    }
+    v92 = 0.8f;
+    v91 = 0.7f;
+    v83 = 0.8f;
+    v70 = v164;
+    if (m_244 == 0) {
+        *(S16 *)&v208 = *(S16 *)&v92;
+    } else {
+        *(S16 *)&v208 = *(S16 *)&v157;
+    }
+    *(S8 *)&v94 = *(S8 *)((Unk *)*(int *)(g_78bc20 + 0x1e0))->Func_0052a870((int)&v52);
+    *(S8 *)&v38 = *(S8 *)((Unk *)*(int *)(g_78bc20 + 0x1e0))->Func_0052a900((int)&v88);
+    v204 = 1.0f;
+    v82 = (int)this + 0x244;
+    v78 = 0;
+    v71 = 0;
+    v68 = 1;
+    v29 = 0;
+    if (m_254) {
+        ((EFont *)v168)->DisplayText2(v94, v93, ((GameApp *)g_78bc20)->LookupLocalizedString("/GLZD557TO/"), 0, (int)&v208, 0, (int)&v38, 57, 0.0f, 0, 0, 0.0f, (int)&v122);
+    } else {
+        ((EFont *)v168)->DisplayText2(v94, v93, ((GameApp *)g_78bc20)->LookupLocalizedString("/GLZD556TO/"), 0, (int)&v208, 0, (int)&v38, 57, 0.0f, 0, 0, 0.0f, (int)&v122);
+    }
+    if (m_244 == 1) {
+        *(S16 *)&v208 = *(S16 *)&v92;
+    } else {
+        *(S16 *)&v208 = *(S16 *)&v157;
+    }
+    *(S8 *)&v94 = *(S8 *)((Unk *)*(int *)(g_78bc20 + 0x1e0))->Func_0052a990((int)&v123);
+    *(S8 *)&v38 = *(S8 *)((Unk *)*(int *)(g_78bc20 + 0x1e0))->Func_0052aa20((int)&v127);
+    v82 = (int)this + 0x244;
+    v78 = 1;
+    v71 = 0;
+    v68 = 1;
+    v29 = 0;
+    v204 = 1.0f;
+    (int)strncpy((char *)(int)&v171, (const char *)((GameApp *)g_78bc20)->LookupLocalizedString("/GLZG041TO/"), 255);
+    ((EFont *)v168)->DisplayText2(v94, v93, (int)_strupr((char *)(int)&v171), 0, (int)&v208, 0, (int)&v38, 57, 0.0f, 0, 0, 0.0f, (int)&v122);
+    v38 = 1.0f;
+    v34 = 1.0f;
+    if (m_270 < 0.0f) {
+        if (m_244 == 2) {
+            *(S16 *)&v208 = *(S16 *)&v92;
+        } else {
+            *(S16 *)&v208 = *(S16 *)&v157;
+        }
+        v82 = (int)this + 0x244;
+        v78 = 2;
+        v71 = 1;
+        v68 = 0;
+        v29 = 0;
+        v204 = v164;
+        v167 = 1.0f;
+        v163 = 1.0f;
+        v176 = 0.0f;
+        v172 = 0.0f;
+        ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(m_278, 5e+01f, 2.8e+02f, 57, (const EBox2 *)&g_7915fc_c, (const EVec4 *)&v208, (const EVec2 *)&v176, (const EVec2 *)&v167, 0.0f, 0, 0, 0, (EBox2 *)&v122);
+        if (v204 > 0.0f && !Bool((int)(*(int *)(*(int *)(*(int *)(g_78bc20 + 0x88d8) + 4) + 16) > 0)) && !Bool((int)(*(int *)(*(int *)(*(int *)(g_78bc20 + 0x88dc) + 8) + 16) > 0))) {
+            ((List<S32> *)(*(int *)(g_78bc20 + 0x8c64) + 124))->AddS<8>(*(S32 *)&v122);
+        }
+    }
+    v160 = m_2a8 * g_78bbf0_f;
+    if (m_248 - v160 > K(RetF((float)fabs(K(m_270))))) {
+        if (m_244 == 3) {
+            *(S16 *)&v208 = *(S16 *)&v92;
+        } else {
+            *(S16 *)&v208 = *(S16 *)&v157;
+        }
+        v82 = (int)this + 0x244;
+        v78 = 3;
+        v71 = 0;
+        v68 = 0;
+        v29 = 0;
+        v204 = v164;
+        v205 = 1.0f;
+        v201 = 1.0f;
+        (*(float *)&v46) = 0.0f;
+        v209 = 0.0f;
+        ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(m_278, 583.0f, 344.0f, 57, (const EBox2 *)&g_7915fc_c, (const EVec4 *)&v208, (const EVec2 *)&v46, (const EVec2 *)&v205, 1.8e+02f, 0, 0, 0, (EBox2 *)&v122);
+        if (v204 > 0.0f && !Bool((int)(*(int *)(*(int *)(*(int *)(g_78bc20 + 0x88d8) + 4) + 16) > 0)) && !Bool((int)(*(int *)(*(int *)(*(int *)(g_78bc20 + 0x88dc) + 8) + 16) > 0))) {
+            ((List<S32> *)(*(int *)(g_78bc20 + 0x8c64) + 124))->AddS<32>(*(S32 *)&v122);
+        }
+    }
+    ((Unk *)&v200)->Func_00485280();
+    ((Unk *)&v200)->Func_00408960(0, 0);
+    Space<60>();
 }
 
 // EFigmentControlHandler::getCurrentSelectionUnZoomedPosition()

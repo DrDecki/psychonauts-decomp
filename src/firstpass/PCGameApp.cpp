@@ -173,6 +173,7 @@ struct V34_iii {
     virtual int Call(int, int);
 };
 
+extern "C" __declspec(dllimport) int __stdcall DeleteFileA(int);
 extern "C" __declspec(dllimport) int __stdcall FindClose(int);
 extern "C" __declspec(dllimport) int __stdcall FindFirstFileA(int, int);
 extern "C" __declspec(dllimport) int __stdcall FindNextFileA(int, int);
@@ -385,7 +386,7 @@ public:
     bool InControlHandler(CONTROL_HANDLER_TYPE);
     bool InitFrame();
     bool Shutdown();
-    bool StartUp(void *);
+    unsigned char StartUp(void *);
 };
 
 class PCGameApp : public Unk {
@@ -402,6 +403,7 @@ public:
     int UpdateInput(Input *input, Input *input2);
     bool InitInput(void *a0);
     void SetWindowActive(bool a0);
+    void DeleteSavedGamesDirectory(int a0);
     bool DeleteSaveGame(const char *str);
     unsigned char CreateSaveGame(const char *str, unsigned int a1, unsigned int a2, char *a3, int a4, bool a5);
     void HandleCommandLineArg(const char *str);
@@ -759,6 +761,47 @@ void Class_005356b0::Func_005356b0(int a0, unsigned char a1)
     switch (a0) {
     default:
         ;
+    }
+}
+
+// PCGameApp::DeleteSavedGamesDirectory(char const*)
+void PCGameApp::DeleteSavedGamesDirectory(int a0)
+{
+    S24 v92;
+    S60 v91;
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    S8 v26;
+    int v21;
+    S8 v11;
+    int v5;
+
+    if (*(char *)a0 && *(char *)(a0 + 1) == 58) {
+        v39 = strlen((const char *)*(int *)(g_781d90 + 12)) + 1;
+        v28 = strlen((const char *)a0);
+        if (v28 > v39 && *(char *)(a0 + v39 - 1) == 92) {
+            a0 = a0 + v39;
+        } else { return; }
+    } {
+        L_5357df:;
+        Func_0040a7c0((int)&v26, 0, "%s\\%s", *(int *)(g_781d90 + 12), a0);
+        ((Unk *)&v11)->Func_00484550(0, 0);
+        v59 = v21;
+        Func_005358a0((int)&v11, v59);
+        v45 = 0;
+        for (; (unsigned int)v45 < ((unsigned int)(*(int *)&v11) >> 5 & 0x7ffffff); v45 = v45 + 1) {
+            v70 = v45 * 12 + v5;
+            v83 = *(int *)(v70 + 8);
+            DeleteFileA(v83);
+        }
+        ((Unk *)&v11)->Func_00485280();
+        ((Unk *)&v11)->Func_00408960(0, 0);
+        ((Unk *)&v26)->Func_0040afb0();
+        ((Unk *)&v26)->Func_00408960(0, 0); return;
     }
 }
 

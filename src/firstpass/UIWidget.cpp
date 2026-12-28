@@ -640,6 +640,7 @@ public:
     void AddChild(EWidget *widget);
     void DrawSpriteInBox(unsigned int a0, const EBox2 &box2, const EVec4 &vec4, int a3, bool a4, float a5);
     void SetSpritePriority(unsigned int a0);
+    void ScaleBox(int a0, const EVec2 &vec2);
     void SetFontSize(const EVec2 &vec2);
     int DrawCurveyLine(const EVec2 &vec2, const EVec2 &vec2_2, const EVec4 &vec4, float a3);
     int DrawCurveyBox(EBox2 &box2, const EVec4 &vec4);
@@ -653,6 +654,9 @@ public:
     int SetSpritePriority(int);
     int SetVisible(int);
     void Part_00676860_1(int &v5, int &v11);
+    void Part_00677400_1(float &a100, float a101, float &a102, float a103, S8 a200);
+    void Is3_00677400(float &a, float &b, float c, float d);
+    void Add3_00677400(int v153, float &x, float &y);
 
     int m_0;
     char pad4[0x4];
@@ -1107,6 +1111,61 @@ void EWidget::SetSpritePriority(unsigned int a0)
         v11 = *(int *)(v26 + 8);
         ((EWidget *)v11)->SetSpritePriority(a0 + 1);
     }
+}
+
+inline void EWidget::Part_00677400_1(float &a100, float a101, float &a102, float a103, S8 a200)
+{
+    a100 = (*(float *)&a200) * a101;
+    a102 = *(float *)((int)&a200 + 4) * a103;
+}
+
+inline void EWidget::Is3_00677400(float &a, float &b, float c, float d)
+{
+    float v11;
+    float v5;
+    v11 = c;
+    v5 = d;
+    a = v11;
+    b = v5;
+}
+
+inline void EWidget::Add3_00677400(int v153, float &x, float &y)
+{
+    *(float *)v153 = *(float *)v153 + x;
+    *(float *)(v153 + 4) = *(float *)(v153 + 4) + y;
+}
+
+// EWidget::ScaleBox(EBox2&, EVec2 const&)
+void EWidget::ScaleBox(int a0, const EVec2 &vec2)
+{
+    float v240;
+    float v156;
+    float v152;
+    float v118;
+    float v114;
+    float v110;
+    float v67;
+    float v58;
+    float v56;
+    float v54;
+    float v48;
+    float v46;
+
+    v110 = KD(*(float *)(a0 + 12)) - *(float *)(a0 + 4);
+    *(int *)&v110 = *(int *)&v110 & 0x7fffffff;
+    v114 = v110;
+    v118 = KD(*(float *)(a0 + 8)) - *(float *)a0;
+    *(int *)&v118 = *(int *)&v118 & 0x7fffffff;
+    v152 = v118;
+    v48 = v152;
+    v46 = v114;
+    Part_00677400_1(v240, v48, v156, v46, *(S8 *)&vec2);
+    v67 = v240;
+    v58 = v156;
+    Is3_00677400(v56, v54, KD(v67) - v48, KD(v58) - v46);
+    *(float *)a0 = *(float *)a0 - v56;
+    *(float *)(a0 + 4) = *(float *)(a0 + 4) - v54;
+    Add3_00677400(a0 + 8, v56, v54);
 }
 
 // EWidget::SetFontSize(EVec2 const&)

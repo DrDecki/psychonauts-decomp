@@ -23,8 +23,10 @@ struct NV2_36 {
 // globals, named after their address
 extern S12 g_7952b8_v3;
 extern char g_7933e0_c;
+extern char g_795870_c;
 extern float g_78c9e0_f;
 extern int g_78bc20;
+extern int g_795868;
 
 // virtual functions of classes that are not known yet, the number is the slot in the vtable
 struct V4_b {
@@ -35,8 +37,12 @@ struct V4_b {
     virtual bool Call();
 };
 
+extern "C" __declspec(dllimport) int __stdcall TlsGetValue(int);
+
 // member functions of any class
 struct Unk {
+    int Func_00408d40(int);
+    int Func_00408db0();
     int Func_004136d0(int, int);
     int Func_004137f0(int, int);
     int Func_00438900(int);
@@ -49,6 +55,7 @@ struct Unk {
     int Func_0069ba90(int);
     int Func_0069bb70(int);
     int Func_0069f400(int);
+    int Func_0069fbf0(int, int);
     bool Func_006aaef0();
     int Func_006aaf30(int, int, int);
 };
@@ -59,16 +66,23 @@ int Func_00568a90(int, int, int);
 int Func_0056bf50(int);
 int Func_0056c0f0(int);
 int Func_0056d660(int);
+int Func_0056e710(int);
 int Func_0056ef20(int);
 int Func_0056f700(int);
 int Func_006aef20(int);
+int Func_006aef40(int, int);
 int Func_006af080(int, int);
 float Func_006af380(int, int);
 int Func_006af3d0(int, int);
+int Func_006af570(int, int);
 int Func_006af5c0(int);
 int Func_006af600(int, float);
 int Func_006af6a0(int, int);
 int Func_006af700(int, int);
+int Func_006afa10(int, int, int);
+int Func_006b0180(int, int);
+int Func_006ed06e(int, int, int);
+bool GetLuaTableParameter(lua_State *, const char *, int);
 int Lua_LSOToEntity(int, int, int, int);
 int Lua_LSOToMeshEntity(int, int, int);
 int Lua_LSOToScriptObject(int, int, int, int);
@@ -88,6 +102,7 @@ public:
 class ECameraPath : public Unk {
 public:
     int Init(ECameraWaypoint *, int, float, float, float);
+    int InitAndSubdivide(ECameraWaypoint *, int, float, float, float);
 };
 
 class ELogFile : public Unk {
@@ -98,6 +113,11 @@ public:
 };
 
 class EMat4 : public Unk {
+public:
+    int ToEuler(int);
+};
+
+class EQuat : public Unk {
 public:
     int ToEuler(int);
 };
@@ -285,6 +305,136 @@ int Func_0056d660(int a0)
     v26 = ((GameApp *)g_78bc20)->GetCurrentCamera();
     ((ECamera *)v26)->SetIdealAzimuth(v5);
     return 0;
+}
+
+struct Lk56e710 { int m[3]; ~Lk56e710() { ((Unk *)this)->Func_00408db0(); } };
+
+inline void SetQ_0056e710(int q, float &v153, float &v117, float &v113, float &v94)
+{
+    v153 = *(float *)q;
+    v117 = *(float *)(q + 4);
+    v113 = *(float *)(q + 8);
+    v94 = *(float *)(q + 12);
+}
+
+struct V3P_0056e710 { float x, y, z; V3P_0056e710(int p) { In(*(float *)(p + 84), *(float *)(p + 100), *(float *)(p + 116)); } void In(float a, float b, float c) { x = a; y = b; z = c; } };
+
+struct Kn36_0056e710 { Kn36_0056e710() {} void *operator new[](size_t size, Heap *heap) { Space<8>(); return (void *)heap->Func_00408ca0(size, 0); } Vec0 v0; Vec0 v1; char m[12]; };
+
+// CreateCameraPath_impl
+int Func_0056e710(int a0)
+{
+    float v240;
+    float v156;
+    float v152;
+    float v118;
+    int v114;
+    int v110;
+    int v67;
+    int v58;
+    float v185;
+    float v181;
+    float v137;
+    int v133;
+    int v31;
+    unsigned char v25;
+    int v12;
+    int v7;
+
+    v12 = Func_006aef20(a0);  // lua_gettop
+    if (!_lh_checkArgs((lua_State *)a0, 4, 5)) {
+        return 0;
+    }
+    if (Func_006af080(a0, 1) != 4) {  // lua_type
+        Func_006af5c0(a0);  // lua_pushnil
+        return 1;
+    }
+    v181 = Lua_ToNumberStrict(a0, 2, 0);
+    v137 = Lua_ToNumberStrict(a0, 3, 0);
+    v185 = Lua_ToNumberStrict(a0, 4, 0);
+    v25 = (unsigned char)(v12 >= 5 ? (Lua_ToNumberStrict(a0, 5, 1) != 0.0f) ? 1 : 0 : 0);
+    v31 = Func_006b0180(a0, 1);  // lua_getn
+    if (v31 == 0) {
+        Func_006af5c0(a0);  // lua_pushnil
+        return 1;
+    }
+    v67 = 0;
+    Func_006afa10(a0, 1, 0);  // lua_rawgeti
+    if (Func_006af080(a0, -1) == 1) {  // lua_type
+        v67 = 1;
+    } else {
+        v31 = v31 + 1;
+        v67 = 0;
+    }
+    Func_006aef40(a0, -2);  // lua_settop
+    Lk56e710 v88;
+    ((Unk *)&v88)->Func_00408d40(CurHeap());
+    Space<4>();
+    v58 = (int)new ((Heap *)CurHeap()) Kn36_0056e710[v31];
+    Func_006ed06e(v58, 0, v31 * 36);  // msvcr90.dll!memset
+    v110 = 0;
+    for (; v110 < v31; v110 = v110 + 1) {
+        Func_006afa10(a0, 1, v110 + v67);  // lua_rawgeti
+        if (Func_006af080(a0, -1) == 1) {  // lua_type
+            Func_006aef40(a0, -2);  // lua_settop
+            delete (FR *)(v58);
+            Func_006af5c0(a0);  // lua_pushnil
+            return 1;
+        }
+        if (GetLuaTableParameter((lua_State *)a0, "xpos", v110)) {
+            *(float *)(v58 + v110 * 36) = Func_006af380(a0, -1);  // lua_tonumber
+        }
+        Func_006aef40(a0, -2);  // lua_settop
+        if (GetLuaTableParameter((lua_State *)a0, "ypos", v110)) {
+            *(float *)(v58 + v110 * 36 + 4) = Func_006af380(a0, -1);  // lua_tonumber
+        }
+        Func_006aef40(a0, -2);  // lua_settop
+        if (GetLuaTableParameter((lua_State *)a0, "zpos", v110)) {
+            *(float *)(v58 + v110 * 36 + 8) = Func_006af380(a0, -1);  // lua_tonumber
+        }
+        Func_006aef40(a0, -2);  // lua_settop
+        if (GetLuaTableParameter((lua_State *)a0, "xang", v110)) {
+            *(float *)(v58 + v110 * 36 + 12) = Func_006af380(a0, -1);  // lua_tonumber
+        }
+        Func_006aef40(a0, -2);  // lua_settop
+        if (GetLuaTableParameter((lua_State *)a0, "yang", v110)) {
+            *(float *)(v58 + v110 * 36 + 16) = Func_006af380(a0, -1);  // lua_tonumber
+        }
+        Func_006aef40(a0, -2);  // lua_settop
+        if (GetLuaTableParameter((lua_State *)a0, "zang", v110)) {
+            *(float *)(v58 + v110 * 36 + 20) = Func_006af380(a0, -1);  // lua_tonumber
+        }
+        Func_006aef40(a0, -2);  // lua_settop
+        if (GetLuaTableParameter((lua_State *)a0, "field_of_view", v110)) {
+            *(float *)(v58 + v110 * 36 + 24) = Func_006af380(a0, -1);  // lua_tonumber
+        }
+        Func_006aef40(a0, -2);  // lua_settop
+        if (GetLuaTableParameter((lua_State *)a0, "locator", v110)) {
+            v114 = Func_006af570(a0, -1);  // lua_topointer
+            if (v114 != 0) {
+                *(S12 *)(v110 * 36 + v58) = *(S12 *)Func_00568a90((int)&Tm<12>(), a0, v114);
+            }
+        }
+        Func_006aef40(a0, -2);  // lua_settop
+        Func_006aef40(a0, -2);  // lua_settop
+        if (v25) {
+            ((Unk *)&v240)->Func_0069f400((int)&((S36 *)(v58 + 12))[v110]);
+            Space<8>();
+            SetQ_0056e710(((Unk *)&v240)->Func_0069fbf0((int)&Tm<16>(), (int)&V3P_0056e710(((GameApp *)g_78bc20)->GetCurrentCamera())), v240, v156, v152, v118);
+            *(S12 *)(int)&((S36 *)(v58 + 12))[v110] = *(S12 *)((EQuat *)&v240)->ToEuler((int)&Tm<12>());
+        }
+    }
+    v133 = ((Unk *)*(int *)(g_78bc20 + 0x8f9c))->Func_00546ef0();
+    if (v133 == 0) {
+        delete (FR *)(v58);
+        Func_006af5c0(a0);  // lua_pushnil
+        return 1;
+    }
+    v7 = ((Unk *)*(int *)(g_78bc20 + 0x8f9c))->Func_004d4ab0(v133);
+    ((ECameraPath *)v7)->InitAndSubdivide((ECameraWaypoint *)v58, v31, v181, v137, v185);
+    Func_006af700(a0, v133);  // lua_pushid
+    Space<16>();
+    return 1;
 }
 
 // LoadCameraPath_impl

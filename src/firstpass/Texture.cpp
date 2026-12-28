@@ -2649,6 +2649,45 @@ void Func_00689590()
 {
 }
 
+int Func_006895a0(int a0)
+{
+    switch ((unsigned int)*(int *)(a0 + 80)) {
+        case 0x31545844:
+        return 9;
+            case 0x32545844:
+                case 0x33545844:
+                    return 10;
+                    case 0x34545844:
+                        case 0x35545844:
+                        return 11;
+                    }
+    if (*(int *)(a0 + 76) == 65 && *(int *)(a0 + 84) == 32 && *(int *)(a0 + 100) == -0x1000000) {
+        return 0;
+    }
+    if (*(int *)(a0 + 76) == 64 && *(int *)(a0 + 84) == 24) {
+        return 1;
+    }
+    if (*(int *)(a0 + 76) == 65 && *(int *)(a0 + 84) == 16 && *(int *)(a0 + 100) == 0x8000) {
+        return 3;
+    }
+    if (*(int *)(a0 + 76) == 65 && *(int *)(a0 + 84) == 16 && *(int *)(a0 + 100) == 0xf000) {
+        return 2;
+    }
+    if (*(int *)(a0 + 76) == 64 && *(int *)(a0 + 84) == 16 && *(int *)(a0 + 92) == 0x7e0) {
+        return 5;
+    }
+    if (*(int *)(a0 + 76) == 2 && *(int *)(a0 + 84) == 8) {
+        return 7;
+    }
+    if (*(int *)(a0 + 76) == 0x80000 && *(int *)(a0 + 84) == 16) {
+        return 12;
+    }
+    if (*(int *)(a0 + 76) == 32 && *(int *)(a0 + 84) == 8 && *(int *)(a0 + 100) == 0) {
+        return 14;
+    }
+    return -1;
+}
+
 int Class_0067a9e0::Func_00689720()
 {
     int v21;
