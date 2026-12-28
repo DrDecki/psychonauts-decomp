@@ -10,6 +10,7 @@ struct S32 { int m[8]; };
 struct S36 { int m[9]; };
 struct S48 { int m[12]; };
 struct S256 { int m[64]; };
+struct S304 { int m[76]; };
 struct S2048 { int m[512]; };
 
 // globals, named after their address
@@ -190,6 +191,30 @@ struct V20_i {
     virtual void v18();
     virtual void v19();
     virtual int Call();
+};
+struct V21_iii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual void v19();
+    virtual void v20();
+    virtual int Call(int, int);
 };
 struct V22_i {
     virtual void v0();
@@ -2312,11 +2337,14 @@ struct V149_iif {
 };
 
 extern "C" __declspec(dllimport) int __stdcall FreeLibrary(int);
+extern "C" __declspec(dllimport) int __stdcall GetProcAddress(int, const char *);
+extern "C" __declspec(dllimport) int __stdcall LoadLibraryA(const char *);
 
 // member functions of any class
 struct Unk {
     int Func_00401e20(int, int);
     int Func_00408960(int, int);
+    int Func_00408bc0(int, int, int);
     float Func_00422a10();
     int Func_006635c0(int, int);
     unsigned char Func_0068a9c0();
@@ -2366,13 +2394,17 @@ struct Unk {
     int Func_006904a0(int);
     int Func_006904d0(const char *, int, int, int);
     int Func_006905a0();
+    int Func_00690640();
     int Func_00690810(int);
     int Func_006908c0(int);
+    int Func_006908f0(int);
     int Func_00690920(const char *, int, int, int);
     int Func_006909f0();
+    int Func_00690a90();
     int Func_00690c60(int);
     int Func_00690d10(int);
     int Func_00690d40(int);
+    int Func_00690d80(int);
     int Func_00690db0(const char *, int, int, int);
     int Func_00690e80();
     int Func_006910f0(int);
@@ -2400,6 +2432,7 @@ int Func_0068a680();
 int Func_0068ffe0();
 int Func_006900b0();
 void Func_006900c0();
+int Func_006a6e50(int, int);
 int Func_006a6f20(int);
 int Func_006ecd7e(int);
 int Func_006ecd84(int, int);
@@ -2544,7 +2577,9 @@ public:
     int GetOpenALDeviceVoiceCount(unsigned char a0);
     void OpenISACT(bool a0);
     void CloseISACT();
+    int RegisterMemoryWaveBank(const char *str, bool a1);
     void UnregisterWaveBank(unsigned int a0);
+    int LoadSoundBank(const char *str, bool a1);
     void DeleteSoundBank(unsigned int a0);
     void PurgeBanks(const char *str, const char *str2, bool a2);
     void DeleteSoundCue(unsigned int a0);
@@ -2607,12 +2642,13 @@ public:
     void stopAllBySource_0068ee50(ESoundSource *soundSource, int a1);
     void stopAllByCue(unsigned int a0, bool a1);
     int GetSoundBank(unsigned int a0);
+    bool InitOpenAL();
     int GetNumOpenALDeviceStrings();
     int GetOpenALDeviceString(unsigned int a0);
     int DebugDumpSounds(int a0);
     int GetOpenALDeviceVoiceCount(const char *);
-    bool InitOpenAL();
     int OpenISACT(int);
+    int isactLoadSampleBank(int, int, int, int);
     int stopAllBySource_0068ee10(int, int);
     int stopAllBySource_0068ee50(int, int);
 
@@ -2646,7 +2682,7 @@ public:
     int m_484;
     int m_488;
     int m_48c;
-    char pad490[0x4];
+    int m_490;
     int m_494;
     int m_498;
     int m_49c;
@@ -3098,6 +3134,57 @@ void EISACTSoundManager::CloseISACT()
     }
 }
 
+// EISACTSoundManager::RegisterMemoryWaveBank(char const*, bool)
+int EISACTSoundManager::RegisterMemoryWaveBank(const char *str, bool a1)
+{
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    S304 v21;
+    int v11;
+    int v5;
+
+    if (!((V18_b *)this)->Call()) {
+        return 0;
+    }
+    strcpy((char *)(int)&v21, (const char *)str);
+    Func_006a6f20((int)&v21);
+    v26 = strlen((const char *)(int)&v21);
+    v45 = 0;
+    for (; v45 < v26; v45 = v45 + 1) {
+        if (((char *)&v21)[v45] == 92) {
+            ((unsigned char *)&v21)[v45] = 47;
+        }
+    }
+    v59 = 0;
+    for (; v59 <= *(int *)(m_18 + 20); v59 = v59 + 1, v28 = v28 + 16) {
+        v28 = Elem<24, 16>(m_18, v59);
+        if (!Bool((int)(*(int *)v28 != 0))) {
+            continue;
+        }
+        if (strcmp((const char *)(&v21), (const char *)(*(int *)(v28 + 4))) == 0) {
+            return *(int *)v28;
+        }
+    }
+    v39 = isactLoadSampleBank((int)&v21, 0, 150, 0);
+    if (v39 == -1) {
+        return 0;
+    }
+    v5 = ((Unk *)m_18)->Func_00690640();
+    if (v5 == 0) {
+        Func_0068ec60(v39);
+        return 0;
+    }
+    v28 = ((Unk *)m_18)->Func_006908f0(v5);
+    *(int *)(v28 + 8) = v39;
+    *(unsigned char *)(v28 + 12) = 0;
+    *(int *)(v28 + 4) = Func_006a6e50((int)&v21, 26);  // StrDup
+    *(unsigned char *)(v28 + 13) = a1;
+    return v5;
+}
+
 // EISACTSoundManager::UnregisterWaveBank(unsigned int)
 void EISACTSoundManager::UnregisterWaveBank(unsigned int a0)
 {
@@ -3105,6 +3192,59 @@ void EISACTSoundManager::UnregisterWaveBank(unsigned int a0)
         return;
     }
     ((Unk *)m_18)->Func_006908c0(a0);
+}
+
+// EISACTSoundManager::LoadSoundBank(char const*, bool)
+int EISACTSoundManager::LoadSoundBank(const char *str, bool a1)
+{
+    int v59;
+    int v45;
+    int v39;
+    S304 v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    if (!((V18_b *)this)->Call()) {
+        return 0;
+    }
+    strcpy((char *)(int)&v28, (const char *)str);
+    UNUSED((double)(1));
+    Func_006a6f20((int)&v28);
+    v39 = strlen((const char *)(int)&v28);
+    v45 = 0;
+    for (; v45 < v39; v45 = v45 + 1) {
+        if (((char *)&v28)[v45] == 92) {
+            ((unsigned char *)&v28)[v45] = 47;
+        }
+    }
+    v59 = 0;
+    for (; v59 <= *(int *)(m_1c + 20); v59 = v59 + 1, v5 = v5 + 16) {
+        v5 = Elem<24, 16>(m_1c, v59);
+        if (!Bool((int)(*(int *)v5 != 0))) {
+            continue;
+        }
+        if (strcmp((const char *)(&v28), (const char *)(*(int *)(v5 + 8))) == 0) {
+            return *(int *)v5;
+        }
+    }
+    if (((V21_iii *)g_7932f8)->Call((int)&v21, (int)str)) {
+        return 0;
+    }
+    v11 = ((Unk *)m_1c)->Func_00690a90();
+    if (v11 == 0) {
+        return 0;
+    }
+    v5 = ((Unk *)m_1c)->Func_00690d80(v11);
+    *(int *)(v5 + 4) = v21;
+    *(int *)(v5 + 8) = Func_006a6e50((int)&v28, 26);  // StrDup
+    *(unsigned char *)(v5 + 12) = a1;
+    if ((int)strstr((const char *)(int)&v28, "music")) {
+        *(unsigned char *)(v5 + 13) = 1;
+    }
+    Func_0068ecf0();
+    return v11;
 }
 
 // EISACTSoundManager::DeleteSoundBank(unsigned int)
@@ -4266,6 +4406,89 @@ int EISACTSoundManager::GetSoundBank(unsigned int a0)
 
     v5 = ((Unk *)m_1c)->Func_00690d40(a0);
     return v5;
+}
+
+// EISACTSoundManager::InitOpenAL()
+bool EISACTSoundManager::InitOpenAL()
+{
+    int v8;
+    S8 v157;
+    int v153;
+    int v117;
+    int v113;
+    S8 v94;
+    int v93;
+    int v92;
+    int v91;
+    S8 v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    m_4a0 = LoadLibraryA("OpenAL32.dll");
+    if (m_4a0 == 0) {
+        return false;
+    }
+    m_48c = GetProcAddress(m_4a0, "alcGetString");
+    m_478 = GetProcAddress(m_4a0, "alcOpenDevice");
+    m_47c = GetProcAddress(m_4a0, "alcCloseDevice");
+    m_480 = GetProcAddress(m_4a0, "alcCreateContext");
+    m_484 = GetProcAddress(m_4a0, "alcDestroyContext");
+    m_488 = GetProcAddress(m_4a0, "alcMakeContextCurrent");
+    m_490 = GetProcAddress(m_4a0, "alIsExtensionPresent");
+    m_494 = GetProcAddress(m_4a0, "alGenSources");
+    m_498 = GetProcAddress(m_4a0, "alDeleteSources");
+    m_49c = GetProcAddress(m_4a0, "alGetError");
+    v5 = ((int (*)(int, int))m_48c)(0, 0x1005);
+    if (v5 != 0) {
+        while (strlen((const char *)v5)) {
+            v28 = Func_006a6e50(v5, 26);  // StrDup
+            v91 = (int)this + 0x4a4;
+            v59 = ((Unk *)v91)->Func_00408bc0(4, 1, 0);
+            v70 = *(int *)(v91 + 8) + v59 * 4;
+            v70 != 0 ? (*(int *)v70 = v28, v70) : 0;
+            v5 = v5 + strlen((const char *)v5) + 1;
+        }
+    } else {
+        v5 = ((int (*)(int, int))m_48c)(0, 0x1004);
+        if (v5 != 0) {
+            v39 = Func_006a6e50(v5, 26);  // StrDup
+            v113 = (int)this + 0x4a4;
+            v92 = ((Unk *)v113)->Func_00408bc0(4, 1, 0);
+            v93 = *(int *)(v113 + 8) + v92 * 4;
+            v93 != 0 ? (*(int *)v93 = v39, v93) : 0;
+        }
+    }
+    if (!((unsigned int)m_4a4 >> 5 & 0x7ffffff)) {
+        v11 = ((int (*)(int))m_478)(0);
+        if (v11 != 0) {
+            v21 = ((int (*)(int, int))m_480)(v11, 0);
+            if (v21 != 0) {
+                ((int (*)(int))m_488)(v21);
+                v5 = ((int (*)(int, int))m_48c)(v11, 0x1005);
+                if (v5 != 0) {
+                    v45 = Func_006a6e50(v5, 26);  // StrDup
+                    v8 = (int)this + 0x4a4;
+                    v117 = ((Unk *)v8)->Func_00408bc0(4, 1, 0);
+                    v153 = *(int *)(v8 + 8) + v117 * 4;
+                    v153 != 0 ? (*(int *)v153 = v45, v153) : 0;
+                }
+                ((int (*)(int))m_488)(0);
+                ((int (*)(int))m_484)(v21);
+            }
+            ((int (*)(int))m_47c)(v11);
+        }
+    }
+    v26 = 0;
+    for (; (unsigned int)v26 < ((unsigned int)m_4a4 >> 5 & 0x7ffffff); v26 = v26 + 1) {
+    }
+    return true;
 }
 
 // EISACTSoundManager::GetNumOpenALDeviceStrings()

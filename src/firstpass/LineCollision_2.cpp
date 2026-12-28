@@ -17,6 +17,7 @@ struct Unk {
     int Func_00433b50(int, int);
 };
 
+float Func_00401850(int, int);
 int Func_00434b70(int);
 int Func_006aef20(int);
 int Lua_LSOToEntity(int, int, int, int);
@@ -40,8 +41,19 @@ public:
 
 class ELineCollision : public Unk {
 public:
+    void GetDistances(float a0, int a1, int a2);
     int AddSkip(unsigned int);
     int ParametricToSegment(float, float &, unsigned int *);
+
+    char pad0[0xbc];
+    int m_bc;
+    char padc0[0x4];
+    int m_c4;
+    char padc8[0x18];
+    int m_e0;
+    char pade4[0x4];
+    int m_e8;
+    int m_ec;
 };
 
 int Class_00431500::Func_00432a00(int a0, float a1)
@@ -133,6 +145,80 @@ int Class_00431500::Func_00432ca0(int a0, float a1)
     v28 = *(int *)(v26 + 16);
     ((Unk *)(v28 + 16))->Func_004137f0(a0, v21);
     return a0;
+}
+
+// ELineCollision::GetDistances(float, float&, float&) const
+void ELineCollision::GetDistances(float a0, int a1, int a2)
+{
+    float v19;
+    int v8;
+    float v157;
+    float v153;
+    float v117;
+    int v113;
+    int v94;
+    float v93;
+    float v92;
+    int v91;
+    int v83;
+    float v70;
+    float v59;
+    float v45;
+    int v39;
+    int v28;
+    float v26;
+    float v21;
+    int v11;
+    int v5;
+
+    switch (m_ec) {
+    case 1:
+    case 2:
+        v11 = ParametricToSegment(a0, *(float *)&v21, 0);
+        *(float *)a1 = 0.0f;
+        *(float *)a2 = 0.0f;
+        v5 = 0;
+        v5 = 0;
+        for (; (unsigned int)v5 < v11; v5 = v5 + 1) {
+            v28 = (v5 + 1) * 12 + m_c4;
+            v39 = v5 * 12 + m_c4;
+            v45 = Func_00401850(v39, v28);
+            __asm { fld v45
+            fsqrt
+            fstp v45 }
+            v59 = v45;
+            v70 = v59;
+            *(float *)a1 = *(float *)a1 + v70;
+        }
+        v83 = (v5 + 1) * 12 + m_c4;
+        v91 = v5 * 12 + m_c4;
+        v92 = Func_00401850(v91, v83);
+        __asm { fld v92
+        fsqrt
+        fstp v92 }
+        v93 = v92;
+        v26 = v93;
+        *(float *)a1 = v21 * v26 + *(float *)a1;
+        *(float *)a2 = (1.0f - v21) * v26 + *(float *)a2;
+        v5 = v5 + 1;
+        for (; (unsigned int)v5 < ((unsigned int)m_bc >> 5 & 0x7ffffff) - 1; v5 = v5 + 1) {
+            v94 = (v5 + 1) * 12 + m_c4;
+            v113 = v5 * 12 + m_c4;
+            v117 = Func_00401850(v113, v94);
+            __asm { fld v117
+            fsqrt
+            fstp v117 }
+            v153 = v117;
+            v157 = v153;
+            *(float *)a2 = *(float *)a2 + v157;
+        }
+        return;
+    case 3:
+        *(float *)a1 = a0;
+        v8 = (unsigned int)m_e0 >> 5 & 0x7ffffff;
+        v19 = ((float *)(m_e8 + -4))[v8];
+        *(float *)a2 = v19 - a0;
+    }
 }
 
 // Spline_AddSkip_impl

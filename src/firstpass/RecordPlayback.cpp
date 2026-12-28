@@ -4,10 +4,12 @@
 
 struct S8 { int m[2]; };
 struct S12 { int m[3]; };
+struct S24 { int m[6]; };
 struct S248 { int m[62]; };
 struct S256 { int m[64]; };
 
 // globals, named after their address
+extern char g_703630_c;
 extern char g_703640_c;
 extern char g_703650_c;
 extern char g_705284_c;
@@ -47,6 +49,7 @@ struct V3_iii {
 
 // member functions of any class
 struct Unk {
+    int Func_0040aeb0(int, int);
     float Func_004134e0();
     int Func_004ffa40(int, int);
     int Func_0054d3c0();
@@ -81,6 +84,7 @@ public:
 
 class EFileStream : public Unk {
 public:
+    int Construct(EFile *, EStreamType, EAutoCloseTag);
     int Destruct();
 };
 
@@ -120,6 +124,7 @@ public:
     void RecordArbitrary(unsigned char *a0, int a1);
     void PlaybackArbitrary(unsigned char *a0, int a1);
     void Record(const Input &input, int a1);
+    void Playback(Input *input, float *a1);
     void StopRecording();
     void StopPlayback();
     void xtraRecord(unsigned char *a0, int a1);
@@ -663,6 +668,63 @@ int Func_0054d620(int a0, int a1)
         ((V2_iii *)a0)->Call(a1, 4);
     }
     return a0;
+}
+
+// ERecordPlayback::Playback(Input*, float*)
+void ERecordPlayback::Playback(Input *input, float *a1)
+{
+    float v94;
+    S8 v93;
+    int v92;
+    float v91;
+    S8 v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    S12 v26;
+    S12 v21;
+    S24 v11;
+    float v5;
+
+    v28 = m_120;
+    if (!((unsigned int)((V2_iii *)v28)->Call((int)a1, K(4) * K(1)) >> 2)) {
+        m_15 = 1;
+    }
+    if (m_15 == 1) {
+        Func_0054d3c0();  // ERecordPlayback::Close()
+        m_1a = 0;
+        m_15 = 0;
+        if (m_17) {
+            v39 = *(int *)(*(int *)(g_78bc20 + 0x8c64) + 0x1cc);
+            *(unsigned char *)(v39 + 0x132) = 1;
+            ((GameApp *)g_78bc20)->ReturnToStartMenu();
+            m_17 = 0;
+        }
+        return;
+    }
+    v45 = m_120;
+    ((EFileStream *)&v11)->Construct((EFile *)v45, (EStreamType)0, (EAutoCloseTag)0);
+    (*(int *)&v11) = (int)&g_703630_c;
+    (((Unk *)&v11)->**(int (Unk::**)(int, int))&*(int *)((*(int *)&v11) + 8))((int)input, 128);
+    ((Unk *)&v11)->Func_0040aeb0((int)&v5, 4);  // EFileReader::ReadBytes
+    v59 = *(int *)(g_78bc20 + 0x818c);
+    v70 = *(int *)(v59 + 16);
+    *(S12 *)&v21 = *(S12 *)(v70 + 64);
+    v5 = v5 - ((Unk *)&v21)->Func_004134e0();  // EVec3::Length
+    v91 = v5;
+    *(int *)&v91 = *(int *)&v91 & 0x7fffffff;
+    UNUSED(v91 < 0.1f);
+    UNUSED(K(1));
+    ((Unk *)&v11)->Func_0040aeb0((int)&v5, 4);  // EFileReader::ReadBytes
+    v92 = ((GameApp *)g_78bc20)->GetCurrentCamera();
+    *(S12 *)&v26 = *(S12 *)(v92 + 8);
+    v5 = v5 - ((Unk *)&v26)->Func_004134e0();  // EVec3::Length
+    v94 = v5;
+    *(int *)&v94 = *(int *)&v94 & 0x7fffffff;
+    UNUSED(v94 < 0.1f);
+    ((EFileStream *)&v11)->Destruct();
 }
 
 void Class_0054d820::Func_0054d820(unsigned char a0)

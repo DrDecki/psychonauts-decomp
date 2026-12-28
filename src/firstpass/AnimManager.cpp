@@ -8,6 +8,7 @@ struct S16 { int m[4]; };
 struct S24 { int m[6]; };
 struct S48 { int m[12]; };
 struct S52 { int m[13]; };
+struct S264 { int m[66]; };
 
 // globals, named after their address
 extern char g_703650_c;
@@ -98,6 +99,7 @@ public:
     static bool Destroy();
     int Construct(unsigned int a0);
     int Destruct();
+    void ReadPackFile(EFileReader &fileReader, bool a1);
     void onEndLevel();
     int SetCacheSize(unsigned int a0);
     int LoadEventAnim(EFileReader &fileReader, unsigned int a1);
@@ -123,6 +125,11 @@ public:
     int m_30;
 };
 
+class EBlendAnimManager : public Unk {
+public:
+    int getBlendAnimNoCache(EFileReader &, unsigned int, const char *);
+};
+
 class EEventAnim : public Unk {
 public:
     int Construct();
@@ -144,9 +151,11 @@ class EHashBase : public Unk {
 public:
     int Construct(EMemType);
     int Destruct();
+    int Find(const char *, void *);
     int Remove(const char *, void *);
     int RemoveAll();
     int RemoveFromBucket(unsigned int, unsigned int);
+    int Set(const char *, void *);
 };
 
 class EQueuedReloadAnim : public Unk {
@@ -158,15 +167,18 @@ public:
 
 class ESkelAnimShared : public Unk {
 public:
+    int Construct();
     int Destruct();
     int DiscardData();
     int GetRefCount();
+    int InitAsStub(const char *, EFileReader &);
 };
 
 class EStream : public Unk {
 public:
     int Func_0040ab00();
     int Func_0040ab10(int a0);
+    int StreamString_2b(char *, int);
 
     int m_0;
 };
@@ -251,6 +263,54 @@ int EAnimManager::Destruct()
     ((EHashBase *)((int)this + 12))->Destruct();
     Space<52>();
     return Func_0040a9f0();  // EAnimManager::Get()
+}
+
+// EAnimManager::ReadPackFile(EFileReader&, bool)
+void EAnimManager::ReadPackFile(EFileReader &fileReader, bool a1)
+{
+    int v91;
+    int v83;
+    int v70;
+    S264 v59;
+    int v45;
+    int v39;
+    S264 v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    ((Unk *)&fileReader)->Func_0040aeb0((int)&v11, 4);  // EFileReader::ReadBytes
+    ((Unk *)&fileReader)->Func_0040aeb0((int)&v5, 4);  // EFileReader::ReadBytes
+    v21 = 0;
+    for (; (unsigned int)v21 < v5; v21 = v21 + 1) {
+        v39 = 0;
+        ((Unk *)&fileReader)->Func_0040aeb0((int)&v11, 4);  // EFileReader::ReadBytes
+        ((EStream *)&fileReader)->StreamString_2b((char *)&v59, 0x104);
+        Func_004097e0((int)&v28, (int)&v59);
+        v91 = (int)_aligned_malloc(108, 16);
+        v39 = v91 != 0 ? ((ESkelAnimShared *)v91)->Construct() : 0;
+        ((ESkelAnimShared *)v39)->InitAsStub((const char *)&v28, fileReader);
+        ((Bits8<0, 1> *)&*(unsigned char *)(v39 + 104))->v = a1;
+        ((Bits8<1, 1> *)&*(unsigned char *)(v39 + 104))->v = 1;
+        Func_0040a490(Slot(*(int *)(v39 + 32)));  // EAnimManager::AdjustMemoryUsage(int)
+        ((Unk *)&fileReader)->Func_0040aeb0((int)&v11, 4);  // EFileReader::ReadBytes
+        if (v11 == 0x65766e74) {
+            ((Unk *)&fileReader)->Func_0040aeb0((int)&v70, 4);  // EFileReader::ReadBytes
+            *(int *)(v39 + 88) = LoadEventAnim(fileReader, v70);
+            ((Unk *)&fileReader)->Func_0040aeb0((int)&v11, 4);  // EFileReader::ReadBytes
+        }
+        if (v11 == 0x626c6e64) {
+            ((Unk *)&fileReader)->Func_0040aeb0((int)&v83, 4);  // EFileReader::ReadBytes
+            *(int *)(v39 + 92) = ((EBlendAnimManager *)*(int *)(g_78bc20 + 16))->getBlendAnimNoCache(fileReader, v83, (const char *)(Slot(*(int *)(v39 + 24))));
+            ((Unk *)&fileReader)->Func_0040aeb0((int)&v11, 4);  // EFileReader::ReadBytes
+        }
+        if (((EHashBase *)((int)this + 12))->Find((const char *)&v28, 0)) {
+            delete (D_00496050 *)v39;
+        } else {
+            ((EHashBase *)((int)this + 12))->Set((const char *)&v28, (void *)v39);
+        }
+    }
 }
 
 void Func_004097e0(int a0, int a1)

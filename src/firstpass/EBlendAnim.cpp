@@ -3,6 +3,7 @@
 #include "firstpass.h"
 
 struct S8 { int m[2]; };
+struct S12 { int m[3]; };
 struct S24 { int m[6]; };
 struct S256 { int m[64]; };
 
@@ -25,6 +26,7 @@ extern char g_703650_c;
 extern char g_705284_c;
 extern float g_7055c0_f;
 extern int g_781d90;
+extern int g_786c24;
 extern int g_78bc20;
 
 struct D_0048bc10 {
@@ -47,6 +49,7 @@ struct Unk {
     int Func_0048d330();
     void Func_0048d360();
     int Func_0048d3b0(int);
+    float Func_0048d420(float, int);
 };
 
 class Class_0048bcf0 : public Unk {
@@ -94,6 +97,8 @@ class EBlendAnim : public Unk {
 public:
     void update(float a0);
     void updateBlend(float a0);
+    int getBlendWeights();
+    int getBlendWeightsInterpolated(float a0);
     void dynamicBind(const EBlendShape &blendShape);
     void quickBind(const EBlendShapeController &blendShapeController);
     void SetAutoBlend(bool a0, float a1);
@@ -126,6 +131,7 @@ class EBlendAnimChannel : public Unk {
 public:
     int createSamples(unsigned int);
     int loadFromMemory(EMemFile &);
+    float valueInterpolated(float, int);
     int writeToFile(EStream &);
 };
 
@@ -441,6 +447,76 @@ void EBlendAnim::updateBlend(float a0)
         m_10e = 1;
         m_10c = 0;
     }
+}
+
+// EBlendAnim::getBlendWeights()
+int EBlendAnim::getBlendWeights()
+{
+    int v45;
+    float v39;
+    int v28;
+    float v26;
+    int v21;
+    int v11;
+    int v5;
+
+    Func_0048d310();
+    if (m_104 == m_108) {
+        return (int)this + 4;
+    }
+    m_108 = m_104;
+    g_786c24 = g_786c24 + 1;
+    v5 = 0;
+    for (; (unsigned int)v5 < 64; v5 = v5 + 1) {
+        ((float *)((int)this + 4))[v5] = 0.0f;
+    } UNUSED(K(1)); UNUSED(K(1));
+    if (*(int *)(m_0 + 4) != 0 && *(int *)m_0 != 0) {
+        if (m_104 >= *(float *)(m_0 + 8) && !m_10d && m_11c == 0) {
+            m_10e = 1;
+            m_10c = 0;
+            return (int)this + 4;
+        }
+        if (!m_112) {
+            return (int)this + 4;
+        }
+        v11 = 0;
+        for (; (unsigned int)v11 < *(int *)m_0; v11 = v11 + 1) {
+            v21 = ((int *)m_120)[v11];
+            if (v21 != -1) {
+                if (m_11c != 0) {
+                    v28 = *(int *)(*(int *)(m_0 + 4) + v11 * 12 + 4);
+                    v26 = (float)(v28 - 1) * m_104 / (float)v28;
+                    ((float *)((int)this + 4))[v21] = ((Unk *)(int)&((S12 *)*(int *)(m_0 + 4))[v11])->Func_0048d420(v26, 1) * m_118;
+                } else {
+                    v45 = *(int *)(*(int *)(m_0 + 4) + v11 * 12 + 4);
+                    v39 = (float)(v45 - 1) * m_104 / (float)v45;
+                    ((float *)((int)this + 4))[v21] = ((Unk *)(int)&((S12 *)*(int *)(m_0 + 4))[v11])->Func_0048d420(v39, m_10d) * m_118;
+                }
+            }
+        }
+    }
+    return (int)this + 4;
+}
+
+// EBlendAnim::getBlendWeightsInterpolated(float)
+int EBlendAnim::getBlendWeightsInterpolated(float a0)
+{
+    int v11;
+    int v5;
+
+    Func_0048d310();
+    if (*(int *)(m_0 + 4) != 0) {
+        v5 = 0;
+        for (; (unsigned int)v5 < *(int *)m_0; v5 = v5 + 1) {
+            v11 = ((int *)m_120)[v5];
+            UNUSED(K(1));
+            if (v11 != -1) {
+                UNUSED(this);
+                ((float *)((int)this + 4))[v11] = ((EBlendAnimChannel *)(int)&((S12 *)*(int *)(m_0 + 4))[v5])->valueInterpolated(a0, 1);
+            }
+        }
+    }
+    return (int)this + 4;
 }
 
 // EBlendAnim::dynamicBind(EBlendShape const&)

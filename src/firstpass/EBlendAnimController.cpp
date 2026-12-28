@@ -56,11 +56,13 @@ public:
 class EBlendAnim : public Unk {
 public:
     int Construct();
+    float GetAnimCompletion();
     int SetAutoBlend(int, float);
     int dynamicBind(const EBlendShape &);
     int getBlendWeights();
     int quickBind(const EBlendShapeController &);
     int setSkelAnim(ESkelAnim *);
+    int update(float);
 };
 
 class EBlendAnimController : public Unk {
@@ -69,6 +71,8 @@ public:
     void stopBlendAnim(const char *str, float a1);
     void unloadBlendAnim(const char *str);
     void unloadBlendAnimRef(EDynamicCacheFile *dynamicCacheFile);
+    void update(float a0);
+    float GetBlendAnimCompletion(const char *str);
     bool IsBlendAnimLoaded(const char *str);
     void houseclean();
     int getBlendWeights();
@@ -431,6 +435,73 @@ void EBlendAnimController::unloadBlendAnimRef(EDynamicCacheFile *dynamicCacheFil
         }
     }
     Space<8>();
+}
+
+// EBlendAnimController::update(float)
+void EBlendAnimController::update(float a0)
+{
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v26 = m_0;
+    v11 = v26;
+    v5 = v11;
+    while (!IsN(v5)) {
+        v21 = *(int *)(v5 + 4);
+        if (v5 == 0) {
+        } else {
+            v5 = *(int *)v5;
+        }
+        if (!SlotB(*(unsigned char *)(v21 + 0x112)) && SlotB(*(unsigned char *)(*(int *)v21 + 12))) {
+            if (m_1c != 0) {
+                ((EBlendAnim *)v21)->dynamicBind(*(const EBlendShape *)(m_1c));
+            } else {
+                ((EBlendAnim *)v21)->quickBind(*(const EBlendShapeController *)(m_20));
+            }
+        }
+        if (SlotB(*(unsigned char *)(v21 + 0x10e)) && (SlotB(*(unsigned char *)(v21 + 0x10c)) || SlotF(*(float *)(v21 + 0x118)) <= 0.0f)) {
+                    ((EBlendAnimManager *)m_18)->releaseBlendAnim((EBlendAnim *)v21);
+            Func_0048eec0(v21);
+        } else {
+            if (!*(unsigned char *)(v21 + 0x111) || ((GameApp *)g_78bc20)->GetControlHandlerType() != 1) {
+                ((EBlendAnim *)v21)->update(a0);
+            }
+        }
+    }
+    Space<8>();
+}
+
+// EBlendAnimController::GetBlendAnimCompletion(char const*)
+float EBlendAnimController::GetBlendAnimCompletion(const char *str)
+{
+    int v28;
+    int v26;
+    S264 v21;
+    int v11;
+    int v5;
+
+    (int)strncpy((char *)(int)&v21, (const char *)((EFileManager *)g_781d90)->GetFullPath((int)str, 9, 0, 0), 0x103);
+    *(char *)((char *)&v21 + 259) = 0;
+    v28 = m_0;
+    v11 = v28;
+    v5 = v11;
+    while (!IsN(v5)) {
+        v26 = *(int *)(v5 + 4);
+        if (v5 == 0) {
+        } else {
+            v5 = *(int *)v5;
+        }
+        if ((Slot(*(int *)(*(int *)v26 + 16)) != 0 && !_stricmp((const char *)Slot(*(int *)Slot(*(int *)(*(int *)v26 + 16))), (const char *)(int)&v21)) || (Slot(*(int *)(*(int *)v26 + 16)) == 0 && Slot(*(int *)(*(int *)v26 + 28)) != 0 && !_stricmp((const char *)Slot(*(int *)(*(int *)v26 + 28)), (const char *)(int)&v21))) {
+                if (SlotB(*(unsigned char *)(v26 + 0x10e))) {
+                    return 1.0f;
+                } else {
+                    return ((EBlendAnim *)v26)->GetAnimCompletion();
+                }
+            }
+    }
+    return 1.0f;
 }
 
 // EBlendAnimController::IsBlendAnimLoaded(char const*)

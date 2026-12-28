@@ -133,6 +133,7 @@ int Func_005b4730(int);
 int Func_005b50b0(int);
 int Func_005b54b0(int);
 int Func_005b73b0(int);
+int Func_005b8930(int);
 int Func_005b8f20(int);
 int Func_005b9d10(int);
 int Func_005bb240(int, int);
@@ -141,8 +142,10 @@ int Func_005bb4c0(int);
 void Func_005bb850(int);
 int Func_005bc710(int);
 int Func_005bca70(int);
+int Func_005bf2a0(int);
 int Func_005bf680(int);
 int Func_005cfee0(int, const char *, int, int, const char *, double);
+int Func_005cfee0(int, int, int, int, int);
 int Func_00692140(int, float);
 int Func_00692300(int, int);
 float Func_0069be00(int, int, int);
@@ -155,6 +158,7 @@ int Func_006af030(int, int);
 int Func_006af080(int, int);
 int Func_006af240(int, int);
 int Func_006af280(int, int);
+float Func_006af380(int, int);
 int Func_006af410(int, int);
 int Func_006af5c0(int);
 int Func_006af600(int, float);
@@ -174,6 +178,7 @@ int Lua_GetFrameInfo(lua_State *);
 int Lua_LSOToEntity(int, int, int, int);
 int Lua_LSOToMesh(int, int, int);
 int Lua_LSOToMeshEntity(int, int, int);
+int Lua_LSOToScriptObject(int, int, int, int);
 bool Lua_PushEntity(int, int, int);
 bool Lua_PushLSO(lua_State *, EScriptObject *);
 float Lua_ToNumberStrict(int, int, int);
@@ -251,10 +256,25 @@ public:
     unsigned char SetRelRotation(int, int);
 };
 
+class EScreenFade : public Unk {
+public:
+    int InitScreenFade(int, int, int, int, float, int, int);
+};
+
+class EScriptMessage : public Unk {
+public:
+    int Construct();
+    int Free();
+    bool SetArg_005c9e20(int, const char *);
+    bool SetArg_005c9ee0(int, float);
+    bool SetArg_005c9f20(int, int);
+};
+
 class EScriptVM : public Unk {
 public:
     int FindScriptByName(const char *);
     unsigned char GetScriptTableValue_005d2390(const EScriptObject *, const char *, float &);
+    int QueueScriptMessage_005cfe20(EScriptMessage *, EMessagePriority);
 };
 
 class ESkeleton : public Unk {
@@ -272,6 +292,11 @@ class GameApp : public Unk {
 public:
     int GetControlHandlerType();
     unsigned char SetControlHandler(CONTROL_HANDLER_TYPE, void *);
+};
+
+class SingletonDFConsole : public Unk {
+public:
+    static int AddStringf(const char *, int);
 };
 
 // AttachInventoryEntityToPlayer_impl
@@ -1516,6 +1541,83 @@ int Func_005b73b0(int a0)
     return 3;
 }
 
+// SendMessageEx_impl
+int Func_005b8930(int a0)
+{
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v11 = Func_006aef20(a0);  // lua_gettop
+    if (!_lh_checkArgs((lua_State *)a0, 6, 8)) {
+        return 0;
+    }
+    v59 = Lua_LSOToScriptObject(a0, 1, 0, 0);
+    if (v59 == 0) {
+        return 0;
+    }
+    v45 = Lua_LSOToScriptObject(a0, 2, 0, 0);
+    if (v45 == 0) {
+        return 0;
+    }
+    v5 = Lua_ToStringStrict(a0, 3, 0);
+    v28 = 0;
+    if (v11 >= 4) {
+        if (Func_006af080(a0, 4) == 1) {  // lua_type
+            Lua_GetFrameInfo((lua_State *)a0);
+            return 0;
+        }
+        v28 = (unsigned int)Func_006af380(a0, 4);  // lua_tonumber
+    }
+    v26 = Lua_ToStringStrict(a0, 5, 0);
+    if (v26 == 0) {
+        Func_005cfee0(v45, v5, v59, v28, 0);
+        return 0;
+    }
+    if (v5 == 0) {
+        Lua_GetFrameInfo((lua_State *)a0);
+        return 0;
+    }
+    v83 = (int)_aligned_malloc(64, 16);
+    v39 = (v83 != 0 ? ((EScriptMessage *)v83)->Construct() : 0);
+    ((EScriptMessage *)v39)->Free();
+    (int)strncpy((char *)v39, (const char *)v5, 40);
+    if (*(char *)(v39 + 39)) {
+        *(unsigned char *)(v39 + 39) = 0;
+    }
+    *(int *)(v39 + 44) = v45;
+    *(int *)(v39 + 48) = v59;
+    v70 = v26;
+    v21 = 0;
+    while (*(char *)v70 && v21 < 3) {
+        switch (*(char *)v70) {
+        case 's':
+        ((EScriptMessage *)v39)->SetArg_005c9e20(v21, (const char *)(Func_006af410(a0, v21 + 6)));  // lua_tostring
+        break;
+            case 'i':
+                ((EScriptMessage *)v39)->SetArg_005c9f20(v21, (int)Func_006af380(a0, v21 + 6));  // lua_tonumber
+                    break;
+                case 'f':
+                ((EScriptMessage *)v39)->SetArg_005c9ee0(v21, Func_006af380(a0, v21 + 6));  // lua_tonumber
+                break;
+            default:
+            SingletonDFConsole::AddStringf("Unknown message data specifier '%c'\n", *(char *)v70);
+        return 0;
+            }
+        v70 = v70 + 1;
+        v21 = v21 + 1;
+    }
+    ((EScriptVM *)(g_78bc20 + 0x9a34))->QueueScriptMessage_005cfe20((EScriptMessage *)v39, (EMessagePriority)v28);
+    return 0;
+}
+
 // FindScriptObject_impl
 int Func_005b8f20(int a0)
 {
@@ -2013,6 +2115,61 @@ int Func_005bca70(int a0)
     ((Bits8<0, 1> *)&*(unsigned char *)(v26 + 60))->v = 1;
     ((ESkeleton *)v26)->Transform();
     ((EMesh *)v21)->UpdateDynamicBoundingBox();
+    return 0;
+}
+
+// FadeToColor_impl
+int Func_005bf2a0(int a0)
+{
+    bool v94;
+    int v93;
+    float v92;
+    int v91;
+    int v83;
+    float v70;
+    float v59;
+    float v45;
+    float v39;
+    float v28;
+    float v26;
+    float v21;
+    float v11;
+    int v5;
+
+    v83 = Func_006aef20(a0);  // lua_gettop
+    if (Func_006aef20(a0) < 4 || Func_006aef20(a0) > 12) {  // lua_gettop
+        return 0;
+    }
+    if (v83 < 11) {
+        return 0;
+    }
+    v70 = Func_006af380(a0, 1) / 255.0f;  // lua_tonumber
+    v59 = Func_006af380(a0, 2) / 255.0f;  // lua_tonumber
+    v45 = Func_006af380(a0, 3) / 255.0f;  // lua_tonumber
+    v39 = Func_006af380(a0, 4) / 255.0f;  // lua_tonumber
+    v91 = Func_006af410(a0, 5);  // lua_tostring
+    v93 = (int)"";
+    if (v91 == 0 || strcmp((const char *)(v91), (const char *)((int)"0")) == 0 || strcmp((const char *)(v91), (const char *)((int)"")) == 0) {
+        v93 = (int)"";
+    } else
+    v93 = v91;
+    v28 = Func_006af380(a0, 6) / 255.0f;  // lua_tonumber
+    v26 = Func_006af380(a0, 7) / 255.0f;  // lua_tonumber
+    v21 = Func_006af380(a0, 8) / 255.0f;  // lua_tonumber
+    v11 = Func_006af380(a0, 9) / 255.0f;  // lua_tonumber
+    v91 = Func_006af410(a0, 10);  // lua_tostring
+    v5 = (int)"";
+    if (v91 == 0 || strcmp((const char *)(v91), (const char *)((int)"0")) == 0 || strcmp((const char *)(v91), (const char *)((int)"")) == 0) {
+        v5 = (int)"";
+        } else {
+    v5 = v91;
+    } L_5bf58f:;
+    v92 = Func_006af380(a0, 11);  // lua_tonumber
+    v94 = 0;
+    if (v83 >= 12) {
+        v94 = Func_006af380(a0, 12) != 0.0f;  // lua_tonumber
+    }
+    ((EScreenFade *)*(int *)(g_78bc20 + 0x8c68))->InitScreenFade((int)&v70, v93, (int)&v28, v5, v92, v94, 50);
     return 0;
 }
 

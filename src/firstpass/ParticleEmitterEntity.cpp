@@ -25,6 +25,7 @@ extern char g_7878b8_c;
 extern char g_7878c4_c;
 extern char g_7878d0_c;
 extern float g_703a74_f;
+extern float g_703db8_f;
 extern float g_707130_f;
 extern float g_707134_f;
 extern float g_707138_f;
@@ -32,6 +33,8 @@ extern float g_70713c_f;
 extern float g_707144_f;
 extern float g_70714c_f;
 extern float g_786cf0_f;
+extern float g_786d18_f_a[];
+extern float g_7872c0_f_a[];
 extern float g_7878e4_f;
 extern float g_7878f0_f;
 extern float g_7878f4_f;
@@ -48,6 +51,7 @@ extern int g_78788c;
 extern int g_787898;
 extern int g_7878a0;
 extern int g_78bc20;
+extern int g_7914a8;
 
 struct D_004b4df0 {
     ~D_004b4df0();
@@ -83,6 +87,35 @@ struct V8_b {
     virtual void v6();
     virtual void v7();
     virtual bool Call();
+};
+struct V26_ii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual void v19();
+    virtual void v20();
+    virtual void v21();
+    virtual void v22();
+    virtual void v23();
+    virtual void v24();
+    virtual void v25();
+    virtual int Call(int);
 };
 struct V29_b {
     virtual void v0();
@@ -246,11 +279,13 @@ struct Unk {
 };
 
 int Func_0041c510(int);
+int Func_004a51f0(int, int, float);
 bool Func_004adce0(int, int);
 int Func_004aedb0(int, int);
 int Func_004b5250(float, float, float, float);
 int Func_006ed06e(int, int, int);
 int Func_006ed156(int, int, int);
+int RGBA_Add(unsigned int, unsigned int);
 int RGBA_Lerp(unsigned int, unsigned int, float);
 int RGBA_Sub(unsigned int, unsigned int);
 
@@ -320,7 +355,7 @@ public:
     int m_120;
 };
 
-class Class_004acbe0 : public Unk {
+class Class_004acac0 : public Unk {
 public:
     void Func_004acbe0(int a0, int a1, int a2);
 
@@ -533,6 +568,7 @@ public:
     void SetNumStages(unsigned int a0);
     void SetTexAnimInfo(int a0, int a1, int a2, float a3, bool a4);
     void GetTexAnimInfo(int a0, int a1, int a2, int a3);
+    void SetTexAnimInfo2D(int a0, int a1, int a2, int a3, float a4, bool a5);
     float CalcVisibility(const EBox3 &box3);
     void SetInitialParticles(int a0);
     void SetMaxStartOffset(float a0);
@@ -553,6 +589,7 @@ public:
     bool GetActive();
     void EstimateBoundingBox();
     int DebugDumpInfo();
+    void BufferSizeSanityCheck();
     void AttachChildEmitter(EParticleEmitterEntity *particleEmitterEntity);
     void DetachChildEmitter(EParticleEmitterEntity *particleEmitterEntity);
     void DetachFromParentEmitter();
@@ -648,6 +685,10 @@ public:
     int DrawEmitter_004aee00(int a0);
     int DrawEmitter_004aee50(EParticleEmitterEntity *particleEmitterEntity, bool a1);
     int DrawQuadSprites(EParticleEmitterEntity *particleEmitterEntity, int a1, int a2);
+    void DrawNormalQuadSprites(EParticleEmitterEntity *particleEmitterEntity, int a1, int a2, int a3, int a4);
+    void DrawAnimatedQuadSprites(EParticleEmitterEntity *particleEmitterEntity, int a1, int a2, int a3, int a4);
+    void DrawRotatedQuadSprites(EParticleEmitterEntity *particleEmitterEntity, int a1, int a2, int a3, int a4);
+    void DrawAnimatedRotatedQuadSprites(EParticleEmitterEntity *particleEmitterEntity, int a1, int a2, int a3, int a4);
     int DrawAnimatedOrientedQuadSprites(EParticleEmitterEntity *, int, int, int, unsigned int **);
     int DrawAnimatedQuadSprites(EParticleEmitterEntity *, int, int, int, unsigned int **);
     int DrawAnimatedRotatedOrientedQuadSprites(EParticleEmitterEntity *, int, int, int, unsigned int **);
@@ -707,6 +748,88 @@ public:
     static int AddStringf(const char *, int, int);
     static int AddStringf(const char *, int, int, int, int, int);
 };
+
+// RGBA_Add(unsigned int, unsigned int)
+int RGBA_Add(unsigned int a0, unsigned int a1)
+{
+    int v11;
+    int v5;
+
+    v5 = (int)&a0;
+    v11 = (int)&a1;
+    return K((unsigned char)(*(unsigned char *)(v5 + 3) + *(unsigned char *)(v11 + 3)) << 24 | (unsigned char)(*(unsigned char *)(v5 + 2) + *(unsigned char *)(v11 + 2)) << 16 | (unsigned char)(*(unsigned char *)(v5 + 1) + *(unsigned char *)(v11 + 1)) << 8 | (unsigned char)(*(unsigned char *)v5 + *(unsigned char *)v11));
+}
+
+// RGBA_Sub(unsigned int, unsigned int)
+int RGBA_Sub(unsigned int a0, unsigned int a1)
+{
+    int v11;
+    int v5;
+
+    v5 = (int)&a0;
+    v11 = (int)&a1;
+    return K((unsigned char)(*(unsigned char *)(v5 + 3) - *(unsigned char *)(v11 + 3)) << 24 | (unsigned char)(*(unsigned char *)(v5 + 2) - *(unsigned char *)(v11 + 2)) << 16 | (unsigned char)(*(unsigned char *)(v5 + 1) - *(unsigned char *)(v11 + 1)) << 8 | (unsigned char)(*(unsigned char *)v5 - *(unsigned char *)v11));
+}
+
+int Func_004a51f0(int a0, int a1, float a2)
+{
+    int v94;
+    int v93;
+    float v92;
+    int v91;
+    int v83;
+    float v70;
+    int v59;
+    int v45;
+    float v39;
+    int v28;
+    int v26;
+    float v21;
+    int v11;
+    int v5;
+
+    v5 = (int)&a0;
+    v11 = (int)&a1;
+    v21 = (1.0f - a2) * (float)*(unsigned char *)(v5 + 3) + a2 * (double)(float)(unsigned char)(K(*(unsigned char *)(v5 + 3)) + *(unsigned char *)(v11 + 3));
+    __asm { fld v21
+    fistp v26 }
+    v28 = v26;
+    v39 = (1.0f - a2) * (float)(*(unsigned char *)v5) + a2 * (double)(float)K((unsigned char)(*(unsigned char *)v5 + *(unsigned char *)v11));
+    __asm { fld v39
+    fistp v45 }
+    v59 = v45;
+    v70 = (1.0f - a2) * (float)*(unsigned char *)(v5 + 1) + a2 * KD((float)(unsigned char)(*(unsigned char *)(v5 + 1) + *(unsigned char *)(v11 + 1)));
+    __asm { fld v70
+    fistp v83 }
+    v91 = v83;
+    v92 = (1.0f - a2) * (float)*(unsigned char *)(v5 + 2) + (double)a2 * (float)K((unsigned char)(*(unsigned char *)(v5 + 2) + *(unsigned char *)(v11 + 2)));
+    __asm { fld v92
+    fistp v93 }
+    v94 = v93;
+    return (int)Enum((unsigned char)v28 << 24 | (unsigned char)v94 << 16 | (unsigned char)v91 << 8 | (unsigned char)v59);
+}
+
+// RGBA_Lerp(unsigned int, unsigned int, float)
+int RGBA_Lerp(unsigned int a0, unsigned int a1, float a2)
+{
+    int v45;
+    float v39;
+    int v28;
+    int v26;
+    unsigned short v21;
+    unsigned short v11;
+    int v5;
+
+    v5 = (int)&a0;
+    v26 = (int)&a1;
+    v39 = a2 * 256.0f;
+    __asm { fld v39
+    fistp v28 }
+    v45 = v28;
+    v11 = (unsigned short)v45;
+    v21 = K(0x100) - v11;
+    return K((unsigned char)((unsigned short)(*(unsigned char *)(v5 + 3) * v21) + (unsigned short)(*(unsigned char *)(v26 + 3) * v11) >> 8) << 24 | (unsigned char)((unsigned short)(*(unsigned char *)(v5 + 2) * v21) + (unsigned short)(*(unsigned char *)(v26 + 2) * v11) >> 8) << 16 | (unsigned char)((unsigned short)(*(unsigned char *)(v5 + 1) * v21) + (unsigned short)(*(unsigned char *)(v26 + 1) * v11) >> 8) << 8 | (unsigned char)((unsigned short)(*(unsigned char *)v5 * v21) + (unsigned short)(*(unsigned char *)v26 * v11) >> 8));
+}
 
 // EParticleEmitterEntity::sortParticleVertsByDepth()
 void EParticleEmitterEntity::sortParticleVertsByDepth()
@@ -1082,6 +1205,58 @@ void EParticleEmitterEntity::GetTexAnimInfo(int a0, int a1, int a2, int a3)
     *(int *)a1 = 0;
     *(int *)a2 = 0;
     *(float *)a3 = 0.0f;
+}
+
+// EParticleEmitterEntity::SetTexAnimInfo2D(int, int, int, int, float, bool)
+void EParticleEmitterEntity::SetTexAnimInfo2D(int a0, int a1, int a2, int a3, float a4, bool a5)
+{
+    int v26;
+    int v21;
+    int v11;
+    unsigned char v5;
+
+    if (m_c0 == 0 && (a0 > 1 || a1 > 1)) {
+        v26 = (int)_aligned_malloc(32, 16);
+        m_c0 = v26;
+    }
+    UNUSED(v5);
+    UNUSED(K(1));
+    v5 = 0;
+    if (a0 * a1 > 1 && !(m_120 & 32)) {
+        v5 = 1;
+        m_120 = m_120 | 32;
+        if (!((Bits8<1, 1> *)&m_124)->v) {
+            ((V26_ii *)this)->Call(m_a4);
+        }
+    }
+    if (m_c0 != 0) {
+        *(int *)m_c0 = a0;
+        *(int *)(m_c0 + 4) = a1;
+        *(float *)(m_c0 + 24) = 1.0f / (float)a0;
+        *(float *)(m_c0 + 28) = 1.0f / (float)a1;
+        *(int *)(m_c0 + 8) = a2;
+        if (a3 < 0 || a3 >= a0 * a1) {
+            a3 = a0 * a1 - 1;
+        }
+        *(int *)(m_c0 + 12) = a3;
+        *(float *)(m_c0 + 16) = a4;
+        if (a4 > 0.0f) {
+            *(float *)(m_c0 + 20) = 1.0f / a4;
+        } else {
+            *(float *)(m_c0 + 20) = 0.0f;
+        }
+    }
+    if (a5 && !v5 && m_c0 != 0 && m_80 != 0) {
+        v11 = 0;
+        for (; v11 < m_a8; v11 = v11 + 1) {
+            v21 = m_b0 + v11;
+            if (v21 >= m_a4) {
+                v21 = v21 - m_a4;
+            }
+            *(int *)(m_80 + v21 * 48 + 40) = 0;
+            *(float *)(m_80 + v21 * 48 + 44) = *(float *)(m_c0 + 20);
+        }
+    }
 }
 
 // EParticleEmitterEntity::CalcVisibility(EBox3 const&)
@@ -1626,7 +1801,7 @@ void Class_004aaa60::Func_004ac710(float a0, int a1, int a2)
     }
 }
 
-void Class_004acbe0::Func_004acbe0(int a0, int a1, int a2)
+void Class_004acac0::Func_004acbe0(int a0, int a1, int a2)
 {
     if (m_104 - m_100 > g_707144_f || (m_120 & 0x20000)) {
         if ((m_120 & 32)) {
@@ -2137,6 +2312,617 @@ int EParticleManager::DrawQuadSprites(EParticleEmitterEntity *particleEmitterEnt
         }
     }
     return ((Unk *)*(int *)(g_78bc20 + 0x194))->Func_0067b8d0(v26);
+}
+
+// EParticleManager::DrawNormalQuadSprites(EParticleEmitterEntity*, int, int, int, unsigned int*&)
+void EParticleManager::DrawNormalQuadSprites(EParticleEmitterEntity *particleEmitterEntity, int a1, int a2, int a3, int a4)
+{
+    int v19;
+    float v8;
+    float v157;
+    int v153;
+    float v117;
+    float v113;
+    int v94;
+    float v93;
+    float v92;
+    int v91;
+    float v83;
+    float v70;
+    int v59;
+    float v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v5 = a3;
+    while (a1--) {
+        v21 = a1 != 0 ? 0x120 : a2;
+        v11 = v21 >> 2;
+        a2 = a2 - v21;
+        v26 = 0;
+        for (; v26 < v11; v26 = v26 + 1, v5 = v5 + 1) {
+            if (v5 == *(int *)((int)particleEmitterEntity + 164)) {
+                v5 = 0;
+            }
+            v39 = v5 * 20 + *(int *)((int)particleEmitterEntity + 108);
+            v45 = *(float *)(v39 + 16) * 0.5f;
+            v28 = (int)-v45;
+            v59 = (int)v45;
+            memcpy((void *)*(int *)a4, (void *)v39, 12);
+            *(int *)a4 = *(int *)a4 + 12;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 12;
+            *(int *)*(int *)a4 = *(int *)(v39 + 12);
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+            v70 = 0.0f;
+            *(int *)*(int *)a4 = *(int *)&v70;
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+            v83 = 1.0f;
+            *(int *)*(int *)a4 = *(int *)&v83;
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+            v91 = v28 << 16 | v28 & 0xffff;
+            *(int *)*(int *)a4 = v91;
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+            ;
+            memcpy((void *)*(int *)a4, (void *)v39, 12);
+            *(int *)a4 = *(int *)a4 + 12;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 12;
+            *(int *)*(int *)a4 = *(int *)(v39 + 12);
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+            v92 = 1.0f;
+            *(int *)*(int *)a4 = *(int *)&v92;
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+            v93 = 1.0f;
+            *(int *)*(int *)a4 = *(int *)&v93;
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+            v94 = v28 << 16 | v59 & 0xffff;
+            *(int *)*(int *)a4 = v94;
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+            ;
+            memcpy((void *)*(int *)a4, (void *)v39, 12);
+            *(int *)a4 = *(int *)a4 + 12;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 12;
+            *(int *)*(int *)a4 = *(int *)(v39 + 12);
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+            v113 = 1.0f;
+            *(int *)*(int *)a4 = *(int *)&v113;
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+            v117 = 0.0f;
+            *(int *)*(int *)a4 = *(int *)&v117;
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+            v153 = v59 << 16 | v59 & 0xffff;
+            *(int *)*(int *)a4 = v153;
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+            ;
+            memcpy((void *)*(int *)a4, (void *)v39, 12);
+            *(int *)a4 = *(int *)a4 + 12;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 12;
+            *(int *)*(int *)a4 = *(int *)(v39 + 12);
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+            v157 = 0.0f;
+            *(int *)*(int *)a4 = *(int *)&v157;
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+            v8 = 0.0f;
+            *(int *)*(int *)a4 = *(int *)&v8;
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+            v19 = v59 << 16 | v28 & 0xffff;
+            *(int *)*(int *)a4 = v19;
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+        }
+    }
+}
+
+// EParticleManager::DrawAnimatedQuadSprites(EParticleEmitterEntity*, int, int, int, unsigned int*&)
+void EParticleManager::DrawAnimatedQuadSprites(EParticleEmitterEntity *particleEmitterEntity, int a1, int a2, int a3, int a4)
+{
+    int v117;
+    float v113;
+    int v94;
+    float v93;
+    int v92;
+    float v91;
+    int v83;
+    float v70;
+    int v59;
+    float v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v5 = a3;
+    while (a1--) {
+        v21 = a1 != 0 ? 0x120 : a2;
+        v11 = v21 >> 2;
+        a2 = a2 - v21;
+        v26 = 0;
+        for (; v26 < v11; v26 = v26 + 1, v5 = v5 + 1) {
+            if (v5 == *(int *)((int)particleEmitterEntity + 164)) {
+                v5 = 0;
+            }
+            v39 = (v5 << 6) + *(int *)((int)particleEmitterEntity + 116);
+            v45 = *(float *)(v39 + 16) * 0.5f;
+            v28 = (int)-v45;
+            v59 = (int)v45;
+            memcpy((void *)*(int *)a4, (void *)v39, 12);
+            *(int *)a4 = *(int *)a4 + 12;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 12;
+            *(int *)*(int *)a4 = *(int *)(v39 + 12);
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+            *(int *)*(int *)a4 = *(int *)(v39 + 32);
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+            v70 = 1.0f - *(float *)(v39 + 36);
+            *(int *)*(int *)a4 = *(int *)&v70;
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+            v83 = v28 << 16 | v28 & 0xffff;
+            *(int *)*(int *)a4 = v83;
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+            ;
+            memcpy((void *)*(int *)a4, (void *)v39, 12);
+            *(int *)a4 = *(int *)a4 + 12;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 12;
+            *(int *)*(int *)a4 = *(int *)(v39 + 12);
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+            *(int *)*(int *)a4 = *(int *)(v39 + 40);
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+            v91 = 1.0f - *(float *)(v39 + 44);
+            *(int *)*(int *)a4 = *(int *)&v91;
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+            v92 = v28 << 16 | v59 & 0xffff;
+            *(int *)*(int *)a4 = v92;
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+            ;
+            memcpy((void *)*(int *)a4, (void *)v39, 12);
+            *(int *)a4 = *(int *)a4 + 12;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 12;
+            *(int *)*(int *)a4 = *(int *)(v39 + 12);
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+            *(int *)*(int *)a4 = *(int *)(v39 + 48);
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+            v93 = 1.0f - *(float *)(v39 + 52);
+            *(int *)*(int *)a4 = *(int *)&v93;
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+            v94 = v59 << 16 | v59;
+            *(int *)*(int *)a4 = v94;
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+            ;
+            memcpy((void *)*(int *)a4, (void *)v39, 12);
+            *(int *)a4 = *(int *)a4 + 12;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 12;
+            *(int *)*(int *)a4 = *(int *)(v39 + 12);
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+            *(int *)*(int *)a4 = *(int *)(v39 + 56);
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+            v113 = 1.0f - *(float *)(v39 + 60);
+            *(int *)*(int *)a4 = *(int *)&v113;
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+            v117 = v59 << 16 | v28 & 0xffff;
+            *(int *)*(int *)a4 = v117;
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+        }
+    }
+}
+
+// EParticleManager::DrawRotatedQuadSprites(EParticleEmitterEntity*, int, int, int, unsigned int*&)
+void EParticleManager::DrawRotatedQuadSprites(EParticleEmitterEntity *particleEmitterEntity, int a1, int a2, int a3, int a4)
+{
+    int v31;
+    int v25;
+    int v12;
+    int v7;
+    int v236;
+    int v232;
+    int v227;
+    int v223;
+    int v198;
+    int v194;
+    int v190;
+    int v148;
+    int v144;
+    int v140;
+    int v106;
+    int v102;
+    float v96;
+    int v85;
+    int v80;
+    float v43;
+    float v38;
+    int v34;
+    float v24;
+    float v19;
+    int v8;
+    float v157;
+    float v153;
+    int v117;
+    float v113;
+    float v94;
+    float v93;
+    float v92;
+    int v91;
+    float v83;
+    float v70;
+    float v59;
+    float v45;
+    float v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v5 = a3;
+    while (a1--) {
+        v21 = a1 != 0 ? 0x120 : a2;
+        v11 = v21 >> 2;
+        a2 = a2 - v21;
+        v26 = 0;
+        for (; v26 < v11; v26 = v26 + 1, v5 = v5 + 1) {
+            if (v5 == *(int *)((int)particleEmitterEntity + 164)) {
+                v5 = 0;
+            }
+            v91 = (v5 << 5) + *(int *)((int)particleEmitterEntity + 112);
+            v92 = *(float *)(v91 + 16) * 0.5f;
+            v96 = *(float *)(v91 + 24);
+            __asm { fld v96
+            fistp v85 }
+            v28 = v85;
+            v45 = g_7872c0_f_a[v28];
+            v70 = g_786d18_f_a[v28];
+            v93 = -v92;
+            v83 = v92;
+            ;
+            memcpy((void *)*(int *)a4, (void *)v91, 12);
+            *(int *)a4 = *(int *)a4 + 12;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 12;
+            *(int *)*(int *)a4 = *(int *)(v91 + 12);
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+            v94 = 0.0f;
+            *(int *)*(int *)a4 = *(int *)&v94;
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+            v113 = 1.0f;
+            *(int *)*(int *)a4 = *(int *)&v113;
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+            v39 = (v70 + v45) * v93;
+            v59 = (v70 - v45) * v93;
+            __asm { fld v59
+            fistp v102 }
+            v106 = v102;
+            __asm { fld v39
+            fistp v140 }
+            v144 = v140;
+            v117 = v106 << 16 | v144 & 0xffff;
+            *(int *)*(int *)a4 = v117;
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+            ;
+            memcpy((void *)*(int *)a4, (void *)v91, 12);
+            *(int *)a4 = *(int *)a4 + 12;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 12;
+            *(int *)*(int *)a4 = *(int *)(v91 + 12);
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+            v153 = 1.0f;
+            *(int *)*(int *)a4 = *(int *)&v153;
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+            v157 = 1.0f;
+            *(int *)*(int *)a4 = *(int *)&v157;
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+            v39 = v83 * v70 + v93 * v45;
+            v59 = -v83 * v45 + v93 * v70;
+            __asm { fld v59
+            fistp v148 }
+            v190 = v148;
+            __asm { fld v39
+            fistp v194 }
+            v198 = v194;
+            v8 = v190 << 16 | v198 & 0xffff;
+            *(int *)*(int *)a4 = v8;
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+            ;
+            memcpy((void *)*(int *)a4, (void *)v91, 12);
+            *(int *)a4 = *(int *)a4 + 12;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 12;
+            *(int *)*(int *)a4 = *(int *)(v91 + 12);
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+            v19 = 1.0f;
+            *(int *)*(int *)a4 = *(int *)&v19;
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+            v24 = 0.0f;
+            *(int *)*(int *)a4 = *(int *)&v24;
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+            v39 = (v70 + v45) * v83;
+            v59 = (v70 - v45) * v83;
+            __asm { fld v59
+            fistp v223 }
+            v227 = v223;
+            __asm { fld v39
+            fistp v232 }
+            v236 = v232;
+            v34 = v227 << 16 | v236 & 0xffff;
+            *(int *)*(int *)a4 = v34;
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+            ;
+            memcpy((void *)*(int *)a4, (void *)v91, 12);
+            *(int *)a4 = *(int *)a4 + 12;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 12;
+            *(int *)*(int *)a4 = *(int *)(v91 + 12);
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+            v38 = 0.0f;
+            *(int *)*(int *)a4 = *(int *)&v38;
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+            v43 = 0.0f;
+            *(int *)*(int *)a4 = *(int *)&v43;
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+            v39 = v93 * v70 + v83 * v45;
+            v59 = -v93 * v45 + v83 * v70;
+            __asm { fld v59
+            fistp v7 }
+            v12 = v7;
+            __asm { fld v39
+            fistp v25 }
+            v31 = v25;
+            v80 = v12 << 16 | v31 & 0xffff;
+            *(int *)*(int *)a4 = v80;
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+        }
+    }
+}
+
+// EParticleManager::DrawAnimatedRotatedQuadSprites(EParticleEmitterEntity*, int, int, int, unsigned int*&)
+void EParticleManager::DrawAnimatedRotatedQuadSprites(EParticleEmitterEntity *particleEmitterEntity, int a1, int a2, int a3, int a4)
+{
+    int v88;
+    int v52;
+    int v216;
+    int v212;
+    int v189;
+    int v185;
+    int v181;
+    int v137;
+    int v133;
+    int v31;
+    int v25;
+    int v12;
+    int v7;
+    int v236;
+    int v232;
+    int v227;
+    float v223;
+    int v198;
+    int v194;
+    float v190;
+    int v148;
+    float v144;
+    int v140;
+    float v106;
+    int v102;
+    float v96;
+    int v85;
+    int v80;
+    int v43;
+    int v38;
+    float v34;
+    float v24;
+    int v19;
+    float v8;
+    float v157;
+    float v153;
+    float v117;
+    float v113;
+    float v94;
+    float v93;
+    float v92;
+    float v91;
+    float v83;
+    float v70;
+    float v59;
+    float v45;
+    float v39;
+    int v28;
+    float v26;
+    float v21;
+    float v11;
+    float v5;
+
+    v34 = 0.0f;
+    v24 = 1.0f;
+    v19 = a3;
+    v39 = 0.0f;
+    v45 = 0.0f;
+    v59 = 0.0f;
+    v11 = 0.0f;
+    v21 = 0.0f;
+    v26 = 0.0f;
+    v93 = 0.0f;
+    v94 = 0.0f;
+    v113 = 0.0f;
+    v5 = g_703db8_f * g_703db8_f;
+    v117 = v5;
+    while (a1--) {
+        v43 = a1 != 0 ? 0x120 : a2;
+        v38 = v43 >> 2;
+        a2 = a2 - v43;
+        v80 = 0;
+        for (; v80 < v38; v80 = v80 + 1, v19 = v19 + 1) {
+            if (v19 == *(int *)((int)particleEmitterEntity + 164)) {
+                v19 = 0;
+            }
+            v85 = (v19 << 6) + *(int *)((int)particleEmitterEntity + 116);
+            v157 = *(float *)(v85 + 16) * 0.5f;
+            v223 = *(float *)(v85 + 24);
+            __asm { fld v223
+            fistp v198 }
+            v28 = v198;
+            v70 = g_7872c0_f_a[v28];
+            v91 = g_786d18_f_a[v28];
+            v8 = -v157;
+            ;
+            v153 = v157;
+            memcpy((void *)*(int *)a4, (void *)v85, 12);
+            *(int *)a4 = *(int *)a4 + 12;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 12;
+            *(int *)*(int *)a4 = *(int *)(v85 + 12);
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+            *(int *)*(int *)a4 = *(int *)(v85 + 32);
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+            v96 = 1.0f - *(float *)(v85 + 36);
+            *(int *)*(int *)a4 = *(int *)&v96;
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+            v83 = (v91 + v70) * v8;
+            v92 = (v91 - v70) * v8;
+            __asm { fld v92
+            fistp v227 }
+            v232 = v227;
+            __asm { fld v83
+            fistp v236 }
+            v7 = v236;
+            v102 = v232 << 16 | v7 & 0xffff;
+            *(int *)*(int *)a4 = v102;
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+            ;
+            memcpy((void *)*(int *)a4, (void *)v85, 12);
+            *(int *)a4 = *(int *)a4 + 12;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 12;
+            *(int *)*(int *)a4 = *(int *)(v85 + 12);
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+            *(int *)*(int *)a4 = *(int *)(v85 + 40);
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+            v106 = 1.0f - *(float *)(v85 + 44);
+            *(int *)*(int *)a4 = *(int *)&v106;
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+            v83 = v153 * v91 + v8 * v70;
+            v92 = -v153 * v70 + v8 * v91;
+            __asm { fld v92
+            fistp v12 }
+            v25 = v12;
+            __asm { fld v83
+            fistp v31 }
+            v133 = v31;
+            v140 = v25 << 16 | v133 & 0xffff;
+            *(int *)*(int *)a4 = v140;
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+            ;
+            memcpy((void *)*(int *)a4, (void *)v85, 12);
+            *(int *)a4 = *(int *)a4 + 12;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 12;
+            *(int *)*(int *)a4 = *(int *)(v85 + 12);
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+            *(int *)*(int *)a4 = *(int *)(v85 + 48);
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+            v144 = 1.0f - *(float *)(v85 + 52);
+            *(int *)*(int *)a4 = *(int *)&v144;
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+            v83 = (v91 + v70) * v153;
+            v92 = (v91 - v70) * v153;
+            __asm { fld v92
+            fistp v137 }
+            v181 = v137;
+            __asm { fld v83
+            fistp v185 }
+            v189 = v185;
+            v148 = v181 << 16 | v189 & 0xffff;
+            *(int *)*(int *)a4 = v148;
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+            ;
+            memcpy((void *)*(int *)a4, (void *)v85, 12);
+            *(int *)a4 = *(int *)a4 + 12;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 12;
+            *(int *)*(int *)a4 = *(int *)(v85 + 12);
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+            *(int *)*(int *)a4 = *(int *)(v85 + 56);
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+            v190 = 1.0f - *(float *)(v85 + 60);
+            *(int *)*(int *)a4 = *(int *)&v190;
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+            v83 = v8 * v91 + v153 * v70;
+            v92 = -v8 * v70 + v153 * v91;
+            __asm { fld v92
+            fistp v212 }
+            v216 = v212;
+            __asm { fld v83
+            fistp v52 }
+            v88 = v52;
+            v194 = v216 << 16 | v88 & 0xffff;
+            *(int *)*(int *)a4 = v194;
+            *(int *)a4 = *(int *)a4 + 4;
+            *(int *)(g_7914a8 + 0x2bc) = *(int *)(g_7914a8 + 0x2bc) + 4;
+        }
+    }
+}
+
+// EParticleEmitterEntity::BufferSizeSanityCheck()
+void EParticleEmitterEntity::BufferSizeSanityCheck()
+{
+    int v5;
+
+    v5 = (int)(m_104 * m_fc);
+    UNUSED(v5 > m_a4 * 0.9f);
 }
 
 // EParticleEmitterEntity::AttachChildEmitter(EParticleEmitterEntity*)

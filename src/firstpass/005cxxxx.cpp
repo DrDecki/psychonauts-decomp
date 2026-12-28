@@ -100,6 +100,7 @@ int Func_005c2f60(int);
 int Func_005c31e0(int);
 int Func_005c3520(int);
 int Func_005c3a20(int);
+int Func_005c3f20(int);
 int Func_005c41a0(int);
 int Func_005c4480(int);
 int Func_005c4710(int);
@@ -766,6 +767,77 @@ int Func_005c3a20(int a0)
         return 0;
     }
     Func_006af600(a0, 1.0f);  // lua_pushnumber
+    return 1;
+}
+
+// IsPlayingAnim_impl
+int Func_005c3f20(int a0)
+{
+    int v8;
+    int v157;
+    int v153;
+    int v117;
+    int v113;
+    int v94;
+    int v93;
+    int v92;
+    int v91;
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v11 = Func_006aef20(a0);  // lua_gettop
+    if (!_lh_checkArgs((lua_State *)a0, 1, 2)) {
+        return 0;
+    }
+    v26 = Lua_LSOToMeshEntity(a0, 1, 0);
+    if (v26 == 0) {
+        return 0;
+    }
+    if (v11 >= 2) {
+        v157 = Lua_ToStringStrict(a0, 2, 1);
+    } else {
+        v157 = 0;
+    }
+    v5 = v157;
+    v45 = *(int *)(v26 + 168);
+    if (v45 == 0 || !((unsigned int)*(int *)((v59 = *(int *)(v26 + 168), v59) + 84) >> 5 & 0x7ffffff)) {
+        Func_006af600(a0, 0.0f);  // lua_pushnumber
+        return 1;
+    }
+    v70 = *(int *)(v26 + 168);
+    v21 = *(int *)(*(int *)(v70 + 92) + (K(0) << 2)) + 36;
+    v39 = v21;
+    if (!K(1)) {
+        v8 = v83;
+        v8 = *(int *)(v39 + 16);
+    } else {
+        v8 = v91;
+        v8 = *(int *)(v39 + 20);
+    }
+    v28 = v8;
+    for (; Bool((int)(v28 != 0)); v94 = (int)&v28, v93 = v39, v92 = *(int *)v94, *(int *)v94 = *(int *)(*(int *)v94 + 4)) {
+        if (v5 != 0) {
+            v113 = *(int *)(v28 + 8);
+            if (_stricmp((const char *)((ESkelAnim *)v113)->GetName(), (const char *)v5)) {
+                continue;
+            }
+        }
+        v117 = *(int *)(v28 + 8);
+        if (((Bits8<0, 1> *)&*(unsigned char *)(v117 + 72))->v || (v153 = *(int *)(v28 + 8), (bool)((float)*(int *)(v153 + 64) <= *(float *)(v153 + 8) ? 1 : 0))) {
+                Func_006af600(a0, 2.0f);  // lua_pushnumber
+            } else { Func_006af600(a0, 1.0f); }  // lua_pushnumber
+        L_5c4116:;
+        return 1;
+    }
+    Func_006af600(a0, 0.0f);  // lua_pushnumber
     return 1;
 }
 

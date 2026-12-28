@@ -2,20 +2,28 @@
 
 #include "firstpass.h"
 
+struct S8 { int m[2]; };
 struct S12 { int m[3]; };
 struct S16 { int m[4]; };
+struct S24 { int m[6]; };
+struct S36 { int m[9]; };
+struct S44 { int m[11]; };
 struct S60 { int m[15]; };
 
 // globals, named after their address
 extern char g_7138f4_c;
 extern char g_7952b8_c;
 extern double g_703698_d;
+extern double g_78cf98_d;
 extern float g_7037a4_f;
 extern float g_7138e4_f;
+extern int g_78bc20;
 
 // member functions of any class
 struct Unk {
+    int Func_00401dc0(int, int);
     int Func_00401e20(int, int);
+    int Func_00401e80(int, float);
     int Func_004130b0(int);
     float Func_00413310();
     int Func_005f71c0(int);
@@ -31,11 +39,17 @@ public:
     S12 m_0;
 };
 
+class DFMath : public Unk {
+public:
+    static float Distance_00693710(const EVec3 &, const ELine3 &, float *);
+};
+
 class EMeshEntity : public Unk {
 public:
     int Construct(EDomain *, const char *);
     int Destruct();
     int ProcessFrame(float);
+    int RequestRender();
 };
 
 class ERopeEntity : public Unk {
@@ -43,7 +57,10 @@ public:
     int Construct(EDomain *domain, const char *str);
     int Func_005f71c0(int a0);
     void SetEndpoints(const EVec3 &vec3, const EVec3 &vec3_2);
+    int FindPushee(int a0, int a1);
     void ProcessFrame(float a0);
+    int RequestRender();
+    int DrawSegment(const EVec3 &, const EVec3 &);
     int FindPushee(float &, float &);
     int SetEndpoints(int, int);
 
@@ -146,6 +163,39 @@ void ERopeEntity::SetEndpoints(const EVec3 &vec3, const EVec3 &vec3_2)
     *(S16 *)((int)this + 0x120) = *(S16 *)&v83;
 }
 
+// ERopeEntity::FindPushee(float&, float&)
+int ERopeEntity::FindPushee(int a0, int a1)
+{
+    int v70;
+    S12 v59;
+    S24 v45;
+    float v39;
+    float v28;
+    int v26;
+    int v21;
+    S12 v5;
+
+    v26 = *(int *)(g_78bc20 + 0x818c);
+    Space<12>();
+    v70 = *(int *)(v26 + 0x10);
+    v5 = *(S12 *)(v70 + 0x40);
+    *(S12 *)&v45 = *(S12 *)((int)this + 0x13c);
+    *(S12 *)K((int)&v45 + 12) = *(S12 *)((int)this + 0x148);
+    DFMath::Distance_00693710(*(const EVec3 *)&v5, *(const ELine3 *)&v45, (float *)&v28);
+    v21 = 0;
+    if (v28 > 0.0 && v28 < 1.0) {
+        v39 = ((EVec3 *)K(((Unk *)&v5)->Func_00401e20((int)&v59, (int)this + 0x13c)))->Dot(*(const EVec3 *)((int)this + 0x114)) - 40.0;
+        if (v39 > 0.0) {
+            return 0;
+        }
+            *(float *)a0 = -v39;
+            *(float *)a1 = 40.0f;
+            return v26;
+    } else {
+        return 0;
+    }
+}
+
 // ERopeEntity::ProcessFrame(float)
 void ERopeEntity::ProcessFrame(float a0)
 {
@@ -205,6 +255,113 @@ void ERopeEntity::ProcessFrame(float a0)
         return;
     }
     m_134 = 0.0f;
+}
+
+// ERopeEntity::RequestRender()
+int ERopeEntity::RequestRender()
+{
+    S12 v133;
+    float v31;
+    S24 v25;
+    int v12;
+    int v7;
+    float v236;
+    float v232;
+    S60 v227;
+    int v223;
+    int v198;
+    S12 v194;
+    int v190;
+    S44 v148;
+    int v144;
+    int v140;
+    int v106;
+    int v102;
+    S12 v96;
+    S12 v85;
+    S12 v80;
+    S12 v43;
+    S12 v38;
+    S12 v34;
+    S12 v24;
+    S12 v19;
+    S12 v8;
+    int v157;
+    float v153;
+    int v117;
+    float v113;
+    S36 v94;
+    int v93;
+    S8 v92;
+    S12 v91;
+    int v83;
+    S12 v70;
+    S12 v59;
+    S12 v45;
+    int v39;
+    S8 v28;
+    int v26;
+    S8 v21;
+    int v11;
+    S8 v5;
+
+    ((EMeshEntity *)this)->RequestRender();
+    if (m_110 != 0) {
+        v102 = *(int *)(m_110 + 16);
+        v144 = v102 + 148;
+        v140 = K(21) >> 5;
+        v106 = 1 << (K(21) & 31);
+        ((int *)v144)[v140] = ~v106 & ((int *)v144)[v140];
+        ((Unk *)((int)this + 0x148))->Func_00401e20((int)&v70, (int)this + 0x13c);
+        ((Unk *)&v70)->Func_00413310();  // EVec3::Normalize
+        v190 = *(int *)(m_110 + 16);
+        *(S12 *)&v8 = *(S12 *)(v190 + 64);
+        ((Unk *)&v8)->Func_00401e20((int)&v59, Func_004135c0((int)&v19, m_138, (int)this + 0x114));
+        v223 = 4;
+        v198 = (int)&v45;
+        while ((v223 = v223 - 1) >= 0) {
+            *(float *)(v198 + 8) = 0.0f;
+            *(float *)(v198 + 4) = 0.0f;
+            *(float *)v198 = 0.0f;
+            v198 = v198 + 12;
+        }
+        *(S12 *)&v45 = *(S12 *)((int)this + 0x13c);
+        *(S12 *)&v39 = *(S12 *)((Unk *)&v59)->Func_00401e20((int)&v34, ((Unk *)&v70)->Func_00401e80((int)&v24, m_138));
+        *(S12 *)&v26 = *(S12 *)((Unk *)&v59)->Func_00401dc0((int)&v43, ((Unk *)&v70)->Func_00401e80((int)&v38, m_138));
+        *(S12 *)&v11 = *(S12 *)((int)this + 0x148);
+        v83 = 0;
+        for (; v83 < 3; v83 = v83 + 1) {
+            DrawSegment(*(const EVec3 *)((int)&v45 + v83 * 12), *(const EVec3 *)((int)&v45 + (v83 + 1) * 12));
+        }
+    } else {
+        if (m_134 != 0.0f) {
+            ((Unk *)((int)this + 0x148))->Func_00401e20((int)&v91, (int)this + 0x13c);
+            v232 = m_130;
+            v113 = m_134 * (v236 = RetF((float)sin(v232)), v236);
+            v12 = 4;
+            v7 = (int)&v94;
+            while ((v12 = v12 - 1) >= 0) {
+                *(float *)(v7 + 8) = 0.0f;
+                *(float *)(v7 + 4) = 0.0f;
+                *(float *)v7 = 0.0f;
+                v7 = v7 + 12;
+            }
+            *(S12 *)&v94 = *(S12 *)((int)this + 0x13c);
+            v117 = 1;
+            for (; (unsigned int)v117 < 3; v117 = v117 + 1) {
+                v153 = (float)v117 / 3.0f;
+                *(S12 *)((int)&v94 + v117 * 12) = *(S12 *)((Unk *)((int)this + 0x13c))->Func_00401dc0((int)&v85, ((Unk *)&v91)->Func_00401e80((int)&v80, v153));
+                ((Unk *)((int)&v94 + v117 * 12))->Func_004130b0(((Unk *)((int)this + 0x114))->Func_00401e80((int)&v96, (float)(v113 * (v31 = sin((float)(v153 * 1.8e+02f) * g_78cf98_d), v31))));
+            }
+            *(S12 *)&v93 = *(S12 *)((int)this + 0x148);
+            v157 = 0;
+            for (; (unsigned int)v157 < 3; v157 = v157 + 1) {
+                DrawSegment(*(const EVec3 *)((int)&v94 + v157 * 12), *(const EVec3 *)((int)&v94 + (v157 + 1) * 12));
+            }
+        } else {
+            return DrawSegment(*(const EVec3 *)((int)this + 0x13c), *(const EVec3 *)((int)this + 0x148));
+        }
+    }
 }
 
 void Class_005f8230::Func_005f8230(int a0, int a1, int a2)

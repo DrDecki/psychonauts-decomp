@@ -6,14 +6,26 @@ struct S8 { int m[2]; };
 struct S12 { int m[3]; };
 struct S16 { int m[4]; };
 struct S64 { int m[16]; };
+struct S256 { int m[64]; };
 
 __declspec(align(16)) struct A64 { int m[16]; };
 __declspec(align(16)) struct A352 { int m[88]; };
 
 // globals, named after their address
 extern char g_7933e0_c;
+extern float g_795318_f;
+extern float g_79531c_f;
+extern float g_795320_f;
+extern float g_795324_f;
 extern int g_78bc20;
 extern unsigned char g_793520_b;
+
+// virtual functions of classes that are not known yet, the number is the slot in the vtable
+struct V2_iii {
+    virtual void v0();
+    virtual void v1();
+    virtual int Call(int, int);
+};
 
 // member functions of any class
 struct Unk {
@@ -31,6 +43,7 @@ struct Unk {
     int Func_00492e20(int);
     int Func_00692700(int);
     int Func_00692760(int);
+    int Func_0069f400(int);
 };
 
 int Func_006932c0(int, int, int);
@@ -89,6 +102,7 @@ class EJoint : public Unk {
 public:
     void Destruct();
     void InitFrom(const EJoint &joint, ESkeleton *skeleton);
+    int Read(EStream &stream, unsigned int a1, ESkeleton *skeleton);
     void InitTransforms(const EMat4 *mat4);
     int UpdatePose(const EQuat &quat);
     void Pose(const EVec3 *vec3, const EVec3 *vec3_2, const EMat4 &mat4);
@@ -118,6 +132,11 @@ public:
 
     char pad0[0x5c];
     int m_5c;
+};
+
+class EStream : public Unk {
+public:
+    int StreamString_4b(char *, int);
 };
 
 class GameApp : public Unk {
@@ -196,6 +215,84 @@ void EJoint::InitFrom(const EJoint &joint, ESkeleton *skeleton)
     while ((v59 = v59 - 1) >= 0) {
         v70 = v70 - 176;
         ((Unk *)v70)->Func_00491cb0();  // EJoint::~EJoint()
+    }
+}
+
+// EJoint::Read(EStream&, unsigned int, ESkeleton*)
+int EJoint::Read(EStream &stream, unsigned int a1, ESkeleton *skeleton)
+{
+    int v157;
+    int v153;
+    int v117;
+    float v113;
+    float v94;
+    float v93;
+    int v92;
+    int v91;
+    int v83;
+    int v70;
+    int v59;
+    S256 v45;
+    int v39;
+    int v28;
+    int v26;
+    float v21;
+    float v11;
+    float v5;
+
+    m_a8 = (int)skeleton;
+    v26 = Elem<4, 96>(m_a8, m_ac);
+    ((Bits8<0, 1> *)&m_af)->v = 0;
+    ((EStream *)&stream)->StreamString_4b((char *)&v45, 255);
+    ((EModelJoint *)v26)->SetName((int)&v45);
+    m_a8 = (int)skeleton;
+    v5 = 0.0f;
+    v11 = 0.0f;
+    v21 = 0.0f;
+    ((V2_iii *)&stream)->Call(v26 + 64, 12);
+    ((V2_iii *)&stream)->Call((int)&v21, 12);
+    v113 = -1.0f;
+    v94 = -1.0f;
+    v93 = -1.0f;
+    if ((unsigned char)(v21 == v113 && v11 == v94 && v5 == v93 ? 1 : 0)) {
+        v117 = v26 + 76;
+        *(float *)v117 = g_795318_f;
+        *(float *)(v117 + 4) = g_79531c_f;
+        *(float *)(v117 + 8) = g_795320_f;
+        *(float *)(v117 + 12) = g_795324_f;
+        ((Bits8<3, 1> *)&m_af)->v = 1;
+    } else {
+        ((Unk *)(v26 + 76))->Func_0069f400((int)&v21);
+    }
+    *(S12 *)((int)this + 156) = *(S12 *)(v26 + 64);
+    v157 = v26 + 76;
+    v153 = (int)this + 128;
+    *(float *)v153 = *(float *)v157;
+    *(float *)(v153 + 4) = *(float *)(v157 + 4);
+    *(float *)(v153 + 8) = *(float *)(v157 + 8);
+    *(float *)(v153 + 12) = *(float *)(v157 + 12);
+    if ((unsigned int)a1 > 0x126) {
+        ((V2_iii *)&stream)->Call((int)&v59, 2);
+    }
+    ((V2_iii *)&stream)->Call((int)&v28, 4);
+    ((Bits8<2, 1> *)&m_af)->v = v28 != 0;
+    if (((Bits8<2, 1> *)&m_af)->v) {
+        v83 = 0;
+        v91 = ((Bits8<2, 1> *)&m_af)->v ? (int)this + 176 : 0;
+        v70 = 0;
+        while ((unsigned int)v70 < v28) {
+            *(unsigned char *)(v91 + 173) = m_ac;
+            if (v83 != 0) {
+                *(unsigned char *)(v83 + 174) = *(unsigned char *)(v91 + 172);
+            }
+            ((V2_iii *)&stream)->Call((int)&v92, 2);
+            v83 = v91;
+            v91 = ((EJoint *)v91)->Read(stream, a1, skeleton);
+            v70 = v70 + 1;
+        }
+        return v91;
+    } else {
+        return (int)this + 176;
     }
 }
 

@@ -28,6 +28,8 @@ extern char g_791508_c;
 extern char g_7952b0_c;
 extern char g_7952b8_c;
 extern int g_78bc20;
+extern int g_78ca80;
+extern int g_78ca84;
 
 // virtual functions of classes that are not known yet, the number is the slot in the vtable
 struct V0_ii {
@@ -59,6 +61,7 @@ struct Unk {
     int Func_00401e20(int, int);
     int Func_00401e80(int, float);
     int Func_00408960(int, int);
+    float Func_004134e0();
     int Func_00420210();
     int Func_00465000(float);
     int Func_00484550(int, int);
@@ -81,6 +84,7 @@ int Func_005a1640(int, int, int, int);
 int Func_005a1640(int, int, int, unsigned char);
 int Func_005a1860(int);
 int Func_005a1a10(int);
+int Func_005a1c40(int);
 int Func_005a2cc0(int);
 int Func_005a3130(int);
 int Func_005a34d0(int);
@@ -143,6 +147,11 @@ class E2DLinesManager : public Unk {
 public:
     int AddLine(E2DLine *);
     int DrawLine(int, int, int, int, float, int, int);
+};
+
+class ECamera : public Unk {
+public:
+    float InitScriptCamera();
 };
 
 class EDialogChoiceControlHandler : public Unk {
@@ -224,6 +233,7 @@ class EScriptObject : public Unk {
 public:
     int GetMeshEntity();
     int GetName();
+    unsigned char GetTableValue_005cb440(const char *, int &);
     unsigned char GetTableValue_005cb470(const char *, const char **);
 };
 
@@ -674,6 +684,356 @@ int Func_005a1a10(int a0)
             ((EScriptObject *)v21)->GetName();
         }
         return 0;
+    }
+    return 0;
+}
+
+inline void Part_005a1c40_1(int &a100, unsigned char &a101, unsigned char &a102)
+{
+    a100 = *(int *)(g_78bc20 + 0x8c70);
+    if (*(int *)(a100 + 60) != 0) {
+        a101 = *(unsigned char *)(*(int *)(a100 + 60) + 96);
+        a102 = a101;
+    } else {
+        a102 = 0;
+    }
+}
+
+// SayLine
+int Func_005a1c40(int a0)
+{
+    unsigned char v48;
+    unsigned char v46;
+    unsigned char v209;
+    unsigned char v205;
+    int v201;
+    unsigned char v176;
+    unsigned char v172;
+    unsigned char v167;
+    unsigned char v163;
+    int v127;
+    S8 v123;
+    unsigned char v88;
+    unsigned char v52;
+    unsigned char v216;
+    unsigned char v212;
+    int v189;
+    int v185;
+    int v181;
+    int v137;
+    unsigned char v133;
+    unsigned char v31;
+    unsigned char v25;
+    unsigned char v12;
+    int v7;
+    unsigned char v236;
+    unsigned char v232;
+    unsigned char v227;
+    unsigned char v223;
+    int v198;
+    S20 v194;
+    int v190;
+    int v148;
+    int v144;
+    int v140;
+    S12 v106;
+    int v102;
+    int v96;
+    S12 v85;
+    int v80;
+    unsigned char v43;
+    unsigned char v38;
+    unsigned char v34;
+    unsigned char v24;
+    S12 v19;
+    int v8;
+    float v157;
+    S12 v153;
+    unsigned char v117;
+    unsigned char v113;
+    unsigned char v94;
+    unsigned char v93;
+    int v92;
+    unsigned char v91;
+    unsigned char v83;
+    unsigned char v70;
+    unsigned char v59;
+    float v45;
+    float v39;
+    int v28;
+    int v26;
+    float v21;
+    float v11;
+    unsigned char v5;
+    unsigned char v208;
+    unsigned char v204;
+    unsigned char v200;
+    int v179;
+    unsigned char v175;
+    unsigned char v171;
+    unsigned char v168;
+    unsigned char v164;
+    int v160;
+    float v126;
+    int v122;
+    float v82;
+    float v78;
+    float v71;
+    float v68;
+    float v51;
+    float v30;
+    float v29;
+    float v219;
+    float v215;
+    float v211;
+    float v188;
+    float v184;
+    int v180;
+    int v138;
+    int v134;
+    S504 v130;
+    int v89;
+    unsigned char v65;
+    unsigned char v60;
+    unsigned char v37;
+    unsigned char v32;
+    unsigned short v20;
+    int v9;
+
+    if (Func_006aef20(a0) < 2 || Func_006aef20(a0) > 23) {  // lua_gettop
+        return 0;
+    }
+    v122 = 0;
+    v96 = g_78bc20 + 0x95a0;
+    v26 = v96 + 0x144;
+    v70 = *(unsigned char *)v26;
+    v179 = Func_006af570(a0, 1);  // lua_topointer
+    v180 = 0;
+    v9 = Func_006aef20(a0);  // lua_gettop
+    if (v179 == 0) {
+        SingletonDFConsole::AddString("ScriptVM: SayLine ERROR: nil entity passed Usage: SayLine(obj, \"Text to say\",0 / 1);");
+        return 0;
+    }
+    if (!Func_006af240(a0, 2)) {  // lua_isstring
+        SingletonDFConsole::AddString("ScriptVM: SayLine ERROR: arg2 must be a string. Usage: SayLine(obj, \"Text to say\",0 / 1);");
+        return 0;
+    }
+    v134 = Func_006af410(a0, 2);  // lua_tostring
+    if (v134 == 0) {
+        return 0;
+    }
+    if (strlen((const char *)v134) == 0) {
+        return 0;
+    }
+    if (v9 >= 3) {
+        if (Func_006af380(a0, 3) == 0.0f) {  // lua_tonumber
+            v70 = 0;
+        } else {
+            v70 = 1;
+        }
+    }
+    v122 = Lua_LSOToScriptObject(a0, v179, 0, 0);
+    if (v122 == 0) {
+        return 0;
+    }
+    v102 = ((EScriptObject *)v122)->GetMeshEntity();
+    if ((unsigned char)((unsigned int)*(int *)(v102 + 100) >> 5 & 1)) {
+        return 0;
+    }
+    (int)strncpy((char *)(int)&v130, (const char *)v134, 0x1f4);
+    *(char *)((char *)&v130 + 499) = 0;
+    v59 = 1;
+    v160 = *(int *)(v26 + 4);
+    *(S16 *)&v82 = *(S16 *)(v26 + 24);
+    *(S16 *)&v51 = *(S16 *)(v26 + 40);
+    *(S8 *)&v45 = *(S8 *)(v26 + 16);
+    v215 = 0.0f;
+    v211 = 1.0f;
+    v188 = 0.0f;
+    v184 = 0.5f;
+    *(int *)&v21 = g_78ca80;
+    *(int *)&v11 = g_78ca84;
+    v126 = 7e+02f;
+    v164 = 0;
+    v138 = 0;
+    v32 = 0;
+    v28 = 0;
+    v200 = 0;
+    if (v9 >= 6) {
+        v215 = Func_006af380(a0, 4);  // lua_tonumber
+        v211 = Func_006af380(a0, 5);  // lua_tonumber
+        v188 = Func_006af380(a0, 6);  // lua_tonumber
+        v184 = 255.0f;
+        ((Unk *)&v215)->Func_005061a0(255.0f);
+        if (v9 >= 7) {
+            v92 = Func_006af410(a0, 7);  // lua_tostring
+            if (!_stricmp((const char *)v92, "Tahoma")) {
+                v160 = *(int *)(g_78bc20 + 0x83b4);
+            } else {
+                if (!_stricmp((const char *)v92, "Arial")) {
+                    v160 = *(int *)(g_78bc20 + 0x83b0);
+                } else {
+                    if (!_stricmp((const char *)v92, "Raz")) {
+                        v160 = *(int *)(g_78bc20 + 0x83b8);
+                    }
+                }
+            }
+        }
+        if (v9 >= 11) {
+            v68 = Func_006af380(a0, 8);  // lua_tonumber
+            v82 = Func_006af380(a0, 9);  // lua_tonumber
+            v78 = Func_006af380(a0, 10);  // lua_tonumber
+            v71 = Func_006af380(a0, 11);  // lua_tonumber
+            ((Unk *)&v82)->Func_005061a0(255.0f);
+        }
+        if (v9 >= 13) {
+            v51 = Func_006af380(a0, 12);  // lua_tonumber
+            v30 = Func_006af380(a0, 13);  // lua_tonumber
+            v29 = Func_006af380(a0, 14);  // lua_tonumber
+            v219 = 255.0f;
+            ((Unk *)&v51)->Func_005061a0(255.0f);
+            v219 = v68;
+        }
+        if (v9 >= 14) {
+            v45 = Func_006af380(a0, 15);  // lua_tonumber
+        }
+        if (v9 >= 16) {
+            v39 = Func_006af380(a0, 16);  // lua_tonumber
+        }
+        if (v9 >= 17) {
+            v126 = Func_006af380(a0, 17);  // lua_tonumber
+        }
+        if (v9 >= 18) {
+            v164 = Func_006af380(a0, 18) == 1.0f;  // lua_tonumber
+        }
+        if (v9 >= 19) {
+            v138 = Func_006af3d0(a0, 19);  // lua_toid
+        }
+        if (v9 >= 20) {
+            v32 = Func_006af380(a0, 20) == 1.0f;  // lua_tonumber
+        }
+        if (v9 >= 21) {
+            v200 = Func_006af380(a0, 21) == 1.0f;  // lua_tonumber
+        }
+        if (v9 >= 22) {
+            v21 = Func_006af380(a0, 22);  // lua_tonumber
+        }
+        if (v9 == 23) {
+            v11 = Func_006af380(a0, 23);  // lua_tonumber
+        }
+    }
+    if (v164 && v200) {
+        v28 = 1;
+    }
+    if (v164 && !v32) {
+        v140 = *(int *)(g_78bc20 + 0x818c);
+        v144 = *(int *)(v140 + 16);
+        *(S12 *)&v153 = *(S12 *)(v144 + 64);
+        v190 = ((EScriptObject *)v122)->GetMeshEntity();
+        v148 = *(int *)(v190 + 16);
+        *(S12 *)&v19 = *(S12 *)(v148 + 64);
+        v8 = 0;
+        v93 = ((EScriptObject *)v122)->GetTableValue_005cb440("iMaxChatter", *(int *)&v8);
+        v157 = ((Unk *)((Unk *)&v153)->Func_00401e20((int)&v85, (int)&v19))->Func_004134e0();  // EVec3::Length
+        if (v93 && (float)v8 < v157) {
+            return 0;
+        }
+    }
+    if (v164) {
+        v198 = *(int *)(g_78bc20 + 0x8c70);
+        if (*(int *)(v198 + 60) != 0 || *(int *)(v198 + 64) != 0) {
+            v223 = 1;
+        } else {
+            v223 = 0;
+        }
+        if (v223 && (Part_005a1c40_1(v7, v227, v12), v12)) {
+            v181 = *(int *)(g_78bc20 + 0x8c70);
+            if (*(int *)(v181 + 60) != 0) {
+                v137 = *(int *)(*(int *)(v181 + 60) + 28);
+                v185 = v137;
+            } else {
+                v185 = 0;
+            }
+            if (v28 < v185) {
+                return 0;
+            }
+        } else {
+            v189 = *(int *)(g_78bc20 + 0x8c70);
+            if (*(int *)(v189 + 60) != 0 || *(int *)(v189 + 64) != 0) {
+                v212 = 1;
+            } else {
+                v212 = 0;
+            }
+            if (v212) {
+                return 0;
+            }
+        }
+    }
+    L_5a24f0:;
+    if (v215 > 1.0f) {
+        v215 = 1.0f;
+    }
+    if (v211 > 1.0f) {
+        v211 = 1.0f;
+    }
+    if (v188 > 1.0f) {
+        v188 = 1.0f;
+    }
+    if (v184 > 1.0f) {
+        v184 = 1.0f;
+    }
+    if (v82 > 1.0f) {
+        v82 = 1.0f;
+    }
+    if (v78 > 1.0f) {
+        v78 = 1.0f;
+    }
+    if (v71 > 1.0f) {
+        v71 = 1.0f;
+    }
+    if (v68 > 1.0f) {
+        v68 = 1.0f;
+    }
+    if (v51 > 1.0f) {
+        v51 = 1.0f;
+    }
+    if (v30 > 1.0f) {
+        v30 = 1.0f;
+    }
+    if (v29 > 1.0f) {
+        v29 = 1.0f;
+    }
+    if (v219 > 1.0f) {
+        v219 = 1.0f;
+    }
+    v20 = 0;
+    if (((ECamera *)&v21)->InitScriptCamera() == 0.0f) {
+        *(int *)&v21 = g_78ca80;
+        *(int *)&v11 = g_78ca84;
+    }
+    v127 = g_78bc20 + 0x95a0;
+    v20 = ((EDialogManager *)v127)->SayDialogLine((int)&v130, v122, v160, (int)&v82, (int)&v51, (int)&v45, (int)&v21, (int)&v215, v126, v164, v138, v28);
+    if (v70) {
+        v24 = 1;
+        v80 = g_78bc20 + 0x9a34;
+        if (*(int *)(g_78bc20 + 0x8c6c) != 0 && (v163 = *(unsigned char *)(*(int *)(g_78bc20 + 0x8c6c) + 26), v163)) {
+            while (v24) {
+                v24 = ((Unk *)*(int *)(g_78bc20 + 0x8c6c))->Func_0054d8a0();
+                if (v24) {
+                    ((EScriptVM *)v80)->YieldThread((lua_State *)a0);
+                }
+            }
+            return 0;
+        }
+        while (!((EDialogManager *)(v201 = g_78bc20 + 0x95a0, v201))->IsDialogLineDone(v20)) {
+            if (*(int *)(g_78bc20 + 0x8c6c) != 0 && (v205 = *(unsigned char *)(*(int *)(g_78bc20 + 0x8c6c) + 25), v205)) {
+                ((Unk *)*(int *)(g_78bc20 + 0x8c6c))->Func_0054d820(1);
+            }
+            ((EScriptVM *)v80)->YieldThread((lua_State *)a0);
+        }
+        if (*(int *)(g_78bc20 + 0x8c6c) != 0 && (v209 = *(unsigned char *)(*(int *)(g_78bc20 + 0x8c6c) + 25), v209)) {
+            ((Unk *)*(int *)(g_78bc20 + 0x8c6c))->Func_0054d820(0);
+        }
     }
     return 0;
 }

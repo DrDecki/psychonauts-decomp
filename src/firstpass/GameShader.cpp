@@ -43,6 +43,7 @@ extern char g_78c198_c;
 extern char g_791508_c;
 extern char g_7933e0_c;
 extern char g_7952c4_c;
+extern float g_70c224_f;
 extern float g_7952b8_f;
 extern float g_7952bc_f;
 extern float g_7952c0_f;
@@ -91,10 +92,12 @@ struct Unk {
     int Func_00401e80(int, float);
     int Func_00402100();
     int Func_004136d0(int, int);
+    int Func_004137f0(int, int);
     int Func_0042b2a0(int, int, int);
     int Func_0042e2a0(int);
     int Func_004300c0(int, int);
     int Func_00433e50(int, int);
+    int Func_00445ad0(int, int, int);
     int Func_0051ca60();
     void Func_0051caa0();
     int Func_0051cad0();
@@ -235,6 +238,7 @@ public:
     void SetHWSkinningConstants(unsigned int a0);
     int SetBlendShapeConstants(float a0, float a1, float a2, float a3, float a4, float a5, float a6, float a7, float a8);
     int SetShaderPointSprite(const EVec4 &vec4);
+    int SetShaderParticleBillboard(float a0, float a1, const EVec4 &vec4);
     int SetShaderHalo(int a0, int a1, int a2, int a3, int a4);
     int SetShaderDestAlpha(const EVec4 &vec4, unsigned int a1);
     int SetShaderColorBlit(const EVec2 &vec2, const EVec2 &vec2_2, const EVec2 &vec2_3, const EVec4 &vec4);
@@ -255,8 +259,8 @@ public:
     int InitRunTimeVertexShaders();
     int LoadShaderSource(int, int, int, int);
     int SetAnisotropicFiltering(int, int);
-    int SetShaderParticleBillboard(float, float, const EVec4 &);
     int SetVertexLightingConstants(int, int, int, int, int);
+    int Part_00524dd0_1();
 
     char pad0[0x194];
     int m_194;
@@ -3036,6 +3040,114 @@ int GameApp::SetShaderPointSprite(const EVec4 &vec4)
     memcpy((void *)&v70, (void *)v117, 64);
     ((ERenderer *)m_194)->SetVertexShaderConstant(10, (const EVec4 *)&v70, 4);
     ((ERenderer *)m_194)->SetVertexShaderConstant(14, (const EVec4 *)&v5, 1);
+    return ((ERenderer *)m_194)->SetVertexShader(0);
+}
+
+inline int GameApp::Part_00524dd0_1()
+{
+    return 0;
+    return 1;
+}
+
+// GameApp::SetShaderParticleBillboard(float, float, EVec4 const&)
+int GameApp::SetShaderParticleBillboard(float a0, float a1, const EVec4 &vec4)
+{
+    S16 v148;
+    float v144;
+    float v140;
+    S16 v106;
+    S16 v102;
+    int v96;
+    S12 v85;
+    S16 v80;
+    int v43;
+    S12 v38;
+    S16 v34;
+    float v24;
+    float v19;
+    A64 v8;
+    int v157;
+    S12 v153;
+    S12 v117;
+    S12 v113;
+    A64 v94;
+    int v93;
+    unsigned char v92;
+    int v91;
+    float v83;
+    float v70;
+    float v59;
+    float v45;
+    float v39;
+    float v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v5 = *(int *)(g_78bc20 + 0x1cc);
+    v11 = *(int *)v5;
+    if (!*(unsigned char *)(v11 + 28) && !*(unsigned char *)(v11 + 29)) {
+        v21 = 0;
+    } else {
+        v21 = 1;
+    }
+    v26 = v21;
+    v92 = (unsigned char)((a0 > 0.0f && (v28 = a0 - 1.0f, v39 = (float)fabs(v28), v45 = v39, v45 > g_70c224_f)) || (a1 > 0.0f && (v59 = a1 - 1.0f, v70 = (float)fabs(v59), v83 = v70, v83 > g_70c224_f)) ? 1 : 0);
+    if (v92) {
+        ((Unk *)m_194)->Func_0067ec20(m_350);
+    } else {
+        ((Unk *)m_194)->Func_0067ec20(m_34c);
+    }
+    SetMaterialVertexConstants(vec4);
+    SetProjectionVertexConstants();
+    Func_0051d3a0();  // GameApp::SetFogVertexConstants()
+    v93 = ((GameApp *)g_78bc20)->GetRenderCamera();
+    *(S64 *)&v94 = *(S64 *)(v93 + 0x190);
+    *(float *)((int)&v113 + 8) = 0.0f;
+    *(float *)((int)&v113 + 4) = 0.0f;
+    (*(float *)&v113) = 0.0f;
+    *(float *)((int)&v117 + 8) = 0.0f;
+    *(float *)((int)&v117 + 4) = 0.0f;
+    (*(float *)&v117) = 0.0f;
+    *(float *)((int)&v153 + 8) = 0.0f;
+    *(float *)((int)&v153 + 4) = 0.0f;
+    (*(float *)&v153) = 0.0f;
+    ((Unk *)&v94)->Func_00445ad0((int)&v113, (int)&v117, (int)&v153);
+    v157 = GetRenderCamera();
+    *(S64 *)&v8 = *(S64 *)(v157 + 0x150);
+    v19 = -(*(float *)&v113);
+    v24 = -*(float *)((int)&v113 + 4);
+    *(float *)((int)&v34 + 12) = -*(float *)((int)&v113 + 8);
+    (*(float *)&v34) = v19;
+    *(float *)((int)&v34 + 4) = v24;
+    *(float *)((int)&v34 + 8) = *(float *)((int)&v34 + 12);
+    v43 = ((Unk *)&v8)->Func_004137f0((int)&v38, (int)&v34);
+    (*(float *)&v80) = *(float *)v43;
+    *(float *)((int)&v80 + 4) = *(float *)(v43 + 4);
+    *(float *)((int)&v80 + 8) = *(float *)(v43 + 8);
+    *(float *)((int)&v80 + 12) = 0.0f;
+    v96 = ((Unk *)&v8)->Func_004137f0((int)&v85, (int)&v117);
+    (*(float *)&v102) = *(float *)v96;
+    *(float *)((int)&v102 + 4) = *(float *)(v96 + 4);
+    *(float *)((int)&v102 + 8) = *(float *)(v96 + 8);
+    *(float *)((int)&v102 + 12) = 0.0f;
+    ((ERenderer *)m_194)->SetVertexShaderConstant(10, (const EVec4 *)&v80, 1);
+    ((ERenderer *)m_194)->SetVertexShaderConstant(14, (const EVec4 *)&v102, 1);
+    if (v92) {
+        (*(float *)&v106) = a0;
+        *(float *)((int)&v106 + 4) = a1;
+        *(float *)((int)&v106 + 8) = 1.0f;
+        *(float *)((int)&v106 + 12) = 1.0f;
+        ((ERenderer *)m_194)->SetVertexShaderConstant(15, (const EVec4 *)&v106, 1);
+    }
+    v140 = 96.0f;
+    v144 = 64.0f;
+    (*(float *)&v148) = v144;
+    *(float *)((int)&v148 + 4) = 0.0f;
+    *(float *)((int)&v148 + 8) = 1.0f / (KD(v140) - v144);
+    *(float *)((int)&v148 + 12) = v140;
+    ((ERenderer *)m_194)->SetVertexShaderConstant(17, (const EVec4 *)&v148, 1);
     return ((ERenderer *)m_194)->SetVertexShader(0);
 }
 

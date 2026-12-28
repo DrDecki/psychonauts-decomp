@@ -14,9 +14,12 @@ struct S128 { int m[32]; };
 extern char g_7915fc_c;
 extern float g_719dc8_f;
 extern float g_719e48_f;
+extern float g_78d1b8_f;
+extern float g_78d1bc_f;
 extern float g_78d1c4_f;
 extern int g_7811b4_a[];
 extern int g_78bc20;
+extern int g_78d1c0;
 
 // virtual functions of classes that are not known yet, the number is the slot in the vtable
 struct V8_is {
@@ -141,6 +144,7 @@ public:
     void CleanupReferences();
     void ExitKeypad();
     void ScriptAddNumber(int a0);
+    void UpdateControls(int a0);
     void Render();
     int UpdateControls(Input *);
     void Part_0064b950_1(int a100, float &a101, float a102);
@@ -291,6 +295,190 @@ void ENumberedKeypad::ScriptAddNumber(int a0)
     ((Unk *)&v5)->Func_004ea720();  // EControlState::EControlState
     *(char *)((char *)&v5 + 28) = 1;
     UpdateControls((Input *)&v5);
+}
+
+// ENumberedKeypad::UpdateControls(Input*)
+void ENumberedKeypad::UpdateControls(int a0)
+{
+    int v117;
+    int v113;
+    int v94;
+    int v93;
+    float v92;
+    float v91;
+    float v83;
+    unsigned char v70;
+    int v59;
+    unsigned char v45;
+    float v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v92 = 0.0f;
+    v91 = 0.0f;
+    v83 = 0.0f;
+    v94 = *(int *)(g_78bc20 + 0x818c);
+    v93 = *(int *)(v94 + 16);
+    *(S12 *)(v93 + 104) = *(S12 *)&v92;
+    v28 = ((V8_is *)*(int *)(g_78bc20 + 0x198))->Call("PasswordKeypad");
+    v39 = 2.1e+02f;
+    if (!(g_78d1c0 & 1)) {
+        g_78d1c0 = g_78d1c0 | 1;
+        g_78d1bc_f = v39;
+    }
+    if (!(g_78d1c0 & 2)) {
+        g_78d1c0 = g_78d1c0 | 2;
+        g_78d1b8_f = v39;
+    }
+    g_78d1bc_f = g_78d1bc_f + RetF(*(float *)(g_78bc20 + 0x14c) * 1e+03f);
+    g_78d1b8_f = g_78d1b8_f + RetF(*(float *)(g_78bc20 + 0x14c) * 1e+03f);
+    if (m_264 != 0) {
+        return;
+    }
+    v45 = !(g_78d1b8_f > v39) && m_268 ? 0 : 1;
+    if (v45) {
+        v70 = *(unsigned char *)(a0 + 28);
+        if (!v70 && *(unsigned char *)(a0 + 29)) {
+            v70 = 1;
+            m_240 = 11;
+        }
+        if (v70) {
+            ((V11_iiii *)*(int *)(g_78bc20 + 0x198))->Call(v28, 0, 0);
+            v113 = (int)this + 0x250;
+            *(float *)v113 = 0.0f;
+            *(float *)(v113 + 4) = 1.0f;
+            *(float *)(v113 + 8) = 0.0f;
+            *(float *)(v113 + 12) = 1.0f;
+            if (m_240 == 11 || m_240 == 9) {
+                if (m_240 == 11) {
+                    if (strcmp((const char *)((int)this + 0x12f), (const char *)((int)this + 48)) == 0) {
+                        (int)strncpy((char *)((int)this + 48), (const char *)((GameApp *)g_78bc20)->LookupLocalizedString("/GLZD373TO/"), 255);
+                        m_12e = 0;
+                        m_264 = 1;
+                    } else {
+                        m_264 = 3;
+                        (int)strncpy((char *)((int)this + 48), (const char *)((GameApp *)g_78bc20)->LookupLocalizedString("/GLZD374TO/"), 255);
+                        m_12e = 0;
+                        v117 = (int)this + 0x250;
+                        *(float *)v117 = 1.0f;
+                        *(float *)(v117 + 4) = 0.0f;
+                        *(float *)(v117 + 8) = 0.0f;
+                        *(float *)(v117 + 12) = 1.0f;
+                        m_244 = 0;
+                    }
+                } else {
+                    if (m_244 > 0) {
+                        m_244 = m_244 - 1;
+                        *(unsigned char *)((int)this + m_244 + 48) = 0;
+                        g_78d1b8_f = 0.0f;
+                    }
+                }
+                g_78d1b8_f = 0.0f;
+                m_248 = 0.0f;
+            } else {
+                if (m_244 < 6) {
+                    *(unsigned char *)((int)this + m_244 + 48) = *(unsigned char *)g_7811b4_a[m_240];
+                    m_244 = m_244 + 1;
+                    *(unsigned char *)((int)this + m_244 + 48) = 0;
+                    g_78d1b8_f = 0.0f;
+                    m_248 = 0.0f;
+                }
+            }
+        }
+    }
+    if (!(g_78d1bc_f > v39) || !v45 || m_264 == 1 || m_264 == 2 || m_264 == 3) {
+        return;
+    }
+    v26 = 15;
+    v11 = *(int *)a0;
+    if (abs(v11) < 15) {
+        v11 = 0;
+    }
+    v21 = *(int *)(a0 + 12);
+    if (abs(v21) < 15) {
+        v21 = 0;
+    }
+    if (v21 == 0 && v11 == 0) {
+        switch (*(int *)(a0 + 76)) {
+        case 0x7b0c:
+            v21 = -1;
+            v11 = -1;
+            break;
+        case 0x1194:
+            v21 = 1;
+            v11 = -1;
+            break;
+        case 0x34bc:
+            v21 = 1;
+            v11 = 1;
+            break;
+        case 0x57e4:
+            v21 = -1;
+            v11 = 1;
+        }
+    }
+    if (v11 == 0) {
+        if (*(int *)(a0 + 76) == 0x4650) {
+            v11 = 1;
+        } else {
+            if (*(int *)(a0 + 76) == 0) {
+                v11 = -1;
+            }
+        }
+    }
+    if (v11 > 0) {
+        m_240 = m_240 + 3;
+        if (m_240 > 11) {
+            m_240 = m_240 - 12;
+        }
+        ((V11_iiii *)*(int *)(g_78bc20 + 0x198))->Call(*(int *)(g_78bc20 + 0x8444), 0, 0);
+    } else {
+        if (v11 < 0) {
+            m_240 = m_240 - 3;
+            if (m_240 < 0) {
+                m_240 = m_240 + 12;
+            }
+            ((V11_iiii *)*(int *)(g_78bc20 + 0x198))->Call(*(int *)(g_78bc20 + 0x8444), 0, 0);
+        }
+    }
+    v5 = m_240 / 3;
+    v59 = m_240 - v5 * 3;
+    if (v21 == 0) {
+        if (*(int *)(a0 + 76) == 0x2328) {
+            v21 = 1;
+        } else {
+            if (*(int *)(a0 + 76) == 0x6978) {
+                v21 = -1;
+            }
+        }
+    }
+    if (v21 > 0) {
+        if (v59 == 2) {
+            m_240 = m_240 - 2;
+        } else {
+            m_240 = m_240 + 1;
+        }
+        ((V11_iiii *)*(int *)(g_78bc20 + 0x198))->Call(*(int *)(g_78bc20 + 0x8444), 0, 0);
+    } else {
+        if (v21 < 0) {
+            if (v59 == 0) {
+                m_240 = m_240 + 2;
+            } else {
+                m_240 = m_240 - 1;
+            }
+            ((V11_iiii *)*(int *)(g_78bc20 + 0x198))->Call(*(int *)(g_78bc20 + 0x8444), 0, 0);
+        }
+    }
+    if (v11 != 0 || v21 != 0) {
+        g_78d1bc_f = 0.0f;
+    } else {
+        m_264 = 0;
+    }
+    *(int *)a0 = 0;
+    *(int *)(a0 + 12) = 0;
 }
 
 inline void ENumberedKeypad::Part_0064b950_1(int a100, float &a101, float a102)

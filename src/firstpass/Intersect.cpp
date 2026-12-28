@@ -32,10 +32,12 @@ struct Unk {
     int Func_00413e20(int, float);
     float Func_00422a10();
     int Func_0042e5c0(int, int);
+    int Func_00475ea0(int, float);
     float Func_004c6650();
     int Func_006970c0(int);
     int Func_006971f0(int, float);
     int Func_006976d0(int, int);
+    unsigned char Func_006977b0(int, int, int);
     int Func_00697c10(int, int);
     int Func_00697db0(int);
 };
@@ -71,6 +73,11 @@ public:
     int Func_006976d0(int a0, int a1);
 };
 
+class Class_006977b0 : public Unk {
+public:
+    unsigned char Func_006977b0(int a0, int a1, int a2);
+};
+
 class Class_00697c10 : public Unk {
 public:
     int Func_00697c10(int a0, int a1);
@@ -100,6 +107,7 @@ public:
     static bool TestIntersection_006946c0(const EFastSeg3 &fastSeg3, float a1, const EBox3 &box3);
     static bool FindIntersection_00694730(const EFastSeg3 &fastSeg3, float a1, const EBox3 &box3, float &a3);
     static bool TestIntersection_00694790(const EVec3 &vec3, const EVec3 &vec3_2, float a2, float a3, const ESSECube &sseCube);
+    static bool TestIntersectionCullBackfacing(const ESeg3 &seg3, const EPlane &plane);
     static void FindIntersection_006948e0(const EFastSeg3 &fastSeg3, const EPlane &plane, int a2, int a3);
     static int FindIntersection_00694980(const EVec3 &vec3, const EVec3 &vec3_2, float a2, const ETri3 &tri3, int a4, int a5);
     static int FindIntersectionCullBackfacing_00694b30(const EVec3 &vec3, const EVec3 &vec3_2, float a2, const ETri3 &tri3, int a4, int a5);
@@ -108,6 +116,7 @@ public:
     static bool FindIntersectionCullBackfacing_00694db0(const ESeg3 &seg3, const ESphere &sphere, int a2);
     static bool FindIntersection_00694ea0(const EVec3 &vec3, const EVec3 &vec3_2, float a2, const EBox3 &box3, int a4, int a5);
     static int FindIntersection_00695400(const ETri3 &tri3, const ESphere &sphere, int a2, int a3, int a4);
+    static bool TestIntersection_00695be0(const ETri3 &tri3, const ETri3 &tri3_2);
     static bool TestIntersection_00695fe0(const ESphere &sphere, const EBox3 &box3);
     static bool TestIntersection_00696190(const EBox3 &box3, const ECube &cube);
     static bool TestIntersection_00696240(const EBox3 &box3, const ESSECube &sseCube);
@@ -117,8 +126,10 @@ public:
     static bool TestIntersection_00696690(const EBox3 &box3, const EFrustum &frustum);
     static bool TestIntersection_006967b0(const ECylinder &cylinder, const ECylinder &cylinder2);
     static int FindIntersection_Capsule_Edgevert(const EFastSeg3 &fastSeg3, const EFastSeg3 &fastSeg3_2, float a2, int a3, int a4);
+    static int FindIntersection_00696d40(const EFastSeg3 &fastSeg3, float a1, const ETri3 &tri3, const EPlane &plane, bool a4, int a5, float &a6);
     static bool FindIntersection_00694cc0(const ESeg3 &, const ESphere &, float &);
     static bool FindIntersection_00694ea0(const EVec3 &, const EVec3 &, float, const EBox3 &, float &, float &);
+    static int FindIntersection_Capsule_Edgevert(const EFastSeg3 &, const EFastSeg3 &, float, float &, float &);
     static float SqrDistance_00693680(const EVec3 &, const ELine3 &, float *);
     static float SqrDistance_00693750(const EVec3 &, const ESeg3 &, float *);
     static float SqrDistance_00693860(const EVec3 &, const EFastSeg3 &, float *);
@@ -133,6 +144,7 @@ public:
 class ETri3 : public Unk {
 public:
     void CalculateProjection(const EVec3 &vec3, int a1, int a2);
+    int CalculateProjection(const EVec3 &, float &, float &);
 };
 
 class EVec3 : public Unk {
@@ -843,6 +855,28 @@ bool DFMath::TestIntersection_00694790(const EVec3 &vec3, const EVec3 &vec3_2, f
     return Func_00401b30((int)&v39, (int)&v11, (int)&v5);
 }
 
+inline double Part_00694820_9(int a100, int a101)
+{
+    return ((EVec3 *)a100)->Dot(*(const EVec3 *)a101) + *(float *)(a101 + 12);
+}
+
+// DFMath::TestIntersectionCullBackfacing(ESeg3 const&, EPlane const&)
+bool DFMath::TestIntersectionCullBackfacing(const ESeg3 &seg3, const EPlane &plane)
+{
+    float v11;
+    float v5;
+
+    if (((EVec3 *)((int)&seg3 + 24))->Dot(*(const EVec3 *)&plane) > g_71d63c_f) {
+        return false;
+    }
+    v11 = Part_00694820_9((int)&seg3, (int)&plane);
+    v5 = Part_00694820_9((int)&seg3 + 12, (int)&plane);
+    if ((v11 > g_71d63c_f && v5 > g_71d63c_f) || (-g_71d63c_f > v11 && -g_71d63c_f > v5)) {
+        return false;
+    }
+    return true;
+}
+
 inline float Part_006948e0_1(int a100, int a101)
 {
     return ((EVec3 *)a100)->Dot(*(const EVec3 *)a101) + *(float *)(a101 + 12);
@@ -1176,6 +1210,94 @@ void ETri3::CalculateProjection(const EVec3 &vec3, int a1, int a2)
     if (v5 > *(float *)a2) {
         *(float *)a2 = v5;
     }
+}
+
+// DFMath::TestIntersection(ETri3 const&, ETri3 const&)
+bool DFMath::TestIntersection_00695be0(const ETri3 &tri3, const ETri3 &tri3_2)
+{
+    S24 v85;
+    S60 v80;
+    S60 v43;
+    S12 v38;
+    S12 v34;
+    S12 v24;
+    float v19;
+    float v8;
+    S12 v157;
+    float v153;
+    float v117;
+    float v113;
+    float v94;
+    S12 v93;
+    int v92;
+    S12 v91;
+    S12 v83;
+    S12 v70;
+    S12 v59;
+    float v45;
+    int v39;
+    float v28;
+    S12 v26;
+    S12 v21;
+    S12 v11;
+    float v5;
+
+    v113 = 0.0f;
+    v117 = 0.0f;
+    v153 = 0.0f;
+    ((Unk *)((int)&tri3 + 12))->Func_00401e20((int)&v26, (int)&tri3);
+    ((Unk *)((int)&tri3 + 24))->Func_00401e20((int)&v21, (int)&tri3 + 12);
+    ((Unk *)&tri3)->Func_00401e20((int)&v11, (int)&tri3 + 24);
+    ((EVec3 *)&v26)->Cross((int)&v93, (int)&v21);
+    v28 = ((EVec3 *)&v93)->Dot(*(const EVec3 *)&tri3);
+    ((ETri3 *)&tri3_2)->CalculateProjection(*(const EVec3 *)&v93, *(float *)&v5, *(float *)&v94);
+    if (v28 < v5 || v28 > v94) {
+        return false;
+    }
+    ((Unk *)((int)&tri3_2 + 12))->Func_00401e20((int)&v91, (int)&tri3_2);
+    ((Unk *)((int)&tri3_2 + 24))->Func_00401e20((int)&v83, (int)&tri3_2 + 12);
+    ((Unk *)&tri3_2)->Func_00401e20((int)&v70, (int)&tri3_2 + 24);
+    ((EVec3 *)&v91)->Cross((int)&v157, (int)&v83);
+    ((EVec3 *)&v93)->Cross((int)&v59, (int)&v157);
+    if (((EVec3 *)&v59)->Dot(*(const EVec3 *)&v59) >= (float)(((EVec3 *)&v93)->Dot(*(const EVec3 *)&v93) * ((EVec3 *)&v157)->Dot(*(const EVec3 *)&v157) * g_71d63c_f)) {
+        v19 = ((EVec3 *)&v157)->Dot(*(const EVec3 *)&tri3_2);
+        ((ETri3 *)&tri3)->CalculateProjection(*(const EVec3 *)&v157, *(float *)&v45, *(float *)&v8);
+        if (v19 < v45 || v19 > v8) {
+            return false;
+        }
+        v39 = 0;
+        for (; v39 < 3; v39 = v39 + 1) {
+            v92 = 0;
+            for (; v92 < 3; v92 = v92 + 1) {
+                *(S12 *)&v153 = *(S12 *)((EVec3 *)((int)&v26 + v92 * 12))->Cross((int)&v24, (int)&v91 + v39 * 12);
+                ((ETri3 *)&tri3)->CalculateProjection(*(const EVec3 *)&v153, *(float *)&v45, *(float *)&v8);
+                ((ETri3 *)&tri3)->CalculateProjection(*(const EVec3 *)&v153, *(float *)&v5, *(float *)&v94);
+                if (v8 < v5 || v94 < v45) {
+                    return false;
+                }
+            }
+        }
+    } else {
+        v92 = 0;
+        for (; v92 < 3; v92 = v92 + 1) {
+            *(S12 *)&v153 = *(S12 *)((EVec3 *)&v93)->Cross((int)&v34, (int)&v26 + v92 * 12);
+            ((ETri3 *)&tri3)->CalculateProjection(*(const EVec3 *)&v153, *(float *)&v45, *(float *)&v8);
+            ((ETri3 *)&tri3)->CalculateProjection(*(const EVec3 *)&v153, *(float *)&v5, *(float *)&v94);
+            if (v8 < v5 || v94 < v45) {
+                return false;
+            }
+        }
+        v39 = 0;
+        for (; v39 < 3; v39 = v39 + 1) {
+            *(S12 *)&v153 = *(S12 *)((EVec3 *)&v157)->Cross((int)&v38, (int)&v91 + v39 * 12);
+            ((ETri3 *)&tri3)->CalculateProjection(*(const EVec3 *)&v153, *(float *)&v45, *(float *)&v8);
+            ((ETri3 *)&tri3_2)->CalculateProjection(*(const EVec3 *)&v153, *(float *)&v5, *(float *)&v94);
+            if (v8 < v5 || v94 < v45) {
+                return false;
+            }
+        }
+    }
+    return true;
 }
 
 // DFMath::TestIntersection(ESphere const&, EBox3 const&)
@@ -1598,6 +1720,96 @@ float Func_00696d00(int a0)
     return v5;
 }
 
+inline double Part_00696d40_1(int a100, int a101)
+{
+    return ((EVec3 *)a100)->Dot(*(const EVec3 *)a101) + *(float *)(a101 + 12);
+}
+
+// DFMath::FindIntersection(EFastSeg3 const&, float, ETri3 const&, EPlane const&, bool, float&, float&)
+int DFMath::FindIntersection_00696d40(const EFastSeg3 &fastSeg3, float a1, const ETri3 &tri3, const EPlane &plane, bool a4, int a5, float &a6)
+{
+    S16 v38;
+    S60 v34;
+    S12 v24;
+    S12 v19;
+    S12 v8;
+    S12 v157;
+    S12 v153;
+    S12 v117;
+    S12 v113;
+    S12 v94;
+    S12 v93;
+    S12 v92;
+    S12 v91;
+    int v83;
+    int v70;
+    float v59;
+    int v45;
+    float v39;
+    float v28;
+    float v26;
+    float v21;
+    float v11;
+    S12 v5;
+
+    v21 = 1.0f;
+    Space<8>();
+    v11 = Part_00696d40_1((int)&fastSeg3, (int)&plane);
+    v28 = Part_00696d40_1((int)&fastSeg3 + 12, (int)&plane);
+    if (a4 && v11 < 0.0f) {
+        v11 = -v11;
+        v28 = -v28;
+        v21 = -1.0f;
+    }
+    v39 = v11 - v28;
+    if (v39 <= g_71d63c_f) {
+        return 0;
+    }
+    if (-a1 > v11) {
+        return 0;
+    } else {
+        if (v11 < a1) {
+            v26 = 0.0f;
+        } else {
+            v26 = v11 - a1;
+            if (v26 > v39) {
+                return 0;
+            }
+            v26 = v26 / v39;
+        }
+    }
+    if (v26 > *(float *)a5) {
+        return 0;
+    }
+    v83 = v26 > 0.0f ? ((Unk *)((Unk *)&fastSeg3)->Func_00475ea0((int)&v91, v26))->Func_00401e20((int)&v93, Func_004135c0((int)&v92, v21 * a1, (int)&plane)) : ((Unk *)&fastSeg3)->Func_00401e20((int)&v113, Func_004135c0((int)&v94, KD(v11 * v21), (int)&plane));
+    *(S12 *)&v5 = *(S12 *)v83;
+    if (((Unk *)&tri3)->Func_006977b0((int)&v5, (int)&plane, -1)) {
+        *(float *)a5 = v26;
+        return (v21 < 0.0f ? 1 : 0) | 0x3000;
+    }
+    v45 = 0;
+    v59 = a1 * a1;
+    *(S12 *)&v153 = *(S12 *)&tri3;
+    ((Memb<36, S12> *)&v8)->Set(*(S12 *)((int)&tri3 + 12));
+    v70 = DFMath::FindIntersection_Capsule_Edgevert(fastSeg3, *(const EFastSeg3 *)&v153, v59, *(float *)a5, a6);
+    if (v70 != 0) {
+        v45 = v70;
+    }
+    *(S12 *)&v8 = *(S12 *)((int)&tri3 + 12);
+    ((Memb<12, S12> *)&v8)->Set(*(S12 *)((int)&tri3 + 24));
+    v70 = DFMath::FindIntersection_Capsule_Edgevert(fastSeg3, *(const EFastSeg3 *)&v8, v59, *(float *)a5, a6);
+    if (v70 != 0) {
+        v45 = v70 | 1;
+    }
+    *(S12 *)&v24 = *(S12 *)((int)&tri3 + 24);
+    ((Memb<12, S12> *)&v24)->Set(*(S12 *)&tri3);
+    v70 = DFMath::FindIntersection_Capsule_Edgevert(fastSeg3, *(const EFastSeg3 *)&v24, v59, *(float *)a5, a6);
+    if (v70 != 0) {
+        v45 = v70 | 2;
+    }
+    return v45;
+}
+
 int Class_006970c0::Func_006970c0(int a0)
 {
     float v59;
@@ -1656,6 +1868,54 @@ int Class_006976d0::Func_006976d0(int a0, int a1)
     *(float *)a0 = v70;
     *(float *)(a0 + 4) = v39;
     return a0;
+}
+
+unsigned char Class_006977b0::Func_006977b0(int a0, int a1, int a2)
+{
+    float v91;
+    float v83;
+    float v70;
+    float v59;
+    float v45;
+    float v39;
+    int v28;
+    float v26;
+    int v21;
+    float v11;
+    float v5;
+
+        L_top:; switch (a2) {
+        case 2:
+            v21 = 0;
+            v28 = 1;
+            break;
+        case 0:
+            v21 = 1;
+            v28 = 2;
+            break;
+        case 1:
+            v21 = 2;
+            v28 = 0;
+            break;
+        default:
+            v39 = *(float *)(a1 + 4);
+            *(int *)&v39 = *(int *)&v39 & 0x7fffffff;
+            v45 = v39;
+            v59 = *(float *)a1;
+            *(int *)&v59 = *(int *)&v59 & 0x7fffffff;
+        a2 = (int)(v45 > v59);
+        v70 = *(float *)(a1 + 8);
+        *(int *)&v70 = *(int *)&v70 & 0x7fffffff;
+        v83 = v70;
+        v91 = ((float *)a1)[a2];
+        *(int *)&v91 = *(int *)&v91 & 0x7fffffff;
+        a2 = v83 > v91 ? 2 : a2;
+        goto L_top;
+    }
+    v5 = (((float *)a0)[v21] - ((float *)(int)this)[v21]) * (((float *)((int)this + 12))[v28] - ((float *)(int)this)[v28]) + (((float *)a0)[v28] - ((float *)(int)this)[v28]) * (((float *)(int)this)[v21] - ((float *)((int)this + 12))[v21]);
+    v11 = (((float *)a0)[v21] - ((float *)((int)this + 12))[v21]) * (((float *)((int)this + 24))[v28] - ((float *)((int)this + 12))[v28]) + (((float *)a0)[v28] - ((float *)((int)this + 12))[v28]) * (((float *)((int)this + 12))[v21] - ((float *)((int)this + 24))[v21]);
+    v26 = (((float *)a0)[v21] - ((float *)((int)this + 24))[v21]) * (((float *)(int)this)[v28] - ((float *)((int)this + 24))[v28]) + (((float *)a0)[v28] - ((float *)((int)this + 24))[v28]) * (((float *)((int)this + 24))[v21] - ((float *)(int)this)[v21]);
+    return (v5 <= 0.0f && v11 <= 0.0f && v26 <= 0.0f) || (v5 >= 0.0f && v11 >= 0.0f && v26 >= 0.0f) ? 1 : 0;
 }
 
 int Class_00697c10::Func_00697c10(int a0, int a1)

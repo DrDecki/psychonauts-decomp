@@ -152,6 +152,14 @@ public:
     int m_c;
 };
 
+class Class_00490100 : public Unk {
+public:
+    int Func_00490100(int a0);
+
+    char pad0[0xc];
+    int m_c;
+};
+
 class Class_004901a0 : public Unk {
 public:
     bool Func_004901a0(int a0);
@@ -810,6 +818,32 @@ bool Class_00490070::Func_00490070(int a0)
         }
     }
     return false;
+}
+
+int Class_00490100::Func_00490100(int a0)
+{
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v28 = m_c;
+    v11 = v28;
+    v5 = v11;
+    v21 = ((EHashBase *)((int)this + 36))->Find((const char *)a0, 0);
+    while (!IsN(v5)) {
+        v26 = *(int *)(v5 + 4);
+        if (Bool((int)(v21 == *(int *)(v26 + 4)))) {
+            *(int *)(v26 + 16) = (int)Enum(timeGetTime());
+            return v26;
+        }
+        if (v5 == 0) {
+        } else {
+            v5 = *(int *)v5;
+        }
+    }
+    return 0;
 }
 
 bool Class_004901a0::Func_004901a0(int a0)

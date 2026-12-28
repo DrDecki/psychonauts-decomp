@@ -26,6 +26,7 @@ public:
 
 class EListBase : public Unk {
 public:
+    int AddTail_006a5300(void *);
     int Construct(int);
     int Destruct();
     int RemoveAt(int);
@@ -37,11 +38,17 @@ public:
     bool InAction(int);
 };
 
+class ERenderer : public Unk {
+public:
+    int GetTextureDimensions(unsigned int, unsigned int &, unsigned int &);
+};
+
 class EScriptSpriteManager : public Unk {
 public:
     int Construct();
     int Destruct();
     int AddSprite_005588e0(int a0, int a1, int a2, float a3, float a4, float a5, float a6, float a7, float a8, unsigned char a9, int a10, int a11, int a12, int a13, int a14);
+    int AddSprite_00558970(int a0, int a1, int a2, float a3, float a4, float a5, float a6, float a7, float a8, unsigned char a9, int a10, int a11, int a12, int a13, int a14);
     void Shutdown();
     void PurgeSprites();
     void RequestRenderAll();
@@ -51,6 +58,8 @@ public:
     void ColorSprite(int a0, int a1, int a2, int a3, int a4);
     void RemoveSprite(int a0);
     int AddSprite_00558970(int, int, int, float, float, float, float, float, float, int, int, S16);
+    void Part_00558970_1(int a100, float a101, float a102);
+    void Part_00558970_2(int a100, float a101, float a102);
 
     int m_0;
     char pad4[0xc];
@@ -92,6 +101,59 @@ int EScriptSpriteManager::AddSprite_005588e0(int a0, int a1, int a2, float a3, f
 
     v5 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture((const char *)a0, 1, 0);
     return AddSprite_00558970(v5, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, *(S16 *)&a11);
+}
+
+inline void EScriptSpriteManager::Part_00558970_1(int a100, float a101, float a102)
+{
+    int v5;
+    v5 = a100 + 72;
+    *(float *)v5 = a101;
+    *(float *)(v5 + 4) = a102;
+}
+
+inline void EScriptSpriteManager::Part_00558970_2(int a100, float a101, float a102)
+{
+    int v5;
+    v5 = a100 + 16;
+    *(float *)v5 = a101;
+    *(float *)(v5 + 4) = a102;
+}
+
+// EScriptSpriteManager::AddSprite(unsigned int, EVec2, float, float, float, float, float, float, bool, unsigned int, EVec4)
+int EScriptSpriteManager::AddSprite_00558970(int a0, int a1, int a2, float a3, float a4, float a5, float a6, float a7, float a8, unsigned char a9, int a10, int a11, int a12, int a13, int a14)
+{
+    int v45;
+    float v39;
+    int v28;
+    int v26;
+    int v21;
+    float v11;
+    int v5;
+
+    v45 = (int)_aligned_malloc(88, 16);
+    v5 = v45 != 0 ? K(v45) : 0;
+    *(int *)v5 = a0;
+    v28 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(*(int *)v5, 0);
+    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetTextureDimensions(v28, *(unsigned int *)&v26, *(unsigned int *)&v21);
+    v39 = (float)(unsigned int)v26 / 2.0f;
+    v11 = (float)(unsigned int)v21 / 2.0f;
+    Part_00558970_2(v5, v39, v11);
+    *(S16 *)(v5 + 48) = *(S16 *)&a11;
+    *(float *)(v5 + 40) = 0.0f;
+    *(float *)(v5 + 36) = a5;
+    *(V2 *)(v5 + 28) = V2(a3, a4);
+    *(S8 *)(v5 + 8) = *(S8 *)&a1;
+    *(float *)(v5 + 44) = a6;
+    *(unsigned char *)(v5 + 24) = 1;
+    *(unsigned char *)(v5 + 64) = a9;
+    *(int *)(v5 + 68) = a10;
+    Part_00558970_1(v5, a7, a8);
+    *(unsigned char *)(v5 + 80) = 1;
+    *(int *)(v5 + 84) = 0;
+    m_18 = m_18 + 1;
+    *(int *)(v5 + 4) = m_18;
+    ((EListBase *)this)->AddTail_006a5300((void *)v5);
+    return m_18;
 }
 
 // EScriptSpriteManager::Shutdown()

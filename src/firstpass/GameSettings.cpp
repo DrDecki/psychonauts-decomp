@@ -146,8 +146,9 @@ public:
 
 class EGameSetting : public Unk {
 public:
+    void SetFromASCII(const char *str);
     int GetAsASCII(char *a0);
-    int SetFromASCII(const char *);
+    int SetFromASCII(int);
 
     int m_0;
     int m_4;
@@ -193,6 +194,64 @@ public:
     int m_0;
     int m_4;
 };
+
+// EGameSetting::SetFromASCII(char const*)
+void EGameSetting::SetFromASCII(const char *str)
+{
+    float v26;
+    int v21;
+    int v11;
+    int v5;
+
+    if (!_stricmp((const char *)str, "") && m_4 != 4) {
+        return;
+    }
+    switch (m_4) {
+    case 1:
+        if (!_stricmp((const char *)str, "true")) {
+            (*(unsigned char *)&m_c) = 1;
+            m_4 = 1;
+        } else {
+            if (!_stricmp((const char *)str, "false")) {
+                (*(unsigned char *)&m_c) = 0;
+                m_4 = 1;
+            }
+        }
+        return;
+    case 2:
+        v21 = atoi((const char *)str);
+        (*(int *)&m_c) = v21;
+        m_4 = 2;
+        return;
+    case 3:
+        v26 = atof((const char *)str);
+        m_c = v26;
+        m_4 = 3;
+        return;
+    case 4:
+        if (!_stricmp((const char *)str, "")) {
+            (*(int *)&m_c) = 0;
+            m_4 = 4;
+            return;
+        }
+        v5 = 0;
+        for (; (unsigned int)v5 < 0x140; v5 = v5 + 1) {
+            v11 = Func_00405b90(v5);
+            if (v11 != 0) {
+                if (!_stricmp((const char *)str, (const char *)v11) || (*(char *)v11 == 47 && !strncmp((const char *)str, (const char *)(v11 + 1), strlen((const char *)str)) && strlen((const char *)v11) == strlen((const char *)str) + 2)) {
+                    {
+                        {
+                            {
+                                (*(int *)&m_c) = v5;
+                                m_4 = 4;
+                            return; }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
 
 // EGameSetting::GetAsASCII(char*) const
 int EGameSetting::GetAsASCII(char *a0)
@@ -277,7 +336,7 @@ void EGameSettingsList::ReadSettingsFromFile(int a0)
             (int)strncpy((char *)(int)&v59, (const char *)(v11 + 1), strlen((const char *)(v11 + 1)) + 1);
             v28 = FindSetting((int)&v91, v39);
             if (v28 != 0) {
-                ((EGameSetting *)v28)->SetFromASCII((const char *)&v59);
+                ((EGameSetting *)v28)->SetFromASCII((int)&v59);
             }
         }
     }

@@ -919,7 +919,7 @@ public:
 
 class EFileManager : public Unk {
 public:
-    int GetDirectory(EArray<EString> &, const char *, const char *, EFileLoc);
+    int GetDirectory(int, const char *, const char *, int);
 };
 
 class EFont : public Unk {
@@ -1254,6 +1254,7 @@ public:
     void IncrementMenuSelectionRow();
     void DecrementMenuSelectionRow();
     int RenderMenu();
+    void DrawMenu();
     void StartUp(EMenuPage *menuPage);
     void ReInit();
     void ItemSelected();
@@ -1262,7 +1263,8 @@ public:
     int m_0;
     char pad4[0xe0];
     int m_e4;
-    char pade8[0x8];
+    float m_e8;
+    char padec[0x4];
     int m_f0;
     int m_f4;
     char padf8[0xc];
@@ -4930,13 +4932,88 @@ int EPlaybackPage::RenderMenu()
     return ((V0_i *)this)->Call();
 }
 
+// EPlaybackPage::DrawMenu()
+void EPlaybackPage::DrawMenu()
+{
+    int v102;
+    int v96;
+    int v85;
+    float v80;
+    float v43;
+    int v38;
+    int v34;
+    float v24;
+    float v19;
+    S256 v8;
+    int v157;
+    int v153;
+    S248 v117;
+    int v113;
+    unsigned char v94;
+    unsigned char v93;
+    unsigned char v92;
+    unsigned char v91;
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    float v39;
+    int v28;
+    int v26;
+    float v21;
+    float v11;
+    int v5;
+
+    v28 = 180;
+    v26 = 100;
+    v5 = 35;
+    if (m_e8 > 0.0f) {
+        m_e8 = m_e8 - 1e+01f;
+    } else {
+        m_e8 = 0.0f;
+    }
+    v70 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(m_f4, 0);
+    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetTextureDimensions(v70, *(unsigned int *)&v59, *(unsigned int *)&v45);
+    v21 = 0.0f;
+    v11 = 0.0f;
+    v80 = 6.4e+02f / (float)(unsigned int)v59;
+    v43 = 4.8e+02f / (float)(unsigned int)v45;
+    v24 = v80;
+    v19 = v43;
+    v39 = m_e8;
+    v153 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(m_f4, 0);
+    ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(v153, v39, 0.0f, 0, (const EBox2 *)&g_7915fc_c, 0, (const EVec2 *)&v21, (const EVec2 *)&v24, 0.0f, 0, 0, 0, 0);
+    GameApp::DisplayText(g_78bc20, *(int *)(g_78bc20 + 0x83ac), 240, 140, "__________");
+    v26 = v26 + v5;
+    GameApp::DisplayText(g_78bc20, *(int *)(g_78bc20 + 0x83ac), 240, v26, "Recordings:");
+    v34 = 0;
+    for (; v34 < ((v85 = m_e4) < 10 ? v85 : 10); v34 = v34 + 1) {
+        v96 = (m_130 + v34) * 12 + m_140;
+        v102 = *(int *)(v96 + 8);
+        (int)strncpy((char *)(int)&v8, (const char *)v102, 0x100);
+        v38 = strlen((const char *)(int)&v8);
+        if (v38 > 4 && ((char *)&v19)[v38] == 46) {
+            ((unsigned char *)&v19)[v38] = 0;
+        }
+        if (m_130 + v34 == m_f0) {
+            _snprintf((char *)(int)&v117, 0x100, "*%d. %s *", v34 + 1, (int)&v8);
+            v91 = 0;
+        } else {
+            _snprintf((char *)(int)&v117, 0x100, "%d. %s  ", v34 + 1, (int)&v8);
+            v91 = 0;
+        }
+        v26 = v26 + v5;
+        GameApp::DisplayText(g_78bc20, *(int *)(g_78bc20 + 0x83ac), v28, v26, (int)&v117);
+    }
+}
+
 // EPlaybackPage::StartUp(EMenuPage*)
 void EPlaybackPage::StartUp(EMenuPage *menuPage)
 {
     int v11;
     int v5;
 
-    ((EFileManager *)g_781d90)->GetDirectory(*(EArray<EString> *)((int)this + 0x138), "InputRecord", "*.txt", (EFileLoc)1);
+    ((EFileManager *)g_781d90)->GetDirectory((int)this + 0x138, "InputRecord", "*.txt", 1);
     m_134 = (unsigned int)m_138 >> 5 & 0x7ffffff;
     m_134 = m_134 + 1;
     v11 = m_134;

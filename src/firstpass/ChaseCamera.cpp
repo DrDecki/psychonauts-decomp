@@ -99,6 +99,7 @@ class ECamera : public Unk {
 public:
     int InitChaseCamera();
     void MoveChaseCameraToIdeal();
+    void SetFixedPosition(const EVec3 &vec3, bool a1, bool a2, bool a3);
     void SetFreePosition(bool a0);
     void SetFixedSpherical(const EVec3 &vec3, bool a1);
     void SetFreeSpherical(bool a0);
@@ -431,6 +432,28 @@ void ECamera::MoveChaseCameraToIdeal()
     CartesianToQuaternion(*(const EVec3 *)&v11);
     ((Bits8<0, 1> *)&m_530)->v = 1;
     ((Bits8<2, 1> *)&m_a38)->v = 1;
+}
+
+// ECamera::SetFixedPosition(EVec3 const&, bool, bool, bool)
+void ECamera::SetFixedPosition(const EVec3 &vec3, bool a1, bool a2, bool a3)
+{
+    int v21;
+    S12 v11;
+    S12 v5;
+
+    *(S12 *)((int)this + 0x930) = *(S12 *)&vec3;
+    ((Bits8<0, 1> *)&m_954)->v = a2;
+    ((Bits8<1, 1> *)&m_954)->v = a3;
+    m_908 = 3;
+    if (a1) {
+        *(S12 *)((int)this + 0x93c) = *(S12 *)((Unk *)((int)this + 8))->Func_00401e20((int)&v5, (int)this + 0x930);
+        v21 = (int)this + 0x948;
+        *(float *)v21 = 0.0f;
+        *(float *)(v21 + 4) = 0.0f;
+        *(float *)(v21 + 8) = 0.0f;
+        return;
+    }
+    MoveToIdeal();
 }
 
 // ECamera::SetFreePosition(bool)

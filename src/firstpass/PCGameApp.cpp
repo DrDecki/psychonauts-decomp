@@ -9,20 +9,26 @@ struct S32 { int m[8]; };
 struct S36 { int m[9]; };
 struct S40 { int m[10]; };
 struct S44 { int m[11]; };
+struct S56 { int m[14]; };
 struct S60 { int m[15]; };
 struct S264 { int m[66]; };
+struct S5924 { int m[1481]; };
 
 // globals, named after their address
 extern char g_70dc34_c;
 extern char g_70dc44_c;
 extern char g_70dc64_c;
+extern float g_705020_f;
+extern float g_705024_f;
 extern int g_78060c;
 extern int g_780610;
 extern int g_780614;
+extern int g_780618;
 extern int g_781d90;
 extern int g_78bc20;
 extern unsigned char g_78c840_b;
 extern unsigned char g_78c841_b;
+extern unsigned char g_78c842_b;
 extern unsigned short g_708a2c_w;
 
 // classes with a virtual destructor, the number is its slot
@@ -32,6 +38,9 @@ struct DV0 {
 };
 
 // virtual functions of classes that are not known yet, the number is the slot in the vtable
+struct V0_b {
+    virtual bool Call();
+};
 struct V0_ii {
     virtual int Call(int);
 };
@@ -41,6 +50,12 @@ struct V0_iiii {
 struct V1_i {
     virtual void v0();
     virtual int Call();
+};
+struct V3_bi {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual bool Call(int);
 };
 struct V3_iii {
     virtual void v0();
@@ -69,6 +84,55 @@ struct V10_i {
     virtual void v7();
     virtual void v8();
     virtual void v9();
+    virtual int Call();
+};
+struct V11_i {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual int Call();
+};
+struct V12_iii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual int Call(int, int);
+};
+struct V17_i {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
     virtual int Call();
 };
 struct V34_iii {
@@ -116,6 +180,9 @@ extern "C" __declspec(dllimport) int __cdecl SteamAPI_RegisterCallback(int, int)
 extern "C" __declspec(dllimport) int __stdcall SteamAPI_RunCallbacks();
 extern "C" __declspec(dllimport) int __stdcall SteamAPI_Shutdown();
 extern "C" __declspec(dllimport) int __cdecl SteamAPI_UnregisterCallback(int);
+extern "C" __declspec(dllimport) int __stdcall SteamFriends();
+extern "C" __declspec(dllimport) int __stdcall SteamRemoteStorage();
+extern "C" __declspec(dllimport) int __stdcall SteamUserStats();
 extern "C" __declspec(dllimport) int __cdecl _getcwd(int, int);
 extern "C" __declspec(dllimport) int __cdecl _mbctoupper(int);
 extern "C" __declspec(dllimport) int __cdecl vsprintf_s(int, int, int, int);
@@ -127,15 +194,21 @@ struct Unk {
     int Func_0040af40(int, int);
     int Func_0040afb0();
     int Func_0040ba30(int, int);
+    int Func_0040bb00();
     int Func_004202b0(int, int);
     int Func_00426da0(int);
     int Func_00426fa0();
+    int Func_0042b7d0(int, int);
     int Func_00484550(int, int);
     int Func_00485280();
+    int Func_004ea8a0(const char *, int);
+    int Func_00507a50(int);
     int Func_00534dd0();
     void Func_00534df0(int, int);
     int Func_00534e20(int);
+    int Func_00534ed0();
     void Func_005356b0(int, unsigned char);
+    int Func_00535b30();
     int Func_00536440();
     int Func_00536460(int, int);
     void Func_00536620();
@@ -158,7 +231,11 @@ int Func_00402810(int);
 int Func_00402860(int);
 int Func_00402960(int);
 int Func_00402a00();
+int Func_00403660(int, int, int, int);
 int Func_00403b80(int);
+int Func_00405450(int, int);
+int Func_00405930(int);
+bool Func_00405db0(int);
 int Func_00406740(float, float);
 unsigned char Func_004067c0();
 int Func_00406930(int, int, int);
@@ -171,7 +248,9 @@ int Func_005358a0(int, int);
 int Func_00536b90(int, int, int);
 int Func_00536bd0(int, const char *, int);
 int Func_00536bd0(int, int, int);
+int Func_005545f0(int, int);
 bool PCGameApp_GetNativePath(const char *, EString &);
+unsigned char PCGameApp_IsSteamEnabled();
 int bezier(int, float, int, int, int, int);
 
 class Class_00407c90 : public Unk {
@@ -293,12 +372,20 @@ public:
     bool Exists(const char *, EFileLoc);
 };
 
+class EUIMenu : public Unk {
+public:
+    int ResetMouseOverSelections();
+    int UpdateMouseSelection();
+};
+
 class GameApp : public Unk {
 public:
     void HandleApplicationSwitchMessageBox();
     int Destruct();
+    bool InControlHandler(CONTROL_HANDLER_TYPE);
     bool InitFrame();
     bool Shutdown();
+    bool StartUp(void *);
 };
 
 class PCGameApp : public Unk {
@@ -308,19 +395,24 @@ public:
     int Func_00534e20(int a0);
     int Destruct();
     void DetectCPUCaps();
+    unsigned char StartUp(void *a0);
     unsigned char InitFrame();
     unsigned char Shutdown();
     int IsJoystickPresent(int a0);
+    int UpdateInput(Input *input, Input *input2);
     bool InitInput(void *a0);
     void SetWindowActive(bool a0);
     bool DeleteSaveGame(const char *str);
+    unsigned char CreateSaveGame(const char *str, unsigned int a1, unsigned int a2, char *a3, int a4, bool a5);
     void HandleCommandLineArg(const char *str);
     void Func_00536620();
     void UpdateRumble(float a0);
     void UnlockAchievement(const char *str);
 
     int m_0;
-    char pad4[0x14c];
+    char pad4[0xb3];
+    unsigned char m_b7;
+    char padb8[0x98];
     double m_150;
     char pad158[0x807c];
     float m_81d4;
@@ -332,15 +424,29 @@ public:
     char pad81ec[0x40];
     float m_822c;
     float m_8230;
-    char pad8234[0x1340];
+    char pad8234[0xa30];
+    int m_8c64;
+    char pad8c68[0x90c];
     unsigned char m_9574;
-    char pad9575[0x8d3];
+    char pad9575[0x11];
+    unsigned char m_9586;
+    char pad9587[0x8c1];
     int m_9e48;
-    char pad9e4c[0x8];
+    char pad9e4c[0x4];
+    float m_9e50;
     int m_9e54;
     S8 m_9e58;
-    char pad9e60[0xc];
+    S8 m_9e60;
+    unsigned char m_9e68;
+    char pad9e69[0x3];
     int m_9e6c;
+    int m_9e70;
+};
+
+class Path : public Unk {
+public:
+    static int Join(EString &, const char *);
+    static int ReplaceChar(int, int, int);
 };
 
 // PCGameApp_GetNativePath(char const*, EString&)
@@ -429,6 +535,60 @@ void PCGameApp::DetectCPUCaps()
     m_9e54 = v5;
 }
 
+// PCGameApp::StartUp(void*)
+unsigned char PCGameApp::StartUp(void *a0)
+{
+    S56 v113;
+    int v94;
+    int v93;
+    int v92;
+    int v91;
+    unsigned char v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    S8 v28;
+    int v26;
+    int v21;
+    unsigned char v11;
+    unsigned char v5;
+
+    m_9e68 = PCGameApp_IsSteamEnabled();
+    if (m_9e68) {
+        m_9e6c = SteamUserStats();
+        m_9e70 = SteamFriends();
+        v11 = ((V0_b *)m_9e6c)->Call(); UNUSED(K(1));
+        UNUSED(K(1)); if (g_78c842_b) {
+            v21 = SteamRemoteStorage();
+            if (v21 != 0) {
+                ((Unk *)&v28)->Func_00484550(0, 0);
+                v39 = ((V11_i *)v21)->Call();
+                v45 = 0;
+                for (; v45 < v39; v45 = v45 + 1) {
+                    v91 = Func_00536b90(12, (int)&v28, 0);
+                    v91 != 0 ? (v92 = ((V12_iii *)v21)->Call(v45, (int)&v59), ((Unk *)v91)->Func_0042b7d0(26, 0), *(int *)(v91 + 8) = 0, ((Unk *)v91)->Func_0040ba30(v92, -1), v91) : 0;
+                }
+                v70 = 0;
+                for (; (unsigned int)v70 < ((unsigned int)(*(int *)&v28) >> 5 & 0x7ffffff); v70 = v70 + 1) {
+                    v93 = v70 * 12 + v26;
+                    v94 = *(int *)(v93 + 8);
+                    v83 = ((V3_bi *)v21)->Call(v94);
+                }
+                ((Unk *)&v28)->Func_00485280();
+                ((Unk *)&v28)->Func_00408960(0, 0);
+            }
+        }
+    }
+    Func_00535b30();  // GameApp::HandleApplicationSwitchMessageBox()
+    Func_00534ed0();  // PCGameApp::DetectCPUCaps()
+    v5 = ((GameApp *)this)->StartUp(a0);
+    if ((m_9e54 & 0x2000000)) {
+        m_9586 = 1;
+    }
+    return v5;
+}
+
 // PCGameApp::InitFrame()
 unsigned char PCGameApp::InitFrame()
 {
@@ -453,6 +613,98 @@ unsigned char PCGameApp::Shutdown()
 int PCGameApp::IsJoystickPresent(int a0)
 {
     return Func_00402700();
+}
+
+// PCGameApp::UpdateInput(Input*, Input*)
+int PCGameApp::UpdateInput(Input *input, Input *input2)
+{
+    float v91;
+    float v83;
+    int v70;
+    int v59;
+    float v45;
+    float v39;
+    float v28;
+    float v26;
+    float v21;
+    unsigned char v11;
+    float v5;
+
+    Func_00403660((int)input, 0, (int)input2, m_b7);
+    *(S8 *)&v26 = *(S8 *)((V17_i *)this)->Call();
+    *(S8 *)&v39 = *(S8 *)((V17_i *)this)->Call();
+    m_9e60 = *(S8 *)&v26;
+    Func_00405450((int)&v45, (int)&v5);
+    v83 = v45 + v26;
+    if (v83 > g_705024_f) {
+        v39 = 6.4e+02f;
+        goto L_535260;
+    }
+    if (v83 < K(0.0f)) {
+        v39 = 0.0f;
+        goto L_535260;
+    }
+    v39 = v83;
+    L_535260:;
+    v91 = v5 + v21;
+    if (v91 > g_705020_f) {
+        v28 = 4.8e+02f;
+        goto L_5352a5;
+    }
+    if (v91 < K(0.0f)) {
+        v28 = 0.0f;
+        goto L_5352a5;
+    }
+    v28 = v91;
+    L_5352a5:;
+    v11 = 0;
+    if (((bool)(v39 == v26 && v28 == v21 ? 0 : 1))) {
+        v11 = 1;
+        m_9e58 = *(S8 *)&v39;
+    }
+    if (v11) {
+        ((EUIMenu *)m_8c64)->ResetMouseOverSelections();
+    }
+    if (!((Bits8<2, 1> *)&*(unsigned char *)(g_78bc20 + 0x9035))->v || (unsigned char)(*(int *)Slot(*(int *)(g_78bc20 + 0x8c64)) != (int)Enum(0 ? 1 : 0)) || Bool((int)(*(int *)(*(int *)(*(int *)(g_78bc20 + 0x88dc) + 8) + 16) > 0)) || (int)Bool(*(int *)(*(int *)(*(int *)(g_78bc20 + 0x88d8) + 4) + 16) > 0 ? 1 : 0) || *(int *)(g_78bc20 + 0x88c4) == *(int *)(g_78bc20 + 0x8238) || ((GameApp *)this)->InControlHandler((CONTROL_HANDLER_TYPE)17)) {
+        if (v11) {
+            ((EUIMenu *)(m_8c64))->UpdateMouseSelection();
+            *(int *)((int)input + 8) = 0;
+            *(int *)((int)input + 4) = 0;
+        }
+        m_9e50 = m_9e50 - RetF(*(float *)(g_78bc20 + 0x14c) * 1e+03f);
+        if (m_9e50 < 0.0f) {
+            m_9e50 = 0.0f;
+        }
+        if (m_9e50 > 0.0f) {
+            v59 = 0;
+            for (; (unsigned int)v59 < 12; v59 = v59 + 1) {
+                *(unsigned char *)((int)input + v59 + 28) = 0;
+                *(unsigned char *)((int)input + v59 + 16) = 0;
+            }
+        }
+        if (m_9e50 <= 0.0f) {
+            v70 = 0;
+            for (; (unsigned int)v70 < 12; v70 = v70 + 1) {
+                if (*(unsigned char *)((int)input + v70 + 28)) {
+                    m_9e50 = 5e+02f;
+                    break;
+                }
+            }
+        }
+        if (Func_00405db0(0)) {
+            Func_00535560((int)input);
+            if (!(unsigned char)Func_00405930(0x102) || ((unsigned char)Func_00405930(0x102) && *(unsigned char *)(m_8c64 + 136))) {
+                *(unsigned char *)((int)input + 28) = 1;
+            }
+        } else {
+            if (Func_00405db0(1)) {
+                Func_00535560((int)input);
+                *(unsigned char *)((int)input + 29) = 1;
+            }
+        }
+    }
+    Space<32>();
+    return ((Unk *)(Slot(m_8c64) + 124))->Func_00536a40();
 }
 
 void Func_00535560(int a0)
@@ -642,6 +894,141 @@ void GameApp::HandleApplicationSwitchMessageBox()
 bool PCGameApp::DeleteSaveGame(const char *str)
 {
     return true;
+}
+
+// PCGameApp::CreateSaveGame(char const*, unsigned int, unsigned int, char*, int, bool)
+unsigned char PCGameApp::CreateSaveGame(const char *str, unsigned int a1, unsigned int a2, char *a3, int a4, bool a5)
+{
+    int v190;
+    int v148;
+    int v144;
+    int v140;
+    int v106;
+    int v102;
+    int v96;
+    int v85;
+    int v80;
+    int v43;
+    int v38;
+    int v34;
+    int v24;
+    int v19;
+    int v8;
+    int v157;
+    unsigned char v153;
+    unsigned char v117;
+    unsigned char v113;
+    unsigned char v94;
+    S12 v93;
+    S12 v92;
+    int v91;
+    S8 v83;
+    int v70;
+    S8 v59;
+    int v45;
+    S8 v39;
+    int v28;
+    int v26;
+    int v21;
+    S8 v11;
+    int v5;
+
+    ((Unk *)&v59)->Func_0040af40(26, 0);
+    ((Unk *)&v59)->Func_0040ba30((int)str, -1);
+    Path::ReplaceChar((int)&v59, 58, 45);
+    v26 = 0;
+    switch (a1) {
+    case 3:
+        v26 = 0x800;
+        break;
+    case 1:
+        v26 = 0xb00;
+    }
+    ((Unk *)&v11)->Func_0040af40(26, 0);
+    if (a5) {
+        v157 = g_780618;
+        ((Unk *)&v11)->Func_0040ba30(v157, -1);
+        v19 = 9;
+        if ((v8 = ((unsigned int)(*(int *)&v59) >> 5 & 0x7ffffff) - 1) < 0) {
+            ((Unk *)&v92)->Func_00536440();
+            v24 = (int)&v92;
+        } else {
+            if (v19 > v8) {
+                v19 = v8;
+            }
+            ((Unk *)&v92)->Func_00536460(v45, v19);
+            v24 = (int)&v92;
+        }
+        v34 = *(int *)(v24 + 8);
+        Path::Join(*(EString *)&v11, (const char *)v34);
+        ((Unk *)&v92)->Func_0040bb00();
+    } else {
+        v38 = *(int *)(g_78bc20 + 0x8c80);
+        v43 = (int)&((S5924 *)(v38 + 20))[*(int *)(v38 + 12)];
+        v80 = *(int *)(v43 + 0x16e8);
+        ((Unk *)&v11)->Func_0040ba30(v80, -1);
+        v85 = Func_005545f0((int)&v93, (int)&v11);
+        ((Unk *)&v11)->Func_00507a50(v85);
+        ((Unk *)&v93)->Func_0040bb00();
+    }
+    v96 = *(int *)(g_781d90 + 12);
+    ((Unk *)&v83)->Func_0040af40(26, 0);
+    ((Unk *)&v83)->Func_0040ba30(v96, -1);
+    v102 = v5;
+    Path::Join(*(EString *)&v83, (const char *)v102);
+    v106 = v45;
+    Path::Join(*(EString *)&v83, (const char *)v106);
+    if (v26 == 0xb00) {
+        v140 = v70;
+        v91 = ((V0_iiii *)g_781d90)->Call(v140, 0x400, 9);
+        if (v91 != 0) {
+            ((V1_i *)v91)->Call();
+            v94 = 0;
+            ((Unk *)&v83)->Func_0040bb00();
+            ((Unk *)&v11)->Func_0040bb00();
+            ((Unk *)&v59)->Func_0040bb00();
+            return v94;
+        }
+    }
+    Func_005545f0((int)&v39, (int)&v83);
+    if (!((int)((((unsigned int)(*(int *)&v39) >> 5 & 0x7ffffff) ? ((unsigned int)(*(int *)&v39) >> 5 & 0x7ffffff) - 1 : 0) + 1) <= a4) || (((unsigned int)(*(int *)&v39) >> 5 & 0x7ffffff) ? ((unsigned int)(*(int *)&v39) >> 5 & 0x7ffffff) - 1 : 0) == 0) {
+        v113 = 0;
+        ((Unk *)&v39)->Func_0040bb00();
+        ((Unk *)&v83)->Func_0040bb00();
+        ((Unk *)&v11)->Func_0040afb0();
+        ((Unk *)&v11)->Func_00408960(0, 0);
+        ((Unk *)&v59)->Func_0040afb0();
+        ((Unk *)&v59)->Func_00408960(0, 0);
+        return v113;
+    }
+    ((Unk *)&v39)->Func_004ea8a0("\\", -1);
+    v144 = v70;
+    v21 = ((V0_iiii *)g_781d90)->Call(v144, v26, 9);
+    if (v21 == 0) {
+        v117 = 0;
+        ((Unk *)&v39)->Func_0040afb0();
+        ((Unk *)&v39)->Func_00408960(0, 0);
+        ((Unk *)&v83)->Func_0040afb0();
+        ((Unk *)&v83)->Func_00408960(0, 0);
+        ((Unk *)&v11)->Func_0040afb0();
+        ((Unk *)&v11)->Func_00408960(0, 0);
+        ((Unk *)&v59)->Func_0040afb0();
+        ((Unk *)&v59)->Func_00408960(0, 0);
+        return v117;
+    }
+    ((V1_i *)v21)->Call();
+    v148 = v28;
+    (int)strncpy((char *)a3, (const char *)v148, a4);
+    v153 = 1;
+    ((Unk *)&v39)->Func_0040afb0();
+    ((Unk *)&v39)->Func_00408960(0, 0);
+    ((Unk *)&v83)->Func_0040afb0();
+    ((Unk *)&v83)->Func_00408960(0, 0);
+    ((Unk *)&v11)->Func_0040afb0();
+    ((Unk *)&v11)->Func_00408960(0, 0);
+    ((Unk *)&v59)->Func_0040afb0();
+    ((Unk *)&v59)->Func_00408960(0, 0);
+    return v153;
 }
 
 int Class_00536440::Func_00536440()

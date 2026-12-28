@@ -26,9 +26,10 @@ double Func_006a7130(__int64);
 int Func_006a7390(int, int);
 int Func_006a75c0(int);
 double Func_006a7640();
+double StringDuplicateDebug(const char *);
 int StringToLower(double);
 
-class Class_006a72b0 : public Unk {
+class Class_006a71d0 : public Unk {
 public:
     int Func_006a72b0();
     void Func_006a73f0();
@@ -72,15 +73,15 @@ public:
 
 class EProfilerStats : public Unk {
 public:
+    int Construct();
     void Destruct();
-    void GetDt(int a0, int a1);
-    int GetDt(double &, double &);
+    static double GetAveragingTime(unsigned int a0);
+    int GetDt(int, int);
 
     char pad0[0x68];
     int m_68;
-    int m_6c;
-    char pad70[0x4];
-    int m_74;
+    __int64 m_6c;
+    __int64 m_74;
 };
 
 // EProfileOneShot::EProfileOneShot(char const*)
@@ -113,7 +114,37 @@ void EProfileOneShot::Destruct()
     v5 = Func_006a7130(m_0);
 }
 
-int Class_006a72b0::Func_006a72b0()
+// EProfilerStats::EProfilerStats()
+int EProfilerStats::Construct()
+{
+    int v28;
+    int v26;
+    S8 v21;
+    int v11;
+    int v5;
+
+    ((EFileManager *)this)->GetUniqueFilename(0.0f);
+    v28 = 1;
+    v26 = (int)this + 24;
+    while ((v28 = v28 - 1) >= 0) {
+        ((Unk *)v26)->Func_006a72b0();
+        v26 = v26 + 80;
+    }
+    m_68 = 0;
+    *(__int64 *)((int)this + 0x6c) = 0;
+    *(__int64 *)((int)this + 0x74) = 0;
+    v5 = 0;
+    for (; (unsigned int)v5 < 1; v5 = v5 + 1) {
+        v11 = (int)&((S80 *)((int)this + 24))[v5];
+        *(int *)(v11 + 72) = -1;
+        ((EFileManager *)v11)->GetUniqueFilename(0.0f);
+        ((EFileManager *)(v11 + 24))->GetUniqueFilename(0.0f);
+        ((EFileManager *)(v11 + 48))->GetUniqueFilename(0.0f);
+    }
+    return (int)this;
+}
+
+int Class_006a71d0::Func_006a72b0()
 {
     int v11;
     int v5;
@@ -156,12 +187,12 @@ int Func_006a7390(int a0, int a1)
     return 0;
 }
 
-void Class_006a72b0::Func_006a73f0()
+void Class_006a71d0::Func_006a73f0()
 {
     int v11;
     double v5;
 
-    ((EProfilerStats *)this)->GetDt(*(double *)&v5, *(double *)&g_795a28_c);
+    ((EProfilerStats *)this)->GetDt((int)&v5, (int)&g_795a28_c);
     StringToLower(v5);
     Func_006ae650((float)v5);
     v11 = 0;
@@ -171,28 +202,10 @@ void Class_006a72b0::Func_006a73f0()
     m_68 = m_68 + 1;
 }
 
-// EProfilerStats::GetDt(double&, double&)
-void EProfilerStats::GetDt(int a0, int a1)
+// EProfilerStats::GetAveragingTime(unsigned int)
+double EProfilerStats::GetAveragingTime(unsigned int a0)
 {
-    __int64 v28;
-    __int64 v26;
-    __int64 v21;
-    __int64 v11;
-    __int64 v5;
-
-    if (m_68 == 0) {
-        *(double *)a0 = 0.001;
-        return;
-    }
-    QueryPerformanceCounter((int)&v11);
-    v28 = ReadTSC();
-    v21 = v11 - *(__int64 *)&m_6c;
-    v26 = v28 - *(__int64 *)&m_74;
-    *(__int64 *)&m_6c = v11;
-    *(__int64 *)&m_74 = v28;
-    QueryPerformanceFrequency((int)&v5);
-    *(double *)a0 = (double)v21 / (double)v5;
-    *(double *)a1 = *(double *)a0 / (double)v26;
+    return StringDuplicateDebug((const char *)a0);
 }
 
 // EProfileZoneStats::UpdateFrom(EProfileZone*, bool)

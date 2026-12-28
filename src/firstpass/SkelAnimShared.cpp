@@ -12,6 +12,12 @@ struct S36 { int m[9]; };
 struct S44 { int m[11]; };
 struct S48 { int m[12]; };
 struct S60 { int m[15]; };
+struct S264 { int m[66]; };
+
+struct N18 {
+    char m[18];
+    void *operator new[](unsigned int size) { return _aligned_malloc(size, 16); }
+};
 
 // globals, named after their address
 extern char g_703630_c;
@@ -59,6 +65,7 @@ struct Unk {
     int Func_00420320();
     int Func_00426fa0();
     int Func_0042b7d0(int, int);
+    float Func_004944c0(int);
     int Func_00496880(int);
     void Func_00496c30(int);
     void Func_00497090(int);
@@ -85,6 +92,7 @@ struct Unk {
 };
 
 int Func_0041f450(int, int);
+float Func_0042e1e0(float);
 void Func_00496920(int, int, int);
 int Func_00496a70(int, int, int);
 void Func_00496cf0(int, int, int);
@@ -94,6 +102,7 @@ void Func_00497150(int, int, int, unsigned char);
 int Func_004972a0(int, int, int, int);
 void Func_00497bf0(int, int, int);
 int Func_00497d70(int, int, int);
+unsigned short Func_004983b0(int, int, int);
 int Func_00499480(int, int, int);
 int Func_004994c0(int, int, int);
 bool Func_00499500(float, int, int, int, int, int);
@@ -264,6 +273,7 @@ public:
 class ESkelAnimShared : public Unk {
 public:
     int Construct();
+    int InitAsStub(const char *str, EFileReader &fileReader);
     int Destruct();
     bool InitFromFile(EFileReader &fileReader, int a1);
     int GetRefCount();
@@ -306,6 +316,11 @@ public:
     unsigned char m_68;
 };
 
+class EStream : public Unk {
+public:
+    int StreamString_2b(char *, int);
+};
+
 // ESkelAnimShared::ESkelAnimShared()
 int ESkelAnimShared::Construct()
 {
@@ -326,6 +341,43 @@ int ESkelAnimShared::Construct()
     ((Bits8<1, 1> *)&m_68)->v = 0;
     ((Bits8<2, 1> *)&m_68)->v = 0;
     return (int)this;
+}
+
+// ESkelAnimShared::InitAsStub(char const*, EFileReader&)
+int ESkelAnimShared::InitAsStub(const char *str, EFileReader &fileReader)
+{
+    S24 v59;
+    int v45;
+    unsigned short v39;
+    int v28;
+    int v26;
+    S264 v21;
+    int v11;
+    unsigned char v5;
+
+    m_18 = Func_006a6e10((int)str, 9);  // CopyFileName
+    ((Unk *)&fileReader)->Func_0040aeb0((int)this + 96, 4);  // EFileReader::ReadBytes
+    ((Unk *)&fileReader)->Func_0040aeb0((int)this + 100, 4);  // EFileReader::ReadBytes
+    ((EStream *)&fileReader)->StreamString_2b((char *)&v21, 0x104);
+    m_1c = Func_006a6e10((int)&v21, 9);  // CopyFileName
+    ReadHeader(fileReader);
+    v5 = (m_14 & 3) != 1 && (m_14 & 3) != 2 ? false : true;
+    if (v5) {
+        ((Unk *)&fileReader)->Func_0040aeb0((int)&v26, 2);  // EFileReader::ReadBytes
+        ((Unk *)&fileReader)->Func_0040aeb0((int)&v39, 2);  // EFileReader::ReadBytes
+        v28 = v39 * 14;
+        ((Unk *)((int)this + 76))->Func_00499920(v28, 1);
+        ((Unk *)&fileReader)->Func_0040aeb0(m_54, v28);  // EFileReader::ReadBytes
+        ((EKeyframeChannelQuat *)((int)this + 64))->GetValue(1, 1);
+        v45 = (K(0) << 3) + m_48;
+        *(unsigned short *)v45 = v39;
+        *(unsigned short *)(v45 + 2) = v39;
+        *(S4 *)(v45 + 4) = (*(S4 *)&m_54);
+        ((Unk *)((int)this + 52))->Func_00498f50(1, 1);
+        memset((void *)((K(0) << 4) + m_3c), 0, 16);
+        *(int *)((K(0) << 4) + m_3c) = v45;
+    }
+    return CalculateMemUsage();
 }
 
 // ESkelAnimShared::~ESkelAnimShared()
@@ -1048,6 +1100,182 @@ void Class_00498370::Func_00498370()
         ((V1_i *)m_10)->Call();
     }
     m_10 = 0;
+}
+
+#pragma pack(push, 1)
+
+struct Quat_4983b0 {
+    float x, y, z, w;
+    Quat_4983b0() { x = 0.0f; y = 0.0f; z = 0.0f; w = 1.0f; }
+};
+
+struct Key_4983b0 {
+    short a;
+    Quat_4983b0 b;
+    Key_4983b0() {}
+    void *operator new[](size_t n) { return _aligned_malloc(n, 16); }
+};
+
+#pragma pack(pop)
+
+inline void Part_004983b0_1(int a100, int a101)
+{
+    int v11;
+    int v5;
+    v11 = a100 + 2;
+    v5 = a101 + 2;
+    *(float *)v5 = *(float *)v11;
+    *(float *)(v5 + 4) = *(float *)(v11 + 4);
+    *(float *)(v5 + 8) = *(float *)(v11 + 8);
+    *(float *)(v5 + 12) = *(float *)(v11 + 12);
+}
+
+inline void Part_004983b0_2(int a100, float &a101, float &a102, float &a103, float &a104)
+{
+    int v5;
+    v5 = a100 + 2;
+    a101 = *(float *)v5;
+    a102 = *(float *)(v5 + 4);
+    a103 = *(float *)(v5 + 8);
+    a104 = *(float *)(v5 + 12);
+}
+
+inline void Part_004983b0_3(int a100, float &a101, float &a102, float &a103, float &a104)
+{
+    int v5;
+    v5 = a100 + 2;
+    a101 = *(float *)v5;
+    a102 = *(float *)(v5 + 4);
+    a103 = *(float *)(v5 + 8);
+    a104 = *(float *)(v5 + 12);
+}
+
+inline void Part_004983b0_4(int a100, float &a101, float &a102, float &a103, float &a104)
+{
+    int v5;
+    v5 = a100 + 2;
+    a101 = *(float *)v5;
+    a102 = *(float *)(v5 + 4);
+    a103 = *(float *)(v5 + 8);
+    a104 = *(float *)(v5 + 12);
+}
+
+inline void Part_004983b0_5(S16 &a100, float &a101, float &a102)
+{
+    float v5;
+    v5 = Func_0042e1e0(((Unk *)&a100)->Func_004944c0((int)&a101));
+    *(int *)&v5 = *(int *)&v5 & 0x7fffffff;
+    a102 = v5;
+}
+
+inline void Part_004983b0_6(int a100, int a101, int a102)
+{
+    int v21;
+    int v11;
+    int v5;
+    v21 = a100 * 18 + a101;
+    *(unsigned short *)v21 = *(unsigned short *)a102;
+    v11 = a102 + 2;
+    v5 = v21 + 2;
+    *(float *)v5 = *(float *)v11;
+    *(float *)(v5 + 4) = *(float *)(v11 + 4);
+    *(float *)(v5 + 8) = *(float *)(v11 + 8);
+    *(float *)(v5 + 12) = *(float *)(v11 + 12);
+}
+
+unsigned short Func_004983b0(int a0, int a1, int a2)
+{
+    int v140;
+    S16 v106;
+    float v102;
+    float v96;
+    float v85;
+    float v80;
+    float v43;
+    float v38;
+    float v34;
+    float v24;
+    float v19;
+    float v8;
+    int v157;
+    int v153;
+    unsigned char v117;
+    unsigned char v113;
+    unsigned char v94;
+    unsigned char v93;
+    int v92;
+    int v91;
+    float v83;
+    float v70;
+    float v59;
+    float v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    float v5;
+
+    if (a1 < 2) {
+        return 0;
+    }
+    v11 = 0;
+    v21 = (int)new Key_4983b0[a1];
+    *(unsigned short *)v21 = *(unsigned short *)a0;
+    Part_004983b0_1(a0, v21);
+    v11 = v11 + 1;
+    v5 = *(float *)(g_78bc20 + 0x12c);
+    v26 = 0;
+    v28 = 0;
+    for (; v28 < a1; v28 = v28 + 1) {
+        v39 = v28 * 18 + a0;
+        Part_004983b0_2(v39, v83, v70, v59, v45);
+        v91 = v28 + 1;
+        for (; v91 < a1; v91 = v91 + 1) {
+            v93 = 0;
+            v92 = v91 * 18 + a0;
+            v153 = (v91 + 1) * 18 + a0;
+            if (v91 < a1 - 1) {
+                v157 = *(unsigned short *)v153 - *(unsigned short *)v39;
+                if (v157 <= 0) {
+                    *(int *)a2 = 0;
+                    delete (FR *)(v21);
+                    v21 = 0;
+                    return 0;
+                }
+                v140 = *(unsigned short *)v92 - *(unsigned short *)v39;
+                v8 = (float)v140 / (float)v157;
+                Part_004983b0_3(v92, v102, v96, v85, v80);
+                Part_004983b0_4(v153, v38, v34, v24, v19);
+                ((EQuat *)&v83)->Slerp((int)&v106, (int)&v38, v8, 1);
+                Space<8>();
+                Part_004983b0_5(v106, v102, v43);
+                if (v43 > v5) {
+                    v28 = v91 - 1;
+                    v93 = 1;
+                }
+            } else {
+                v93 = 1;
+                v28 = v91;
+            }
+            if (v93) {
+                Part_004983b0_6(v11, v21, v92);
+                v11 = v11 + 1;
+                *(int *)(g_78bc20 + 0x9030) = *(int *)(g_78bc20 + 0x9030) + v26;
+                v26 = 0;
+                break;
+            } else {
+                v26 = v26 + 1;
+            }
+        }
+    }
+    if (v11 > 1) {
+        *(int *)(g_78bc20 + 0x9030) = *(int *)(g_78bc20 + 0x9030) + v26;
+        *(int *)a2 = (int)new Key_4983b0[v11];
+        Func_006ed156(*(int *)a2, v21, v11 * 18);  // msvcr90.dll!memcpy
+    }
+    delete (FR *)(v21);
+    return (unsigned short)v11;
 }
 
 void Class_00407c90::Func_00498e30()

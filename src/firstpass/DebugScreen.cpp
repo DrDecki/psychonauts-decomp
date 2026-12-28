@@ -16,7 +16,10 @@ struct S5924 { int m[1481]; };
 // globals, named after their address
 extern S16 g_791508_v4;
 extern S16 g_791518_v4;
+extern char g_709828_c;
 extern char g_782f80_c;
+extern char g_78300d_c;
+extern char g_78300e_c;
 extern char g_7836e2_c;
 extern char g_7878a4_c;
 extern char g_7878a5_c;
@@ -41,6 +44,18 @@ extern int g_782f3c;
 extern int g_782f40;
 extern int g_782f44;
 extern int g_782f48;
+extern int g_782f4c;
+extern int g_782f54;
+extern int g_782f58;
+extern int g_782f5c;
+extern int g_782f60;
+extern int g_782f64;
+extern int g_782f68;
+extern int g_782f6c;
+extern int g_782f70;
+extern int g_782f74;
+extern int g_7832c0;
+extern int g_783a34;
 extern int g_786c20;
 extern int g_786c24;
 extern int g_786c28;
@@ -55,6 +70,8 @@ extern int g_787890;
 extern int g_787894;
 extern int g_787898;
 extern int g_78bbb0;
+extern int g_78bc10;
+extern int g_78bc14;
 extern int g_78bc20;
 extern int g_78cd9c;
 extern int g_78cda0;
@@ -72,6 +89,9 @@ struct X0_isi {
 };
 struct X0_isii {
     virtual int __cdecl Call(const char *, int, int);
+};
+struct X0_isiii {
+    virtual int __cdecl Call(const char *, int, int, int);
 };
 struct X1_iis {
     virtual void v0();
@@ -93,6 +113,17 @@ struct V2_ii {
     virtual void v0();
     virtual void v1();
     virtual int Call(int);
+};
+struct V8_i {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual int Call();
 };
 struct V44_fi {
     virtual void v0();
@@ -370,6 +401,11 @@ public:
     static void Printf(int a0, int a1, int a2);
     static void Printf_table(int a0, int a1, int a2, int a3);
     void Newline(int a0);
+    static int Printf(int, const char *);
+    static int Printf(int, const char *, int);
+    static int Printf(int, const char *, int, int);
+    static int Printf(int, const char *, int, int, int, int);
+    static int Printf_table(int, int, const char *, ...);
 
     char pad0[0x10];
     int m_10;
@@ -379,6 +415,11 @@ public:
 class ECollisionManager : public Unk {
 public:
     int RequestRender();
+};
+
+class ECollisionTree : public Unk {
+public:
+    static int DrawDebugText(DisplayTextHelper &);
 };
 
 class EDebugHooks : public Unk {
@@ -603,9 +644,24 @@ public:
     float DisplayText2(float, float, int, int, int, int, int, int, float, int, int, float, int);
 };
 
+class EListBase : public Unk {
+public:
+    int FindIndex(unsigned int);
+};
+
+class EMeshEntity : public Unk {
+public:
+    int GetActionName(int);
+};
+
 class EMeshFragManager : public Unk {
 public:
     int GetLastVisibleCount(RENDERDOMAIN);
+};
+
+class EPhysics : public Unk {
+public:
+    int GetTriCache(int);
 };
 
 class EProfileZone : public Unk {
@@ -639,6 +695,7 @@ public:
     void ShowDebugMemory(DisplayTextHelper &displayTextHelper, int a1);
     void ShowDebugMemoryDeltas(DisplayTextHelper &displayTextHelper);
     void ShowMemoryDumpInfo(DisplayTextHelper &displayTextHelper);
+    int ShowDebugItemCounts(DisplayTextHelper &displayTextHelper);
     void ShowDebugWarnings(DisplayTextHelper &displayTextHelper, bool a1);
     int Func_004ef1e0(int a0);
     void Func_004ef3d0(int a0);
@@ -646,6 +703,7 @@ public:
     void Func_004efc50(int a0);
     void ShowDebugPathInfo(DisplayTextHelper &displayTextHelper);
     int ShowDebugPathAIInfo(DisplayTextHelper &displayTextHelper);
+    void ShowDebugPhysics(DisplayTextHelper &displayTextHelper);
     void ShowDebugParticles(DisplayTextHelper &displayTextHelper);
     int ShowDebugSound(DisplayTextHelper &displayTextHelper);
     int ShowDebugEvents(DisplayTextHelper &displayTextHelper);
@@ -656,13 +714,12 @@ public:
     int GetCurrentCamera();
     int GetRetailMemState(float &, float &);
     int ShowDebugCamera(DisplayTextHelper &);
-    int ShowDebugItemCounts(DisplayTextHelper &);
     int ShowDebugMemory(int, int);
     int ShowDebugMemoryDeltas(int);
     int ShowDebugParticles(int);
     int ShowDebugPathInfo(int);
     int ShowDebugPerformance(DisplayTextHelper &);
-    int ShowDebugPhysics(DisplayTextHelper &);
+    int ShowDebugPhysics(int);
     int ShowDebugPlayer(DisplayTextHelper &);
     int ShowDebugWarnings(int, int);
 
@@ -780,9 +837,12 @@ public:
     int m_144;
     float m_148;
     float m_14c;
-    char pad150[0x44];
+    double m_150;
+    double m_158;
+    char pad160[0x34];
     int m_194;
-    char pad198[0x18];
+    char pad198[0x14];
+    int m_1ac;
     int m_1b0;
     int m_1b4;
     int m_1b8;
@@ -795,7 +855,9 @@ public:
     int m_83b4;
     char pad83b8[0x574];
     int m_892c;
-    char pad8930[0x700];
+    char pad8930[0x66c];
+    int m_8f9c;
+    char pad8fa0[0x90];
     int m_9030;
     char pad9034[0x1];
     unsigned char m_9035;
@@ -1297,7 +1359,7 @@ int GameApp::requestRenderDebugScreen(DisplayTextHelper &displayTextHelper)
             ShowDebugPathAIInfo(displayTextHelper);
             break;
         case 6:
-            ShowDebugPhysics(displayTextHelper);
+            ShowDebugPhysics((int)&displayTextHelper);
             break;
         case 11:
             ShowDebugParticles((int)&displayTextHelper);
@@ -1750,6 +1812,83 @@ void GameApp::ShowMemoryDumpInfo(DisplayTextHelper &displayTextHelper)
 {
 }
 
+// GameApp::ShowDebugItemCounts(DisplayTextHelper&)
+int GameApp::ShowDebugItemCounts(DisplayTextHelper &displayTextHelper)
+{
+    int v43;
+    int v38;
+    int v34;
+    int v24;
+    int v19;
+    int v8;
+    int v157;
+    int v153;
+    int v117;
+    int v113;
+    int v94;
+    int v93;
+    int v92;
+    int v91;
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    *(int *)((int)&displayTextHelper + 12) = 50;
+    *(int *)((int)&displayTextHelper + 16) = 45;
+    ((X0_is *)&displayTextHelper)->Call("Item Count Info");
+    ((V2_ii *)&displayTextHelper)->Call(1);
+    ECollisionTree::DrawDebugText(displayTextHelper);
+    ((X0_isii *)&displayTextHelper)->Call("Models = %i (class size %i)", g_783a34, 176);
+    ((X0_isii *)&displayTextHelper)->Call("Meshes = %i (class size %i)", g_7832c0, 0x210);
+    v5 = *(int *)(m_1ac + 16);
+    ((X0_isiii *)&displayTextHelper)->Call("Model fragments = %i/%i (class size %i)", v5, 0x8cc, 172);
+    v11 = m_1b0;
+    v21 = *(int *)(*(int *)v11 + 16);
+    ((X0_isiii *)&displayTextHelper)->Call("Mesh fragments = %i/%i (class size %i)", v21, 0xccc, 116);
+    ((V2_ii *)&displayTextHelper)->Call(1);
+    v26 = *(int *)(*(int *)(m_194 + 8) + 12);
+    v28 = *(int *)(*(int *)(m_194 + 8) + 16);
+    ((X0_isii *)&displayTextHelper)->Call("Vertex buffers = %i/%i", v28, v26);
+    v39 = *(int *)(*(int *)(m_194 + 16) + 12);
+    v45 = *(int *)(*(int *)(m_194 + 16) + 16);
+    ((X0_isii *)&displayTextHelper)->Call("Vertex pools = %i/%i", v45, v39);
+    v59 = *(int *)(*(int *)(m_194 + 12) + 12);
+    v70 = *(int *)(*(int *)(m_194 + 12) + 16);
+    ((X0_isii *)&displayTextHelper)->Call("Index buffers = %i/%i", v70, v59);
+    v83 = m_194;
+    v91 = *(int *)(*(int *)v83 + 12);
+    v92 = m_194;
+    v93 = *(int *)(*(int *)v92 + 16);
+    ((X0_isii *)&displayTextHelper)->Call("Renderer textures = %i/%i", v93, v91);
+    v94 = *(int *)(*(int *)(m_194 + 4) + 12);
+    v113 = *(int *)(*(int *)(m_194 + 4) + 16);
+    ((X0_isii *)&displayTextHelper)->Call("Renderer palettes = %i/%i", v113, v94);
+    ((V2_ii *)&displayTextHelper)->Call(1);
+    v117 = *(int *)(m_194 + 80);
+    ((X0_isi *)&displayTextHelper)->Call("Verts alloc = %iK", v117 / 0x400);
+    v153 = *(int *)(m_194 + 84);
+    ((X0_isi *)&displayTextHelper)->Call("Verts used = %iK", v153 / 0x400);
+    UNUSED((float)(1));
+    v157 = ((int *)(m_194 + 0x110))[K(3)];
+    ((X0_isi *)&displayTextHelper)->Call("Dynamic verts used = %i", v157);
+    ((V2_ii *)&displayTextHelper)->Call(1);
+    v8 = *(int *)(m_1b8 + 24);
+    v34 = m_1b8;
+    v19 = *(int *)v34;
+    v24 = *(int *)(v34 + 24);
+    v43 = m_1b8;
+    v38 = *(int *)v43;
+    ((X0_isiii *)&displayTextHelper)->Call("Scene lights = %i (%i stc/%i dyn)", v38, v19 - v24, v8);
+    return ((X0_isi *)&displayTextHelper)->Call("Camera paths = %i", *(int *)(m_8f9c + 16));
+}
+
 // GameApp::ShowDebugWarnings(DisplayTextHelper&, bool)
 void GameApp::ShowDebugWarnings(DisplayTextHelper &displayTextHelper, bool a1)
 {
@@ -2034,6 +2173,97 @@ int GameApp::ShowDebugPathAIInfo(DisplayTextHelper &displayTextHelper)
     v28 = *(int *)(m_20 + 8);
     ((X0_isi *)&displayTextHelper)->Call("AI Fences %i", v28);
     return ((V2_ii *)&displayTextHelper)->Call(1);
+}
+
+// GameApp::ShowDebugPhysics(DisplayTextHelper&)
+void GameApp::ShowDebugPhysics(DisplayTextHelper &displayTextHelper)
+{
+    int v43;
+    int v38;
+    int v34;
+    int v24;
+    int v19;
+    int v8;
+    int v157;
+    int v153;
+    int v117;
+    float v113;
+    int v94;
+    double v93;
+    int v92;
+    int v91;
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v153 = m_83b4;
+    v45 = (int)&g_709828_c;
+    v39 = (int)this;
+    v28 = v153;
+    v26 = 50;
+    v21 = 45;
+    v11 = 15;
+    v117 = ((EListBase *)((int)this + 0x20c))->FindIndex(v153 - 1);
+    v5 = *(int *)(v117 + 8);
+    v11 = 18;
+    DisplayTextHelper::Printf((int)&v45, "Physics/Collision debug");
+    v83 = 0;
+    v70 = 0;
+    v59 = (int)m_150;
+    v70 = v59 / 60;
+    v59 = v59 % 60;
+    v83 = v70 / 60;
+    v70 = v70 % 60;
+    DisplayTextHelper::Printf((int)&v45, "Game time: %02d:%02d:%02d.%03d", v83, v70, v59, (int)(m_158 * 1e+03f) % 0x3e8);
+    v94 = *(int *)(g_78bc20 + 0x8238);
+    DisplayTextHelper::Printf((int)&v45, "Action: %s / %s", ((EMeshEntity *)m_818c)->GetActionName(-1), ((V8_i *)v94)->Call());
+    v91 = 200;
+    v21 = K(1) * v11 + v21;
+    v93 = ((EProfileZone *)&g_78300d_c)->GetHierTime() * 1e+03f;
+    DisplayTextHelper::Printf_table((int)&v45, 0, "Collision time:");
+    DisplayTextHelper::Printf_table((int)&v45, 200, "%.2f", v93);
+    v21 = K(1) * v11 + v21;
+    DisplayTextHelper::Printf_table((int)&v45, 0, "# ents ('er/'ee):");
+    DisplayTextHelper::Printf_table((int)&v45, 200, "%d/%d", g_78bc14, g_78bc10);
+    v21 = K(1) * v11 + v21;
+    DisplayTextHelper::Printf_table((int)&v45, 0, "Camera tests:");
+    v157 = GetCurrentCamera();
+    v8 = *(int *)(v157 + 0x510);
+    DisplayTextHelper::Printf_table((int)&v45, 200, "%d", v8);
+    v21 = K(1) * v11 + v21;
+    DisplayTextHelper::Printf_table((int)&v45, 0, "vs ent (rej/pass):");
+    DisplayTextHelper::Printf_table((int)&v45, 200, "%d/%d", g_782f6c, g_782f70);
+    v21 = K(1) * v11 + v21;
+    DisplayTextHelper::Printf_table((int)&v45, 0, "vs world:");
+    DisplayTextHelper::Printf_table((int)&v45, 200, "%d", g_782f74);
+    v21 = K(2) * v11 + v21;
+    DisplayTextHelper::Printf((int)&v45, "cap>sph:\t%d", g_782f4c);
+    DisplayTextHelper::Printf((int)&v45, "line>tri:\t%d", g_782f58);
+    DisplayTextHelper::Printf((int)&v45, "cap>tri:\t%d", g_782f54);
+    v21 = K(1) * v11 + v21;
+    DisplayTextHelper::Printf_table((int)&v45, 0, "cache sizes");
+    v19 = *(int *)(g_78bc20 + 0x818c);
+    v24 = *(int *)(v19 + 16);
+    DisplayTextHelper::Printf_table((int)&v45, 200, "%d (player)", ((EPhysics *)v24)->GetTriCache(0) ? (v34 = *(int *)(g_78bc20 + 0x818c), v38 = *(int *)(v34 + 16), v43 = ((EPhysics *)v38)->GetTriCache(0) + 180, (unsigned int)*(int *)v43 >> 5 & 0x7ffffff) : 0);
+    v21 = K(1) * v11 + v21;
+    v113 = (float)(double)((EProfileZone *)&g_78300e_c)->GetHierTime() * 1e+03f;
+    DisplayTextHelper::Printf_table((int)&v45, 0, "tune overhead:");
+    DisplayTextHelper::Printf_table((int)&v45, 200, "%.2f ms", v113);
+    v21 = K(1) * v11 + v21;
+    DisplayTextHelper::Printf_table((int)&v45, 0, "cache miss:");
+    DisplayTextHelper::Printf_table((int)&v45, 200, "%d/%d", g_782f68, g_782f64 + g_782f68);
+    v21 = K(1) * v11 + v21;
+    DisplayTextHelper::Printf_table((int)&v45, 0, "vs cache tri (r/p):");
+    DisplayTextHelper::Printf_table((int)&v45, 200, "%d/%d", g_782f5c - g_782f60, g_782f60);
+    v21 = K(1) * v11 + v21;
+    *(int *)((int)&displayTextHelper + 16) = v21;
 }
 
 // GameApp::ShowDebugParticles(DisplayTextHelper&)

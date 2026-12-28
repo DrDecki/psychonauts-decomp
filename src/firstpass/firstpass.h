@@ -88,6 +88,7 @@ template <int K, int OFF, int SIZE> struct Iter { char pad[K]; int list; int i; 
 template <int OFF, int SIZE> struct Iter<0, OFF, SIZE> { int list; int i; int At() { return (int)&((IxT<OFF, SIZE> *)list)->p[i]; } int Val() { return *(int *)&((IxT<OFF, SIZE> *)list)->p[i]; } EUnknown En() { return *(EUnknown *)&((IxT<OFF, SIZE> *)list)->p[i]; } };
 // a member at K that is set through a member function
 template <int K, class T> struct Memb { char pad[K]; T v; void Set(const T &x) { v = x; } };
+template <class T> struct Memb<0, T> { T v; void Set(const T &x) { v = x; } };
 // an expression without an effect. It leaves no code behind, but the compiler takes the
 // next register after it. Probably what is left of asserts in the original
 #define UNUSED(x) (x) && 0
@@ -116,6 +117,8 @@ inline EVec2 operator-(const EVec2 &a) { return EVec2(-a.x, -a.y); }
 struct Heap { int Func_00408ca0(int size, int flags); };
 // the clock of the processor
 __forceinline __int64 ReadTSC() { __asm rdtsc }
+// setjmp, the compiler knows it
+extern "C" int __cdecl _setjmp(int *);
 // the heap of the current thread
 extern "C" __declspec(dllimport) int __stdcall TlsGetValue(int);
 extern int g_795868;

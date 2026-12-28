@@ -21,6 +21,7 @@ struct S256 { int m[64]; };
 // globals, named after their address
 extern char g_71a0a4_c;
 extern char g_78bad4_c;
+extern char g_793f00_c;
 extern float g_71a078_f;
 extern float g_78bad0_f;
 extern int g_7811e4_a[];
@@ -298,6 +299,7 @@ public:
     int ProcessMenuSelection(int a0);
     void HandleControls_Internal(Input &input);
     bool Activate(void *a0);
+    void SetRandomCreditTextColor(ECreditsText *creditsText);
     int AddCreditTextToPoly(int a0, int a1, float a2, int a3, float a4, int a5, float a6, float a7, int a8, float a9, int a10);
     bool Deactivate();
     void CloseMenuItem(int a0);
@@ -306,7 +308,7 @@ public:
     void InitMenuItem(int a0);
     void drawMenuOptionText(EMenuOptionUI *menuOptionUI, int a1);
     int SetDoorAndDisplayTextPos(EScriptObject *, EScriptObject *, EVec3 &, EVec3 &, float &);
-    int SetRandomCreditTextColor(ECreditsText *);
+    int SetRandomCreditTextColor(int);
     int clearUneedeedControls(int, int);
 
     int m_0;
@@ -337,7 +339,10 @@ public:
     int m_438;
     char pad43c[0x4];
     int m_440;
-    char pad444[0x18];
+    int m_444;
+    char pad448[0x4];
+    int m_44c;
+    char pad450[0xc];
     float m_45c;
     int m_460;
     unsigned char m_464;
@@ -354,6 +359,11 @@ public:
     int Construct(GameApp *);
     bool Deactivate();
     int HandleControls_Internal(Input &);
+};
+
+class ERand : public Unk {
+public:
+    int rand();
 };
 
 class ERenderer : public Unk {
@@ -1062,6 +1072,46 @@ bool EMenuControlHandler::Activate(void *a0)
     return ((EPlayerControlHandler *)this)->Activate(a0);
 }
 
+// EMenuControlHandler::SetRandomCreditTextColor(ECreditsText*)
+void EMenuControlHandler::SetRandomCreditTextColor(ECreditsText *creditsText)
+{
+    S16 v26;
+    int v21;
+    float v11;
+    S16 v5;
+
+    Space<8>();
+    if (creditsText == 0) {
+        return;
+    }
+    v11 = ((Rnd *)&g_793f00_c)->R1(0.0f, 1.0f);
+    v11 = (float)(unsigned int)((unsigned int)m_444 >> 5 & 0x7ffffff) * v11;
+    v21 = (int)v11;
+    *(S16 *)&v5 = *(S16 *)(m_44c + (v21 << 4));
+    ((Unk *)&v5)->Func_005061a0(255.0f);
+    *(S16 *)((int)creditsText + 48) = *(S16 *)&v5;
+    v11 = ((Rnd *)&g_793f00_c)->R1(0.0f, 1.0f);
+    v11 = (float)(unsigned int)((unsigned int)m_444 >> 5 & 0x7ffffff) * v11;
+    if ((int)v11 == v21) {
+        if (v11 > 0.2) {
+            v11 = v11 - 0.2f;
+        } else {
+            v11 = v11 + 0.2f;
+        }
+        if (v11 > 1.0f) {
+            v11 = 0.0f;
+        } else {
+            if (v11 < 0.0f) {
+                v11 = 1.0f;
+            }
+        }
+    }
+    v21 = (int)v11;
+    *(S16 *)&v26 = *(S16 *)(m_44c + (v21 << 4));
+    ((Unk *)&v26)->Func_005061a0(255.0f);
+    *(S16 *)((int)creditsText + 64) = *(S16 *)&v26;
+}
+
 // EMenuControlHandler::AddCreditTextToPoly(char const*, char const*, EVec2, EVec2, float, float, EMeshEntity*, float, int)
 int EMenuControlHandler::AddCreditTextToPoly(int a0, int a1, float a2, int a3, float a4, int a5, float a6, float a7, int a8, float a9, int a10)
 {
@@ -1110,7 +1160,7 @@ int EMenuControlHandler::AddCreditTextToPoly(int a0, int a1, float a2, int a3, f
     v45 = a6;
     v39 = a7;
     *(S16 *)&v70 = *(S16 *)&*(int *)&a2;
-    SetRandomCreditTextColor((ECreditsText *)&v93);
+    SetRandomCreditTextColor((int)&v93);
     ((Unk *)((int)this + 0x438))->Func_00651790((int)&v93);
     if (a10 != -1) {
         v21 = a10;

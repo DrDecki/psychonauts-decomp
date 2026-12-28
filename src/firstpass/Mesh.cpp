@@ -28,11 +28,13 @@ extern char g_7914e4_c;
 extern char g_791518_c;
 extern char g_791528_c;
 extern char g_7933e0_c;
+extern char g_795870_c;
 extern float g_783380_f;
 extern int g_782f24;
 extern int g_7832c0;
 extern int g_783450;
 extern int g_78bc20;
+extern int g_795868;
 
 // virtual functions of classes that are not known yet, the number is the slot in the vtable
 struct V1_i {
@@ -54,12 +56,15 @@ struct V5_iif {
     virtual int Call(int, float);
 };
 
+extern "C" __declspec(dllimport) int __stdcall TlsGetValue(int);
+
 // member functions of any class
 struct Unk {
     int Func_00401dc0(int, int);
     int Func_00401e20(int, int);
     int Func_00401e80(int, float);
     int Func_00408960(int, int);
+    int Func_00408ca0(int, int);
     float Func_004134e0();
     int Func_004136d0(int, int);
     int Func_004137f0(int, int);
@@ -158,7 +163,7 @@ public:
     int m_1d0;
 };
 
-class Class_00437ca0 : public Unk {
+class Class_00437a70 : public Unk {
 public:
     int Func_00438830(int a0);
     int Func_00438900(int a0);
@@ -289,12 +294,19 @@ public:
 
 class ECollisionManager : public Unk {
 public:
+    int Collide_OneSphere_Entities(ECollide &);
     int Update_0040c530(ETriggerBase *);
 };
 
 class ECollisionTree : public Unk {
 public:
     unsigned char CheckForContainment(int, int);
+};
+
+class EHitResult : public Unk {
+public:
+    int CopyResults(const ECollide &, float);
+    int TransformBy(const EMat4 &);
 };
 
 class EJoint : public Unk {
@@ -334,6 +346,7 @@ public:
     void DebugRenderJoint(EJoint *joint, bool a1);
     bool IsSkelAnimDone();
     void ForceLODValue(unsigned char a0);
+    unsigned char GetLODForCamera(ECamera *camera);
     void SetOwnerDomain(EDomain *domain);
     void RequestRender();
     int GetInvInclusiveTrans();
@@ -346,6 +359,7 @@ public:
     unsigned char RunAffectors(float a0);
     bool HasCollision();
     unsigned char CheckForContainment(const EVec3 &vec3, bool a1);
+    int CheckForCollision_new(ECollide &collide, int a1);
     unsigned char CheckForCollision(int a0);
     void StartAnimation(int a0, bool a1);
     void StopAnimation(bool a0);
@@ -378,6 +392,7 @@ public:
     void SetTextureFrame(unsigned int a0, float a1);
     float GetTextureFramerate(unsigned int a0);
     void SetTextureFramerate(unsigned int a0, float a1);
+    void SetMonitorChannel(unsigned short a0, unsigned int a1);
     bool CopyStaticPose(EMesh *mesh, bool a1);
     int DebugRenderJoint(int, int);
     int Destruct();
@@ -386,7 +401,6 @@ public:
     int ForceLODValue(int);
     int GetInclusiveTrans();
     int GetJointFromID(int);
-    unsigned char GetLODForCamera(ECamera *);
     int SetMaterialFlagRecursive(int, int, int);
     int SetMeshFragFlagRecursive(int, int, int);
     int SetRotation_00439c10(int);
@@ -1008,6 +1022,45 @@ void EMesh::ForceLODValue(unsigned char a0)
     }
 }
 
+// EMesh::GetLODForCamera(ECamera*)
+unsigned char EMesh::GetLODForCamera(ECamera *camera)
+{
+    int v70;
+    int v59;
+    int v45;
+    S12 v39;
+    S24 v28;
+    float v26;
+    int v21;
+    float v11;
+    unsigned char v5;
+
+    v21 = ((int)camera - *(int *)(g_78bc20 + 0x8c8c)) / 0xab0;
+    if ((unsigned int)v21 < 0 || (unsigned int)v21 >= 9) {
+        return *(unsigned char *)(m_18 + 121);
+    }
+    if (((Bits8<5, 1> *)&m_94)->v) {
+        return m_1cc;
+    }
+    v45 = ((GameApp *)g_78bc20)->GetRenderCamera();
+    *(S12 *)&v39 = *(S12 *)(v45 + 8);
+    v11 = DFMath::Distance_00694520(*(const EVec3 *)&v39, *(const EBox3 *)(Func_00438900((int)&v28)));
+    v59 = *(int *)(g_78bc20 + 0x8c94);
+    if (v59 != 0) {
+        v70 = *(int *)(g_78bc20 + 0x8c94);
+        v26 = *(float *)(v70 + 20);
+        v11 = v11 + v26;
+    }
+    v5 = 1;
+    for (; v5 < *(unsigned char *)(m_18 + 121); v5++) {
+        UNUSED((float)(1));
+        if (v11 < ((float *)*(int *)(m_18 + 124))[v5 - 1]) {
+            break;
+        }
+    }
+    return v5;
+}
+
 // EMesh::SetOwnerDomain(EDomain*)
 void EMesh::SetOwnerDomain(EDomain *domain)
 {
@@ -1236,7 +1289,7 @@ unsigned char EMesh::InclusiveTransIsIdentity()
     return ((Bits8<2, 1> *)&m_95)->v;
 }
 
-int Class_00437ca0::Func_00438830(int a0)
+int Class_00437a70::Func_00438830(int a0)
 {
     int v39;
     int v28;
@@ -1263,7 +1316,7 @@ int Class_00437ca0::Func_00438830(int a0)
     return a0;
 }
 
-int Class_00437ca0::Func_00438900(int a0)
+int Class_00437a70::Func_00438900(int a0)
 {
     S24 v5;
 
@@ -1471,6 +1524,106 @@ unsigned char EMesh::CheckForContainment(const EVec3 &vec3, bool a1)
     v21 = GetInvInclusiveTrans();
     ((Unk *)v21)->Func_004136d0((int)&v5, (int)&vec3);  // EMat4::TransformPoint
     return ((ECollisionTree *)*(int *)(m_18 + 128))->CheckForContainment((int)&v5, a1);
+}
+
+// EMesh::CheckForCollision_new(ECollide&, EHitResult*)
+int EMesh::CheckForCollision_new(ECollide &collide, int a1)
+{
+    int v34;
+    S8 v24;
+    int v19;
+    int v8;
+    int v157;
+    int v153;
+    int v117;
+    S32 v113;
+    int v94;
+    unsigned char v93;
+    int v92;
+    int v91;
+    S8 v83;
+    int v70;
+    S8 v59;
+    unsigned char v45;
+    S192 v39;
+    int v28;
+    float v26;
+    int v21;
+    S8 v11;
+    int v5;
+
+    if (*(int *)(m_18 + 128) == 0) {
+        return 0;
+    }
+    *(S12 *)&v21 = *(S12 *)((int)&collide + 20);
+    v26 = *(float *)((int)&collide + 44);
+    ((Unk *)&v39)->Func_004156d0(0);
+    v5 = (int)&collide;
+    v45 = 0;
+    if (!InclusiveTransIsIdentity()) {
+        *(S192 *)&v39 = *(S192 *)&collide;
+        v5 = (int)&v39;
+        ((ECollide *)v5)->TransformBy(GetInvInclusiveTrans(), 0);
+        v45 = 1;
+    }
+    v153 = v5 + 20;
+    v117 = v5 + 8;
+    if ((unsigned char)(*(float *)v117 == *(float *)v153 && *(float *)(v117 + 4) == *(float *)(v153 + 4) && *(float *)(v117 + 8) == *(float *)(v153 + 8) ? 1 : 0) && !(*(int *)(v5 + 56) & 0x200)) {
+        return 0;
+    }
+    switch (*(int *)((int)&collide + 64)) {
+    case 1:
+        if (((Unk *)*(int *)(m_18 + 128))->Func_004158a0(v5)) {
+            break;
+            break;
+        } else {
+            return 0;
+        }
+    case 2:
+        *(S12 *)&v70 = *(S12 *)((int)&collide + 8);
+        *(S12 *)&v91 = *(S12 *)((int)&collide + 20);
+        v92 = 0;
+        for (; v92 < *(int *)((int)&collide + 120); v92 = v92 + 1) {
+            ((ECollisionManager *)&collide)->Collide_OneSphere_Entities(*(ECollide *)v92);
+            if (*(float *)((int)&collide + 44) == 0.0f && !(*(int *)(v5 + 56) & 0x200)) {
+                continue;
+            }
+            v93 = ((Unk *)*(int *)(m_18 + 128))->Func_004158a0(v5);
+            *(S12 *)((int)&collide + 8) = *(S12 *)&v70;
+            *(S12 *)((int)&collide + 20) = *(S12 *)&v91;
+            *(int *)((int)&collide + 64) = 2;
+            if (v93) {
+                *(int *)((int)&collide + 128) = v92;
+                goto L_4394a6;
+            }
+        }
+        return 0;
+    default:
+        return 0;
+    }
+    L_4394a6:;
+    if (a1 == 0) {
+        v157 = TlsGetValue(g_795868);
+        if (v157 != (int)&g_795870_c) {
+            v8 = 0;
+        }
+        if (v157 != 0) {
+            v19 = v157;
+            goto L_4394fc;
+        }
+        v19 = (int)&g_795870_c;
+        L_4394fc:;
+        v94 = ((Unk *)v19)->Func_00408ca0(40, 0);
+        a1 = v94 != 0 ? (v34 = v94 + 24, *(float *)(v34 + 8) = 0.0f, *(float *)(v34 + 4) = 0.0f, *(float *)v34 = 0.0f, v94) : 0;
+    }
+    ((EHitResult *)a1)->CopyResults(*(const ECollide *)v5, v26);
+    if (v45) {
+        ((EHitResult *)a1)->TransformBy(*(const EMat4 *)(GetInclusiveTrans()));
+    } else {
+        *(S12 *)((int)&collide + 20) = *(S12 *)&v21;
+        *(float *)((int)&collide + 44) = v26;
+    }
+    return a1;
 }
 
 // EMesh::CheckForCollision(ECollide&)
@@ -2091,6 +2244,21 @@ void EMesh::SetTextureFramerate(unsigned int a0, float a1)
         v11 = ((int *)m_44)[v5];
         if ((*(int *)(v11 + 108) != 0 ? *(int *)(v11 + 108) : *(int *)(*(int *)(v11 + 16) + 40)) == a0 && *(int *)(v11 + 104) != 0) {
             *(float *)(*(int *)(v11 + 104) + 16) = a1;
+        }
+    }
+}
+
+// EMesh::SetMonitorChannel(int, unsigned int)
+void EMesh::SetMonitorChannel(unsigned short a0, unsigned int a1)
+{
+    int v11;
+    int v5;
+
+    v5 = 0;
+    for (; (unsigned int)v5 < ((unsigned int)m_3c >> 5 & 0x7ffffff); v5 = v5 + 1) {
+        v11 = ((int *)m_44)[v5];
+        if (a1 == 0 || (*(int *)(v11 + 108) != 0 ? *(int *)(v11 + 108) : *(int *)(*(int *)(v11 + 16) + 40)) == a1) {
+            *(unsigned short *)(*(int *)(v11 + 16) + 38) = a0;
         }
     }
 }

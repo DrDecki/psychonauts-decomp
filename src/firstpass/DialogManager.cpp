@@ -81,6 +81,7 @@ class EDialogManager : public Unk {
 public:
     int Construct();
     int Destruct();
+    void Init(ESceneManager *sceneManager);
     void Shutdown();
     unsigned char IsDialogLineDone(unsigned short a0);
     int SetProximityHint(const char *str, bool a1);
@@ -90,18 +91,35 @@ public:
     void DrawTextBackgroundLineEmitter(float a0, float a1, float a2, float a3, float a4);
     int DrawTextBackground(float a0, float a1, float a2, float a3, int a4, float a5);
     bool IsPrintMessageDone();
+    unsigned short SayDialogLine(const char *str, EScriptObject *scriptObject, int a2, const EVec4 &vec4, const EVec4 &vec4_2, const EVec2 &vec2, const EVec2 &vec2_2, const EVec4 &vec4_3, float a8, bool a9, int a10, int a11);
     void PrintProductionNote(const char *str);
+    unsigned char OverrideCurrentDialog();
     int DrawTextBackground(int, int, float, float, int, float);
     int DrawTextBackgroundLineEmitter(int, int, float, float, float);
     int RenderTextBox(int, int, int, int, int, int, int, int, int);
+    void Part_005d9b40_1();
+    void Part_005d9b40_2();
 
     int m_0;
     int m_4;
-    char pad8[0x278];
+    unsigned char m_8;
+    char pad9[0x3];
+    int m_c;
+    S8 m_10;
+    S8 m_18;
+    char pad20[0x120];
+    float m_140;
+    unsigned char m_144;
+    char pad145[0x3];
+    int m_148;
+    char pad14c[0x8];
+    S8 m_154;
+    char pad15c[0x120];
+    float m_27c;
     unsigned char m_280;
     char pad281[0x3];
     int m_284;
-    char pad288[0x4];
+    float m_288;
     int m_28c;
     int m_290;
     int m_294;
@@ -135,12 +153,18 @@ public:
     float WordWrap(const char *, float, EArray<EString> &, float);
 };
 
+class EGameTextureManager : public Unk {
+public:
+    int AddTexture(const char *, unsigned int, EBitmap *);
+};
+
 class EListBase : public Unk {
 public:
     int AddTail_006a5300(void *);
     int Construct(int);
     int Destruct();
     int FindIndex(unsigned int);
+    int RemoveAll();
     int RemoveHead();
 };
 
@@ -151,6 +175,8 @@ public:
 
 class ESayLineDisplayManager : public Unk {
 public:
+    unsigned char DeleteAllDialog(int);
+    unsigned short InsertMesh(int, int, int, int, int, int, int, int, float, int, int, S8);
     unsigned char IsDialogDone_005dd940(int);
 };
 
@@ -305,6 +331,79 @@ int EDialogManager::Destruct()
     ((Unk *)v26)->Func_00408960(0, 0);
     ((EListBase *)((int)this + 0x2ac))->Destruct();
     return ((EListBase *)((int)this + 0x294))->Destruct();
+}
+
+inline void EDialogManager::Part_005d9b40_1()
+{
+    float v26;
+    float v21;
+    float v11;
+    float v5;
+    v26 = 1.0f;
+    v21 = 1.0f;
+    v11 = 1.0f;
+    v5 = 1.0f;
+    *(S16 *)((int)this + 0x15c) = *(S16 *)&v26;
+}
+
+inline void EDialogManager::Part_005d9b40_2()
+{
+    float v39;
+    float v28;
+    float v26;
+    float v21;
+    float v11;
+    float v5;
+    v26 = 0.0f;
+    v21 = 0.0f;
+    v11 = 0.0f;
+    v5 = 1.0f;
+    *(S16 *)((int)this + 0x16c) = *(S16 *)&v26;
+    v39 = 1.0f;
+    v28 = 1.0f;
+    ((Memb<0x154, S8> *)this)->Set(*(S8 *)&v39);
+}
+
+// EDialogManager::Init(ESceneManager*)
+void EDialogManager::Init(ESceneManager *sceneManager)
+{
+    float v83;
+    float v70;
+    float v59;
+    float v45;
+    float v39;
+    float v28;
+    float v26;
+    float v21;
+    float v11;
+    float v5;
+
+    m_290 = (int)sceneManager;
+    m_2c4 = 1;
+    m_288 = 3.8e+02f;
+    m_8 = 0;
+    m_c = g_78bc20 != 0 ? *(int *)(g_78bc20 + 0x83ac) : 1;
+    v26 = 1.0f;
+    v21 = 1.0f;
+    v11 = 1.0f;
+    v5 = 1.0f;
+    *(S16 *)((int)this + 32) = *(S16 *)&v26;
+    v59 = 0.0f;
+    v45 = 0.0f;
+    v39 = 0.0f;
+    v28 = 1.0f;
+    *(S16 *)((int)this + 48) = *(S16 *)&v59;
+    v83 = -1.0f;
+    v70 = -1.0f;
+    ((Memb<16, S8> *)this)->Set(*(S8 *)&v83);
+    (*(V2 *)&m_18) = V2(1.0f, 1.0f);
+    m_140 = 9.5e+02f;
+    m_144 = 0;
+    m_148 = g_78bc20 != 0 ? *(int *)(g_78bc20 + 0x83ac) : 1;
+    Part_005d9b40_1();
+    Part_005d9b40_2();
+    m_27c = 8e+02f;
+    m_28c = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture("WorkResource\\Textures\\icons\\pNote.tga", 1, 0);
 }
 
 // EDialogManager::Shutdown()
@@ -710,6 +809,46 @@ bool EDialogManager::IsPrintMessageDone()
     return false;
 }
 
+// EDialogManager::SayDialogLine(char const*, EScriptObject*, int, EVec4 const&, EVec4 const&, EVec2 const&, EVec2 const&, EVec4 const&, float, bool, int, int)
+unsigned short EDialogManager::SayDialogLine(const char *str, EScriptObject *scriptObject, int a2, const EVec4 &vec4, const EVec4 &vec4_2, const EVec2 &vec2, const EVec2 &vec2_2, const EVec4 &vec4_3, float a8, bool a9, int a10, int a11)
+{
+    int v39;
+    int v28;
+    int v26;
+    S256 v21;
+    int v11;
+    unsigned short v5;
+
+    if (scriptObject != 0) {
+        m_280 = 1;
+        if (a2 == 0) {
+            a2 = *(int *)(g_78bc20 + 0x83ac);
+        }
+        return ((ESayLineDisplayManager *)*(int *)(g_78bc20 + 0x8c70))->InsertMesh((int)scriptObject, (int)str, a2, a9, (int)&vec4, (int)&vec4_2, (int)&vec4_3, (int)&vec2, a8, a10, a11, *(S8 *)&vec2_2);
+    }
+    ((EListBase *)((int)this + 0x294))->RemoveAll();
+    m_2c4 = 0;
+    v28 = (int)_aligned_malloc(84, 16);
+    v11 = v28 != 0 ? ((EDialogLine *)v28)->Construct() : 0;
+    (int)strncpy((char *)(int)&v21, (const char *)((GameApp *)g_78bc20)->LookupLocalizedString(str), 255);
+    *(char *)((char *)&v21 + 254) = 0;
+    ((EDialogLine *)v11)->Create((int)&v21, m_2c4, a8, *(int *)(g_78bc20 + 0x83ac), (int)&vec4, (int)&vec4_2, (int)&vec2, (int)&vec2_2, 3.3e+02f);
+    v5 = m_2c4;
+    v39 = m_294;
+    v26 = v39;
+    if (v26 > 0) {
+        *(int *)v11 = 2;
+    } else {
+        m_0 = 0;
+    }
+    m_2c4++;
+    if (!m_2c4) {
+        m_2c4 = 1;
+    }
+    ((EListBase *)((int)this + 0x294))->AddTail_006a5300((void *)v11);
+    return v5;
+}
+
 // EDialogManager::PrintProductionNote(char const*)
 void EDialogManager::PrintProductionNote(const char *str)
 {
@@ -787,4 +926,22 @@ void EDialogManager::PrintProductionNote(const char *str)
         m_4 = 0;
     }
     ((EListBase *)((int)this + 0x2ac))->AddTail_006a5300((void *)v59);
+}
+
+// EDialogManager::OverrideCurrentDialog()
+unsigned char EDialogManager::OverrideCurrentDialog()
+{
+    int v11;
+    unsigned char v5;
+
+    v5 = *(int *)(g_78bc20 + 0x8c70) != 0 ? (unsigned char)((ESayLineDisplayManager *)*(int *)(g_78bc20 + 0x8c70))->DeleteAllDialog(0) : (unsigned char)0;
+    if (!Bool((int)(m_294 == 0))) {
+        v5 = 1;
+        while (Slot(m_294) != 0) {
+            v11 = ((EListBase *)((int)this + 0x294))->RemoveHead();
+            delete (D_005d9770 *)v11;
+        }
+        ((EListBase *)((int)this + 0x294))->RemoveAll();
+    }
+    return v5;
 }

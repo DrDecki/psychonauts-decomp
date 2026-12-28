@@ -10,6 +10,7 @@ struct S24 { int m[6]; };
 struct S32 { int m[8]; };
 struct S36 { int m[9]; };
 struct S40 { int m[10]; };
+struct S48 { int m[12]; };
 struct S56 { int m[14]; };
 struct S60 { int m[15]; };
 struct S264 { int m[66]; };
@@ -23,6 +24,7 @@ struct N4 {
 
 // globals, named after their address
 extern char g_71c788_c;
+extern char g_78d338_c;
 extern char g_78d350_c;
 extern float g_71c670_f;
 extern float g_71c674_f;
@@ -1062,6 +1064,7 @@ int Func_0067af10(int);
 int Func_00688e70(int);
 int Func_00689420(int);
 float Func_0069c6c0(float, float);
+int Func_0069c6e0(int, int, int);
 int Func_0069c750(int, int, int);
 int Func_006a6e50(int, int);
 int __stdcall Func_006eccd6(int, int, int, int, int);
@@ -1116,6 +1119,9 @@ public:
     bool Func_0067bc80();
     void Func_0067c1f0(int a0);
     int Func_0067c720();
+    int Func_0067c830();
+    int Func_0067c880();
+    int Func_0067c890();
     bool Func_0067c8d0();
     void Func_0067cbc0();
     void Func_0067cc00(unsigned char a0);
@@ -1230,27 +1236,6 @@ public:
 
     char pad0[0x4];
     int m_4;
-};
-
-class Class_0067c830 : public Unk {
-public:
-    int Func_0067c830();
-
-    char pad0[0x24];
-    int m_24;
-};
-
-class Class_0067c880 : public Unk {
-public:
-    int Func_0067c880();
-};
-
-class Class_0067c890 : public Unk {
-public:
-    int Func_0067c890();
-
-    char pad0[0x24];
-    int m_24;
 };
 
 class Class_0067d0e0 : public Unk {
@@ -1442,7 +1427,7 @@ public:
 class EHistoryManager : public Unk {
 public:
     int Construct();
-    int GetDecayConstants(double);
+    int GetDecayConstants(double a0);
 
     double m_0;
     double m_8;
@@ -1461,7 +1446,10 @@ public:
 class EHistoryVec2 : public Unk {
 public:
     int Construct();
-    int Set(const EVec2 &, float);
+    void Set(const EVec2 &vec2, float a1);
+    int Set(int, float);
+
+    S8 m_0;
 };
 
 class EHistoryVec3 : public Unk {
@@ -1539,7 +1527,7 @@ int EHistoryVec2::Construct()
     Func_006ed06e((int)this, 0, 72);  // msvcr90.dll!memset
     v11 = 0.0f;
     v5 = 0.0f;
-    Set(*(const EVec2 *)&v11, 0.0f);
+    Set((int)&v11, 0.0f);
     return (int)this;
 }
 
@@ -1592,6 +1580,57 @@ void EHistoryVec1::Set(float a0, float a1)
         v21 = 1.0f - v26;
         ((float *)(int)this)[v11] = ((float *)(int)this)[v11] * v26 + (*(float *)&m_0) * v21;
         ((float *)((int)this + 12))[v11] = ((float *)((int)this + 12))[v11] * v26 + F(float, 0xc) * v21;
+    }
+}
+
+// EHistoryVec2::Set(EVec2 const&, float)
+void EHistoryVec2::Set(const EVec2 &vec2, float a1)
+{
+    S48 v34;
+    float v24;
+    float v19;
+    int v8;
+    float v157;
+    float v153;
+    float v117;
+    float v113;
+    S16 v94;
+    S16 v93;
+    S16 v92;
+    float v91;
+    float v83;
+    float v70;
+    float v59;
+    float v45;
+    float v39;
+    S16 v28;
+    float v26;
+    float v21;
+    int v11;
+    int v5;
+
+    v5 = ((EHistoryManager *)&g_78d350_c)->GetDecayConstants(a1);
+    m_0 = *(S8 *)&vec2;
+    *(S16 *)((int)this + 24) = *(S16 *)Func_0069c6e0((int)&v28, (int)&vec2, (int)&vec2);
+    v11 = 1;
+    for (; (unsigned int)v11 < 3; v11 = v11 + 1) {
+        v26 = ((double *)v5)[v11];
+        v21 = 1.0f - v26;
+        v117 = v21 * (*(float *)&m_0);
+        v113 = v21 * KD(F(float, 0x4));
+        v70 = v117;
+        v59 = v113;
+        v8 = (int)this + v11 * 8;
+        v157 = v26 * *(float *)v8;
+        v153 = v26 * *(float *)(v8 + 4);
+        v45 = v157;
+        v39 = v153;
+        v24 = v70 + v45;
+        v19 = v59 + v39;
+        v91 = v24;
+        v83 = v19;
+        ((Memb<0, S8> *)&((S8 *)this)[v11])->Set(*(S8 *)&v91);
+        *(S16 *)((int)this + (v11 << 4) + 24) = *(S16 *)((Unk *)((Unk *)((int)this + (v11 << 4) + 24))->Func_0067a670((int)&v92, v26))->Func_0067a6e0((int)&v94, ((Unk *)((int)this + 24))->Func_0067a670((int)&v93, v21));
     }
 }
 
@@ -1663,6 +1702,31 @@ int EHistoryManager::Construct()
     m_10 = 1.0f;
     m_18 = 2.5f;
     return (int)this;
+}
+
+// EHistoryManager::GetDecayConstants(double)
+int EHistoryManager::GetDecayConstants(double a0)
+{
+    int v11;
+    double v5;
+
+    if (K(0.0f) == a0) {
+        return (int)&g_78d338_c;
+    } else {
+        if (a0 != m_0) {
+            m_0 = a0;
+            v5 = -2.3025850929940455 * a0;
+            v11 = 0;
+            for (; (unsigned int)v11 < 3; v11 = v11 + 1) {
+                if (((double *)((int)this + 8))[v11] == 0.0f) {
+                    ((double *)((int)this + 32))[v11] = 0.0f;
+                } else {
+                    ((double *)((int)this + 32))[v11] = exp(v5 / ((double *)((int)this + 8))[v11]);
+                }
+            }
+        }
+    }
+    return (int)this + 32;
 }
 
 int Class_0067a670::Func_0067a670(int a0, float a1)
@@ -2301,7 +2365,7 @@ int Class_0067a9e0::Func_0067c720()
     return g_78d388;
 }
 
-int Class_0067c830::Func_0067c830()
+int Class_0067a9e0::Func_0067c830()
 {
     int v11;
     int v5;
@@ -2314,12 +2378,12 @@ int Class_0067c830::Func_0067c830()
     return v5;
 }
 
-int Class_0067c880::Func_0067c880()
+int Class_0067a9e0::Func_0067c880()
 {
     return 0;
 }
 
-int Class_0067c890::Func_0067c890()
+int Class_0067a9e0::Func_0067c890()
 {
     int v11;
     int v5;

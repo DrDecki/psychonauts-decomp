@@ -15,8 +15,9 @@ struct S44 { int m[11]; };
 struct S48 { int m[12]; };
 struct S56 { int m[14]; };
 struct S60 { int m[15]; };
-struct S32000 { int m[8000]; };
-struct S65536 { int m[16384]; };
+struct S128 { int m[32]; };
+struct S208 { int m[52]; };
+struct S4096 { int m[1024]; };
 
 __declspec(align(16)) struct A64 { int m[16]; };
 
@@ -28,9 +29,12 @@ extern char g_783a3c_c;
 extern char g_783a58_c;
 extern char g_784a60_c;
 extern char g_785a60_c;
+extern char g_7914d0_c;
+extern char g_791518_c;
 extern char g_795870_c;
 extern float g_7021cc_f;
 extern float g_704acc_f;
+extern float g_77eafc_f;
 extern float g_783a48_f;
 extern int g_780afc;
 extern int g_784a58;
@@ -44,6 +48,7 @@ extern int g_795768;
 extern int g_79576c;
 extern int g_795770;
 extern int g_795868;
+extern unsigned char g_77eb00_b;
 extern unsigned char g_782f01_b;
 extern unsigned char g_786a64_b;
 extern unsigned char g_78ca68_b;
@@ -54,6 +59,35 @@ struct D_0045b110 {
 };
 
 // virtual functions of classes that are not known yet, the number is the slot in the vtable
+struct W2_i {
+    virtual void v0();
+    virtual void v1();
+    virtual int __stdcall Call();
+};
+struct V2_iii {
+    virtual void v0();
+    virtual void v1();
+    virtual int Call(int, int);
+};
+struct W16_ii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual int __stdcall Call(int);
+};
 struct V24_ii {
     virtual void v0();
     virtual void v1();
@@ -85,20 +119,18 @@ struct V24_ii {
 extern "C" __declspec(dllimport) int __stdcall DefWindowProcA(int, int, int, int);
 extern "C" __declspec(dllimport) int __stdcall DestroyWindow(int);
 extern "C" __declspec(dllimport) int __stdcall DispatchMessageA(int);
-extern "C" __declspec(dllimport) int __stdcall GetDriveTypeA(int);
+extern "C" __declspec(dllimport) int __stdcall ExitProcess(int);
 extern "C" __declspec(dllimport) int __stdcall GetForegroundWindow();
-extern "C" __declspec(dllimport) int __stdcall GetLogicalDriveStringsA(int, int);
 extern "C" __declspec(dllimport) int __stdcall GetModuleHandleA(int, int, int, int);
-extern "C" __declspec(dllimport) int __stdcall GetVolumeInformationA(int, int, int, int, int, int, int, int);
 extern "C" __declspec(dllimport) int __stdcall LoadStringA(int);
-extern "C" __declspec(dllimport) int __stdcall MessageBoxA(int, const char *, const char *, int);
+extern "C" __declspec(dllimport) int __stdcall MessageBoxA(int, int, int, int);
 extern "C" __declspec(dllimport) int __stdcall PeekMessageA(int, int, int, int, int);
 extern "C" __declspec(dllimport) void __stdcall PostQuitMessage(int);
 extern "C" __declspec(dllimport) int __stdcall QueryPerformanceCounter(int);
 extern "C" __declspec(dllimport) int __stdcall QueryPerformanceFrequency(int);
 extern "C" __declspec(dllimport) int __stdcall SendInput(int, int, int);
 extern "C" __declspec(dllimport) int __stdcall SetCursor(int);
-extern "C" __declspec(dllimport) int __stdcall SetErrorMode(int);
+extern "C" __declspec(dllimport) int __stdcall ShowWindow(int, int);
 extern "C" __declspec(dllimport) int __stdcall TlsGetValue(int);
 extern "C" __declspec(dllimport) int __stdcall TranslateMessage(int);
 extern "C" __declspec(dllimport) int __stdcall ValidateRect(int, int);
@@ -114,6 +146,7 @@ struct Unk {
     int Func_00408d40(int);
     int Func_00408db0();
     float Func_00413310();
+    float Func_004134e0();
     int Func_004136d0(int, int);
     int Func_00414770(int, int);
     int Func_00418770(int, int);
@@ -121,8 +154,11 @@ struct Unk {
     int Func_00418be0();
     int Func_00418c90(int, int, int, int);
     int Func_00418cb0(int, int);
+    int Func_00418df0(int, float, int, int);
     int Func_00418e70(int, int, int);
+    int Func_00420020(int);
     float Func_00422a10();
+    int Func_0042b7d0(int, int);
     int Func_00433b50(int, int);
     int Func_0045aaa0(int, float);
     int Func_0045ad70(int);
@@ -138,13 +174,17 @@ struct Unk {
     int Func_00464af0();
     int Func_00464b50(int, int);
     int Func_00464b50(int, unsigned char);
+    int Func_00464bc0(int, int);
     int Func_00464bc0(int, unsigned char);
+    int Func_00464c30(int, int);
     int Func_00464c30(int, unsigned char);
     int Func_00464cc0(int, int);
     int Func_00464cc0(int, unsigned char);
+    int Func_00464d30(int, int);
     int Func_00464d30(int, unsigned char);
     int Func_00464db0(int, int);
     int Func_00464db0(int, unsigned char);
+    int Func_00464e20(int, int);
     int Func_00464e20(int, unsigned char);
     int Func_00464ea0();
     int Func_00464ef0();
@@ -159,20 +199,26 @@ struct Unk {
     int Func_00465290(int);
     int Func_004652f0(int);
     int Func_005356b0(int, int);
+    int Func_0069bbe0(int, int);
+    int Func_0069bdb0(int);
 };
 
+int Func_004135c0(int, float, int);
 int Func_0045f610(int, int);
 float Func_004649b0(float);
 void Func_00465360();
 bool Func_00465440();
 unsigned char Func_00465460();
-bool Func_004654e0(int, int, int);
 void Func_00465660(int);
 void Func_00465670(int);
 void Func_00465680(int);
+int Func_004657e0(int);
 void Func_00465de0(int);
 int __stdcall Func_00465e00(int, int, int, int);
+int Func_00691d70(int, float, float, float);
+int Func_006a6e50(int, int);
 int Func_006ed06e(int, int, int);
+int Func_006ed156(int, int, int);
 int InSight(EVec3 &, EVec3 &, EVec3 &, EVec3 &);
 float NormalizeAngle(float);
 
@@ -194,7 +240,32 @@ public:
     int m_8;
 };
 
-class Class_0045c3e0 : public Unk {
+class Class_0045acb0 : public Unk {
+public:
+    int Func_0045ad70(int a0);
+
+    S16 m_0;
+    int m_10;
+    char pad14[0x4];
+    int m_18;
+    int m_1c;
+    char pad20[0x4];
+    int m_24;
+    int m_28;
+    char pad2c[0x4];
+    int m_30;
+    int m_34;
+    char pad38[0x4];
+    int m_3c;
+    int m_40;
+    char pad44[0x4];
+    int m_48;
+    int m_4c;
+    char pad50[0x4];
+    int m_54;
+};
+
+class Class_0045bde0 : public Unk {
 public:
     unsigned char Func_0045f3c0(int a0, int a1, int a2);
     int Func_0045fe00(int a0, int a1, int a2, int a3, int a4, int a5, int a6, int a7, int a8, int a9, int a10);
@@ -300,6 +371,11 @@ public:
     int Func_004652f0(int a0);
 };
 
+class EEntity : public Unk {
+public:
+    unsigned char GetValue_004217f0(const char *, float &);
+};
+
 class EListBase : public Unk {
 public:
     int AddTail_006a5300(void *);
@@ -321,6 +397,8 @@ public:
     int Construct_0045ac00();
     int Construct_0045acb0(ENavMesh &navMesh);
     int Destruct();
+    bool Read(EFileReader &fileReader, unsigned int a1, int a2);
+    int ProcessNormals();
     bool GetCollisionPoly_0045c310(int a0, int a1, ECollisionPoly2 &collisionPoly2);
     int NavPolyGroup(int a0, int a1);
     bool GetCollisionTri(int a0, int a1);
@@ -332,12 +410,14 @@ public:
     void RenderPoly_0045e5a0(unsigned int a0, unsigned int a1, EVec4 *vec4);
     void RenderPoly_0045e6d0(unsigned int a0, EVec4 *vec4);
     bool IsReachable_0045e7e0(int a0, int a1, int a2, int a3, float a4, const EVec3 *vec3, const EVec3 *vec3_2, EVec3 *vec3_3, EEntity *entity, EEntity *entity2, unsigned int a10, int a11);
+    bool IsReachable_Internal(ENavQuery *navQuery);
     bool RegisterNavLink(ECollisionPoly2 *collisionPoly2, EMesh *mesh, ECollisionPoly2 *collisionPoly2_2, EVec3 &vec3, EVec3 &vec3_2, unsigned int a5);
     int FindNavLink(const char *str);
     bool ConnectNavLinks(ENavLink *navLink, ENavLink *navLink2, bool a2);
     bool DisconnectNavLink(ENavLink *navLink);
     bool RegisterObject(EEntity *entity, int a1, int a2);
     bool DeregisterObject(EEntity *entity, int a1, int a2);
+    void AdjustForObstacles(int a0, const EVec3 &vec3, const EVec3 &vec3_2, float a3, const EEntity *entity, const EEntity *entity2);
     void DumpInfo();
     void CleanupReferences();
     void ClearObstacles();
@@ -345,15 +425,19 @@ public:
     int GetMemUsage();
     int GetNextSolidPoly(int a0, int a1, int a2);
     int GetLastSolidPoly(int a0, int a1, int a2);
+    int AdjustForObstacles(EVec3 &, const EVec3 &, const EVec3 &, float, const EEntity *, const EEntity *);
     int FindExitEdge(int, const EVec3 &, EVec3 &);
     bool GetCollisionPoly_0045c6d0(int, ECollisionPoly2 &);
     bool GetCollisionTri(int, ETri3 &);
     bool IsReachable_0045e850(int);
+    int Lookahead2(int, int, int, int, int, int, int, int, int, int, int, int, int);
+    int MarkAdjacentPolys(int, int, int, int, int, EArray<int> &);
+    int RenderPath(int, int, int);
     int RenderPoly_0045e6d0(int, int);
     int RenderReachable_0045c8d0(int);
     void Part_00463640_1(int &a100, int &a101);
 
-    char pad0[0x10];
+    S16 m_0;
     int m_10;
     char pad14[0x4];
     int m_18;
@@ -361,11 +445,14 @@ public:
     char pad20[0x4];
     int m_24;
     int m_28;
-    char pad2c[0x8];
+    char pad2c[0x4];
+    int m_30;
     int m_34;
-    char pad38[0x8];
+    char pad38[0x4];
+    int m_3c;
     int m_40;
-    char pad44[0x8];
+    char pad44[0x4];
+    int m_48;
     int m_4c;
     char pad50[0x4];
     int m_54;
@@ -398,6 +485,16 @@ public:
     int m_38;
     char pad3c[0x8];
     int m_44;
+};
+
+class EPhysics : public Unk {
+public:
+    int GetCollisionType();
+};
+
+class EStream : public Unk {
+public:
+    int StreamString_4b(char *, int);
 };
 
 class EVec3 : public Unk {
@@ -484,6 +581,87 @@ int ENavMesh::Construct_0045acb0(ENavMesh &navMesh)
     return (int)this;
 }
 
+// ENavMesh::operator=(ENavMesh&)
+int Class_0045acb0::Func_0045ad70(int a0)
+{
+    S20 v80;
+    int v43;
+    int v38;
+    int v34;
+    int v24;
+    S24 v19;
+    int v8;
+    int v157;
+    S12 v153;
+    int v117;
+    int v113;
+    int v94;
+    int v93;
+    int v92;
+    int v91;
+    int v83;
+    S12 v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    m_0 = *(S16 *)a0;
+    if (((unsigned int)*(int *)(a0 + 28) >> 5 & 0x7ffffff)) {
+        ((Unk *)((int)this + 28))->Func_00464bc0((unsigned int)*(int *)(a0 + 28) >> 5 & 0x7ffffff, 0);
+        v83 = (unsigned int)m_1c >> 5 & 0x7ffffff;
+        v91 = (K(0) << 5) + *(int *)(a0 + 36);
+        Func_006ed156((K(0) << 5) + m_24, v91, v83 << 5);  // msvcr90.dll!memcpy
+    }
+    if (((unsigned int)*(int *)(a0 + 16) >> 5 & 0x7ffffff)) {
+        v5 = (unsigned int)m_1c >> 5 & 0x7ffffff;
+        v117 = (unsigned int)*(int *)(a0 + 16) >> 5 & 0x7ffffff;
+        v113 = (int)this + 16;
+        v92 = ((Unk *)v113)->Func_00408bc0(4, v117, 0);
+        if (K(1)) {
+            v93 = v92;
+            for (; v93 < v92 + v117; v93 = v93 + 1) {
+                v94 = *(int *)(v113 + 8) + v93 * 4;
+            }
+        }
+        v11 = 0;
+        for (; (unsigned int)v11 < ((unsigned int)m_10 >> 5 & 0x7ffffff); v11 = v11 + 1) {
+            v21 = (v5 * v5 * 2 + 7) / 8;
+            v26 = (v59 = (int)_aligned_malloc(v21, 16), v59);
+            Func_006ed156(v26, ((int *)*(int *)(a0 + 24))[v11], v21);  // msvcr90.dll!memcpy
+            ((int *)m_18)[v11] = v26;
+        }
+    }
+    if (((unsigned int)*(int *)(a0 + 40) >> 5 & 0x7ffffff)) {
+        ((Unk *)((int)this + 40))->Func_00464c30((unsigned int)*(int *)(a0 + 40) >> 5 & 0x7ffffff, 0);
+        v157 = (unsigned int)m_28 >> 5 & 0x7ffffff;
+        v8 = K(0) * 12 + *(int *)(a0 + 48);
+        Func_006ed156(K(0) * 12 + m_30, v8, v157 * 12);  // msvcr90.dll!memcpy
+    }
+    if (((unsigned int)*(int *)(a0 + 52) >> 5 & 0x7ffffff)) {
+        ((Unk *)((int)this + 52))->Func_00464c30((unsigned int)*(int *)(a0 + 52) >> 5 & 0x7ffffff, 0);
+        ((Unk *)((int)this + 64))->Func_00464c30((unsigned int)*(int *)(a0 + 64) >> 5 & 0x7ffffff, 0);
+        v24 = (unsigned int)m_34 >> 5 & 0x7ffffff;
+        v34 = K(0) * 12 + *(int *)(a0 + 60);
+        Func_006ed156(K(0) * 12 + m_3c, v34, v24 * 12);  // msvcr90.dll!memcpy
+        v38 = (unsigned int)m_40 >> 5 & 0x7ffffff;
+        v43 = K(0) * 12 + *(int *)(a0 + 72);
+        Func_006ed156(K(0) * 12 + m_48, v43, v38 * 12);  // msvcr90.dll!memcpy
+    }
+    ((Unk *)((int)this + 76))->Func_00464d30((unsigned int)*(int *)(a0 + 76) >> 5 & 0x7ffffff, 0);
+    v28 = 0;
+    for (; (unsigned int)v28 < ((unsigned int)m_4c >> 5 & 0x7ffffff); v28 = v28 + 1) {
+        v39 = (v28 << 7) + *(int *)(a0 + 84);
+        v45 = (v28 << 7) + m_54;
+        ((Unk *)v45)->Func_0045ad70(v39);  // ENavMesh::operator=(ENavMesh&)
+    }
+    return (int)this;
+}
+
 // ENavMesh::~ENavMesh()
 int ENavMesh::Destruct()
 {
@@ -526,6 +704,266 @@ int ENavMesh::Destruct()
     ((Unk *)v92)->Func_00465050();
     ((Unk *)v92)->Func_00408960(0, 0);
     return ((Unk *)((int)this + 16))->Func_00464af0();
+}
+
+// ENavMesh::Read(EFileReader&, unsigned int, int)
+bool ENavMesh::Read(EFileReader &fileReader, unsigned int a1, int a2)
+{
+    int v232;
+    S28 v227;
+    int v223;
+    S8 v198;
+    int v194;
+    int v190;
+    int v148;
+    int v144;
+    int v140;
+    int v106;
+    int v102;
+    S12 v96;
+    int v85;
+    int v80;
+    S12 v43;
+    int v38;
+    int v34;
+    S36 v24;
+    int v19;
+    int v8;
+    int v157;
+    S208 v153;
+    int v117;
+    int v113;
+    int v94;
+    int v93;
+    int v92;
+    int v91;
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    if ((unsigned int)a1 <= 0x122) {
+        return false;
+    }
+    if (a2 != 0) {
+        ((Unk *)((int)this + 76))->Func_00464d30(a2, 1);
+        v5 = 0;
+        for (; v5 < a2; v5 = v5 + 1) {
+            v11 = (v5 << 7) + m_54;
+            ((ENavMesh *)v11)->Read(fileReader, a1, 0);
+        }
+    } else {
+        ((V2_iii *)&fileReader)->Call((int)&v21, K(4) * K(1));
+        if (v21 != 0) {
+            ((Unk *)((int)this + 28))->Func_00464bc0(v21, 1);
+            v45 = 0;
+            for (; v45 < v21; v45 = v45 + 1) {
+                v59 = (v45 << 5) + m_24;
+                if ((unsigned int)a1 > 0x12f) {
+                    ((V2_iii *)&fileReader)->Call(v59, K(4) * K(1));
+                } else {
+                    *(int *)v59 = 0;
+                }
+                ((V2_iii *)&fileReader)->Call(v59 + 4, K(4) * K(1));
+                ((V2_iii *)&fileReader)->Call(v59 + 8, K(4) * 3);
+                ((V2_iii *)&fileReader)->Call(v59 + 20, K(4) * 3);
+            }
+            ((V2_iii *)&fileReader)->Call((int)&v28, K(4) * K(1));
+            if (v28 > 0) {
+                ((Unk *)((int)this + 40))->Func_00464c30(v28, 1);
+                v38 = v28;
+                v34 = K(0) * 12 + m_30;
+                ((V2_iii *)&fileReader)->Call(v34, K(12) * v38);
+            }
+            v39 = 0;
+            if ((unsigned int)a1 >= 0x12e) {
+                ((V2_iii *)&fileReader)->Call((int)&v39, K(4) * K(1));
+                if (v39 > 0) {
+                    ((Unk *)((int)this + 52))->Func_00464c30(v39, 1);
+                    v85 = v39;
+                    v80 = K(0) * 12 + m_3c;
+                    ((V2_iii *)&fileReader)->Call(v80, K(12) * v85);
+                    ((Unk *)((int)this + 64))->Func_00464c30(v39, 1);
+                    v106 = v39;
+                    v102 = K(0) * 12 + m_48;
+                    ((V2_iii *)&fileReader)->Call(v102, K(12) * v106);
+                }
+            }
+            if ((unsigned int)a1 > 0x12f) {
+                ((V2_iii *)&fileReader)->Call((int)&v26, K(4) * K(1));
+            } else {
+                v26 = 1;
+            }
+            if (v26 != 0) {
+                memset(&m_0, 0, 16);
+                (*(unsigned char *)&m_0) = 255;
+                ((V2_iii *)&fileReader)->Call((int)&v70, K(4) * K(1));
+                v83 = 0;
+                for (; v83 < v26; v83 = v83 + 1) {
+                    if (v70 != 0) {
+                        UNUSED(K(1)); UNUSED(K(1)); v140 = v70;
+                        v19 = (int)_aligned_malloc(v140, 16);
+                        v92 = v19;
+                        v91 = 0;
+                        if ((unsigned int)a1 > 0x12f) {
+                            ((V2_iii *)&fileReader)->Call((int)&v91, K(4) * K(1));
+                        }
+                        v148 = v70;
+                        v144 = v92;
+                        ((V2_iii *)&fileReader)->Call(v144, K(1) * v148);
+                        v223 = (int)this + 16;
+                        v190 = ((Unk *)v223)->Func_00408bc0(4, 1, 0);
+                        v194 = *(int *)(v223 + 8) + v190 * 4;
+                        v194 != 0 ? (*(int *)v194 = v92, v194) : 0;
+                        v93 = v190;
+                        *(unsigned char *)((int)this + v91) = (unsigned char)v93;
+                    }
+                }
+            }
+            if ((unsigned int)a1 > 0x13a) {
+                ((V2_iii *)&fileReader)->Call((int)&v94, K(4) * K(1));
+                if (v94 > 0) {
+                    v113 = 0;
+                    for (; v113 < v94; v113 = v113 + 1) {
+                        v117 = ((Unk *)((int)this + 88))->Func_00464e20(1, 0);
+                        v157 = v117 * 44 + m_60;
+                        ((V2_iii *)&fileReader)->Call(v157, K(4) * K(1));
+                        ((V2_iii *)&fileReader)->Call((int)&v8, K(4) * K(1));
+                        ((Bits32<8, 24> *)&*(int *)(v157 + 12))->v = v8;
+                        ((EStream *)&fileReader)->StreamString_4b((char *)&v153, 200);
+                        *(int *)(v157 + 4) = Func_006a6e50((int)&v153, 20);  // StrDup
+                        *(int *)(v157 + 16) = 0;
+                        *(int *)(v157 + 8) = 0;
+                        v232 = v157 + 20;
+                        *(float *)v232 = 0.0f;
+                        *(float *)(v232 + 4) = 0.0f;
+                        *(float *)(v232 + 8) = 0.0f;
+                    }
+                }
+            }
+        }
+    }
+    return true;
+}
+
+// ENavMesh::ProcessNormals()
+int ENavMesh::ProcessNormals()
+{
+    int v198;
+    S48 v194;
+    int v190;
+    int v148;
+    int v144;
+    S40 v140;
+    S60 v106;
+    int v102;
+    int v96;
+    int v85;
+    S20 v80;
+    S12 v43;
+    S12 v38;
+    S12 v34;
+    int v24;
+    int v19;
+    int v8;
+    S12 v157;
+    S12 v153;
+    int v117;
+    int v113;
+    int v94;
+    S12 v93;
+    S12 v92;
+    S12 v91;
+    int v83;
+    int v70;
+    S36 v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    S8 v11;
+    int v5;
+
+    ((Unk *)&v11)->Func_0042b7d0(0, 0);
+    v5 = 0;
+    v21 = (unsigned int)m_1c >> 5 & 0x7ffffff;
+    v26 = 0;
+    for (; v26 < v21; v26 = v26 + 1) {
+        v28 = (v26 << 5) + m_24;
+        *(int *)(v28 + 28) = -1;
+        *(int *)(v28 + 24) = -1;
+        *(int *)(v28 + 20) = -1;
+    }
+    v39 = 0;
+    for (; v39 < v21; v39 = v39 + 1) {
+        v45 = (v39 << 5) + m_24;
+        ((Unk *)&v59)->Func_00418be0();
+        if (!GetCollisionTri(v39, *(ETri3 *)&v59)) {
+            ((Unk *)&v11)->Func_00464fb0();
+            return ((Unk *)&v11)->Func_00408960(0, 0);
+        }
+        v70 = 0;
+        for (; v70 < 3; v70 = v70 + 1) {
+            if (((int *)(v45 + 8))[v70] < 0) {
+                if (((int *)(v45 + 20))[v70] == -1) {
+                    v113 = ((Unk *)((int)this + 40))->Func_00464c30(1, 0);
+                    v85 = ((Unk *)&v11)->Func_00408bc0(4, 1, 0);
+                    if (K(0)) {
+                        v96 = v85;
+                        for (; v96 < v85 + 1; v96 = v96 + 1) {
+                            v102 = IxB<8, 4>((int)&v11, v96);
+                        }
+                    }
+                    v94 = v85;
+                    ((int *)(v45 + 20))[v70] = v113;
+                    v83 = v113 * 12 + m_30;
+                    ((Unk *)((int)&v59 + (v70 + 1) % 3 * 12))->Func_00401e20((int)&v92, (int)&v59 + v70 * 12);
+                    ((Unk *)((int)&v59 + (v70 + 2) % 3 * 12))->Func_00401e20((int)&v91, (int)&v59 + v70 * 12);
+                    ((EVec3 *)&v91)->Cross((int)&v93, (int)&v92);
+                    ((Unk *)&v93)->Func_00413310();  // EVec3::Normalize
+                    *(S12 *)v83 = *(S12 *)((EVec3 *)&v92)->Cross((int)&v34, (int)&v93);
+                    ((Unk *)v83)->Func_00413310();  // EVec3::Normalize
+                    *(int *)Elem<8, 4>((int)&v11, v94) = 1;
+                    MarkAdjacentPolys(v39, ((int *)(v45 + 8))[(v70 + 2) % 3], (v70 + 2) % 3, v70, v113, *(EArray<int> *)&v11);
+                }
+                if (((int *)(v45 + 20))[(v70 + 1) % 3] == -1) {
+                    v19 = ((Unk *)((int)this + 40))->Func_00464c30(1, 0);
+                    v144 = ((Unk *)&v11)->Func_00408bc0(4, 1, 0);
+                    if (K(0)) {
+                        v148 = v144;
+                        for (; v148 < v144 + 1; v148 = v148 + 1) {
+                            v190 = IxB<8, 4>((int)&v11, v148);
+                        }
+                    }
+                    v8 = v144;
+                    ((int *)(v45 + 20))[(v70 + 1) % 3] = v19;
+                    v117 = v19 * 12 + m_30;
+                    ((Unk *)((int)&v59 + v70 * 12))->Func_00401e20((int)&v157, (int)&v59 + (v70 + 1) % 3 * 12);
+                    ((Unk *)((int)&v59 + (v70 + 2) % 3 * 12))->Func_00401e20((int)&v153, (int)&v59 + (v70 + 1) % 3 * 12);
+                    *(S12 *)&v153 = *(S12 *)((EVec3 *)&v157)->Cross((int)&v38, (int)&v153);
+                    *(S12 *)v117 = *(S12 *)((EVec3 *)&v153)->Cross((int)&v43, (int)&v157);
+                    ((Unk *)v117)->Func_00413310();  // EVec3::Normalize
+                    *(int *)IxB<8, 4>((int)&v11, v8) = 1;
+                    MarkAdjacentPolys(v39, ((int *)(v45 + 8))[(v70 + 1) % 3], (v70 + 1) % 3, (v70 + 1) % 3, v19, *(EArray<int> *)&v11);
+                }
+            }
+        }
+    }
+    v24 = 0;
+    for (; v24 < (int)((unsigned int)m_28 >> 5 & 0x7ffffff); v24 = v24 + 1) {
+        if (*(int *)IxB<8, 4>((int)&v11, v24) > 0) {
+            v198 = IxB<8, 4>((int)&v11, v24);
+            ((Unk *)(v24 * 12 + m_30))->Func_00465000((float)*(int *)v198);
+        }
+    }
+    return ((Unk *)&v11)->Func_00464a30();
 }
 
 // ENavMesh::GetCollisionPoly(int, int, ECollisionPoly2&)
@@ -1042,7 +1480,7 @@ bool ENavMesh::IsReachable_0045e7e0(int a0, int a1, int a2, int a3, float a4, co
     return IsReachable_0045e850((int)&v91);
 }
 
-unsigned char Class_0045c3e0::Func_0045f3c0(int a0, int a1, int a2)
+unsigned char Class_0045bde0::Func_0045f3c0(int a0, int a1, int a2)
 {
     int v21;
     int v11;
@@ -1104,7 +1542,163 @@ bool Class_0045f6e0::Func_0045f6e0(int a0, int a1, int a2, int a3, int a4, int a
     return false;
 }
 
-int Class_0045c3e0::Func_0045fe00(int a0, int a1, int a2, int a3, int a4, int a5, int a6, int a7, int a8, int a9, int a10)
+// ENavMesh::IsReachable_Internal(ENavQuery*)
+bool ENavMesh::IsReachable_Internal(ENavQuery *navQuery)
+{
+    S32 v189;
+    S60 v185;
+    S60 v181;
+    S60 v137;
+    S60 v133;
+    int v31;
+    int v25;
+    S24 v12;
+    S60 v7;
+    S12 v236;
+    S12 v232;
+    S12 v227;
+    S12 v223;
+    S12 v198;
+    S12 v194;
+    S12 v190;
+    S12 v148;
+    S12 v144;
+    S12 v140;
+    S12 v106;
+    S12 v102;
+    S12 v96;
+    S12 v85;
+    S12 v80;
+    int v43;
+    S8 v38;
+    int v34;
+    S8 v24;
+    int v19;
+    int v8;
+    int v157;
+    int v153;
+    unsigned char v117;
+    S12 v113;
+    S12 v94;
+    float v93;
+    float v92;
+    float v91;
+    int v83;
+    S12 v70;
+    S12 v59;
+    int v45;
+    float v39;
+    float v28;
+    float v26;
+    S12 v21;
+    float v11;
+    float v5;
+
+    g_77eafc_f = *(float *)((int)navQuery + 32) * 1.1f;
+    v157 = (unsigned int)m_1c >> 5 & 0x7ffffff;
+    if (*(int *)((int)navQuery + 4) < 0 || *(int *)((int)navQuery + 4) > v157 || *(int *)((int)navQuery + 12) < 0 || *(int *)((int)navQuery + 12) > v157) {
+        return false;
+    }
+    v153 = *(int *)((int)navQuery + 12) * v157 + *(int *)((int)navQuery + 4) << 1;
+    v83 = v153 / 8;
+    v45 = v153 & 7;
+    if (*(int *)((int)navQuery + 28) < 0 || *(int *)((int)navQuery + 28) > 15) {
+        *(int *)((int)navQuery + 28) = 0;
+    }
+    v8 = *(unsigned char *)((int)this + *(int *)((int)navQuery + 28));
+    if (v8 == 255) {
+        return false;
+    }
+    v117 = *(unsigned char *)(((int *)m_18)[v8] + v83) >> v45 & 3;
+    if (!v117) {
+        return false;
+    }
+    if (*(unsigned char *)(g_78bc20 + 135)) {
+        RenderPath(*(int *)((int)navQuery + 4), *(int *)((int)navQuery + 12), v8);
+    }
+    if (*(int *)((int)navQuery + 68) == 0 || *(int *)((int)navQuery + 36) == 0 || *(int *)((int)navQuery + 40) == 0) {
+        return true;
+    }
+    ((Unk *)*(int *)((int)navQuery + 40))->Func_00401e20((int)&v70, *(int *)((int)navQuery + 36));
+    ((Unk *)&v70)->Func_00413310();  // EVec3::Normalize
+    ((Unk *)&v80)->Func_00418be0();
+    if (!GetCollisionTri(*(int *)((int)navQuery + 4), *(ETri3 *)&v80)) {
+        return false;
+    }
+    ((Unk *)&v80)->Func_00465290((int)&v21);
+    v11 = ((EVec3 *)&v21)->Dot(*(const EVec3 *)&v70);
+    if ((float)(float)fabs(v11) > 0.999) {
+        if (*(int *)((int)navQuery + 20) != 0) {
+            v25 = *(int *)(*(int *)((int)navQuery + 20) + 16);
+            *(S12 *)&v70 = *(S12 *)(v25 + 224);
+        } else {
+            v31 = *(int *)(*(int *)((int)navQuery + 16) + 16);
+            *(S12 *)&v70 = *(S12 *)(v31 + 200);
+        }
+    } else {
+        *(S12 *)&v70 = *(S12 *)((EVec3 *)&v70)->Cross((int)&v85, (int)&v21);
+        *(S12 *)&v70 = *(S12 *)((EVec3 *)&v21)->Cross((int)&v96, (int)&v70);
+        ((Unk *)&v70)->Func_00413310();  // EVec3::Normalize
+    }
+    if (*(unsigned char *)(g_78bc20 + 135)) {
+        ((Unk *)*(int *)(g_78bc20 + 0x1c4))->Func_00418c90(((Unk *)*(int *)((int)navQuery + 36))->Func_00401dc0((int)&v144, Func_004135c0((int)&v140, 8.0f, (int)&v21)), ((Unk *)*(int *)((int)navQuery + 36))->Func_00401dc0((int)&v106, Func_004135c0((int)&v102, 45.0f, (int)&v21)), 0, 0);
+        ((Unk *)*(int *)(g_78bc20 + 0x1c4))->Func_00418c90(((Unk *)*(int *)((int)navQuery + 36))->Func_00401dc0((int)&v227, Func_004135c0((int)&v223, 8.0f, (int)&v21)), ((Unk *)((Unk *)*(int *)((int)navQuery + 36))->Func_00401dc0((int)&v190, Func_004135c0((int)&v148, 8.0f, (int)&v21)))->Func_00401dc0((int)&v198, Func_004135c0((int)&v194, 1e+02f, (int)&v70)), (int)&g_7914d0_c, 0);
+    }
+    if (g_77eb00_b && HasStraightPath(navQuery)) {
+        *(S12 *)*(int *)((int)navQuery + 68) = *(S12 *)&v70;
+        AdjustForObstacles(*(EVec3 *)(*(int *)((int)navQuery + 68)), *(const EVec3 *)(*(int *)((int)navQuery + 36)), *(const EVec3 *)(*(int *)((int)navQuery + 40)), (float)(*(float *)((int)navQuery + 32) * 1.1f), (const EEntity *)(*(int *)((int)navQuery + 16)), (const EEntity *)(*(int *)((int)navQuery + 20)));
+        return true;
+    }
+    v26 = 0.0f;
+    v28 = 0.0f;
+    v39 = 0.0f;
+    v91 = 0.0f;
+    v92 = 0.0f;
+    v93 = 0.0f;
+    switch (v117) {
+    case 1:
+        *(S12 *)&v39 = *(S12 *)&v80;
+        *(S12 *)&v93 = *(S12 *)&v43;
+        break;
+    case 2:
+        *(S12 *)&v39 = *(S12 *)&v43;
+        *(S12 *)&v93 = *(S12 *)&v34;
+        break;
+    case 3:
+        *(S12 *)&v39 = *(S12 *)&v34;
+        *(S12 *)&v93 = *(S12 *)&v80;
+    }
+    ((Unk *)&v39)->Func_00401e20((int)&v59, *(int *)((int)navQuery + 36));
+    ((Unk *)&v59)->Func_00413310();  // EVec3::Normalize
+    ((Unk *)&v93)->Func_00401e20((int)&v113, *(int *)((int)navQuery + 36));
+    ((Unk *)&v113)->Func_00413310();  // EVec3::Normalize
+    v19 = 0;
+    ((EVec3 *)&v70)->Cross((int)&v94, (int)&v59);
+    ((Unk *)&v94)->Func_00413310();  // EVec3::Normalize
+    v5 = ((EVec3 *)&v94)->Dot(*(const EVec3 *)&v21);
+    if (v5 < 0.0f) {
+        v19 = 1;
+    }
+    *(S12 *)&v94 = *(S12 *)((EVec3 *)&v113)->Cross((int)&v232, (int)&v70);
+    ((Unk *)&v94)->Func_00413310();  // EVec3::Normalize
+    v5 = ((EVec3 *)&v94)->Dot(*(const EVec3 *)&v21);
+    if (v5 < 0.0f) {
+        v19 = 2;
+    }
+    v19 = 2;
+    switch (v19) {
+    case 0:
+        *(S12 *)*(int *)((int)navQuery + 68) = *(S12 *)&v70;
+        break;
+    case 1:
+    case 2:
+        *(S12 *)*(int *)((int)navQuery + 68) = *(S12 *)Lookahead2((int)&v236, *(int *)((int)navQuery + 4), *(int *)((int)navQuery + 12), v117, *(int *)((int)navQuery + 36), *(int *)((int)navQuery + 40), (int)&v70, (int)&v39, (int)&v93, (int)&v59, (int)&v113, v8, (int)navQuery + 24);
+    }
+    AdjustForObstacles(*(EVec3 *)(*(int *)((int)navQuery + 68)), *(const EVec3 *)(*(int *)((int)navQuery + 36)), *(const EVec3 *)&v39, (float)(*(float *)((int)navQuery + 32) * 1.1f), (const EEntity *)(*(int *)((int)navQuery + 16)), (const EEntity *)(*(int *)((int)navQuery + 20)));
+    return true;
+}
+
+int Class_0045bde0::Func_0045fe00(int a0, int a1, int a2, int a3, int a4, int a5, int a6, int a7, int a8, int a9, int a10)
 {
     S8 v43;
     S60 v38;
@@ -1305,6 +1899,176 @@ bool ENavMesh::DeregisterObject(EEntity *entity, int a1, int a2)
         return false;
     }
     return true;
+}
+
+// ENavMesh::AdjustForObstacles(EVec3&, EVec3 const&, EVec3 const&, float, EEntity const*, EEntity const*)
+void ENavMesh::AdjustForObstacles(int a0, const EVec3 &vec3, const EVec3 &vec3_2, float a3, const EEntity *entity, const EEntity *entity2)
+{
+    int v127;
+    int v123;
+    int v88;
+    int v52;
+    int v216;
+    int v212;
+    S12 v189;
+    S12 v185;
+    S12 v181;
+    S12 v137;
+    S12 v133;
+    S12 v31;
+    S12 v25;
+    S12 v12;
+    S12 v7;
+    S12 v236;
+    A64 v232;
+    S12 v227;
+    S12 v223;
+    S16 v198;
+    S12 v194;
+    S16 v190;
+    float v148;
+    S12 v140;
+    S12 v106;
+    S12 v102;
+    S12 v96;
+    S16 v85;
+    float v80;
+    float v43;
+    S12 v38;
+    S12 v34;
+    A64 v24;
+    float v19;
+    int v8;
+    int v157;
+    int v153;
+    float v117;
+    float v113;
+    float v94;
+    S12 v93;
+    S16 v92;
+    int v91;
+    int v83;
+    int v70;
+    S16 v59;
+    int v45;
+    unsigned char v39;
+    float v28;
+    int v26;
+    S8 v21;
+    S12 v11;
+    int v5;
+
+    v5 = m_68;
+    if (v5 != 0) {
+        *(float *)((int)&v21 + 4) = ((Unk *)((Unk *)&vec3)->Func_00401e20((int)&v11, (int)&vec3_2))->Func_004134e0();  // EVec3::Length
+        ((Unk *)&v26)->Func_004651b0((int)this + 104, 0);
+        v28 = 0.0f;
+        v39 = 0;
+        while (Bool((int)((*(int *)&v21) != 0))) {
+            v45 = *(int *)((*(int *)&v21) + 8);
+            if (v45 == (int)entity || v45 == (int)entity2 || (unsigned char)((unsigned int)*(int *)(v45 + 100) >> 5 & 1)) {
+                *(int *)((int)&v59 + 12) = (int)&v21;
+                *(int *)((int)&v59 + 8) = v26;
+                *(int *)((int)&v59 + 4) = *(int *)*(int *)((int)&v59 + 12);
+                *(int *)*(int *)((int)&v59 + 12) = *(int *)*(int *)*(int *)((int)&v59 + 12);
+                continue;
+            }
+            (*(float *)&v59) = 5e+01f;
+            v70 = *(int *)(v45 + 16);
+            if (((EPhysics *)v70)->GetCollisionType() == 1 && ((EPhysics *)Slot(*(int *)(v45 + 16)))->GetCollisionType() == 2) {
+                v83 = *(int *)(v45 + 16);
+                v91 = v83 + (K(0) << 4) + 0x140;
+                (*(float *)&v59) = *(float *)(v91 + 12);
+            } else {
+                ((EEntity *)v45)->GetValue_004217f0("navRadius", *(float *)&v59);
+            }
+            UNUSED(this);
+            *(int *)((int)&v92 + 12) = *(int *)(v45 + 16);
+            *(S12 *)&v92 = *(S12 *)(*(int *)((int)&v92 + 12) + 64);
+            ((Unk *)&v92)->Func_00401e20((int)&v93, (int)&vec3);
+            v94 = ((Unk *)&v93)->Func_00413310();  // EVec3::Normalize
+            v113 = ((EVec3 *)&v93)->Dot(*(const EVec3 *)a0);
+            v117 = a3 + (*(float *)&v59);
+            if (v113 < 0.0f || *(float *)((int)&v21 + 4) + v117 < v94) {
+                v153 = (int)&v21;
+                v157 = v26;
+                v8 = *(int *)v153;
+                *(int *)v153 = *(int *)*(int *)v153;
+                continue;
+            }
+            v19 = v94 * v94 * (1.0f - v113 * v113);
+            if (v117 * v117 > v19) {
+                if (*(unsigned char *)(g_78bc20 + 135)) {
+                    Func_00691d70((int)&v24, (*(float *)&v92), *(float *)((int)&v92 + 4), *(float *)((int)&v92 + 8));
+                    ((Unk *)*(int *)(g_78bc20 + 0x1c4))->Func_00418df0((int)&v24, v117, 0, 0);
+                }
+                *(float *)((int)&v34 + 8) = 0.0f;
+                *(float *)((int)&v34 + 4) = 0.0f;
+                (*(float *)&v34) = 0.0f;
+                if (v117 + g_704acc_f > v94) {
+                    ((EVec3 *)a0)->Cross((int)&v38, (int)&v93);
+                    ((Unk *)&v38)->Func_00413310();  // EVec3::Normalize
+                    if (v117 - g_704acc_f > v94) {
+                        v43 = -(*(float *)&v93);
+                        v80 = -*(float *)((int)&v93 + 4);
+                        *(float *)((int)&v85 + 12) = -*(float *)((int)&v93 + 8);
+                        (*(float *)&v85) = v43;
+                        *(float *)((int)&v85 + 4) = v80;
+                        *(float *)((int)&v85 + 8) = *(float *)((int)&v85 + 12);
+                        *(S12 *)a0 = *(S12 *)&v85;
+                        *(S12 *)&v34 = *(S12 *)((EVec3 *)a0)->Cross((int)&v96, (int)&v38);
+                        ((Unk *)&v34)->Func_00413310();  // EVec3::Normalize
+                    } else {
+                        *(S12 *)&v34 = *(S12 *)((EVec3 *)&v93)->Cross((int)&v102, (int)&v38);
+                        *(S12 *)a0 = *(S12 *)&v34;
+                    }
+                    ((Unk *)a0)->Func_00413310();  // EVec3::Normalize
+                } else {
+                    ((EVec3 *)a0)->Cross((int)&v106, (int)&v93);
+                    ((Unk *)&v106)->Func_00413310();  // EVec3::Normalize
+                    *(S12 *)&v34 = *(S12 *)((EVec3 *)a0)->Cross((int)&v140, (int)&v106);
+                    ((Unk *)&v34)->Func_00413310();  // EVec3::Normalize
+                    v148 = Func_004649b0((v117 / v94));
+                    (*(float *)&v190) = (*(float *)&v106);
+                    *(float *)((int)&v190 + 4) = *(float *)((int)&v106 + 4);
+                    *(float *)((int)&v190 + 8) = *(float *)((int)&v106 + 8);
+                    *(float *)((int)&v190 + 12) = -v148;
+                    *(int *)((int)&v198 + 12) = ((Unk *)&v190)->Func_0069bdb0((int)&v194);
+                    (*(float *)&v198) = *(float *)*(int *)((int)&v198 + 12);
+                    *(float *)((int)&v198 + 4) = *(float *)(*(int *)((int)&v198 + 12) + 4);
+                    *(float *)((int)&v198 + 8) = *(float *)(*(int *)((int)&v198 + 12) + 8);
+                    ((Unk *)&v223)->Func_00420020((int)&v198);
+                    *(S12 *)a0 = *(S12 *)((Unk *)&v93)->Func_0069bbe0((int)&v227, (int)&v223);
+                }
+                if (*(unsigned char *)(g_78bc20 + 135)) {
+                    Func_00691d70((int)&v232, (*(float *)&v92), *(float *)((int)&v92 + 4), *(float *)((int)&v92 + 8));
+                    (*(float *)&v236) = 0.0f;
+                    *(float *)((int)&v236 + 4) = 5.0f;
+                    *(float *)((int)&v236 + 8) = 0.0f;
+                    (*(float *)&v7) = 0.0f;
+                    *(float *)((int)&v7 + 4) = 5.0f;
+                    *(float *)((int)&v7 + 8) = 0.0f;
+                    ((Unk *)*(int *)(g_78bc20 + 0x1c4))->Func_00418c90(((Unk *)&vec3)->Func_00401dc0((int)&v25, (int)&v7), ((Unk *)&v92)->Func_00401dc0((int)&v12, (int)&v236), (int)&g_791518_c, 0);
+                    (*(float *)&v31) = 0.0f;
+                    *(float *)((int)&v31 + 4) = 5.0f;
+                    *(float *)((int)&v31 + 8) = 0.0f;
+                    (*(float *)&v133) = 0.0f;
+                    *(float *)((int)&v133 + 4) = 5.0f;
+                    *(float *)((int)&v133 + 8) = 0.0f;
+                    ((Unk *)*(int *)(g_78bc20 + 0x1c4))->Func_00418c90(((Unk *)&v92)->Func_00401dc0((int)&v189, (int)&v133), ((Unk *)((Unk *)&v92)->Func_00401dc0((int)&v185, (int)&v31))->Func_00401dc0((int)&v181, ((Unk *)&v34)->Func_00401e80((int)&v137, v117)), (int)&g_791518_c, 0);
+                }
+                v212 = (int)&v21;
+                v216 = v26;
+                v52 = *(int *)v212;
+                *(int *)v212 = *(int *)*(int *)v212;
+            } else {
+                v88 = (int)&v21;
+                v123 = v26;
+                v127 = *(int *)v88;
+                *(int *)v88 = *(int *)*(int *)v88;
+            }
+        }
+    }
 }
 
 // ENavMesh::DumpInfo()
@@ -2032,39 +2796,6 @@ unsigned char Func_00465460()
     return g_786a64_b;
 }
 
-bool Func_004654e0(int a0, int a1, int a2)
-{
-    int v39;
-    S32000 v28;
-    int v26;
-    unsigned char v11;
-    S65536 v5;
-
-    GetLogicalDriveStringsA(0xfffe, (int)&v5);
-    v11 = 0;
-    while (!v11) {
-        v26 = (int)&v5;
-        while (*(char *)v26) {
-            _snprintf((char *)&v28, 8, "Unknown");
-            SetErrorMode(1);
-            GetVolumeInformationA(v26, (int)&v28, 0x7cff, 0, 0, 0, 0, 0);
-            SetErrorMode(0);
-            if (GetDriveTypeA(v26) == 5) {
-                v11 = 1;
-                strncpy((char *)a1, (const char *)v26, a2);
-            }
-            v26 = v26 + strlen((const char *)v26) + 1;
-        }
-        if (!v11) {
-            v39 = MessageBoxA(a0, "Failed to find Psychonauts CD - please insert disc", "Disc Failure", 5);
-            if (v39 == 2) {
-                return false;
-            }
-        }
-    }
-    return true;
-}
-
 void Func_00465660(int a0)
 {
     g_786a74 = a0;
@@ -2097,6 +2828,69 @@ void Func_00465680(int a0)
     g_795768 = (int)&g_783a58_c;
     g_79576c = (int)&g_785a60_c;
     g_795770 = (int)&g_784a60_c;
+}
+
+int Func_004657e0(int a0)
+{
+    int v8;
+    int v157;
+    int v153;
+    int v117;
+    int v113;
+    int v94;
+    int v93;
+    int v92;
+    int v91;
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    S128 v26;
+    S4096 v21;
+    int v11;
+    int v5;
+
+    v5 = a0;
+    v28 = 100;
+    switch (g_786a7c) {
+    case 1:
+        v5 = v5 + 100;
+        v28 = v28 + 100;
+        break;
+    case 2:
+        v5 = v5 + 200;
+        v28 = v28 + 200;
+    }
+    if (g_786a78 != 0) {
+        v8 = 0;
+        v157 = 0;
+        v153 = 0;
+        v117 = 0;
+        v113 = 0;
+        v94 = 0;
+        v93 = 1;
+        v92 = g_786a70;
+        v91 = 1;
+        v83 = 0;
+        v70 = 0;
+        v59 = 0;
+        v45 = 0;
+        v39 = -0x80000000;
+        ((W16_ii *)g_786a78)->Call((int)&v8);
+        ((W2_i *)g_786a78)->Call();
+        g_786a78 = 0;
+    }
+    if (g_786a74 != 0) {
+        ((W2_i *)g_786a74)->Call();
+    }
+    ShowWindow(g_786a70, 0);
+    Func_00465460();
+    LoadStringA(GetModuleHandleA(0, v28, (int)&v26, 128));
+    LoadStringA(GetModuleHandleA(0, v5, (int)&v21, 0x1000));
+    MessageBoxA(g_786a70, (int)&v21, (int)&v26, 0);
+    return ExitProcess(1);
 }
 
 void Func_00465de0(int a0)

@@ -160,6 +160,7 @@ public:
     unsigned short GetStateIndex(const char *str);
     int GetBeginStateEntry(unsigned short a0);
     int GetEndStateEntry(unsigned short a0);
+    int GetEntry(unsigned short a0, unsigned short a1);
     void PreloadAnims();
     int GetEntry(int, int);
 
@@ -167,7 +168,8 @@ public:
     char pad4[0x4];
     int m_8;
     int m_c;
-    char pad10[0xc];
+    char pad10[0x8];
+    int m_18;
     unsigned short m_1c;
     unsigned short m_1e;
 };
@@ -421,6 +423,24 @@ int EActionTable::GetBeginStateEntry(unsigned short a0)
 int EActionTable::GetEndStateEntry(unsigned short a0)
 {
     return GetEntry(m_1e, a0);
+}
+
+// EActionTable::GetEntry(unsigned short, unsigned short)
+int EActionTable::GetEntry(unsigned short a0, unsigned short a1)
+{
+    int v11;
+    unsigned short v5;
+
+    if (!(unsigned char)((unsigned int)a0 < ((unsigned int)m_0 >> 5 & 0x7ffffff) && (unsigned int)a1 < ((unsigned int)m_0 >> 5 & 0x7ffffff) ? 1 : 0)) {
+        return 0;
+    }
+    v5 = *(unsigned short *)(m_c + ((int)Enum(a0 * ((unsigned int)m_0 >> 5 & 0x7ffffff)) + a1) * 2);
+    if (v5 == 0xffff) {
+        return 0;
+    } else {
+        v11 = (int)&((unsigned short *)m_c)[a0 * ((unsigned int)m_0 >> 5 & 0x7ffffff) + a1];
+        return *(unsigned short *)v11 * 24 + m_18;
+    }
 }
 
 // EActionTable::PreloadAnims()

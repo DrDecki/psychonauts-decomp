@@ -7,10 +7,13 @@ struct S12 { int m[3]; };
 struct S16 { int m[4]; };
 struct S24 { int m[6]; };
 struct S28 { int m[7]; };
+struct S32 { int m[8]; };
 struct S36 { int m[9]; };
+struct S44 { int m[11]; };
 struct S48 { int m[12]; };
 struct S60 { int m[15]; };
 struct S80 { int m[20]; };
+struct S304 { int m[76]; };
 struct S5924 { int m[1481]; };
 
 // globals, named after their address
@@ -27,6 +30,8 @@ extern char g_702528_c;
 extern char g_70252c_c;
 extern char g_702530_c;
 extern char g_702534_c;
+extern char g_702c38_c;
+extern char g_702c48_c;
 extern char g_7031b0_c;
 extern char g_7031c0_c;
 extern char g_720014_c;
@@ -364,6 +369,10 @@ extern unsigned char g_782f01_b;
 extern unsigned char g_782f02_b;
 
 // virtual functions of classes that are not known yet, the number is the slot in the vtable
+struct V1_iiii {
+    virtual void v0();
+    virtual int Call(int, int, int);
+};
 struct W2_i {
     virtual void v0();
     virtual void v1();
@@ -381,12 +390,32 @@ struct W3_iiii {
     virtual void v2();
     virtual int __stdcall Call(int, int, int);
 };
+struct W3_iiiiiiiii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual int __stdcall Call(int, int, int, int, int, int, int, int);
+};
 struct W4_ii {
     virtual void v0();
     virtual void v1();
     virtual void v2();
     virtual void v3();
     virtual int __stdcall Call(int);
+};
+struct W4_iiiii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual int __stdcall Call(int, int, int, int);
+};
+struct W4_iiiiii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual int __stdcall Call(int, int, int, int, int);
 };
 struct W5_isi {
     virtual void v0();
@@ -395,6 +424,14 @@ struct W5_isi {
     virtual void v3();
     virtual void v4();
     virtual int __stdcall Call(const char *, int);
+};
+struct V5_iii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual int Call(int, int);
 };
 struct W6_iii {
     virtual void v0();
@@ -425,6 +462,17 @@ struct W8_i {
     virtual void v6();
     virtual void v7();
     virtual int __stdcall Call();
+};
+struct V8_is {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual int Call(const char *);
 };
 struct W8_isi {
     virtual void v0();
@@ -464,6 +512,35 @@ struct W11_ii {
     virtual void v10();
     virtual int __stdcall Call(int);
 };
+struct V11_iiii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual int Call(int, int, int);
+};
+struct V12_iiii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual int Call(int, int, int);
+};
 struct W13_iii {
     virtual void v0();
     virtual void v1();
@@ -480,20 +557,89 @@ struct W13_iii {
     virtual void v12();
     virtual int __stdcall Call(int, int);
 };
+struct V15_ii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual int Call(int);
+};
+struct W18_iiiii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual int __stdcall Call(int, int, int, int);
+};
+struct V19_if {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual int Call(float);
+};
 
 extern "C" __declspec(dllimport) int __stdcall CoCreateInstance(int, int, int, int, int);
 extern "C" __declspec(dllimport) int __stdcall CoInitialize(int);
+extern "C" __declspec(dllimport) int __stdcall CoSetProxyBlanket(int, int, int, int, int, int, int, int);
 extern "C" __declspec(dllimport) int __stdcall CoUninitialize();
+extern "C" __declspec(dllimport) int __stdcall FindClose(int);
+extern "C" __declspec(dllimport) int __stdcall FindFirstFileA(const char *, int);
+extern "C" __declspec(dllimport) int __stdcall FindNextFileA(int, int);
 extern "C" __declspec(dllimport) int __stdcall GetKeyboardLayout(int);
 extern "C" __declspec(dllimport) int __stdcall GetVersionExA(int);
 extern "C" __declspec(dllimport) int __stdcall LoadCursorA(int, int);
 extern "C" __declspec(dllimport) int __stdcall MapVirtualKeyExA(int, int, int);
 extern "C" __declspec(dllimport) int __stdcall SetCursor(int);
+extern "C" __declspec(dllimport) int __stdcall SysAllocString(const char *);
+extern "C" __declspec(dllimport) int __stdcall SysFreeString(int);
 extern "C" __declspec(dllimport) int __stdcall SysStringLen(int);
 extern "C" __declspec(dllimport) int __stdcall TlsGetValue(int);
 extern "C" __declspec(dllimport) int __stdcall VariantClear(int);
 extern "C" __declspec(dllimport) int __stdcall VariantInit(int);
 extern "C" __declspec(dllimport) int __stdcall WideCharToMultiByte(int, int, int, int, int, int, int, int);
+extern "C" __declspec(dllimport) int __cdecl _time64(int);
+extern "C" __declspec(dllimport) int __cdecl swscanf(int, const char *, int);
 
 // member functions of any class
 struct Unk {
@@ -506,9 +652,14 @@ struct Unk {
     void Func_004021c0();
     bool Func_004067d0(int, int, int);
     bool Func_004067d0(int, int, unsigned char);
+    bool Func_0067bc80();
     int Func_0067d310();
+    bool Func_0067e5e0();
+    int Func_0067e630();
 };
 
+void Func_00401000(int);
+void Func_00401220();
 int Func_004014e0();
 void Func_00401520(int);
 int Func_00401540(int);
@@ -594,7 +745,7 @@ int Func_00405bf0(int);
 void Func_00405c20();
 bool Func_00405d50(int);
 bool Func_00405db0(int);
-bool Func_00405e50(int);
+unsigned char Func_00405e50(int);
 int Func_004062e0();
 int Func_004065f0(int);
 unsigned char Func_004067c0();
@@ -605,6 +756,7 @@ void Func_00406bd0(int);
 bool Func_00465440();
 int __stdcall Func_006ecd8a(int, int);
 int Func_006ed06e(int, int, int);
+int sprintf_safe(int, int, const char *, int);
 
 class Class_004010b0 : public Unk {
 public:
@@ -701,7 +853,21 @@ public:
 
 class EGameSettingsList : public Unk {
 public:
+    int FindSetting(const char *str, bool a1);
     int FindSetting(int, int);
+};
+
+class EISACTSoundManager : public Unk {
+public:
+    int Construct(int, int);
+};
+
+class ERenderer : public Unk {
+public:
+    int BeginSwap();
+    int EndSwap(int);
+    bool Init(void *, unsigned int);
+    int RestoreRenderTarget();
 };
 
 class EVec3 : public Unk {
@@ -712,6 +878,36 @@ public:
     float m_4;
     float m_8;
 };
+
+inline int Part_00401000_1(int a100)
+{
+    return ((Unk *)a100)->Func_004010b0();
+}
+
+void Func_00401000(int a0)
+{
+    S44 v28;
+    int v26;
+    unsigned char v21;
+    int v11;
+    int v5;
+
+    v26 = (int)_aligned_malloc(0x1660, 16);
+    v11 = v26 != 0 ? Part_00401000_1(v26) : 0;
+    v5 = 7;
+    ((ERenderer *)v11)->Init((void *)a0, v5); UNUSED(K(1)); UNUSED(K(1));
+    while (K(1)) {
+        v21 = 1;
+        while (v21) {
+            ((ERenderer *)v11)->RestoreRenderTarget();
+            ((Unk *)v11)->Func_0067e5e0();
+            ((ERenderer *)v11)->BeginSwap();
+            ((ERenderer *)v11)->EndSwap(1);
+            ((Unk *)v11)->Func_0067e630();
+            v21 = ((Unk *)v11)->Func_0067bc80();
+        }
+    }
+}
 
 int Class_004010b0::Func_004010b0()
 {
@@ -758,6 +954,76 @@ int Class_004010b0::Func_004010b0()
     *(float *)(v91 + 4) = 0.0f;
     *(float *)v91 = 0.0f;
     return (int)this;
+}
+
+void Func_00401220()
+{
+    S8 v19;
+    int v8;
+    int v157;
+    int v153;
+    S8 v117;
+    S304 v113;
+    S304 v94;
+    int v93;
+    int v92;
+    S44 v91;
+    int v83;
+    S32 v70;
+    S60 v59;
+    S60 v45;
+    S60 v39;
+    S60 v28;
+    S12 v26;
+    int v21;
+    int v11;
+    int v5;
+
+    srand(_time64(0));
+    *(unsigned char *)((K(13) << 3) + 0x7957b8) = 0;
+    v157 = (int)_aligned_malloc(0x4b8, 16);
+    if (v157 != 0) {
+        v8 = ((EISACTSoundManager *)v157)->Construct(1, 1);
+    } else {
+        v8 = 0;
+    }
+    v92 = v8;
+    v11 = 50;
+    v93 = FindFirstFileA("D:\\WorkResource\\Sounds\\XACT Wavebanks\\*.xwb", (int)&v91);
+    if (v93 != -1) {
+        do {
+            _snprintf((char *)(int)&v94, 0x12c, "D:\\WorkResource\\Sounds\\XACT Wavebanks\\%s", (int)&v83);
+            ((V1_iiii *)v92)->Call((int)&v94, v11, 1);
+        } while (FindNextFileA(v93, (int)&v91));
+        FindClose(v93);
+    }
+    v93 = FindFirstFileA("D:\\WorkResource\\Sounds\\XACT Soundbanks\\*.xsb", (int)&v91);
+    if (v93 != -1) {
+        do {
+            sprintf_safe((int)&v113, 0x12c, "D:\\WorkResource\\Sounds\\XACT Soundbanks\\%s", (int)&v83);
+            ((V5_iii *)v92)->Call((int)&v113, 1);
+        } while (FindNextFileA(v93, (int)&v91));
+        FindClose(v93);
+    }
+    v5 = ((V8_is *)v92)->Call("LittleBirdIdle");
+    (*(int *)&v26) = 0;
+    *(int *)((int)&v26 + 4) = 0;
+    v21 = 0;
+    while (K(1)) {
+        ((V19_if *)v92)->Call(0.1f);
+        *(__int64 *)&v117 = ((__int64 (__cdecl *)(int))_time64)(0);
+        *(__int64 *)&v19 = *(__int64 *)&v117 - *(__int64 *)&v26;
+        if (*(__int64 *)&v19 >= 3) {
+            *(int *)&v26 = *(int *)&v117;
+            *(int *)((int)&v26 + 4) = *(int *)((int)&v117 + 4);
+            v153 = 0;
+            for (; v153 < 12; v153 = v153 + 1) {
+                ((V12_iiii *)v92)->Call(v5, 0, 0);
+                ((V11_iiii *)v92)->Call(v5, 0, 0);
+            }
+        }
+        v21 = ((V15_ii *)v92)->Call(v5);
+    }
 }
 
 int Func_004014e0()
@@ -2574,6 +2840,149 @@ bool Func_00405db0(int a0)
     return false;
 }
 
+unsigned char Func_00405e50(int a0)
+{
+    int v85;
+    int v80;
+    int v43;
+    int v38;
+    int v34;
+    int v24;
+    int v19;
+    int v8;
+    int v157;
+    S8 v153;
+    int v117;
+    int v113;
+    int v94;
+    int v93;
+    int v92;
+    int v91;
+    int v83;
+    int v70;
+    S16 v59;
+    S60 v45;
+    unsigned char v39;
+    unsigned char v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v21 = 0;
+    v157 = 0;
+    v83 = 0;
+    Func_006ed06e((int)&v70, 0, 76);  // msvcr90.dll!memset
+    v93 = 0;
+    v92 = 0;
+    v11 = 0;
+    v5 = 0;
+    v91 = 0;
+    v39 = 0;
+    v26 = 0;
+    v94 = CoInitialize(0);
+    v28 = (int)(v94 >= 0);
+    v94 = CoCreateInstance((int)&g_702c38_c, 0, 1, (int)&g_702c48_c, (int)&v21);
+    if (v94 < 0 || v21 == 0) {
+        goto L_4061ed;
+    }
+    v92 = SysAllocString("\\");
+    if (v92 == 0) {
+        goto L_4061ed;
+    }
+    v5 = SysAllocString("W");
+    if (v5 == 0) {
+        goto L_4061ed;
+    }
+    v11 = SysAllocString("D");
+    if (v11 == 0) {
+        goto L_4061ed;
+    }
+    v94 = ((W3_iiiiiiiii *)v21)->Call(v92, 0, 0, 0, 0, 0, 0, (int)&v93);
+    if (v94 < 0 || v93 == 0) {
+        goto L_4061ed;
+    }
+    CoSetProxyBlanket(v93, 10, 0, 0, 3, 3, 0, 0);
+    v94 = ((W18_iiiii *)v93)->Call(v5, 0, 0, (int)&v157);
+    if (v94 < 0 || v157 == 0) {
+        goto L_4061ed;
+    }
+    for (; ; ) {
+        v94 = ((W4_iiiii *)v157)->Call(0x2710, 20, (int)&v83, (int)&v91);
+        if (v94 < 0) {
+            break;
+            break;
+        }
+        if (v91 == 0) {
+            break;
+        }
+        v26 = 0;
+        for (; (unsigned int)v26 < v91; v26 = v26 + 1) {
+            v94 = ((W4_iiiiii *)((int *)&v83)[v26])->Call(v11, 0, (int)&v153, 0, 0);
+            if (v94 >= 0 && (*(unsigned short *)&v153) == 8 && v117 != 0) {
+                v43 = v117;
+                if ((int)wcsstr((const wchar_t *)v43, L"IG_")) {
+                    v34 = 0;
+                    v24 = 0;
+                    v80 = v117;
+                    v8 = (int)wcsstr((const wchar_t *)v80, L"VID_");
+                    if (v8 != 0 && swscanf(v8, "V", (int)&v24) != 1) {
+                        v24 = 0;
+                    }
+                    v85 = v117;
+                    v38 = (int)wcsstr((const wchar_t *)v85, L"PID_");
+                    if (v38 != 0 && swscanf(v38, "P", (int)&v34) != 1) {
+                        v34 = 0;
+                    }
+                    v19 = (unsigned short)(v24 & 0xffff) | (unsigned short)(v34 & 0xffff) << 16;
+                    if (v19 == *(int *)a0) {
+                        v39 = 1;
+                        g_782f00_b = 1;
+                        goto L_4061ed;
+                    }
+                }
+            }
+            if (((int *)&v83)[v26] != 0) {
+                ((W2_i *)((int *)&v83)[v26])->Call();
+                ((int *)&v83)[v26] = 0;
+            }
+        }
+    }
+    L_4061ed:;
+    if (v92 != 0) {
+        SysFreeString(v92);
+    }
+    if (v11 != 0) {
+        SysFreeString(v11);
+    }
+    if (v5 != 0) {
+        SysFreeString(v5);
+    }
+    v26 = 0;
+    for (; (unsigned int)v26 < 20; v26 = v26 + 1) {
+        if (((int *)&v83)[v26] != 0) {
+            ((W2_i *)((int *)&v83)[v26])->Call();
+            ((int *)&v83)[v26] = 0;
+        }
+    }
+    if (v157 != 0) {
+        ((W2_i *)v157)->Call();
+        v157 = 0;
+    }
+    if (v21 != 0) {
+        ((W2_i *)v21)->Call();
+        v21 = 0;
+    }
+    if (v93 != 0) {
+        ((W2_i *)v93)->Call();
+        v93 = 0;
+    }
+    if (v28) {
+        CoUninitialize();
+    }
+    return v39;
+}
+
 int Func_004062e0()
 {
     int v157;
@@ -2717,6 +3126,25 @@ bool Class_004067d0::Func_004067d0(int a0, int a1, unsigned char a2)
             return false;
         }
     }
+}
+
+// EGameSettingsList::FindSetting(char const*, bool)
+int EGameSettingsList::FindSetting(const char *str, bool a1)
+{
+    unsigned char v21;
+    int v11;
+    S8 v5;
+
+    v5.m[0] = (int)this + 8;
+    v5.m[1] = 0;
+    for (; Bool((int)((unsigned int)v5.m[1] < ((unsigned int)*(int *)v5.m[0] >> 5 & 0x7ffffff))); v5.m[1] = v5.m[1] + 1) {
+        v11 = ((Iter<0, 8, 4> *)&v5)->At();
+        v21 = *(unsigned char *)(*(int *)v11 + 16);
+        if (v21 == a1 && !_stricmp((const char *)str, (const char *)Slot(*(int *)Slot(*(int *)K(((Iter<0, 8, 4> *)&v5)->At()))))) {
+            return *(int *)((Iter<0, 8, 4> *)&v5)->At();
+        }
+    }
+    return 0;
 }
 
 int Func_00406930(int a0, int a1, int a2)

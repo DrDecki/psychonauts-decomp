@@ -51,8 +51,10 @@ struct Unk {
     int Func_006a0cf0(int, float);
     int Func_006a1280(int, float);
     void Func_006a12d0(float, float);
+    int Func_006a1cd0();
     int Func_006a1e10(int, float);
     int Func_006a22b0(int, float);
+    int Func_006a3170();
     int Func_006a3b70();
 };
 
@@ -147,6 +149,7 @@ public:
     int createAdaptivePath(int a0, int a1);
     int divideAndConquer(int a0, int a1, float a2, float a3, const EPositionCurveSegment &positionCurveSegment, const EVec3 &vec3, const EVec3 &vec3_2);
     void InitialiseLinearValues();
+    bool SetExplicitParametricValues(float *a0, unsigned int a1);
     float getNearestPoint(const EVec3 &vec3);
     int GetMemUsage();
     int ExplicitEvaluationIncludingUpVector(unsigned int *, float, float, EVec3 *, EVec3 *, EVec3 *);
@@ -984,6 +987,83 @@ void ESplinePath::InitialiseLinearValues()
         *(float *)(m_4 + v83 * 88 + 4) = *(float *)(m_4 + v83 * 88 + 8) - v5;
         v5 = *(float *)(m_4 + v83 * 88 + 8);
     }
+}
+
+// ESplinePath::SetExplicitParametricValues(float*, unsigned int)
+bool ESplinePath::SetExplicitParametricValues(float *a0, unsigned int a1)
+{
+    S40 v93;
+    S12 v92;
+    int v91;
+    float v83;
+    int v70;
+    S12 v59;
+    int v45;
+    int v39;
+    float v28;
+    float v26;
+    float v21;
+    int v11;
+    int v5;
+
+    v11 = 0;
+    if (a1 != m_0 + 1) {
+        return false;
+    }
+    UNUSED(K(1));
+    v5 = 0;
+    for (; (unsigned int)v5 < a1 - 1; v5 = v5 + 1) {
+        if (((unsigned int)v5 > 0 && ((float *)a0)[v5] <= ((float *)((int)a0 + -4))[v5]) || ((float *)a0)[v5] < 0.0f || ((float *)a0)[v5] > 1.0f) {
+            ((float *)a0)[v5] < 0.0f || ((float *)a0)[v5] > 1.0f ? (int)"out of range [0,1]" : (int)"less than its predecessor";
+            Func_006a1cd0();  // ESplinePath::InitialiseParametricValues()
+            Func_006a3170();  // ESplinePath::InitialiseLinearValues()
+            return false;
+        }
+        *(float *)(m_4 + v5 * 88 + 4) = ((float *)((int)a0 + 4))[v5] - ((float *)a0)[v5];
+        v39 = v11;
+        v28 = 0.0f;
+        for (; (unsigned int)m_c > 0 && (unsigned int)v11 < m_c - 1; v11 = v11 + 1) {
+            if (*(int *)(m_10 + (v11 << 5) + 28) != v5) {
+                break;
+            }
+            v45 = (unsigned int)(v11 + 1) % (unsigned int)m_c;
+            ((Unk *)((v11 << 5) + m_10))->Func_00401e20((int)&v59, (v45 << 5) + m_10);
+            v28 = ((Unk *)&v59)->Func_004134e0() + v28;  // EVec3::Length
+        }
+        v26 = (unsigned int)v5 > 0 ? *(float *)(m_4 + (v5 - 1) * 88 + 8) : 0.0f;
+        v21 = *(float *)(m_4 + v5 * 88 + 4) - v26;
+        if ((unsigned int)m_c > 0) {
+            *(float *)(m_10 + (v39 << 5) + 24) = v26;
+            v70 = v39 + 1;
+            for (; (unsigned int)v70 < m_c; v70 = v70 + 1) {
+                if (*(int *)(m_10 + (v70 << 5) + 28) != v5) {
+                    break;
+                }
+                v91 = (unsigned int)(v70 - 1) % (unsigned int)m_c;
+                ((Unk *)((v70 << 5) + m_10))->Func_00401e20((int)&v92, (v91 << 5) + m_10);
+                v83 = ((Unk *)&v92)->Func_004134e0();  // EVec3::Length
+                if (v28 != 0.0f) {
+                    *(float *)(m_10 + (v70 << 5) + 24) = v83 / v28 * v21 + v26;
+                } else {
+                    *(float *)(m_10 + (v70 << 5) + 24) = v26;
+                }
+                v26 = *(float *)(m_10 + (v70 << 5) + 24);
+                if (m_4 != 0) {
+                    *(float *)(m_4 + *(int *)(m_10 + (v70 << 5) + 28) * 88 + 8) = v26;
+                }
+            }
+        } else {
+            v26 = v26 + *(float *)(m_4 + v5 * 88 + 4);
+            *(float *)(m_4 + v5 * 88 + 8) = v26;
+        }
+    }
+    if ((unsigned int)m_c > 1) {
+        *(float *)(m_10 + (m_c - 1 << 5) + 24) = 1.0f;
+    }
+    if (m_4 != 0) {
+        *(float *)(m_4 + (m_0 - 1) * 88 + 8) = 1.0f;
+    }
+    return true;
 }
 
 // ESplinePath::getNearestPoint(EVec3 const&)

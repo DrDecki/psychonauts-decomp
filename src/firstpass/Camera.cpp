@@ -29,11 +29,15 @@ extern char g_788ea8_c;
 extern char g_7890a8_c;
 extern char g_791508_c;
 extern char g_7933e0_c;
+extern char g_793528_c;
 extern double g_78ba30_d;
 extern float g_7021cc_f;
+extern float g_706f0c_f;
+extern float g_708200_f;
 extern float g_708350_f;
 extern float g_708354_f;
 extern float g_708358_f;
+extern float g_708370_f;
 extern float g_708374_f;
 extern float g_708378_f;
 extern float g_70837c_f;
@@ -43,6 +47,7 @@ extern float g_70839c_f;
 extern float g_7083ac_f;
 extern float g_7083b0_f;
 extern float g_7083c4_f;
+extern float g_7083dc_f;
 extern float g_788cc0_f_a[];
 extern float g_788cdc_f;
 extern float g_788ce0_f;
@@ -407,7 +412,11 @@ public:
     float GetTargetHeight();
     void StartShakeRandom(const EVec3 &vec3, float a1, float a2, float a3);
     void StartShakePeriodic(const EVec3 &vec3, float a1, float a2, float a3, float a4);
+    void StartShakeDriven(float a0);
     void StopShake();
+    void AttachToEntity(EMeshEntity *meshEntity, const EVec3 &vec3, const EQuat &quat, bool a3);
+    void SetFixedViewMatrix(bool a0, const EMat4 *mat4, bool a2);
+    void SetFixedProjectionMatrix(bool a0, const EMat4 *mat4, bool a2);
     void SetReflectionMatrices(ECamera *camera, const EPlane &plane, const EVec3 &vec3);
     void RequestRenderPaths();
     void SetPrimaryTarget(EMeshEntity *meshEntity, bool a1);
@@ -449,8 +458,10 @@ public:
     int SetPrimaryTarget(int, int);
     int SetSecondaryTarget(int, int, int);
     unsigned char TestSceneCollision(const EVec3 &, const EVec3 &, float, unsigned int, EVec3 *, EVec3 *, ETri3 *);
+    int Update(const Input *, float);
     int setTargetUpVector(const EVec3 &, const EVec3 &);
     int updateGroundPosition(int, int, float);
+    double Part_004ce0e0_1();
 
     int m_0;
     int m_4;
@@ -629,6 +640,11 @@ public:
 class EMesh : public Unk {
 public:
     int FindJoint(const char *);
+};
+
+class ERand : public Unk {
+public:
+    int rand();
 };
 
 class ERenderer : public Unk {
@@ -1283,6 +1299,60 @@ void ECamera::StartShakePeriodic(const EVec3 &vec3, float a1, float a2, float a3
     m_40c = a1;
 }
 
+inline double ECamera::Part_004ce0e0_1()
+{
+    return g_708200_f - g_7083dc_f;
+}
+
+// ECamera::StartShakeDriven(float)
+void ECamera::StartShakeDriven(float a0)
+{
+    float v24;
+    float v19;
+    float v8;
+    float v157;
+    float v153;
+    float v117;
+    S12 v113;
+    S12 v94;
+    S12 v93;
+    S12 v92;
+    S12 v91;
+    S12 v83;
+    float v70;
+    S12 v59;
+    S12 v45;
+    float v39;
+    float v28;
+    float v26;
+    float v21;
+    float v11;
+    float v5;
+
+    Space<176>();
+    if (!g_788ea0_b) {
+        return;
+    }
+    v70 = (float)(*(float *)(g_78bc20 + 0x148) * 1e+03f) * g_78ba28_f;
+    Space<8>();
+    v117 = (double)(g_7083dc_f - g_706f0c_f) * (float)((ERand *)&g_793528_c)->rand() * g_708370_f + g_7083dc_f;
+    v153 = 3.6e+02f;
+    v157 = ((Rnd *)&g_793528_c)->R1(0.0f, v153);
+    v39 = 1.0f;
+    v28 = v157;
+    v26 = v117;
+    v8 = (double)(g_7083dc_f - g_706f0c_f) * (float)((ERand *)&g_793528_c)->rand() * g_708370_f + g_706f0c_f;
+    v19 = 3.6e+02f;
+    v24 = ((Rnd *)&g_793528_c)->R1(0.0f, v19);
+    v21 = 1.0f;
+    v11 = v24;
+    v5 = v8;
+    ((Unk *)&v39)->Func_004d4d90((int)&v59);
+    ((Unk *)&v21)->Func_004d4d90((int)&v45);
+    ((Unk *)((int)this + 0x41c))->Func_004130b0(((Unk *)((Unk *)((Unk *)&v59)->Func_00401e80((int)&v83, a0))->Func_00401e80((int)&v91, v70))->Func_0045aaa0((int)&v92, 2.0f));
+    ((Unk *)((int)this + 0x434))->Func_004130b0(((Unk *)((Unk *)((Unk *)&v45)->Func_00401e80((int)&v93, a0))->Func_00401e80((int)&v94, v70))->Func_0045aaa0((int)&v113, 24.0f));
+}
+
 // ECamera::StopShake()
 void ECamera::StopShake()
 {
@@ -1309,6 +1379,59 @@ void ECamera::StopShake()
     *(float *)v26 = 0.0f;
     *(float *)(v26 + 4) = 0.0f;
     *(float *)(v26 + 8) = 0.0f;
+}
+
+// ECamera::AttachToEntity(EMeshEntity*, EVec3 const&, EQuat const&, bool)
+void ECamera::AttachToEntity(EMeshEntity *meshEntity, const EVec3 &vec3, const EQuat &quat, bool a3)
+{
+    int v11;
+    S12 v5;
+
+    m_210 = (int)meshEntity;
+    *(S12 *)((int)this + 0x214) = *(S12 *)&vec3;
+    v11 = (int)this + 0x220;
+    *(float *)v11 = *(float *)&quat;
+    *(float *)(v11 + 4) = *(float *)((int)&quat + 4);
+    *(float *)(v11 + 8) = *(float *)((int)&quat + 8);
+    *(float *)(v11 + 12) = *(float *)((int)&quat + 12);
+    ((Bits8<0, 1> *)&m_230)->v = a3;
+    if (meshEntity != 0 && Slot(*(int *)((int)meshEntity + 16)) != 0) {
+        Func_004d2b20((int)&v5);
+        UNUSED((float)(1));
+        setTargetUpVector(*(const EVec3 *)&v5, *(const EVec3 *)&v5);
+    }
+}
+
+// ECamera::SetFixedViewMatrix(bool, EMat4 const*, bool)
+void ECamera::SetFixedViewMatrix(bool a0, const EMat4 *mat4, bool a2)
+{
+    int v5;
+
+    UNUSED(ParW(1));
+    ((Bits8<2, 1> *)&m_530)->v = a0;
+    if (mat4 != 0) {
+        v5 = (int)this + 80;
+        memcpy((void *)v5, (void *)mat4, 64);
+    }
+    if (a2) {
+        Update(0, 0.0f);
+    }
+}
+
+// ECamera::SetFixedProjectionMatrix(bool, EMat4 const*, bool)
+void ECamera::SetFixedProjectionMatrix(bool a0, const EMat4 *mat4, bool a2)
+{
+    int v5;
+
+    ((Bits8<3, 1> *)&m_530)->v = a0;
+    if (mat4 != 0) {
+        v5 = (int)this + 208;
+        memcpy((void *)v5, (void *)mat4, 64);
+    }
+    UNUSED((double)(1));
+    if (a2) {
+        Update(0, 0.0f);
+    }
 }
 
 // ECamera::SetReflectionMatrices(ECamera*, EPlane const&, EVec3 const&)

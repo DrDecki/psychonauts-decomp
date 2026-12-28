@@ -28,10 +28,12 @@ extern char g_78cf04_c;
 extern char g_78cfdc_c;
 extern char g_7933e0_c;
 extern float g_713440_f;
+extern float g_780cf0_f;
 extern int g_77e8d8;
 extern int g_77e8e4;
 extern int g_77e8e8;
 extern int g_77e958;
+extern int g_77e9e8;
 extern int g_77e9ec;
 extern int g_77eccc;
 extern int g_780d1c;
@@ -184,6 +186,7 @@ struct Unk {
     int Func_005eecb0();
     int Func_005ef1b0();
     int Func_005ef2e0();
+    int Func_005efdb0();
     int Func_005f06c0();
     int Func_005f1c00();
     void Func_005f25c0(int, float);
@@ -262,6 +265,7 @@ public:
     int FadeInAura(float);
     int FadeOutAura(float);
     int FindNextInterestingTarget(EEntity *, const EVec3 *, unsigned int);
+    bool InAction(int);
     int InitEntity(EDomain *);
     bool IsPlayingAnim_0043d210(ESkelAnim *);
     int LoadAnim(int, float, int, int);
@@ -303,6 +307,7 @@ public:
     void SetupEmitters();
     int ProcessFrame(float a0);
     int GetMeshTrans(int a0);
+    void ProcessFrame_DustFX();
     void SetTiltParams(float a0, float a1);
     void ProcessFrame_DefaultBlendAnim();
     bool MaybeFallOffBall(int a0);
@@ -319,7 +324,6 @@ public:
     unsigned char GetAlternateAnim(const char *str, EString &a1, float &a2);
     void onActionChanged();
     int GetIdle(int);
-    int ProcessFrame_DustFX();
     int ProcessFrame_TiltAndOffset(float);
     unsigned char SetZLock(int);
     void Part_005f1090_1(S12 &a100, S12 a200);
@@ -402,6 +406,8 @@ public:
 class GameApp : public Unk {
 public:
     int DelayedDelete_004fa190(EEntity *);
+    int GetControlHandlerByType(CONTROL_HANDLER_TYPE);
+    int GetControlHandlerType();
     int GetRenderCamera();
     unsigned char SetControlHandler(CONTROL_HANDLER_TYPE, void *);
 };
@@ -720,7 +726,7 @@ int EPlayerEntity::ProcessFrame(float a0)
         v59 = v21 * v26;
         m_180 = (v28 - m_180) * (K(1.0f) < v59 ? 1.0f : v59) + m_180;
     }
-    ProcessFrame_DustFX();
+    Func_005efdb0();  // EPlayerEntity::ProcessFrame_DustFX()
     return Func_005f06c0();  // EPlayerEntity::ProcessFrame_DefaultBlendAnim()
 }
 
@@ -833,6 +839,34 @@ int EPlayerEntity::GetMeshTrans(int a0)
     }
     v236 = ((Unk *)a0)->Func_00433e50((int)&v232, v227);
     memcpy((void *)a0, (void *)v236, 64);
+}
+
+// EPlayerEntity::ProcessFrame_DustFX()
+void EPlayerEntity::ProcessFrame_DustFX()
+{
+    int v45;
+    int v39;
+    double v28;
+    unsigned char v26;
+    int v21;
+    int v11;
+    float v5;
+
+    v21 = m_10;
+    v11 = ((GameApp *)g_78bc20)->GetControlHandlerByType((CONTROL_HANDLER_TYPE)0);
+    v28 = *(double *)(g_78bc20 + 0x150);
+    v5 = KD(v28) - *(float *)(v11 + 0x288);
+    v26 = ((EMeshEntity *)this)->InAction(g_77e9e8) && !((GameApp *)g_78bc20)->GetControlHandlerType() && v5 > g_780cf0_f ? true : false;
+    if (v26 != ((Bits8<0, 1> *)&m_187)->v) {
+        ((Bits8<0, 1> *)&m_187)->v = v26;
+        v39 = m_c;
+        EScriptObject::CallMethodf(v39, "onEnableDust", "b", ((Bits8<0, 1> *)&m_187)->v);
+    }
+    if (v26 != ((Bits8<1, 1> *)&m_187)->v) {
+        ((Bits8<1, 1> *)&m_187)->v = v26;
+        v45 = m_c;
+        EScriptObject::CallMethodf(v45, "onEnableSlideSound", "b", ((Bits8<1, 1> *)&m_187)->v);
+    }
 }
 
 // EPlayerEntity::SetTiltParams(float, float)

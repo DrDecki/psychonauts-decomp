@@ -117,7 +117,7 @@ public:
 class ELineCollision : public Unk {
 public:
     float DistanceToParametric(float);
-    int GetDistances(float, float &, float &);
+    int GetDistances(float, int, int);
     float GetT_00430620(const EHitResult &);
 };
 
@@ -548,7 +548,7 @@ float ETightropeControlHandler::HC_Move(float a0)
     }
     v153 = m_23c * v39 * (m_240 ? 1.0f : -1.0f);
     v94 = *(int *)(m_230 + 104);
-    ((ELineCollision *)v94)->GetDistances(m_238, *(float *)&v157, *(float *)&v113);
+    ((ELineCollision *)v94)->GetDistances(m_238, (int)&v157, (int)&v113);
     return ((ELineCollision *)v94)->DistanceToParametric((float)(v157 + v153));
 }
 
@@ -633,7 +633,7 @@ unsigned char ETightropeControlHandler::SnapToSpline(float a0, float a1)
     if (a0 <= 0.0f || (*(int *)((int)&v113 + 8) = (unsigned int)*(int *)(*(int *)((int)&v113 + 12) + 224) >> 5 & 0x7ffffff, *(float *)((int)&v113 + 4) = ((float *)(*(int *)(*(int *)((int)&v113 + 12) + 232) + -4))[*(int *)((int)&v113 + 8)], a0 >= *(float *)((int)&v113 + 4))) {
         return Detach(0);
     }
-    ((ELineCollision *)*(int *)((int)&v113 + 12))->GetDistances(a0, *(float *)&v117, *(float *)&v113);
+    ((ELineCollision *)*(int *)((int)&v113 + 12))->GetDistances(a0, (int)&v117, (int)&v113);
     if (v117 < g_780a18_f || (*(float *)&v113) < g_780a18_f) {
         Func_0055fc40((int)&v153, a0, a1);
         return Detach(0);

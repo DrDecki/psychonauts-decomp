@@ -8,7 +8,9 @@ struct S16 { int m[4]; };
 struct S20 { int m[5]; };
 struct S28 { int m[7]; };
 struct S36 { int m[9]; };
+struct S48 { int m[12]; };
 struct S60 { int m[15]; };
+struct S216 { int m[54]; };
 struct S592 { int m[148]; };
 
 __declspec(align(16)) struct A64 { int m[16]; };
@@ -27,6 +29,42 @@ extern int g_78bc20;
 extern int g_78c9fc;
 
 // virtual functions of classes that are not known yet, the number is the slot in the vtable
+struct V4_b {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual bool Call();
+};
+struct V26_ii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual void v19();
+    virtual void v20();
+    virtual void v21();
+    virtual void v22();
+    virtual void v23();
+    virtual void v24();
+    virtual void v25();
+    virtual int Call(int);
+};
 struct V38_iifi {
     virtual void v0();
     virtual void v1();
@@ -195,6 +233,7 @@ int Func_0057b440(int);
 int Func_0057b6e0(int);
 int Func_0057c050(int);
 int Func_0057c2d0(int);
+int Func_0057ca40(int);
 int Func_0057ec10(int);
 int Func_00691e00(int, int);
 int Func_00692060(int, float);
@@ -205,6 +244,7 @@ int Func_006aef20(int);
 int Func_006aef40(int, int);
 int Func_006af080(int, int);
 float Func_006af380(int, int);
+int Func_006af410(int, int);
 int Func_006afa10(int, int, int);
 int Func_006b0180(int, int);
 int FindTexture(lua_State *, int);
@@ -278,15 +318,28 @@ public:
     int GetInclusiveTrans();
 };
 
+class EMeshDistribution : public Unk {
+public:
+    int Construct();
+};
+
 class EMeshManager : public Unk {
 public:
     static bool Initialize();
+};
+
+class EParticleEmitterEntity : public Unk {
+public:
+    int ReleaseDistribution();
+    int SetInitialParticles(int);
+    int SetTexAnimInfo(int, int, int, float, int);
 };
 
 class EPhysics : public Unk {
 public:
     int GetTriCache(int);
     bool SafeSetAbsPosition(int, int, int);
+    int SetCollision(const ESphere *, int);
 };
 
 class ERenderer : public Unk {
@@ -301,14 +354,32 @@ public:
     unsigned char SetScriptTableBitfield(int, const char *, int, int);
 };
 
+class ESplineDistribution : public Unk {
+public:
+    int Construct();
+    int SetCurve(int, EVec3 *);
+};
+
+class ETextDistribution : public Unk {
+public:
+    int Construct();
+    int SetText(const char *);
+};
+
 class ETriCache : public Unk {
 public:
     int Fill(const ESphere &);
 };
 
+class EVolumeDistribution : public Unk {
+public:
+    int Construct();
+};
+
 class GameApp : public Unk {
 public:
     int GetCurrentCamera();
+    int LoadFont(const char *);
     int ShowDebugMemory(int, int);
 };
 
@@ -1356,6 +1427,383 @@ int Func_0057c2d0(int a0)
     v11 = 1.0f;
     Func_0041c5c0((int)&v93, *(int *)(v91 + 236));
     ((ELineParticleEntity *)v91)->DrawCurve((EVec3 *)&v70, v83, 10, *(const EVec4 *)&v93, 0, 0);
+    return 0;
+}
+
+// PESetDistribution_impl
+int Func_0057ca40(int a0)
+{
+    int v46;
+    int v209;
+    int v205;
+    int v201;
+    int v176;
+    int v172;
+    int v167;
+    int v163;
+    int v127;
+    int v123;
+    int v88;
+    int v52;
+    int v216;
+    int v212;
+    int v189;
+    int v185;
+    int v181;
+    int v137;
+    int v133;
+    S48 v31;
+    int v25;
+    float v12;
+    float v7;
+    float v236;
+    int v232;
+    int v227;
+    int v223;
+    int v198;
+    int v194;
+    int v190;
+    int v148;
+    int v144;
+    int v140;
+    int v106;
+    int v102;
+    S12 v96;
+    S12 v85;
+    S12 v80;
+    S12 v43;
+    int v38;
+    float v34;
+    float v24;
+    float v19;
+    S12 v8;
+    float v157;
+    int v153;
+    int v117;
+    int v113;
+    int v94;
+    int v93;
+    int v92;
+    int v91;
+    int v83;
+    int v70;
+    float v59;
+    float v45;
+    float v39;
+    int v28;
+    float v26;
+    float v21;
+    float v11;
+    float v5;
+    float v208;
+    int v204;
+    float v200;
+    float v179;
+    float v175;
+    float v171;
+    float v168;
+    int v164;
+    float v160;
+    float v126;
+    float v122;
+    float v82;
+    int v78;
+    float v71;
+    float v68;
+    int v51;
+    int v30;
+    int v29;
+    int v219;
+    int v215;
+    int v211;
+    S12 v188;
+    S12 v184;
+    S216 v180;
+    int v138;
+    int v134;
+    float v130;
+    int v89;
+    int v65;
+    float v60;
+    int v37;
+    int v32;
+    int v20;
+    int v9;
+
+    v20 = Func_006aef20(a0);  // lua_gettop
+    if (!_lh_checkArgs((lua_State *)a0, 3, 60)) {
+        return 0;
+    }
+    v9 = Lua_LSOToEntity(a0, 1, 0, (int)&g_7878d0_c);
+    if (v9 == 0) {
+        return 0;
+    }
+    v37 = (unsigned int)Func_006af380(a0, 2);  // lua_tonumber
+    if (v37 != 0) {
+        if (Func_006aef20(a0) < 3 || Func_006aef20(a0) > 60) {  // lua_gettop
+            return 0;
+        }
+        v32 = (unsigned int)Func_006af380(a0, 3);  // lua_tonumber
+    }
+    v34 = 0.0f;
+    v24 = 0.0f;
+    v19 = 0.0f;
+    *(S12 *)&v8 = *(S12 *)&v34;
+    v157 = 1.0f;
+    v190 = *(int *)(v9 + 16);
+    ((EPhysics *)v190)->SetCollision((const ESphere *)&v8, 1);
+    switch (v37) {
+    case 0:
+        ((EParticleEmitterEntity *)v9)->ReleaseDistribution();
+        break;
+    case 1:
+        if (Func_006aef20(a0) < 7 || Func_006aef20(a0) > 60) {  // lua_gettop
+            return 0;
+        }
+        v211 = (unsigned int)Func_006af380(a0, 4);  // lua_tonumber
+        v65 = (unsigned int)Func_006af380(a0, 5);  // lua_tonumber
+        v60 = 0.0f;
+        v130 = 0.0f;
+        switch (v65) {
+        case 0:
+            v134 = 6;
+            break;
+        case 1:
+            v134 = 8;
+            v60 = Func_006af380(a0, 6);  // lua_tonumber
+            v130 = Func_006af380(a0, 7);  // lua_tonumber
+        }
+        v215 = Func_006aef20(a0) - v134 + 1;  // lua_gettop
+        if (v215 < 6 || (v215 % 3)) {
+            SingletonDFConsole::AddString("PESetDistribution: Not enough coordinates");
+            return 0;
+        }
+        v194 = *(int *)(v9 + 0x150);
+        if (v194 == 0 || (v223 = *(int *)((v198 = *(int *)(v9 + 0x150), v198) + 8), v223) != 1) {
+            ((EParticleEmitterEntity *)v9)->ReleaseDistribution();
+            v38 = (int)_aligned_malloc(68, 16);
+            v89 = (v38 != 0 ? ((ESplineDistribution *)v38)->Construct() : 0);
+            *(int *)(v9 + 0x150) = v89;
+        } else {
+            v89 = *(int *)(v9 + 0x150);
+        }
+        if (v32 != 0) {
+            *(int *)(v89 + 4) = v32;
+        }
+        v232 = 20;
+        v227 = (int)&v188;
+        while ((v232 = v232 - 1) >= 0) {
+            *(float *)(v227 + 8) = 0.0f;
+            *(float *)(v227 + 4) = 0.0f;
+            *(float *)v227 = 0.0f;
+            v227 = v227 + 12;
+        }
+        v219 = 0;
+        for (; v219 < v215 / 3; v219 = v219 + 1) {
+            v29 = v219 + 1;
+            v25 = (int)&v188 + (v219 + 1) * 12;
+            v12 = Func_006af380(a0, v219 * 3 + v134);  // lua_tonumber
+            v7 = Func_006af380(a0, v219 * 3 + v134 + 1);  // lua_tonumber
+            v236 = Func_006af380(a0, v219 * 3 + v134 + 2);  // lua_tonumber
+            *(float *)v25 = v12;
+            *(float *)(v25 + 4) = v7;
+            *(float *)(v25 + 8) = v236;
+        }
+        switch (v211) {
+        case 0:
+        case 2:
+            *(S12 *)&v188 = *(S12 *)((Unk *)&v184)->Func_00401dc0((int)&v80, ((Unk *)&v184)->Func_00401e20((int)&v43, (int)&v180));
+            *(S12 *)((int)&v188 + (v215 / 3 + 1) * 12) = *(S12 *)((Unk *)((int)&v188 + v215 / 3 * 12))->Func_00401dc0((int)&v96, ((Unk *)((int)&v188 + v215 / 3 * 12))->Func_00401e20((int)&v85, (int)&v188 + (v215 / 3 - 1) * 12));
+            break;
+        case 1:
+            *(S12 *)&v188 = *(S12 *)((int)&v188 + v215 / 3 * 12);
+            *(S12 *)((int)&v188 + (v215 / 3 + 1) * 12) = *(S12 *)&v184;
+        }
+        ((ESplineDistribution *)v89)->SetCurve(v215 / 3 + 2, (EVec3 *)&v188);
+        *(int *)(v89 + 20) = v65;
+        *(float *)(v89 + 36) = v60;
+        *(float *)(v89 + 40) = v130;
+        break;
+    case 2:
+        if (Func_006aef20(a0) < 6 || Func_006aef20(a0) > 6) {  // lua_gettop
+            return 0;
+        }
+        v30 = Lua_LSOToEntity(a0, 4, 0, 0);
+        if (v30 == 0) {
+            SingletonDFConsole::AddString("PESetDistribution: Unable to find target entity");
+            return 0;
+        }
+        if (!((V4_b *)v30)->Call()) {
+            SingletonDFConsole::AddString("PESetDistribution: Entity is not mesh entity");
+            return 0;
+        }
+        v78 = v30;
+        v133 = *(int *)(v9 + 0x150);
+        if (v133 == 0 || (v181 = *(int *)((v137 = *(int *)(v9 + 0x150), v137) + 8), v181) != 2) {
+            ((EParticleEmitterEntity *)v9)->ReleaseDistribution();
+            v102 = (int)_aligned_malloc(32, 16);
+            v51 = (v102 != 0 ? ((EMeshDistribution *)v102)->Construct() : 0);
+            *(int *)(v9 + 0x150) = v51;
+        } else {
+            v51 = *(int *)(v9 + 0x150);
+        }
+        if (v32 != 0) {
+            *(int *)(v51 + 4) = v32;
+        }
+        v71 = Func_006af380(a0, 5);  // lua_tonumber
+        v68 = Func_006af380(a0, 6);  // lua_tonumber
+        *(int *)(v51 + 28) = v78;
+        *(float *)(v51 + 16) = v71;
+        *(float *)(v51 + 20) = v68;
+        break;
+    case 3:
+        v122 = 0.0f;
+        v126 = 0.0f;
+        v160 = 0.0f;
+        if (Func_006aef20(a0) < 8 || Func_006aef20(a0) > 8) {  // lua_gettop
+            return 0;
+        }
+        v160 = Func_006af380(a0, 4);  // lua_tonumber
+        v126 = Func_006af380(a0, 5);  // lua_tonumber
+        v122 = Func_006af380(a0, 6);  // lua_tonumber
+        v168 = Func_006af380(a0, 7);  // lua_tonumber
+        v82 = Func_006af380(a0, 8);  // lua_tonumber
+        v185 = *(int *)(v9 + 0x150);
+        if (v185 == 0 || (v212 = *(int *)((v189 = *(int *)(v9 + 0x150), v189) + 8), v212) != 3) {
+            ((EParticleEmitterEntity *)v9)->ReleaseDistribution();
+            v106 = (int)_aligned_malloc(44, 16);
+            v164 = (v106 != 0 ? ((EVolumeDistribution *)v106)->Construct() : 0);
+            *(int *)(v9 + 0x150) = v164;
+        } else {
+            v164 = *(int *)(v9 + 0x150);
+        }
+        if (v32 != 0) {
+            *(int *)(v164 + 4) = v32;
+        }
+        *(S12 *)(v164 + 20) = *(S12 *)&v160;
+        *(float *)(v164 + 32) = v168;
+        *(float *)(v164 + 36) = v82;
+        *(int *)(v164 + 16) = 0;
+        *(int *)(v164 + 8) = 3;
+        break;
+    case 4:
+        v175 = 0.0f;
+        v179 = 0.0f;
+        v200 = 0.0f;
+        if (Func_006aef20(a0) < 9 || Func_006aef20(a0) > 9) {  // lua_gettop
+            return 0;
+        }
+        v200 = Func_006af380(a0, 4);  // lua_tonumber
+        v179 = Func_006af380(a0, 5);  // lua_tonumber
+        v175 = Func_006af380(a0, 6);  // lua_tonumber
+        v5 = Func_006af380(a0, 7);  // lua_tonumber
+        v171 = Func_006af380(a0, 8);  // lua_tonumber
+        v208 = Func_006af380(a0, 9);  // lua_tonumber
+        v216 = *(int *)(v9 + 0x150);
+        if (v216 == 0 || (v88 = *(int *)((v52 = *(int *)(v9 + 0x150), v52) + 8), v88) != 4) {
+            ((EParticleEmitterEntity *)v9)->ReleaseDistribution();
+            v140 = (int)_aligned_malloc(44, 16);
+            v204 = (v140 != 0 ? ((EVolumeDistribution *)v140)->Construct() : 0);
+            *(int *)(v9 + 0x150) = v204;
+        } else {
+            v204 = *(int *)(v9 + 0x150);
+        }
+        if (v32 != 0) {
+            *(int *)(v204 + 4) = v32;
+        }
+        *(S12 *)(v204 + 20) = *(S12 *)&v200;
+        *(float *)(v204 + 32) = v5;
+        *(float *)(v204 + 36) = v171;
+        *(float *)(v204 + 40) = v208;
+        *(int *)(v204 + 16) = 1;
+        *(int *)(v204 + 8) = 4;
+        break;
+    case 5:
+        v11 = 0.0f;
+        v21 = 0.0f;
+        v26 = 0.0f;
+        v39 = 0.0f;
+        v45 = 0.0f;
+        v59 = 0.0f;
+        if (Func_006aef20(a0) < 9 || Func_006aef20(a0) > 9) {  // lua_gettop
+            return 0;
+        }
+        v26 = Func_006af380(a0, 4);  // lua_tonumber
+        v21 = Func_006af380(a0, 5);  // lua_tonumber
+        v11 = Func_006af380(a0, 6);  // lua_tonumber
+        v59 = Func_006af380(a0, 7);  // lua_tonumber
+        v45 = Func_006af380(a0, 8);  // lua_tonumber
+        v39 = Func_006af380(a0, 9);  // lua_tonumber
+        v123 = *(int *)(v9 + 0x150);
+        if (v123 == 0 || (v163 = *(int *)((v127 = *(int *)(v9 + 0x150), v127) + 8), v163) != 5) {
+            ((EParticleEmitterEntity *)v9)->ReleaseDistribution();
+            v144 = (int)_aligned_malloc(44, 16);
+            v28 = (v144 != 0 ? ((EVolumeDistribution *)v144)->Construct() : 0);
+            *(int *)(v9 + 0x150) = v28;
+        } else {
+            v28 = *(int *)(v9 + 0x150);
+        }
+        if (v32 != 0) {
+            *(int *)(v28 + 4) = v32;
+        }
+        *(S12 *)(v28 + 20) = *(S12 *)&v26;
+        *(S12 *)(v28 + 32) = *(S12 *)&v59;
+        *(int *)(v28 + 16) = 2;
+        *(int *)(v28 + 8) = 5;
+        break;
+    case 6:
+        if (Func_006aef20(a0) < 5 || Func_006aef20(a0) > 5) {  // lua_gettop
+            return 0;
+        }
+        v148 = (int)_aligned_malloc(76, 16);
+        v92 = (v148 != 0 ? ((ETextDistribution *)v148)->Construct() : 0);
+        v70 = Func_006af410(a0, 4);  // lua_tostring
+        v93 = Func_006af410(a0, 5);  // lua_tostring
+        v167 = *(int *)(g_78bc20 + 0x21c);
+        v113 = v167;
+        v83 = 0;
+        while (v113 != 0 && v83 == 0) {
+            v172 = v113;
+            v113 = *(int *)v113;
+            v117 = *(int *)(v172 + 8);
+            v176 = *(int *)(v117 + 0x130);
+            if (!_stricmp((const char *)v176, (const char *)v70)) {
+                v83 = v117;
+            }
+        }
+        if (v83 == 0) {
+            v153 = ((GameApp *)g_78bc20)->LoadFont((const char *)v70);
+            v113 = ((EListBase *)(g_78bc20 + 0x20c))->FindIndex(v153 - 1);
+            v83 = *(int *)(v113 + 8);
+        }
+        *(int *)(v92 + 28) = v83;
+        ((ETextDistribution *)v92)->SetText((const char *)v93);
+        v94 = 0;
+        v91 = v93;
+        while (*(char *)v91) {
+            if (*(char *)v91 != 10) {
+                v94 = v94 + 1;
+            }
+            v91 = v91 + 1;
+        }
+        if (v94 != 0) {
+            ((V26_ii *)v9)->Call(v94);
+            v201 = *(int *)(v9 + 164);
+            ((EParticleEmitterEntity *)v9)->SetInitialParticles(v201);
+        }
+        v205 = *(int *)(v9 + 0x150);
+        if (v205 != 0) {
+            v209 = *(int *)(v9 + 0x150);
+            *(int *)(v92 + 68) = v209;
+        } else {
+            ((EParticleEmitterEntity *)v9)->ReleaseDistribution();
+        }
+        *(int *)(v9 + 0x150) = v92;
+        *(int *)(v92 + 72) = v9;
+        ((EParticleEmitterEntity *)v9)->SetTexAnimInfo(2, 0, 0, 0.0f, 0);
+        v46 = *(int *)(v83 + 0x11c);
+        *(int *)(v9 + 184) = v46;
+    }
     return 0;
 }
 

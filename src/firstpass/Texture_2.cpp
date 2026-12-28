@@ -9,7 +9,7 @@ struct Unk {
     int Func_00689ae0(int);
 };
 
-class Class_00689820 : public Unk {
+class Class_0067a9e0 : public Unk {
 public:
     int Func_00689820(int a0);
 
@@ -17,7 +17,7 @@ public:
     int m_4;
 };
 
-int Class_00689820::Func_00689820(int a0)
+int Class_0067a9e0::Func_00689820(int a0)
 {
     int v11;
     int v5;

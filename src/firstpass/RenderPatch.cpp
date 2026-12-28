@@ -2,8 +2,13 @@
 
 #include "firstpass.h"
 
+struct S8 { int m[2]; };
 struct S12 { int m[3]; };
+struct S20 { int m[5]; };
+struct S24 { int m[6]; };
+struct S28 { int m[7]; };
 struct S36 { int m[9]; };
+struct S52 { int m[13]; };
 
 struct NV2_32 {
     NV2_32() {}
@@ -16,6 +21,10 @@ struct NV2_32 {
 
 // globals, named after their address
 extern S12 g_7952b8_v3;
+extern S8 g_7952b0_v2;
+extern char g_786b44_c;
+extern char g_791508_c;
+extern char g_7933e0_c;
 extern int g_78bc20;
 
 struct D_00476040 {
@@ -30,6 +39,7 @@ struct D_00478a20 {
 
 // member functions of any class
 struct Unk {
+    int Func_004021c0();
     unsigned char Func_00475f70(int);
     int Func_00475fb0();
     int Func_00476040();
@@ -145,6 +155,11 @@ public:
     int m_2c;
 };
 
+class EGameTextureManager : public Unk {
+public:
+    int GetTextureHandle(unsigned int, ETexAnimInfo *);
+};
+
 class ERenderPatch : public Unk {
 public:
     int Construct();
@@ -163,16 +178,35 @@ public:
     void ResetFrame();
     bool RestoreSize();
     void EvaluateBezierPoint(int a0, int a1, float a2, float a3, float a4, int a5, int a6);
+    int DrawAll();
 
     int m_0;
     int m_4;
     int m_8;
 };
 
+class ERenderProfileZone : public Unk {
+public:
+    int Construct(const char *, const EVec4 &);
+    int Destruct();
+};
+
 class ERenderer : public Unk {
 public:
+    bool ContainsBinaryAlpha(unsigned int);
     int CreateVertexBuffer(int, int, int, const char *);
     int DeleteVertexBuffer(unsigned int);
+    int DrawUnindexedVertexBuffers(VBDRAWMODE, int, unsigned int *, unsigned int, unsigned int);
+    int LockVertexBuffer(unsigned int, unsigned int, unsigned int, unsigned int);
+    int SetRenderState(ERenderState *);
+    int UnlockVertexBuffer(unsigned int);
+};
+
+class GameApp : public Unk {
+public:
+    int SetShaderColor1Tex(int, int, int, int, int, int);
+    int SetShaderColor1TexVL(int, int, int, int, int);
+    int SetShaderProjectedShadow(EMeshEntity *, unsigned int);
 };
 
 // ERenderPatch::ERenderPatch()
@@ -370,6 +404,176 @@ void ERenderPatchManager::EvaluateBezierPoint(int a0, int a1, float a2, float a3
     *(float *)a6 = *(float *)a6 * v5;
     *(float *)(a6 + 4) = *(float *)(a6 + 4) * v5;
     *(float *)(a6 + 8) = *(float *)(a6 + 8) * v5;
+}
+
+// ERenderPatchManager::DrawAll()
+int ERenderPatchManager::DrawAll()
+{
+    int v123;
+    int v88;
+    int v52;
+    int v216;
+    int v212;
+    int v189;
+    int v185;
+    int v181;
+    int v137;
+    int v133;
+    int v31;
+    int v25;
+    int v12;
+    int v7;
+    int v236;
+    int v232;
+    int v227;
+    int v223;
+    int v198;
+    int v194;
+    int v190;
+    int v148;
+    int v144;
+    int v140;
+    int v106;
+    S20 v102;
+    int v96;
+    int v85;
+    S8 v80;
+    unsigned char v43;
+    unsigned char v38;
+    unsigned char v34;
+    int v24;
+    unsigned char v19;
+    unsigned char v8;
+    unsigned char v157;
+    unsigned char v153;
+    S28 v117;
+    float v113;
+    S52 v94;
+    int v93;
+    int v92;
+    unsigned char v91;
+    int v83;
+    int v70;
+    unsigned char v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    ((ERenderProfileZone *)&v91)->Construct("Draw Patches", *(const EVec4 *)&g_786b44_c);
+    m_8 = (m_8 + 1) % 1;
+    v45 = m_4 + m_8 * 4;
+    v83 = 0;
+    v59 = 0;
+    v39 = 3;
+    v70 = 8;
+    v5 = 255;
+    v21 = 0x7f8;
+    v133 = g_78bc20;
+    v31 = v133 + 0x240;
+    memcpy((void *)v31, (void *)&g_7933e0_c, 64);
+    v181 = g_78bc20;
+    v137 = v181 + 0x280;
+    memcpy((void *)v137, (void *)&g_7933e0_c, 64);
+    v189 = g_78bc20;
+    v185 = v189 + 0x2c0;
+    memcpy((void *)v185, (void *)&g_7933e0_c, 64);
+    v212 = g_78bc20;
+    *(int *)(v212 + 0x238) = 0;
+    v216 = g_78bc20;
+    ((Memb<0x310, S8> *)v216)->Set(*(S8 *)&g_7952b0_v2);
+    v52 = g_78bc20;
+    *(float *)(v52 + 0x330) = 1.0f;
+    v88 = g_78bc20;
+    *(float *)(v88 + 0x32c) = 1.0f;
+    v123 = *(int *)(g_78bc20 + 0x1cc);
+    v92 = *(int *)v123;
+    *(S12 *)(v92 + 16) = g_7952b8_v3;
+    v26 = (int)(*(unsigned char *)(g_78bc20 + 65) != 0) + 1;
+    v93 = 0;
+    for (; v93 < v26; v93 = v93 + 1) {
+        ((Unk *)&v102)->Func_004021c0();
+        if (v93 == 0) {
+            v85 = 1;
+        } else {
+            v85 = 1;
+            v96 = 2;
+            v43 = 0;
+            v113 = -6.0f;
+        }
+        v28 = 0;
+        v11 = Elem<24, 144>(m_0, v28);
+        for (; v28 <= *(int *)(m_0 + 20); v28 = v28 + 1, v11 = v11 + 144) {
+            if (!Bool((int)(*(int *)v11 != 0))) {
+                continue;
+            }
+            v140 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(*(int *)(v11 + 12), 0);
+            if (*(unsigned char *)(g_78bc20 + 115) || v93 == 1) {
+                v140 = *(int *)(g_78bc20 + 0x80a4);
+            }
+            v59 = 0;
+            v83 = 0;
+            v106 = *(int *)(v11 + 140) != 0 && v93 == 0 ? 2 : 1;
+            v144 = 0;
+            for (; v144 < v106; v144 = v144 + 1) {
+                if (v93 == 0) {
+                    if (v144 == 0) {
+                        ((GameApp *)g_78bc20)->SetShaderColor1TexVL((int)&g_791508_c, v140, 0, v11 + 16, 0);
+                    } else {
+                        ((GameApp *)g_78bc20)->SetShaderProjectedShadow((EMeshEntity *)(*(int *)(v11 + 140)), *(int *)(g_78bc20 + 0x80a4));
+                    }
+                } else {
+                    ((GameApp *)g_78bc20)->SetShaderColor1Tex((int)&g_791508_c, *(int *)(g_78bc20 + 0x80a4), 0, 0, 0, 0);
+                }
+                if (((ERenderer *)*(int *)(g_78bc20 + 0x194))->ContainsBinaryAlpha(v140) && v144 == 0) {
+                    v24 = 7;
+                    v19 = *(unsigned char *)(v92 + 0x15e);
+                } else {
+                    v24 = 6;
+                    v19 = 0;
+                }
+                ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetRenderState((ERenderState *)&v102);
+                v198 = *(int *)(v11 + 8);
+                v190 = v198 << 3;
+                v148 = v190 / 0x7f8 + 1;
+                v194 = 0;
+                if (!v59) {
+                    v227 = ((ERenderer *)*(int *)(g_78bc20 + 0x194))->LockVertexBuffer(*(int *)v45, 0x1000, 0, 0);
+                    v223 = ((ERenderer *)*(int *)(g_78bc20 + 0x194))->LockVertexBuffer(*(int *)(v45 + 4), 0x1000, 0, 0);
+                    while (v148--) {
+                        v232 = v148 != 0 ? 255 : v198;
+                        v236 = v232 / 3;
+                        v7 = v194;
+                        for (; v7 < v194 + v236; v7 = v7 + 1) {
+                            v12 = 0;
+                            for (; v12 < 3; v12 = v12 + 1) {
+                                v25 = (v7 * 3 + v12 << 5) + *(int *)(v11 + 4);
+                                if ((unsigned int)(v83 + 1) > 0x1000) {
+                                    break;
+                                }
+                                *(S12 *)(v83 * 24 + v227) = *(S12 *)v25;
+                                *(S12 *)(int)&((S24 *)(v227 + 12))[v83] = *(S12 *)(v25 + 12);
+                                ((Memb<0, S8> *)&((S8 *)v223)[v83])->Set(*(S8 *)(v25 + 24));
+                                v83 = v83 + 1;
+                            }
+                        }
+                        v194 = v194 + v236;
+                        v198 = v198 - v232;
+                    }
+                    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->UnlockVertexBuffer(*(int *)v45);
+                    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->UnlockVertexBuffer(*(int *)(v45 + 4));
+                    v59 = 1;
+                }
+                if (v83 != 0) {
+                    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->DrawUnindexedVertexBuffers((VBDRAWMODE)3, 2, (unsigned int *)v45, v83, 0);
+                }
+            }
+        }
+    }
+    return ((ERenderProfileZone *)&v91)->Destruct();
 }
 
 int Class_00478950::Func_00478950(int a0, int a1, int a2, int a3)

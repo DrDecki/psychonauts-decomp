@@ -80,7 +80,9 @@ public:
     int Construct(EMemType a0);
     int Destruct();
     void DeleteOldFormat();
+    unsigned char recurseWalk_nonsse(const WalkData &walkData, int a1, S16 a2);
     bool recurseWalk2_nonsse(const WalkData &walkData, unsigned int a1, const EVec4 &vec4);
+    unsigned char recurseWalk_nonsse(int, int, S16);
 
     S12 m_0;
     float m_c;
@@ -163,6 +165,70 @@ void EOctree::DeleteOldFormat()
     m_30 = 0;
     m_2c = 0;
     m_30 = 0;
+}
+
+// EOctree::recurseWalk_nonsse(WalkData const&, unsigned int, EVec4)
+unsigned char EOctree::recurseWalk_nonsse(const WalkData &walkData, int a1, S16 a2)
+{
+    int v59;
+    S16 v45;
+    S16 v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    while (K(1)) {
+        if (*(int *)((int)&walkData + 32) != 0 && !(unsigned char)((int (*)(int, int))*(int *)((int)&walkData + 32))((int)((int)&a2 + 0), *(int *)((int)&walkData + 48))) {
+            return 1;
+        }
+        v11 = (unsigned char)Func_0069e670((int)&walkData + 16, (int)((int)&a2 + 0));
+        v5 = (unsigned char)Func_0069e670((int)((int)&a2 + 0), (int)&walkData);
+        if (((v11 | v5) & 7) == 7) {
+            v21 = *(unsigned char *)((int)&walkData + (v5 & 7) + 40);
+            a1 = (unsigned int)(*(int *)((int)Enum(m_20 + a1 * 24 + v21 * 3)) << 8) >> 8;
+            *(S16 *)((int)&a2 + 0) = *(S16 *)Func_0069e6f0((int)&v45, v21, (int)((int)&a2 + 0));
+            if (!(a1 & 0x400000)) {
+                continue;
+            } else {
+                if (a1 == 0x7fffff) {
+                    return 1;
+                }
+                a1 = a1 & -0x400001;
+                return ((int (*)(int, int, int, int, int))*(int *)((int)&walkData + 36))((int)((int)&a2 + 0), *(int *)((int)&walkData + 48), m_24 != 0 ? ((int *)m_24)[a1] & 0x7ffff : 0, m_24 != 0 ? (unsigned int)((int *)m_24)[a1] >> 19 & 0x1fff : 0, a1);
+            }
+        } else {
+            v11 = *(unsigned char *)((int)&walkData + (v11 & 7) + 40);
+            v5 = *(unsigned char *)((int)&walkData + (v5 & 7) + 40);
+            v26 = 0;
+            for (; (unsigned int)v26 < 8; v26 = v26 + 1) {
+                if ((~v26 & v5 | v26 & v11)) {
+                    continue;
+                }
+                v28 = (int)Enum((unsigned int)(*(int *)(m_20 + a1 * 24 + v26 * 3) << 8) >> 8);
+                if (v28 == 0x7fffff) {
+                    continue;
+                }
+                Func_0069e6f0((int)&v39, v26, (int)((int)&a2 + 0));
+                if ((v28 & 0x400000)) {
+                    if (v28 == 0x7fffff) {
+                        continue;
+                    }
+                    v28 = v28 & -0x400001;
+                    if (!(unsigned char)((int (*)(int, int, int, int, int))*(int *)((int)&walkData + 36))((int)&v39, *(int *)((int)&walkData + 48), m_24 != 0 ? ((int *)m_24)[v28] & 0x7ffff : 0, m_24 != 0 ? (unsigned int)((int *)m_24)[v28] >> 19 & 0x1fff : 0, v28)) {
+                        return 0;
+                    }
+                } else {
+                    v59 = (unsigned int)(*(int *)((int)Enum(m_20 + a1 * 24 + v26 * 3)) << 8) >> 8;
+                    if (!recurseWalk_nonsse((int)&walkData, v59, *(S16 *)&v39)) {
+                        return 0;
+                    }
+                }
+            }
+            return 1;
+        }
+    }
 }
 
 int Func_0069e670(int a0, int a1)

@@ -116,6 +116,130 @@ struct W17_iiiii {
     virtual void v16();
     virtual int __stdcall Call(int, int, int, int);
 };
+struct W18_iii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual int __stdcall Call(int, int);
+};
+struct W18_iiii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual int __stdcall Call(int, int, int);
+};
+struct W37_iii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual void v19();
+    virtual void v20();
+    virtual void v21();
+    virtual void v22();
+    virtual void v23();
+    virtual void v24();
+    virtual void v25();
+    virtual void v26();
+    virtual void v27();
+    virtual void v28();
+    virtual void v29();
+    virtual void v30();
+    virtual void v31();
+    virtual void v32();
+    virtual void v33();
+    virtual void v34();
+    virtual void v35();
+    virtual void v36();
+    virtual int __stdcall Call(int, int);
+};
+struct W39_ii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual void v19();
+    virtual void v20();
+    virtual void v21();
+    virtual void v22();
+    virtual void v23();
+    virtual void v24();
+    virtual void v25();
+    virtual void v26();
+    virtual void v27();
+    virtual void v28();
+    virtual void v29();
+    virtual void v30();
+    virtual void v31();
+    virtual void v32();
+    virtual void v33();
+    virtual void v34();
+    virtual void v35();
+    virtual void v36();
+    virtual void v37();
+    virtual void v38();
+    virtual int __stdcall Call(int);
+};
 struct W41_i {
     virtual void v0();
     virtual void v1();
@@ -530,9 +654,13 @@ struct Unk {
     bool Func_0067bc80();
     bool Func_0067bc90(int, int);
     int Func_0067c1a0(int);
+    int Func_0067c830();
+    int Func_0067c880();
+    int Func_0067c890();
     int Func_0067cbc0();
     int Func_0067d170();
     int Func_0067d210();
+    int Func_0067d730(int);
     int Func_0067db30(int);
     int Func_0067dba0(int);
     int Func_0067dbe0(int);
@@ -543,6 +671,7 @@ struct Unk {
     void Func_0067ecb0();
     void Func_0067edb0(int);
     void Func_0067edf0(int);
+    int Func_0067f770();
     void Func_0067fa20(int, int, int, int, int);
     void Func_0067fa50(int, int);
     void Func_0067fb40();
@@ -621,18 +750,23 @@ struct Unk {
     bool Func_00682270(int, unsigned char);
     void Func_006823e0(int);
     void Func_00682490(int);
+    int Func_00686c80();
 };
 
 int Func_0041c510(int);
 int Func_00465660(int);
 int Func_004657e0(int);
 int Func_00682540(int, int, int);
+int Func_00682790(int, int);
 int Func_00682970(int, float, float, float);
+bool Func_00686ec0(int);
 int Func_00688e70(int);
 int Func_00688e80(int);
 int Func_00688eb0(int);
 int Func_00688f40(int);
 int Func_00688fd0(int);
+int Func_00689580(int);
+int Func_00689590(int);
 int Func_00691d70(int, float, float, float);
 int Func_00691eb0(int, float, float, float);
 int Func_00692480(int, int, int, int);
@@ -1130,6 +1264,8 @@ public:
     static int CreatePerspectiveTexGenMatrix(int a0, int a1, int a2, int a3, float a4, float a5, float a6, float a7);
     static int CreateOrthoTexGenMatrix(int a0, int a1, int a2, int a3, float a4, float a5, float a6, float a7);
     static int CreateCubemapViewMatrix(int a0, int a1);
+    int SetRenderTarget(unsigned int a0, unsigned int a1, CUBEMAPFACE a2);
+    void RestoreRenderTarget();
     void ClearRenderTarget(const EVec4 &vec4, bool a1, bool a2, bool a3, float a4);
     bool SetScissorsRegion();
     void PersistDisplay();
@@ -1755,6 +1891,118 @@ int ERenderer::CreateCubemapViewMatrix(int a0, int a1)
     }
     Func_00692480(a0, (int)&v39, (int)&v21, (int)&v70);
     return a0;
+}
+
+// ERenderer::SetRenderTarget(unsigned int, unsigned int, CUBEMAPFACE)
+int ERenderer::SetRenderTarget(unsigned int a0, unsigned int a1, CUBEMAPFACE a2)
+{
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    unsigned char v5;
+
+    if (a0 == -1 && a1 == -3) {
+        return Func_0067f770();  // ERenderer::RestoreRenderTarget()
+    }
+    if (m_4c0 == -1) {
+        *(int *)(m_24 + 0x180) = Func_0067c830();
+        *(int *)(m_24 + 0x184) = Func_0067c880();
+        *(int *)(m_24 + 0x188) = Func_0067c890();
+    }
+    v21 = 0;
+    if (a0 != 0) {
+        v28 = ((Unk *)m_0)->Func_0067d730(a0);
+        if (*(int *)(v28 + 8) == 0) {
+            v39 = *(int *)(v28 + 28);
+            v26 = ((W18_iii *)v39)->Call(0, (int)&v21);
+            if (v26 < 0) {
+                return Func_00688e70(v26);
+            }
+        } else {
+            if (*(int *)(v28 + 8) == 1) {
+                v45 = *(int *)(v28 + 28);
+                v26 = ((W18_iiii *)v45)->Call((int)a2, 0, (int)&v21);
+                if (v26 < 0) {
+                    return Func_00688e70(v26);
+                }
+            } else {
+                if (*(int *)(v28 + 8) == 3) {
+                    v21 = ((Unk *)v28)->Func_00686c80();
+                }
+            }
+        }
+    }
+    v11 = 0;
+    if (a1 != 0) {
+        v59 = ((Unk *)m_0)->Func_0067d730(a1);
+        v11 = *(int *)(v59 + 28);
+    }
+    v5 = 0;
+    if (!Func_00686ec0(a0) && !Func_00686ec0(m_4c0) && (int)(a1 != 0) == (int)(m_4c4 != 0)) {
+        v70 = ((Unk *)m_0)->Func_0067d730(m_4c0);
+        v83 = ((Unk *)m_0)->Func_0067d730(a0);
+        if (*(int *)(v83 + 4) == *(int *)(v70 + 4) && *(int *)(v83 + 8) == *(int *)(v70 + 8) && *(int *)(v83 + 16) == *(int *)(v70 + 16) && *(int *)(v83 + 20) == *(int *)(v70 + 20) && *(int *)(v83 + 12) == *(int *)(v70 + 12)) {
+            v5 = 1;
+        }
+    }
+    v26 = ((W37_iii *)*(int *)(m_24 + 4))->Call(0, v21);
+    if (!(v26 >= 0) || (v26 = ((W39_ii *)*(int *)(m_24 + 4))->Call(v11), v26 < 0)) {
+        UNUSED(ParW(1));
+        Func_00688e70(v26);
+    }
+    if (v21 != 0) {
+        ((W2_i *)v21)->Call();
+        v21 = 0;
+    }
+    m_4c0 = a0;
+    m_4c4 = a1;
+    GetTextureDimensions(m_4c0, *(unsigned int *)((int)this + 0x590), *(unsigned int *)((int)this + 0x594));
+    m_598 = 0;
+}
+
+// ERenderer::RestoreRenderTarget()
+void ERenderer::RestoreRenderTarget()
+{
+    int v5;
+
+    if (m_4c0 != -1) {
+        if (*(int *)(m_24 + 0x180) != 0) {
+            Func_00689580(*(int *)(m_24 + 0x180));
+        }
+        if (*(int *)(m_24 + 0x184) != 0) {
+            Func_00689580(*(int *)(m_24 + 0x184));
+        }
+        if (*(int *)(m_24 + 0x188) != 0) {
+            Func_00689590(*(int *)(m_24 + 0x188));
+        }
+        v5 = ((W37_iii *)*(int *)(m_24 + 4))->Call(0, *(int *)(m_24 + 0x180));
+        if (!(v5 >= 0) || (v5 = ((W39_ii *)*(int *)(m_24 + 4))->Call(*(int *)(m_24 + 0x188)), v5 < 0)) {
+            Func_00688e70(v5);
+        }
+        if (*(int *)(m_24 + 0x180) != 0) {
+            ((W2_i *)*(int *)(m_24 + 0x180))->Call();
+            *(int *)(m_24 + 0x180) = 0;
+        }
+        if (*(int *)(m_24 + 0x184) != 0) {
+            ((W2_i *)*(int *)(m_24 + 0x184))->Call();
+            *(int *)(m_24 + 0x184) = 0;
+        }
+        if (*(int *)(m_24 + 0x188) != 0) {
+            ((W2_i *)*(int *)(m_24 + 0x188))->Call();
+            *(int *)(m_24 + 0x188) = 0;
+        }
+    }
+    m_4c0 = -1;
+    m_4c4 = -3;
+    m_590 = m_2c4;
+    m_594 = m_2c8;
+    m_598 = 0;
 }
 
 // ERenderer::ClearRenderTarget(EVec4 const&, bool, bool, bool, float)
@@ -3174,6 +3422,46 @@ int Func_00682540(int a0, int a1, int a2)
     *(float *)(a0 + 8) = v39;
     *(float *)(a0 + 12) = v28;
     return a0;
+}
+
+int Func_00682790(int a0, int a1)
+{
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v28 = (unsigned int)(*(float *)a0 * 255.0f);
+    v26 = (unsigned int)(*(float *)(a0 + 4) * 255.0f);
+    v21 = (unsigned int)(*(float *)(a0 + 8) * 255.0f);
+    v5 = (unsigned int)(*(float *)(a0 + 12) * 255.0f);
+    switch (a1) {
+    case 0:
+        v11 = (v5 << 24) + (v28 << 16) + ((v26 << 8) + v21);
+        break;
+    case 1:
+        v11 = (v28 << 16) + K(v26 << 8) + v21;
+        break;
+    case 2:
+        v11 = ((unsigned int)v5 >> 4 << 12) + ((unsigned int)v28 >> 4 << 8) + ((unsigned int)v26 >> 4 << 4) + ((unsigned int)v21 >> 4);
+        break;
+    case 3:
+        v11 = ((unsigned int)v5 >> 7 << 15) + ((unsigned int)v28 >> 3 << 10) + ((unsigned int)v26 >> 3 << 5) + ((unsigned int)v21 >> 3);
+        break;
+    case 4:
+        v11 = ((unsigned int)v28 >> 3 << 10) + ((unsigned int)v26 >> 3 << 5) + ((unsigned int)v21 >> 3);
+    case 5:
+        v11 = ((unsigned int)v28 >> 3 << 11) + ((unsigned int)v26 >> 2 << 5) + ((unsigned int)v21 >> 3);
+        break;
+    case 6:
+        v11 = v5;
+        break;
+    case 7:
+    case 8:
+        v11 = v28;
+    }
+    return v11;
 }
 
 int Func_00682970(int a0, float a1, float a2, float a3)

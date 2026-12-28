@@ -10,6 +10,11 @@ struct S56 { int m[14]; };
 struct S60 { int m[15]; };
 struct S264 { int m[66]; };
 
+struct N4 {
+    char m[4];
+    void *operator new[](unsigned int size) { return _aligned_malloc(size, 16); }
+};
+
 // globals, named after their address
 extern char g_703630_c;
 extern char g_703640_c;
@@ -67,6 +72,8 @@ struct V4_iii {
     virtual int Call(int, int);
 };
 
+extern "C" __declspec(dllimport) float __cdecl ceil(double);
+
 // member functions of any class
 struct Unk {
     int Func_00408960(int, int);
@@ -111,9 +118,11 @@ struct Unk {
     int Func_00689720();
     int Func_00689770(int);
     int Func_006897d0(int);
+    int Func_00689820(int);
     int Func_006a6ad0(int, int);
 };
 
+int Func_0040a7c0(int, int, const char *, ...);
 int Func_0040a7c0(int, int, const char *, int);
 int Func_0040a7c0(int, int, const char *, int, int);
 float Func_0042e1e0(float);
@@ -130,10 +139,13 @@ int Func_006a6e50(int, int);
 int Func_006a6ed0(int, int);
 bool Func_006a6fa0(int, int, int);
 int Func_006ed156(int, int, int);
+float Func_006ed386(double);
 int sprintf_safe(int, int, const char *, int);
 
 class Class_00407c90 : public Unk {
 public:
+    int Func_00480460(int a0, int a1);
+    void Func_00480ce0(int a0);
     void Func_004845c0(int a0, unsigned char a1);
     int Func_00484ab0(int a0, int a1);
     int Func_00484b30();
@@ -142,14 +154,7 @@ public:
     int m_0;
     int m_4;
     int m_8;
-};
-
-class Class_00454aa0 : public Unk {
-public:
-    int Func_00480460(int a0, int a1);
-    void Func_00480ce0(int a0);
-
-    char pad0[0x20];
+    char padc[0x14];
     int m_20;
 };
 
@@ -334,8 +339,10 @@ class EGameTexture : public Unk {
 public:
     int Construct();
     int Destruct();
+    int GetMemoryImportance();
     int GetTextureFormatString();
     int GetTextureSize();
+    int GetVisualImportance();
     int ReadFromPackFile(EFileReader &);
 };
 
@@ -347,6 +354,7 @@ public:
     void SetTextureHandle(unsigned int a0, unsigned int a1);
     int AddProceduralTexture(unsigned int a0, bool a1, const char *str);
     bool LoadGameTexture(const char *str, EGameTexture *gameTexture);
+    void DeleteTexture(unsigned int a0, bool a1);
     int PurgeTextures(bool a0);
     int GetTexture(unsigned int a0);
     int GetTextureHandle(unsigned int a0, ETexAnimInfo *texAnimInfo);
@@ -361,13 +369,15 @@ public:
     int ReadPackFile_004833f0(EFileReader &fileReader, int a1);
     void ReadPackFileTextures(EFileReader &fileReader, unsigned short a1, unsigned short a2);
     void ValidateTextures();
+    void AutoReduceTextures(unsigned int a0);
     int GetTotalReducedCount();
     int GetTotalReducedMemory();
     int getNearestNormalTableEntry(const EVec3 &vec3, const EVec3 *vec3_2, int a2);
     int registerBitmap(EBitmap *bitmap, unsigned int a1, bool a2, bool a3);
+    bool resizeBitmap(int a0, int a1, unsigned char *a2, int a3, int a4, unsigned char *a5);
     void fixTextureFilename(char *a0, const char *str);
     int AnimateTexture(int, int);
-    int AutoReduceTextures(unsigned int);
+    int AutoReduceTextures(int);
     static int CreateEmptyTexture(const char *, unsigned int);
     int DeleteTexture(int, int);
     bool LoadATXTexture(const char *, const char *, EGameTexture *);
@@ -378,7 +388,6 @@ public:
     int ReadPackFile_004833f0(int, int);
     int fixTextureFilename(int, int);
     int registerBitmap(int, int, int, int);
-    bool resizeBitmap(int, int, unsigned char *, int, int, unsigned char *);
     void Part_0047fbd0_1();
     void Part_0047fbd0_2();
     void Part_0047fbd0_3();
@@ -409,6 +418,8 @@ public:
     int DeleteTexture(int, int);
     int FilterTexture(int, int);
     int GetTextureFormat(unsigned int);
+    int GetTextureSize(unsigned int, int);
+    bool ReduceTexture(unsigned int, unsigned int);
     bool SaveTextureAsDDS(unsigned int, unsigned int, const char *);
 };
 
@@ -423,6 +434,11 @@ public:
 class EVec3 : public Unk {
 public:
     float Dot(const EVec3 &);
+};
+
+class GameApp : public Unk {
+public:
+    int GetRetailMemState(float &, float &);
 };
 
 // EGameTextureManager::EGameTextureManager()
@@ -588,7 +604,7 @@ int EGameTextureManager::AddTexture(const char *str, int a1, int a2)
     return *(int *)v11;
 }
 
-int Class_00454aa0::Func_00480460(int a0, int a1)
+int Class_00407c90::Func_00480460(int a0, int a1)
 {
     int v39;
     S264 v28;
@@ -681,8 +697,33 @@ bool EGameTextureManager::LoadGameTexture(const char *str, EGameTexture *gameTex
     return true;
 }
 
-void Class_00454aa0::Func_00480ce0(int a0)
+void Class_00407c90::Func_00480ce0(int a0)
 {
+}
+
+// EGameTextureManager::DeleteTexture(unsigned int, bool)
+void EGameTextureManager::DeleteTexture(unsigned int a0, bool a1)
+{
+    int v21;
+    int v11;
+    int v5;
+
+    v5 = ((Unk *)m_20)->Func_00484fa0(a0);
+    if (v5 == 0) {
+        return;
+    }
+    v11 = 0;
+    for (; v11 < (*(int *)(v5 + 16) != 0 ? *(int *)*(int *)(v5 + 16) : 1); v11 = v11 + 1) {
+        ((ERenderer *)*(int *)(g_78bc20 + 0x194))->DeleteTexture(((int *)*(int *)(v5 + 4))[v11], 1);
+        if (*(int *)(v5 + 8) != 0) {
+            ((Unk *)*(int *)(g_78bc20 + 0x194))->Func_00689820(((int *)*(int *)(v5 + 8))[v11]);
+        }
+    }
+    if (a1) {
+        v21 = *(int *)(v5 + 12);
+        ((EHashBase *)this)->Remove((const char *)v21, 0);
+    }
+    ((Unk *)m_20)->Func_00484ef0(v5);
 }
 
 // EGameTextureManager::PurgeTextures(bool)
@@ -1030,6 +1071,74 @@ void EGameTextureManager::ValidateTextures()
 {
 }
 
+// EGameTextureManager::AutoReduceTextures(unsigned int)
+void EGameTextureManager::AutoReduceTextures(unsigned int a0)
+{
+    S52 v94;
+    int v93;
+    int v92;
+    S12 v91;
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    float v28;
+    int v26;
+    float v21;
+    int v11;
+    int v5;
+
+    if (!*(unsigned char *)(g_78bc20 + 189)) {
+        return;
+    }
+    while (K(1)) {
+        ((GameApp *)g_78bc20)->GetRetailMemState(*(float *)&v28, *(float *)&v21);
+        if (!*(unsigned char *)(g_78bc20 + 155) && v21 - v28 >= (float)(unsigned int)a0) {
+            return;
+        }
+        v45 = 0;
+        v39 = -0x80000000;
+        v5 = 0;
+        v11 = Elem<24, 40>(m_20, v5);
+        for (; v5 <= *(int *)(m_20 + 20); v5 = v5 + 1, v11 = v11 + 40) {
+            if (!Bool((int)(*(int *)v11 != 0))) {
+                continue;
+            }
+            if (!((EGameTexture *)v11)->GetMemoryImportance() || ((EGameTexture *)v11)->GetVisualImportance() == 0x7fffffff) {
+                continue;
+            }
+            v59 = ((EGameTexture *)v11)->GetMemoryImportance() - ((EGameTexture *)v11)->GetVisualImportance();
+            if (v45 == 0 || v59 > v39) {
+                v45 = v11;
+                v39 = v59;
+            }
+        }
+        if (v45 == 0) {
+            return;
+        }
+        v26 = *(int *)(g_78bc20 + 0x8498);
+        v5 = 0;
+        for (; v5 < (*(int *)(v45 + 16) != 0 ? *(int *)*(int *)(v45 + 16) : 1); v5 = v5 + 1) {
+            v70 = ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetTextureSize(((int *)*(int *)(v45 + 4))[v5], 0);
+            if (((ERenderer *)*(int *)(g_78bc20 + 0x194))->ReduceTexture(((int *)*(int *)(v45 + 4))[v5], 1)) {
+                *(int *)(v45 + 28) = -1;
+                *(int *)(g_78bc20 + 0x8498) = *(int *)(g_78bc20 + 0x8498) + 1;
+                v83 = ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetTextureSize(((int *)*(int *)(v45 + 4))[v5], 0);
+                *(int *)(v45 + 32) = v70 - v83 + *(int *)(v45 + 32);
+            } else {
+                *(int *)(v45 + 24) = 0x7fffffff;
+            }
+        }
+        if (*(unsigned char *)(g_78bc20 + 190) && v26 == 0 && *(int *)(g_78bc20 + 0x8498) != 0) {
+            v92 = Func_0040a7c0((int)&v91, 0, "Out of memory, reducing texture at run time: %s", *(int *)(v45 + 12));
+            v93 = *(int *)(v92 + 8);
+            ((Unk *)(g_78bc20 + 0x9a34))->Func_005d40b0(v93, 0);
+            ((Unk *)&v91)->Func_0040bb00();
+        }
+    }
+}
+
 // EGameTextureManager::GetTotalReducedCount()
 int EGameTextureManager::GetTotalReducedCount()
 {
@@ -1248,6 +1357,73 @@ int EFileWriter::Func_00483ec0(int a0)
         _aligned_free((void *)(int)this);
     }
     return (int)this;
+}
+
+// EGameTextureManager::resizeBitmap(int, int, unsigned char*, int, int, unsigned char*)
+bool EGameTextureManager::resizeBitmap(int a0, int a1, unsigned char *a2, int a3, int a4, unsigned char *a5)
+{
+    int v19;
+    int v8;
+    int v157;
+    int v153;
+    int v117;
+    int v113;
+    int v94;
+    float v93;
+    float v92;
+    float v91;
+    int v83;
+    int v70;
+    float v59;
+    int v45;
+    int v39;
+    float v28;
+    int v26;
+    float v21;
+    float v11;
+    int v5;
+
+    v5 = (int)new N4[a3 * a4 << 2];
+    v21 = (float)a0 / (float)a3;
+    v11 = (float)a1 / (float)a4;
+    v26 = 0;
+    for (; v26 < a4; v26 = v26 + 1) {
+        v28 = (float)v26 * v11;
+        v59 = (float)(v26 + 1) * v11;
+        v45 = (int)(float)(double)(float)Func_006ed386(v28);  // msvcr90.dll!floor
+        v39 = (int)(float)(double)(float)ceil(v59);
+        v70 = 0;
+        for (; v70 < a3; v70 = v70 + 1) {
+            v92 = (float)v70 * v21;
+            v91 = (float)(v70 + 1) * v21;
+            v94 = (int)(float)(double)(float)Func_006ed386(v92);  // msvcr90.dll!floor
+            v117 = (int)(float)(double)(float)ceil(v91);
+            v93 = 1.0f / (float)((v39 - v45) * (v117 - v94));
+            v83 = (int)a2 + (v45 * a0 + v94) * 4;
+            v113 = v5 + (v26 * a3 + v70 << 2) * 4;
+            *(float *)v113 = 0.0f;
+            *(float *)(v113 + 4) = 0.0f;
+            *(float *)(v113 + 8) = 0.0f;
+            *(float *)(v113 + 12) = 0.0f;
+            v153 = v94;
+            for (; v153 < v117; v153 = v153 + 1) {
+                v157 = v45;
+                for (; v157 < v39; v157 = v157 + 1) {
+                    v8 = (int)a2 + (v157 * a0 + v153) * 4;
+                    *(float *)v113 = (float)*(unsigned char *)v8 * v93 + *(float *)v113;
+                    *(float *)(v113 + 4) = (float)*(unsigned char *)(v8 + 1) * v93 + *(float *)(v113 + 4);
+                    *(float *)(v113 + 8) = (float)*(unsigned char *)(v8 + 2) * v93 + *(float *)(v113 + 8);
+                    *(float *)(v113 + 12) = (float)*(unsigned char *)(v8 + 3) * v93 + *(float *)(v113 + 12);
+                }
+            }
+        }
+    }
+    v19 = 0;
+    for (; v19 < a3 * a4 << 2; v19 = v19 + 1) {
+        *(unsigned char *)((int)a5 + v19) = (unsigned char)(float)(double)(float)Func_006ed386(SlotF(((float *)v5)[v19]));  // msvcr90.dll!floor
+    }
+    delete (FR *)v5;
+    return true;
 }
 
 // EGameTextureManager::fixTextureFilename(char*, char const*)

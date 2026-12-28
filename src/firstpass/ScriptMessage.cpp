@@ -9,12 +9,16 @@ struct S304 { int m[76]; };
 
 __declspec(align(16)) struct A64 { int m[16]; };
 
+// globals, named after their address
+extern int g_78bc20;
+
 // member functions of any class
 struct Unk {
     int Func_00433e50(int, int);
     int Func_005c9ae0();
 };
 
+int Func_005c9a00(int, int);
 void Func_005ca300();
 int Func_005ca370(int);
 int Func_00691e00(int, int);
@@ -30,6 +34,7 @@ int Func_006af700(int, int);
 int Func_006af7b0(int, int);
 int Func_006af930(int, int);
 int Func_006afb00(int, int);
+int Func_006b0070(int, int);
 int Func_006b08e0(int, int, int);
 int Lua_LSOToMeshEntity(int, int, int);
 float Lua_ToNumberStrict(int, int, int);
@@ -46,12 +51,12 @@ public:
     int Construct();
     void Destruct();
     bool CleanupReferences();
+    static void Free1(int a0, int a1);
     void Free();
     bool SetArg_005c9e20(int a0, const char *str);
     bool SetArg_005c9ee0(int a0, float a1);
     bool SetArg_005c9f20(int a0, int a1);
     bool Dispatch(lua_State *L);
-    static int Free1(int, int);
 
     unsigned char m_0;
     char pad1[0x27];
@@ -112,10 +117,47 @@ bool EScriptMessage::CleanupReferences()
     return (int)(m_2c == 0);
 }
 
+// EScriptMessage::Free1(char*, EScriptMessage::Arg*)
+void EScriptMessage::Free1(int a0, int a1)
+{
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    while (*(char *)a0) {
+        switch (*(unsigned char *)a0) {
+        case 115:
+            v21 = *(int *)a1;
+            _aligned_free((void *)v21);
+            break;
+        case 116:
+            v39 = g_78bc20 + 0x9a34;
+            v45 = *(int *)(v39 + 8);
+            Func_006b0070(v45, *(int *)a1);  // lua_unref
+            break;
+        case 43:
+            v11 = *(int *)a1;
+            v5 = *(int *)v11;
+            Func_005c9a00(v5, v11 + 4);  // EScriptMessage::Free1(char*, EScriptMessage::Arg*)
+            v26 = v5;
+            _aligned_free((void *)v26);
+            v28 = v11;
+            _aligned_free((void *)v28);
+        }
+        *(unsigned char *)a0 = 0;
+        a0 = a0 + 1;
+        a1 = a1 + 4;
+    }
+}
+
 // EScriptMessage::Free()
 void EScriptMessage::Free()
 {
-    EScriptMessage::Free1((int)this + 40, (int)this + 52);
+    Func_005c9a00((int)this + 40, (int)this + 52);  // EScriptMessage::Free1(char*, EScriptMessage::Arg*)
     m_2c = 0;
     m_30 = 0;
 }

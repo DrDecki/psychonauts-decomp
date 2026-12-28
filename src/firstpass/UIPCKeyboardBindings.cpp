@@ -190,6 +190,7 @@ struct Unk {
     int Func_0066a5f0(int, int);
     int Func_0066a5f0(int, unsigned char);
     int Func_0066a660();
+    int Func_0066a6c0(int, int);
     int Func_0066a6c0(int, unsigned char);
     int Func_0066a730();
     bool Func_0066a790(int, int, int);
@@ -267,10 +268,11 @@ public:
 
 class EKBGridBoundary : public Unk {
 public:
+    int Construct();
     int Func_00669a30(int a0);
     int Destruct();
     void Render();
-    int Construct();
+    int Part_006698c0_91(int p, const V2 &a, const V2 &b);
     int Part_00669a60_1(int a100);
 
     int m_0;
@@ -810,6 +812,56 @@ void EKeyboardBindingsWidget::Render()
         }
         ((V18_ii *)this)->Call(0);
     }
+}
+
+inline int EKBGridBoundary::Part_006698c0_91(int p, const V2 &a, const V2 &b)
+{
+    *(V2 *)p = a;
+    *(V2 *)(p + 8) = b;
+    return p;
+}
+
+// EKBGridBoundary::EKBGridBoundary()
+int EKBGridBoundary::Construct()
+{
+    int v94;
+    S32 v93;
+    int v92;
+    int v91;
+    float v83;
+    float v70;
+    int v59;
+    int v45;
+    int v39;
+    float v28;
+    float v26;
+    float v21;
+    float v11;
+    int v5;
+
+    ((EWidget *)this)->Construct();
+    m_0 = (int)&g_71b93c_c;
+    ((Unk *)((int)this + 128))->Func_0066a6c0(0, 0);
+    v5 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture("WorkResource/Textures/SaylineCloud.dds", 1, 0);
+    m_7c = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(v5, 0);
+    v21 = 0.0f;
+    v11 = 0.0f;
+    v83 = 1.8e+02f;
+    v70 = 25.0f;
+    v28 = v83;
+    v26 = v70;
+    v39 = 0;
+    for (; v39 < 6; v39 = v39 + 1) {
+        v59 = (int)_aligned_malloc(16, 16);
+        v45 = v59 != 0 ? Part_006698c0_91(v59, *(V2 *)&v21, *(V2 *)&v28) : 0;
+        v94 = (int)this + 128;
+        v91 = ((Unk *)v94)->Func_00408bc0(4, 1, 0);
+        v92 = *(int *)(v94 + 8) + v91 * 4;
+        v92 != 0 ? (*(int *)v92 = v45, v92) : 0;
+        v11 = g_71b800_f + g_71b7fc_f + v11;
+        v26 = g_71b800_f + g_71b7fc_f + v26;
+    }
+    return (int)this;
 }
 
 int EKBGridBoundary::Func_00669a30(int a0)

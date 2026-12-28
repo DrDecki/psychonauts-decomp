@@ -2,15 +2,20 @@
 
 #include "firstpass.h"
 
+struct S8 { int m[2]; };
 struct S12 { int m[3]; };
 struct S16 { int m[4]; };
 struct S20 { int m[5]; };
 struct S24 { int m[6]; };
+struct S36 { int m[9]; };
+struct S44 { int m[11]; };
+struct S60 { int m[15]; };
 struct S68 { int m[17]; };
 
 // globals, named after their address
 extern S12 g_7952b8_v3;
 extern char g_791490_c;
+extern char g_791a30_c;
 extern char g_7922b8_c;
 extern char g_7952c4_c;
 extern float g_71c96c_f;
@@ -32,6 +37,10 @@ extern int g_79613c;
 // virtual functions of classes that are not known yet, the number is the slot in the vtable
 struct V0_iiii {
     virtual int Call(int, int, int);
+};
+struct V1_i {
+    virtual void v0();
+    virtual int Call();
 };
 struct W2_i {
     virtual void v0();
@@ -543,6 +552,7 @@ struct Unk {
     int Func_00689720();
     int Func_00689770(int);
     int Func_006897d0(int);
+    int Func_00689820(int);
     int Func_00689870();
     void Func_00689a40(int);
     int Func_00689ae0(int);
@@ -574,14 +584,15 @@ int Func_00689550(int, int);
 void Func_00689570();
 void Func_00689580();
 void Func_00689590();
+int Func_006895a0(int);
 void Func_00689b50(int, int, int);
 void Func_00689bf0();
 void Func_00689c80(int);
 void Func_00689ce0();
 int Func_00689ea0(int, int, int);
 int Func_0068a040(int, int, int);
-int Func_0068a1a0(int, int, int, int, int);
-int Func_0068a240(int, int, int, int, int);
+void Func_0068a1a0(int, int, int, int, int);
+void Func_0068a240(int, int, int, int, int);
 void Func_0068a410();
 void Func_0068a680();
 void Func_0068a6f0(int);
@@ -591,6 +602,7 @@ int __stdcall Func_006eccf4(int, int, int, int);
 int __stdcall Func_006ecd36(int, int, int);
 int Func_006ed06e(int, int, int);
 int Func_006ed156(int, int, int);
+int GetCubemapLocation(float, float, float, int, int);
 int GetCubemapNormal(int, int, float, float);
 int TextureFormatBytesPerPixel(TEXTUREFORMAT);
 
@@ -709,6 +721,7 @@ public:
     int BumpEnvMatSet(int a0, int a1, int a2, int a3, int a4);
     void FilterTexture(unsigned int a0, bool a1);
     bool PalettizeTexture(unsigned int a0, int a1, int a2);
+    bool ReduceTexture(unsigned int a0, int a1);
     bool ContainsAlpha(unsigned int a0);
     bool ContainsBinaryAlpha(unsigned int a0);
     void setTexture(unsigned int a0, int a1);
@@ -723,6 +736,7 @@ public:
     void setAlphaKill(unsigned int a0, int a1);
     void setPalette(unsigned int a0, unsigned int a1);
     int setProjected(unsigned int a0, bool a1);
+    int LoadTextureFromDDSStream(EFile *file, const char *str, int a2, int a3);
     int LoadTextureFromDDS(const char *str, unsigned int a1, unsigned int *a2);
     bool loadAllMipSurfaces(unsigned int a0, CUBEMAPFACE a1, EFile *file, bool a3, unsigned int a4);
     int GetTextureDataSize(unsigned int a0);
@@ -733,6 +747,7 @@ public:
     int ReadTextureFromPackFile(EFileReader &fileReader, int a1, unsigned int *a2);
     int ClearRenderTarget(int, int, int, int, float);
     int CreateSurfaceAliasTexture(unsigned int, TEXTURETYPE, unsigned int, unsigned int);
+    int DeleteTexture(int, int);
     int GetTextureDimensions(unsigned int, unsigned int &, unsigned int &);
     int LoadTextureFromDDSStream(EFile *, const char *, unsigned int, unsigned int *);
     int RestoreRenderTarget();
@@ -1238,6 +1253,55 @@ bool ERenderer::PalettizeTexture(unsigned int a0, int a1, int a2)
     return true;
 }
 
+// ERenderer::ReduceTexture(unsigned int, unsigned int)
+bool ERenderer::ReduceTexture(unsigned int a0, int a1)
+{
+    int v93;
+    int v92;
+    S44 v91;
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    if (Func_00686ec0(a0) || GetTextureType(a0)) {
+        return false;
+    }
+    GetTextureDimensions(a0, *(unsigned int *)&v21, *(unsigned int *)&v11);
+    v26 = GetTextureLevelCount(a0);
+    v83 = v26 - 1;
+    a1 = (unsigned int)a1 < v83 ? a1 : v83;
+    if (a1 == 0) {
+        return false;
+    }
+    v5 = Func_006846c0(GetTextureFormat(a0), (unsigned int)v21 >> a1, (unsigned int)v11 >> a1, v26 - a1, GetTextureFlags(a0), 0);
+    v45 = 0;
+    for (; (unsigned int)v45 < v26 - a1; v45 = v45 + 1) {
+        v59 = Func_00684e50(a0, v45 + a1, 0, 0, 0);
+        v70 = Func_00684e50(v5, v45, 0, 0, 0);
+        Func_006ed156(v70, v59, GetTextureSize(v5, v45));  // msvcr90.dll!memcpy
+        CreateSurfaceAliasTexture(a0, (TEXTURETYPE)(v45 + a1), 0, 0);
+        CreateSurfaceAliasTexture(v5, (TEXTURETYPE)v45, 0, 0);
+    }
+    v28 = a0 & 0xffff;
+    v39 = v5 & 0xffff;
+    v93 = Elem<24, 44>(m_0, v39);
+    v92 = Elem<24, 44>(m_0, v28);
+    *(S44 *)&v91 = *(S44 *)v92;
+    *(S44 *)v92 = *(S44 *)v93;
+    memcpy((void *)v93, (void *)&v91, 44);
+    *(int *)(*(int *)(m_0 + 24) + v28 * 44) = a0;
+    *(int *)(*(int *)(m_0 + 24) + v39 * 44) = v5;
+    DeleteTexture(v5, 1);
+    return true;
+}
+
 // ERenderer::ContainsAlpha(unsigned int)
 bool ERenderer::ContainsAlpha(unsigned int a0)
 {
@@ -1605,6 +1669,83 @@ int GetCubemapNormal(int a0, int a1, float a2, float a3)
     return a0;
 }
 
+// GetCubemapLocation(EVec3, float&, float&)
+int GetCubemapLocation(float a0, float a1, float a2, int a3, int a4)
+{
+    float v117;
+    float v113;
+    float v94;
+    float v93;
+    float v92;
+    float v91;
+    float v83;
+    float v70;
+    float v59;
+    float v45;
+    float v39;
+    S36 v28;
+    float v26;
+    float v21;
+    float v11;
+    int v5;
+
+    ((Unk *)&*(int *)&a0)->Func_006873e0();
+    v5 = -1;
+    v39 = a0;
+    *(int *)&v39 = *(int *)&v39 & 0x7fffffff;
+    v45 = v39;
+    v59 = KD(v45) - K(1.0f);
+    v117 = v59 * v59;
+    if ((unsigned char)(v117 <= RetF(g_71c96c_f * g_71c96c_f) ? 1 : 0)) {
+        v11 = (a0 == 0.0f ? 0.0f : ((a0 > 0.0f ? 1.0f : -1.0f)));
+        v5 = (v11 == 1.0f ? 0 : 1);
+        *(float *)a3 = (v11 == 1.0f ? -a2 : a2);
+        *(float *)a4 = -a1;
+    } else {
+        v70 = a1;
+        *(int *)&v70 = *(int *)&v70 & 0x7fffffff;
+        v91 = KD((v83 = v70, v83)) - K(1.0f);
+        if ((unsigned char)(RetF(v91 * v91) <= RetF(g_71c96c_f * g_71c96c_f) ? 1 : 0)) {
+            v21 = (a1 == 0.0f ? 0.0f : ((a1 > 0.0f ? 1.0f : -1.0f)));
+            v5 = v21 == 1.0f ? 2 : 3;
+            *(float *)a3 = a0;
+            *(float *)a4 = (v21 == 1.0f ? a2 : -a2);
+        } else {
+            v26 = (a2 == 0.0f ? 0.0f : ((a2 > 0.0f ? 1.0f : -1.0f)));
+            v5 = (v26 == 1.0f ? 4 : 5);
+            *(float *)a3 = (v26 == 1.0f ? a0 : -a0);
+            *(float *)a4 = -a1;
+        }
+    }
+    *(float *)a3 = (*(float *)a3 + 1.0f) * 0.5f;
+    *(float *)a4 = (*(float *)a4 + 1.0f) * 0.5f;
+    v92 = *(float *)a3;
+    if (v92 > K(1.0f)) {
+        v93 = 1.0f;
+        goto L_687381;
+    }
+    if (v92 < K(0.0f)) {
+        v93 = 0.0f;
+        goto L_687381;
+    }
+    v93 = v92;
+    L_687381:;
+    *(float *)a3 = v93;
+    v94 = *(float *)a4;
+    if (v94 > K(1.0f)) {
+        v113 = 1.0f;
+        goto L_6873c5;
+    }
+    if (v94 < K(0.0f)) {
+        v113 = 0.0f;
+        goto L_6873c5;
+    }
+    v113 = v94;
+    L_6873c5:;
+    *(float *)a4 = v113;
+    return v5;
+}
+
 float Class_006873e0::Func_006873e0()
 {
     float v70;
@@ -1640,6 +1781,132 @@ float Class_006873e0::Func_006873e0()
     m_4 = m_4 * v5;
     m_8 = m_8 * v5;
     return v11;
+}
+
+// ERenderer::LoadTextureFromDDSStream(EFile*, char const*, unsigned int, unsigned int*)
+int ERenderer::LoadTextureFromDDSStream(EFile *file, const char *str, int a2, int a3)
+{
+    int v43;
+    int v38;
+    int v34;
+    int v24;
+    int v19;
+    int v8;
+    int v157;
+    int v153;
+    S8 v117;
+    int v113;
+    int v94;
+    S8 v93;
+    int v92;
+    S20 v91;
+    S60 v83;
+    int v70;
+    S20 v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    unsigned char v5;
+
+    ((V2_iii *)file)->Call((int)&v26, 4);
+    if (v26 != 0x20534444) {
+        ((V1_i *)file)->Call();
+        return 0;
+    }
+    ((V2_iii *)file)->Call((int)&v117, 124);
+    if ((*(int *)&v117) != 124) {
+        ((V1_i *)file)->Call();
+        return 0;
+    }
+    v39 = v94;
+    v28 = v113;
+    v21 = v92;
+    v5 = (int)((v70 & 0xfe00) != 0);
+    if (v21 == 0) {
+        v21 = 1;
+    }
+    v11 = Func_006895a0((int)&v117);
+    if (v11 == -1) {
+        ((V1_i *)file)->Call();
+        return 0;
+    }
+    if (v39 - 1 & v39 || (v28 - 1 & v28)) {
+        a2 = a2 | 4;
+        if ((unsigned int)v21 > 1) {
+            v21 = 1;
+        }
+    }
+    if (v5) {
+        if (!m_321) {
+            v21 = 1;
+        }
+        v45 = Func_006848c0(v11, v39, v21, a2);
+    } else {
+        v45 = Func_006846c0(v11, v39, v28, v21, a2, 0);
+    }
+    if (v45 == 0) {
+        ((V1_i *)file)->Call();
+        return 0;
+    }
+    if (v11 == 14) {
+        v153 = Func_00689720();
+        if (v153 == 0) {
+            ((V1_i *)file)->Call();
+            return 0;
+        }
+        v157 = Func_00689770(v153);
+        v8 = 0;
+        for (; v8 < 0x100; v8 = v8 + 1) {
+            ((V2_iii *)file)->Call((int)&v38, 4);
+            v19 = (unsigned int)(v38 & -0x1000000) >> 24;
+            v34 = (unsigned int)(v38 & 0xff0000) >> 16;
+            v24 = (unsigned int)(v38 & 0xff00) >> 8;
+            v43 = v38 & 255;
+            ((int *)v157)[v8] = ((((v19 << 24) + (v43 << 16)) + (v24 << 8)) + v34);
+        }
+        Func_006897d0(v153);
+        if (a3 != 0) {
+            *(int *)a3 = v153;
+        } else {
+            Func_00689820(v153);
+        }
+    }
+    if (!v5) {
+        if (!loadAllMipSurfaces(v45, -1, (int)file, 1, 0)) {
+            ((V1_i *)file)->Call();
+            return 0;
+        }
+    } else {
+        if (!loadAllMipSurfaces(v45, 0, (int)file, 1, 0)) {
+            ((V1_i *)file)->Call();
+            return 0;
+        }
+        if (!loadAllMipSurfaces(v45, 1, (int)file, 1, 0)) {
+            ((V1_i *)file)->Call();
+            return 0;
+        }
+        if (!loadAllMipSurfaces(v45, 2, (int)file, 1, 0)) {
+            ((V1_i *)file)->Call();
+            return 0;
+        }
+        if (!loadAllMipSurfaces(v45, 3, (int)file, 1, 0)) {
+            ((V1_i *)file)->Call();
+            return 0;
+        }
+        if (!loadAllMipSurfaces(v45, 4, (int)file, 1, 0)) {
+            ((V1_i *)file)->Call();
+            return 0;
+        }
+        if (!loadAllMipSurfaces(v45, 5, (int)file, 1, 0)) {
+            ((V1_i *)file)->Call();
+            return 0;
+        }
+    }
+    ((V1_i *)file)->Call();
+    return v45;
 }
 
 // ERenderer::LoadTextureFromDDS(char const*, unsigned int, unsigned int*)
@@ -2756,6 +3023,63 @@ int Func_0068a040(int a0, int a1, int a2)
     g_791ab0_a[v59] = g_791ab0_a[v59] + 64;
     g_791eb0_a[v59] = g_791eb0_a[v59] - 0x10000;
     return v92;
+}
+
+void Func_0068a1a0(int a0, int a1, int a2, int a3, int a4)
+{
+    int v5;
+
+    v5 = (a1 << 4) + (int)&g_7922b8_c;
+    *(int *)v5 = *(int *)v5 - a0 * (*(int *)v5 - a2) / 0x400;
+    v5 = v5 + 4;
+    *(int *)v5 = *(int *)v5 - (*(int *)v5 - a3) * a0 / 0x400;
+    v5 = v5 + 4;
+    *(int *)v5 = *(int *)v5 - (*(int *)v5 - a4) * a0 / 0x400;
+}
+
+void Func_0068a240(int a0, int a1, int a2, int a3, int a4)
+{
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v11 = a1 - a0;
+    if (v11 < -1) {
+        v11 = -1;
+    }
+    v39 = a1 + a0;
+    if (v39 > 0x100) {
+        v39 = 0x100;
+    }
+    v45 = a1 + 1;
+    v28 = a1 - 1;
+    v26 = (int)&g_791a30_c;
+    while (v45 < v39 || v28 > v11) {
+        v26 = v26 + 4;
+        v21 = *(int *)v26;
+        if (v45 < v39) {
+            v5 = (v45 << 4) + (int)&g_7922b8_c;
+            *(int *)v5 = *(int *)v5 - (*(int *)v5 - a2) * v21 / 0x40000;
+            v5 = v5 + 4;
+            *(int *)v5 = *(int *)v5 - (*(int *)v5 - a3) * v21 / 0x40000;
+            v5 = v5 + 4;
+            *(int *)v5 = *(int *)v5 - (*(int *)v5 - a4) * v21 / 0x40000;
+            v45 = v45 + 1;
+        }
+        if (v28 > v11) {
+            v5 = (v28 << 4) + (int)&g_7922b8_c;
+            *(int *)v5 = *(int *)v5 - v21 * (*(int *)v5 - a2) / 0x40000;
+            v5 = v5 + 4;
+            *(int *)v5 = *(int *)v5 - (*(int *)v5 - a3) * v21 / 0x40000;
+            v5 = v5 + 4;
+            *(int *)v5 = *(int *)v5 - (*(int *)v5 - a4) * v21 / 0x40000;
+            v28 = v28 - 1;
+        }
+    }
 }
 
 void Func_0068a410()

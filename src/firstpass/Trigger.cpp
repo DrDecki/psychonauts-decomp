@@ -17,6 +17,7 @@ struct S52 { int m[13]; };
 struct S56 { int m[14]; };
 struct S60 { int m[15]; };
 struct S64 { int m[16]; };
+struct S192 { int m[48]; };
 
 __declspec(align(16)) struct A64 { int m[16]; };
 __declspec(align(16)) struct A256 { int m[64]; };
@@ -126,11 +127,13 @@ struct Unk {
     int Func_0040ca80(int, int, int, int, int, int);
     int Func_0040cb10();
     int Func_0040cc40();
+    int Func_0040da60(int, int);
     int Func_00412e60(int);
     int Func_004136d0(int, int);
     int Func_00413970();
     int Func_00413a90(int);
     int Func_00413b50(int);
+    int Func_004156d0(int);
     int Func_00418b70(int, float);
     int Func_00418cb0(int, int);
     float Func_00422a10();
@@ -277,6 +280,7 @@ public:
 
 class EMesh : public Unk {
 public:
+    int CheckForCollision_new(ECollide &, EHitResult *);
     unsigned char CheckForContainment(int, int);
     int GetInclusiveTrans();
     int GetInvInclusiveTrans();
@@ -366,6 +370,7 @@ public:
     int ParentMoved(EPhysics *physics);
     int GetCollisionBoundingBox(int a0);
     unsigned char Contains(EEntity *entity);
+    void ProcessIntersection(const ESweepHitQuery &sweepHitQuery, int a1);
     int Describe(char *a0, int a1);
     int RequestRender();
     int Init(int, int);
@@ -1897,6 +1902,82 @@ unsigned char ETriggerMesh::Contains(EEntity *entity)
     v28 = *(int *)((int)entity + 16);
     ((Unk *)&v21)->Func_00401dc0((int)&v5, ((Unk *)(v28 + 224))->Func_00401e80((int)&v26, -v11));
     return ((EMesh *)m_34)->CheckForContainment((int)&v5, 1);
+}
+
+// ETriggerMesh::ProcessIntersection(ESweepHitQuery const&, bool)
+void ETriggerMesh::ProcessIntersection(const ESweepHitQuery &sweepHitQuery, int a1)
+{
+    S12 v144;
+    int v140;
+    S24 v106;
+    S60 v102;
+    S60 v96;
+    int v85;
+    S24 v80;
+    S12 v43;
+    S12 v38;
+    S12 v34;
+    S12 v24;
+    S12 v19;
+    S12 v8;
+    S12 v157;
+    S12 v153;
+    S12 v117;
+    S12 v113;
+    S8 v94;
+    unsigned char v93;
+    S8 v92;
+    float v91;
+    S12 v83;
+    S16 v70;
+    S12 v59;
+    unsigned char v45;
+    float v39;
+    float v28;
+    float v26;
+    S192 v21;
+    int v11;
+    S12 v5;
+
+    ((Unk *)((int)&sweepHitQuery + 12))->Func_00401dc0((int)&v59, ((Unk *)((int)&sweepHitQuery + 24))->Func_00401e80((int)&v113, *(float *)((int)&sweepHitQuery + 36)));
+    v85 = *(int *)(*(int *)&sweepHitQuery + 16);
+    ((Unk *)(v85 + 224))->Func_00401e80((int)&v5, -*(float *)((int)&sweepHitQuery + 40));
+    v45 = ((EMesh *)m_34)->CheckForContainment(((Unk *)&v59)->Func_00401dc0((int)&v117, (int)&v5), 1);
+    v93 = 0;
+    v94.m[0] = (int)this + 40;
+    v94.m[1] = 0;
+    for (; Bool((int)((unsigned int)v94.m[1] < ((unsigned int)*(int *)v94.m[0] >> 5 & 0x7ffffff))); v94.m[1] = v94.m[1] + 1) {
+        if (*(int *)((Iter<0, 8, 4> *)&v94)->At() == *(int *)&sweepHitQuery) {
+            v93 = 1;
+            break;
+        }
+    }
+    if (v93 == v45) {
+        return;
+    }
+    ((Unk *)&v21)->Func_004156d0(0);
+    if (v45) {
+        ((Unk *)&v21)->Func_0040da60(((Unk *)((int)&sweepHitQuery + 12))->Func_00401dc0((int)&v157, (int)&v5), ((Unk *)&v59)->Func_00401dc0((int)&v153, (int)&v5));
+    } else {
+        ((Unk *)&v21)->Func_0040da60(((Unk *)&v59)->Func_00401dc0((int)&v19, (int)&v5), ((Unk *)((int)&sweepHitQuery + 12))->Func_00401dc0((int)&v8, (int)&v5));
+    }
+    v140 = (int)&v70;
+    *(float *)(v140 + 8) = 0.0f;
+    *(float *)(v140 + 4) = 0.0f;
+    *(float *)v140 = 0.0f;
+    v26 = 0.0f;
+    v28 = 0.0f;
+    v39 = 0.0f;
+    if (((EMesh *)m_34)->CheckForCollision_new(*(ECollide *)&v21, (EHitResult *)&v92)) {
+        *(S12 *)&v39 = *(S12 *)((Unk *)((Unk *)((int)&sweepHitQuery + 12))->Func_00401dc0((int)&v34, ((Unk *)((int)&sweepHitQuery + 24))->Func_00401e80((int)&v24, v91)))->Func_00401dc0((int)&v38, (int)&v5);
+    } else {
+        *(S12 *)&v39 = *(S12 *)((Unk *)&v59)->Func_00401dc0((int)&v43, (int)&v5);
+    }
+    if (v45) {
+        ((ETriggerWithContents *)this)->AddEntity(*(int *)&sweepHitQuery, (int)&v39);
+        return;
+    }
+    ((ETriggerWithContents *)this)->RemoveEntity(*(int *)&sweepHitQuery, (int)&v39);
 }
 
 // ETriggerMesh::Describe(char*, int) const

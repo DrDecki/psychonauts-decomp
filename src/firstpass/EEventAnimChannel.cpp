@@ -50,7 +50,7 @@ struct Unk {
     void Func_005e5cd0(int, int, int);
     void Func_005e5d10(int);
     void Func_005e5d30(float);
-    int Func_005e5d70(float);
+    void Func_005e5d70(float);
     int Func_005e66c0();
 };
 
@@ -90,9 +90,19 @@ public:
 class Class_005e5d30 : public Unk {
 public:
     void Func_005e5d30(float a0);
+    void Func_005e5d70(float a0);
 
     char pad0[0x40];
     int m_40;
+    float m_44;
+    float m_48;
+    char pad4c[0x8];
+    int m_54;
+};
+
+class EEventAnim : public Unk {
+public:
+    unsigned char update(int, int);
 };
 
 class EEventAnimChannel : public Unk {
@@ -237,5 +247,13 @@ void Class_005e5d30::Func_005e5d30(float a0)
 {
     if (m_40 != 0 && Slot(*(int *)(m_40 + 8)) != 0) {
         Func_005e5d70(a0);
+    }
+}
+
+void Class_005e5d30::Func_005e5d70(float a0)
+{
+    if (m_40 != 0) {
+        m_44 = m_44 + a0;
+        ((EEventAnim *)m_40)->update((int)this, (unsigned char)(m_54 != 0 && Bool((int)((*(int *)(m_54 + 4) & 0x4000000) != 0)) ? m_48 > 0.5f : 1));
     }
 }

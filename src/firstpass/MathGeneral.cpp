@@ -22,6 +22,7 @@ extern float g_71d6a0_f;
 
 // member functions of any class
 struct Unk {
+    int Func_00401e80(int, float);
     float Func_00413310();
     float Func_004134e0();
     int Func_00465200(int, int, int);
@@ -37,6 +38,7 @@ struct Unk {
     int Func_0069bc40(int, int);
     int Func_0069f380(int);
     int Func_0069f3b0(int);
+    void Func_0069f400(int);
     void Func_0069f590(int);
     void Func_0069f650(int);
     int Func_0069f6e0(int);
@@ -64,6 +66,16 @@ class Class_004944c0 : public Unk {
 public:
     int Func_006a0290(int a0, int a1);
     int Func_006a0300(int a0, int a1, float a2);
+
+    float m_0;
+    float m_4;
+    float m_8;
+    float m_c;
+};
+
+class Class_0069f400 : public Unk {
+public:
+    void Func_0069f400(int a0);
 
     float m_0;
     float m_4;
@@ -160,6 +172,44 @@ public:
     int Cross(int, int);
     float Dot(const EVec3 &);
 };
+
+void Class_0069f400::Func_0069f400(int a0)
+{
+    float v117;
+    float v113;
+    float v94;
+    float v93;
+    float v92;
+    float v91;
+    S12 v83;
+    float v70;
+    float v59;
+    float v45;
+    float v39;
+    float v28;
+    float v26;
+    float v21;
+    float v11;
+    float v5;
+
+    ((Unk *)a0)->Func_00401e80((int)&v70, 0.5f);
+    v91 = v70;
+    v39 = sin(v91 * g_795328_d);
+    v92 = v70;
+    v21 = cos(v92 * g_795328_d);
+    v93 = v59;
+    v28 = sin(v93 * g_795328_d);
+    v94 = v59;
+    v26 = cos(v94 * g_795328_d);
+    v113 = v45;
+    v5 = sin(v113 * g_795328_d);
+    v117 = v45;
+    v11 = cos(v117 * g_795328_d);
+    m_0 = KD(v39 * v26 * (double)v11) - (double)v5 * (v28 * v21);
+    m_4 = (double)v5 * (v26 * v39) + (double)v11 * (v28 * v21);
+    m_8 = KD(v21 * v26 * (double)v5) - (double)v11 * (v28 * v39);
+    m_c = (double)v5 * (v28 * v39) + (double)v11 * (v26 * v21);
+}
 
 // EQuat::ToEuler() const
 int EQuat::ToEuler(int a0)

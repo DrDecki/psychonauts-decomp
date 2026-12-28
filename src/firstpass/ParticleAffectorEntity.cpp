@@ -2,6 +2,7 @@
 
 #include "firstpass.h"
 
+struct S8 { int m[2]; };
 struct S12 { int m[3]; };
 struct S16 { int m[4]; };
 struct S64 { int m[16]; };
@@ -25,6 +26,11 @@ struct Unk {
     int Func_004a4a70(int);
 };
 
+class DFMath : public Unk {
+public:
+    static bool TestIntersection_00695fe0(const ESphere &, const EBox3 &);
+};
+
 class EEntity : public Unk {
 public:
     int Construct(EDomain *, const char *);
@@ -43,7 +49,9 @@ public:
     int InitEntity(EDomain *domain);
     void ProcessFrame(float a0);
     int RequestRender();
+    unsigned char Intersects(const EBox3 &box3);
     void Part_004a4b40_1(float &a100, int &a101, S16 &a102, S12 a200);
+    int Part_004a4d00_1(unsigned char a100);
 
     int m_0;
     char pad4[0xc];
@@ -177,4 +185,104 @@ int EParticleAffectorEntity::RequestRender()
             ((Unk *)*(int *)(g_78bc20 + 0x1c4))->Func_00418c80((int)((int)&v59 + 48), ((Unk *)((int)&v59 + 48))->Func_00401dc0((int)&v83, ((Unk *)((int)this + 124))->Func_00401e80((int)&v70, 5e+01f)), (int)&g_786cb8_c, 0);
         }
     }
+}
+
+inline int EParticleAffectorEntity::Part_004a4d00_1(unsigned char a100)
+{
+    return !a100;
+}
+
+// EParticleAffectorEntity::Intersects(EBox3 const&)
+unsigned char EParticleAffectorEntity::Intersects(const EBox3 &box3)
+{
+    float v144;
+    int v140;
+    float v106;
+    float v102;
+    float v96;
+    int v85;
+    float v80;
+    float v43;
+    float v38;
+    int v34;
+    float v24;
+    int v19;
+    int v8;
+    S8 v157;
+    int v153;
+    S8 v117;
+    int v113;
+    S8 v94;
+    int v93;
+    S8 v92;
+    S12 v91;
+    float v83;
+    unsigned char v70;
+    S12 v59;
+    float v45;
+    unsigned char v39;
+    S12 v28;
+    float v26;
+    unsigned char v21;
+    S12 v11;
+    float v5;
+
+    if ((m_6c & 1)) {
+        v19 = m_10;
+        *(S12 *)&v93 = *(S12 *)(v19 + 64);
+        v24 = m_94;
+        *(S12 *)&v11 = *(S12 *)&v93;
+        v5 = v24;
+        return DFMath::TestIntersection_00695fe0(*(const ESphere *)&v11, box3);
+    } else {
+        if ((m_6c & 8)) {
+            v34 = m_10;
+            *(S12 *)&v113 = *(S12 *)(v34 + 64);
+            v38 = m_94;
+            *(S12 *)&v28 = *(S12 *)&v113;
+            v26 = v38;
+            v21 = DFMath::TestIntersection_00695fe0(*(const ESphere *)&v28, box3);
+            if ((m_6c & 0x20000)) {
+                return v21;
+            } else { return v21 ? 0 : 1;
+            }
+        } else {
+            if ((m_6c & 2)) {
+                v80 = m_94;
+                v43 = m_98;
+                if (v80 > v43) {
+                    v96 = v80;
+                } else {
+                    v96 = v43;
+                }
+                v85 = m_10;
+                *(S12 *)&v153 = *(S12 *)(v85 + 64);
+                *(S12 *)&v59 = *(S12 *)&v153;
+                v45 = v96;
+                v39 = DFMath::TestIntersection_00695fe0(*(const ESphere *)&v59, box3);
+            } else {
+                if ((m_6c & 16)) {
+                    v106 = m_94;
+                    v102 = m_98;
+                    if (v106 > v102) {
+                        v144 = v106;
+                    } else {
+                        v144 = v102;
+                    }
+                    v140 = m_10;
+                    *(S12 *)&v8 = *(S12 *)(v140 + 64);
+                    *(S12 *)&v91 = *(S12 *)&v8;
+                    v83 = v144;
+                    v70 = DFMath::TestIntersection_00695fe0(*(const ESphere *)&v91, box3);
+                    if ((m_6c & 0x20000)) {
+                        return v70;
+                    } else {
+                        UNUSED(this);
+                        return Part_004a4d00_1(v70);
+                    }
+                }
+            }
+        }
+    }
+    return 1;
 }

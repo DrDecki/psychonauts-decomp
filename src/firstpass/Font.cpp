@@ -87,6 +87,7 @@ public:
     int GetCharRects(unsigned char a0);
     int GetBaseline(unsigned char a0);
     bool FindIconInString(const char *str);
+    int TextLength(int a0);
     void Display3dText(const EVec3 &vec3, const char *str, float a2, float a3, const EVec4 &vec4, const EVec2 &vec2, unsigned int a6);
     void GetIconDimensions(int a0, int a1);
     void SetUV(char a0, int a1, int a2, int a3, int a4, int a5, int a6);
@@ -96,6 +97,7 @@ public:
     int GetCharRects(int);
     int GetIconDimensions(float &, float &);
     void Part_00423320_1(S8 &v39, int v28, unsigned char v70, int &v5, int &v11);
+    int Part_00423f00_1(float &a100, float &a101, int a102);
 
     int m_0;
     char pad4[0x100];
@@ -411,6 +413,88 @@ bool EFont::FindIconInString(const char *str)
         }
     }
     return false;
+}
+
+inline int EFont::Part_00423f00_1(float &a100, float &a101, int a102)
+{
+    return (unsigned int)(((ELanguageInfo *)*(int *)(g_78bc20 + 0x1e0))->GetFontIconSpacing(0) + a100 * a101) + a102;
+}
+
+// EFont::TextLength(char const*) const
+int EFont::TextLength(int a0)
+{
+    int v92;
+    int v91;
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    float v28;
+    float v26;
+    unsigned char v21;
+    int v11;
+    int v5;
+
+    if (a0 == 0) {
+        return 0;
+    }
+    v5 = 0;
+    v11 = 0;
+    for (; *(char *)a0; a0 = a0 + 1) {
+        v21 = *(unsigned char *)a0;
+        if (v21 < 0) {
+            if (v21 == -96) {
+                v11 = v11 + 6;
+            } else {
+                v59 = GetCharRects(32);
+                v45 = *(int *)(v59 + 8) - *(int *)v59;
+                v11 = ((ELanguageInfo *)*(int *)(g_78bc20 + 0x1e0))->GetFontKerningLength() + ((v45 & -0x80000000) ? -v45 : v45) + v11;
+            }
+            continue;
+        }
+        switch (v21) {
+        case 32:
+            v11 = v11 + 9;
+            continue;
+        case 9:
+            v11 = v11 + 36;
+            continue;
+        case 10:
+        case 13:
+            if (*(char *)(a0 + 1) == 10) {
+                continue;
+            }
+            if ((unsigned int)v11 > v5) {
+                v5 = v11;
+            }
+            v11 = 0;
+            continue;
+        case 47:
+            if (FindIconInString((const char *)a0)) {
+                a0 = a0 + 1;
+                while (a0 != 0 && *(char *)a0 != 47) {
+                    a0 = a0 + 1;
+                }
+                GetIconDimensions(*(float *)&v26, *(float *)&v39);
+                v28 = 1.0f - (1.0f - v26 / g_703a04_f);
+                v11 = Part_00423f00_1(v28, v26, v11);
+            } else {
+                v83 = GetCharRects(v21);
+                v70 = *(int *)(v83 + 8) - *(int *)v83;
+                v11 = v11 + ((v70 & -0x80000000) ? -v70 : v70) + 2;
+            }
+            break;
+        default:
+            v92 = GetCharRects(v21);
+            v91 = *(int *)(v92 + 8) - *(int *)v92;
+            v11 = ((ELanguageInfo *)*(int *)(g_78bc20 + 0x1e0))->GetFontKerningLength() + ((v91 & -0x80000000) ? -v91 : v91) + v11;
+        }
+    }
+    if ((unsigned int)v11 > v5) {
+        v5 = v11;
+    }
+    return v5;
 }
 
 // EFont::Display3dText(EVec3 const&, char const*, float, float, EVec4 const&, EVec2 const&, unsigned int)

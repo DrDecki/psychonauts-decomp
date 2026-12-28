@@ -13,6 +13,7 @@ struct S36 { int m[9]; };
 struct S40 { int m[10]; };
 struct S44 { int m[11]; };
 struct S48 { int m[12]; };
+struct S56 { int m[14]; };
 struct S60 { int m[15]; };
 
 // globals, named after their address
@@ -94,6 +95,7 @@ struct Unk {
     int Func_00418cb0(int, int);
     bool Func_00420920(int);
     int Func_00445a90(float, float, float, float);
+    int Func_00465290(int);
     int Func_00466d50();
     int Func_00470480(int, int);
     int Func_004709e0(int, float, unsigned char);
@@ -109,14 +111,10 @@ void Phys_DrawHitAsTri(const ECollide &, int, bool);
 void Phys_DrawShadeLine(const EVec3 &, const EVec3 &, const EVec4 &);
 int Phys_DrawShadeLine(int, int, int);
 
-class Class_0046ca80 : public Unk {
-public:
-    int Func_004709e0(int a0, float a1, unsigned char a2);
-};
-
-class Class_00470480 : public Unk {
+class Class_0046b5e0 : public Unk {
 public:
     int Func_00470480(int a0, int a1);
+    int Func_004709e0(int a0, float a1, unsigned char a2);
 };
 
 class Class_00475e50 : public Unk {
@@ -132,6 +130,11 @@ public:
 class Class_00475ea0 : public Unk {
 public:
     int Func_00475ea0(int a0, float a1);
+};
+
+class DFMath : public Unk {
+public:
+    static int FindIntersection_006948e0(const EFastSeg3 &, const EPlane &, float &, bool &);
 };
 
 class ECollide : public Unk {
@@ -163,8 +166,9 @@ public:
     int Construct(EEntity *entity);
     int onEnterCanoe(int a0);
     void GetTriangleTop(unsigned char a0);
+    int AlignToTriangleTop(int a0, int a1, float a2, float a3, float a4);
     bool PlaneAlignTop(float a0, float a1);
-    int AlignToTriangleTop(int, int, float, float, float);
+    bool PlaneAlignFace(float a0);
 
     int m_0;
     char pad4[0x16c];
@@ -527,7 +531,7 @@ void EPlayerPhysics::GetTriangleTop(unsigned char a0)
     ((V6_i *)this)->Call();
 }
 
-int Class_00470480::Func_00470480(int a0, int a1)
+int Class_0046b5e0::Func_00470480(int a0, int a1)
 {
     S44 v94;
     int v93;
@@ -575,6 +579,65 @@ int Class_00470480::Func_00470480(int a0, int a1)
     return a0;
 }
 
+// EPlayerPhysics::AlignToTriangleTop(ETri3 const&, float, float, float)
+int EPlayerPhysics::AlignToTriangleTop(int a0, int a1, float a2, float a3, float a4)
+{
+    S56 v34;
+    float v24;
+    S32 v19;
+    S60 v8;
+    float v157;
+    int v153;
+    S24 v117;
+    S12 v113;
+    S12 v94;
+    S12 v93;
+    S12 v92;
+    S12 v91;
+    S12 v83;
+    S12 v70;
+    S12 v59;
+    float v45;
+    S24 v39;
+    S12 v28;
+    float v26;
+    S12 v21;
+    S12 v11;
+    S12 v5;
+
+    *(S12 *)&v5 = *(S12 *)((int)this + 224);
+    Func_00470480((int)&v39, a1);
+    *(S12 *)&v11 = *(S12 *)((int)this + 64);
+    ((Unk *)&v11)->Func_004130b0(((Unk *)((int)this + 200))->Func_00401e80((int)&v70, a2));
+    v153 = ((Unk *)&v11)->Func_00401e20((int)&v83, (int)&v39);
+    v45 = ((EVec3 *)&v28)->Dot(*(const EVec3 *)v153);
+    if (a4 >= 0.0f) {
+        if (a4 * 2.0f < v26) {
+            v157 = KD(v26) - a4;
+            if (v45 > v157) {
+                v45 = v157;
+                goto L_470740;
+            }
+            if (v45 < a4) {
+                v45 = a4;
+                goto L_470740;
+            }
+            v45 = v45;
+            L_470740:;
+        } else {
+            v45 = v26 * 0.5f;
+        }
+    }
+    ((Unk *)&v39)->Func_00401dc0((int)&v59, Func_004135c0((int)&v91, v45, (int)&v28));
+    ((Unk *)&v59)->Func_004130b0(((Unk *)((Unk *)a1)->Func_00465290((int)&v92))->Func_00401e80((int)&v93, a2));
+    v24 = ((EVec3 *)&v5)->Dot(*(const EVec3 *)&v28);
+    ((Unk *)&v5)->Func_00401e20((int)&v21, Func_004135c0((int)&v94, (float)(K((float)(v24))), (int)&v28));
+    ((Unk *)&v21)->Func_00413310();  // EVec3::Normalize
+    ((Unk *)&v59)->Func_004130b0(((Unk *)&v21)->Func_00401e80((int)&v113, a3));
+    *(S12 *)a0 = *(S12 *)&v59;
+    return a0;
+}
+
 // EPlayerPhysics::PlaneAlignTop(float, float)
 bool EPlayerPhysics::PlaneAlignTop(float a0, float a1)
 {
@@ -584,7 +647,43 @@ bool EPlayerPhysics::PlaneAlignTop(float a0, float a1)
     return ((EPhysics *)this)->SafeSetAbsPosition((int)&v5, 3, 0);
 }
 
-int Class_0046ca80::Func_004709e0(int a0, float a1, unsigned char a2)
+// EPlayerPhysics::PlaneAlignFace(float)
+bool EPlayerPhysics::PlaneAlignFace(float a0)
+{
+    S24 v157;
+    S60 v153;
+    int v117;
+    S44 v113;
+    float v94;
+    S12 v93;
+    S12 v92;
+    S12 v91;
+    S12 v83;
+    S12 v70;
+    S12 v59;
+    S12 v45;
+    S12 v39;
+    int v28;
+    int v26;
+    S12 v21;
+    float v11;
+    unsigned char v5;
+
+    v26 = (int)this + 0x184;
+    *(S12 *)&v59 = *(S12 *)((int)this + 64);
+    v28 = (int)this + 0x174;
+    *(S12 *)&v21 = *(S12 *)v28;
+    ((Unk *)&v21)->Func_00413100(Func_004135c0((int)&v70, (v94 = ((EVec3 *)&v21)->Dot(*(const EVec3 *)((int)this + 224))), (int)this + 224));
+    ((Unk *)&v21)->Func_00413310();  // EVec3::Normalize
+    v117 = ((Unk *)&v59)->Func_00401e20((int)&v83, (int)&v21);
+    *(S12 *)&v45 = *(S12 *)&v59;
+    ((Memb<12, S12> *)&v45)->Set(*(S12 *)v117);
+    DFMath::FindIntersection_006948e0(*(const EFastSeg3 *)&v45, *(const EPlane *)v28, *(float *)&v11, *(bool *)&v5); UNUSED(ParW(1));
+    *(S12 *)&v59 = *(S12 *)((Unk *)((Unk *)&v45)->Func_00475ea0((int)&v91, v11))->Func_00401dc0((int)&v93, ((Unk *)&v21)->Func_00401e80((int)&v92, a0));
+    return ((EPhysics *)this)->SafeSetAbsPosition((int)&v59, 0, 0);
+}
+
+int Class_0046b5e0::Func_004709e0(int a0, float a1, unsigned char a2)
 {
     S36 v144;
     int v140;

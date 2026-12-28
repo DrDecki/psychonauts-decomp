@@ -11,6 +11,7 @@ extern char g_795870_c;
 extern char g_795d10_c;
 extern double g_781e98_d_a[];
 extern double g_781eb0_d;
+extern double g_795d10_d_a[];
 extern int g_781d90;
 extern int g_795868;
 
@@ -48,7 +49,7 @@ struct Unk {
     unsigned char Func_006adb20(float);
     int Func_006ade00(int);
     bool Func_006ae100(int, int);
-    int Func_006ae190();
+    void Func_006ae190();
     bool Func_006ae3b0(int);
     bool Func_006ae420(int);
     bool Func_006ae4d0(int);
@@ -60,13 +61,14 @@ int Func_006a6e10(int, int);
 int Func_006a6e30(int, int, int);
 int Func_006adac0();
 double StringDuplicateDebug(const char *);
+void StringToLower(double);
 
 class Class_00490000 : public Unk {
 public:
     int Func_006ade00(int a0);
 };
 
-class Class_006a72b0 : public Unk {
+class Class_006a71d0 : public Unk {
 public:
     int Func_006ae650(float a0);
 };
@@ -84,13 +86,16 @@ public:
 class Class_006adfb0 : public Unk {
 public:
     bool Func_006ae100(int a0, int a1);
+    void Func_006ae190();
 
     char pad0[0x8];
     int m_8;
-    char padc[0x4];
+    int m_c;
     int m_10;
-    char pad14[0x8];
+    int m_14;
+    char pad18[0x4];
     int m_1c;
+    int m_20;
 };
 
 class Class_006ae3b0 : public Unk {
@@ -376,6 +381,26 @@ bool Class_006adfb0::Func_006ae100(int a0, int a1)
     return false;
 }
 
+void Class_006adfb0::Func_006ae190()
+{
+    int v11;
+    int v5;
+
+    v5 = 0;
+    v11 = 0;
+    for (; (unsigned int)v11 < m_14; v11 = v11 + 1) {
+        if (*(int *)(m_20 + v11 * 8 + 4) != 0) {
+            if (v5 != v11) {
+                *(S8 *)(m_20 + v5 * 8) = *(S8 *)(m_20 + v11 * 8);
+                *(int *)(m_20 + v11 * 8) = 0;
+                *(int *)(m_20 + v11 * 8 + 4) = 0;
+            }
+            v5 = v5 + 1;
+        }
+    }
+    m_c = v5;
+}
+
 // EStaticFileCache::cacheAliasedFile(char const*, char const*)
 bool EStaticFileCache::cacheAliasedFile(const char *str, const char *str2)
 {
@@ -500,7 +525,29 @@ double StringDuplicateDebug(const char *str)
     return g_781e98_d_a[(int)str];
 }
 
-int Class_006a72b0::Func_006ae650(float a0)
+// StringToLower(char*)
+void StringToLower(double a0)
+{
+    float v21;
+    float v11;
+    int v5;
+
+    if (g_781eb0_d != a0) {
+        g_781eb0_d = a0;
+        v5 = 0;
+        for (; (unsigned int)v5 < 3; v5 = v5 + 1) {
+            if (g_781e98_d_a[v5] <= 0.0f) {
+                g_795d10_d_a[v5] = 0.0f;
+            } else {
+                v11 = a0 / g_781e98_d_a[v5];
+                v21 = pow(K(0.1f), v11);
+                g_795d10_d_a[v5] = v21;
+            }
+        }
+    }
+}
+
+int Class_006a71d0::Func_006ae650(float a0)
 {
     double v39;
     int v28;

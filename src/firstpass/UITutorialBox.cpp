@@ -14,6 +14,7 @@ struct S128 { int m[32]; };
 struct S256 { int m[64]; };
 
 // globals, named after their address
+extern float g_71bc74_f;
 extern int g_77ea38;
 extern int g_77ea64;
 extern int g_78bc20;
@@ -136,6 +137,42 @@ struct V32_ii {
     virtual void v31();
     virtual int Call(int);
 };
+struct V33_i {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual void v19();
+    virtual void v20();
+    virtual void v21();
+    virtual void v22();
+    virtual void v23();
+    virtual void v24();
+    virtual void v25();
+    virtual void v26();
+    virtual void v27();
+    virtual void v28();
+    virtual void v29();
+    virtual void v30();
+    virtual void v31();
+    virtual void v32();
+    virtual int Call();
+};
 struct V34_i {
     virtual void v0();
     virtual void v1();
@@ -181,7 +218,10 @@ struct Unk {
     int Func_00485280();
     int Func_004ea720();
     int Func_005061a0(float);
+    int Func_0052acf0(int);
+    float Func_0052ad60();
     int Func_0066dca0();
+    int Func_0066f4e0();
     int Func_0066f5d0();
     int Func_00670880();
     int Func_00670900();
@@ -368,6 +408,7 @@ public:
     int Handle_controls(int);
     int Render(int);
     float RenderGraphPaperBackground(int, int, int, int, int, int, int, int);
+    int ShowMessage(int, int);
 
     char pad0[0x4];
     int m_4;
@@ -401,6 +442,7 @@ public:
     int Construct();
     void Destruct();
     void ItemSelected();
+    int AddMessageBox(const char *str, unsigned int a1, int a2, bool a3);
     void Handle_controls(Input *input);
     void DeleteMessageBoxId(unsigned int a0);
     void CancelMessageBoxID(unsigned int a0);
@@ -440,15 +482,26 @@ public:
 class ETutorialBox : public Unk {
 public:
     int Construct();
+    void Init(unsigned int a0, const char *str, unsigned int a2, const char *str2, const char *str3, EScriptObject *scriptObject);
     int Render();
-    int Init(unsigned int, const char *, unsigned int, const char *, const char *, EScriptObject *);
+    int Init(int, int, int, int, int, int);
     float drawText(int, float, float, int);
 
     char pad0[0x4];
     unsigned char m_4;
-    char pad5[0xff];
+    char pad5[0xfe];
+    unsigned char m_103;
     int m_104;
-    char pad108[0x414];
+    char pad108[0x102];
+    unsigned char m_20a;
+    char pad20b[0xfe];
+    unsigned char m_309;
+    char pad30a[0x2];
+    int m_30c;
+    char pad310[0x1ff];
+    unsigned char m_50f;
+    S8 m_510;
+    float m_518;
     int m_51c;
 };
 
@@ -545,7 +598,7 @@ int ETutorialBoxManager::AddTutuorialBox(const char *str, unsigned int a1, const
         return -1;
     }
     v21 = ((Unk *)m_8)->Func_00671a70(v5);
-    ((ETutorialBox *)v21)->Init(m_c, str, a1, str2, str3, scriptObject);
+    ((ETutorialBox *)v21)->Init(m_c, (int)str, a1, (int)str2, (int)str3, (int)scriptObject);
     m_0 = v21;
     v153 = *(int *)(g_78bc20 + 0x8c64);
     if (!Bool(*(int *)v153 != 0)) {
@@ -733,6 +786,45 @@ int ETutorialBox::Construct()
     m_4 = 0;
     m_104 = 0;
     return (int)this;
+}
+
+// ETutorialBox::Init(unsigned int, char const*, unsigned int, char const*, char const*, EScriptObject*)
+void ETutorialBox::Init(unsigned int a0, const char *str, unsigned int a2, const char *str2, const char *str3, EScriptObject *scriptObject)
+{
+    S8 v26;
+    int v21;
+    int v11;
+    float v5;
+
+    if (!((EMeshEntity *)*(int *)(g_78bc20 + 0x8190))->InAction(g_77ea38) && !((EMeshEntity *)*(int *)(g_78bc20 + 0x8190))->InAction(g_77ea64)) {
+        *(unsigned char *)(g_78bc20 + 0x9034) = 1;
+    }
+    m_30c = a0;
+    (int)strncpy((char *)((int)this + 5), (const char *)str, 255);
+    m_103 = 0;
+    (int)strncpy((char *)((int)this + 0x31c), (const char *)((GameApp *)g_78bc20)->LookupLocalizedString(str), 0x1f4);
+    m_50f = 0;
+    m_51c = a2;
+    v21 = ((EListBase *)(g_78bc20 + 0x20c))->FindIndex(*(int *)(g_78bc20 + 0x83ac) - 1);
+    v11 = *(int *)(v21 + 8);
+    m_510 = *(S8 *)((Unk *)*(int *)(g_78bc20 + 0x1e0))->Func_0052acf0((int)&v26);
+    v5 = ((Unk *)*(int *)(g_78bc20 + 0x1e0))->Func_0052ad60();
+    m_518 = ((EFont *)v11)->WordWrap((const char *)((int)this + 0x31c), (float)(g_71bc74_f + v5), *(EArray<EString> *)((int)this + 0x310), *(float *)&m_510);
+    m_104 = (int)scriptObject;
+    if (str2 != 0) {
+        m_4 = 1;
+        (int)strncpy((char *)((int)this + 0x10c), (const char *)((GameApp *)g_78bc20)->LookupLocalizedString(str2), 255);
+        m_20a = 0;
+        if (str3 != 0) {
+            (int)strncpy((char *)((int)this + 0x20b), (const char *)((GameApp *)g_78bc20)->LookupLocalizedString(str3), 255);
+            m_309 = 0;
+        } else {
+            (int)strncpy((char *)((int)this + 0x20b), (const char *)((GameApp *)g_78bc20)->LookupLocalizedString("/GLZD384TO/"), 255);
+            m_309 = 0;
+        }
+        return;
+    }
+    m_4 = 0;
 }
 
 // ETutorialBox::Render()
@@ -1260,6 +1352,41 @@ void EMessageBoxManager::ItemSelected()
             ((Unk *)v11)->Func_006709e0();  // EMessageBox::ItemSelected()
         }
     }
+}
+
+// EMessageBoxManager::AddMessageBox(char const*, unsigned int, bool (*)(), bool)
+int EMessageBoxManager::AddMessageBox(const char *str, unsigned int a1, int a2, bool a3)
+{
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v5 = ((Unk *)m_4)->Func_006713f0();
+    if (v5 == 0) {
+        return -1;
+    }
+    m_c = a3;
+    v21 = *(int *)(g_78bc20 + 0x8c64);
+    if (!Bool(*(int *)v21 != 0) || (v26 = *(int *)(g_78bc20 + 0x8c64), Bool(*(int *)v26 != 0)) && (v28 = *(int *)(*(int *)(g_78bc20 + 0x8c64) + 0x1d0), Bool((int)(*(int *)(v28 + 0x100) == *(int *)(v28 + 0x15c))))) {
+                *(unsigned char *)(g_78bc20 + 0x9034) = 1;
+            }
+    if (((EMeshEntity *)*(int *)(g_78bc20 + 0x8190))->InAction(g_77ea38) || ((EMeshEntity *)*(int *)(g_78bc20 + 0x8190))->InAction(g_77ea64)) {
+        *(unsigned char *)(g_78bc20 + 0x9034) = 0;
+    }
+    v11 = ((Unk *)m_4)->Func_00671680(v5);
+    m_8 = *(int *)v11;
+    ((Unk *)v11)->Func_0066f4e0();  // EMessageBox::StartUp()
+    ((EMessageBox *)v11)->ShowMessage((int)str, a1);
+    *(int *)(v11 + 4) = a2;
+    if (!m_c && !Bool(*(int *)Slot(*(int *)(g_78bc20 + 0x8c64)) != 0)) {
+        ((V33_i *)*(int *)(g_78bc20 + 0x198))->Call();
+    }
+    if (!m_c) {
+        ((V11_ii *)*(int *)(g_78bc20 + 0x198))->Call(((V8_isii *)*(int *)(g_78bc20 + 0x198))->Call("JournalUp", 0, 0));
+    }
+    return *(int *)v11;
 }
 
 // EMessageBoxManager::Handle_controls(Input*)

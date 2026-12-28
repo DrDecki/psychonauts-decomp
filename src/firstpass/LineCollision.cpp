@@ -74,6 +74,7 @@ struct Unk {
     int Func_00413b50(int);
     int Func_00413e20(int, float);
     int Func_00418770(int, int);
+    int Func_00418840(int, int);
     int Func_00418c80(int, int, int, int);
     int Func_00418c90(int, int, int, int);
     int Func_00418ca0(int, int, int, int);
@@ -85,10 +86,13 @@ struct Unk {
     int Func_00431dc0(int, float, int);
     int Func_00431ea0(int, int, int);
     int Func_00431ea0(int, int, unsigned char);
+    int Func_00431f00();
+    int Func_00432000(int, int, int, float, float, float);
     int Func_00432000(int, int, unsigned char, float, float, float);
     int Func_00432380(int, float, int);
     int Func_00433730(int, int);
     int Func_00433730(int, unsigned char);
+    int Func_004337a0(int, int);
     void Func_004337a0(int, unsigned char);
     int Func_00433940(int, int);
     int Func_00433940(int, unsigned char);
@@ -153,15 +157,23 @@ class Class_00431500 : public Unk {
 public:
     int Func_00431dc0(int a0, float a1, int a2);
     int Func_00431ea0(int a0, int a1, unsigned char a2);
+    int Func_00432000(int a0, int a1, unsigned char a2, float a3, float a4, float a5);
     int Func_00432380(int a0, float a1, int a2);
 
     int m_0;
-    char pad4[0xc0];
+    char pad4[0xb8];
+    int m_bc;
+    char padc0[0x4];
     int m_c4;
     char padc8[0xc];
     int m_d4;
     char padd8[0x4];
     int m_dc;
+    int m_e0;
+    char pade4[0x4];
+    int m_e8;
+    int m_ec;
+    unsigned char m_f0;
 };
 
 class Class_00431a00 : public Unk {
@@ -169,22 +181,6 @@ public:
     int Func_00431a00(int a0);
 
     int m_0;
-};
-
-class Class_00432000 : public Unk {
-public:
-    int Func_00432000(int a0, int a1, unsigned char a2, float a3, float a4, float a5);
-
-    char pad0[0xbc];
-    int m_bc;
-    char padc0[0x4];
-    int m_c4;
-    char padc8[0x18];
-    int m_e0;
-    char pade4[0x4];
-    int m_e8;
-    int m_ec;
-    unsigned char m_f0;
 };
 
 class Class_00433730 : public Unk {
@@ -285,6 +281,7 @@ class ELineCollision : public Unk {
 public:
     int Construct(EEntity *entity);
     int Init(EArray<EVec3> &a0, EArray<EVec3> &a1, ETimeStyle a2, EArray<float> *a3, bool a4);
+    int SetTimes(int a0, EArray<float> *a1);
     void AddSkip(unsigned int a0);
     unsigned char IsSkipped(unsigned int a0);
     float GetT_00430620(const EHitResult &hitResult);
@@ -296,12 +293,12 @@ public:
     void RequestRender(const EMat4 &mat4);
     void RequestRenderSpline(const EVec3 &vec3, float a1, float a2, float a3);
     int ParametricToSegment(float a0, int a1, int a2);
+    void CalculateTCBTangents();
     void ParametricToInfoTCB(float a0, int a1, int a2, int a3, unsigned int *a4);
     float DistanceToParametric(float a0);
     float GetUnsmoothedNormal(int a0);
     int GetSmoothedNormal(int a0, float a1, int a2);
     float GetDistanceBetween(float a0, float a1);
-    int CalculateTCBTangents();
     int Init(int, int, int, int, int);
     int ParametricToInfoTCB(float, EVec3 *, EVec3 *, EVec3 *, unsigned int *);
     int ParametricToSegment(float, float &, unsigned int *);
@@ -321,7 +318,8 @@ public:
     int m_c8;
     char padcc[0x4];
     int m_d0;
-    char padd4[0xc];
+    char padd4[0x8];
+    int m_dc;
     int m_e0;
     char pade4[0x4];
     int m_e8;
@@ -385,6 +383,48 @@ int ELineCollision::Init(EArray<EVec3> &a0, EArray<EVec3> &a1, ETimeStyle a2, EA
     SetTimes(a2, a3);
     m_f0 = a4;
     return RecalculateBounds(0);
+}
+
+// ELineCollision::SetTimes(ETimeStyle, EArray<float>*)
+int ELineCollision::SetTimes(int a0, EArray<float> *a1)
+{
+    int v70;
+    S20 v59;
+    int v45;
+    int v39;
+    int v28;
+    S24 v26;
+    S12 v21;
+    int v11;
+    int v5;
+
+    switch (a0) {
+    default:
+        a0 = 2;
+    case 2:
+        ((Unk *)((int)this + 224))->Func_004337a0((unsigned int)m_bc >> 5 & 0x7ffffff, 1);
+        v5 = 0;
+        for (; (unsigned int)v5 < ((unsigned int)m_e0 >> 5 & 0x7ffffff); v5 = v5 + 1) {
+            ((float *)m_e8)[v5] = (float)(unsigned int)v5;
+        }
+        break;
+    case 3:
+        ((Unk *)((int)this + 224))->Func_004337a0((unsigned int)m_bc >> 5 & 0x7ffffff, 1);
+        *(float *)((K(0) << 2) + m_e8) = 0.0f;
+        v11 = 1;
+        for (; (unsigned int)v11 < ((unsigned int)m_e0 >> 5 & 0x7ffffff); v11 = v11 + 1) {
+            v28 = m_e8 + v11 * 4 + -4;
+            v39 = (v11 - 1) * 12 + m_c4;
+            v45 = v11 * 12 + m_c4;
+            v70 = m_e8 + v11 * 4;
+            *(float *)v70 = ((Unk *)((Unk *)v45)->Func_00401e20((int)&v21, v39))->Func_004134e0() + *(float *)v28;  // EVec3::Length
+        }
+        break;
+    case 1:
+        Func_0041f450((int)a1, (int)this + 224);
+    }
+    m_ec = a0;
+    return ((Unk *)((int)this + 212))->Func_00422920();
 }
 
 int Class_004304e0::Func_004304e0()
@@ -1000,13 +1040,33 @@ int Class_00431500::Func_00431dc0(int a0, float a1, int a2)
 int Class_00431500::Func_00431ea0(int a0, int a1, unsigned char a2)
 {
     if (!((unsigned int)m_d4 >> 5 & 0x7ffffff)) {
-        ((ELineCollision *)this)->CalculateTCBTangents();
+        Func_00431f00();  // ELineCollision::CalculateTCBTangents() const
     }
     *(S12 *)a0 = *(S12 *)(m_dc + ((int)!a2 + a1 * 2) * 12);
     return a0;
 }
 
-int Class_00432000::Func_00432000(int a0, int a1, unsigned char a2, float a3, float a4, float a5)
+// ELineCollision::CalculateTCBTangents() const
+void ELineCollision::CalculateTCBTangents()
+{
+    int v39;
+    int v28;
+    S12 v26;
+    S12 v21;
+    S12 v11;
+    int v5;
+
+    ((Unk *)((int)this + 212))->Func_00418840(((unsigned int)m_bc >> 5 & 0x7ffffff) << 1, 0);
+    v5 = 0;
+    for (; (unsigned int)v5 < ((unsigned int)m_bc >> 5 & 0x7ffffff); v5 = v5 + 1) {
+        v28 = (v5 << 1) * 12 + m_dc;
+        *(S12 *)v28 = *(S12 *)Func_00432000((int)&v11, v5, 1, 0.0f, 0.0f, 0.0f);
+        v39 = (v5 * 2 + 1) * 12 + m_dc;
+        *(S12 *)v39 = *(S12 *)Func_00432000((int)&v21, v5, 0, 0.0f, 0.0f, 0.0f);
+    }
+}
+
+int Class_00431500::Func_00432000(int a0, int a1, unsigned char a2, float a3, float a4, float a5)
 {
     S12 v19;
     float v8;

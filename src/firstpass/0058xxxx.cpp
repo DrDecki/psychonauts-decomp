@@ -21,11 +21,26 @@ __declspec(align(16)) struct A64 { int m[16]; };
 // globals, named after their address
 extern char g_78cfa4_c;
 extern char g_795870_c;
+extern int g_77e930;
+extern int g_77ea50;
+extern int g_77ea54;
+extern int g_77ea58;
+extern int g_77ea5c;
+extern int g_77ea60;
+extern int g_77ea64;
+extern int g_77ea68;
+extern int g_77ea74;
+extern int g_77ea7c;
+extern int g_77ea80;
+extern int g_77ea84;
 extern int g_77ecfc;
+extern int g_78bb10;
 extern int g_78bc20;
+extern int g_78cbcc;
 extern int g_78cfb4;
 extern int g_795868;
 extern unsigned char g_780b00_b;
+extern unsigned char g_78cbd0_b;
 
 // virtual functions of classes that are not known yet, the number is the slot in the vtable
 struct V0_ii {
@@ -42,6 +57,35 @@ struct V5_if {
     virtual void v3();
     virtual void v4();
     virtual int Call(float);
+};
+struct V11_iiii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual int Call(int, int, int);
+};
+struct V12_iiii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual int Call(int, int, int);
 };
 
 extern "C" __declspec(dllimport) int __stdcall TlsGetValue(int);
@@ -64,6 +108,7 @@ struct Unk {
     int Func_00531a40(int);
     int Func_00581100(int);
     void Func_00581c30(int, unsigned char);
+    int Func_005e9800();
     int Func_006927c0(int);
     int Func_0069ba90(int);
     int Func_0069bb70(int);
@@ -78,10 +123,12 @@ bool Func_00584210(int, int, int, int);
 int Func_00584520(int);
 int Func_005846f0(int);
 int Func_00584b70(int);
+int Func_00585010(int);
 int Func_005854d0(int);
 int Func_00585b80(int);
 int Func_00585d70(int);
 int Func_005861e0(int);
+int Func_005865d0(int);
 int Func_00586800(int);
 int Func_00586970(int);
 int Func_00586c70(int);
@@ -98,6 +145,7 @@ int Func_00589b70(int);
 int Func_00589ed0(int);
 int Func_0058a090(int);
 void Func_0058a4d0();
+bool Func_0058a4e0(unsigned char);
 int Func_0058d680(int);
 void Func_0058f480();
 int Func_0058ff20(int);
@@ -108,6 +156,7 @@ float Func_006af380(int, int);
 int Func_006af5c0(int);
 int Func_006af600(int, float);
 int Func_006af650(int, bool);
+int Func_006af6a0(int, int);
 int Func_006afb00(int, int);
 int Func_006aff60(int, int, int);
 int Lua_GetFrameInfo(lua_State *);
@@ -144,6 +193,11 @@ public:
     bool AddString(const char *);
 };
 
+class EBubbleControlHandler : public Unk {
+public:
+    int ResetCamera();
+};
+
 class ECamera : public Unk {
 public:
     static int ClearCollisionHistory();
@@ -152,6 +206,11 @@ public:
 class ECollisionManager : public Unk {
 public:
     int MultiCheckCollision(ECollide &);
+};
+
+class EControlHandler : public Unk {
+public:
+    static bool DontRunControls(int);
 };
 
 class EDomain : public Unk {
@@ -166,14 +225,31 @@ public:
     bool AttachScript(const char *, int, int, int, int, int);
 };
 
+class EInvisibilityEntity : public Unk {
+public:
+    int EndInvisibility();
+};
+
 class ELineCollision : public Unk {
 public:
     float GetT_00430690(unsigned int, float);
 };
 
+class EMeshEntity : public Unk {
+public:
+    float GetCurInvisibility();
+    float GetIdealInvisibility();
+    static bool InActions(int, int, int, int, int, int, int, int, int, int, int, int, int);
+    int SetIdealInvisibility(float);
+    bool SetNewAction(const char *, int);
+    bool SetNewActionEx_00440b30(int, int, int, int);
+    int removeAllSkelAnimsWithPriority(int, float);
+};
+
 class ENavMesh : public Unk {
 public:
     bool ConnectNavLinks(int, int, int);
+    bool DeregisterObject(EEntity *, int, int);
     bool DisconnectNavLink(ENavLink *);
     int FindNavLink(const char *);
     bool IsReachable_0045e850(ENavQuery *);
@@ -193,6 +269,7 @@ public:
     void SetNavGroup(unsigned int a0);
     static int DoCubeGravity(const EBox3 &, float);
     int GetCollisionType();
+    int GetOwnerME();
     int SetBase(int, int);
     int SetCollision(const ESphere *, int);
     int SetFlag(int, int);
@@ -203,6 +280,11 @@ public:
     int m_90;
     char pad94[0x10];
     int m_a4;
+};
+
+class EPsiBlastManager : public Unk {
+public:
+    int StandDown();
 };
 
 class EQuat : public Unk {
@@ -223,6 +305,7 @@ public:
 
 class EScriptObject : public Unk {
 public:
+    static unsigned char CallMethodf(int, const char *, int);
     int GetMeshEntity();
     unsigned char SetTableValue_005cb4d0(const char *, float);
 };
@@ -240,6 +323,12 @@ public:
 class EmitterData : public Unk {
 public:
     int Construct();
+};
+
+class GameApp : public Unk {
+public:
+    int GetControlHandlerType();
+    unsigned char SetControlHandler(CONTROL_HANDLER_TYPE, void *);
 };
 
 class SingletonDFConsole : public Unk {
@@ -765,6 +854,145 @@ int Func_00584b70(int a0)
     }
 }
 
+// GetPathInfo_impl
+int Func_00585010(int a0)
+{
+    int v163;
+    int v127;
+    int v123;
+    S48 v88;
+    int v52;
+    S12 v216;
+    int v212;
+    S40 v189;
+    int v185;
+    S24 v181;
+    int v137;
+    S12 v133;
+    int v31;
+    S32 v25;
+    int v12;
+    int v7;
+    int v236;
+    S12 v232;
+    S12 v227;
+    S12 v223;
+    S12 v198;
+    S12 v194;
+    S12 v190;
+    S12 v148;
+    S12 v144;
+    S12 v140;
+    int v106;
+    int v102;
+    int v96;
+    S12 v85;
+    S36 v80;
+    int v43;
+    int v38;
+    int v34;
+    float v24;
+    S60 v19;
+    int v8;
+    int v157;
+    int v153;
+    S24 v117;
+    int v113;
+    S20 v94;
+    S12 v93;
+    int v92;
+    int v91;
+    unsigned char v83;
+    int v70;
+    int v59;
+    float v45;
+    float v39;
+    float v28;
+    unsigned char v26;
+    unsigned char v21;
+    int v11;
+    int v5;
+
+    v11 = Func_006aef20(a0);  // lua_gettop
+    if (!_lh_checkArgs((lua_State *)a0, 1, 2)) {
+        return 0;
+    }
+    v59 = Lua_LSOToEntity(a0, 1, 0, 0);
+    if (v59 == 0) {
+        return 0;
+    }
+    if (v11 >= 2) {
+        if (Lua_ToNumberStrict(a0, 2, 1) != 0.0f) {
+            v127 = 1;
+        } else {
+            v127 = 0;
+        }
+        v163 = v127;
+    } else {
+        v163 = 0;
+    }
+    v26 = (unsigned char)v163;
+    v236 = *(int *)(g_78bc20 + 0x1cc);
+    v7 = *(int *)v236;
+    v91 = *(int *)(v7 + 0x168);
+    v83 = 0;
+    v21 = 0;
+    v92 = 0;
+    v70 = 255;
+    v28 = 0.0f;
+    v39 = 0.0f;
+    v45 = 0.0f;
+    v12 = *(int *)(v59 + 16);
+    v70 = *(int *)(v12 + 140) & 255;
+    v5 = (unsigned int)*(int *)(v12 + 140) >> 8 & 0xffff;
+    if (v70 != 255 && g_780b00_b && !v26) {
+        Func_006af6a0(a0, v70);  // lua_pushuint
+        Func_006af6a0(a0, v5);  // lua_pushuint
+        return 2;
+    } else {
+        ((Unk *)&v102)->Func_004156d0(0);
+        v113 = v59;
+        v102 = v59;
+        v24 = 1e-05f;
+        v34 = 1;
+        v43 = v43 | 8;
+        v31 = *(int *)(v59 + 16);
+        *(S12 *)&v93 = *(S12 *)(v31 + 224);
+        v137 = *(int *)(v59 + 16);
+        *(S12 *)&v140 = *(S12 *)(v137 + 64);
+        v185 = *(int *)(v59 + 16);
+        *(S12 *)&v190 = *(S12 *)(v185 + 64);
+        ((Unk *)&v102)->Func_0040da60(((Unk *)&v190)->Func_00401dc0((int)&v198, Func_004135c0((int)&v194, 1e+01f, (int)&v93)), ((Unk *)&v140)->Func_00401e20((int)&v148, Func_004135c0((int)&v144, 2e+03f, (int)&v93)));
+        while (v113 != 0 && v113 != v92) {
+            v83 = ((EDomain *)v91)->CheckForCollision(*(ECollide *)&v102);
+            if (v83) {
+                if (v113 != 0 && (v212 = *(int *)(g_78bc20 + 0x8188), v113 != v212)) {
+                        v52 = *(int *)(v59 + 16);
+                        *(S12 *)&v223 = *(S12 *)(v52 + 64);
+                        ((Unk *)&v102)->Func_0040da60((int)&v80, ((Unk *)&v223)->Func_00401e20((int)&v232, Func_004135c0((int)&v227, 2e+03f, (int)&v93)));
+                        v96 = v113;
+                        v92 = v113;
+                } else {
+                    v92 = *(int *)(g_78bc20 + 0x8188);
+                }
+            } else {
+                v113 = 0;
+            }
+        }
+        if (v83) {
+            if (v92 == 0 || (v123 = *(int *)(g_78bc20 + 0x8188), v92 == v123)) {
+                    v106 = Elem<12, 20>(*(int *)(*(int *)(v153 + 24) + 128), v8);
+                    v70 = *(int *)(v106 + 16) & 255;
+                    v5 = (unsigned int)*(int *)(v106 + 16) >> 8 & 0x7fffff;
+                    Func_006af6a0(a0, v70);  // lua_pushuint
+                    Func_006af6a0(a0, v5);  // lua_pushuint
+                    return 2;
+            }
+        }
+    }
+    return 0;
+}
+
 // SlerpVectors_impl
 int Func_005854d0(int a0)
 {
@@ -1058,6 +1286,79 @@ int Func_005861e0(int a0)
             ((EScriptObject *)v133)->SetTableValue_005cb4d0("navRadius", v11);
         }
     }
+    return 0;
+}
+
+// DeregisterNavObstacle_impl
+int Func_005865d0(int a0)
+{
+    int v106;
+    int v102;
+    int v96;
+    int v85;
+    int v80;
+    int v43;
+    int v38;
+    int v34;
+    int v24;
+    int v19;
+    int v8;
+    int v157;
+    int v153;
+    int v117;
+    int v113;
+    int v94;
+    int v93;
+    int v92;
+    int v91;
+    int v83;
+    float v70;
+    float v59;
+    float v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v5 = Func_006aef20(a0);  // lua_gettop
+    if (!_lh_checkArgs((lua_State *)a0, 1, 1)) {
+        return 0;
+    }
+    v21 = Lua_LSOToEntity(a0, 1, 0, 0);
+    if (v21 == 0) {
+        return 0;
+    }
+    v92 = *(int *)(v21 + 16);
+    v26 = *(int *)(v92 + 140) & 255;
+    v11 = (unsigned int)*(int *)(v92 + 140) >> 8 & 0xffff;
+    if (v26 != 255) {
+        v93 = *(int *)(g_78bc20 + 0x1cc);
+        v28 = *(int *)v93;
+        v45 = 0.0f;
+        v59 = 0.0f;
+        v70 = 0.0f;
+        v39 = ((EScene *)v28)->GetNavMesh();
+        v94 = *(int *)(v21 + 16);
+        v113 = *(int *)(v94 + 92);
+        if (v113 == 0 || (v117 = *(int *)(v21 + 16), v153 = *(int *)(v117 + 92), v157 = *(int *)(v153 + 80), v8 = *(int *)(g_78bc20 + 0x8188), v157 == v8)) {
+            v83 = ((EScene *)v28)->GetNavMesh();
+            ((ENavMesh *)v83)->DeregisterObject((EEntity *)v21, v26, v11);
+            } else {
+        v19 = *(int *)(v21 + 16);
+        v24 = *(int *)(v19 + 92);
+        if (((EPhysics *)v24)->GetOwnerME() && (v80 = *(int *)((v43 = ((EPhysics *)(v38 = *(int *)((v34 = *(int *)(v21 + 16), v34) + 92), v38))->GetOwnerME(), v43) + 168), v80) != 0) {
+            v96 = *(int *)((v85 = *(int *)(v21 + 16), v85) + 92);
+            v102 = ((EPhysics *)v96)->GetOwnerME();
+            v106 = *(int *)(v102 + 168);
+            v91 = *(int *)(v106 + 52);
+            if (v91 != 0) {
+                ((ENavMesh *)v91)->DeregisterObject((EEntity *)v21, v26, v11);
+            }
+        } }
+    }
+    L_586798:;
     return 0;
 }
 
@@ -1995,6 +2296,123 @@ int Func_0058a090(int a0)
 
 void Func_0058a4d0()
 {
+}
+
+bool Func_0058a4e0(unsigned char a0)
+{
+    int v85;
+    S16 v80;
+    int v43;
+    unsigned char v38;
+    int v34;
+    int v24;
+    int v19;
+    int v8;
+    S16 v157;
+    int v153;
+    unsigned char v117;
+    int v113;
+    int v94;
+    S32 v93;
+    int v92;
+    unsigned char v91;
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    unsigned char v11;
+    int v5;
+
+    v5 = *(int *)(g_78bc20 + 0x818c);
+    v26 = *(int *)(v5 + 0x118);
+    v11 = (int)(g_78bb10 > 0);
+    ((EPsiBlastManager *)*(int *)(g_78bc20 + 0x81a4))->StandDown();
+    if ((((EMeshEntity *)v5)->GetCurInvisibility() > 0.0f || ((EMeshEntity *)v5)->GetIdealInvisibility() > 0.0f) && (((EMeshEntity *)v5)->GetCurInvisibility() < 1.0f || a0)) {
+        ((EMeshEntity *)v5)->SetIdealInvisibility(0.0f);
+        ((EInvisibilityEntity *)*(int *)(g_78bc20 + 0x8198))->EndInvisibility();
+    }
+    if (((GameApp *)g_78bc20)->GetControlHandlerType() == 8) {
+        ((GameApp *)g_78bc20)->SetControlHandler((CONTROL_HANDLER_TYPE)0, 0);
+        if (a0) {
+            v45 = *(int *)(g_78bc20 + 0x8240);
+            v59 = ((int *)(v45 + 0x230))[*(int *)(v45 + 0x240)];
+            ((ETelekinesisEntity *)v59)->SetState((TKState)0);
+        }
+    } else {
+        if (((GameApp *)g_78bc20)->GetControlHandlerType() == 1) {
+            *(unsigned char *)(v26 + 0x17d) = 1;
+            ((EMeshEntity *)v26)->SetNewAction("Close", 1);
+            if (*(int *)(g_78bc20 + 0x198) != 0) {
+                ((V12_iiii *)*(int *)(g_78bc20 + 0x198))->Call(*(int *)(g_78bc20 + 0x83f0), 0, 0);
+                ((V11_iiii *)*(int *)(g_78bc20 + 0x198))->Call(*(int *)(g_78bc20 + 0x83e8), 0, 0);
+            }
+            ((EBubbleControlHandler *)*(int *)(g_78bc20 + 0x823c))->ResetCamera();
+            ((GameApp *)g_78bc20)->SetControlHandler((CONTROL_HANDLER_TYPE)0, 0);
+        } else {
+            if (((GameApp *)g_78bc20)->GetControlHandlerType() == 3) {
+                if (a0 || (v92 = *(int *)(v5 + 16), v83 = K(7) >> 5, v70 = 1 << (K(7) & 31), v91 = (int)((((int *)(v92 + 148))[v83] & v70) != 0), v91)) {
+                    ((Unk *)v5)->Func_00445e40(7);
+                    ((Unk *)v5)->Func_00445e40(8);
+                    v28 = *(int *)(g_78bc20 + 0x8190);
+                    ((EMeshEntity *)v28)->SetNewActionEx_00440b30(g_77ea54, 0, 1, 0);
+                ((GameApp *)g_78bc20)->SetControlHandler((CONTROL_HANDLER_TYPE)0, 0); } else {
+                v153 = *(int *)(v5 + 16);
+                v113 = K(8) >> 5;
+                v94 = 1 << (K(8) & 31);
+                v117 = (int)((((int *)(v153 + 148))[v113] & v94) != 0);
+                if (!v117) {
+                    ((Unk *)v5)->Func_00445e40(7);
+                    ((GameApp *)g_78bc20)->SetControlHandler((CONTROL_HANDLER_TYPE)0, 0);
+                }
+                } L_58a7b0:;
+                v8 = *(int *)(v5 + 16);
+                if (!Bool((int)((K(8) & *(int *)(v8 + 84)) != 0))) {
+                    v19 = *(int *)(v5 + 16);
+                    ((EPhysics *)v19)->SetFlag(8, 1);
+                    ((GameApp *)g_78bc20)->SetControlHandler((CONTROL_HANDLER_TYPE)0, 0);
+                }
+            }
+        }
+    }
+    v43 = *(int *)(v5 + 16);
+    v34 = K(14) >> 5;
+    v24 = 1 << (K(14) & 31);
+    v38 = (int)((((int *)(v43 + 148))[v34] & v24) != 0);
+    if (v38) {
+        ((Unk *)v5)->Func_00445e40(14);
+        ((EMeshEntity *)v5)->SetNewActionEx_00440b30(g_77e930, 0, 1, 0);
+        v39 = *(int *)(g_78bc20 + 0x8190);
+        ((EMeshEntity *)v39)->removeAllSkelAnimsWithPriority(0, 0.1f);
+        ((EMeshEntity *)v39)->SetNewAction("Close Psi Float", 1);
+        *(unsigned char *)(v39 + 0x17d) = 1;
+        if (*(int *)(g_78bc20 + 0x198) != 0) {
+            ((V12_iiii *)*(int *)(g_78bc20 + 0x198))->Call(*(int *)(g_78bc20 + 0x83f0), 0, 0);
+            ((V11_iiii *)*(int *)(g_78bc20 + 0x198))->Call(*(int *)(g_78bc20 + 0x83e8), 0, 0);
+        }
+        ((GameApp *)g_78bc20)->SetControlHandler((CONTROL_HANDLER_TYPE)0, 0);
+    }
+    if (!EMeshEntity::InActions(v26, g_77ea5c, g_77ea54, g_77ea58, g_77ea68, g_77ea64, g_77ea60, g_77ea74, g_77ea7c, g_77ea80, g_77ea84, g_77ea50, 0)) {
+        ((EMeshEntity *)v26)->SetNewActionEx_00440b30(g_77ea54, 0, 1, 0);
+    }
+    v21 = 0;
+    if (!g_78cbd0_b && g_78cbcc != 0) {
+    __asm mov v21, esp
+    __asm mov esp, g_78cbcc
+        g_78cbd0_b = 1;
+    }
+    v85 = *(int *)(v5 + 12);
+    EScriptObject::CallMethodf(v85, "stopMelee", 0);
+    ((Unk *)*(int *)(g_78bc20 + 0x8194))->Func_005e9800();
+    if (v21 != 0) {
+    __asm mov esp, v21
+        v21 = 0;
+        g_78cbd0_b = 0;
+    }
+    return EControlHandler::DontRunControls(v11);
 }
 
 // CreateTKClaw_impl

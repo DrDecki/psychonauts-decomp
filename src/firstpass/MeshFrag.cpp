@@ -12,10 +12,26 @@ struct S13104 { int m[3276]; };
 
 __declspec(align(16)) struct A64 { int m[16]; };
 
+struct NC_00448810_36 {
+    NC_00448810_36();
+    void *operator new[](size_t size) { return _aligned_malloc(size, 16); }
+    void *operator new[](size_t size, Heap *heap) { return (void *)heap->Func_00408ca0(size, 0); }
+    char m[36];
+};
+
+struct NV2_24 {
+    NV2_24() {}
+    void *operator new[](size_t size) { return _aligned_malloc(size, 16); }
+    void *operator new[](size_t size, Heap *heap) { return (void *)heap->Func_00408ca0(size, 0); }
+    Vec0 v0;
+    Vec0 v1;
+};
+
 // globals, named after their address
 extern S12 g_7952b8_v3;
 extern S16 g_791508_v4;
 extern S24 g_783770_x;
+extern S8 g_7952b0_v2;
 extern char g_7035fc_c;
 extern char g_7048a0_c;
 extern char g_7836d0_c;
@@ -29,6 +45,7 @@ extern char g_7933e0_c;
 extern char g_7952b0_c;
 extern char g_7952c4_c;
 extern char g_7952e0_c;
+extern char g_795870_c;
 extern float g_7046d0_f;
 extern float g_7046d8_f;
 extern float g_7046ec_f;
@@ -41,7 +58,9 @@ extern float g_7952bc_f;
 extern float g_7952c0_f;
 extern int g_7835cc_a[];
 extern int g_7835f0_a[];
+extern int g_783614_a[];
 extern int g_783638_a[];
+extern int g_78365c_a[];
 extern int g_783680_a[];
 extern int g_783788;
 extern int g_783794;
@@ -52,6 +71,7 @@ extern int g_7837a8;
 extern int g_7837b0;
 extern int g_7837b4;
 extern int g_7837c4;
+extern int g_7837cc;
 extern int g_7837d4;
 extern int g_78382c;
 extern int g_783830;
@@ -73,11 +93,13 @@ extern int g_7839d4_a[];
 extern int g_783a24;
 extern int g_783a28;
 extern int g_78bc20;
+extern int g_795868;
 extern unsigned char g_7837b8_b;
 extern unsigned char g_7837c8_b;
 extern unsigned char g_7837c9_b;
 extern unsigned char g_7837d0_b;
 extern unsigned char g_7837d8_b;
+extern unsigned char g_7837fc_b;
 extern unsigned char g_783a2c_b;
 extern unsigned char g_783a2d_b;
 extern unsigned char g_783a2e_b;
@@ -120,13 +142,18 @@ struct V29_ii {
     virtual int Call(int);
 };
 
+extern "C" __declspec(dllimport) int __stdcall TlsGetValue(int);
+
 // member functions of any class
 struct Unk {
     int Func_00401dc0(int, int);
     int Func_00401e20(int, int);
     int Func_00401e80(int, float);
     int Func_004021c0();
+    int Func_00408d40(int);
+    int Func_00408db0();
     int Func_004130b0(int);
+    float Func_00413310();
     float Func_00413530();
     int Func_004136d0(int, int);
     int Func_004137f0(int, int);
@@ -163,6 +190,7 @@ struct Unk {
     int Func_0044e340();
     int Func_0044e480();
     int Func_0044edf0(int);
+    int Func_0044ee60(int);
     void Func_0044f020();
     void Func_004524d0();
     int Func_00452730();
@@ -193,6 +221,7 @@ float Func_00401640(float, float);
 float Func_00401850(int, int);
 int Func_00406bb0(int);
 int Func_00406bd0(int);
+int Func_004135c0(int, float, int);
 int Func_00691e00(int, int);
 int Func_00691f40(int, int);
 int Func_006ed06e(int, int, int);
@@ -240,16 +269,7 @@ public:
     int m_70;
 };
 
-class Class_00448810 : public Unk {
-public:
-    int Func_00448810();
-
-    float m_0;
-    float m_4;
-    float m_8;
-};
-
-class Class_0044bb70 : public Unk {
+class Class_00447ea0 : public Unk {
 public:
     int Func_0044d800(int a0);
 
@@ -260,6 +280,15 @@ public:
     int m_64;
     char pad68[0x8];
     int m_70;
+};
+
+class Class_00448810 : public Unk {
+public:
+    int Func_00448810();
+
+    float m_0;
+    float m_4;
+    float m_8;
 };
 
 class Class_0044d8f0 : public Unk {
@@ -436,6 +465,7 @@ public:
     int GetInvInclusiveTrans();
     int GetJointFromID(int);
     unsigned char GetLODForCamera(ECamera *);
+    int getBlendWeights(const float **);
 };
 
 class EMeshAnimInfo : public Unk {
@@ -482,9 +512,13 @@ public:
     void SetBaseTexture(unsigned int a0, unsigned int a1, bool a2);
     int GetTexturePlayMode();
     void SetTexturePlayMode(ANIMTEXMODE a0, float a1, int a2);
+    int bindVertsToJoints(VERTEX_NOTEX_NORM *vERTEX_NOTEX_NORM, VERTEX_STREAM_BASIS *vERTEX_STREAM_BASIS);
+    int blendVerts();
     void RenderConstantColor(const EVec4 &vec4, CONSTANTCOLORMODE a1);
     void RenderZBufferOnly();
+    void RenderStencilOnly(STENCILONLYMODE a0);
     void RenderVolumeFog(VOLUMEFOGMODE a0);
+    void RenderDistortion(unsigned int a0, STENCILMODE a1, unsigned char a2);
     void RenderCoyote();
     void RenderBasic(bool a0, unsigned int a1);
     void InvalidateCachedPositions();
@@ -532,7 +566,7 @@ public:
     int RenderConstantColor(int, int);
     int RenderDistortion(int, int, int);
     int RenderInlineDistortion(int);
-    int RenderStencilOnly(STENCILONLYMODE);
+    int RenderStencilOnly(int);
     bool SoftwareBindSingleVert(unsigned int, VERTEX_NOTEX_NORM *, VERTEX_STREAM_BASIS *);
     int addPostModulationPass(int);
     int addPreModulationPass(int);
@@ -629,6 +663,7 @@ public:
     unsigned char RenderVisibilityTestBox(int, int, int);
     int SetHWSkinningConstants(unsigned int);
     int SetMonitorChannelDimensions(int, unsigned int);
+    int SetShaderColor1Tex(int, int, int, int, int, int);
     int SetShaderColorBlit(const EVec2 &, const EVec2 &, const EVec2 &, const EVec4 &);
     int SetShaderConstantColor(int, int, int);
     int SetShaderVolumeFog(const ESphere &);
@@ -766,7 +801,7 @@ int EMeshFragManager::DrawMeshEntityStencilOnly(EMeshEntity *meshEntity, STENCIL
         }
         if (*(int *)(v26 + 28) == *(int *)(g_78bc20 + 0x190)) {
             *(int *)(v26 + 24) = (int)meshEntity;
-            ((EMeshFrag *)v26)->RenderStencilOnly(a1);
+            ((EMeshFrag *)v26)->RenderStencilOnly((int)a1);
         }
     }
     return ((ERenderProfileZone *)&v11)->Destruct();
@@ -1150,6 +1185,138 @@ void EMeshFrag::SetTexturePlayMode(ANIMTEXMODE a0, float a1, int a2)
     }
 }
 
+// EMeshFrag::bindVertsToJoints(VERTEX_NOTEX_NORM*, VERTEX_STREAM_BASIS*)
+int EMeshFrag::bindVertsToJoints(VERTEX_NOTEX_NORM *vERTEX_NOTEX_NORM, VERTEX_STREAM_BASIS *vERTEX_STREAM_BASIS)
+{
+    int v38;
+    int v34;
+    S12 v24;
+    S12 v19;
+    S12 v8;
+    S12 v157;
+    A64 v153;
+    int v117;
+    int v113;
+    float v94;
+    int v93;
+    unsigned char v92;
+    int v91;
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    S12 v5;
+
+    ((Unk *)&v5)->Func_00408d40((int)Enum(CurHeap()));
+    if (vERTEX_NOTEX_NORM != 0) {
+        v11 = (int)vERTEX_NOTEX_NORM;
+    } else {
+        v11 = *(int *)(*(int *)(m_10 + 156) + 16);
+    }
+    v21 = v11;
+    if (vERTEX_STREAM_BASIS != 0) {
+        v26 = (int)vERTEX_STREAM_BASIS;
+    } else {
+        v26 = *(int *)(*(int *)(m_10 + 156) + 20);
+    }
+    v28 = v26;
+    if (!HasActiveAnims()) {
+        v39 = v21;
+        v45 = v28;
+    } else {
+        v39 = (int)new ((Heap *)CurHeap()) NV2_24[*(unsigned short *)(m_10 + 32)];
+        v45 = (int)new ((Heap *)CurHeap()) NC_00448810_36[*(unsigned short *)(m_10 + 32)];
+        v59 = *(int *)(*(int *)(m_10 + 156) + 24);
+        v70 = v39;
+        v83 = v45;
+        if (!*(unsigned char *)(g_78bc20 + 81) && !*(unsigned char *)(g_78bc20 + 77)) {
+            v91 = 0;
+        } else {
+            v91 = 1;
+        }
+        v92 = (unsigned char)v91;
+        v93 = 0;
+        for (; v93 < *(unsigned short *)(m_10 + 32); v93 = v93 + 1) {
+            v94 = *(float *)(v59 + 4);
+            v113 = (unsigned int)(*(int *)v59 & 0xff0000) >> 16;
+            v117 = (unsigned int)(*(int *)v59 & 0xff00) >> 8;
+            memcpy((void *)&v153, (void *)&g_7933e0_c, 64);
+            ((Unk *)&v153)->Func_00454780(((int *)*(int *)(m_64 + 24))[v113] + 64, ((int *)*(int *)(m_64 + 24))[v117] + 64, v94);
+            *(S12 *)v70 = *(S12 *)((Unk *)&v153)->Func_004136d0((int)&v157, v21);  // EMat4::TransformPoint
+            *(S12 *)(v70 + 12) = *(S12 *)((Unk *)&v153)->Func_004137f0((int)&v8, v21 + 12);
+            ((Unk *)(v70 + 12))->Func_00413310();  // EVec3::Normalize
+            if (v28 != 0 && v92) {
+                *(S12 *)v83 = *(S12 *)((Unk *)&v153)->Func_004137f0((int)&v19, v28);
+                ((Unk *)v83)->Func_00413310();  // EVec3::Normalize
+                *(S12 *)(v83 + 12) = *(S12 *)((Unk *)&v153)->Func_004137f0((int)&v24, v28 + 12);
+                ((Unk *)(v83 + 12))->Func_00413310();  // EVec3::Normalize
+                v83 = v83 + 36;
+                v28 = v28 + 36;
+            }
+            v70 = v70 + 24;
+            v21 = v21 + 24;
+            v59 = v59 + 8;
+        }
+        if (v28 != 0 && !v92) {
+            Func_006ed156(v83, v28, *(unsigned short *)(m_10 + 32) * 36);  // msvcr90.dll!memcpy
+        }
+    }
+    v34 = 0;
+    if (*(int *)(m_10 + 8) != 0) {
+        v34 = ((ERenderer *)*(int *)(g_78bc20 + 0x194))->LockVertexBuffer(*(int *)(m_10 + 8), *(unsigned short *)(m_10 + 32), 0, 1);
+        if (v34 == 0) {
+            return ((Unk *)&v5)->Func_00408db0();
+        }
+    } else {
+        if (m_20 != 0) {
+            v34 = ((ERenderer *)*(int *)(g_78bc20 + 0x194))->LockVertexBuffer(m_20, *(unsigned short *)(m_10 + 32), 0, 0);
+            if (v34 == 0) {
+                return ((Unk *)&v5)->Func_00408db0();
+            }
+        } else {
+            return ((Unk *)&v5)->Func_00408db0();
+        }
+    }
+    Func_006ed156(v34, v39, *(unsigned short *)(m_10 + 32) * 24);  // msvcr90.dll!memcpy
+    if (*(int *)(m_10 + 8) != 0) {
+        ((ERenderer *)*(int *)(g_78bc20 + 0x194))->UnlockVertexBuffer(*(int *)(m_10 + 8));
+    } else {
+        ((ERenderer *)*(int *)(g_78bc20 + 0x194))->UnlockVertexBuffer(m_20);
+    }
+    if (v28 != 0) {
+        v38 = 0;
+        if (*(int *)(m_10 + 24) != 0) {
+            v38 = ((ERenderer *)*(int *)(g_78bc20 + 0x194))->LockVertexBuffer(*(int *)(m_10 + 24), *(unsigned short *)(m_10 + 32), 0, 1);
+            if (v38 == 0) {
+                return ((Unk *)&v5)->Func_00408db0();
+            }
+        } else {
+            if (m_24 != 0) {
+                v38 = ((ERenderer *)*(int *)(g_78bc20 + 0x194))->LockVertexBuffer(m_24, *(unsigned short *)(m_10 + 32), 0, 0);
+                if (v38 == 0) {
+                    return ((Unk *)&v5)->Func_00408db0();
+                }
+            } else {
+                return ((Unk *)&v5)->Func_00408db0();
+            }
+        }
+        Func_006ed156(v38, v45, *(unsigned short *)(m_10 + 32) * 36);  // msvcr90.dll!memcpy
+        if (*(int *)(m_10 + 24) != 0) {
+            ((ERenderer *)*(int *)(g_78bc20 + 0x194))->UnlockVertexBuffer(*(int *)(m_10 + 24));
+        } else {
+            if (m_24 != 0) {
+                ((ERenderer *)*(int *)(g_78bc20 + 0x194))->UnlockVertexBuffer(m_24);
+            }
+        }
+    }
+    return ((Unk *)&v5)->Func_00408db0();
+}
+
 int Class_00448810::Func_00448810()
 {
     int v11;
@@ -1167,6 +1334,63 @@ int Class_00448810::Func_00448810()
     *(float *)(v11 + 4) = 0.0f;
     *(float *)v11 = 0.0f;
     return (int)this;
+}
+
+// EMeshFrag::blendVerts()
+int EMeshFrag::blendVerts()
+{
+    int v113;
+    int v94;
+    unsigned short v93;
+    int v92;
+    int v91;
+    int v83;
+    int v70;
+    float v59;
+    float v45;
+    int v39;
+    int v28;
+    S12 v26;
+    float v21;
+    int v11;
+    int v5;
+
+    ((EMesh *)m_14)->getBlendWeights((const float **)&v5);
+    ((Unk *)&v26)->Func_00408d40(K(CurHeap()));
+    Space<4>();
+    v11 = (int)new ((Heap *)CurHeap()) NV2_24[*(unsigned short *)(m_10 + 32)];
+    Space<32>();
+    Func_006ed156(v11, *(int *)(*(int *)(m_10 + 160) + 44), *(unsigned short *)(m_10 + 32) * 24);  // msvcr90.dll!memcpy
+    v21 = *(float *)(m_18 + 160);
+    if (v5 != 0 && m_18 != 0 && v21 > 0.0f) {
+        v28 = *(int *)(m_10 + 160) + 60;
+        v39 = 0;
+        for (; (unsigned int)v39 < ((unsigned int)*(int *)v28 >> 5 & 0x7ffffff); v39 = v39 + 1) {
+            v45 = ((float *)v5)[((int *)*(int *)(*(int *)(m_10 + 160) + 16))[v39]];
+            v45 = v45 * v21;
+            if (v45 > 0.0f) {
+                v70 = ((int *)*(int *)(v28 + 8))[v39];
+                v59 = v45 * (double)((float *)*(int *)(*(int *)(m_10 + 160) + 28))[v39];
+                v83 = ((int *)*(int *)(*(int *)(m_10 + 160) + 56))[v39];
+                v91 = 0;
+                for (; (unsigned int)v91 < v83; v91 = v91 + 1) {
+                    v93 = *(unsigned short *)(v70 + v91 * 28);
+                    v92 = (int)&((S28 *)(v70 + 4))[v91];
+                    v94 = (int)&((S28 *)(v70 + 16))[v91];
+                    ((Unk *)(v93 * 24 + v11))->Func_004130b0(Func_004135c0((int)&Tm<12>(), v59, v92));
+                    ((Unk *)(int)&((S24 *)(v11 + 12))[v93])->Func_004130b0(((Unk *)v94)->Func_00401e80((int)&Tm<12>(), v45));
+                }
+            }
+        }
+    }
+    if (HasActiveAnims() && *(unsigned char *)(*(int *)(g_78bc20 + 0x194) + 0x304)) {
+        bindVertsToJoints((VERTEX_NOTEX_NORM *)v11, 0);
+    } else {
+        v113 = ((ERenderer *)*(int *)(g_78bc20 + 0x194))->LockVertexBuffer(m_20, *(unsigned short *)(m_10 + 32), 0, 0);
+        Func_006ed156(v113, v11, *(unsigned short *)(m_10 + 32) * 24);  // msvcr90.dll!memcpy
+        ((ERenderer *)*(int *)(g_78bc20 + 0x194))->UnlockVertexBuffer(m_20);
+    }
+    return ((Unk *)&v26)->Func_00408db0();
 }
 
 // EMeshFrag::RenderConstantColor(EVec4 const&, CONSTANTCOLORMODE)
@@ -1374,6 +1598,134 @@ void EMeshFrag::RenderZBufferOnly()
     renderLowLevel((unsigned int *)&g_7835f0_a, v5, (RENDERPASS)6, 0, 0);
 }
 
+// EMeshFrag::RenderStencilOnly(STENCILONLYMODE)
+void EMeshFrag::RenderStencilOnly(STENCILONLYMODE a0)
+{
+    int v85;
+    int v80;
+    int v43;
+    int v38;
+    int v34;
+    int v24;
+    int v19;
+    S24 v8;
+    S12 v157;
+    int v153;
+    int v117;
+    float v113;
+    int v94;
+    int v93;
+    int v92;
+    int v91;
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    S12 v28;
+    S24 v26;
+    S8 v21;
+    int v11;
+    int v5;
+
+    v39 = *(int *)(g_78bc20 + 0x1cc);
+    v11 = *(int *)v39;
+    if (*(unsigned char *)(m_10 + 89) && *(unsigned char *)(m_10 + 89) != ((EMesh *)m_14)->GetLODForCamera((ECamera *)(((GameApp *)g_78bc20)->GetRenderCamera()))) {
+        return;
+    }
+    ((Bits8<2, 1> *)&g_783a2d_b)->v = IsBinaryAlpha();
+    g_783788 = ((Bits8<2, 1> *)&g_783a2d_b)->v ? ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(m_6c != 0 ? m_6c : *(int *)(m_10 + 40), (ETexAnimInfo *)(m_68)) : 0;
+    ((Unk *)&g_7837ac_c)->Func_004021c0();
+    g_7837b0 = 1;
+    g_7837c8_b = 1;
+    g_7837c9_b = 0;
+    g_7837b4 = 2;
+    g_7837b8_b = 1;
+    if ((*(int *)(m_10 + 168) & 16)) {
+        g_7837c4 = 1;
+    }
+    if (((Bits8<2, 1> *)&g_783a2d_b)->v) {
+        g_7837d4 = 7;
+        g_7837d8_b = *(unsigned char *)(v11 + 0x15e);
+    }
+    if ((int)a0 == 1) {
+        g_7837c8_b = 0;
+        g_7837c4 = 1;
+    } else {
+        if ((int)a0 == 2) {
+            g_7837c9_b = 1;
+            g_7837cc = 8;
+            g_7837b4 = 6;
+        }
+    }
+    if (Bool((int)((*(int *)(m_10 + 168) & 0x10000) != 0))) {
+        g_7837c4 = 1;
+    }
+    if ((m_70 & 0x800)) {
+        v59 = Func_0044ee60((int)&v21);
+        v45 = g_78bc20;
+        *(S8 *)(v45 + 0x310) = *(S8 *)v59;
+    } else {
+        v70 = g_78bc20;
+        ((Memb<0x310, S8> *)v70)->Set(*(S8 *)&g_7952b0_v2);
+    }
+    if (m_64 != 0) {
+        v91 = *(int *)(m_64 + 24);
+    } else {
+        v91 = 0;
+    }
+    v83 = g_78bc20;
+    *(int *)(v83 + 0x23c) = v91;
+    v93 = GetGeomShader(0);
+    v92 = g_78bc20;
+    *(int *)(v92 + 0x238) = v93;
+    v113 = *(float *)(m_10 + 148);
+    v94 = g_78bc20;
+    *(float *)(v94 + 0x330) = v113;
+    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetRenderState((ERenderState *)&g_7837ac_c);
+    v117 = ((EMesh *)m_14)->GetInclusiveTrans();
+    memcpy((void *)&g_7836f0_c, (void *)v117, 64);
+    v153 = ((EMesh *)m_14)->GetInvInclusiveTrans();
+    memcpy((void *)&g_783730_c, (void *)v153, 64);
+    if ((*(int *)(m_10 + 168) & 0x180)) {
+        v19 = Func_0044d800((int)&v26);
+        ((Unk *)((Unk *)(v19 + 12))->Func_00401dc0((int)&v157, v19))->Func_00401e80((int)&v28, 0.5f);
+        generateBillboardMatrices(*(S12 *)&v28);
+    }
+    v34 = g_78bc20;
+    v24 = v34 + 0x240;
+    memcpy((void *)v24, (void *)&g_7836f0_c, 64);
+    v43 = g_78bc20;
+    v38 = v43 + 0x280;
+    memcpy((void *)v38, (void *)&g_783730_c, 64);
+    v85 = g_78bc20;
+    v80 = v85 + 0x2c0;
+    memcpy((void *)v80, (void *)&g_783730_c, 64);
+    ((GameApp *)g_78bc20)->SetShaderConstantColor((int)&g_791508_c, g_783788, 0);
+    if (HasActiveAnims()) {
+        ((GameApp *)g_78bc20)->SetHWSkinningConstants(*(unsigned short *)(*(int *)(m_10 + 156) + 12));
+    }
+    v5 = 0;
+    g_783614_a[v5] = m_20 != 0 ? m_20 : *(int *)(m_10 + 8);
+    v5 = v5 + 1;
+    if (g_783788 != 0) {
+        g_783614_a[v5] = *(int *)(m_10 + 16);
+        v5 = v5 + 1;
+    }
+    if (HasActiveAnims() && !*(unsigned char *)(*(int *)(g_78bc20 + 0x194) + 0x304)) {
+        g_783614_a[v5] = *(int *)(m_10 + 20);
+        v5 = v5 + 1;
+    }
+    if ((*(int *)(m_10 + 164) & 1)) {
+        setDynamicStreams((unsigned int *)&g_783614_a, *(int *)&v5);
+    }
+    if (g_783788 != 0) {
+        renderLowLevel((unsigned int *)&g_783614_a, v5, (RENDERPASS)0, 0, 0);
+        return;
+    }
+    renderLowLevel((unsigned int *)&g_783614_a, v5, (RENDERPASS)6, 0, 0);
+}
+
 // EMeshFrag::RenderVolumeFog(VOLUMEFOGMODE)
 void EMeshFrag::RenderVolumeFog(VOLUMEFOGMODE a0)
 {
@@ -1506,6 +1858,123 @@ void EMeshFrag::RenderVolumeFog(VOLUMEFOGMODE a0)
     renderLowLevel((unsigned int *)&g_783638_a, v5, (RENDERPASS)24, 0, 0);
 }
 
+// EMeshFrag::RenderDistortion(unsigned int, STENCILMODE, unsigned char)
+void EMeshFrag::RenderDistortion(unsigned int a0, STENCILMODE a1, unsigned char a2)
+{
+    int v85;
+    int v80;
+    int v43;
+    int v38;
+    int v34;
+    int v24;
+    int v19;
+    S24 v8;
+    S12 v157;
+    int v153;
+    int v117;
+    float v113;
+    int v94;
+    int v93;
+    int v92;
+    int v91;
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    S12 v28;
+    S24 v26;
+    S8 v21;
+    int v11;
+    int v5;
+
+    v39 = *(int *)(g_78bc20 + 0x1cc);
+    v11 = *(int *)v39;
+    if (*(unsigned char *)(m_10 + 89) && *(unsigned char *)(m_10 + 89) != ((EMesh *)m_14)->GetLODForCamera((ECamera *)(((GameApp *)g_78bc20)->GetRenderCamera()))) {
+        return;
+    }
+    ((Unk *)&g_7837ac_c)->Func_004021c0();
+    g_7837b0 = (int)((a0 & 4) != 0) + 1;
+    g_7837c9_b = 0;
+    g_7837cc = (int)((a0 & 2) != 0) + 4;
+    g_7837b4 = (int)a1;
+    g_7837b8_b = a2;
+    g_7837c4 = a0 & 1 ? 2 : 3;
+    g_7837fc_b = !(a0 & 4);
+    if ((*(int *)(m_10 + 168) & 16)) {
+        g_7837c4 = 1;
+    }
+    if ((m_70 & 0x800)) {
+        v59 = Func_0044ee60((int)&v21);
+        v45 = g_78bc20;
+        *(S8 *)(v45 + 0x310) = *(S8 *)v59;
+    } else {
+        v70 = g_78bc20;
+        ((Memb<0x310, S8> *)v70)->Set(*(S8 *)&g_7952b0_v2);
+    }
+    if (m_64 != 0) {
+        v91 = *(int *)(m_64 + 24);
+    } else {
+        v91 = 0;
+    }
+    v83 = g_78bc20;
+    *(int *)(v83 + 0x23c) = v91;
+    v93 = GetGeomShader(0);
+    v92 = g_78bc20;
+    *(int *)(v92 + 0x238) = v93;
+    v113 = *(float *)(m_10 + 148);
+    v94 = g_78bc20;
+    *(float *)(v94 + 0x330) = v113;
+    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->SetRenderState((ERenderState *)&g_7837ac_c);
+    v117 = ((EMesh *)m_14)->GetInclusiveTrans();
+    memcpy((void *)&g_7836f0_c, (void *)v117, 64);
+    v153 = ((EMesh *)m_14)->GetInvInclusiveTrans();
+    memcpy((void *)&g_783730_c, (void *)v153, 64);
+    if ((*(int *)(m_10 + 168) & 0x180)) {
+        v19 = Func_0044d800((int)&v26);
+        ((Unk *)((Unk *)(v19 + 12))->Func_00401dc0((int)&v157, v19))->Func_00401e80((int)&v28, 0.5f);
+        generateBillboardMatrices(*(S12 *)&v28);
+    }
+    v34 = g_78bc20;
+    v24 = v34 + 0x240;
+    memcpy((void *)v24, (void *)&g_7836f0_c, 64);
+    v43 = g_78bc20;
+    v38 = v43 + 0x280;
+    memcpy((void *)v38, (void *)&g_783730_c, 64);
+    v85 = g_78bc20;
+    v80 = v85 + 0x2c0;
+    memcpy((void *)v80, (void *)&g_783730_c, 64);
+    ((Bits8<2, 1> *)&g_783a2d_b)->v = IsBinaryAlpha();
+    if ((a0 & 4)) {
+        g_783788 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(m_6c != 0 ? m_6c : *(int *)(m_10 + 40), (ETexAnimInfo *)(m_68));
+        ((GameApp *)g_78bc20)->SetShaderColor1Tex((int)&g_791508_c, g_783788, 0, 0, ((Bits8<2, 1> *)&g_783a2d_b)->v, 0);
+    } else {
+        ((GameApp *)g_78bc20)->SetShaderConstantColor((int)&g_791508_c, 0, 0);
+    }
+    if (HasActiveAnims()) {
+        ((GameApp *)g_78bc20)->SetHWSkinningConstants(*(unsigned short *)(*(int *)(m_10 + 156) + 12));
+    }
+    v5 = 0;
+    g_78365c_a[v5] = m_20 != 0 ? m_20 : *(int *)(m_10 + 8);
+    v5 = v5 + 1;
+    if ((a0 & 4)) {
+        g_78365c_a[v5] = *(int *)(m_10 + 16);
+        v5 = v5 + 1;
+    }
+    if (HasActiveAnims() && !*(unsigned char *)(*(int *)(g_78bc20 + 0x194) + 0x304)) {
+        g_78365c_a[v5] = *(int *)(m_10 + 20);
+        v5 = v5 + 1;
+    }
+    if ((*(int *)(m_10 + 164) & 1)) {
+        setDynamicStreams((unsigned int *)&g_78365c_a, *(int *)&v5);
+    }
+    if ((a0 & 4)) {
+        renderLowLevel((unsigned int *)&g_78365c_a, v5, (RENDERPASS)0, 0, 0);
+        return;
+    }
+    renderLowLevel((unsigned int *)&g_78365c_a, v5, (RENDERPASS)6, 0, 0);
+}
+
 // EMeshFrag::RenderCoyote()
 void EMeshFrag::RenderCoyote()
 {
@@ -1585,7 +2054,7 @@ void EMeshFrag::InvalidateCachedData()
     Func_0044d790();  // EMeshFrag::InvalidateCachedLights()
 }
 
-int Class_0044bb70::Func_0044d800(int a0)
+int Class_00447ea0::Func_0044d800(int a0)
 {
     int v21;
     S24 v11;

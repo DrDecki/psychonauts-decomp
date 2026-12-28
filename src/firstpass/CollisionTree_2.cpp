@@ -63,7 +63,7 @@ int Func_00416130();
 int Func_00416390();
 int Func_004183d0();
 
-class Class_00415350 : public Unk {
+class Class_00414850 : public Unk {
 public:
     unsigned char Func_004158a0(int a0);
 
@@ -189,7 +189,7 @@ void ECollisionTree::RequestRender(const EMat4 &mat4, COLLISIONPOLYSTYLE a1, con
     ((EOctree *)m_1c)->Walk((int)&Func_004150c0, (int)&Func_00415140, (int)&v91, 0);
 }
 
-unsigned char Class_00415350::Func_004158a0(int a0)
+unsigned char Class_00414850::Func_004158a0(int a0)
 {
     S12 v96;
     S60 v85;

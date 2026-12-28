@@ -137,6 +137,7 @@ public:
     bool Activate(void *);
     int Construct(GameApp *);
     bool Deactivate();
+    static bool PauseControls(int, int);
 };
 
 class EFont : public Unk {
@@ -208,6 +209,7 @@ public:
     void SetReadyForInput(bool a0);
     void DisplayInfo();
     int ItemSelected();
+    void HandleControls_Internal(Input &input);
     void DeleteProfile(const char *str);
     void CheckForDeleteProfileconfirmation();
     void CheckForOverwriteProfileconfirmation();
@@ -221,6 +223,9 @@ public:
     void sendBunkhouseMessage_00546df0(const char *str, int a1);
     void sendBunkhouseMessage_00546e40(const char *str, const char *str2);
     int DeleteProfile(int);
+    int cabinCreateControlHandler(int);
+    int cabinSelectControlHandler(int);
+    int keyboardHandler(int);
     int updateTitleText(int);
 
     int m_0;
@@ -1270,6 +1275,109 @@ int EProfileControlHandler::ItemSelected()
         }
     }
     return ((V14_ii *)this)->Call((int)&v45);
+}
+
+// EProfileControlHandler::HandleControls_Internal(Input&)
+void EProfileControlHandler::HandleControls_Internal(Input &input)
+{
+    unsigned char v91;
+    int v83;
+    int v70;
+    float v59;
+    float v45;
+    float v39;
+    int v28;
+    unsigned char v26;
+    int v21;
+    int v11;
+    int v5;
+
+    EControlHandler::PauseControls(0, 0);
+    v28 = *(int *)(g_78bc20 + 0x8c64);
+    if (Bool(*(int *)v28 != 0) == 1 || Bool((int)(*(int *)(*(int *)(*(int *)(g_78bc20 + 0x88d8) + 4) + 16) > 0))) {
+        return;
+    }
+    if (m_23c == 0) {
+        v5 = ((GameApp *)g_78bc20)->GetCurrentCamera();
+        v26 = 0;
+        v39 = *(float *)(g_78bc20 + 0x148);
+        m_5fc = m_5fc - v39;
+        v45 = *(float *)(g_78bc20 + 0x148);
+        m_600 = m_600 - v45;
+        if (m_600 < 0.0f) {
+            m_600 = 0.0f;
+        }
+        if (m_5fc < 0.0f) {
+            m_5fc = 0.0f;
+        }
+        v11 = 0;
+        v21 = 20;
+        if (abs(*(int *)((int)&input + 12)) > v21) {
+            v11 = *(int *)((int)&input + 12) > 0 ? 1 : -1;
+        } else {
+            if (*(int *)((int)&input + 76) == 0x2328) {
+                v11 = 1;
+            } else {
+                if (*(int *)((int)&input + 76) == 0x6978) {
+                    v11 = -1;
+                }
+            }
+        }
+        m_624 = m_634;
+        m_624 = m_624 * 1e+03f;
+        if (v11 == m_618) {
+            v59 = *(float *)(v5 + 0x538);
+            v11 = v59 >= m_624 ? v11 : 0;
+        }
+        if (m_5fc == 0.0f) {
+            if (v11 != 0 && !m_649) {
+                v70 = ((GameApp *)g_78bc20)->GetCurrentCamera();
+                v83 = *(int *)v70;
+                if (v83 == 0) {
+                    m_640 = 1;
+                    v26 = 1;
+                    m_5fc = 0.3f;
+                    if (v11 > 0) {
+                        if (m_61c >= 2) {
+                        } else {
+                            m_61c = m_61c + 1;
+                        }
+                    }
+                    if (v11 < 0) {
+                        if (m_61c == 0) {
+                        } else {
+                            m_61c = m_61c - 1;
+                        }
+                    }
+                    m_618 = v11;
+                } else {
+                    if (InitCamWaypoint(v11, 0.7f)) {
+                        v26 = 1;
+                        m_5fc = 0.3f;
+                        m_618 = v11;
+                    }
+                }
+            } else {
+                if (m_231) {
+                    if (m_240 == 0) {
+                        cabinCreateControlHandler((int)&input);
+                    } else {
+                        if (m_240 == 1) {
+                            cabinSelectControlHandler((int)&input);
+                        }
+                    }
+                }
+            }
+        }
+        v91 = *(unsigned char *)(*(int *)(g_78bc20 + 0x8c80) + 0x46b0);
+        if (v91 && m_600 == 0.0f && (*(unsigned char *)((int)&input + 29) == 1 || *(unsigned char *)((int)&input + 38) == 1)) {
+            ((GameApp *)g_78bc20)->ReturnToStartMenu();
+        }
+        return;
+    }
+    if (m_23c == 2 && m_230) {
+        keyboardHandler((int)&input);
+    }
 }
 
 // EProfileControlHandler::DeleteProfile(char const*)

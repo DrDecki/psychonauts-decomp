@@ -40,6 +40,27 @@ struct V4_b {
     virtual void v3();
     virtual bool Call();
 };
+struct V18_i {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual int Call();
+};
 
 // member functions of any class
 struct Unk {
@@ -52,6 +73,7 @@ struct Unk {
     float Func_00413570();
     int Func_004136d0(int, int);
     int Func_00413970();
+    int Func_00418ca0(int, int, int, int);
     int Func_0041d0a0();
     int Func_0041ebc0();
     void Func_0041ec80();
@@ -184,6 +206,7 @@ public:
     int FindMesh(const char *str);
     int SendMessageToAllEntities(EScriptObject *scriptObject, const char *str, const char *str2, EMessagePriority a3, bool a4);
     void SetSleepFlag(bool a0);
+    void RequestRender(bool a0);
     void UpdateBoundingBox();
     int AddMesh(EMesh *mesh);
     unsigned char LoadDomain_0041ee40(EFileReader &fileReader, DATATYPE a1);
@@ -204,6 +227,7 @@ public:
     unsigned char LineCheck(const EVec3 &vec3, const EVec3 &vec3_2, ECollide &collide, EEntity *entity, float a4);
     int Destruct();
     int GetClairvoyanceTarget(int *);
+    int RequestRender(int);
     int SendMessageToAllEntities(int, int, int, int, int);
     int SetName(const char *);
     int SetSleepFlag(int);
@@ -213,6 +237,8 @@ public:
     void Part_0041cd10_1(int &a100, int a101);
     void Part_0041cd10_2(int a100, int a101, int &a102, unsigned char a103);
     void Part_0041cd10_3(int &a100, int a101, unsigned char a102);
+    void Part_0041cea0_1(int &a100, int a101);
+    void Part_0041cea0_2(int &a100, int a101);
     void Part_0041f740_1(int &a100, int a101, float a102);
     void Part_0041f740_2(int &a100, int a101, float a102);
     void Part_0041f860_1(int &a100, int a101);
@@ -268,6 +294,7 @@ public:
     int FindMesh(const char *);
     int FindTrigger(const char *);
     int GetInclusiveTrans();
+    int RequestRender();
     unsigned char RunAffectors(float);
     int SetOwnerDomain(EDomain *);
     int onDomainChange(EDomain *, EDomain *);
@@ -532,6 +559,73 @@ void EDomain::SetSleepFlag(bool a0)
     v92 = (int)this + 4;
     v91 = !K(0) ? (int)Enum(*(int *)(v92 + 16)) : (int)Enum(*(int *)(v92 + 20));
     Part_0041cd10_3(v91, v92, a0);
+}
+
+inline void EDomain::Part_0041cea0_1(int &a100, int a101)
+{
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+    for (; Bool((int)(a100 != 0)); v21 = (int)&a100, v11 = a101, v5 = *(int *)v21, *(int *)v21 = *(int *)*(int *)v21) {
+        v26 = *(int *)(a100 + 8);
+        ((EDomain *)v26)->RequestRender(0);
+    }
+}
+
+inline void EDomain::Part_0041cea0_2(int &a100, int a101)
+{
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+    for (; Bool((int)(a100 != 0)); v21 = (int)&a100, v11 = a101, v5 = *(int *)v21, *(int *)v21 = *(int *)*(int *)v21) {
+        v26 = *(int *)(a100 + 8);
+        ((EMesh *)v26)->RequestRender();
+    }
+}
+
+// EDomain::RequestRender(bool)
+void EDomain::RequestRender(bool a0)
+{
+    int v91;
+    int v83;
+    S12 v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    if (!*(unsigned char *)(g_78bc20 + 73)) {
+        return;
+    }
+    if (a0 && !*(unsigned char *)(g_78bc20 + 211)) {
+        ((EEntityIter *)&v26)->Construct((int)this, 1, 0);
+        for (; v83 = v21, Bool((int)((unsigned int)v11 < ((unsigned int)*(int *)v83 >> 5 & 0x7ffffff))); ((Unk *)&v26)->Func_00420210()) {  // EEntityIter::operator++()
+            v91 = *(int *)((Iter<4, 8, 8> *)&v26)->At();
+            if ((unsigned char)((unsigned int)*(int *)(v91 + 100) >> 5 & 1)) {
+                continue;
+            }
+            ((V18_i *)((Iter<4, 8, 8> *)&v26)->Val())->Call();
+        }
+        ((EEntityIter *)&v26)->Destruct();
+    }
+    if (m_48) {
+        return;
+    }
+    v39 = (int)this + 4;
+    v28 = !K(0) ? (int)Enum(*(int *)(v39 + 16)) : (int)Enum(*(int *)(v39 + 20));
+    Part_0041cea0_1(v28, v39);
+    v59 = (int)this + 28;
+    v45 = !K(0) ? (int)Enum(*(int *)(v59 + 16)) : (int)Enum(*(int *)(v59 + 20));
+    Part_0041cea0_2(v45, v59);
+    if (*(unsigned char *)(g_78bc20 + 72)) {
+        ((Unk *)*(int *)(g_78bc20 + 0x1c4))->Func_00418ca0((int)this + 76, 0, 0, 0);
+    }
 }
 
 // EDomain::UpdateBoundingBox()

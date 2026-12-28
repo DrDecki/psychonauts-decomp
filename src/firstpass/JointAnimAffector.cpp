@@ -6,6 +6,8 @@ struct S8 { int m[2]; };
 struct S12 { int m[3]; };
 struct S16 { int m[4]; };
 struct S24 { int m[6]; };
+struct S36 { int m[9]; };
+struct S48 { int m[12]; };
 struct S52 { int m[13]; };
 struct S60 { int m[15]; };
 struct S96 { int m[24]; };
@@ -16,6 +18,7 @@ extern char g_7035fc_c;
 extern char g_703e3c_c;
 extern float g_7021cc_f;
 extern float g_705684_f;
+extern float g_705690_f;
 extern float g_795318_f;
 extern float g_79531c_f;
 extern float g_795320_f;
@@ -53,6 +56,7 @@ struct V20_iii {
 // member functions of any class
 struct Unk {
     int Func_00401dc0(int, int);
+    int Func_00401e20(int, int);
     int Func_00401e80(int, float);
     int Func_004130b0(int);
     int Func_004137f0(int, int);
@@ -65,8 +69,14 @@ struct Unk {
     float Func_004944c0(int);
     float Func_00494510();
     float Func_00494660();
+    int Func_00497850(int, float, int);
+    int Func_00497940(int);
+    int Func_00497980(int, float, int);
+    int Func_00497a60(int, float, int);
+    int Func_0069f320(int, int);
 };
 
+int Func_004946b0(int, int, int, float, unsigned char);
 int Func_006ed06e(int, int, int);
 
 class Class_00493e60 : public Unk {
@@ -121,6 +131,7 @@ public:
 
 class EJointAnimAffector : public Unk {
 public:
+    static void GetValues(EJoint *joint, ESkelAnim *skelAnim, int a2);
     static void BlendAllValues(EMesh *mesh, EJoint *joint, bool a2);
     bool Run(EMesh *mesh, float a1);
     int Instantiate();
@@ -133,6 +144,7 @@ public:
 
 class EMesh : public Unk {
 public:
+    int FindJoint(const char *);
     int GetInclusiveTrans();
     int SetPosition(const EVec3 &);
     int UpdateDynamicBoundingBox();
@@ -145,13 +157,24 @@ public:
 
 class ESkelAnim : public Unk {
 public:
+    int Construct(const ESkelAnimShared *, EJoint *);
+    bool GetAnims(int, int, int);
+    int GetFullName();
+    int GetName();
     bool HasAnims(int);
     unsigned char ProcessFrame(float);
     int UpdateEventAnim();
 };
 
+class ESkelAnimShared : public Unk {
+public:
+    unsigned char GetNumJoints();
+};
+
 class ESkeleton : public Unk {
 public:
+    int AddSkelAnim(ESkelAnim *);
+    int EnsureSpaceForAnims(unsigned int, unsigned int, const char *);
     int Transform();
     int removeInactiveSkelAnims();
 };
@@ -160,6 +183,187 @@ class GameApp : public Unk {
 public:
     bool BoxVisible(int, int, int);
 };
+
+// EJointAnimAffector::GetValues(EJoint*, ESkelAnim*, EJointAnimValues&)
+void EJointAnimAffector::GetValues(EJoint *joint, ESkelAnim *skelAnim, int a2)
+{
+    int v167;
+    S48 v163;
+    int v127;
+    int v123;
+    int v88;
+    int v52;
+    int v216;
+    int v212;
+    int v189;
+    int v185;
+    S36 v181;
+    int v137;
+    int v133;
+    int v31;
+    unsigned char v25;
+    S12 v12;
+    S16 v7;
+    float v236;
+    float v232;
+    float v227;
+    S12 v223;
+    S16 v198;
+    S16 v194;
+    float v190;
+    float v148;
+    float v144;
+    S12 v140;
+    S12 v106;
+    S12 v102;
+    float v96;
+    float v85;
+    float v80;
+    int v43;
+    S12 v38;
+    S12 v34;
+    S12 v24;
+    S12 v19;
+    float v8;
+    float v157;
+    float v153;
+    float v117;
+    float v113;
+    float v94;
+    S12 v93;
+    int v92;
+    S12 v91;
+    S12 v83;
+    float v70;
+    float v59;
+    float v45;
+    float v39;
+    int v28;
+    int v26;
+    float v21;
+    int v11;
+    int v5;
+
+    v21 = *(float *)((int)skelAnim + 8);
+    v25 = *(unsigned char *)((int)joint + 172);
+    if (!((ESkelAnim *)skelAnim)->GetAnims(v25, (int)&v11, (int)&v5)) {
+        ((ESkelAnim *)skelAnim)->GetName();
+        *(S12 *)(a2 + 12) = *(S12 *)(IxB<4, 96>(*(int *)((int)joint + 168), *(unsigned char *)((int)joint + 172)) + 64);
+        *(float *)a2 = 0.0f;
+        *(float *)(a2 + 4) = 0.0f;
+        *(float *)(a2 + 8) = 0.0f;
+        v133 = IxB<4, 96>(*(int *)((int)joint + 168), *(unsigned char *)((int)joint + 172)) + 76;
+        v31 = a2 + 24;
+        *(float *)v31 = *(float *)v133;
+        *(float *)(v31 + 4) = *(float *)(v133 + 4);
+        *(float *)(v31 + 8) = *(float *)(v133 + 8);
+        *(float *)(v31 + 12) = *(float *)(v133 + 12);
+        v137 = a2 + 40;
+        *(float *)v137 = 1.0f;
+        *(float *)(v137 + 4) = 1.0f;
+        *(float *)(v137 + 8) = 1.0f;
+        return;
+    }
+    if (*(int *)v11 != 0) {
+        v28 = *(int *)v11;
+        if (((Bits8<1, 1> *)&*(unsigned char *)((int)joint + 175))->v) {
+            v167 = ((Bits8<2, 2> *)&*(unsigned char *)((int)skelAnim + 15))->v;
+        } else {
+            v167 = 0;
+        }
+        v26 = v167;
+        switch (v26) {
+        default:
+            ((ESkelAnim *)skelAnim)->GetFullName();
+        case 0:
+            *(S12 *)(a2 + 12) = *(S12 *)((Unk *)v28)->Func_00497850((int)&v93, v21, v5);
+            v117 = 0.0f;
+            v113 = 0.0f;
+            v94 = 0.0f;
+            *(S12 *)a2 = *(S12 *)&v117;
+            break;
+        case 1:
+        case 2:
+            v70 = *(float *)((int)skelAnim + 16);
+            v39 = 0.0f;
+            v45 = 0.0f;
+            v59 = 0.0f;
+            v8 = 0.0f;
+            v157 = 0.0f;
+            v153 = 0.0f;
+            *(S12 *)(a2 + 12) = *(S12 *)&v8;
+            if (v70 > v21) {
+                *(S12 *)&v59 = *(S12 *)((Unk *)v28)->Func_00497850((int)&v19, v21, v5);
+                ((Unk *)v28)->Func_00497850((int)&v83, v70, v5);
+                *(S12 *)a2 = *(S12 *)((Unk *)((Unk *)((Unk *)v28)->Func_00497940((int)&v24))->Func_00401e20((int)&v34, (int)&v83))->Func_00401dc0((int)&v38, (int)&v59);
+            } else {
+                v43 = (v70 == 0.0f ? (v96 = 0.0f, v85 = 0.0f, v80 = 0.0f, (int)&v96) : ((Unk *)v28)->Func_00497850((int)&v102, v70, v5));
+                *(S12 *)&v91 = *(S12 *)v43;
+                *(S12 *)&v59 = *(S12 *)((Unk *)v28)->Func_00497850((int)&v106, v21, v5);
+                *(S12 *)a2 = *(S12 *)((Unk *)&v59)->Func_00401e20((int)&v140, (int)&v91);
+            }
+            if (v26 == 1) {
+                *(float *)(a2 + 16) = v45;
+                *(float *)(a2 + 4) = 0.0f;
+            }
+            break;
+        case 3:
+            v190 = 0.0f;
+            v148 = 0.0f;
+            v144 = 0.0f;
+            *(S12 *)(a2 + 12) = *(S12 *)&v190;
+            *(S12 *)a2 = *(S12 *)(a2 + 12);
+        }
+    } else {
+        *(S12 *)(a2 + 12) = *(S12 *)(IxB<4, 96>(*(int *)((int)joint + 168), *(unsigned char *)((int)joint + 172)) + 64);
+        *(float *)a2 = 0.0f;
+        *(float *)(a2 + 4) = 0.0f;
+        *(float *)(a2 + 8) = 0.0f;
+    }
+    if (*(int *)(v11 + 12) != 0 && *(unsigned char *)(g_78bc20 + 219)) {
+        v189 = ((Unk *)*(int *)(v11 + 12))->Func_00497a60((int)&v194, v21, v5 + 4);
+        v185 = a2 + 24;
+        *(float *)v185 = *(float *)v189;
+        *(float *)(v185 + 4) = *(float *)(v189 + 4);
+        *(float *)(v185 + 8) = *(float *)(v189 + 8);
+        *(float *)(v185 + 12) = *(float *)(v189 + 12);
+    } else {
+        if (*(int *)(v11 + 8) != 0) {
+            v216 = ((Unk *)*(int *)(v11 + 8))->Func_00497980((int)&v198, v21, v5 + 4);
+            v212 = a2 + 24;
+            *(float *)v212 = *(float *)v216;
+            *(float *)(v212 + 4) = *(float *)(v216 + 4);
+            *(float *)(v212 + 8) = *(float *)(v216 + 8);
+            *(float *)(v212 + 12) = *(float *)(v216 + 12);
+        } else {
+            v88 = IxB<4, 96>(*(int *)((int)joint + 168), *(unsigned char *)((int)joint + 172)) + 76;
+            v52 = a2 + 24;
+            *(float *)v52 = *(float *)v88;
+            *(float *)(v52 + 4) = *(float *)(v88 + 4);
+            *(float *)(v52 + 8) = *(float *)(v88 + 8);
+            *(float *)(v52 + 12) = *(float *)(v88 + 12);
+        }
+    }
+    if (*(int *)(v11 + 4) != 0) {
+        *(S12 *)(a2 + 40) = *(S12 *)((Unk *)*(int *)(v11 + 4))->Func_00497850((int)&v223, v21, v5 + 2);
+    } else {
+        v236 = 1.0f;
+        v232 = 1.0f;
+        v227 = 1.0f;
+        *(S12 *)(a2 + 40) = *(S12 *)&v236;
+    }
+    if (((Bits8<1, 1> *)&*(unsigned char *)((int)joint + 175))->v && ((Bits8<1, 1> *)&*(unsigned char *)((int)skelAnim + 15))->v) {
+        v92 = (int)skelAnim + 32;
+        v127 = ((Unk *)v92)->Func_0069f320((int)&v7, a2 + 24);
+        v123 = a2 + 24;
+        *(float *)v123 = *(float *)v127;
+        *(float *)(v123 + 4) = *(float *)(v127 + 4);
+        *(float *)(v123 + 8) = *(float *)(v127 + 8);
+        *(float *)(v123 + 12) = *(float *)(v127 + 12);
+        *(S12 *)a2 = *(S12 *)((Unk *)v92)->Func_004942e0((int)&v12, a2);
+        ((Unk *)(a2 + 12))->Func_004130b0((int)skelAnim + 20);
+    }
+}
 
 // EJointAnimAffector::BlendAllValues(EMesh*, EJoint*, bool)
 void EJointAnimAffector::BlendAllValues(EMesh *mesh, EJoint *joint, bool a2)
@@ -629,4 +833,89 @@ float Class_00494510::Func_00494510()
 float Class_00494510::Func_00494660()
 {
     return m_0 * m_0 + m_4 * m_4 + m_8 * m_8 + m_c * m_c;
+}
+
+int Func_004946b0(int a0, int a1, int a2, float a3, unsigned char a4)
+{
+    float v38;
+    int v34;
+    int v24;
+    int v19;
+    int v8;
+    int v157;
+    int v153;
+    unsigned char v117;
+    int v113;
+    int v94;
+    int v93;
+    int v92;
+    int v91;
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    unsigned short v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v59 = *(int *)(a0 + 28);
+    v11 = ((EMesh *)a1)->FindJoint((const char *)v59);
+    if (v11 == 0) {
+        v70 = a1;
+        while (*(int *)(v70 + 16) != 0) {
+            v70 = *(int *)(v70 + 16);
+        }
+        v83 = *(int *)(v70 + 20);
+        if (v83 != 0) {
+            v91 = a1;
+            while (*(int *)(v91 + 16) != 0) {
+                v91 = *(int *)(v91 + 16);
+            }
+            v92 = *(int *)(v91 + 20);
+            v24 = v93;
+            v24 = *(int *)(v92 + 32);
+        } else {
+            v94 = *(int *)(a1 + 24);
+            v113 = *(int *)v94;
+            v24 = v113;
+        }
+        v26 = v24;
+        return 0;
+    }
+    v5 = *(int *)(v11 + 168);
+    v117 = *(unsigned char *)(v11 + 172);
+    v28 = v117;
+    v39 = ((ESkelAnimShared *)a0)->GetNumJoints();
+    if ((!v28 && v39 != *(int *)(*(int *)v5 + 8)) || (v28 && (unsigned int)(v28 + v39) > *(int *)(*(int *)v5 + 8))) {
+        v153 = *(int *)(v5 + 12);
+        v157 = *(int *)(v153 + 24);
+        v8 = *(int *)v157;
+        return 0;
+    }
+    v19 = *(int *)(a0 + 24);
+    if (!(unsigned char)((ESkeleton *)v5)->EnsureSpaceForAnims(1, 0, (const char *)v19)) {
+        return 0;
+    }
+    v45 = (int)_aligned_malloc(100, 16);
+    if (v45 != 0) {
+        v34 = ((ESkelAnim *)v45)->Construct((const ESkelAnimShared *)a0, (EJoint *)v11);
+    } else {
+        v34 = 0;
+    }
+    v21 = v34;
+    UNUSED((float)(1));
+    ((Bits8<0, 1> *)&*(unsigned char *)(v21 + 72))->v = a4;
+    *(int *)(v21 + 68) = a2;
+    if (g_705690_f > a3) {
+        v38 = 1e-05f;
+    } else {
+        v38 = a3;
+    }
+    *(float *)(v21 + 84) = 1.0f / v38;
+    *(float *)v21 = 0.0f;
+    ((ESkeleton *)v5)->AddSkelAnim((ESkelAnim *)v21);
+    return v21;
 }

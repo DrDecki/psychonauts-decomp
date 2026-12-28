@@ -4,6 +4,7 @@
 
 struct S12 { int m[3]; };
 struct S40 { int m[10]; };
+struct S48 { int m[12]; };
 struct S60 { int m[15]; };
 
 // globals, named after their address
@@ -33,6 +34,7 @@ struct Unk {
     bool Func_005eaf50(int);
     bool Func_005eaf60();
     int Func_005eaf70(int);
+    int Func_005eb6f0(float, float);
 };
 
 int Func_004135c0(int, float, int);
@@ -87,6 +89,7 @@ public:
     void InitEntity(EDomain *domain);
     int Destruct();
     void InitAnims();
+    void UpdatePosition(const EVec3 &vec3, float a1);
     void deflect(float a0, float a1);
     void ProcessFrame(float a0);
     void RequestRender();
@@ -119,6 +122,11 @@ public:
 class EPhysics : public Unk {
 public:
     int SetFlag(int, int);
+};
+
+class EVec3 : public Unk {
+public:
+    float Dot(const EVec3 &);
 };
 
 // GetKnapsackConstant(KNAPSACK_CONSTANT)
@@ -476,6 +484,31 @@ void EKnapsackEntity::InitAnims()
         v96 = m_94;
         ((Bits8<1, 1> *)&*(unsigned char *)(v96 + 72))->v = 1;
     }
+}
+
+// EKnapsackEntity::UpdatePosition(EVec3 const&, float)
+void EKnapsackEntity::UpdatePosition(const EVec3 &vec3, float a1)
+{
+    int v59;
+    S48 v45;
+    S12 v39;
+    S12 v28;
+    S12 v26;
+    int v21;
+    float v11;
+    S12 v5;
+
+    if (a1 == 0.0f) {
+        return;
+    }
+    v11 = 1.0f / a1;
+    Func_004135c0((int)&v26, v11, ((Unk *)&vec3)->Func_00401e20((int)&v28, (int)this + 116));
+    Func_004135c0((int)&v5, v11, ((Unk *)&v26)->Func_00401e20((int)&v39, (int)this + 128));
+    *(S12 *)((int)this + 116) = *(S12 *)&vec3;
+    *(S12 *)((int)this + 128) = *(S12 *)&v26;
+    v59 = *(int *)(g_78bc20 + 0x818c);
+    v21 = *(int *)(v59 + 16);
+    Func_005eb6f0((float)((double)-GetKnapsackConstant((KNAPSACK_CONSTANT)3) * ((EVec3 *)&v5)->Dot(*(const EVec3 *)(v21 + 212))), (float)((double)-GetKnapsackConstant((KNAPSACK_CONSTANT)4) * ((EVec3 *)&v5)->Dot(*(const EVec3 *)(v21 + 224))));  // EKnapsackEntity::deflect(float, float)
 }
 
 // EKnapsackEntity::deflect(float, float)

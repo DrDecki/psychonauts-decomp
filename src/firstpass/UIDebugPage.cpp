@@ -3,11 +3,15 @@
 #include "firstpass.h"
 
 struct S8 { int m[2]; };
+struct S12 { int m[3]; };
+struct S16 { int m[4]; };
 struct S24 { int m[6]; };
 struct S32 { int m[8]; };
 struct S48 { int m[12]; };
 struct S256 { int m[64]; };
 struct S304 { int m[76]; };
+
+__declspec(align(16)) struct A64 { int m[16]; };
 
 struct N4 {
     char m[4];
@@ -124,6 +128,8 @@ struct V16_ii {
 
 // member functions of any class
 struct Unk {
+    int Func_00401dc0(int, int);
+    int Func_00401e80(int, float);
     int Func_00408960(int, int);
     int Func_00408bc0(int, int, int);
     void Func_00627030(int, unsigned char);
@@ -135,10 +141,13 @@ struct Unk {
     int Func_00628210(int, int, int);
     int Func_00628b90(int, int);
     int Func_00628c70();
+    int Func_00628ee0(int, int, int);
     int Func_00629270(int, int);
     int Func_00629410(const char *, const char *, int);
     int Func_00629410(int, const char *, int);
     int Func_00629490();
+    int Func_00629690();
+    int Func_0062a7b0();
     int Func_0062a800(int, int);
     int Func_0062a800(int, unsigned char);
     int Func_0062a870(int, int);
@@ -152,6 +161,7 @@ struct Unk {
     int Func_0062acd0(int);
 };
 
+int Func_00692300(int, int);
 int Func_006ed06e(int, int, int);
 int Func_006ed156(int, int, int);
 
@@ -168,6 +178,19 @@ public:
 class Class_00627d70 : public Unk {
 public:
     int Func_00627d70();
+};
+
+class Class_00629370 : public Unk {
+public:
+    int Func_0062a7b0();
+
+    char pad0[0x8];
+    int m_8;
+    char padc[0xc];
+    unsigned char m_18;
+    char pad19[0x3];
+    int m_1c;
+    int m_20;
 };
 
 class Class_0062a800 : public Unk {
@@ -230,6 +253,17 @@ public:
     int m_18;
 };
 
+class EDebugHooks : public Unk {
+public:
+    int CycleCollisionDisplay();
+    int CycleDebugDisplay();
+    int CycleHighlightedSurface(int);
+    int CycleHighlightedSurface2();
+    int CycleLODLevelDisplay();
+    int CycleLabelDisplay();
+    int CycleTimingDisplay();
+};
+
 class EFont : public Unk {
 public:
     float DisplayText2(float, float, int, int, int, int, int, int, float, int, int, float, int);
@@ -288,6 +322,11 @@ public:
     int m_13c;
 };
 
+class EInGamePage : public Unk {
+public:
+    int SetForceJournal(int);
+};
+
 class EListBase : public Unk {
 public:
     int FindIndex(unsigned int);
@@ -306,9 +345,25 @@ public:
     int m_100;
 };
 
+class EPhysics : public Unk {
+public:
+    unsigned char SetAbsRotation_0046f400(int, int);
+    int SetRelPosition(int, int);
+};
+
 class ERenderer : public Unk {
 public:
     int GetTextureDimensions(unsigned int, unsigned int &, unsigned int &);
+};
+
+class EScriptObject : public Unk {
+public:
+    int SendMessage(const char *, EScriptObject *, const char *, EMessagePriority);
+};
+
+class EScriptVM : public Unk {
+public:
+    int FindScriptByName(const char *);
 };
 
 class ESpriteManager : public Unk {
@@ -322,17 +377,17 @@ public:
     void InitTab(const char *str, int a1);
     int NewItem();
     int GetItem(int a0);
+    void DrawTabItems(int a0, int a1, int a2);
     void ItemSelected(int a0, int a1);
     int GetTextureId(bool a0);
     void Shutdown();
-    int DrawTabItems(int, int, int);
     int GetTextureId(int);
     int InitTab(int, int);
     void Part_00628e60_1(int a100, S8 a200);
 
     char pad0[0x4];
     int m_4;
-    int m_8;
+    float m_8;
     char padc[0x8];
     int m_14;
     char pad18[0x4];
@@ -341,6 +396,7 @@ public:
     int m_24;
     int m_28;
     int m_2c;
+    int m_30;
 };
 
 class ETabCtrl : public Unk {
@@ -373,11 +429,11 @@ public:
     void Init_00629410(const char *str, const char *str2, int a2);
     void Init_00629440(const char *str, const char *str2, const char *str3);
     void UpdateState();
+    void ProcessSelection();
     int Init_00629370(const char *, const char *, int);
     int Init_00629370(int, const char *, int);
     int Init_00629370(int, int, int);
     int Init_00629440(int, int, int);
-    int ProcessSelection();
 
     char pad0[0x4];
     int m_4;
@@ -392,9 +448,17 @@ public:
     int m_28;
 };
 
+class EUIMenu : public Unk {
+public:
+    int FindMenu(const char *);
+    int ToggleInGameMenu();
+};
+
 class GameApp : public Unk {
 public:
     int GetCurrentCamera();
+    int ReturnToStartMenu();
+    int SetCameraType_004fa400(ECamera *, CAMERATYPE);
 };
 
 // EInGameDebugPage::EInGameDebugPage()
@@ -743,7 +807,7 @@ bool EInGameDebugPage::SelectItem(const char *str)
             }
             v28 = *(int *)(v39 + 36);
             if (!_stricmp((const char *)str, (const char *)v28)) {
-                ((ETabItem *)v39)->ProcessSelection();
+                ((Unk *)v39)->Func_00629690();  // ETabItem::ProcessSelection()
                 return true;
             }
         }
@@ -925,7 +989,7 @@ void ETabCtrl::DrawTabs(int a0, int a1, int a2)
         v67 = *(int *)&v123;
         *(S8 *)(v185 + 12) = *(S8 *)&v110;
         if (v212) {
-            ((ETab *)v185)->DrawTabItems(a0, a2, a1);
+            ((Unk *)v185)->Func_00628ee0(a0, a2, a1);  // ETab::DrawTabItems(int, int, int)
             v114 = *(int *)(v185 + 48);
             m_0 = v114;
         }
@@ -1136,6 +1200,105 @@ int ETab::GetItem(int a0)
     return a0 * 0x12c + m_1c;
 }
 
+// ETab::DrawTabItems(int, int, int)
+void ETab::DrawTabItems(int a0, int a1, int a2)
+{
+    int v7;
+    float v236;
+    float v232;
+    float v227;
+    float v223;
+    unsigned char v198;
+    int v194;
+    int v190;
+    int v148;
+    int v144;
+    int v140;
+    float v106;
+    S8 v102;
+    int v96;
+    int v85;
+    int v80;
+    float v43;
+    float v38;
+    float v34;
+    float v24;
+    float v19;
+    float v8;
+    float v157;
+    float v153;
+    float v117;
+    int v113;
+    float v94;
+    int v93;
+    int v92;
+    int v91;
+    float v83;
+    int v70;
+    int v59;
+    int v45;
+    float v39;
+    float v28;
+    float v26;
+    float v21;
+    float v11;
+    float v5;
+
+    if ((v59 = (unsigned int)m_14 >> 5 & 0x7ffffff) <= 0) {
+        return;
+    }
+    v93 = GetItem(0);
+    v113 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(((Unk *)v93)->Func_0062a7b0(), 0);
+    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetTextureDimensions(v113, *(unsigned int *)&v92, *(unsigned int *)&v91);
+    v70 = 3;
+    v117 = (float)(unsigned int)v92 * g_78d120_f;
+    v5 = (float)(unsigned int)v91;
+    v80 = a0 - a2;
+    v28 = g_78d128_f;
+    v26 = m_8 + 37.0f;
+    v144 = ((EListBase *)(g_78bc20 + 0x20c))->FindIndex(*(int *)(g_78bc20 + 0x83b4) - 1);
+    v45 = *(int *)(v144 + 8);
+    v94 = 0.4f;
+    v39 = 0.8f;
+    v43 = v94;
+    v38 = v94;
+    v34 = v94;
+    v24 = 0.7f;
+    v19 = v39;
+    v8 = v39;
+    v157 = v39;
+    v153 = 1.0f;
+    v140 = *(int *)&g_78d120_f;
+    *(int *)&v106 = g_78d124;
+    v106 = v106 - 0.04f;
+    v21 = 0.0f;
+    v11 = 0.0f;
+    v227 = 1.0f;
+    v223 = 0.0f;
+    v236 = 0.0f;
+    v232 = 1.0f;
+    ((Memb<0, S8> *)&v102)->Set(*(S8 *)&v236);
+    ((Memb<0, S8> *)&v96)->Set(*(S8 *)&v227);
+    v83 = 8.0f;
+    v148 = 0;
+    for (; v148 < v59; v148 = v148 + 1) {
+        v198 = v148 == a1;
+        if (v148 == 10) {
+            v28 = v28 + v117;
+            v26 = m_8 + 37.0f;
+        }
+        v190 = GetItem(v148);
+        v194 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(((Unk *)v190)->Func_0062a7b0(), 0);
+        ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(v194, v28, v26, 51, (const EBox2 *)&v102, (const EVec4 *)(v198 ? (int)&v19 : (int)&v43), (const EVec2 *)&v21, (const EVec2 *)&v140, 0.0f, 0, 0, 0, 0);
+        v7 = *(int *)(v190 + 36);
+        ((EFont *)v45)->DisplayText2((float)(unsigned int)((int)(v83 + v28)), (float)(unsigned int)((int)(v26 + 2e+01f)), v7, 0, 0, 0, 0, 52, 0.0f, 0, 0, 0.0f, 0);
+        if (v198) {
+            m_30 = v190 + 44;
+        }
+        v26 = v5 * v106 + v26;
+    }
+}
+
 // ETab::ItemSelected(int, int)
 void ETab::ItemSelected(int a0, int a1)
 {
@@ -1150,7 +1313,7 @@ void ETab::ItemSelected(int a0, int a1)
         v11 = GetItem(v5);
         v21 = *(int *)(v11 + 0x14);
         if (v21 == a1) {
-            ((ETabItem *)v11)->ProcessSelection();
+            ((Unk *)v11)->Func_00629690();  // ETabItem::ProcessSelection()
         }
     }
 }
@@ -1252,6 +1415,164 @@ void ETabItem::UpdateState()
         v45 = ((GameApp *)g_78bc20)->GetCurrentCamera();
         v11 = *(int *)v45;
         m_18 = (int)(v11 == 5);
+    }
+}
+
+// ETabItem::ProcessSelection()
+void ETabItem::ProcessSelection()
+{
+    int v117;
+
+    int v7_;
+    A64 v113;
+    S16 v94;
+    S16 v93;
+    int v92;
+    S12 v91;
+    S12 v83;
+    S12 v70;
+    S16 v59;
+    float v45;
+    float v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    if (m_8 == 4) {
+        v7_ = g_78bc20 + 0x9a34; v11 = ((EScriptVM *)v7_)->FindScriptByName("Debug");
+        if (v11 != 0) {
+            ((EScriptObject *)v11)->SendMessage("DebugMenu", 0, (const char *)(m_28), (EMessagePriority)0);
+        }
+        return;
+    }
+    v21 = m_24;
+    v26 = g_78bc20 + 44;
+    if (m_4 != -1) {
+        *(unsigned char *)(v26 + m_4) = *(unsigned char *)(v26 + m_4) ? 0 : 1;
+        return;
+    }
+    if (strcmp((const char *)(v21), (const char *)(g_780fbc)) == 0) {
+        ((EDebugHooks *)(g_78bc20 + 44))->CycleCollisionDisplay();
+        return;
+    }
+    if (strcmp((const char *)(v21), (const char *)(g_780fb8)) == 0) {
+        ((EDebugHooks *)(g_78bc20 + 44))->CycleLabelDisplay();
+        return;
+    }
+    if (strcmp((const char *)(v21), (const char *)(g_780fd4)) == 0) {
+        ((EDebugHooks *)(g_78bc20 + 44))->CycleHighlightedSurface(1);
+        return;
+    }
+    if (strcmp((const char *)(v21), (const char *)(g_780fd8)) == 0) {
+        ((EDebugHooks *)(g_78bc20 + 44))->CycleHighlightedSurface2();
+        return;
+    }
+    if (strcmp((const char *)(v21), (const char *)(g_780fc0)) == 0) {
+        ((EDebugHooks *)(g_78bc20 + 44))->CycleDebugDisplay();
+        return;
+    }
+    if (strcmp((const char *)(v21), (const char *)(g_780fd0)) == 0) {
+        ((EDebugHooks *)(g_78bc20 + 44))->CycleLODLevelDisplay();
+        return;
+    }
+    if (strcmp((const char *)(v21), (const char *)(g_780fc4)) == 0) {
+        ((EDebugHooks *)(g_78bc20 + 44))->CycleTimingDisplay();
+        return;
+    }
+    if (strcmp((const char *)(v21), (const char *)(g_780fc8)) == 0) {
+        *(unsigned char *)(g_78bc20 + 253) = (*(unsigned char *)(g_78bc20 + 253) + 1) % 3;
+        return;
+    }
+    if (strcmp((const char *)(v21), (const char *)(g_780fcc)) == 0) {
+        *(unsigned char *)(g_78bc20 + 216) = (*(unsigned char *)(g_78bc20 + 216) ? 0 : 1);
+        return;
+    }
+    if (strcmp((const char *)(v21), (const char *)(g_780ff8)) == 0) {
+        if (*(float *)(v26 + 212) != 0.0f) {
+            *(float *)(v26 + 216) = *(float *)(v26 + 212);
+            *(float *)(v26 + 212) = 0.0f;
+            *(unsigned char *)(v26 + 224) = 1;
+        } else {
+            *(float *)(v26 + 212) = *(float *)(v26 + 216);
+            *(unsigned char *)(v26 + 224) = 0;
+        }
+        return;
+    }
+    if (strcmp((const char *)(v21), (const char *)(g_780ff0)) == 0) {
+        *(unsigned char *)(g_78bc20 + 0x8394) = 1;
+        return;
+    }
+    if (strcmp((const char *)(v21), (const char *)(g_780ff4)) == 0) {
+        ((EUIMenu *)*(int *)(g_78bc20 + 0x8c64))->ToggleInGameMenu();
+        ((GameApp *)g_78bc20)->ReturnToStartMenu();
+        return;
+    }
+    if (strcmp((const char *)(v21), (const char *)((int)"Fly Camera")) == 0) {
+        ((GameApp *)g_78bc20)->SetCameraType_004fa400((ECamera *)(((GameApp *)g_78bc20)->GetCurrentCamera()), (CAMERATYPE)(Slot(Slot(*(int *)K(((GameApp *)g_78bc20)->GetCurrentCamera())) ? 0 : 2)));
+        return;
+    }
+    if (strcmp((const char *)(v21), (const char *)((int)"Sphere Camera")) == 0) {
+        ((GameApp *)g_78bc20)->SetCameraType_004fa400((ECamera *)(((GameApp *)g_78bc20)->GetCurrentCamera()), (CAMERATYPE)(Slot(Slot(*(int *)K(((GameApp *)g_78bc20)->GetCurrentCamera())) - 5 ? 5 : 2)));
+        return;
+    }
+    if (strcmp((const char *)(v21), (const char *)((int)"Drop Player")) == 0) {
+        *(float *)(v26 + 212) = *(float *)(v26 + 216);
+        *(unsigned char *)(v26 + 224) = 0;
+        v28 = ((GameApp *)g_78bc20)->GetCurrentCamera();
+        v39 = -*(float *)(v28 + 88);
+        v45 = -*(float *)(v28 + 104);
+        *(float *)((int)&v59 + 12) = -*(float *)(v28 + 120);
+        (*(float *)&v59) = v39;
+        *(float *)((int)&v59 + 4) = v45;
+        *(float *)((int)&v59 + 8) = *(float *)((int)&v59 + 12);
+        ((Unk *)&v59)->Func_00401e80((int)&v70, 1.8e+02f);
+        *(S12 *)&v83 = *(S12 *)(K(((GameApp *)g_78bc20)->GetCurrentCamera()) + 8);
+        v92 = ((Unk *)&v83)->Func_00401dc0((int)&v91, (int)&v70);
+        *(int *)((int)&v93 + 12) = *(int *)(g_78bc20 + 0x818c);
+        *(int *)((int)&v93 + 8) = *(int *)(*(int *)((int)&v93 + 12) + 16);
+        ((EPhysics *)*(int *)((int)&v93 + 8))->SetRelPosition(v92, 1);
+        *(float *)((int)&v94 + 12) = 0.0f;
+        (*(float *)&v93) = 1.8e+02f;
+        *(float *)((int)&v93 + 4) = 0.0f;
+        (*(float *)&v94) = *(float *)((int)&v94 + 12);
+        *(float *)((int)&v94 + 4) = (*(float *)&v93);
+        *(float *)((int)&v94 + 8) = *(float *)((int)&v93 + 4);
+        ((EPhysics *)Slot(*(int *)(*(int *)(g_78bc20 + 0x818c) + 16)))->SetAbsRotation_0046f400(Func_00692300((int)&v113, (int)&v94), 0);
+        if (Slot(*(int *)K(((GameApp *)g_78bc20)->GetCurrentCamera())) != 2) {
+            ((GameApp *)g_78bc20)->SetCameraType_004fa400((ECamera *)(((GameApp *)g_78bc20)->GetCurrentCamera()), (CAMERATYPE)(Slot(2)));
+        }
+        return;
+    }
+    if (strcmp((const char *)(v21), (const char *)((int)"Rumble on/off")) == 0) {
+        *(unsigned char *)(v26 + 140) = (*(unsigned char *)(v26 + 140) ? 0 : 1);
+        return;
+    }
+    if (strcmp((const char *)(v21), (const char *)((int)"Show Journal")) == 0) {
+        if (!_stricmp((const char *)Slot(g_78bc20 + 0x989a), "cabu")) {
+            return;
+        }
+        v117 = ((EUIMenu *)*(int *)(g_78bc20 + 0x8c64))->FindMenu("InGameMenu");
+        if (v117 != 0) {
+            ((EInGamePage *)v117)->SetForceJournal(1);
+        }
+        return;
+    }
+    if (strcmp((const char *)(v21), (const char *)((int)"No HUD")) == 0) {
+        *(unsigned char *)(g_78bc20 + 214) = (*(unsigned char *)(g_78bc20 + 214) ? 0 : 1);
+    }
+}
+
+int Class_00629370::Func_0062a7b0()
+{
+    Func_00629490();  // ETabItem::UpdateState()
+    switch (m_8) {
+        default:
+        return m_1c;
+    case 2: case 4: break; }
+    if (m_18) {
+        return m_20;
+    } else {
+        return m_1c;
     }
 }
 

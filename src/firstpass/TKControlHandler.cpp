@@ -4,11 +4,15 @@
 
 struct S8 { int m[2]; };
 struct S12 { int m[3]; };
+struct S16 { int m[4]; };
+struct S20 { int m[5]; };
 struct S32 { int m[8]; };
 struct S44 { int m[11]; };
 struct S52 { int m[13]; };
 struct S60 { int m[15]; };
 struct S200 { int m[50]; };
+
+__declspec(align(16)) struct A64 { int m[16]; };
 
 // globals, named after their address
 extern char g_70f334_c;
@@ -25,6 +29,20 @@ extern unsigned char g_78c990_b;
 // virtual functions of classes that are not known yet, the number is the slot in the vtable
 struct V0_ii {
     virtual int Call(int);
+};
+struct V11_iiii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual int Call(int, int, int);
 };
 struct V12_iiii {
     virtual void v0();
@@ -132,9 +150,12 @@ struct V50_isfii {
 
 // member functions of any class
 struct Unk {
+    int Func_00401dc0(int, int);
     int Func_00401e20(int, int);
     float Func_00413310();
     int Func_00413410(int);
+    int Func_004136d0(int, int);
+    bool Func_00420920(int);
     int Func_00421e00();
     int Func_0046de70(int);
     int Func_00494c10();
@@ -147,6 +168,7 @@ struct Unk {
     int Func_005610b0();
 };
 
+int Func_00420850(int);
 float Func_0042e1e0(float);
 unsigned char Func_005642a0(int, int, int);
 bool Func_00564390(int);
@@ -164,6 +186,7 @@ public:
 
 class EControlHandler : public Unk {
 public:
+    bool Activate(void *);
     int CleanupReferences();
     int Construct(GameApp *);
     bool Deactivate();
@@ -173,14 +196,27 @@ public:
 class EEntity : public Unk {
 public:
     unsigned char GetValue_004218e0(const char *, int &);
+    int IsSimulationCulled();
     int SetEntityFlag(int, int);
     int getSplineController();
 };
 
+class EGameTextureManager : public Unk {
+public:
+    int AddTexture(const char *, unsigned int, EBitmap *);
+};
+
 class ELightManager : public Unk {
 public:
+    int AddLight();
     int DeleteLight(ELight *);
+    int RegisterLight(ELight *);
     int UnregisterLight(ELight *);
+};
+
+class EMesh : public Unk {
+public:
+    int GetInclusiveTrans();
 };
 
 class EMeshEntity : public Unk {
@@ -196,10 +232,17 @@ public:
     int Collide_UnsetFlags();
     unsigned char SetAbsRotation_0046f2d0(int, int, int, int);
     int SetFlag(int, int);
+    int SetRelPosition(int, int);
+};
+
+class EProjectedLight : public Unk {
+public:
+    int Construct();
 };
 
 class EScriptObject : public Unk {
 public:
+    unsigned char GetTableValue_005cb410(const char *, float &);
     unsigned char GetTableValue_005cb440(const char *, int);
 };
 
@@ -219,6 +262,7 @@ public:
     void CreateClaws();
     void DestroyClaws();
     void LevelCleanup();
+    bool Activate(void *a0);
     bool Deactivate();
     bool IsActivationPressed(const Input &input, int a1);
     bool ShouldCancel(const Input &input);
@@ -229,16 +273,25 @@ public:
     bool ActivateClaw();
     void SetAmbientPitch(float a0);
     bool IsActivationPressed(int, int);
+    bool TargetAlreadyTKed(int, int);
+    int Part_00561180_1(int a100);
+    unsigned char Part_00561180_91(int p);
 
     int m_0;
-    char pad4[0x22c];
+    char pad4[0x14];
+    int m_18;
+    char pad1c[0x154];
+    int m_170;
+    char pad174[0xbc];
     int m_230;
     char pad234[0x8];
     int m_23c;
     int m_240;
     int m_244;
     int m_248;
-    char pad24c[0x9];
+    float m_24c;
+    float m_250;
+    unsigned char m_254;
     unsigned char m_255;
     unsigned char m_256;
     unsigned char m_257;
@@ -254,7 +307,9 @@ public:
 class ETelekinesisEntity : public Unk {
 public:
     int LoadMeshes(const char *);
+    int ReleaseTarget(int);
     bool SetState(TKState);
+    int SetTargetEntity(EMeshEntity *);
     int UnloadMeshes(const char *);
 };
 
@@ -268,6 +323,7 @@ class GameApp : public Unk {
 public:
     int DelayedDelete_004fa190(EEntity *);
     int GetCurrentCamera();
+    unsigned char SetControlHandler(CONTROL_HANDLER_TYPE, void *);
 };
 
 // ETKControlHandler::ETKControlHandler(GameApp*)
@@ -418,6 +474,288 @@ void ETKControlHandler::LevelCleanup()
         ((Unk *)v11)->Func_00507660(0);  // ESplineController::setPath
         SetAt<Bits8<0, 1>, 4>(v11, 0);
     }
+}
+
+inline int ETKControlHandler::Part_00561180_1(int a100)
+{
+    return ((EProjectedLight *)a100)->Construct();
+}
+
+inline unsigned char ETKControlHandler::Part_00561180_91(int p)
+{
+    int q = *(int *)(p + 28);
+    if (*(int *)(q + 4) == 1) return 1;
+    if (K(0)) return 0;
+    int r = *(int *)(p + 28);
+    return ((Unk *)r)->Func_00420920(Func_00420850(1));
+}
+
+// ETKControlHandler::Activate(void*)
+bool ETKControlHandler::Activate(void *a0)
+{
+    int v56;
+    int v54;
+    unsigned char v48;
+    int v46;
+    int v209;
+    int v205;
+    unsigned char v201;
+    int v176;
+    S20 v172;
+    int v167;
+    float v163;
+    int v127;
+    int v123;
+    int v88;
+    int v52;
+    S12 v216;
+    S12 v212;
+    int v189;
+    S16 v185;
+    int v181;
+    S12 v137;
+    S12 v133;
+    A64 v31;
+    int v25;
+    int v12;
+    unsigned char v7;
+    unsigned char v236;
+    int v232;
+    int v227;
+    S12 v223;
+    S12 v198;
+    S12 v194;
+    int v190;
+    int v148;
+    S12 v144;
+    int v140;
+    int v106;
+    int v102;
+    int v96;
+    unsigned char v85;
+    int v80;
+    int v43;
+    int v38;
+    int v34;
+    int v24;
+    unsigned char v19;
+    int v8;
+    int v157;
+    int v153;
+    int v117;
+    float v113;
+    int v94;
+    float v93;
+    int v92;
+    int v91;
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    unsigned char v26;
+    int v21;
+    int v11;
+    int v5;
+
+    ((EControlHandler *)this)->Activate(a0);
+    v5 = *(int *)(m_18 + 0x818c);
+    m_248 = v5;
+    m_23c = 0;
+    v11 = 0;
+    for (; v11 < 3; v11 = v11 + 1) {
+        v21 = *(int *)(((int *)((int)this + 0x230))[m_240] + 0x110);
+        if (v21 == 0) {
+            m_23c = ((int *)((int)this + 0x230))[m_240];
+            break;
+        }
+        m_240 = (m_240 + 1) % 3;
+    }
+    if (m_23c == 0) {
+        if (m_170 == -1) {
+            m_170 = 0;
+        }
+        v26 = *(unsigned char *)(m_23c + 0x2a0);
+        if (!v26) {
+            ((GameApp *)g_78bc20)->SetControlHandler((CONTROL_HANDLER_TYPE)(m_170), 0);
+        }
+        ((EMeshEntity *)Func_004e5d90())->SetNewActionEx_00440b30(g_77e9ec, 0, 1, 0);
+        return false;
+    }
+    v28 = ((GameApp *)g_78bc20)->GetCurrentCamera();
+    v39 = *(int *)(v28 + 0x480);
+    m_268 = v39;
+    v45 = ((GameApp *)g_78bc20)->GetCurrentCamera();
+    v59 = *(int *)(v45 + 0x90c);
+    m_26c = v59;
+    v70 = ((GameApp *)g_78bc20)->GetCurrentCamera();
+    v83 = *(int *)(v70 + 0x484);
+    m_270 = v83;
+    m_259 = 0;
+    v91 = Func_004e5d90();
+    v92 = *(int *)(v91 + 12);
+    if (!((EScriptObject *)v92)->GetTableValue_005cb410("TK_Min_Distance", *(float *)((int)this + 0x24c))) {
+        m_24c = 1e+02f;
+    }
+    if (!((EScriptObject *)v92)->GetTableValue_005cb410("TK_Max_Distance", *(float *)((int)this + 0x250))) {
+        m_250 = 1e+03f;
+    }
+    v93 = m_24c;
+    v94 = m_23c;
+    *(float *)(v94 + 0x168) = v93;
+    v113 = m_250;
+    v117 = m_23c;
+    *(float *)(v117 + 0x16c) = v113;
+    v153 = *(int *)(m_18 + 0x818c);
+    v157 = *(int *)(v153 + 128);
+    if (v157 == 0 || !Part_00561180_91(v157) || !SlotB(*(unsigned char *)(m_23c + 0x2a0))) { m_244 = 0; } else { m_244 = v157; }
+    L_5615f1:;
+    if (m_244 != 0 && Func_00564390(m_244) && !TargetAlreadyTKed(m_244, 1) && (Slot(*(int *)(Slot(*(int *)(m_244 + 16)) + 92)) != 0 || !Bool((int)((K(8) & *(int *)(Slot(*(int *)(m_244 + 16)) + 84)) != 0)) || Bool((int)((K(4) & *(int *)(Slot(*(int *)(m_244 + 16)) + 84)) != 0)) || (unsigned char)((EEntity *)m_244)->IsSimulationCulled())) {
+        if (TargetAlreadyTKed(m_244, 0)) {
+            v34 = *(int *)(m_244 + 16);
+            if (*(int *)(v34 + 184) != 0) {
+                v38 = *(int *)(*(int *)(v34 + 184) + 64);
+            } else {
+                v38 = 0;
+            }
+            v43 = *(int *)(v38 + 80);
+            v80 = *(int *)(v43 + 28);
+            if (v80 == (int)&g_78cfa4_c) {
+                v85 = 1;
+            } else {
+                if (K(0)) {
+                    v85 = 0;
+                } else {
+                    v96 = *(int *)(v43 + 28);
+                    v85 = ((Unk *)v96)->Func_00420920((int)&g_78cfa4_c);  // EEntity::EClassInfo::IsSubclassOf(EEntity::EClassInfo const*) const
+                }
+            }
+            if (!v85) {
+                v102 = *(int *)(v43 + 16);
+                if (*(int *)(v102 + 184) != 0) {
+                    v106 = *(int *)(*(int *)(v102 + 184) + 64);
+                } else {
+                    v106 = 0;
+                }
+                v43 = *(int *)(v106 + 80);
+            }
+            v140 = v43;
+            ((ETelekinesisEntity *)v140)->ReleaseTarget(1);
+            ((ETelekinesisEntity *)v140)->SetState((TKState)0);
+            *(S12 *)&v144 = *(S12 *)(v140 + 0x294);
+            v148 = (int)&v144;
+            v190 = *(int *)(m_244 + 16);
+            *(S12 *)&v194 = *(S12 *)(v190 + 200);
+            ((EVec3 *)&v194)->Cross((int)&v198, v148);
+            ((Unk *)&v198)->Func_00413310();  // EVec3::Normalize
+            *(S12 *)&v194 = *(S12 *)((EVec3 *)v148)->Cross((int)&v223, (int)&v198);
+            ((Unk *)&v194)->Func_00413310();  // EVec3::Normalize
+            v227 = *(int *)(m_244 + 16);
+            ((EPhysics *)v227)->SetAbsRotation_0046f2d0((int)&v198, (int)&v194, v148, 0);
+        }
+        ((ETelekinesisEntity *)m_23c)->SetTargetEntity((EMeshEntity *)(m_244));
+    } else {
+        if (m_244 != 0) {
+            v232 = *(int *)(m_244 + 12);
+            ((EScriptVM *)(g_78bc20 + 0x9a34))->QueueScriptMessage_005cff50("TKFail", "", (EScriptObject *)v232, 0, (EMessagePriority)0);
+            m_244 = 0;
+        }
+        if (m_256) {
+            if (m_170 == -1) {
+                m_170 = 0;
+            }
+            v236 = *(unsigned char *)(m_23c + 0x2a0);
+            if (!v236) {
+                ((GameApp *)g_78bc20)->SetControlHandler((CONTROL_HANDLER_TYPE)(m_170), 0);
+            }
+            ((EMeshEntity *)Func_004e5d90())->SetNewActionEx_00440b30(g_77e9ec, 0, 1, 0);
+            return false;
+        }
+        v7 = *(unsigned char *)(m_23c + 0x2a0);
+        if (v7) {
+            v12 = Func_004e5d90();
+            v25 = *(int *)(v12 + 168);
+            memcpy((void *)&v31, (void *)((EMesh *)v25)->GetInclusiveTrans(), 64);
+            (*(float *)&v133) = 0.0f;
+            *(float *)((int)&v133 + 4) = 15.0f;
+            *(float *)((int)&v133 + 8) = 2e+02f;
+            *(S12 *)&v133 = *(S12 *)((Unk *)&v31)->Func_004136d0((int)&v137, (int)&v133);  // EMat4::TransformPoint
+            v181 = m_23c;
+            *(int *)((int)&v185 + 12) = *(int *)(v181 + 16);
+            ((EPhysics *)*(int *)((int)&v185 + 12))->SetRelPosition((int)&v133, 1);
+        } else {
+            (*(float *)&v185) = 0.0f;
+            *(float *)((int)&v185 + 4) = 15.0f;
+            *(float *)((int)&v185 + 8) = 0.0f;
+            v189 = m_23c;
+            *(S12 *)&v212 = *(S12 *)(v189 + 0x2a4);
+            v52 = ((Unk *)&v212)->Func_00401dc0((int)&v216, (int)&v185);
+            v88 = m_23c;
+            v123 = *(int *)(v88 + 16);
+            ((EPhysics *)v123)->SetRelPosition(v52, 1);
+        }
+        ((ETelekinesisEntity *)m_23c)->SetTargetEntity(0);
+        v127 = *(int *)(m_23c + 0x128);
+        ((EMeshEntity *)v127)->SetAlpha(1.0f, KD(g_70f32c_f * 0.75f));
+        v167 = *(int *)(m_23c + 0x128);
+        (*(float *)&v172) = 0.0f;
+        *(int *)((int)&v172 + 4) = 0;
+        *(int *)((int)&v172 + 8) = -1;
+        (*(unsigned char *)((int)&v172 + 12)) = 0;
+        (*(unsigned char *)((int)&v172 + 13)) = 0;
+        (*(int *)((int)&v172 + 16)) = 0;
+        ((EMeshEntity *)v167)->LoadAnim("Anims/DartNew/MeleeArms/TK/Idle.jan", 0.0f, 1, (int)&v172);
+    }
+    v176 = *(int *)(m_23c + 0x11c);
+    if (v176 != 0) {
+        ((ETelekinesisEntity *)m_23c)->SetState((TKState)3);
+        ((V11_iiii *)*(int *)(g_78bc20 + 0x198))->Call(*(int *)(g_78bc20 + 0x8420), 0, 0);
+    } else {
+        if (m_256) {
+            if (m_170 == -1) {
+                m_170 = 0;
+            }
+            v201 = *(unsigned char *)(m_23c + 0x2a0);
+            if (!v201) {
+                ((GameApp *)g_78bc20)->SetControlHandler((CONTROL_HANDLER_TYPE)(m_170), 0);
+            }
+            ((EMeshEntity *)Func_004e5d90())->SetNewActionEx_00440b30(g_77e9ec, 0, 1, 0);
+            return false;
+        }
+        ((ETelekinesisEntity *)m_23c)->SetState((TKState)5);
+    }
+    v205 = Func_004e5d90();
+    v209 = *(int *)(v205 + 16);
+    ((EPhysics *)v209)->Collide_UnsetFlags();
+    Func_004e5d90();
+    v46 = m_23c;
+    *(int *)(v46 + 0x12c) = 0;
+    v48 = *(unsigned char *)(m_23c + 0x2a0);
+    if (v48) {
+        v54 = Func_004e5d90();
+        ((V32_iiii *)v54)->Call(m_23c, 1, 1);
+    }
+    g_78c994 = ((ELightManager *)*(int *)(g_78bc20 + 0x1b8))->AddLight();
+    *(int *)(g_78c994 + 8) = 5;
+    *(int *)(g_78c994 + 12) = *(int *)(g_78c994 + 12) | 129;
+    v56 = (int)_aligned_malloc(0x10c, 16);
+    *(int *)(g_78c994 + 120) = v56 != 0 ? Part_00561180_1(v56) : 0;
+    *(float *)*(int *)(g_78c994 + 120) = 0.0f;
+    *(float *)(*(int *)(g_78c994 + 120) + 4) = 128.0f;
+    *(float *)(*(int *)(g_78c994 + 120) + 8) = 128.0f;
+    *(int *)(*(int *)(g_78c994 + 120) + 24) = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture("Textures/FXTextures/TK_Reticle.tga", 1, 0);
+    *(int *)(*(int *)(g_78c994 + 120) + 20) = 4;
+    ((ELightManager *)*(int *)(g_78bc20 + 0x1b8))->RegisterLight((ELight *)g_78c994);
+    m_254 = 1;
+    if (m_170 == -1) {
+        m_170 = 0;
+    }
+    m_274 = ((V11_iiii *)*(int *)(g_78bc20 + 0x198))->Call(*(int *)(g_78bc20 + 0x841c), 0, 0);
+    if (m_274 != 0) {
+        ((V50_isfii *)*(int *)(g_78bc20 + 0x198))->Call("TK Distance", 0.0f, m_274, *(int *)(g_78bc20 + 0x841c));
+    }
+    return true;
 }
 
 // ETKControlHandler::Deactivate()

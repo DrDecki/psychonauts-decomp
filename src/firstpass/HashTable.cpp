@@ -36,6 +36,7 @@ struct Unk {
     void Func_006a68e0();
     int Func_006a69c0(int);
     void Func_006a6ad0(int, int);
+    int Func_006a6b90(int, char);
     int Func_006a6c80(int);
     int Func_006a70c0(int, int, int);
 };
@@ -59,6 +60,7 @@ int Func_006ed156(int, int, int);
 
 class Class_00407c90 : public Unk {
 public:
+    int Func_006a67d0(int a0);
     void Func_006a68e0();
     int Func_006a69c0(int a0);
     void Func_006a6ad0(int a0, int a1);
@@ -71,16 +73,13 @@ public:
     unsigned short m_14;
 };
 
-class Class_00454aa0 : public Unk {
+class Class_006a6b90 : public Unk {
 public:
-    int Func_006a67d0(int a0);
+    int Func_006a6b90(int a0, char a1);
 
-    int m_0;
-    int m_4;
-    int m_8;
-    int m_c;
-    int m_10;
-    unsigned short m_14;
+    unsigned char m_0;
+    char pad1[0x103];
+    int m_104;
 };
 
 class Class_006a6c80 : public Unk {
@@ -313,7 +312,7 @@ int EHashBase::FindEntry(const char *str, int a1)
     return 0;
 }
 
-int Class_00454aa0::Func_006a67d0(int a0)
+int Class_00407c90::Func_006a67d0(int a0)
 {
     ((Bits32<0, 5> *)&m_0)->v = a0;
     m_0 = m_0 & 31;
@@ -406,6 +405,26 @@ void Class_00407c90::Func_006a6ad0(int a0, int a1)
         Func_0040bb50((unsigned int)(((unsigned int)m_4 >> 1 & 0x7fffffff) * 3) >> 1, 0);
     }
     ((Bits32<5, 27> *)&m_0)->v = v5 + 1;
+}
+
+int Class_006a6b90::Func_006a6b90(int a0, char a1)
+{
+    int v11;
+    int v5;
+
+    v5 = strlen((const char *)a0);
+        strcpy((char *)this, (const char *)a0);
+    m_104 = 0;
+    v11 = 0;
+    for (; v11 < v5; v11 = v11 + 1) {
+        if (*(char *)((int)this + v11) != a1) {
+            continue;
+        }
+        *(unsigned char *)((int)this + v11) = 0;
+        ((int *)((int)this + 0x108))[m_104] = v11 + 1;
+        m_104 = m_104 + 1;
+    }
+    return (int)this;
 }
 
 int Class_006a6c80::Func_006a6c80(int a0)

@@ -6,6 +6,9 @@ struct S8 { int m[2]; };
 struct S12 { int m[3]; };
 struct S20 { int m[5]; };
 
+// globals, named after their address
+extern float g_712e80_f;
+
 // virtual functions of classes that are not known yet, the number is the slot in the vtable
 struct V9_ii {
     virtual void v0();
@@ -78,6 +81,7 @@ public:
     void CleanupReferences();
     void createUniformPath(int a0);
     void SplineCollided(EEntity *entity);
+    void setSplineEaseInOut(float a0, float a1, bool a2);
     void setSplineTraversalPosition(float a0);
     void setSplineTraversalPositionInMeters(float a0);
 
@@ -99,7 +103,10 @@ public:
     float m_30;
     char pad34[0x28];
     int m_5c;
-    char pad60[0x30];
+    char pad60[0x10];
+    float m_70;
+    float m_74;
+    char pad78[0x18];
     float m_90;
     float m_94;
     int m_98;
@@ -256,6 +263,29 @@ void ESplineController::SplineCollided(EEntity *entity)
             *(S12 *)((int)this + 132) = *(S12 *)&v45;
         }
     }
+}
+
+// ESplineController::setSplineEaseInOut(float, float, bool)
+void ESplineController::setSplineEaseInOut(float a0, float a1, bool a2)
+{
+    float v11;
+    float v5;
+
+    v5 = RetF((float)fabs(a0));
+    if (v5 < g_712e80_f) {
+        v11 = RetF((float)fabs(a1));
+        if (v11 < g_712e80_f) {
+            m_74 = 0.0f;
+            m_70 = 0.0f;
+            ((Bits8<5, 1> *)&m_5)->v = 0;
+            ((Bits8<6, 1> *)&m_5)->v = 0;
+            return;
+        }
+    }
+    m_70 = a0;
+    m_74 = a1;
+    ((Bits8<5, 1> *)&m_5)->v = 1;
+    ((Bits8<6, 1> *)&m_5)->v = a2;
 }
 
 // ESplineController::setSplineTraversalPosition(float)

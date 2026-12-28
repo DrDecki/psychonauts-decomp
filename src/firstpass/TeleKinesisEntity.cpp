@@ -31,6 +31,7 @@ extern double g_703698_d;
 extern float g_713998_f;
 extern float g_7139a0_f;
 extern float g_7139a8_f;
+extern float g_7139ac_f;
 extern float g_780db8_f;
 extern int g_77e9ec;
 extern int g_77ecfc;
@@ -150,11 +151,13 @@ struct Unk {
     int Func_0046a200(int, int);
     int Func_0046de70(int);
     int Func_00492b70(int);
+    int Func_004d4cd0(int);
     int Func_004e5d90();
     int Func_00507660(int);
     int Func_005f8b10(int);
     int Func_00600950(int, int, int, float);
     int Func_00600c30();
+    int Func_00603fd0(int, int, float, float, float);
     int Func_00604ea0(int, int, float, float, float);
     int Func_00608190(int);
     void Func_00608270();
@@ -176,6 +179,22 @@ int Func_006932c0(int, int, int);
 class Class_005fdb10 : public Unk {
 public:
     int Func_00600950(int a0, int a1, int a2, float a3);
+};
+
+class Class_00603fd0 : public Unk {
+public:
+    int Func_00603fd0(int a0, int a1, float a2, float a3, float a4);
+
+    char pad0[0x10];
+    int m_10;
+    char pad14[0x110];
+    int m_124;
+    char pad128[0x44];
+    float m_16c;
+    char pad170[0xf8];
+    float m_268;
+    float m_26c;
+    float m_270;
 };
 
 class Class_00604ea0 : public Unk {
@@ -1502,6 +1521,343 @@ int ETelekinesisEntity::GroundFollow(int a0, int a1, float a2, float a3, float a
     *(S12 *)((int)this + 0x278) = *(S12 *)&v26;
     *(S12 *)((int)this + 0x25c) = *(S12 *)&v26;
     *(S12 *)a0 = *(S12 *)&v26;
+    return a0;
+}
+
+int Class_00603fd0::Func_00603fd0(int a0, int a1, float a2, float a3, float a4)
+{
+    int v48;
+    S12 v46;
+    float v209;
+    int v205;
+    int v201;
+    int v176;
+    int v172;
+    int v167;
+    int v163;
+    S24 v127;
+    int v123;
+    int v88;
+    int v52;
+    S48 v216;
+    int v212;
+    S12 v189;
+    int v185;
+    S44 v181;
+    int v137;
+    float v133;
+    float v31;
+    float v25;
+    S24 v12;
+    float v7;
+    float v236;
+    float v232;
+    float v227;
+    S12 v223;
+    int v198;
+    S12 v194;
+    int v190;
+    S32 v148;
+    int v144;
+    int v140;
+    int v106;
+    int v102;
+    S12 v96;
+    S60 v85;
+    float v80;
+    float v43;
+    float v38;
+    float v34;
+    float v24;
+    float v19;
+    S44 v8;
+    float v157;
+    float v153;
+    float v117;
+    float v113;
+    float v94;
+    float v93;
+    float v92;
+    float v91;
+    float v83;
+    float v70;
+    float v59;
+    float v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    S60 v5;
+    float v208;
+    float v204;
+    float v200;
+    float v179;
+    float v175;
+    float v171;
+    int v168;
+    int v164;
+    int v160;
+    S24 v126;
+    int v122;
+    S48 v82;
+    int v78;
+    S24 v71;
+    int v68;
+    S12 v51;
+    S12 v30;
+    S12 v29;
+    S12 v219;
+    S12 v215;
+    S12 v211;
+    S12 v188;
+    S12 v184;
+    S12 v180;
+    S12 v138;
+    S12 v134;
+    S12 v130;
+    S12 v89;
+    S12 v65;
+    S12 v60;
+    S12 v37;
+    S12 v32;
+    S12 v20;
+    S12 v9;
+    S12 v237;
+    S12 v233;
+    S12 v226;
+    S12 v222;
+    S12 v197;
+    S12 v193;
+    S12 v149;
+    S12 v145;
+    S12 v141;
+    S12 v109;
+    float v105;
+    float v101;
+    float v84;
+    float v81;
+    float v79;
+    float v76;
+    float v57;
+    S12 v49;
+    S12 v17;
+    float v13;
+    S12 v158;
+    S12 v154;
+    S12 v150;
+    float v116;
+    S8 v112;
+    S12 v42;
+    S32 v40;
+    float v10;
+    int v4;
+    int v2;
+    int v207;
+    float v203;
+    S44 v178;
+    S60 v174;
+    S20 v170;
+    int v169;
+    S12 v165;
+    S12 v161;
+    int v129;
+    unsigned char v125;
+    S12 v121;
+    S12 v77;
+    float v18;
+    S12 v16;
+
+    v169 = *(int *)(g_78bc20 + 0x818c);
+    v68 = *(int *)(v169 + 16);
+    *(S12 *)&v150 = *(S12 *)(v68 + 224);
+    ((Unk *)&v112)->Func_004156d0(0);
+    v78 = m_10;
+    *(S12 *)&v165 = *(S12 *)(v78 + 64);
+    ((Unk *)&v165)->Func_00401dc0((int)&v121, ((Unk *)((Unk *)((Unk *)a1)->Func_00401e80((int)&v145, a2))->Func_00401e80((int)&v149, a3))->Func_00401e80((int)&v193, a4));
+    v122 = m_10;
+    *(S12 *)&v77 = *(S12 *)(v122 + 224);
+    v18 = 15.0f;
+    ((Unk *)&v112)->Func_0040da60((int)&v165, (int)&v121);
+    v4 = v4 | 136;
+    (*(int *)&v112) = 0;
+    v203 = v18;
+    v207 = 1;
+    v10 = 5.0f;
+    v160 = *(int *)(g_78bc20 + 0x1cc);
+    v164 = *(int *)v160;
+    v168 = *(int *)(v164 + 0x168);
+    v125 = ((EDomain *)v168)->CheckForCollision(*(ECollide *)&v112);
+    v129 = 0;
+    while (v125) {
+        if (((EVec3 *)&v170)->Dot(*(const EVec3 *)&v150) < -0.2f) {
+            v125 = 0;
+            continue;
+        }
+        *(S12 *)((int)this + 0x268) = *(S12 *)&v170;
+        v171 = m_268;
+        v175 = RetF((float)fabs(v171));
+        if (v175 < g_7139a8_f) {
+            m_268 = 0.0f;
+        }
+        v179 = m_26c;
+        v200 = RetF((float)fabs(v179));
+        if (v200 < g_7139a8_f) {
+            m_26c = 0.0f;
+        }
+        v204 = m_270;
+        v208 = RetF((float)fabs(v204));
+        if (v208 < g_7139a8_f) {
+            m_270 = 0.0f;
+        }
+        ((EVec3 *)a1)->Cross((int)&v158, (int)this + 0x268);
+        ((Unk *)&v158)->Func_00413310();  // EVec3::Normalize
+        ((EVec3 *)((int)this + 0x268))->Cross((int)&v154, (int)&v158);
+        ((Unk *)&v154)->Func_00413310();  // EVec3::Normalize
+        v21 = m_10;
+        *(S12 *)(v21 + 236) = *(S12 *)((int)this + 0x268);
+        v26 = m_10;
+        ((EPhysics *)v26)->SetAbsRotation_0046f2d0((int)&v158, (int)&v154, (int)this + 0x268, 0);
+        v28 = *(int *)(m_124 + 16);
+        *(S12 *)(v28 + 236) = *(S12 *)((int)this + 0x268);
+        v39 = *(int *)(m_124 + 16);
+        ((EPhysics *)v39)->SetAbsRotation_0046f2d0((int)&v158, (int)&v154, (int)this + 0x268, 0);
+        v45 = Func_00401850((int)&v42, (int)&v40);
+        __asm { fld v45
+        fsqrt
+        fstp v45 }
+        v59 = v45;
+        v70 = v59;
+        v83 = Func_00401850((int)&v165, (int)&v121);
+        __asm { fld v83
+        fsqrt
+        fstp v83 }
+        v91 = v83;
+        v92 = v91;
+        v13 = v70 / v92;
+        v93 = Func_00401850((int)&v165, (int)&v40);
+        __asm { fld v93
+        fsqrt
+        fstp v93 }
+        v94 = v93;
+        v113 = v94;
+        v117 = Func_00401850((int)&v165, (int)&v121);
+        __asm { fld v117
+        fsqrt
+        fstp v117 }
+        v153 = v117;
+        v157 = v153;
+        if (v113 > v157) {
+            v125 = 0;
+        } else {
+            if (v129 >= 4) {
+                v125 = 0;
+            } else {
+                v129 = v129 + 1;
+                ((EVec3 *)a1)->Cross((int)&v49, (int)&v77);
+                *(S12 *)a1 = *(S12 *)((EVec3 *)((int)this + 0x268))->Cross((int)&v197, (int)&v49);
+                ((Unk *)a1)->Func_00413310();  // EVec3::Normalize
+                v19 = *(float *)a1;
+                v24 = RetF((float)fabs(v19));
+                if (v24 < g_7139a8_f) {
+                    *(float *)a1 = 0.0f;
+                }
+                v34 = *(float *)(a1 + 4);
+                v38 = RetF((float)fabs(v34));
+                if (v38 < g_7139a8_f) {
+                    *(float *)(a1 + 4) = 0.0f;
+                }
+                v43 = *(float *)(a1 + 8);
+                v80 = RetF((float)fabs(v43));
+                if (v80 < g_7139a8_f) {
+                    *(float *)(a1 + 8) = 0.0f;
+                }
+                ((Unk *)&v40)->Func_00401dc0((int)&v17, Func_004135c0((int)&v222, 0.01f, (int)this + 0x268));
+                ((Unk *)&v112)->Func_0040da60((int)&v17, ((Unk *)&v17)->Func_00401dc0((int)&v233, Func_004135c0((int)&v226, (float)((1.0f - v13) * a2 * a3 * a4), a1)));
+                v102 = *(int *)(g_78bc20 + 0x1cc);
+                v106 = *(int *)v102;
+                v140 = *(int *)(v106 + 0x168);
+                v125 = ((EDomain *)v140)->CheckForCollision(*(ECollide *)&v112);
+            }
+        }
+    }
+    *(S12 *)&v121 = *(S12 *)&v40;
+    v144 = *(int *)(v169 + 16);
+    *(S12 *)&v237 = *(S12 *)(v144 + 64);
+    ((Unk *)&v121)->Func_00401e20((int)&v16, (int)&v237);
+    v116 = ((Unk *)&v16)->Func_00413310();  // EVec3::Normalize
+    if (v116 > m_16c) {
+        if (*(unsigned char *)(g_78bc20 + 136)) {
+            v190 = *(int *)(v169 + 16);
+            *(S12 *)&v9 = *(S12 *)(v190 + 64);
+            ((Unk *)*(int *)(g_78bc20 + 0x1c4))->Func_00418c80((int)&v9, (int)&v121, (int)&g_7914d0_c, 0);
+            v198 = *(int *)(v169 + 16);
+            *(S12 *)&v20 = *(S12 *)(v198 + 64);
+            ((Unk *)*(int *)(g_78bc20 + 0x1c4))->Func_00418c80((int)&v121, ((Unk *)&v20)->Func_00401dc0((int)&v37, Func_004135c0((int)&v32, m_16c, (int)&v16)), (int)&g_791528_c, 0);
+        }
+        v57 = ((EVec3 *)&v77)->Dot(*(const EVec3 *)&v150);
+        if (K(0)) {
+            v227 = KD((float)(double)sqrt((float)(1.0f - v57 * v57)));
+            v232 = KD(v227 * m_16c) / v116;
+            v81 = KD((float)(double)asin(v232));
+            v236 = KD((float)(double)acos(v57));
+            v76 = g_7139ac_f * g_703698_d - v81 - v236;
+            v7 = KD((float)(double)sin(v76));
+            v79 = (double)v7 / (float)sqrt((float)(1.0f - v57 * v57)) * v116;
+            v137 = ((Unk *)&v16)->Func_00401e20((int)&v65, Func_004135c0((int)&v60, ((EVec3 *)&v16)->Dot(*(const EVec3 *)&v77), (int)&v77));
+            v133 = -*(float *)v137;
+            v31 = -*(float *)(v137 + 4);
+            v25 = -*(float *)(v137 + 8);
+            v105 = v133;
+            v101 = v31;
+            v84 = v25;
+            ((Unk *)&v105)->Func_00413310();  // EVec3::Normalize
+            ((Unk *)&v121)->Func_004130b0(Func_004135c0((int)&v89, v79, (int)&v105));
+        } else {
+            v185 = *(int *)(v169 + 16);
+            *(S12 *)&v130 = *(S12 *)(v185 + 64);
+            *(S12 *)&v121 = *(S12 *)((Unk *)&v130)->Func_00401dc0((int)&v138, Func_004135c0((int)&v134, m_16c, (int)&v16));
+        }
+    }
+    v212 = m_10;
+    ((Unk *)&v121)->Func_00401e20((int)&v161, Func_004135c0((int)&v180, (float)(v18 * 2.0f), v212 + 224));
+    ((Unk *)&v112)->Func_0040da60((int)&v121, (int)&v161);
+    v203 = 1.0f;
+    v52 = *(int *)(g_78bc20 + 0x1cc);
+    v88 = *(int *)v52;
+    v123 = *(int *)(v88 + 0x168);
+    v125 = ((EDomain *)v123)->CheckForCollision(*(ECollide *)&v112);
+    if (!v125) {
+        ((Unk *)&v112)->Func_0040da60((int)&v161, ((Unk *)&v161)->Func_00401e20((int)&v219, ((Unk *)((Unk *)((Unk *)((Unk *)a1)->Func_00401e80((int)&v184, a3))->Func_00401e80((int)&v188, a2))->Func_00401e80((int)&v211, a4))->Func_00401e80((int)&v215, 1.5f)));
+        v163 = *(int *)(g_78bc20 + 0x1cc);
+        v167 = *(int *)v163;
+        v172 = *(int *)(v167 + 0x168);
+        v125 = ((EDomain *)v172)->CheckForCollision(*(ECollide *)&v112);
+        if (v125 && ((EVec3 *)&v150)->Dot(*(const EVec3 *)&v170) >= -0.2f) {
+            v176 = m_10;
+            ((EVec3 *)((Unk *)(v176 + 224))->Func_004d4cd0((int)&v29))->Cross((int)&v141, (int)&v170);
+            ((Unk *)&v141)->Func_00413310();  // EVec3::Normalize
+            ((EVec3 *)&v170)->Cross((int)&v109, (int)&v141);
+            ((Unk *)&v109)->Func_00413310();  // EVec3::Normalize
+            v201 = m_10;
+            *(S12 *)(v201 + 236) = *(S12 *)&v170;
+            v205 = m_10;
+            ((EPhysics *)v205)->SetAbsRotation_0046f2d0((int)&v141, (int)&v109, (int)&v170, 0);
+            *(S12 *)&v121 = *(S12 *)((Unk *)&v40)->Func_00401dc0((int)&v51, Func_004135c0((int)&v30, (float)(v18 - 1.0f), (int)&v170));
+            *(S12 *)((int)this + 0x268) = *(S12 *)&v170;
+        } else {
+            if (*(unsigned char *)(g_78bc20 + 136)) {
+                v48 = *(int *)(g_78bc20 + 0x1c4);
+                *(S12 *)&v46 = *(S12 *)&v121;
+                v209 = 1e+01f;
+                ((Unk *)v48)->Func_00418cb0((int)&v46, (int)&g_791528_c);
+            }
+            *(S12 *)&v121 = *(S12 *)&v165;
+        }
+    }
+    *(S12 *)((int)this + 0x278) = *(S12 *)&v121;
+    *(S12 *)((int)this + 0x25c) = *(S12 *)&v121;
+    *(S12 *)a0 = *(S12 *)&v121;
     return a0;
 }
 

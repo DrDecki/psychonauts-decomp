@@ -5,7 +5,9 @@
 struct S8 { int m[2]; };
 struct S12 { int m[3]; };
 struct S16 { int m[4]; };
+struct S28 { int m[7]; };
 struct S36 { int m[9]; };
+struct S60 { int m[15]; };
 
 __declspec(align(16)) struct A64 { int m[16]; };
 
@@ -23,6 +25,113 @@ struct V4_b {
     virtual void v3();
     virtual bool Call();
 };
+struct V11_iiii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual int Call(int, int, int);
+};
+struct V12_iiii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual int Call(int, int, int);
+};
+struct V13_bi {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual bool Call(int);
+};
+struct V59_iii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual void v19();
+    virtual void v20();
+    virtual void v21();
+    virtual void v22();
+    virtual void v23();
+    virtual void v24();
+    virtual void v25();
+    virtual void v26();
+    virtual void v27();
+    virtual void v28();
+    virtual void v29();
+    virtual void v30();
+    virtual void v31();
+    virtual void v32();
+    virtual void v33();
+    virtual void v34();
+    virtual void v35();
+    virtual void v36();
+    virtual void v37();
+    virtual void v38();
+    virtual void v39();
+    virtual void v40();
+    virtual void v41();
+    virtual void v42();
+    virtual void v43();
+    virtual void v44();
+    virtual void v45();
+    virtual void v46();
+    virtual void v47();
+    virtual void v48();
+    virtual void v49();
+    virtual void v50();
+    virtual void v51();
+    virtual void v52();
+    virtual void v53();
+    virtual void v54();
+    virtual void v55();
+    virtual void v56();
+    virtual void v57();
+    virtual void v58();
+    virtual int Call(int, int);
+};
 
 // member functions of any class
 struct Unk {
@@ -35,6 +144,8 @@ struct Unk {
     int Func_0042b7d0(int, int);
     int Func_005076d0(int);
     int Func_00507740();
+    int Func_0054d820(int);
+    unsigned char Func_0054d8a0();
     int Func_005926f0(int);
     int Func_005d0780();
     int Func_005d40b0(const char *, int);
@@ -53,16 +164,20 @@ int Func_005943d0(int);
 int Func_00594790(int);
 int Func_00595500(int);
 void Func_00597d50();
+int Func_00597d60(int, int);
+int Func_005980d0(int);
 int Func_0059b670(int, int, unsigned char, unsigned char, int);
 int Func_0059f860(int, int);
 void Func_0059f970(int, int);
 int Func_0059fa80();
+float Func_006a7130(__int64);
 int Func_006aef20(int);
 int Func_006aef40(int, int);
 int Func_006af080(int, int);
 float Func_006af380(int, int);
 int Func_006af3d0(int, int);
 int Func_006af600(int, float);
+int Func_006af700(int, int);
 int Func_006af7b0(int, const char *);
 int Func_006af930(int, int);
 int Func_006afa10(int, int, int);
@@ -85,6 +200,17 @@ public:
     int m_8;
 };
 
+class EBlendAnimManager : public Unk {
+public:
+    int getBlendAnimCacheRef(const char *);
+};
+
+class EEntity : public Unk {
+public:
+    int PlaySoundCue(int, int, int);
+    int PlaySoundCueWithBabble(int, int);
+};
+
 class EEntityIter : public Unk {
 public:
     int Construct(int, int, int);
@@ -96,6 +222,12 @@ public:
     int GetLight(unsigned int);
 };
 
+class EMesh : public Unk {
+public:
+    bool loadBlendAnim(int, int, int, int, float, int, int);
+    int stopBlendAnim(const char *, float);
+};
+
 class EMeshEntity : public Unk {
 public:
     int FadeInAura(float);
@@ -103,6 +235,16 @@ public:
     int SetAuraColor(const EVec4 &);
     int SetColor(const EVec3 &, float);
     int SetSolidColor(const EVec4 &);
+};
+
+class ESayLineDisplayManager : public Unk {
+public:
+    unsigned char DeleteAllDialog(int);
+};
+
+class EScriptVM : public Unk {
+public:
+    bool YieldThread(lua_State *);
 };
 
 class ESplinePath : public Unk {
@@ -825,6 +967,233 @@ int Func_00595500(int a0)
 
 void Func_00597d50()
 {
+}
+
+// PlaySoundWithBabble
+int Func_005980d0(int a0)
+{
+    float v118;
+    int v114;
+    int v110;
+    float v67;
+    int v58;
+    int v56;
+    int v54;
+    int v48;
+    int v46;
+    unsigned char v209;
+    unsigned char v205;
+    unsigned char v201;
+    unsigned char v176;
+    int v172;
+    unsigned char v167;
+    unsigned char v163;
+    unsigned char v127;
+    unsigned char v123;
+    int v88;
+    unsigned char v52;
+    unsigned char v216;
+    unsigned char v212;
+    unsigned char v189;
+    int v185;
+    int v181;
+    int v137;
+    unsigned char v133;
+    unsigned char v31;
+    unsigned char v25;
+    unsigned char v12;
+    int v7;
+    unsigned char v236;
+    unsigned char v232;
+    unsigned char v227;
+    unsigned char v223;
+    S8 v198;
+    S8 v194;
+    double v190;
+    S8 v148;
+    int v144;
+    unsigned char v140;
+    unsigned char v106;
+    unsigned char v102;
+    unsigned char v96;
+    int v85;
+    int v80;
+    int v43;
+    int v38;
+    unsigned char v34;
+    unsigned char v24;
+    unsigned char v19;
+    unsigned char v8;
+    S28 v157;
+    S60 v153;
+    S60 v117;
+    S60 v113;
+    S60 v94;
+    S60 v93;
+    S60 v92;
+    S60 v91;
+    S60 v83;
+    unsigned char v70;
+    unsigned char v59;
+    unsigned char v45;
+    unsigned char v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    float v5;
+
+    v11 = Func_006aef20(a0);  // lua_gettop
+    if (!_lh_checkArgs((lua_State *)a0, 3, 8)) {
+        return 0;
+    }
+    v38 = Lua_ToStringStrict(a0, 1, 0);
+    v26 = Lua_LSOToMeshEntity(a0, 2, 1);
+    v80 = Func_00597d60(a0, 3);  // GetSoundArg
+    if (v11 >= 4) {
+        v46 = Lua_ToStringStrict(a0, 4, 1);
+    } else {
+        v46 = 0;
+    }
+    v43 = v46;
+    if (v11 >= 5) {
+        v48 = (int)Lua_ToNumberStrict(a0, 5, 1);
+    } else {
+        v48 = 0;
+    }
+    v21 = v48;
+    if (v11 >= 6) {
+        if (Lua_ToNumberStrict(a0, 6, 1) != 0.0f) {
+            v54 = 1;
+        } else {
+            v54 = 0;
+        }
+        v56 = v54;
+    } else {
+        v56 = 0;
+    }
+    v39 = (unsigned char)v56;
+    if (v11 >= 7) {
+        v58 = (int)Lua_ToNumberStrict(a0, 7, 1);
+    } else {
+        v58 = 0;
+    }
+    v28 = v58;
+    if (v11 >= 8) {
+        v67 = Lua_ToNumberStrict(a0, 8, 1);
+    } else {
+        v67 = 0.0f;
+    }
+    v5 = v67;
+    if (v80 == 0) {
+        return 0;
+    }
+    v85 = 0;
+    v96 = 0;
+    v34 = 0;
+    if (*(int *)(g_78bc20 + 0x198) != 0) {
+        v144 = 0;
+        if (v26 != 0) {
+            v144 = *(int *)(v26 + 168);
+        }
+        *(__int64 *)&v148 = ReadTSC();
+        if (v144 != 0) {
+            v227 = 1;
+            v223 = 0;
+            v232 = 0;
+            if (v43 != 0) {
+                v137 = *(int *)(g_78bc20 + 0x818c);
+                if ((v26 == v137 || !_stricmp((const char *)v38, "dartnew")) && *(char *)v43 && *(char *)(v43 + 1)) {
+                    _snprintf((char *)(int)&v34, 255, "Anims/%s/LipSync/%c%c/%s.pba", v38, *(char *)v43, *(char *)(v43 + 1), v43);
+                } else {
+                    _snprintf((char *)(int)&v34, 255, "Anims/%s/LipSync/%s.pba", v38, v43);
+                }
+                v96 = ((EMesh *)v144)->loadBlendAnim((int)&v34, 0, v223, 0, v5, 1, 1);
+            }
+            if (!v96) {
+                _snprintf((char *)(int)&v34, 255, "Anims/%s/Babble.pba", v38);
+                v232 = ((EMesh *)v144)->loadBlendAnim((int)&v34, v227, v223, 0, v5, 0, 0);
+                UNUSED(K(1)); UNUSED(K(1)); v181 = *(int *)(g_78bc20 + 16); v7 = ((EBlendAnimManager *)v181)->getBlendAnimCacheRef((const char *)&v34);
+                *(int *)(v26 + 48) = v7;
+            }
+        }
+        *(__int64 *)&v198 = ReadTSC();
+        if (v26 != 0) {
+            if (v96) {
+                v85 = ((EEntity *)v26)->PlaySoundCue(v80, v39, 1);
+            } else {
+                v85 = ((EEntity *)v26)->PlaySoundCueWithBabble(v80, v39);
+            }
+            if (v39) {
+                ((V59_iii *)*(int *)(g_78bc20 + 0x198))->Call(v26, v85);
+            }
+        } else {
+            v85 = ((V11_iiii *)*(int *)(g_78bc20 + 0x198))->Call(v80, 0, 1);
+        }
+        *(__int64 *)&v194 = ReadTSC();
+        v190 = Func_006a7130(*(__int64 *)&v194 - *(__int64 *)&v148);
+        if (v190 > 0.05) {
+            if (v43 != 0) {
+                v110 = v43;
+            } else {
+                v110 = (int)"UnknownSound";
+            }
+            if (v26 != 0) {
+                v114 = v185;
+                v114 = *(int *)(v26 + 32);
+            } else {
+                v114 = (int)"nothing(?]";
+            }
+            Func_006a7130(*(__int64 *)&v198 - *(__int64 *)&v148);
+            Func_006a7130(*(__int64 *)&v194 - *(__int64 *)&v198);
+        }
+        if (v21 != 0) {
+            v25 = 1;
+            if (*(int *)(g_78bc20 + 0x8c6c) != 0 && (v189 = *(unsigned char *)(*(int *)(g_78bc20 + 0x8c6c) + 26), v189)) {
+                while (v25) {
+                    v25 = ((Unk *)*(int *)(g_78bc20 + 0x8c6c))->Func_0054d8a0();
+                    if (v25) {
+                        ((EScriptVM *)(v88 = g_78bc20 + 0x9a34, v88))->YieldThread((lua_State *)a0);
+                    }
+                }
+                return 0;
+            }
+            UNUSED(K(1)); UNUSED(K(1)); v12 = 1;
+            while (*(int *)(g_78bc20 + 0x198) != 0 && ((V13_bi *)*(int *)(g_78bc20 + 0x198))->Call(v80)) {
+                if (*(int *)(g_78bc20 + 0x8c6c) != 0 && (v123 = *(unsigned char *)(*(int *)(g_78bc20 + 0x8c6c) + 25), v123)) {
+                    ((Unk *)*(int *)(g_78bc20 + 0x8c6c))->Func_0054d820(1);
+                }
+                if (!((EScriptVM *)(v172 = g_78bc20 + 0x9a34, v172))->YieldThread((lua_State *)a0)) {
+                    if (*(int *)(g_78bc20 + 0x8c6c) != 0 && (v176 = *(unsigned char *)(*(int *)(g_78bc20 + 0x8c6c) + 25), v176)) {
+                        ((Unk *)*(int *)(g_78bc20 + 0x8c6c))->Func_0054d820(0);
+                    }
+                    return 0;
+                }
+                if (!v12 && v28 != 0 && (*(unsigned char *)(g_78bc20 + 0x82b0) || *(unsigned char *)(g_78bc20 + 0x209))) {
+                    ((V12_iiii *)*(int *)(g_78bc20 + 0x198))->Call(v80, 0, 0);
+                    ((ESayLineDisplayManager *)*(int *)(g_78bc20 + 0x8c70))->DeleteAllDialog(0);
+                    *(unsigned char *)(g_78bc20 + 0x82b0) = 0;
+                    if (v96) {
+                        ((EMesh *)v144)->stopBlendAnim((const char *)&v34, -1.0f);
+                        v96 = 0;
+                    }
+                    break;
+                }
+                v12 = 0;
+            }
+            if (*(int *)(g_78bc20 + 0x8c6c) != 0 && (v201 = *(unsigned char *)(*(int *)(g_78bc20 + 0x8c6c) + 25), v201)) {
+                ((Unk *)*(int *)(g_78bc20 + 0x8c6c))->Func_0054d820(0);
+            }
+        }
+    }
+    Func_006af700(a0, v85);  // lua_pushid
+    if (v96) {
+        v118 = 1.0f;
+    } else {
+        v118 = 0.0f;
+    }
+    Func_006af600(a0, v118);  // lua_pushnumber
+    return 2;
 }
 
 int Func_0059b670(int a0, int a1, unsigned char a2, unsigned char a3, int a4)

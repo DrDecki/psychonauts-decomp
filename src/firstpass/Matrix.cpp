@@ -7,13 +7,18 @@ struct S12 { int m[3]; };
 struct S16 { int m[4]; };
 struct S24 { int m[6]; };
 struct S40 { int m[10]; };
+struct S44 { int m[11]; };
 struct S48 { int m[12]; };
+struct S56 { int m[14]; };
 struct S60 { int m[15]; };
 
 __declspec(align(16)) struct A64 { int m[16]; };
 
 // globals, named after their address
+extern char g_793528_c;
 extern double g_703698_d;
+extern double g_795308_d;
+extern float g_71d65c_f;
 extern float g_71d67c_f;
 extern float g_7934a0_f;
 extern float g_7934a4_f;
@@ -49,6 +54,8 @@ struct Unk {
     int Func_00413190(int, int);
     int Func_00413250(int, int);
     float Func_00413310();
+    int Func_00413410(int);
+    float Func_004134e0();
     float Func_00413530();
     int Func_004136d0(int, int);
     int Func_004137f0(int, int);
@@ -56,7 +63,10 @@ struct Unk {
     int Func_004d4f50(int, int);
     int Func_00697db0(int);
     int Func_00697e60(int);
+    int Func_00697ee0();
+    int Func_006992b0();
     void Func_00699cd0(int, int);
+    int Func_00699d90(int);
     void Func_00699fb0(int, int, int);
     void Func_0069a4a0(int, float, int, int);
     int Func_0069a980(int, int);
@@ -91,7 +101,7 @@ float Func_004649b0(float);
 int Func_00692300(int, int);
 void Func_00698880();
 int Func_00698880(int, int, int, int);
-int Func_00699b00(int, float, int, int);
+void Func_00699b00(int, float, int, int);
 void Func_0069b950();
 int Func_0069b950(int);
 int Func_0069b960(float, float, float, int, int);
@@ -99,6 +109,9 @@ float Func_0069be00(int, int, int);
 int Func_0069bf40(int, int, int, int);
 float Func_0069bf90(int, int);
 int Func_0069bfc0(int, int, int);
+int Func_0069c190(int, int, int, float, unsigned char);
+int Func_0069c390(int, int, int, float, unsigned char);
+int Func_0069c5b0(int, float, float, float, float);
 float Func_0069c6c0(float, float);
 int Func_0069c6e0(int, int, int);
 int Func_0069c750(int, int, int);
@@ -133,6 +146,18 @@ public:
     int m_4;
     int m_8;
     int m_c;
+};
+
+class Class_00699d90 : public Unk {
+public:
+    int Func_00699d90(int a0);
+
+    float m_0;
+    float m_4;
+    float m_8;
+    float m_c;
+    float m_10;
+    float m_14;
 };
 
 class Class_00699fb0 : public Unk {
@@ -285,18 +310,21 @@ public:
 
 class EMat2 : public Unk {
 public:
+    int GetEigenStuff(float *a0, EVec2 *vec2);
     void CovarianceTranslateToLocal(const EVec2 &vec2);
     void CovarianceTranslateFromLocal(const EVec2 &vec2);
 };
 
 class EMat3 : public Unk {
 public:
+    int GetEigenStuff(float *a0, EVec3 *vec3);
     void CovarianceTranslateToLocal(const EVec3 &vec3);
     void CovarianceTranslateFromLocal(const EVec3 &vec3);
 };
 
 class EMat4 : public Unk {
 public:
+    int GetEigenStuff(float *a0, EVec4 *vec4);
     void CovarianceTranslateToLocal(const EVec4 &vec4);
     void CovarianceTranslateFromLocal(const EVec4 &vec4);
 };
@@ -304,6 +332,11 @@ public:
 class EQuat : public Unk {
 public:
     int ToEuler(int);
+};
+
+class ERand : public Unk {
+public:
+    int rand();
 };
 
 class EVec3 : public Unk {
@@ -888,12 +921,139 @@ void Eigen::IncrSortEigenStuff()
     Eigen::IncreasingSort(m_0, m_8, m_4);
 }
 
+// EMat2::GetEigenStuff(float*, EVec2*) const
+int EMat2::GetEigenStuff(float *a0, EVec2 *vec2)
+{
+    float v91;
+    float v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    S56 v11;
+    S60 v5;
+
+    ((Unk *)&v28)->Func_00697e60(2);
+    v39 = 0;
+    for (; v39 < 2; v39 = v39 + 1) {
+        v45 = 0;
+        for (; v45 < 2; v45 = v45 + 1) {
+            ((float *)*(int *)Elem<8, 4>((int)&v39, v45))[v39] = ((float *)((int)this + v39 * 8))[v45];
+        }
+    }
+    ((Unk *)&v28)->Func_006992b0();  // Eigen::DecrSortEigenStuff()
+    v59 = 0;
+    for (; v59 < 2; v59 = v59 + 1) {
+        v83 = *(float *)IxB<8, 4>((int)&v28, v59);
+        ((float *)a0)[v59] = K(0.0f) > v83 ? 0.0f : v83;
+        v70 = 0;
+        for (; v70 < 2; v70 = v70 + 1) {
+            v91 = ((float *)*(int *)Elem<8, 4>((int)&v39, v70))[v59];
+            ((float *)((int)vec2 + v59 * 8))[v70] = v91;
+        }
+    }
+    return ((Unk *)&v28)->Func_00697ee0();  // Eigen::~Eigen()
+}
+
+// EMat3::GetEigenStuff(float*, EVec3*) const
+int EMat3::GetEigenStuff(float *a0, EVec3 *vec3)
+{
+    float v91;
+    float v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    S56 v11;
+    S60 v5;
+
+    ((Unk *)&v28)->Func_00697e60(3);
+    v39 = 0;
+    for (; v39 < 3; v39 = v39 + 1) {
+        v45 = 0;
+        for (; v45 < 3; v45 = v45 + 1) {
+            ((float *)*(int *)IxB<8, 4>((int)&v39, v45))[v39] = ((float *)(v39 * 12 + (int)this))[v45];
+        }
+    }
+    ((Unk *)&v28)->Func_006992b0();  // Eigen::DecrSortEigenStuff()
+    v59 = 0;
+    for (; v59 < 3; v59 = v59 + 1) {
+        v83 = *(float *)IxB<8, 4>((int)&v28, v59);
+        ((float *)a0)[v59] = K(0.0f) > v83 ? 0.0f : v83;
+        v70 = 0;
+        for (; v70 < 3; v70 = v70 + 1) {
+            v91 = ((float *)*(int *)Elem<8, 4>((int)&v39, v70))[v59];
+            ((float *)(v59 * 12 + (int)vec3))[v70] = v91;
+        }
+    }
+    return ((Unk *)&v28)->Func_00697ee0();  // Eigen::~Eigen()
+}
+
+// EMat4::GetEigenStuff(float*, EVec4*) const
+int EMat4::GetEigenStuff(float *a0, EVec4 *vec4)
+{
+    float v91;
+    float v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    S56 v11;
+    S60 v5;
+
+    ((Unk *)&v28)->Func_00697e60(4);
+    v39 = 0;
+    for (; v39 < 4; v39 = v39 + 1) {
+        v45 = 0;
+        for (; v45 < 4; v45 = v45 + 1) {
+            ((float *)*(int *)IxB<8, 4>((int)&v39, v45))[v39] = ((float *)((v39 << 4) + (int)this))[v45];
+        }
+    }
+    ((Unk *)&v28)->Func_006992b0();  // Eigen::DecrSortEigenStuff()
+    v59 = 0;
+    for (; v59 < 4; v59 = v59 + 1) {
+        v83 = *(float *)IxB<8, 4>((int)&v28, v59);
+        ((float *)a0)[v59] = K(0.0f) > v83 ? 0.0f : v83;
+        v70 = 0;
+        for (; v70 < 4; v70 = v70 + 1) {
+            v91 = ((float *)*(int *)Elem<8, 4>((int)&v39, v70))[v59];
+            ((float *)((v59 << 4) + (int)vec4))[v70] = v91;
+        }
+    }
+    return ((Unk *)&v28)->Func_00697ee0();  // Eigen::~Eigen()
+}
+
 // EMat2::CovarianceTranslateToLocal(EVec2 const&)
 void EMat2::CovarianceTranslateToLocal(const EVec2 &vec2)
 {
     S8 v5;
 
     Func_00699b00(2, -1.0f, (int)&vec2, (int)this);
+}
+
+void Func_00699b00(int a0, float a1, int a2, int a3)
+{
+    int v11;
+    int v5;
+
+    v5 = 0;
+    for (; v5 < a0; v5 = v5 + 1) {
+        ((float *)a3)[v5 * a0 + v5] = ((float *)a3)[K(v5 * a0 + v5)] + ((float *)a2)[v5] * ((float *)a2)[v5] * a1;
+        v11 = v5 + 1;
+        for (; v11 < a0; v11 = v11 + 1) {
+            ((float *)a3)[v5 * a0 + v11] = ((float *)a3)[v5 * a0 + v11] + ((float *)a2)[v5] * ((float *)a2)[v11] * a1;
+            ((float *)a3)[v11 * a0 + v5] = ((float *)a3)[v5 * a0 + v11];
+        }
+    }
 }
 
 // EMat3::CovarianceTranslateToLocal(EVec3 const&)
@@ -951,6 +1111,42 @@ void Class_00413250::Func_00699cd0(int a0, int a1)
         m_0 = *(S12 *)Func_00413250((int)&v11, v5 * 12 + a0);
         *(S12 *)((int)this + 12) = *(S12 *)((Unk *)((int)this + 12))->Func_00413190((int)&v21, v5 * 12 + a0);
     }
+}
+
+int Class_00699d90::Func_00699d90(int a0)
+{
+    float v39;
+    float v28;
+    float v26;
+    float v21;
+    float v11;
+    float v5;
+
+    v5 = KD(m_c) - *(float *)a0;
+    if ((unsigned char)((float)(v5 * v5) <= (float)(g_71d65c_f * g_71d65c_f) ? 1 : 0)) {
+        return 0;
+    }
+    v11 = KD(m_0) - *(float *)(a0 + 12);
+    if ((unsigned char)((float)(v11 * v11) <= (float)(g_71d65c_f * g_71d65c_f) ? 1 : 0)) {
+        return 1;
+    }
+    v21 = KD(m_10) - *(float *)(a0 + 4);
+    if ((unsigned char)((float)(v21 * v21) <= (float)(g_71d65c_f * g_71d65c_f) ? 1 : 0)) {
+        return 2;
+    }
+    v26 = RetF(m_4 - *(float *)(a0 + 16));
+    if ((unsigned char)((float)(v26 * v26) <= (float)(g_71d65c_f * g_71d65c_f) ? 1 : 0)) {
+        return 3;
+    }
+    v28 = KD(m_14) - *(float *)(a0 + 8);
+    if ((unsigned char)((float)(v28 * v28) <= (float)(g_71d65c_f * g_71d65c_f) ? 1 : 0)) {
+        return 4;
+    }
+    v39 = KD(m_8 - *(float *)(a0 + 20));
+    if ((unsigned char)((float)(v39 * v39) <= (float)(g_71d65c_f * g_71d65c_f) ? 1 : 0)) {
+        return 5;
+    }
+    return -1;
 }
 
 void Class_00699fb0::Func_00699fb0(int a0, int a1, int a2)
@@ -2046,6 +2242,162 @@ int Func_0069bfc0(int a0, int a1, int a2)
             return a0;
         }
     }
+}
+
+int Func_0069c190(int a0, int a1, int a2, float a3, unsigned char a4)
+{
+    float v24;
+    int v19;
+    S44 v8;
+    float v157;
+    S8 v153;
+    int v117;
+    int v113;
+    S48 v94;
+    S12 v93;
+    S12 v92;
+    S12 v91;
+    S12 v83;
+    S12 v70;
+    S12 v59;
+    int v45;
+    float v39;
+    float v28;
+    float v26;
+    S12 v21;
+    float v11;
+    float v5;
+
+    if (a4) {
+        v117 = ((Unk *)a2)->Func_00413410((int)&v59);
+        v113 = ((Unk *)a1)->Func_00413410((int)&v70);
+        ((EVec3 *)v113)->Cross((int)&v83, v117);
+        v19 = (int)&v83;
+    } else {
+        ((EVec3 *)a1)->Cross((int)&v91, a2);
+        v19 = (int)&v91;
+    }
+    v45 = v19;
+    *(S12 *)&v21 = *(S12 *)v45;
+    v157 = ((Unk *)&v21)->Func_004134e0();  // EVec3::Length
+    if (K(1.0f) < v157) {
+        v24 = 1.0f;
+    } else {
+        v24 = v157;
+    }
+    v11 = v24;
+    if (v11 < g_71d67c_f) {
+        *(S12 *)a0 = *(S12 *)a1;
+        return a0;
+    }
+    v39 = Func_004649b0(v11);
+    if (((EVec3 *)a1)->Dot(*(const EVec3 *)a2) < 0.0f) {
+        v39 = 1.8e+02f - v39;
+    }
+    v26 = 1.0f / v11;
+    v5 = KD((float)(sin(RetF(v39 * (1.0f - a3)) * g_795308_d))) * v26;
+    v28 = KD((float)(sin(RetF(v39 * a3) * g_795308_d))) * v26;
+    ((Unk *)Func_004135c0((int)&v92, v5, a1))->Func_00401dc0(a0, Func_004135c0((int)&v93, v28, a2));
+    return a0;
+}
+
+int Func_0069c390(int a0, int a1, int a2, float a3, unsigned char a4)
+{
+    float v24;
+    int v19;
+    S44 v8;
+    float v157;
+    S8 v153;
+    int v117;
+    int v113;
+    S48 v94;
+    S12 v93;
+    S12 v92;
+    S12 v91;
+    S12 v83;
+    S12 v70;
+    S12 v59;
+    int v45;
+    float v39;
+    float v28;
+    float v26;
+    S12 v21;
+    float v11;
+    float v5;
+
+    if (a4) {
+        v117 = ((Unk *)a2)->Func_00413410((int)&v59);
+        v113 = ((Unk *)a1)->Func_00413410((int)&v70);
+        ((EVec3 *)v113)->Cross((int)&v83, v117);
+        v19 = (int)&v83;
+    } else {
+        ((EVec3 *)a1)->Cross((int)&v91, a2);
+        v19 = (int)&v91;
+    }
+    v45 = v19;
+    *(S12 *)&v21 = *(S12 *)v45;
+    v157 = ((Unk *)&v21)->Func_004134e0();  // EVec3::Length
+    if (K(1.0f) < v157) {
+        v24 = 1.0f;
+    } else {
+        v24 = v157;
+    }
+    v11 = v24;
+    if (v11 < g_71d67c_f) {
+        *(S12 *)a0 = *(S12 *)a1;
+        return a0;
+    }
+    v39 = Func_004649b0(v11);
+    if (((EVec3 *)a1)->Dot(*(const EVec3 *)a2) < 0.0f) {
+        v39 = 1.8e+02f - v39;
+    }
+    if (a3 >= v39) {
+        *(S12 *)a0 = *(S12 *)a2;
+        return a0;
+    }
+    v26 = 1.0f / v11;
+    v5 = KD((float)(sin(RetF(KD(v39) - a3) * g_795308_d))) * v26;
+    v28 = KD((float)(sin(a3 * g_795308_d))) * v26;
+    ((Unk *)Func_004135c0((int)&v92, v5, a1))->Func_00401dc0(a0, Func_004135c0((int)&v93, v28, a2));
+    return a0;
+}
+
+int Func_0069c5b0(int a0, float a1, float a2, float a3, float a4)
+{
+    float v70;
+    float v59;
+    S12 v45;
+    float v39;
+    float v28;
+    float v26;
+    float v21;
+    float v11;
+    float v5;
+
+    if (a3 < 0.0f) {
+        a3 = ((Rnd *)&g_793528_c)->Get(3.051851e-05f);
+    }
+    if (a4 < 0.0f) {
+        a4 = ((Rnd *)&g_793528_c)->Get(3.051851e-05f);
+    }
+    v39 = Func_0042e1e0(((a2 - a1) * a3 + a1));
+    v11 = a4 * 3.6e+02f;
+    v26 = sin(v39 * g_795308_d);
+    v59 = 1.0f - v26 * v26;
+    __asm { fld v59
+    fsqrt
+    fstp v59 }
+    v28 = v59;
+    v5 = sin(v11 * g_795308_d);
+    v70 = 1.0f - v5 * v5;
+    __asm { fld v70
+    fsqrt
+    fstp v70 }
+    v21 = v70;
+    *(float *)a0 = v28;
+    *(float *)(a0 + 4) = v5 * v26;
+    *(float *)(a0 + 8) = v21 * v26;
+    return a0;
 }
 
 float Func_0069c6c0(float a0, float a1)

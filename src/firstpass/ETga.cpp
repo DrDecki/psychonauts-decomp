@@ -51,6 +51,8 @@ extern "C" __declspec(dllimport) int __cdecl timeGetTime();
 // member functions of any class
 struct Unk {
     int Func_006ad170(int);
+    bool Func_006ad250(int);
+    bool Func_006ad640(int);
     bool Func_006ad910(int);
     bool Func_006ae3b0(int);
 };
@@ -79,6 +81,42 @@ public:
     unsigned short m_210;
     unsigned char m_212;
     unsigned char m_213;
+};
+
+class Class_006ad250 : public Unk {
+public:
+    bool Func_006ad250(int a0);
+
+    char pad0[0x1fc];
+    int m_1fc;
+    unsigned char m_200;
+    char pad201[0x1];
+    unsigned char m_202;
+    char pad203[0x3];
+    unsigned short m_206;
+    unsigned char m_208;
+    char pad209[0x5];
+    short m_20e;
+    short m_210;
+    unsigned char m_212;
+};
+
+class Class_006ad640 : public Unk {
+public:
+    bool Func_006ad640(int a0);
+
+    char pad0[0x1fc];
+    int m_1fc;
+    unsigned char m_200;
+    char pad201[0x1];
+    unsigned char m_202;
+    char pad203[0x3];
+    unsigned short m_206;
+    unsigned char m_208;
+    char pad209[0x5];
+    short m_20e;
+    short m_210;
+    unsigned char m_212;
 };
 
 class Class_006ad910 : public Unk {
@@ -254,6 +292,96 @@ int Class_006ad170::Func_006ad170(int a0)
     m_212 = (*(unsigned char *)((int)&v5 + 16));
     m_213 = (*(unsigned char *)((int)&v5 + 17));
     return 1;
+}
+
+bool Class_006ad250::Func_006ad250(int a0)
+{
+    int v45;
+    int v39;
+    unsigned char v28;
+    unsigned short v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v45 = m_1fc;
+    v21 = *(int *)v45;
+    v5 = v21;
+    v11 = m_210 * m_20e;
+    if (m_200) {
+        ((V4_iii *)a0)->Call(m_200, 1);
+    }
+    if (m_206) {
+        ((V4_iii *)a0)->Call(m_206 * ((m_208 + 7) / 8), 1);
+    }
+    switch (m_202) {
+    case 2:
+        ((V2_iii *)a0)->Call(v21, K(1) * Slot(m_210 * m_20e * (m_212 / 8)));
+        break;
+    case 10:
+        while (v21 - v5 >> 1 < v11) {
+            ((V2_iii *)a0)->Call((int)&v28, K(1) * K(1));
+            if (v28 > 127) {
+                v28 -= 127;
+                ((V2_iii *)a0)->Call((int)&v26, K(1) << 1);
+                v39 = 0;
+                for (; v39 < v28; v39 = v39 + 1) {
+                    *(unsigned short *)v21 = v26;
+                    v21 = v21 + 2;
+                }
+            } else {
+                v28++;
+                ((V2_iii *)a0)->Call(v21, K(1) * Slot(v28 << 1));
+                v21 = v21 + v28 * 2;
+            }
+        }
+    }
+    return true;
+}
+
+bool Class_006ad640::Func_006ad640(int a0)
+{
+    int v45;
+    int v39;
+    unsigned char v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v45 = m_1fc;
+    v11 = *(int *)v45;
+    v5 = v11;
+    v21 = m_210 * m_20e;
+    if (m_200) {
+        ((V4_iii *)a0)->Call(m_200, 1);
+    }
+    if (m_206) {
+        ((V4_iii *)a0)->Call(m_206 * ((m_208 + 7) / 8), 1);
+    }
+    switch (m_202) {
+    case 2:
+        ((V2_iii *)a0)->Call(v11, K(1) * Slot(m_210 * m_20e * (m_212 / 8)));
+        break;
+    case 10:
+        while (v11 - v5 >> 2 < v21) {
+            ((V2_iii *)a0)->Call((int)&v28, K(1) * K(1));
+            if (v28 > 127) {
+                v28 -= 127;
+                ((V2_iii *)a0)->Call((int)&v26, K(1) << 2);
+                v39 = 0;
+                for (; v39 < v28; v39 = v39 + 1) {
+                    *(int *)v11 = v26;
+                    v11 = v11 + 4;
+                }
+            } else {
+                v28++;
+                ((V2_iii *)a0)->Call(v11, K(1) * Slot(v28 << 2));
+                v11 = v11 + v28 * 4;
+            }
+        }
+    }
+    return true;
 }
 
 bool Func_006ad830(int a0, int a1)

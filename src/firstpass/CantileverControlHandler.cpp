@@ -6,7 +6,9 @@ struct S8 { int m[2]; };
 struct S12 { int m[3]; };
 struct S16 { int m[4]; };
 struct S20 { int m[5]; };
+struct S24 { int m[6]; };
 struct S32 { int m[8]; };
+struct S36 { int m[9]; };
 struct S60 { int m[15]; };
 struct S64 { int m[16]; };
 
@@ -17,6 +19,7 @@ extern char g_708504_c;
 extern char g_77f358_c;
 extern char g_77f374_c;
 extern char g_7933e0_c;
+extern char g_795870_c;
 extern double g_703698_d;
 extern double g_78ba98_d;
 extern float g_7038d8_f;
@@ -27,30 +30,42 @@ extern int g_77e8fc;
 extern int g_77e900;
 extern int g_77ecfc;
 extern int g_78bc20;
+extern int g_795868;
 
 // virtual functions of classes that are not known yet, the number is the slot in the vtable
 struct X0_isd {
     virtual int __cdecl Call(const char *, double);
 };
 
+extern "C" __declspec(dllimport) int __stdcall TlsGetValue(int);
+
 // member functions of any class
 struct Unk {
     int Func_00401dc0(int, int);
     int Func_00401e20(int, int);
     int Func_00401e80(int, float);
+    int Func_00408d40(int);
+    int Func_00408db0();
+    int Func_004130b0(int);
+    float Func_00413310();
     float Func_00413530();
     int Func_004136d0(int, int);
     int Func_004137f0(int, int);
+    int Func_00431dc0(int, float, int);
+    int Func_00432a00(int, float);
+    int Func_00432ca0(int, float);
     int Func_00433b50(int, int);
     int Func_00433e50(int, int);
     int Func_00445e40(int);
     int Func_00445f40(int);
     int Func_00466d50();
+    int Func_0046dd20(int, int, int);
     int Func_00494c10();
     int Func_004d5ed0();
     int Func_004d5ee0();
     int Func_004d5ef0();
     int Func_004d5f10(int);
+    int Func_004d72f0();
     int Func_004d78a0();
     int Func_004da090(int, int);
     int Func_004da090(int, unsigned char);
@@ -109,6 +124,8 @@ public:
     bool Activate(void *a0);
     bool Deactivate();
     void CleanupReferences();
+    void InitCantileverTrans();
+    unsigned char UpdateCantileverInfo(int a0);
     void AddEnergy(float a0);
     void BoundEnergy(float a0);
     void PostHandleControls_Internal(Input &input);
@@ -116,8 +133,7 @@ public:
     void Detach(int a0);
     void setAnimState(float a0, bool a1, float a2);
     int DrawDebug(DisplayTextHelper &displayTextHelper);
-    int InitCantileverTrans();
-    bool UpdateCantileverInfo(const EHitResult *);
+    unsigned char UpdateCantileverInfo(const EHitResult *);
     int setAnimState(float, int, float);
 
     int m_0;
@@ -139,7 +155,9 @@ public:
     int m_280;
     char pad284[0x4c];
     unsigned char m_2d0;
-    char pad2d1[0x77];
+    char pad2d1[0x4f];
+    unsigned char m_320;
+    char pad321[0x27];
     float m_348;
     float m_34c;
     unsigned char m_350;
@@ -169,8 +187,14 @@ public:
 
 class EEntity : public Unk {
 public:
+    int CheckForIntersection_00422330(const ELine3 &, EHitResult *);
     int PlaySoundCue(int, int, int);
     int SetEntityFlag(int, int);
+};
+
+class ELineCollision : public Unk {
+public:
+    float GetT_00430620(const EHitResult &);
 };
 
 class EMeshEntity : public Unk {
@@ -209,6 +233,7 @@ public:
 
 class EVec3 : public Unk {
 public:
+    int Cross(int, int);
     float Dot(const EVec3 &);
 };
 
@@ -388,7 +413,7 @@ bool ECantileverControlHandler::Activate(void *a0)
     v51 = *(int *)(v30 + 16);
     m_280 = *(int *)(v29 + 4);
     m_2d0 = (int)(*(int *)(v29 + 8) != 0);
-    InitCantileverTrans();
+    Func_004d72f0();  // ECantileverControlHandler::InitCantileverTrans()
     UpdateCantileverInfo((const EHitResult *)(*(int *)(v29 + 8)));
     v68 = *(int *)(m_280 + 16);
     ((EPhysics *)v51)->SetBase(v68, 0);
@@ -666,9 +691,191 @@ void ECantileverControlHandler::CleanupReferences()
     }
 }
 
+// ECantileverControlHandler::InitCantileverTrans()
+void ECantileverControlHandler::InitCantileverTrans()
+{
+    A64 v85;
+    A64 v80;
+    S12 v43;
+    S16 v38;
+    float v34;
+    float v24;
+    S12 v19;
+    S12 v8;
+    S16 v157;
+    float v153;
+    float v117;
+    S12 v113;
+    S12 v94;
+    S12 v93;
+    S12 v92;
+    S12 v91;
+    S12 v83;
+    S12 v70;
+    S36 v59;
+    A64 v45;
+    int v39;
+    S36 v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    if (m_2d0) {
+        v5 = (int)this + 0x290;
+        memcpy((void *)v5, (void *)&g_7933e0_c, 64);
+        return;
+    }
+    v11 = Func_004e5d90();
+    v21 = m_280;
+    v26 = *(int *)(v11 + 16);
+    *(S36 *)&v28 = *(S36 *)(v26 + 0x184);
+    v39 = (int)&v28;
+    memcpy((void *)&v45, (void *)&g_7933e0_c, 64);
+    ((Unk *)(v39 + 12))->Func_00401e20((int)&v59, v39);
+    ((Unk *)(v39 + 24))->Func_00401e20((int)((int)&v59 + 12), v39 + 12);
+    ((Unk *)v39)->Func_00401e20((int)((int)&v59 + 24), v39 + 24);
+    *(float *)((int)&v70 + 8) = 0.0f;
+    *(float *)((int)&v70 + 4) = 0.0f;
+    (*(float *)&v70) = 0.0f;
+    *(float *)((int)&v83 + 8) = 0.0f;
+    *(float *)((int)&v83 + 4) = 0.0f;
+    (*(float *)&v83) = 0.0f;
+    *(float *)((int)&v91 + 8) = 0.0f;
+    *(float *)((int)&v91 + 4) = 0.0f;
+    (*(float *)&v91) = 0.0f;
+    *(float *)((int)&v92 + 8) = 0.0f;
+    *(float *)((int)&v92 + 4) = 0.0f;
+    (*(float *)&v92) = 0.0f;
+    *(S12 *)&v70 = *(S12 *)((Unk *)&v59)->Func_00433b50((int)&v93, 0);
+    if (((Unk *)((int)&v59 + 12))->Func_00413530() < ((Unk *)((int)&v59 + 24))->Func_00413530()) {
+        *(S12 *)&v83 = *(S12 *)((int)&v59 + 12);
+        *(S12 *)&v92 = *(S12 *)((Unk *)v39)->Func_00401dc0((int)&v113, ((Unk *)&v59)->Func_00401e80((int)&v94, 0.5f));
+        if (((EVec3 *)&v83)->Dot(*(const EVec3 *)(Slot(*(int *)(v11 + 16)) + 224)) < 0.0f) {
+            v117 = -(*(float *)&v83);
+            v153 = -*(float *)((int)&v83 + 4);
+            *(float *)((int)&v157 + 12) = -*(float *)((int)&v83 + 8);
+            (*(float *)&v157) = v117;
+            *(float *)((int)&v157 + 4) = v153;
+            *(float *)((int)&v157 + 8) = *(float *)((int)&v157 + 12);
+            *(S12 *)&v83 = *(S12 *)&v157;
+        } else {
+            ((Unk *)&v92)->Func_004130b0((int)&v83);
+        }
+    } else {
+        *(S12 *)&v83 = *(S12 *)((int)&v59 + 24);
+        *(S12 *)&v92 = *(S12 *)((Unk *)v39)->Func_00401dc0((int)&v19, ((Unk *)&v59)->Func_00401e80((int)&v8, 0.5f));
+        if (((EVec3 *)&v83)->Dot(*(const EVec3 *)(Slot(*(int *)(v11 + 16)) + 224)) < 0.0f) {
+            v24 = -(*(float *)&v83);
+            v34 = -*(float *)((int)&v83 + 4);
+            *(float *)((int)&v38 + 12) = -*(float *)((int)&v83 + 8);
+            (*(float *)&v38) = v24;
+            *(float *)((int)&v38 + 4) = v34;
+            *(float *)((int)&v38 + 8) = *(float *)((int)&v38 + 12);
+            *(S12 *)&v83 = *(S12 *)&v38;
+            ((Unk *)&v92)->Func_004130b0((int)&v83);
+        }
+    }
+    ((Unk *)&v83)->Func_00413310();  // EVec3::Normalize
+    ((EVec3 *)&v70)->Cross((int)&v43, (int)&v83);
+    *(S12 *)&v91 = *(S12 *)&v43;
+    ((Unk *)&v45)->Func_0046dd20((int)&v70, (int)&v83, (int)&v91);
+    (*(float *)((int)&v45 + 48)) = (*(float *)&v92);
+    *(float *)((int)((int)&v45 + 48) + 4) = *(float *)((int)&v92 + 4);
+    *(float *)((int)((int)&v45 + 48) + 8) = *(float *)((int)&v92 + 8);
+    ((Unk *)K(((Unk *)(Slot(*(int *)(m_280 + 16)) + 16))->Func_006927c0((int)&v80)))->Func_00433e50((int)&v85, (int)&v45);
+    memcpy((void *)Slot((int)this + 0x290), (void *)&v85, 64);
+}
+
 int Class_004d78a0::Func_004d78a0()
 {
     return m_280;
+}
+
+// ECantileverControlHandler::UpdateCantileverInfo(EHitResult const*)
+unsigned char ECantileverControlHandler::UpdateCantileverInfo(int a0)
+{
+    A64 v34;
+    unsigned char v24;
+    int v19;
+    int v8;
+    S12 v157;
+    int v153;
+    S12 v117;
+    int v113;
+    S12 v94;
+    S12 v93;
+    S12 v92;
+    float v91;
+    float v83;
+    int v70;
+    float v59;
+    float v45;
+    int v39;
+    unsigned char v28;
+    S24 v26;
+    S12 v21;
+    int v11;
+    S12 v5;
+
+    if (m_280 == 0) {
+        return 0;
+    }
+    if (m_2d0) {
+        ((Unk *)&v5)->Func_00408d40((int)Enum(CurHeap()));
+        if (a0 == 0) {
+            v11 = *(int *)(K(Func_004e5d90()) + 16);
+            *(S12 *)&v21 = *(S12 *)(v11 + 64);
+            *(S12 *)&v26 = *(S12 *)&v21;
+            ((Unk *)&v21)->Func_00401dc0((int)((int)&v26 + 12), v11 + 224);
+            a0 = ((EEntity *)m_280)->CheckForIntersection_00422330(*(const ELine3 *)&v26, 0);
+            if (a0 == 0) {
+                v28 = 0;
+                ((Unk *)&v5)->Func_00408db0();
+                return v28;
+            }
+        }
+        v39 = *(int *)(a0 + 4);
+        v45 = 0.0f;
+        v59 = SlotF(((float *)(*(int *)(v39 + 232) + -4))[Slot((unsigned int)*(int *)(v39 + 224) >> 5 & 0x7ffffff)]) - 0.0f;
+        v70 = *(int *)(K(Func_004e5d90()) + 16);
+        v83 = ((ELineCollision *)*(int *)(a0 + 4))->GetT_00430620(*(const EHitResult *)a0);
+        if (v83 > v59) {
+            v91 = v59;
+            goto L_4d7b4d;
+        }
+        if (v83 < v45) {
+            v91 = v45;
+            goto L_4d7b4d;
+        }
+        v91 = v83;
+        L_4d7b4d:;
+        m_348 = v91;
+        *(S12 *)((int)this + 0x324) = *(S12 *)((Unk *)v39)->Func_00432a00((int)&v92, m_348);
+        *(S12 *)((int)this + 0x330) = *(S12 *)((Unk *)v39)->Func_00431dc0((int)&v93, m_348, 0);
+        *(S12 *)((int)this + 0x33c) = *(S12 *)((Unk *)v39)->Func_00432ca0((int)&v94, m_348);
+        if (((EVec3 *)((int)this + 0x324))->Dot(*(const EVec3 *)(v70 + 212)) > 0.0f) {
+            v113 = 1;
+        } else {
+            v113 = 0;
+        }
+        m_320 = (unsigned char)v113;
+        ((EVec3 *)((int)this + 0x324))->Cross((int)&v117, (int)this + 0x33c);
+        ((Unk *)((int)this + 0x2e0))->Func_0046dd20((int)this + 0x324, (int)this + 0x33c, (int)&v117);
+        v8 = ((Unk *)v39)->Func_00431dc0((int)&v157, (double)((float)(unsigned int)(m_348) + 0.5f), 0);
+        v19 = (int)this + 0x2e0;
+        *(float *)(v19 + 48) = *(float *)v8;
+        *(float *)(v19 + 52) = *(float *)(v8 + 4);
+        *(float *)(v19 + 56) = *(float *)(v8 + 8);
+        ((ETightropeEntity *)Func_004d78a0())->SetRazPosition(m_348);
+        v24 = 1;
+        ((Unk *)&v5)->Func_00408db0();
+        return v24;
+    } else {
+        ((Unk *)(Slot(*(int *)(m_280 + 16)) + 16))->Func_00433e50((int)&v34, (int)this + 0x290);
+        memcpy((void *)Slot((int)this + 0x2e0), (void *)&v34, 64);
+        return 1;
+    }
 }
 
 int Func_004d9aa0(int a0, int a1)

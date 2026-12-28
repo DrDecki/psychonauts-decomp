@@ -24,6 +24,7 @@ extern char g_78ce50_c;
 extern char g_78cf04_c;
 extern float g_70b7e8_f;
 extern int g_7834c4;
+extern int g_786a6c;
 extern int g_786c1c;
 extern int g_786c70;
 extern int g_78bc20;
@@ -200,11 +201,14 @@ struct V27_isi {
     virtual int Call(const char *, int);
 };
 
+extern "C" __declspec(dllimport) int __stdcall GlobalMemoryStatus(int);
+
 // member functions of any class
 struct Unk {
     int Func_00408960(int, int);
     int Func_0040afb0();
     int Func_0040bb00();
+    int Func_00420210();
     int Func_004282a0();
     int Func_004459b0();
     int Func_0045a4f0();
@@ -363,6 +367,7 @@ public:
 class EDialogChoiceControlHandler : public Unk {
 public:
     int InitEntities();
+    int ShutdownEntities();
 };
 
 class EDialogManager : public Unk {
@@ -375,6 +380,12 @@ public:
     bool AttachScript(const char *, const char *, int, int, int, int);
     bool AttachScript(const char *, int, int, int, int, int);
     int SetEntityFlag(int, int);
+};
+
+class EEntityIter : public Unk {
+public:
+    int Construct(int, int, int);
+    int Destruct();
 };
 
 class EEventAnimManager : public Unk {
@@ -464,6 +475,11 @@ public:
     int Destruct();
 };
 
+class EScriptObject : public Unk {
+public:
+    int GetName();
+};
+
 class EScriptSpriteManager : public Unk {
 public:
     int Destruct();
@@ -480,6 +496,7 @@ public:
     int Destruct();
     int DoFile(const char *, int);
     int Initialise();
+    int ProcessRemovals();
     bool ReadPackFile_005cd2c0(const char *, int);
     int Shutdown();
 };
@@ -492,6 +509,7 @@ public:
 class ETKControlHandler : public Unk {
 public:
     int CreateClaws();
+    int DestroyClaws();
 };
 
 class ETiming : public Unk {
@@ -510,12 +528,16 @@ public:
     bool IsInitialized(EGameSubsystem a0);
     static int InitLua();
     int InitLua2();
+    static void ShutdownLua();
     int Func_00509cd0();
     void Func_00509d20();
     int Func_00509d50();
     int InitControlHandlers();
     int ShutdownControlHandlers();
     int InitEntities();
+    int ShutdownEntities();
+    int CleanupDestroyedEntities(int);
+    int DelayedDelete_004fa190(EEntity *);
     int GetControlHandlerByType(CONTROL_HANDLER_TYPE);
     int LoadLocalizedTextBank(const char *);
     void Part_00508260_1();
@@ -528,6 +550,8 @@ public:
     void Part_00508260_8();
     void Part_00508260_9();
     void Part_00508260_10();
+    void Part_0050a440_1(int v21, int v11);
+    void Part_0050a440_2(int a100, int a101, int &a102);
 
     int m_0;
     char pad4[0x8];
@@ -542,7 +566,9 @@ public:
     char pad1a0[0x3c];
     int m_1dc;
     int m_1e0;
-    char pad1e4[0x7fa4];
+    char pad1e4[0x11c];
+    int m_300;
+    char pad304[0x7e84];
     int m_8188;
     int m_818c;
     int m_8190;
@@ -557,7 +583,9 @@ public:
     int m_8238;
     int m_823c;
     int m_8240;
-    char pad8244[0x680];
+    char pad8244[0x22c];
+    int m_8470;
+    char pad8474[0x450];
     int m_88c4;
     int m_88c8;
     int m_88cc;
@@ -578,7 +606,10 @@ public:
     int m_8c84;
     int m_8c88;
     int m_8c8c;
-    char pad8c90[0x1090];
+    char pad8c90[0x38c];
+    int m_901c;
+    int m_9020;
+    char pad9024[0xcfc];
     int m_9d20;
     char pad9d24[0xe0];
     int m_9e04;
@@ -863,6 +894,32 @@ int GameApp::InitLua2()
     return (int)this;
 }
 
+// GameApp::ShutdownLua()
+void GameApp::ShutdownLua()
+{
+    int v45;
+    S8 v39;
+    int v28;
+    int v26;
+    S16 v21;
+    float v11;
+    float v5;
+
+    GlobalMemoryStatus((int)&v39);
+    v11 = (float)(unsigned int)(v26);
+    v5 = (float)(unsigned int)(v28) - (float)(unsigned int)(v26);
+    if (v11 == 0.0f && g_786a6c != 0) {
+        v45 = g_786a6c;
+        _aligned_free((void *)v45);
+        UNUSED(v45);
+        g_786a6c = 0;
+    }
+    if (*(int *)(g_78bc20 + 0x9020) != 0) {
+        ((EScriptObject *)*(int *)(g_78bc20 + 0x9020))->GetName();
+    }
+    UNUSED(v11 < 1048576.0f);
+}
+
 int GameApp::Func_00509cd0()
 {
     ((EScriptVM *)((int)this + 0x9a34))->Initialise();
@@ -1033,6 +1090,53 @@ int GameApp::InitEntities()
     m_9d20 = v11;
     ((EDialogChoiceControlHandler *)m_88d0)->InitEntities();
     return Func_00508b20(1, 1);
+}
+
+inline void GameApp::Part_0050a440_1(int v21, int v11)
+{
+    int v45;
+    v45 = *(int *)(*(int *)(v21 + 8) + v11 * 8);
+}
+
+inline void GameApp::Part_0050a440_2(int a100, int a101, int &a102)
+{
+    int v5;
+    for (; v5 = a100, Bool((int)((unsigned int)a101 < ((unsigned int)*(int *)v5 >> 5 & 0x7ffffff))); ((Unk *)&a102)->Func_00420210()) {
+        Slot(*(int *)((Iter<4, 8, 8> *)&a102)->At());
+    }
+}
+
+// GameApp::ShutdownEntities()
+int GameApp::ShutdownEntities()
+{
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    ((GameApp *)g_78bc20)->DelayedDelete_004fa190((EEntity *)(m_818c));
+    ((GameApp *)g_78bc20)->DelayedDelete_004fa190((EEntity *)(m_8188));
+    ((GameApp *)g_78bc20)->DelayedDelete_004fa190((EEntity *)(m_8194));
+    ((GameApp *)g_78bc20)->DelayedDelete_004fa190((EEntity *)(m_8198));
+    ((GameApp *)g_78bc20)->DelayedDelete_004fa190((EEntity *)(m_819c));
+    ((GameApp *)g_78bc20)->DelayedDelete_004fa190((EEntity *)(m_9d20));
+    ((ETKControlHandler *)m_8240)->DestroyClaws();
+    delete (D_005f2cb0 *)m_81a4;
+    m_81a4 = 0;
+    m_144 = 0;
+    m_8470 = 0;
+    m_901c = 0;
+    m_9020 = 0;
+    m_8190 = 0;
+    m_300 = 0;
+    ((EDialogChoiceControlHandler *)m_88d0)->ShutdownEntities();
+    ((EScriptVM *)((int)this + 0x9a34))->ProcessRemovals();
+    CleanupDestroyedEntities(0);
+    Func_00508b20(1, 0);
+    ((EEntityIter *)&v26)->Construct(0, 0, 0);
+    Space<12>();
+    Part_0050a440_2(v21, v11, v26);
+    return ((EEntityIter *)&v26)->Destruct();
 }
 
 bool Func_0050a990()

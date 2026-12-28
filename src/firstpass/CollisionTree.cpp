@@ -13,12 +13,14 @@ struct S48 { int m[12]; };
 struct S52 { int m[13]; };
 struct S56 { int m[14]; };
 struct S60 { int m[15]; };
+struct S88 { int m[22]; };
 
 __declspec(align(16)) struct A64 { int m[16]; };
 __declspec(align(16)) struct A128 { int m[32]; };
 
 // globals, named after their address
 extern S12 g_7952b8_v3;
+extern S16 g_791508_v4;
 extern char g_7933e0_c;
 extern char g_795870_c;
 extern int g_783014;
@@ -70,7 +72,10 @@ struct Unk {
     int Func_00412730(int, int);
     int Func_004127a0();
     int Func_00412df0(int);
+    int Func_00413410(int);
+    float Func_004134e0();
     int Func_004136d0(int, int);
+    int Func_004137f0(int, int);
     int Func_00414770(int, int);
     int Func_00414990(int, int);
     int Func_00414b90(int, int, int, int, int, int);
@@ -109,11 +114,13 @@ struct Unk {
     void Func_00418e80();
     void Func_00418e90();
     int Func_00692760(int);
+    int Func_00692e80(int, int);
     int Func_0069b070(int);
 };
 
 int Func_004135c0(int, float, int);
 bool Func_004150c0(int, int);
+bool Func_00415140(int, int, int, int);
 bool Func_00415c00(int, int, int, int);
 bool Func_00415ee0(int, int, int, int);
 bool Func_00416130(int, int, int, int, int, float);
@@ -388,6 +395,9 @@ public:
     void GetAdjacentPolies(unsigned short a0, ETempArray<unsigned int> &a1);
     void RequestRenderPoly(unsigned int a0, const EMat4 *mat4, COLLISIONPOLYSTYLE a2, const EVec4 &vec4, const EMesh *mesh);
     unsigned char CheckForContainment(const EVec3 &vec3, bool a1);
+    void CopyResults(ECollide &collide, const EPolyCapsuleCheckInfo &polyCapsuleCheckInfo, unsigned int a2, const EMat4 *mat4);
+    bool CheckForCollision(EPolyCapsuleCheckInfo &polyCapsuleCheckInfo, unsigned int a1);
+    int GetTri(unsigned int, ETri3 &, EPlane &);
 
     char pad0[0x4];
     int m_4;
@@ -822,6 +832,71 @@ bool Func_004150c0(int a0, int a1)
     return ((ECamera *)((GameApp *)g_78bc20)->GetCurrentCamera())->BoxVisible(*(S24 *)&v5, 0, 0);
 }
 
+inline float Part_00415140_91(float a, float b)
+{
+    return a > b ? a : b;
+}
+
+inline void Part_00415140_2(float a100, int a101, float &a102, float &a103)
+{
+    float v5;
+    v5 = 0.0f + 1.0f * (1.0f - KD(a100) / *(float *)(a101 + 120));
+    Space<76>();
+    if (v5 > K(1.0f)) {
+        a102 = 1.0f;
+        goto L_41526b;
+    }
+    if (v5 < K(0.0f)) {
+        a102 = 0.0f;
+        goto L_41526b;
+    }
+    a102 = v5;
+    L_41526b:;
+    a103 = a102;
+}
+
+bool Func_00415140(int a0, int a1, int a2, int a3)
+{
+    S12 v83;
+    int v70;
+    int v59;
+    int v45;
+    float v39;
+    S24 v28;
+    S12 v26;
+    float v21;
+    int v11;
+    float v5;
+
+    v11 = a1;
+    Space<20>();
+    v5 = Part_00415140_91(0.0f, (float)(((Unk *)((Unk *)(v11 + 12))->Func_00401e20((int)&v83, a0))->Func_004134e0() - *(float *)(a0 + 12) * 1.732051f));  // EVec3::Length
+    if (*(float *)(v11 + 120) > 0.0f && v5 > *(float *)(v11 + 120)) {
+        return true;
+    }
+    if (*(unsigned char *)(v11 + 125)) {
+        *(S16 *)&v26 = g_791508_v4;
+        if (*(float *)(v11 + 120) > 0.0f) {
+            Part_00415140_2(v5, v11, v39, v21);
+        }
+        ((Unk *)&v28)->Func_00402040(a0);
+        ((Unk *)*(int *)(g_78bc20 + 0x1c4))->Func_00418ca0((int)&v28, v11 + 32, (int)&v26, 0);
+    }
+    if (*(unsigned char *)(v11 + 124)) {
+        v45 = *(int *)(*(int *)(v11 + 4) + 40) + a2 * 4;
+        v59 = 0;
+        for (; (unsigned int)v59 < a3; v59 = v59 + 1) {
+            v70 = Elem<12, 20>(*(int *)v11, ((int *)v45)[v59]);
+            if (*(unsigned short *)(v70 + 10) == *(unsigned short *)(v11 + 126) || !(*(int *)v70 & *(int *)(v11 + 112)) || !(1 << ((unsigned int)*(int *)v70 >> 22 & 3) & *(int *)(v11 + 116))) {
+                continue;
+            }
+            *(unsigned short *)(v70 + 10) = *(unsigned short *)(v11 + 126);
+            ((ECollisionPoly2 *)v70)->RequestRender(*(const RequestRenderData *)v11);
+        }
+    }
+    return true;
+}
+
 // ECollisionTree::CheckForContainment(EVec3 const&, bool)
 unsigned char ECollisionTree::CheckForContainment(const EVec3 &vec3, bool a1)
 {
@@ -1251,6 +1326,200 @@ bool Func_00416130(int a0, int a1, int a2, int a3, int a4, float a5)
         return false;
     }
     return true;
+}
+
+// ECollisionTree::CopyResults(ECollide&, EPolyCapsuleCheckInfo const&, unsigned int, EMat4 const*)
+void ECollisionTree::CopyResults(ECollide &collide, const EPolyCapsuleCheckInfo &polyCapsuleCheckInfo, unsigned int a2, const EMat4 *mat4)
+{
+    S48 v85;
+    S60 v80;
+    S88 v43;
+    int v38;
+    S12 v34;
+    S16 v24;
+    S12 v19;
+    S12 v8;
+    S12 v157;
+    S12 v153;
+    S12 v117;
+    S12 v113;
+    S12 v94;
+    S12 v93;
+    S12 v92;
+    S12 v91;
+    S12 v83;
+    S12 v70;
+    int v59;
+    int v45;
+    S36 v39;
+    float v28;
+    float v26;
+    float v21;
+    int v11;
+    int v5;
+
+    *(int *)((int)&collide + 168) = 0;
+    v45 = a2 * 20 + m_c;
+    ((Unk *)&v39)->Func_00418be0();
+    v21 = 0.0f;
+    v26 = 0.0f;
+    v28 = 0.0f;
+    GetTri(a2, *(ETri3 *)&v39, *(EPlane *)&v28);
+    *(S16 *)((int)&collide + 176) = *(S16 *)&v28;
+    *(int *)((int)&collide + 172) = *(int *)v45;
+    v5 = *(int *)((int)&polyCapsuleCheckInfo + 48) & 0xfff;
+    *(int *)((int)&collide + 132) = a2;
+    *(int *)((int)&collide + 136) = v5;
+    *(float *)((int)&collide + 44) = *(float *)((int)&collide + 44) * *(float *)((int)&polyCapsuleCheckInfo + 36);
+    *(S12 *)((int)&collide + 20) = *(S12 *)((Unk *)((int)&collide + 8))->Func_00401dc0((int)&v91, ((Unk *)((int)&collide + 32))->Func_00401e80((int)&v83, *(float *)((int)&collide + 44)));
+    switch (*(int *)((int)&polyCapsuleCheckInfo + 48) & 0xf000) {
+    case 0:
+        return;
+    case 0x3000:
+        *(int *)((int)&collide + 124) = 2;
+        if (*(float *)((int)&polyCapsuleCheckInfo + 44) == 0.0f && ((Bits8<0, 1> *)&*(unsigned char *)((int)&polyCapsuleCheckInfo + 56))->v) {
+            *(S12 *)((int)&collide + 144) = *(S12 *)&v28;
+        } else {
+            *(S12 *)((int)&collide + 144) = *(S12 *)((Unk *)&v28)->Func_00401e80((int)&v92, v5 == 0 ? 1.0f : -1.0f);
+        }
+        break;
+    case 0x2000:
+        *(int *)((int)&collide + 124) = 3;
+        v59 = v5 == 2 ? 0 : v5 + 1;
+        ((Unk *)((Unk *)((int)&v39 + v5 * 12))->Func_00401e80((int)&v93, (float)(1.0f - *(float *)((int)&polyCapsuleCheckInfo + 52))))->Func_00401dc0((int)&v70, ((Unk *)((int)&v39 + v59 * 12))->Func_00401e80((int)&v94, *(float *)((int)&polyCapsuleCheckInfo + 52)));
+        ((Unk *)&polyCapsuleCheckInfo)->Func_00401dc0((int)&v113, Func_004135c0((int)&v43, *(float *)((int)&polyCapsuleCheckInfo + 36), (int)&polyCapsuleCheckInfo + 24));
+        *(S12 *)((int)&collide + 144) = *(S12 *)((Unk *)((Unk *)&v113)->Func_00401e20((int)&v117, (int)&v70))->Func_00413410((int)&v153);
+        break;
+    case 0x1000:
+        *(int *)((int)&collide + 124) = 4;
+        ((Unk *)&polyCapsuleCheckInfo)->Func_00401dc0((int)&v157, Func_004135c0((int)&v80, *(float *)((int)&polyCapsuleCheckInfo + 36), (int)&polyCapsuleCheckInfo + 24));
+        *(S12 *)((int)&collide + 144) = *(S12 *)((Unk *)((Unk *)&v157)->Func_00401e20((int)&v8, (int)&v39 + v5 * 12))->Func_00413410((int)&v19);
+    }
+    if (((Bits8<2, 1> *)&*(unsigned char *)((int)&polyCapsuleCheckInfo + 56))->v) {
+        *(float *)((int)&collide + 48) = *(float *)((int)&polyCapsuleCheckInfo + 40);
+    } else {
+        *(float *)((int)&collide + 48) = -1.0f;
+    }
+    if (mat4 != 0) {
+        *(S16 *)((int)&collide + 176) = *(S16 *)((Unk *)mat4)->Func_00692e80((int)&v24, (int)&collide + 176);
+        ((Unk *)mat4)->Func_004137f0((int)&v34, (int)&collide + 144);
+        *(S12 *)((int)&collide + 144) = *(S12 *)&v34;
+    }
+    *(S12 *)((int)&collide + 156) = *(S12 *)((int)&collide + 176);
+    (int)&collide + 156;
+}
+
+// ECollisionTree::CheckForCollision(EPolyCapsuleCheckInfo&, unsigned int)
+bool ECollisionTree::CheckForCollision(EPolyCapsuleCheckInfo &polyCapsuleCheckInfo, unsigned int a1)
+{
+    S12 v236;
+    int v232;
+    int v227;
+    S48 v223;
+    int v198;
+    int v194;
+    S24 v190;
+    float v148;
+    int v144;
+    int v140;
+    int v106;
+    int v102;
+    int v96;
+    S12 v85;
+    S12 v80;
+    S12 v43;
+    S12 v38;
+    S12 v34;
+    S12 v24;
+    float v19;
+    float v8;
+    float v157;
+    float v153;
+    S12 v117;
+    float v113;
+    float v94;
+    float v93;
+    float v92;
+    float v91;
+    S12 v83;
+    float v70;
+    S12 v59;
+    float v45;
+    S12 v39;
+    S12 v28;
+    S12 v26;
+    unsigned char v21;
+    int v11;
+    int v5;
+
+    v5 = a1 * 20 + m_c;
+    v96 = *(unsigned short *)(v5 + 8) * 12 + m_18;
+    v102 = *(unsigned short *)(v5 + 6) * 12 + m_18;
+    v144 = *(unsigned short *)(v5 + 4) * 12 + m_18;
+    v140 = 3;
+    v106 = (int)&v39;
+    while ((v140 = v140 - 1) >= 0) {
+        *(float *)(v106 + 8) = 0.0f;
+        *(float *)(v106 + 4) = 0.0f;
+        *(float *)v106 = 0.0f;
+        v106 = v106 + 12;
+    }
+    *(S12 *)&v39 = *(S12 *)v144;
+    ((Memb<12, S12> *)&v39)->Set(*(S12 *)v102);
+    ((Memb<24, S12> *)&v39)->Set(*(S12 *)v96);
+    v21 = !((Bits8<0, 1> *)&*(unsigned char *)((int)&polyCapsuleCheckInfo + 56))->v && !(*(int *)v5 & 0x8000) ? false : true;
+    if (*(float *)((int)&polyCapsuleCheckInfo + 44) == 0.0f) {
+        if (!v21) {
+            v11 = DFMath::FindIntersectionCullBackfacing_00694b30(*(const EVec3 *)&polyCapsuleCheckInfo, *(const EVec3 *)((int)&polyCapsuleCheckInfo + 24), *(float *)((int)&polyCapsuleCheckInfo + 36), *(const ETri3 *)&v39, *(float *)((int)&polyCapsuleCheckInfo + 36), 0);
+        } else {
+            v11 = DFMath::FindIntersection_00694980(*(const EVec3 *)&polyCapsuleCheckInfo, *(const EVec3 *)((int)&polyCapsuleCheckInfo + 24), *(float *)((int)&polyCapsuleCheckInfo + 36), *(const ETri3 *)&v39, *(float *)((int)&polyCapsuleCheckInfo + 36), 0);
+        }
+    } else {
+        if (((Bits8<1, 1> *)&*(unsigned char *)((int)&polyCapsuleCheckInfo + 56))->v) {
+            v148 = *(float *)((int)&polyCapsuleCheckInfo + 44);
+            *(S12 *)&v59 = *(S12 *)&polyCapsuleCheckInfo;
+            v45 = v148;
+            v11 = DFMath::TestIntersection_00695000(*(const ETri3 *)&v39, *(const ESphere *)&v59) ? 0x3000 : 0;
+            if (v11 && ((Bits8<2, 1> *)&*(unsigned char *)((int)&polyCapsuleCheckInfo + 56))->v) {
+                v198 = ((Unk *)&v28)->Func_00401e20((int)&v24, (int)&v39);
+                v194 = ((Unk *)&v26)->Func_00401e20((int)&v34, (int)&v39);
+                ((EVec3 *)v194)->Cross((int)&v38, v198);
+                Func_004135c0((int)&v83, *(float *)(v5 + 12), (int)&v38);
+                v93 = 0.0f;
+                v94 = 0.0f;
+                v113 = 0.0f;
+                *(S12 *)&v113 = *(S12 *)&v83;
+                v92 = -((EVec3 *)&v113)->Dot(*(const EVec3 *)&v39);
+                v91 = (double)v92 + ((EVec3 *)&v59)->Dot(*(const EVec3 *)&v113);
+                if (v21 && v91 < 0.0f) {
+                    v91 = -v91;
+                }
+                v70 = v45 - v91;
+                if (*(float *)((int)&polyCapsuleCheckInfo + 40) != 0.0f && v70 > *(float *)((int)&polyCapsuleCheckInfo + 40)) {
+                    v11 = 0;
+                } else {
+                    *(float *)((int)&polyCapsuleCheckInfo + 40) = v70;
+                }
+            }
+        } else {
+            v232 = ((Unk *)&v28)->Func_00401e20((int)&v43, (int)&v39);
+            v227 = ((Unk *)&v26)->Func_00401e20((int)&v80, (int)&v39);
+            ((EVec3 *)v227)->Cross((int)&v85, v232);
+            Func_004135c0((int)&v117, *(float *)(v5 + 12), (int)&v85);
+            v157 = 0.0f;
+            v8 = 0.0f;
+            v19 = 0.0f;
+            *(S12 *)&v19 = *(S12 *)&v117;
+            v153 = -((EVec3 *)&v19)->Dot(*(const EVec3 *)&v39);
+            v11 = DFMath::FindIntersection_00696d40((int)&polyCapsuleCheckInfo, *(float *)((int)&polyCapsuleCheckInfo + 44), (int)&v39, (int)&v19, v21, (int)&polyCapsuleCheckInfo + 36, (int)&polyCapsuleCheckInfo + 52);
+        }
+    }
+    if (v11 != 0) {
+        *(int *)((int)&polyCapsuleCheckInfo + 48) = v11;
+        return true;
+    } else {
+        return false;
+    }
 }
 
 bool Func_004183d0(int a0, int a1, int a2, int a3)

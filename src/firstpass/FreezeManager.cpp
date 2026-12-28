@@ -53,6 +53,7 @@ struct Unk {
     int Func_004283f0(int);
     int Func_004284d0(int);
     int Func_005cc7c0();
+    int Func_0069f380(int);
     int Func_0069f3b0(int);
 };
 
@@ -119,6 +120,7 @@ public:
 class Class_00428320 : public Unk {
 public:
     int Func_00428320();
+    int Func_004283a0();
 
     int m_0;
     int m_4;
@@ -147,6 +149,7 @@ public:
     void LevelReset();
     unsigned short AddEntity(const char *str, int a1, EDomain *domain, const EVec3 &vec3, const EQuat &quat);
     void Thaw(unsigned short a0);
+    void Freeze(unsigned short a0);
     unsigned short GetClassInfo(const char *str);
     int CreateEntity(unsigned short a0);
     int CreateEntity(int);
@@ -191,6 +194,7 @@ public:
 class EScriptVM : public Unk {
 public:
     int CreateScriptObject1(const char *, const char *, unsigned int, const char *, EEntity *);
+    int DelayedRemoveScript(EScriptObject *);
     int PreloadLuaClass(const char *);
 };
 
@@ -433,6 +437,70 @@ void EFreezeManager::Thaw(unsigned short a0)
     }
 }
 
+// EFreezeManager::Freeze(unsigned short)
+void EFreezeManager::Freeze(unsigned short a0)
+{
+    S8 v113;
+    int v94;
+    int v93;
+    int v92;
+    int v91;
+    S16 v83;
+    float v70;
+    float v59;
+    float v45;
+    float v39;
+    int v28;
+    int v26;
+    double v21;
+    unsigned char v11;
+    int v5;
+
+    v5 = (unsigned short)(a0 & 0x7fff) * 52 + m_8;
+    if (Bool((int)((*(int *)(*(int *)(v5 + 4) + 100) & 3) != 0))) {
+        Func_00428100(a0);
+        m_4c = m_4c - 1;
+        return;
+    }
+    v21 = 0.0f;
+    v26 = *(int *)(*(int *)(v5 + 4) + 12);
+    v11 = EScriptObject::CallMethodf(v26, "onFreeze", "ii/d", a0, *(unsigned short *)(44 + v5), (int)&v21);
+    if (v11) {
+        if (!(v21 != -(double)(1.0f))) {
+            return;
+        } else {
+            if (!(v21 != -(float)(2.0f))) {
+                ((EScriptVM *)(g_78bc20 + 0x9a34))->DelayedRemoveScript((EScriptObject *)v26);
+                Func_00428100(a0);
+                m_4c = m_4c - 1;
+            } else {
+                if (K(0.0f) > v21 || v21 > 4294967295.0) {
+                    v21 = 0.0f;
+                }
+                v28 = (unsigned int)v21;
+                ((EScriptVM *)(g_78bc20 + 0x9a34))->DelayedRemoveScript((EScriptObject *)v26);
+                v91 = *(int *)(*(int *)(v5 + 4) + 52);
+                *(int *)(v5 + 20) = v91;
+                v92 = *(int *)(*(int *)(v5 + 4) + 16);
+                v93 = *(int *)(v92 + 184) != 0 ? *(int *)(v92 + 184) : v92 + 16;
+                ((Unk *)&v70)->Func_0069f380(v93);
+                v94 = v5 + 24;
+                *(float *)v94 = v70;
+                *(float *)(v94 + 4) = v59;
+                *(float *)(v94 + 8) = v45;
+                *(float *)(v94 + 12) = v39;
+                *(int *)(v5 + 4) = 0;
+                ((FFrozenEntity *)v5)->SetState(2);
+                m_4c = m_4c - 1;
+                *(int *)(v5 + 4) = v28;
+            }
+        }
+        return;
+    }
+    Func_00428100(a0);
+    m_4c = m_4c - 1;
+}
+
 // EFreezeManager::GetClassInfo(char const*)
 unsigned short EFreezeManager::GetClassInfo(const char *str)
 {
@@ -600,6 +668,14 @@ int Class_00428320::Func_00428320()
         }
     }
     return (int)this;
+}
+
+int Class_00428320::Func_004283a0()
+{
+    Space<4>();
+    ((Unk *)m_0)->Func_00428100(ParW(((Unk *)m_0)->Func_004283f0(m_4 * 52 + *(int *)(m_0 + 8))));
+    Space<8>();
+    return Func_00428320();
 }
 
 int Class_004283f0::Func_004283f0(int a0)

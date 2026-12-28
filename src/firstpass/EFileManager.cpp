@@ -4,6 +4,7 @@
 
 struct S8 { int m[2]; };
 struct S12 { int m[3]; };
+struct S16 { int m[4]; };
 struct S24 { int m[6]; };
 struct S32 { int m[8]; };
 struct S36 { int m[9]; };
@@ -14,6 +15,7 @@ struct S56 { int m[14]; };
 struct S60 { int m[15]; };
 struct S256 { int m[64]; };
 struct S264 { int m[66]; };
+struct S512 { int m[128]; };
 
 // globals, named after their address
 extern char g_71d8c4_c;
@@ -45,6 +47,13 @@ struct V3_iii {
     virtual void v2();
     virtual int Call(int, int);
 };
+struct V4_iii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual int Call(int, int);
+};
 struct V5_i {
     virtual void v0();
     virtual void v1();
@@ -61,6 +70,7 @@ extern "C" __declspec(dllimport) int __stdcall FindNextFileA(int, int);
 extern "C" __declspec(dllimport) int __stdcall GetDiskFreeSpaceA(const char *, int, int, int, int);
 extern "C" __declspec(dllimport) int __stdcall GetFileAttributesA(int);
 extern "C" __declspec(dllimport) int __stdcall GetLastError();
+extern "C" __declspec(dllimport) int __stdcall GetVersionExA(int);
 extern "C" __declspec(dllimport) int __stdcall SHGetFolderPathA(int, int, int, int, int);
 extern "C" __declspec(dllimport) int __cdecl _getcwd(int, int);
 extern "C" __declspec(dllimport) int __cdecl _vsnprintf(int, int, int, int);
@@ -104,6 +114,7 @@ int Func_006aa1d0(int, int, int, int);
 void Func_006aa220(int, int, int, int);
 void Func_006aa350(int, int, int, int, int);
 bool Func_006aa410(int, int);
+int Func_006aa4a0(int);
 void Func_006aa6d0(int);
 void Func_006aa780(int, int, int, int);
 int Func_006aa840(int, int);
@@ -203,6 +214,7 @@ public:
 class EWin32File : public Unk {
 public:
     static bool Exists(const char *str);
+    static int Open(const char *, unsigned int);
 };
 
 class EWriteBufferedFile : public Unk {
@@ -666,6 +678,64 @@ bool Func_006aa410(int a0, int a1)
         return false;
     }
     return true;
+}
+
+int Func_006aa4a0(int a0)
+{
+    int v8;
+    int v157;
+    int v153;
+    int v117;
+    S16 v113;
+    int v94;
+    S12 v93;
+    S60 v92;
+    S60 v91;
+    S512 v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    unsigned char v28;
+    unsigned char v26;
+    unsigned char v21;
+    unsigned char v11;
+    int v5;
+
+    (*(int *)&v113) = 148;
+    GetVersionExA((int)&v113);
+    v11 = (int)((unsigned int)1 < v94);
+    v59 = EWin32File::Open((const char *)a0, 0x4400);
+    if (v59 == 0) {
+        return 0;
+    }
+    v45 = EWin32File::Open((const char *)a0, v11 ? 0xc400 : 0x4400);
+    if (v45 == 0) {
+        ((V1_i *)v59)->Call();
+        return 0;
+    }
+    v5 = ((V2_iii *)v59)->Call((int)&v83, 0x200);
+    v39 = (int)&v83;
+    if (!Func_006aa410(v39, v5)) {
+        ((V1_i *)v59)->Call();
+        return 0;
+    }
+    ((V4_iii *)v59)->Call(0, 0);
+    v8 = *(int *)(v39 + 8);
+    v157 = (int)_aligned_malloc(v8, 16);
+    v117 = v157;
+    ((V2_iii *)v59)->Call(v117, *(int *)(v39 + 8));
+    v153 = v117;
+    *(int *)(v153 + 16) = v117 + *(int *)(v153 + 16);
+    *(int *)(v153 + 24) = v117 + *(int *)(v153 + 24);
+    *(int *)(v153 + 28) = v117 + *(int *)(v153 + 28);
+    *(int *)(v153 + 32) = v59;
+    *(int *)(v153 + 36) = v45;
+    if (g_795c7c == 0) {
+        g_795c7c = v153;
+        strcpy((char *)&g_795b78_c, (const char *)a0);
+    }
+    return v153;
 }
 
 void Func_006aa6d0(int a0)

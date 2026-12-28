@@ -14,6 +14,7 @@ struct S60 { int m[15]; };
 extern S12 g_7831cc_v3;
 extern char g_7831cc_c;
 extern float g_7037c8_f;
+extern float g_7037cc_f;
 extern float g_7831d8_f;
 extern int g_78bc20;
 
@@ -60,6 +61,7 @@ struct Unk {
 
 int Func_0041b4c0(int, int);
 int Func_0041c510(int);
+int Func_0041c5c0(int, int);
 int Func_006ed156(int, int, int);
 
 class Class_00407c90 : public Unk {
@@ -1109,4 +1111,30 @@ int Func_0041c510(int a0)
     v117 = v94;
     v5 = v117;
     return v5 << 24 | v26 << 16 | v21 << 8 | v11;
+}
+
+int Func_0041c5c0(int a0, int a1)
+{
+    float v59;
+    float v45;
+    float v39;
+    float v28;
+    unsigned char v26;
+    unsigned char v21;
+    unsigned char v11;
+    unsigned char v5;
+
+    v26 = (unsigned int)a1 >> 16 & 255;
+    v21 = (unsigned int)a1 >> 8 & 255;
+    v11 = a1 & 255;
+    v5 = (unsigned int)a1 >> 24;
+    v59 = g_7037cc_f * KD((float)K(v26));
+    v45 = g_7037cc_f * KD((float)K(v21));
+    v39 = g_7037cc_f * K((float)(v11));
+    v28 = (double)(g_7037cc_f) * (float)v5;
+    *(float *)a0 = v59;
+    *(float *)(a0 + 4) = v45;
+    *(float *)(a0 + 8) = v39;
+    *(float *)(a0 + 12) = v28;
+    return a0;
 }
